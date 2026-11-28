@@ -60,7 +60,7 @@ func (w *Window) WinLoop() {
 
 func (w *Window) SetTitle(title string) {
 	w.WindowSingle.SetTitle(title)
-	js.Global().Get("document").Set("title", title)
+	js.Global().Get("document").Set("title", pageTitle(TheApp.badge, title))
 }
 
 func (w *Window) SetGeometry(fullscreen bool, pos image.Point, size image.Point, screen *system.Screen) {
