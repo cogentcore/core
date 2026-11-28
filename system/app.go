@@ -154,6 +154,11 @@ type App interface {
 	// the xdg-open command.
 	OpenURL(url string)
 
+	// SetBadge sets the badge shown on the icon of the app, as the number
+	// of unread messages on its icon in the macOS dock, or removes it if
+	// it is empty. It is only supported on macOS; elsewhere it does nothing.
+	SetBadge(label string)
+
 	// OpenFiles returns file names that have been set to be open at startup.
 	OpenFiles() []string
 
