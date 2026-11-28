@@ -33,6 +33,13 @@ func (cd *ComposerDrawer) Compose() {
 	cd.Drawer.End()
 }
 
+// Occluded returns whether the drawer did not draw the last composition, as
+// its window was occluded (hidden), if it can tell (as the GPU drawer can).
+func (cd *ComposerDrawer) Occluded() bool {
+	od, ok := cd.Drawer.(interface{ Occluded() bool })
+	return ok && od.Occluded()
+}
+
 func (cd *ComposerDrawer) Redraw() {
 	cd.Drawer.Redraw()
 }

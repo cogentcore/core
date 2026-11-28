@@ -139,6 +139,14 @@ func (dw *Drawer) End() {
 	dw.opList = dw.opList[:0]
 }
 
+// Occluded returns whether the render target is a surface that was occluded
+// (hidden) at the last draw, so that nothing was drawn (see
+// [gpu.Surface.Occluded]).
+func (dw *Drawer) Occluded() bool {
+	sf, ok := dw.System.Renderer.(*gpu.Surface)
+	return ok && sf.Occluded()
+}
+
 // Redraw re-renders the last draw
 func (dw *Drawer) Redraw() {
 	dw.Lock()
