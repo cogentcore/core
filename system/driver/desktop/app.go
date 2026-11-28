@@ -14,6 +14,7 @@ import (
 	"image"
 	"log"
 	"runtime"
+	"slices"
 	"sync"
 	"sync/atomic"
 
@@ -271,4 +272,23 @@ func (a *App) setContext(win system.Window) {
 	a.Mu.Lock()
 	a.CtxWindow = w
 	a.Mu.Unlock()
+}
+
+// ShowHidden shows the windows hidden by [Window.Hide] again, as when the
+// app's dock icon is clicked on macOS.
+func (a *App) ShowHidden() {
+	a.Mu.Lock()
+	wins := slices.Clone(a.Windows)
+	a.Mu.Unlock()
+	var hidden []*Window
+	a.RunOnMain(func() {
+		for _, w := range wins {
+			if w.hidden {
+				hidden = append(hidden, w)
+			}
+		}
+	})
+	for _, w := range hidden {
+		w.Raise()
+	}
 }

@@ -195,6 +195,8 @@ NS_ASSUME_NONNULL_END
 	
 		[GLFWCustomDelegate swizzle:class src:@selector(application:openFile:) tgt:@selector(swz_application:openFile:)];
 		[GLFWCustomDelegate swizzle:class src:@selector(application:openFiles:) tgt:@selector(swz_application:openFiles:)];
+		[GLFWCustomDelegate swizzle:class src:@selector(applicationShouldHandleReopen:hasVisibleWindows:) tgt:@selector(swz_applicationShouldHandleReopen:hasVisibleWindows:)];
+		[GLFWCustomDelegate swizzle:class src:@selector(applicationShouldTerminate:) tgt:@selector(swz_applicationShouldTerminate:)];
 	});
 }
 
@@ -239,6 +241,21 @@ NS_ASSUME_NONNULL_END
 		macOpenFile((char*)utf_fn, flen);
 		// NSLog(@"done file\n");
 	}
+}
+
+// the dock icon is clicked (or the app is opened again from the Finder):
+// the hidden windows are shown again (see [Window.Hide]).
+- (BOOL)swz_applicationShouldHandleReopen:(NSApplication *)sender hasVisibleWindows:(BOOL)flag{
+	macReopen();
+	return YES;
+}
+
+// Quit from the app menu, Command+Q, or the dock: the app's quit request,
+// which closes the windows and quits, instead of the close request of each
+// window that GLFW sends, which hides the windows that hide when closed.
+- (NSApplicationTerminateReply)swz_applicationShouldTerminate:(NSApplication *)sender{
+	macQuitReq();
+	return NSTerminateCancel;
 }
 
 @end

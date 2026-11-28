@@ -41,3 +41,19 @@ func (w *Window) Close() {
 func (w *Window) IsClosed() bool {
 	return w == nil || w.IsMarkedClosed()
 }
+
+// Hide hides the window, as on desktop platforms, which only makes it
+// [system.Minimized], as there is nothing to show, for testing.
+func (w *Window) Hide() {
+	w.Flgs.SetFlag(true, system.Minimized)
+}
+
+// Minimize minimizes the window, as [Window.Hide].
+func (w *Window) Minimize() {
+	w.Hide()
+}
+
+// Raise shows the window again, after [Window.Hide] or [Window.Minimize].
+func (w *Window) Raise() {
+	w.Flgs.SetFlag(false, system.Minimized)
+}

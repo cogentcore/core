@@ -35,6 +35,10 @@ type Window struct {
 
 	// ScreenName is the name of the last known screen this window was on
 	ScreenWindow string
+
+	// hidden is whether the window is hidden by [Window.Hide], until
+	// [Window.Raise] shows it again. It is only used on the main thread.
+	hidden bool
 }
 
 func (w *Window) IsVisible() bool {
@@ -357,11 +361,33 @@ func (w *Window) Raise() {
 		if w.Glw == nil { // by time we got to main, could be diff
 			return
 		}
-		if w.Is(system.Minimized) {
+		switch {
+		case w.hidden:
+			w.hidden = false
+			w.Glw.Show()
+			w.Flgs.SetFlag(false, system.Minimized)
+			w.Glw.Focus()
+			w.Event.Window(events.WinShow)
+		case w.Is(system.Minimized):
 			w.Glw.Restore()
-		} else {
+		default:
 			w.Glw.Focus()
 		}
+	})
+}
+
+func (w *Window) Hide() {
+	if w.IsClosed() {
+		return
+	}
+	w.App.RunOnMain(func() {
+		if w.Glw == nil || w.hidden {
+			return
+		}
+		w.hidden = true
+		w.Glw.Hide()
+		w.Flgs.SetFlag(true, system.Minimized)
+		w.Event.Window(events.WinMinimize)
 	})
 }
 

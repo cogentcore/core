@@ -120,6 +120,13 @@ type Window interface {
 	// visible or active -- rendering should not occur for minimized windows.
 	Minimize()
 
+	// Hide requests that the window be hidden, without an icon, as on macOS
+	// for a window whose app stays open when it is closed, until [Window.Raise]
+	// shows it again, as when the app's dock icon is clicked. A hidden window
+	// is [Minimized], so that it is not rendered. It is only supported on
+	// desktop platforms; elsewhere it does nothing.
+	Hide()
+
 	// PhysicalDPI is the physical dots per inch of the window, for generating
 	// true-to-physical-size output, for example -- see the gi/units package for
 	// translating into various other units.

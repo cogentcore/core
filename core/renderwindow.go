@@ -168,6 +168,15 @@ func newRenderWindow(name, title string, opts *system.NewWindowOptions) *renderW
 	w.SystemWindow.SetCloseReqFunc(func(win system.Window) {
 		rc := w.renderContext()
 		rc.Lock()
+		if w.hidesOnClose() && !system.TheApp.IsQuitting() {
+			rc.Unlock()
+			if TheApp.SystemPlatform() == system.MacOS {
+				win.Hide()
+			} else {
+				win.Minimize()
+			}
+			return
+		}
 		w.flags.SetFlag(true, winClosing)
 		// ensure that everyone is closed first
 		for _, st := range w.mains.stack.Values {
@@ -184,6 +193,17 @@ func newRenderWindow(name, title string, opts *system.NewWindowOptions) *renderW
 		win.Close()
 	})
 	return w
+}
+
+// hidesOnClose returns whether the window is hidden instead of closed
+// when it is closed, as its first main stage has [Stage.HideOnClose].
+// It must be called with the [renderContext] locked.
+func (w *renderWindow) hidesOnClose() bool {
+	if w.mains.stack.Len() == 0 {
+		return false
+	}
+	st := w.mains.stack.Values[0]
+	return st != nil && st.HideOnClose
 }
 
 // MainScene returns the current [renderWindow.mains] top Scene,
