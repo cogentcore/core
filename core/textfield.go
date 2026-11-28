@@ -874,6 +874,12 @@ func (tf *TextField) clearSelected() {
 	tf.selectReset()
 }
 
+// HasSelection returns whether there is a selected region of text, as
+// after [TextField.SelectAll], which typing replaces.
+func (tf *TextField) HasSelection() bool {
+	return tf.hasSelection()
+}
+
 // hasSelection returns whether there is a selected region of text
 func (tf *TextField) hasSelection() bool {
 	tf.selectUpdate()
