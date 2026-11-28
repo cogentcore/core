@@ -1446,6 +1446,14 @@ func TestTreeTableScrollSelectedBackground(t *testing.T) {
 		row := si - tt.StartIndex
 		return tt.ListGrid.Child(row*nw + idxOff).(Widget).AsWidget().Styles.ActualBackground
 	}
+	// render renders the window, with the styles changed in a step,
+	// which the steps of RenderImage do not wait for
+	render := func() {
+		rw := b.Scene.RenderWindow()
+		rw.waitRenderDone()
+		rw.renderWindow()
+		rw.waitRenderDone()
+	}
 	RenderImage(b, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
@@ -1453,6 +1461,7 @@ func TestTreeTableScrollSelectedBackground(t *testing.T) {
 		tt.hoverRow = 4
 		tt.Restyle()
 	}, func() {
+		render()
 		b.AsyncLock()
 		defer b.AsyncUnlock()
 		selBg := cellBackground(sel)
@@ -1463,6 +1472,7 @@ func TestTreeTableScrollSelectedBackground(t *testing.T) {
 		require.Equal(t, 2, tt.StartIndex)
 		selBgs = append(selBgs, selBg)
 	}, func() {
+		render()
 		b.AsyncLock()
 		defer b.AsyncUnlock()
 		selBg := selBgs[0]
