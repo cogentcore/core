@@ -51,6 +51,8 @@ github.com/cogentcore/glfw4/v3.4/glfw v0.1.0-pre.2.0.20261121165724-248ae4b326b2
 github.com/cogentcore/glfw4/v3.4/glfw v0.1.0-pre.2.0.20261121165724-248ae4b326b2/go.mod h1:waM8FoqA2BC05ULyqxtidvQ/XA5qv8s25frAJkBFTlQ=
 github.com/cogentcore/mvm v0.0.0-20261120030535-e3f31e8a9ab5 h1:+8inEpwi0WhT+V2sGqRxN8tSCTU5iJgUiOQ8ZW2T/BY=
 github.com/cogentcore/mvm v0.0.0-20261120030535-e3f31e8a9ab5/go.mod h1:K/Zh/ATxZT2WBuvu5pkyP1s11+9MwFu4whU6fXET0ew=
+github.com/cogentcore/mvm v0.0.0-20261128105706-2f68ecbbcc00 h1:Ip5DIuRHjku8+HY4NnfK2BNnaFKPAGfUd5dI1LQ9EtM=
+github.com/cogentcore/mvm v0.0.0-20261128105706-2f68ecbbcc00/go.mod h1:K/Zh/ATxZT2WBuvu5pkyP1s11+9MwFu4whU6fXET0ew=
 github.com/cogentcore/star-tex v0.7.2-0.20260625151004-a16970c7d698 h1:GsehCn/Dw8hhYAonDQO48EJz63sAAF4wxEhHmHt/xKA=
 github.com/cogentcore/star-tex v0.7.2-0.20260625151004-a16970c7d698/go.mod h1:pdlQowLCSMiGfeOM6M7yz09OmR2fzlmFYcvR/u6QaRQ=
 github.com/cogentcore/typesetting v0.0.0-20261022123550-2cd93a91580e h1:seoKVtXIRWYZrY3vlwaos/PifRWJsKi48xroc9cGXis=
