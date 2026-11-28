@@ -176,6 +176,14 @@ type Stage struct { //types:add -setters
 	// be resized by the user on any platform. It defaults to true.
 	Resizable bool
 
+	// HideOnClose is whether closing the window of a [WindowStage] with
+	// [Stage.NewWindow], as with its close button or [keymap.WinClose],
+	// keeps it as it is instead, hidden on macOS until the app's dock icon
+	// is clicked, and minimized on other desktop platforms, so that the app
+	// stays open, as for the main window of an app such as a mail client.
+	// The window is closed when the app quits.
+	HideOnClose bool
+
 	// Timeout, if greater than 0, results in a popup stages disappearing
 	// after this timeout duration.
 	Timeout time.Duration

@@ -16,3 +16,11 @@ void setAppIconPNG(const void* data, int len) {
 	[NSApp setApplicationIconImage:img];
 	[img release];
 }
+
+// setDockBadge sets the badge label of the application's icon in the
+// dock, or removes it if the label is empty.
+// It must be called on the main thread.
+void setDockBadge(const char* label) {
+	NSString* s = [NSString stringWithUTF8String:label];
+	[[NSApp dockTile] setBadgeLabel:([s length] == 0 ? nil : s)];
+}

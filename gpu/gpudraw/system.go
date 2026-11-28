@@ -124,6 +124,9 @@ func (dw *Drawer) drawAll() error {
 	if errors.Log(err) != nil {
 		return err
 	}
+	if rp == nil { // nothing to render to (see [gpu.Surface.GetCurrentTexture])
+		return nil
+	}
 
 	imgIdx := 0
 	lastOp := draw.Op(-1)

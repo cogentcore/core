@@ -62,6 +62,12 @@ var (
 	// currentGoal is the Goal interpreter of the current page, which runs
 	// all of its Goal code blocks, so that they share their variables.
 	currentGoal Interpreter
+
+	// BeforeEval, if set, is called before the code of a text editor bound
+	// by [BindTextEditor] runs, with its parent widget, so that an app can
+	// set up the context of the code, as a notebook does for its output.
+	// It returns a function that is called after the code runs, or nil.
+	BeforeEval func(parent *core.Frame) (after func())
 )
 
 func init() {
@@ -213,6 +219,11 @@ func BindTextEditor(ed *textcore.Editor, parent *core.Frame, language string) {
 		SetParent(parent)
 		// a program that runs a window adds it to parent, but only while it runs
 		defer func() { core.ExternalParent = nil }()
+		if BeforeEval != nil {
+			if after := BeforeEval(parent); after != nil {
+				defer after()
+			}
+		}
 		if new && language == "Goal" {
 			replayGoal(in)
 		}

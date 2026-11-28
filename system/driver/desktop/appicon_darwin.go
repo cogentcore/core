@@ -8,7 +8,9 @@ package desktop
 
 /*
 #import <Cocoa/Cocoa.h>
+#include <stdlib.h>
 void setAppIconPNG(const void* data, int len);
+void setDockBadge(const char* label);
 */
 import "C"
 
@@ -49,4 +51,14 @@ func setAppIcon(images []image.Image) {
 	}
 	appIcon = img
 	C.setAppIconPNG(unsafe.Pointer(&b.Bytes()[0]), C.int(b.Len()))
+}
+
+// SetBadge sets the badge label of the app's icon in the dock,
+// or removes it if it is empty.
+func (a *App) SetBadge(label string) {
+	a.RunOnMain(func() {
+		cs := C.CString(label)
+		defer C.free(unsafe.Pointer(cs))
+		C.setDockBadge(cs)
+	})
 }

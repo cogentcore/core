@@ -100,7 +100,9 @@ func TestGoalPages(t *testing.T) {
 
 // TestGoalNoLab tests that the Goal code blocks of an app whose module
 // does not require Lab are not compiled, while its Go code blocks are.
+// It is run without a Go workspace, which could have Lab in it.
 func TestGoalNoLab(t *testing.T) {
+	t.Setenv("GOWORK", "off")
 	dir := newGoalApp(t)
 	pages, err := readGoalPages(dir, "content")
 	require.NoError(t, err)

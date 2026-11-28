@@ -5,8 +5,11 @@
 package core
 
 import (
+	"sync/atomic"
 	"testing"
 	"time"
+
+	"cogentcore.org/core/system/composer"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -41,4 +44,60 @@ func TestIdleWake(t *testing.T) {
 		return !b.Scene.hasFlag(sceneNeedsRender)
 	}, 2*time.Second, time.Millisecond, "woken to render the change")
 	assert.Eventually(t, sw.PaintIsIdle, 2*time.Second, time.Millisecond, "idle again")
+}
+
+// occludedComposer is a composer of a window that is occluded (hidden)
+// until shown is set, which draws nothing (see [renderWindow.renderAsync]).
+type occludedComposer struct {
+	composer.Composer
+	shown  *atomic.Bool
+	checks *atomic.Int32
+}
+
+func (oc occludedComposer) Compose() {}
+
+func (oc occludedComposer) Occluded() bool {
+	oc.checks.Add(1)
+	return !oc.shown.Load()
+}
+
+// TestOccludedRetry checks that a window whose render is not drawn, as it
+// is occluded, is idle, checking every [occludedRetry] whether it still
+// is, without rendering, until it is shown, when it renders again,
+// without an update or an event.
+func TestOccludedRetry(t *testing.T) {
+	b := NewBody()
+	NewText(b).SetText("Hidden")
+	b.runAndShowNewWindow()
+	defer func() {
+		rc := b.Scene.renderContext()
+		rc.Lock()
+		b.Close()
+		rc.Unlock()
+	}()
+	rw := b.Scene.RenderWindow()
+	sw, ok := rw.SystemWindow.(interface{ PaintIsIdle() bool })
+	if !ok {
+		t.Skip("the window does not report whether it is idle")
+	}
+	assert.Eventually(t, sw.PaintIsIdle, 2*time.Second, time.Millisecond, "idle")
+	time.Sleep(50 * time.Millisecond) // (for the last paint event, sent as it goes idle)
+
+	oc := occludedComposer{rw.SystemWindow.Composer(), &atomic.Bool{}, &atomic.Int32{}}
+	rw.winRenderCounter.Add(1)
+	rw.renderAsync(oc)
+	assert.True(t, rw.flags.HasFlag(winRenderSkipped), "to render again")
+	assert.True(t, sw.PaintIsIdle(), "idle until then")
+
+	time.Sleep(5*occludedRetry + occludedRetry/2)
+	assert.True(t, rw.flags.HasFlag(winRenderSkipped), "not rendered while occluded")
+	assert.True(t, sw.PaintIsIdle(), "idle while occluded")
+	assert.InDelta(t, 6, oc.checks.Load(), 1, "checked every occludedRetry")
+
+	oc.shown.Store(true)
+	assert.Eventually(t, func() bool { return !rw.flags.HasFlag(winRenderSkipped) }, 2*time.Second, time.Millisecond, "rendered once shown")
+	assert.Eventually(t, sw.PaintIsIdle, 2*time.Second, time.Millisecond, "idle again")
+	n := oc.checks.Load()
+	time.Sleep(3 * occludedRetry)
+	assert.Equal(t, n, oc.checks.Load(), "no more checks")
 }

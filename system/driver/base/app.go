@@ -207,6 +207,10 @@ func (a *App) GetScreens() {
 	// no-op by default
 }
 
+func (a *App) SetBadge(label string) {
+	// no-op by default
+}
+
 func (a *App) OpenURL(url string) {
 	// no-op by default
 }

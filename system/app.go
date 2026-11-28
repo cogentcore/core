@@ -154,6 +154,15 @@ type App interface {
 	// the xdg-open command.
 	OpenURL(url string)
 
+	// SetBadge sets the badge shown on the icon of the app, as the number
+	// of unread messages, or removes it if it is empty: on the icon in the
+	// dock on macOS; on Linux, as a count (numbers only) on the icon in the
+	// docks and task managers that support the launcher entry API of Unity
+	// (Ubuntu Dock, Dash to Dock, KDE Plasma); and on the web, in parentheses
+	// before the title of the page, and on the icon of an installed app
+	// where the browser supports it. Elsewhere it does nothing.
+	SetBadge(label string)
+
 	// OpenFiles returns file names that have been set to be open at startup.
 	OpenFiles() []string
 

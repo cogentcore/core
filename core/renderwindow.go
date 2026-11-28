@@ -137,6 +137,10 @@ type renderWindow struct {
 	// [renderWindow.wake]) since the start of the last render pass.
 	paintWanted atomic.Bool
 
+	// occludedRetrying is whether the window is to render again after
+	// [occludedRetry], as it was occluded (see [renderWindow.renderAsync]).
+	occludedRetrying atomic.Bool
+
 	// blinkTimer wakes the window for the next blink of its active
 	// sprites while it is idle (see [renderWindow.idleUntilBlink]).
 	blinkTimer *time.Timer
@@ -168,6 +172,15 @@ func newRenderWindow(name, title string, opts *system.NewWindowOptions) *renderW
 	w.SystemWindow.SetCloseReqFunc(func(win system.Window) {
 		rc := w.renderContext()
 		rc.Lock()
+		if w.hidesOnClose() && !system.TheApp.IsQuitting() {
+			rc.Unlock()
+			if TheApp.SystemPlatform() == system.MacOS {
+				win.Hide()
+			} else {
+				win.Minimize()
+			}
+			return
+		}
 		w.flags.SetFlag(true, winClosing)
 		// ensure that everyone is closed first
 		for _, st := range w.mains.stack.Values {
@@ -184,6 +197,17 @@ func newRenderWindow(name, title string, opts *system.NewWindowOptions) *renderW
 		win.Close()
 	})
 	return w
+}
+
+// hidesOnClose returns whether the window is hidden instead of closed
+// when it is closed, as its first main stage has [Stage.HideOnClose].
+// It must be called with the [renderContext] locked.
+func (w *renderWindow) hidesOnClose() bool {
+	if w.mains.stack.Len() == 0 {
+		return false
+	}
+	st := w.mains.stack.Values[0]
+	return st != nil && st.HideOnClose
 }
 
 // MainScene returns the current [renderWindow.mains] top Scene,
@@ -906,6 +930,10 @@ func (w *renderWindow) renderWindow() {
 	}
 }
 
+// occludedRetry is how often a window checks whether it is still occluded
+// (hidden), so that the GPU does not draw it (see [renderWindow.renderAsync]).
+const occludedRetry = 100 * time.Millisecond
+
 // renderAsync is the implementation of the main render pass,
 // which is usually called in a goroutine.
 // It calls the Compose function on the given composer.
@@ -919,8 +947,45 @@ func (w *renderWindow) renderAsync(cp composer.Composer) {
 	// fmt.Println("start compose")
 	cp.Compose()
 	// pr.End()
+	occluded := isOccluded(cp)
 	w.SystemWindow.Unlock()
+	// Nothing was drawn while the window is occluded (hidden), which can
+	// last until it is shown, without an event: so it is idle, and checks
+	// every occludedRetry whether it still is, which is much cheaper than
+	// rendering, to render again once it is not.
+	if occluded {
+		w.flags.SetFlag(true, winRenderSkipped)
+		w.goIdle()
+		if !w.occludedRetrying.Swap(true) { // (one retry at a time)
+			time.AfterFunc(occludedRetry, func() { w.retryOccluded(cp) })
+		}
+	}
 	w.winRenderCounter.Add(-1)
+}
+
+// isOccluded returns whether the given composer did not draw, as its
+// window is occluded (hidden), if it can tell (see [gpu.Surface.Occluded]).
+func isOccluded(cp composer.Composer) bool {
+	od, ok := cp.(interface{ Occluded() bool })
+	return ok && od.Occluded()
+}
+
+// retryOccluded wakes the window, to render it again, once the given
+// composer of it is no longer occluded, checking again after
+// occludedRetry while it is (see [renderWindow.renderAsync]).
+func (w *renderWindow) retryOccluded(cp composer.Composer) {
+	if !w.SystemWindow.Lock() { // closed
+		w.occludedRetrying.Store(false)
+		return
+	}
+	occluded := isOccluded(cp)
+	w.SystemWindow.Unlock()
+	if occluded {
+		time.AfterFunc(occludedRetry, func() { w.retryOccluded(cp) })
+		return
+	}
+	w.occludedRetrying.Store(false)
+	w.SystemWindow.PaintWake()
 }
 
 // RenderSource returns the [render.Render] state from the [Scene.Painter].

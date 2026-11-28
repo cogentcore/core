@@ -4,10 +4,32 @@ package coresymbols
 
 import (
 	p_cogentcore_org_core_text_text "cogentcore.org/core/text/text"
+	"github.com/cogentcore/mvm/genshim"
 	"reflect"
 )
 
 var _ = register(func() {
+	genshim.Register("cogentcore.org/core/text/text", `package text
+
+import colors "cogentcore.org/core/colors"
+import enums "cogentcore.org/core/enums"
+import styleprops "cogentcore.org/core/styles/styleprops"
+
+func AlignProperty[T any](getField func(obj *T) enums.EnumSetter) styleprops.Func {
+	f := styleprops.Enum(Start, getField)
+	return func(obj any, key string, val any, parent any, cc colors.Context) {
+		if s, ok := val.(string); ok {
+			switch s {
+			case "left":
+				val = "start"
+			case "right":
+				val = "end"
+			}
+		}
+		f(obj, key, val, parent, cc)
+	}
+}
+`, []string{"Start"})
 	add(map[string]map[string]reflect.Value{
 		"cogentcore.org/core/text/text": {
 			"Aligns":            reflect.ValueOf((*p_cogentcore_org_core_text_text.Aligns)(nil)),

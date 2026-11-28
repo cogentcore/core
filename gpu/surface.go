@@ -7,10 +7,9 @@ package gpu
 import (
 	"image"
 	"sync"
-	"time"
+	"sync/atomic"
 
 	"cogentcore.org/core/base/errors"
-	"cogentcore.org/core/system"
 	"github.com/oliverbestmann/webgpu/wgpu"
 )
 
@@ -50,6 +49,14 @@ type Surface struct {
 	// we own until Present (see [wgpu.Surface.GetCurrentTexture]).
 	// It belongs to the surface, so it is released, not destroyed.
 	curSurfaceTexture *wgpu.Texture
+
+	// occluded is whether the surface was occluded (hidden) when
+	// [Surface.GetCurrentTexture] was last called (see [Surface.Occluded]).
+	occluded atomic.Bool
+
+	// pending is the texture that [Surface.Occluded] got when the surface
+	// was no longer occluded, for the next [Surface.GetCurrentTexture].
+	pending *wgpu.SurfaceTexture
 
 	sync.Mutex
 }
@@ -118,29 +125,31 @@ func (sf *Surface) Size() image.Point {
 
 // GetCurrentTexture returns a TextureView that is the current
 // target for rendering. The TextureView can be nil AND the err
-// also nil, in which case the surface needs to be reconfigured,
+// also nil, in which case nothing is to be rendered: the surface
+// needs to be reconfigured, or it is occluded (see [Surface.Occluded]).
 func (sf *Surface) GetCurrentTexture() (*wgpu.TextureView, error) {
 	sf.Lock() // we remain locked until submit!
 	var stexture wgpu.SurfaceTexture
-	for {
+	if sf.pending != nil {
+		stexture = *sf.pending
+		sf.pending = nil
+	} else {
 		var err error
 		stexture, err = sf.surface.TryGetCurrentTexture()
 		if errors.Log(err) != nil {
 			sf.Unlock()
 			return nil, err
 		}
-		if stexture.Status == wgpu.SurfaceGetCurrentTextureStatusOccluded {
-			time.Sleep(16 * time.Millisecond)
-			if system.TheApp != nil {
-				system.TheApp.RunOnMain(func() {
-					GLFWPollEvents()
-				})
-			} else {
-				GLFWPollEvents()
-			}
-			continue
-		}
-		break
+	}
+	// An occluded surface (as of a window that is covered, or on another
+	// space) has no texture until it is shown again. The frame is skipped,
+	// instead of waiting for it, as the caller can hold the lock of its
+	// window, which other windows then wait on, such as to open a new one.
+	occluded := stexture.Status == wgpu.SurfaceGetCurrentTextureStatusOccluded
+	sf.occluded.Store(occluded)
+	if occluded {
+		sf.Unlock()
+		return nil, nil
 	}
 	texture, ok := stexture.Get()
 	if !ok {
@@ -166,6 +175,42 @@ func (sf *Surface) GetCurrentTexture() (*wgpu.TextureView, error) {
 	sf.curSurfaceTexture = texture
 	sf.curTexture = view
 	return view, nil
+}
+
+// Occluded returns whether the surface is occluded (hidden), as it was
+// when [Surface.GetCurrentTexture] was last called, so that nothing was
+// rendered: the frame is to be rendered again once it is shown. While it
+// was, it checks whether it still is, which is much cheaper than rendering
+// to find out; the texture that it gets when it is not is kept for the next
+// [Surface.GetCurrentTexture].
+func (sf *Surface) Occluded() bool {
+	if !sf.occluded.Load() {
+		return false
+	}
+	sf.Lock()
+	defer sf.Unlock()
+	if sf.pending != nil || sf.surface == nil {
+		return false
+	}
+	stexture, err := sf.surface.TryGetCurrentTexture()
+	if err != nil { // (rendering reports it)
+		return false
+	}
+	if stexture.Status == wgpu.SurfaceGetCurrentTextureStatusOccluded {
+		return true
+	}
+	sf.pending = &stexture
+	sf.occluded.Store(false)
+	return false
+}
+
+// releasePending releases the texture got by [Surface.Occluded], if it
+// was not used, as the surface is changed. It must be called locked.
+func (sf *Surface) releasePending() {
+	if sf.pending != nil && sf.pending.Texture != nil {
+		sf.pending.Texture.Release()
+	}
+	sf.pending = nil
 }
 
 // Present is the final step for showing the rendered texture to the window.
@@ -231,6 +276,7 @@ func (sf *Surface) Config() {
 func (sf *Surface) Reconfig() bool {
 	sf.Lock()
 	defer sf.Unlock()
+	sf.releasePending()
 	sf.Config()
 	sf.render.SetSize(sf.Format.Size)
 	return true
@@ -238,10 +284,13 @@ func (sf *Surface) Reconfig() bool {
 
 func (sf *Surface) Release() {
 	sf.render.Release()
+	sf.Lock() // (see [Surface.Occluded])
+	sf.releasePending()
 	if sf.surface != nil {
 		sf.surface.Release()
 		sf.surface = nil
 	}
+	sf.Unlock()
 	if sf.device != nil {
 		sf.device.Release()
 		sf.device = nil

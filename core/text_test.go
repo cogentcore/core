@@ -152,7 +152,6 @@ func TestTextRichTextRebuild(t *testing.T) {
 	b.AsyncLock()
 	scheme := colors.Scheme // the window can set the scheme when it is shown
 	primary := scheme.Primary.Base
-	defer func() { scheme.Primary.Base = primary }()
 	scheme.Primary.Base = colors.Uniform(color.RGBA{200, 30, 30, 255})
 	b.AsyncUnlock()
 	UpdateAll()
@@ -165,6 +164,12 @@ func TestTextRichTextRebuild(t *testing.T) {
 	if rebuilt != colors.ToUniform(scheme.Primary.Base) {
 		t.Errorf("link color %v after a rebuild is not %v", rebuilt, scheme.Primary.Base)
 	}
+
+	// restored with the lock of the window, as it was changed,
+	// while it is still open (and rendering)
+	b.AsyncLock()
+	scheme.Primary.Base = primary
+	b.AsyncUnlock()
 
 	rc := b.Scene.renderContext()
 	rc.Lock()
@@ -192,7 +197,6 @@ func TestUpdateAllOtherWindow(t *testing.T) {
 	b.AsyncLock()
 	scheme := colors.Scheme // the window can set the scheme when it is shown
 	primary := scheme.Primary.Base
-	defer func() { scheme.Primary.Base = primary }()
 	scheme.Primary.Base = colors.Uniform(color.RGBA{30, 160, 30, 255})
 	b.AsyncUnlock()
 	UpdateAll() // as from an event handler of the window of a
@@ -207,6 +211,14 @@ func TestUpdateAllOtherWindow(t *testing.T) {
 	if rebuilt != colors.ToUniform(scheme.Primary.Base) {
 		t.Errorf("link color %v after a rebuild is not %v", rebuilt, scheme.Primary.Base)
 	}
+
+	// restored with the locks of both windows, as it was changed, while
+	// they are still open (and rendering)
+	a.AsyncLock()
+	b.AsyncLock()
+	scheme.Primary.Base = primary
+	b.AsyncUnlock()
+	a.AsyncUnlock()
 
 	for _, bd := range []*Body{a, b} {
 		rc := bd.Scene.renderContext()
