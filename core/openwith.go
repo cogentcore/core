@@ -26,13 +26,14 @@ func OpenWithMenuItems(m *Scene, file string) {
 	}
 	NewButton(m).SetText("Open with").SetIcon(icons.Open).
 		SetMenu(func(m *Scene, pos image.Point) {
+			ctx := mainContext(m)
 			for _, app := range as {
 				text := app.Name
 				if app.Default {
 					text += " (default)"
 				}
 				NewButton(m).SetText(text).OnClick(func(e events.Event) {
-					ErrorSnackbar(m, apps.OpenWith(file, app))
+					ErrorSnackbar(ctx, apps.OpenWith(file, app))
 				})
 			}
 			if len(as) > 0 {
@@ -49,6 +50,15 @@ func OpenWithMenuItems(m *Scene, file string) {
 		OnClick(func(e events.Event) {
 			changeDefaultApp(m, file, as)
 		})
+}
+
+// mainContext returns the scene of the main stage of the given context,
+// which outlasts a menu the context is in.
+func mainContext(ctx Widget) Widget {
+	if st := ctx.AsWidget().Scene.Stage; st != nil && st.Main != nil && st.Main.Scene != nil {
+		return st.Main.Scene
+	}
+	return ctx
 }
 
 // otherApps is the text of the choices of all of the apps.
@@ -100,6 +110,7 @@ func chosenApp(ch *Chooser) (apps.App, bool) {
 // openWithOther shows a dialog to choose one of all of the apps
 // to open the given file with.
 func openWithOther(ctx Widget, file string) {
+	ctx = mainContext(ctx)
 	d := NewBody("Open with")
 	NewText(d).SetType(TextSupporting).
 		SetText("The app to open " + filepath.Base(file) + " with: it may not open this type of file")
@@ -118,6 +129,7 @@ func openWithOther(ctx Widget, file string) {
 // changeDefaultApp shows a dialog to choose the default app for the type of
 // the given file from the given apps that can open it, or from all of them.
 func changeDefaultApp(ctx Widget, file string, as []apps.App) {
+	ctx = mainContext(ctx)
 	d := NewBody("Default app")
 	typ := filepath.Ext(file)
 	if typ == "" {
