@@ -62,9 +62,20 @@ func (ed *Base) visSizeFromAlloc() {
 		asz.Y -= sbw
 	}
 	ed.visSizeAlloc = asz
-	ed.visSize.Y = int(math32.Floor(float32(asz.Y) / ed.charSize.Y))
-	ed.visSize.X = int(math32.Floor(float32(asz.X) / ed.charSize.X))
+	ed.visSize.Y = visChars(asz.Y, ed.charSize.Y)
+	ed.visSize.X = visChars(asz.X, ed.charSize.X)
 	// fmt.Println("vis size:", ed.visSize, "alloc:", asz, "charSize:", ed.charSize, "grow:", sty.Grow)
+}
+
+// visChars returns the number of characters of the given size that fit in
+// the given allocated size, which is 0 if either is not positive: the
+// conversion of NaN or -Inf (as from a char size of 0 before styling) to
+// int is MinInt64 on amd64, which made a slice of negative length.
+func visChars(alloc, char float32) int {
+	if alloc <= 0 || char <= 0 {
+		return 0
+	}
+	return int(math32.Floor(alloc / char))
 }
 
 // layoutAllLines uses the visSize width to update the line wrapping
