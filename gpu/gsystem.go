@@ -214,6 +214,14 @@ func (sy *GraphicsSystem) beginRenderPass() (*Render, *wgpu.TextureView, error) 
 	rd := sy.Renderer
 	view, err := rd.GetCurrentTexture()
 	if view == nil || errors.Log(err) != nil {
+		// Nothing is rendered, as the surface is occluded (see
+		// [Surface.GetCurrentTexture]), but the writes to the buffers and
+		// textures for this frame were made already: they are submitted,
+		// with no commands, so that they are done and their staging memory
+		// is freed. The queue keeps them until a submit, so they piled up
+		// with every frame of a window that stayed covered (gigabytes in
+		// seconds, for a window updated continuously).
+		sy.device.Queue.Submit()
 		return nil, nil, err
 	}
 	cmd, err := sy.NewCommandEncoder()

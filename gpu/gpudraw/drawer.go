@@ -143,6 +143,9 @@ func (dw *Drawer) End() {
 // (hidden) at the last draw, so that nothing was drawn (see
 // [gpu.Surface.Occluded]).
 func (dw *Drawer) Occluded() bool {
+	if dw.System == nil { // released, as when the app quits
+		return false
+	}
 	sf, ok := dw.System.Renderer.(*gpu.Surface)
 	return ok && sf.Occluded()
 }
