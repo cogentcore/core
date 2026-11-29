@@ -106,6 +106,117 @@ static void sendDragMove(NSView* view, id<NSDraggingInfo> sender, bool leave) {
 	macDragMove([view window], leave, p.x, p.y, [NSEvent modifierFlags], [sender draggingSource] != nil);
 }
 
+// dropDirectory returns a new directory for the files of a drop that
+// are written for it: those promised by the app they are dragged from,
+// as images dragged from a web browser. They are left there for the
+// system to clean up, since the app gets them after the drop.
+static NSURL* dropDirectory(void) {
+	NSString* name = [@"cogent-drop-" stringByAppendingString:[[NSUUID UUID] UUIDString]];
+	NSURL* dir = [NSURL fileURLWithPath:[NSTemporaryDirectory() stringByAppendingPathComponent:name] isDirectory:YES];
+	if (![[NSFileManager defaultManager] createDirectoryAtURL:dir withIntermediateDirectories:YES attributes:nil error:nil]) {
+		return nil;
+	}
+	return dir;
+}
+
+// sendDropFiles sends a drop of the given files on the given window,
+// at the given location, unless the window has closed.
+static void sendDropFiles(NSWindow* win, NSPoint p, bool fromApp, NSArray<NSString*>* paths) {
+	NSUInteger n = [paths count];
+	if (n == 0 || !macDragWindowOpen(win)) {
+		return;
+	}
+	char** files = (char**)calloc(n, sizeof(char*));
+	for (NSUInteger i = 0; i < n; i++) {
+		files[i] = (char*)[paths[i] fileSystemRepresentation];
+	}
+	macDragDrop(win, p.x, p.y, [NSEvent modifierFlags], fromApp, files, (int)n, NULL, 0);
+	free(files);
+}
+
+// dropPromised takes a drop of files promised by the app they are dragged
+// from (as images from Chrome), which are written to a new directory,
+// and then dropped as files, once all of them are written.
+static BOOL dropPromised(NSView* view, id<NSDraggingInfo> sender, NSPoint p) {
+	NSPasteboard* pb = [sender draggingPasteboard];
+	NSArray<NSFilePromiseReceiver*>* promises = [pb readObjectsForClasses:@[[NSFilePromiseReceiver class]] options:nil];
+	if ([promises count] == 0) {
+		return NO;
+	}
+	NSURL* dir = dropDirectory();
+	if (dir == nil) {
+		return NO;
+	}
+	NSWindow* win = [[view window] retain];
+	bool fromApp = [sender draggingSource] != nil;
+	NSMutableArray<NSString*>* paths = [[NSMutableArray alloc] init];
+	NSOperationQueue* queue = [[NSOperationQueue alloc] init];
+	dispatch_group_t group = dispatch_group_create();
+	for (NSFilePromiseReceiver* r in promises) {
+		NSUInteger nfiles = MAX([[r fileNames] count], (NSUInteger)1);
+		for (NSUInteger i = 0; i < nfiles; i++) {
+			dispatch_group_enter(group);
+		}
+		__block NSUInteger left = nfiles;
+		[r receivePromisedFilesAtDestination:dir options:@{} operationQueue:queue reader:^(NSURL* url, NSError* err) {
+			@synchronized (paths) {
+				if (err == nil && url != nil) {
+					[paths addObject:[url path]];
+				} else if (err != nil) {
+					NSLog(@"Cogent Core: a dropped file was not received: %@", err);
+				}
+				if (left == 0) {
+					return; // more than it said
+				}
+				left--;
+			}
+			dispatch_group_leave(group);
+		}];
+	}
+	dispatch_group_notify(group, dispatch_get_main_queue(), ^{
+		sendDropFiles(win, p, fromApp, [paths sortedArrayUsingSelector:@selector(compare:)]);
+		[paths release];
+		[queue release];
+		[win release];
+	});
+	return YES;
+}
+
+// dropImage takes a drop of image data (as from Safari), which is written
+// as a PNG file to a new directory, named as the file of its URL, if any,
+// and then dropped as that file.
+static BOOL dropImage(NSView* view, id<NSDraggingInfo> sender, NSPoint p) {
+	NSPasteboard* pb = [sender draggingPasteboard];
+	NSData* data = [pb dataForType:NSPasteboardTypePNG];
+	if (data == nil) {
+		NSData* tiff = [pb dataForType:NSPasteboardTypeTIFF];
+		if (tiff == nil) {
+			return NO;
+		}
+		NSBitmapImageRep* rep = [NSBitmapImageRep imageRepWithData:tiff];
+		data = [rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
+		if (data == nil) {
+			return NO;
+		}
+	}
+	NSString* name = @"image";
+	NSURL* src = [NSURL URLFromPasteboard:pb];
+	NSString* last = [[src lastPathComponent] stringByDeletingPathExtension];
+	if ([last length] > 0 && ![last isEqualToString:@"/"]) {
+		name = last;
+	}
+	NSURL* dir = dropDirectory();
+	if (dir == nil) {
+		return NO;
+	}
+	NSURL* file = [dir URLByAppendingPathComponent:[name stringByAppendingPathExtension:@"png"]];
+	if (![data writeToURL:file atomically:YES]) {
+		return NO;
+	}
+	sendDropFiles([view window], p, [sender draggingSource] != nil, @[[file path]]);
+	return YES;
+}
+
 // CogentDragDest has the dragging destination methods that are
 // copied to GLFWContentView, where self is the view.
 @interface CogentDragDest : NSView
@@ -149,7 +260,7 @@ static void sendDragMove(NSView* view, id<NSDraggingInfo> sender, bool leave) {
 		mime = [pb dataForType:cogentMimeType];
 	}
 	if (n == 0 && mime == nil) {
-		return NO;
+		return dropPromised(self, sender, p) || dropImage(self, sender, p);
 	}
 	macDragDrop([self window], p.x, p.y, [NSEvent modifierFlags], [sender draggingSource] != nil, files, (int)n, (void*)[mime bytes], (int)[mime length]);
 	free(files);
@@ -179,7 +290,9 @@ void registerDrag(void* nswin) {
 		dragSource = [[CogentDragSource alloc] init];
 	});
 	NSView* view = [(NSWindow*)nswin contentView];
-	[view registerForDraggedTypes:@[NSPasteboardTypeFileURL, NSPasteboardTypeURL, cogentMimeType]];
+	NSMutableArray* types = [NSMutableArray arrayWithArray:@[NSPasteboardTypeFileURL, NSPasteboardTypeURL, NSPasteboardTypePNG, NSPasteboardTypeTIFF, cogentMimeType]];
+	[types addObjectsFromArray:[NSFilePromiseReceiver readableDraggedTypes]];
+	[view registerForDraggedTypes:types];
 }
 
 // startDrag starts a drag from the given window, at the current mouse
