@@ -790,6 +790,22 @@ func (w *renderWindow) renderWindow() {
 		return
 	}
 
+	// A hidden (closed with HideOnClose) or minimized window is not updated:
+	// an update renders the scenes into their painters, whose render lists
+	// are only taken (and reset) when the window is drawn, so they would
+	// grow with every update until it is shown again, and then be drawn all
+	// at once (taking minutes, for an app updated for hours while hidden).
+	// The updates stay pending (in the flags of the scenes and widgets)
+	// until it is shown again.
+	if !w.isVisible() || w.SystemWindow.Is(system.Minimized) {
+		if DebugSettings.WindowRenderTrace {
+			log.Printf("RenderWindow: skipping update on inactive / minimized window: %v\n", w.name)
+		}
+		// it is woken by the events of being shown again
+		w.goIdle()
+		return
+	}
+
 	rc := w.renderContext()
 	rc.Lock()
 	defer func() {
@@ -829,14 +845,6 @@ func (w *renderWindow) renderWindow() {
 			}
 			return
 		}
-	}
-	if !w.isVisible() || w.SystemWindow.Is(system.Minimized) {
-		if DebugSettings.WindowRenderTrace {
-			log.Printf("RenderWindow: skipping update on inactive / minimized window: %v\n", w.name)
-		}
-		// it is woken by the events of being shown again
-		w.goIdle()
-		return
 	}
 
 	if DebugSettings.WindowRenderTrace {

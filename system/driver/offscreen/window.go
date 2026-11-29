@@ -5,6 +5,7 @@
 package offscreen
 
 import (
+	"cogentcore.org/core/events"
 	"cogentcore.org/core/system"
 	"cogentcore.org/core/system/composer"
 	"cogentcore.org/core/system/driver/base"
@@ -46,6 +47,7 @@ func (w *Window) IsClosed() bool {
 // [system.Minimized], as there is nothing to show, for testing.
 func (w *Window) Hide() {
 	w.Flgs.SetFlag(true, system.Minimized)
+	w.Events().Window(events.WinMinimize)
 }
 
 // Minimize minimizes the window, as [Window.Hide].
@@ -56,4 +58,5 @@ func (w *Window) Minimize() {
 // Raise shows the window again, after [Window.Hide] or [Window.Minimize].
 func (w *Window) Raise() {
 	w.Flgs.SetFlag(false, system.Minimized)
+	w.Events().Window(events.WinShow) // (wakes it, to render what is pending)
 }
