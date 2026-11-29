@@ -51,3 +51,24 @@ func TestListEventsBeforeGrid(t *testing.T) {
 		}, typ.String())
 	}
 }
+
+// TestListDropIndex checks that [ListBase.SetDropIndex] highlights the row
+// of the item, as selected and hovered, until it is unset.
+func TestListDropIndex(t *testing.T) {
+	b := NewBody()
+	sl := []string{"a", "b", "c"}
+	ls := NewList(b).SetSlice(&sl)
+	RenderImage(b, Locked(b, func() {
+		lg := ls.ListGrid
+		cell := func(row int) Widget {
+			w, _ := ls.rowFirstWidget(row)
+			return w
+		}
+		assert.Equal(t, lg.bgStripe, lg.ChildBackground(cell(1)))
+		ls.SetDropIndex(1)
+		assert.Equal(t, lg.bgHoverSelectStripe, lg.ChildBackground(cell(1)))
+		assert.Equal(t, lg.Styles.ActualBackground, lg.ChildBackground(cell(0)))
+		ls.SetDropIndex(-1)
+		assert.Equal(t, lg.bgStripe, lg.ChildBackground(cell(1)))
+	}))
+}
