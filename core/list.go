@@ -2271,6 +2271,11 @@ func (lg *ListGrid) SizeFromChildren(iter int, pass LayoutPasses) math32.Vector2
 	// fmt.Println("VisRows:", sg.VisRows, "rh:", sg.RowHeight, "ht:", minHt)
 	// visHt := sg.RowHeight * float32(sg.VisRows)
 	csz.Y = minHt
+	// room for the vertical scrollbar, which would otherwise be taken from
+	// the width of the rows, which then overflow (see [Frame.ManageOverflow])
+	if lg.HasScroll[math32.Y] {
+		csz.X += math32.Ceil(lg.Styles.ScrollbarWidth.Dots)
+	}
 	return csz
 }
 
