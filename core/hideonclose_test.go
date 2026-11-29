@@ -46,3 +46,44 @@ func TestHideOnClose(t *testing.T) {
 	}
 	assert.True(t, sw.IsClosed(), "closed without HideOnClose")
 }
+
+// TestHiddenNotUpdated tests that the scenes of a hidden window are not
+// updated, so that their renders do not pile up, as they are only taken
+// when the window is drawn (an app updated for hours while hidden then took
+// minutes to draw them all when it was shown, holding the window lock), and
+// that the updates are made once it is shown again.
+func TestHiddenNotUpdated(t *testing.T) {
+	b := NewBody("hidden-not-updated")
+	tx := NewText(b).SetText("Hello")
+	b.NewWindow().SetHideOnClose(true).Run()
+	b.AsyncLock()
+	w := b.Scene.RenderWindow()
+	b.AsyncUnlock()
+	require.NotNil(t, w)
+	sw := w.SystemWindow
+	sw.CloseReq() // hidden
+	require.False(t, sw.IsVisible(), "hidden")
+
+	for i := range 20 {
+		b.AsyncLock()
+		tx.SetText("Hello " + string(rune('a'+i))).UpdateRender()
+		b.AsyncUnlock()
+		time.Sleep(5 * time.Millisecond)
+	}
+	time.Sleep(100 * time.Millisecond)
+	b.AsyncLock()
+	assert.Empty(t, b.Scene.Painter.State.Render, "nothing rendered while hidden")
+	assert.True(t, b.Scene.hasFlag(sceneNeedsRender) || b.Scene.hasFlag(sceneNeedsLayout), "still to be rendered")
+	b.AsyncUnlock()
+
+	sw.Raise()
+	assert.Eventually(t, func() bool {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		return !b.Scene.hasFlag(sceneNeedsRender) && !b.Scene.hasFlag(sceneNeedsLayout)
+	}, 5*time.Second, 10*time.Millisecond, "rendered once shown")
+	b.AsyncLock()
+	b.Scene.Stage.HideOnClose = false
+	b.AsyncUnlock()
+	sw.CloseReq()
+}

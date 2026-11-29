@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"cogentcore.org/core/base/elide"
@@ -640,10 +641,11 @@ func (tx *Text) minContentWidth() float32 {
 
 // longestWordWidth returns the width of the longest word (by its number of
 // characters) of the given text in the given style, which is the
-// min-content width of the text when it wraps.
+// min-content width of the text when it wraps. Words are separated by the
+// spaces that lines break at: no-break spaces join them.
 func longestWordWidth(sc *Scene, st *styles.Style, txt string) float32 {
 	longest := ""
-	for w := range strings.FieldsSeq(txt) {
+	for w := range strings.FieldsFuncSeq(txt, isBreakSpace) {
 		if utf8.RuneCountInString(w) > utf8.RuneCountInString(longest) {
 			longest = w
 		}
@@ -654,6 +656,16 @@ func longestWordWidth(sc *Scene, st *styles.Style, txt string) float32 {
 	sty, tsty := st.NewRichText()
 	lines := sc.TextShaper().WrapLines(rich.NewText(sty, []rune(longest)), sty, tsty, math32.Vec2(1e6, 1e6))
 	return math32.Ceil(lines.Bounds.Size().X)
+}
+
+// isBreakSpace returns whether the rune is a space that lines can break at,
+// which is not a no-break space.
+func isBreakSpace(r rune) bool {
+	switch r {
+	case '\u00a0', '\u2007', '\u202f': // no-break, figure, and narrow no-break
+		return false
+	}
+	return unicode.IsSpace(r)
 }
 
 // wrapsToWidth returns whether the text is laid out in the width that it

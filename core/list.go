@@ -192,6 +192,10 @@ type ListBase struct { //core:no-new
 	// currently hovered row
 	hoverRow int
 
+	// dropIndex is the index of the item highlighted as the target of a
+	// drop in progress, or -1 (see [ListBase.SetDropIndex]).
+	dropIndex int
+
 	// draggedIndexes are the indexes of the items being dragged from
 	// the list, which are deleted after a move (see [ListBase.dragStart]).
 	draggedIndexes []int
@@ -256,6 +260,7 @@ func (lb *ListBase) Init() {
 	lb.AddContextMenu(lb.contextMenu)
 	lb.InitSelectedIndex = -1
 	lb.hoverRow = -1
+	lb.dropIndex = -1
 	lb.MinRows = 4
 	lb.ReadOnlyKeyNav = true
 
@@ -1268,6 +1273,24 @@ func (lb *ListBase) selectFocusedRow() {
 }
 
 // indexIsSelected returns the selected status of given slice index
+// SetDropIndex highlights the item at the given index as the target of
+// a drop in progress, as for a folder that dragged files would be dropped
+// into, or no item for -1.
+func (lb *ListBase) SetDropIndex(idx int) {
+	if lb.dropIndex == idx {
+		return
+	}
+	lb.dropIndex = idx
+	lb.NeedsRender()
+}
+
+// rowBackgroundOf returns the background of the row of the given item, at
+// the given row of the grid.
+func (lg *ListGrid) rowBackgroundOf(ls *ListBase, si, row int) image.Image {
+	drop := si == ls.dropIndex
+	return lg.rowBackground(ls.indexIsSelected(si) || drop, si%2 == 1, row == ls.hoverRow || drop)
+}
+
 func (lb *ListBase) indexIsSelected(idx int) bool {
 	if lb.IsReadOnly() && !lb.ReadOnlyMultiSelect {
 		return idx == lb.SelectedIndex
@@ -2406,7 +2429,7 @@ func (lg *ListGrid) ChildBackground(child Widget) image.Image {
 	lg.updateBackgrounds()
 	row, _ := ls.widgetIndex(child)
 	si := row + ls.StartIndex
-	return lg.rowBackground(ls.indexIsSelected(si), si%2 == 1, row == ls.hoverRow)
+	return lg.rowBackgroundOf(ls, si, row)
 }
 
 func (lg *ListGrid) renderStripes() {
@@ -2421,12 +2444,10 @@ func (lg *ListGrid) renderStripes() {
 	rows := lg.layout.Shape.Y
 	cols := lg.layout.Shape.X
 	st := pos
-	offset := 0
 	ls := lg.list()
 	startIndex := 0
 	if ls != nil {
 		startIndex = ls.StartIndex
-		offset = startIndex % 2
 	}
 	for r := range rows {
 		si := r + startIndex
@@ -2445,8 +2466,7 @@ func (lg *ListGrid) renderStripes() {
 		st.Y = miny
 		ssz := sz
 		ssz.Y = ht
-		stripe := (r+offset)%2 == 1
-		sbg := lg.rowBackground(ls.indexIsSelected(si), stripe, r == ls.hoverRow)
+		sbg := lg.rowBackgroundOf(ls, si, r)
 		pc.BlitBox(st, ssz, sbg)
 		st.Y += ht
 	}

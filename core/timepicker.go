@@ -409,7 +409,7 @@ func (ti *TimeInput) Init() {
 					if ti.Time.IsZero() {
 						w.SetText("")
 					} else {
-						w.SetText(ti.Time.Format(SystemSettings.TimeFormat()))
+						w.SetText(timeText(ti.Time))
 					}
 				})
 				w.SetValidator(func() error {
@@ -421,7 +421,7 @@ func (ti *TimeInput) Init() {
 						ti.SendChange()
 						return nil
 					}
-					t, err := time.Parse(SystemSettings.TimeFormat(), w.Text())
+					t, err := time.Parse(SystemSettings.TimeFormat(), strings.ReplaceAll(w.Text(), "\u00a0", " "))
 					if err != nil {
 						return err
 					}
@@ -519,4 +519,14 @@ var durationUnitsMap = map[string]time.Duration{
 	"weeks":        7 * 24 * time.Hour,
 	"months":       30 * 24 * time.Hour,
 	"years":        365 * 24 * time.Hour,
+}
+
+// timeText returns the text of the time of the given time, in the time
+// format of the system settings, with no-break spaces, so that it is not
+// split onto two lines (as in a narrow column of a table, which would make
+// its row taller than the others), while its field can still be narrower
+// than it prefers, down to the width of the time, as when a table is just
+// too narrow.
+func timeText(t time.Time) string {
+	return strings.ReplaceAll(t.Format(SystemSettings.TimeFormat()), " ", "\u00a0")
 }
