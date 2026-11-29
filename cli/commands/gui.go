@@ -69,7 +69,8 @@ func (cs *Commands) updateViews(editor *core.TreeTable) {
 // [Commands.RunDialog]) to run with the given function, or the menu of
 // the entries of a category, or of the subcommands of a command, and which
 // can be dragged to another place in the bar, followed by a button to edit
-// the commands.
+// the commands. An app can add items of its own to the bar, as with
+// [tree.NodeBase.FirstMaker] for items before the commands.
 func (cs *Commands) Bar(parent core.Widget, run RunFunc) *core.Toolbar {
 	tb := core.NewToolbar(parent)
 	tb.SetName("commands")
@@ -78,6 +79,9 @@ func (cs *Commands) Bar(parent core.Widget, run RunFunc) *core.Toolbar {
 	})
 	tb.MoveFunc = func(from, to int) {
 		ens := cs.Entries
+		// the indexes of the items in the bar are those of the entries
+		// after the items of the app, if any (see [entryName])
+		from, to = entryIndexOf(ens, tb, from), entryIndexOf(ens, tb, to)
 		if from < 0 || from >= len(ens) || to < 0 || to >= len(ens) {
 			return
 		}
@@ -92,7 +96,7 @@ func (cs *Commands) Bar(parent core.Widget, run RunFunc) *core.Toolbar {
 	tb.On(events.MouseEnter, func(e events.Event) { go cs.reload() })
 	tb.Maker(func(p *tree.Plan) {
 		for _, en := range cs.Entries {
-			tree.AddAt(p, fmt.Sprintf("entry-%p", en), func(w *core.Button) {
+			tree.AddAt(p, entryName(en), func(w *core.Button) {
 				w.SetType(core.ButtonAction)
 				w.OnClick(func(e events.Event) {
 					switch {
@@ -115,6 +119,23 @@ func (cs *Commands) Bar(parent core.Widget, run RunFunc) *core.Toolbar {
 	cs.views.bars = append(cs.views.bars, tb)
 	cs.views.Unlock()
 	return tb
+}
+
+// entryName returns the name of the button of the given entry in the
+// command bar.
+func entryName(en *Entry) string {
+	return fmt.Sprintf("entry-%p", en)
+}
+
+// entryIndexOf returns the index among the given entries of the entry of
+// the item of the given command bar at the given index, or -1 if it is not
+// that of an entry (as an item of the app).
+func entryIndexOf(ens []*Entry, tb *core.Toolbar, idx int) int {
+	if idx < 0 || idx >= tb.NumChildren() {
+		return -1
+	}
+	name := tb.Child(idx).AsTree().Name
+	return slices.IndexFunc(ens, func(en *Entry) bool { return entryName(en) == name })
 }
 
 // Menu adds the commands to the given menu, as in the command bar (see
