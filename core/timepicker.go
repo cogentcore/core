@@ -327,6 +327,9 @@ func (ti *TimeInput) Init() {
 	style := func(s *styles.Style) {
 		s.Min.X.Em(8)
 		s.Max.X.Em(10)
+		// one line: a narrow column of a table otherwise wraps the time,
+		// making its row taller than the others
+		s.SetTextWrap(false)
 		if ti.IsReadOnly() { // must inherit abilities when read only for table
 			s.Abilities = ti.Styles.Abilities
 		}

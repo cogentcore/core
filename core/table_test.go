@@ -585,3 +585,37 @@ func TestTableHeaderIcons(t *testing.T) {
 		assert.NotNil(t, name, "the other columns have their labels")
 	}))
 }
+
+// TestTableTimeOneLine checks that the cells of a time column of a table
+// too narrow for it stay one line high, instead of wrapping the time,
+// which made their rows taller than the others.
+func TestTableTimeOneLine(t *testing.T) {
+	type row struct {
+		Name    string
+		ModTime time.Time
+	}
+	rows := []row{{"a", time.Date(2026, 11, 28, 9, 0, 0, 0, time.UTC)}, {"b", time.Date(2026, 11, 28, 23, 42, 0, 0, time.UTC)}}
+	b := NewBody()
+	b.Styler(func(s *styles.Style) {
+		s.Min.X.Dp(300)
+		s.Max.X.Dp(300)
+	})
+	tb := NewTable(b).SetSlice(&rows)
+	tb.SetReadOnly(true)
+	RenderImage(b, Locked(b, func() {
+		name := AsWidget(tb.ListGrid.Child(0))
+		h := name.Geom.Size.Actual.Total.Y
+		n := 0
+		for _, c := range tb.ListGrid.Children {
+			ti, ok := c.(*TimeInput)
+			if !ok || ti.Property(ListRowProperty).(int) >= len(rows) {
+				continue
+			}
+			for _, f := range ti.Children {
+				n++
+				assert.Equal(t, h, AsWidget(f).Geom.Size.Actual.Total.Y, "the height of a name")
+			}
+		}
+		assert.Equal(t, 2*len(rows), n, "a date and a time per row")
+	}))
+}
