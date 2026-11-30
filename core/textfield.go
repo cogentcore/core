@@ -536,6 +536,7 @@ func (tf *TextField) SetTrailingIcon(icon icons.Icon, onClick ...func(e events.E
 func (tf *TextField) AddClearButton() *TextField {
 	return tf.SetTrailingIcon(icons.Close, func(e events.Event) {
 		tf.clear()
+		tf.Send(events.Input, e) // as for any other edit
 	})
 }
 
