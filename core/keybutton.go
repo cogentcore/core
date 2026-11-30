@@ -51,6 +51,12 @@ func (kc *KeyChordButton) WidgetValue() any { return &kc.Chord }
 func (kc *KeyChordButton) Init() {
 	kc.Button.Init()
 	kc.SetType(ButtonTonal)
+	kc.OnClick(func(e events.Event) {
+		// A click gives the focus quietly, without the focused state that
+		// the chord needs: it is given with the event, which shows that
+		// the button is waiting for the chord.
+		kc.SetFocus()
+	})
 	kc.OnKeyChord(func(e events.Event) {
 		if !kc.StateIs(states.Focused) {
 			return

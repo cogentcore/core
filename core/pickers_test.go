@@ -12,6 +12,7 @@ import (
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/keymap"
+	"cogentcore.org/core/styles/states"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -112,14 +113,17 @@ func TestTimePicker(t *testing.T) {
 }
 
 // TestKeyChordButton tests that a key chord button records the key
-// chord typed while it has the focus, and clears it from its menu.
+// chord typed while it has the focus, which a click gives it (quietly
+// before, without the focused state, so that it ignored the chords), and
+// clears it from its menu.
 func TestKeyChordButton(t *testing.T) {
 	b := NewBody()
 	kc := NewKeyChordButton(b)
 	AssertRender(t, b, "key-chord-button/basic", Locked(b, func() {
 		SendKey(kc, 'a', key.CodeA, key.Control)
 		assert.Equal(t, "", string(kc.Chord), "not recorded without the focus")
-		kc.SetFocus()
+		kc.Send(events.Click)
+		assert.True(t, kc.StateIs(states.Focused), "focused by a click")
 		SendKey(kc, 'a', key.CodeA, key.Control)
 		assert.Equal(t, "Control+A", string(kc.Chord))
 		assert.Equal(t, kc.Chord.Label(), kc.Text)
