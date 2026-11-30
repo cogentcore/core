@@ -11,6 +11,7 @@ import (
 
 	douceur "github.com/aymerick/douceur/css"
 	"github.com/aymerick/douceur/parser"
+	"github.com/gorilla/css/scanner"
 )
 
 // ImportURL returns the URL and the media query list of the given
@@ -111,10 +112,10 @@ const (
 
 // parseCSSText parses the given style sheet (see [parseCSS]).
 func parseCSSText(style string) *douceur.Stylesheet {
-	style = RemoveStray(style)
 	// (the condition of an @container rule is kept, after containerMark)
 	style = containerRule.ReplaceAllString(style, "@supports "+ContainerMark+"$1{")
 	style = unknownGroupingRule.ReplaceAllString(style, "@supports$1{")
+	style = RemoveStray(style) // last: the parser must get what it leaves
 	if ss, err := parser.Parse(style); err == nil {
 		return ss
 	}
@@ -151,49 +152,53 @@ var groupingRules = []string{"@media", "@supports", "@layer", "@container", "@do
 // rule where rules are expected (at the top level and in the blocks of
 // grouping at-rules such as @media): statements that end with a semicolon
 // but are not at-rules (as "a;b{...}"), and blocks without a selector
-// (as "{a:b}", which CSS-in-JS libraries can make). The parser does not
-// end on these (it does not skip a semicolon in a selector).
+// (as "{a:b}", which CSS-in-JS libraries can make). It also removes blocks
+// in declarations (nested rules, as made by an @media rule cut short by a
+// semicolon in its condition). The parser does not support any of these,
+// and loops forever on a semicolon where a rule is expected. The style
+// sheet is read in the tokens of the parser's own scanner, so that what
+// is in a string, a comment, a url or an escape is never taken for the
+// structure of the style sheet. It ends where the scanner fails, where
+// the parser stops.
 func RemoveStray(style string) string {
 	if !strings.ContainsAny(style, ";{") {
 		return style
 	}
 	type level struct {
-		rules           bool // whether rules are expected (not declarations)
-		stmtIn, stmtOut int  // the start of the current statement in style and out
+		rules   bool   // whether rules are expected (not declarations)
+		stmtOut int    // the start of the current statement in out
+		stmt    []byte // the current statement, without comments
 	}
 	out := make([]byte, 0, len(style))
 	levels := []level{{rules: true}}
-	var quote byte
-	for i := 0; i < len(style); i++ {
-		ch := style[i]
+	skip := 0 // the depth in a block being removed
+	sc := scanner.New(style)
+	for {
+		tok := sc.Next()
+		if tok.Type == scanner.TokenEOF || tok.Type == scanner.TokenError {
+			break
+		}
 		lv := &levels[len(levels)-1]
-		switch {
-		case quote != 0:
-			if ch == '\\' && i+1 < len(style) {
-				out = append(out, ch)
-				i++
-				ch = style[i]
-			} else if ch == quote {
-				quote = 0
+		brace := ""
+		if tok.Type == scanner.TokenChar {
+			brace = tok.Value
+		}
+		if skip > 0 {
+			switch brace {
+			case "{":
+				skip++
+			case "}":
+				skip--
 			}
-		case ch == '"' || ch == '\'':
-			quote = ch
-		case ch == '/' && i+1 < len(style) && style[i+1] == '*':
-			end := strings.Index(style[i+2:], "*/")
-			if end < 0 {
-				end = len(style) - i - 2
-			} else {
-				end += 2
-			}
-			out = append(out, style[i:i+2+end]...)
-			i += 1 + end
 			continue
-		case ch == '{':
-			prelude := strings.TrimSpace(withoutComments(style[lv.stmtIn:i]))
-			if lv.rules && prelude == "" { // skip the block
-				i = blockEnd(style, i)
+		}
+		switch brace {
+		case "{":
+			prelude := strings.TrimSpace(string(lv.stmt))
+			if !lv.rules || prelude == "" { // a nested rule, or no selector
+				skip = 1
 				out = out[:lv.stmtOut]
-				lv.stmtIn, lv.stmtOut = i+1, len(out)
+				lv.stmt = lv.stmt[:0]
 				continue
 			}
 			rules := false
@@ -202,120 +207,73 @@ func RemoveStray(style string) string {
 					rules = true
 				}
 			}
-			out = append(out, ch)
-			levels = append(levels, level{rules: rules, stmtIn: i + 1, stmtOut: len(out)})
-			continue
-		case ch == '}':
-			if len(levels) > 1 {
-				levels = levels[:len(levels)-1]
+			out = append(out, tok.Value...)
+			levels = append(levels, level{rules: rules, stmtOut: len(out)})
+		case "}":
+			if lv.rules && strings.TrimSpace(string(lv.stmt)) != "" {
+				out = out[:lv.stmtOut] // a rule without a block
 			}
-			out = append(out, ch)
+			if len(levels) == 1 { // a stray brace
+				lv.stmtOut, lv.stmt = len(out), lv.stmt[:0]
+				continue
+			}
+			levels = levels[:len(levels)-1]
+			out = append(out, tok.Value...)
 			lv = &levels[len(levels)-1]
-			lv.stmtIn, lv.stmtOut = i+1, len(out)
-			continue
-		case ch == ';':
-			if lv.rules && !strings.HasPrefix(strings.TrimSpace(withoutComments(style[lv.stmtIn:i])), "@") {
+			lv.stmtOut, lv.stmt = len(out), lv.stmt[:0]
+		case ";":
+			if lv.rules && !isAtRule(string(lv.stmt)) {
 				out = out[:lv.stmtOut] // a stray statement
 			} else {
-				out = append(out, ch)
+				out = append(out, tok.Value...)
 			}
-			lv.stmtIn, lv.stmtOut = i+1, len(out)
-			continue
+			lv.stmtOut, lv.stmt = len(out), lv.stmt[:0]
+		default:
+			out = append(out, tok.Value...)
+			if tok.Type != scanner.TokenComment {
+				lv.stmt = append(lv.stmt, tok.Value...)
+			}
 		}
-		out = append(out, ch)
 	}
 	return string(out)
 }
 
-// withoutComments returns the given CSS without its comments.
-func withoutComments(s string) string {
-	for {
-		i := strings.Index(s, "/*")
-		if i < 0 {
-			return s
-		}
-		end := strings.Index(s[i+2:], "*/")
-		if end < 0 {
-			return s[:i]
-		}
-		s = s[:i] + " " + s[i+2+end+2:]
-	}
-}
-
-// blockEnd returns the index of the brace that closes the block that
-// starts at the given index of the given CSS (or the last index).
-func blockEnd(style string, start int) int {
-	depth := 0
-	var quote byte
-	for i := start; i < len(style); i++ {
-		ch := style[i]
-		switch {
-		case quote != 0:
-			switch ch {
-			case '\\':
-				i++
-			case quote:
-				quote = 0
-			}
-		case ch == '"' || ch == '\'':
-			quote = ch
-		case ch == '/' && i+1 < len(style) && style[i+1] == '*':
-			end := strings.Index(style[i+2:], "*/")
-			if end < 0 {
-				return len(style) - 1
-			}
-			i += end + 3
-		case ch == '{':
-			depth++
-		case ch == '}':
-			depth--
-			if depth == 0 {
-				return i
-			}
-		}
-	}
-	return len(style) - 1
+// isAtRule returns whether the given CSS statement is an at-rule: an @
+// followed by a name, as the parser's scanner reads it.
+func isAtRule(stmt string) bool {
+	return scanner.New(strings.TrimSpace(stmt)).Next().Type == scanner.TokenAtKeyword
 }
 
 // topLevelBlocks splits the given style sheet into its top-level rules,
 // at the closing braces (or semicolons of at-rules without blocks) that
-// are not nested, in strings, or in comments.
+// are not nested, read in the tokens of the parser's scanner (see
+// [RemoveStray]).
 func topLevelBlocks(style string) []string {
 	var blocks []string
+	var block []byte
 	depth := 0
-	start := 0
-	var quote byte
-	for i := 0; i < len(style); i++ {
-		ch := style[i]
+	sc := scanner.New(style)
+	for {
+		tok := sc.Next()
+		if tok.Type == scanner.TokenEOF || tok.Type == scanner.TokenError {
+			break
+		}
+		block = append(block, tok.Value...)
+		if tok.Type != scanner.TokenChar {
+			continue
+		}
 		switch {
-		case quote != 0:
-			switch ch {
-			case '\\':
-				i++
-			case quote:
-				quote = 0
-			}
-		case ch == '"' || ch == '\'':
-			quote = ch
-		case ch == '/' && i+1 < len(style) && style[i+1] == '*':
-			end := strings.Index(style[i+2:], "*/")
-			if end < 0 {
-				i = len(style)
-			} else {
-				i += end + 3
-			}
-		case ch == '{':
+		case tok.Value == "{":
 			depth++
-		case ch == '}':
+		case tok.Value == "}":
 			depth--
 			if depth <= 0 {
-				blocks = append(blocks, style[start:i+1])
-				start = i + 1
-				depth = 0
+				blocks = append(blocks, string(block))
+				block, depth = block[:0], 0
 			}
-		case ch == ';' && depth == 0:
-			blocks = append(blocks, style[start:i+1])
-			start = i + 1
+		case tok.Value == ";" && depth == 0:
+			blocks = append(blocks, string(block))
+			block = block[:0]
 		}
 	}
 	return blocks
