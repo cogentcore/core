@@ -13,6 +13,7 @@ import (
 	"image/color"
 
 	"testing"
+	"time"
 
 	"cogentcore.org/core/base/goscript"
 	"cogentcore.org/core/base/iox/imagex"
@@ -21,6 +22,7 @@ import (
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/paint/ppath"
 	"cogentcore.org/core/paint/renderers/rasterx/scan"
+	"github.com/stretchr/testify/assert"
 	"golang.org/x/image/math/fixed"
 )
 
@@ -618,4 +620,76 @@ func TestMultiFunction(t *testing.T) {
 	d.Clear()
 
 	imagex.Assert(t, img, "tmf")
+}
+
+// TestStrokeOutsideRows tests that a dashed and a solid stroke and a fill
+// of a box much taller than the image, as of a grid of photos in a
+// scrolled frame, are drawn as the same part of the box drawn whole, with
+// the parts outside of the image skipped (in the dasher and the scanner),
+// and quickly when it is very tall.
+func TestStrokeOutsideRows(t *testing.T) {
+	draw := func(img *image.RGBA, dy float32, dashes []float32, fill bool) {
+		b := img.Bounds()
+		scanner := scan.NewScanner(scan.NewImgSpanner(img), b.Dx(), b.Dy())
+		d := NewDasher(b.Dx(), b.Dy(), scanner)
+		if fill {
+			d.Filler.SetColor(colors.Uniform(color.RGBA{0, 0, 255, 255}))
+			AddRect(20, 20+dy, 180, 5980+dy, 0, &d.Filler)
+			d.Filler.Draw()
+			d.Filler.Clear()
+		}
+		d.SetStroke(4*64, 4*64, ButtCap, nil, FlatGap, MiterClip, dashes, 0)
+		d.SetColor(colors.Uniform(color.RGBA{255, 0, 0, 255}))
+		AddRect(20, 20+dy, 180, 5980+dy, 0, d)
+		d.Draw()
+		d.Clear()
+	}
+	for _, dashes := range [][]float32{{8, 6}, {5}, nil} {
+		for _, fill := range []bool{false, true} {
+			whole := image.NewRGBA(image.Rect(0, 0, 200, 6000))
+			draw(whole, 0, dashes, fill)
+			part := image.NewRGBA(image.Rect(0, 0, 200, 400))
+			draw(part, -2800, dashes, fill)
+			for y := range 400 {
+				for x := range 200 {
+					if part.RGBAAt(x, y) != whole.RGBAAt(x, y+2800) {
+						t.Fatalf("dashes %v fill %v: different at %d,%d: %v, %v", dashes, fill, x, y, part.RGBAAt(x, y), whole.RGBAAt(x, y+2800))
+					}
+				}
+			}
+		}
+	}
+
+	// very tall, as for 60,000 photos: only the visible part is dashed
+	img := image.NewRGBA(image.Rect(0, 0, 200, 400))
+	scanner := scan.NewScanner(scan.NewImgSpanner(img), 200, 400)
+	d := NewDasher(200, 400, scanner)
+	d.SetStroke(4*64, 4*64, ButtCap, nil, FlatGap, MiterClip, []float32{8, 6}, 0)
+	d.SetColor(colors.Uniform(color.RGBA{255, 0, 0, 255}))
+	start := time.Now()
+	AddRect(20, -6e6, 180, 6e6, 0, d)
+	d.Draw()
+	assert.Less(t, time.Since(start), 20*time.Millisecond, "not each of its dashes")
+	red := 0
+	for y := range 400 {
+		if img.RGBAAt(20, y).R > 0 {
+			red++
+		}
+	}
+	assert.Greater(t, red, 100, "the dashes of the left side")
+	assert.Less(t, red, 300, "with gaps")
+}
+
+// TestFillAboveRows tests that a box from half a pixel above the image to
+// half a pixel into it covers half of the first row, not more: the part
+// above it is not counted in it.
+func TestFillAboveRows(t *testing.T) {
+	img := image.NewRGBA(image.Rect(0, 0, 20, 20))
+	scanner := scan.NewScanner(scan.NewImgSpanner(img), 20, 20)
+	f := NewFiller(20, 20, scanner)
+	f.SetColor(colors.Uniform(color.RGBA{0, 0, 255, 255}))
+	AddRect(5, -0.5, 15, 0.5, 0, f)
+	f.Draw()
+	assert.InDelta(t, 128, int(img.RGBAAt(10, 0).A), 2, "half of the first row")
+	assert.Equal(t, uint8(0), img.RGBAAt(10, 1).A)
 }
