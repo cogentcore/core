@@ -5,7 +5,9 @@
 package textcore
 
 import (
+	"slices"
 	"strings"
+	"time"
 	"unicode"
 
 	"cogentcore.org/core/base/fileinfo"
@@ -268,4 +270,120 @@ func (ed *Editor) spellCheckLineTag(ln int) {
 	ed.Lines.SetTags(ln, ntgs)
 	ed.Lines.MarkupLines(ln, ln)
 	ed.Lines.StartDelayedReMarkup()
+}
+
+// spellCheckDelay is the pause in the changes of a document after which
+// all of its lines are checked (see [Editor.scheduleSpellCheck]).
+var spellCheckDelay = 750 * time.Millisecond
+
+// maxSpellLines is the maximum number of lines of a document that are
+// checked as a whole.
+const maxSpellLines = 10000
+
+// handleSpellCheck checks the spelling of the whole document when its
+// text is set (as when it is opened), shown, or changed.
+func (ed *Editor) handleSpellCheck() {
+	ed.On(events.Show, func(e events.Event) { ed.scheduleSpellCheck() })
+	ed.OnChange(func(e events.Event) { ed.scheduleSpellCheck() })
+	ed.OnInput(func(e events.Event) { ed.scheduleSpellCheck() })
+}
+
+// scheduleSpellCheck checks the spelling of all of the lines of a document
+// after a pause in its changes: the words typed are checked as they are
+// ended, but not the text that is set (as a file opened, or the quoted
+// message of a reply), pasted, or edited elsewhere. The lines are checked
+// in the background, and their tags are set only if there were no changes
+// meanwhile. The word being typed at the cursor is not marked until it is
+// ended, but keeps its mark if it has one.
+func (ed *Editor) scheduleSpellCheck() {
+	if ed.spell == nil || ed.Lines == nil || !ed.Lines.Settings.SpellCorrect || ed.IsReadOnly() ||
+		ed.Lines.FileInfo().Cat != fileinfo.Doc {
+		return
+	}
+	ed.spellGen++
+	gen, lns := ed.spellGen, ed.Lines
+	if ed.spellTimer != nil {
+		ed.spellTimer.Stop()
+	}
+	ed.spellTimer = time.AfterFunc(spellCheckDelay, func() {
+		if spell.Spell == nil || !ed.AsyncLockIfShown() {
+			return
+		}
+		current := gen == ed.spellGen && ed.Lines == lns
+		ed.AsyncUnlock()
+		n := lns.NumLines()
+		if !current || n > maxSpellLines {
+			return
+		}
+		errs := make([]lexer.Line, n)
+		for ln := range n {
+			errs[ln] = spell.CheckLexLine(lns.Line(ln), lns.HiTags(ln))
+		}
+		if !ed.AsyncLockIfShown() {
+			return
+		}
+		defer ed.AsyncUnlock()
+		if gen != ed.spellGen || ed.Lines != lns || lns.NumLines() != n {
+			return // changed meanwhile
+		}
+		ed.setSpellTags(errs)
+	})
+}
+
+// setSpellTags sets the spelling error tags of each line to the given ones,
+// from [Editor.scheduleSpellCheck], updating the markup of the lines whose
+// tags change.
+func (ed *Editor) setSpellTags(errs []lexer.Line) {
+	changed := false
+	for ln, ser := range errs {
+		tags := ed.Lines.AdjustedTags(ln)
+		var old, kept lexer.Line
+		for _, t := range tags {
+			if t.Token.Token == token.TextSpellErr {
+				old = append(old, t)
+			} else {
+				kept = append(kept, t)
+			}
+		}
+		atCursor := func(t lexer.Lex) bool { // the word being typed
+			return ln == ed.CursorPos.Line && t.End == ed.CursorPos.Char
+		}
+		var spell lexer.Line
+		for _, t := range ser {
+			if !atCursor(t) {
+				spell = append(spell, t)
+			}
+		}
+		for _, t := range old {
+			if atCursor(t) {
+				spell = append(spell, t)
+			}
+		}
+		if sameSpans(old, spell) {
+			continue
+		}
+		for _, t := range spell {
+			kept.AddSort(t)
+		}
+		ed.Lines.SetTags(ln, kept)
+		ed.Lines.MarkupLines(ln, ln)
+		changed = true
+	}
+	if changed {
+		ed.NeedsRender()
+	}
+}
+
+// sameSpans returns whether the given tags have the same spans, in any
+// order.
+func sameSpans(a, b lexer.Line) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for _, t := range a {
+		if !slices.ContainsFunc(b, func(u lexer.Lex) bool { return u.Start == t.Start && u.End == t.End }) {
+			return false
+		}
+	}
+	return true
 }
