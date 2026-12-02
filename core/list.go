@@ -200,7 +200,10 @@ type ListBase struct { //core:no-new
 	// the list, which are deleted after a move (see [ListBase.dragStart]).
 	draggedIndexes []int
 
-	// VisibleRows is the total number of rows visible in allocated display size.
+	// VisibleRows is the number of rows of widgets, which is one more than
+	// the rows that fit in the allocated display size (see
+	// [ListBase.shownRows]), for the row partly shown at the bottom when
+	// the top row is partly scrolled out of view.
 	VisibleRows int `set:"-" edit:"-" copier:"-" json:"-" xml:"-"`
 
 	// StartIndex is the starting slice index of visible rows.
@@ -803,11 +806,18 @@ func (lb *ListBase) widgetIndex(w Widget) (row, col int) {
 	return
 }
 
+// shownRows returns the number of rows that fit in the allocated display
+// size, the last one partly, which is one less than the
+// [ListBase.VisibleRows] of widgets.
+func (lb *ListBase) shownRows() int {
+	return max(lb.VisibleRows-1, 1)
+}
+
 // UpdateStartIndex updates StartIndex to fit current view
 func (lb *ListBase) UpdateStartIndex() {
 	sz := lb.This.(Lister).UpdateSliceSize()
-	if sz > lb.VisibleRows {
-		lastSt := sz - lb.VisibleRows
+	if sz > lb.shownRows() {
+		lastSt := sz - lb.shownRows()
 		lb.StartIndex = min(lastSt, lb.StartIndex)
 		lb.StartIndex = max(0, lb.StartIndex)
 	} else {
@@ -1012,19 +1022,31 @@ func (lb *ListBase) indexFromPos(posY int) (int, bool) {
 // This version does not update the slicegrid.
 // Just computes the StartIndex and updates the scrollbar
 func (lb *ListBase) ScrollToIndexNoUpdate(idx int) bool {
+	if !lb.startIndexToShow(idx) {
+		return false
+	}
+	lb.updateScroll()
+	return true
+}
+
+// startIndexToShow sets the [ListBase.StartIndex] so that the given slice
+// index is visible, returning whether it changed, without setting the
+// scroll bar, as when the rows change in size, before the layout in
+// which they do.
+func (lb *ListBase) startIndexToShow(idx int) bool {
 	if lb.VisibleRows == 0 {
 		return false
 	}
 	if idx < lb.StartIndex {
-		lb.StartIndex = idx
-		lb.StartIndex = max(0, lb.StartIndex)
-		lb.updateScroll()
+		lb.StartIndex = max(0, idx)
 		return true
 	}
-	if idx >= lb.StartIndex+(lb.VisibleRows-1) {
-		lb.StartIndex = idx - (lb.VisibleRows - 4)
+	if idx >= lb.StartIndex+(lb.shownRows()-1) {
+		// not past the last start, from which the rows reach the end,
+		// as the scroll bar does not go further (see [ListGrid.updateScroll])
+		lb.StartIndex = idx - (lb.shownRows() - 4)
+		lb.StartIndex = min(lb.StartIndex, lb.SliceSize-lb.shownRows())
 		lb.StartIndex = max(0, lb.StartIndex)
-		lb.updateScroll()
 		return true
 	}
 	return false
@@ -1111,7 +1133,7 @@ func (lb *ListBase) movePageDown(selMode events.SelectModes) int {
 		lb.SelectedIndex = lb.SliceSize - 1
 		return -1
 	}
-	lb.SelectedIndex += lb.VisibleRows
+	lb.SelectedIndex += lb.shownRows()
 	lb.SelectedIndex = min(lb.SelectedIndex, lb.SliceSize-1)
 	lb.SelectIndexEvent(lb.SelectedIndex, selMode)
 	return lb.SelectedIndex
@@ -1135,7 +1157,7 @@ func (lb *ListBase) movePageUp(selMode events.SelectModes) int {
 		lb.SelectedIndex = 0
 		return -1
 	}
-	lb.SelectedIndex -= lb.VisibleRows
+	lb.SelectedIndex -= lb.shownRows()
 	lb.SelectedIndex = max(0, lb.SelectedIndex)
 	lb.SelectIndexEvent(lb.SelectedIndex, selMode)
 	return lb.SelectedIndex
@@ -1909,12 +1931,12 @@ func (lb *ListBase) keyInputReadOnly(kt events.Event) {
 			kt.SetHandled()
 		}
 	case kf == keymap.PageDown:
-		ni := min(idx+lb.VisibleRows-1, lb.SliceSize-1)
+		ni := min(idx+lb.shownRows()-1, lb.SliceSize-1)
 		lb.ScrollToIndex(ni)
 		lb.updateSelectIndex(ni, true, selMode)
 		kt.SetHandled()
 	case kf == keymap.PageUp:
-		ni := max(idx-(lb.VisibleRows-1), 0)
+		ni := max(idx-(lb.shownRows()-1), 0)
 		lb.ScrollToIndex(ni)
 		lb.updateSelectIndex(ni, true, selMode)
 		kt.SetHandled()
@@ -1954,10 +1976,20 @@ func (lb *ListBase) setVisibleRows(n int) {
 	idx, pos, foc := lb.focusedCell()
 	ed := saveEdit(foc)
 	start := lb.StartIndex
+	sel := lb.SelectedIndex
+	selShown := sel >= start && sel < start+lb.shownRows()
 	lb.VisibleRows = n
 	lb.Update()
-	if foc != nil {
+	switch {
+	case foc != nil:
 		lb.keepFocusedItem(idx, pos, ed, foc, true)
+	case selShown && (sel < lb.StartIndex || sel >= lb.StartIndex+lb.shownRows()-1):
+		// the selected item stays in view without the focus, as a new
+		// item whose cell is focused once shown, which shows the virtual
+		// keyboard that shrinks the rows
+		if lb.startIndexToShow(sel) {
+			lb.Update()
+		}
 	}
 	if lb.StartIndex != start {
 		// the scroll bar is set once laid out, before any scrolling
@@ -1986,8 +2018,11 @@ func (lb *ListBase) keepFocusedItem(idx, pos int, ed *cellEdit, foc Widget, scro
 			em.setFocus(nil)
 			return
 		}
-		lb.ScrollToIndexNoUpdate(idx)
+		// the scroll bar is set once laid out, as the rows may be
+		// changing in size
+		lb.startIndexToShow(idx)
 		lb.Update()
+		lb.Defer(lb.updateScroll)
 	}
 	cell := lb.cellOf(idx, pos)
 	if cell == nil {
@@ -2231,15 +2266,17 @@ func (lg *ListGrid) Init() {
 }
 
 // endEdit applies the edit of the text field of a cell with the focus,
-// and clears the focus, as the user starts scrolling the rows: the rows
-// are widgets for other items as they scroll.
+// and clears the focus of any cell, as the user starts scrolling the rows:
+// the rows are widgets for other items as they scroll, and the focus
+// highlight of a cell (as of a check box, focused after the text field
+// before it) would move with its item while scrolling.
 func (lg *ListGrid) endEdit() {
 	if !lg.HasScroll[math32.Y] {
 		return
 	}
 	ls := lg.list()
 	_, _, foc := ls.focusedCell()
-	if _, ok := foc.(*TextField); !ok {
+	if foc == nil {
 		return
 	}
 	commitEdit(foc)
@@ -2262,11 +2299,15 @@ func (lg *ListGrid) SizeFromChildren(iter int, pass LayoutPasses) math32.Vector2
 		// fmt.Println("ListGrid Sizing Error: RowHeight should not be 0!", sg)
 		lg.rowHeight = 42
 	}
+	// the rows that fit, the last one partly, and one more for the row
+	// partly shown at the bottom when the top row is partly scrolled out
+	// of view (see [ListBase.shownRows])
 	allocHt := lg.Geom.Size.Alloc.Content.Y
+	shown := lg.minRows
 	if allocHt > lg.rowHeight {
-		lg.visibleRows = int(math32.Ceil(allocHt / lg.rowHeight))
+		shown = max(int(math32.Ceil(allocHt/lg.rowHeight)), lg.minRows)
 	}
-	lg.visibleRows = max(lg.visibleRows, lg.minRows)
+	lg.visibleRows = shown + 1
 	minHt := lg.rowHeight * float32(lg.minRows)
 	// fmt.Println("VisRows:", sg.VisRows, "rh:", sg.RowHeight, "ht:", minHt)
 	// visHt := sg.RowHeight * float32(sg.VisRows)
@@ -2371,7 +2412,30 @@ func (lg *ListGrid) updateScroll(idx int) {
 		return
 	}
 	sb := lg.Scrolls[math32.Y]
-	sb.SetValue(float32(idx) * lg.rowHeight)
+	// the range is for the current number of items, as for an item just
+	// added, before the layout that sets it, so that the value is not
+	// clamped to the end of the items before it, which would scroll the
+	// rows away from the new item (and its focus)
+	maxSize, _, visPct := lg.ScrollValues(math32.Y)
+	sb.Max = maxSize
+	sb.SetVisiblePercent(visPct)
+	val := float32(idx) * lg.rowHeight
+	// from the last start, the end of the rows is shown, including all of
+	// the last row, which is only partly visible from the start of a row
+	ls := lg.list()
+	if idx > 0 && idx >= ls.SliceSize-ls.shownRows() {
+		val = sb.Max
+	}
+	sb.SetValue(val)
+	// the rows are offset by the part of a row that the value is past the
+	// start, as by [ListGrid.ScrollChanged], which setting the value does
+	// not call: all of the last row is shown at the end
+	quo := sb.Value / lg.rowHeight
+	if int(math32.Floor(quo)) == idx {
+		lg.Geom.Scroll.Y = (float32(idx) - quo) * lg.rowHeight
+		ls.ApplyScenePos()
+		ls.NeedsRender()
+	}
 }
 
 func (lg *ListGrid) updateBackgrounds() {
