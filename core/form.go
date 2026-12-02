@@ -178,7 +178,10 @@ func (fm *Form) Init() {
 			// even if they happen to have the same name. Using the path to index
 			// the structFields ensures safety against any [ShouldDisplayer]
 			// updates (see #1390).
-			valnm := fmt.Sprintf("value-%s-%s", fieldPath, typnm)
+			// The variant re-makes the widget as another type when the value
+			// is shown differently now, as a slice that has become too long
+			// to be shown inline.
+			valnm := fmt.Sprintf("value-%s-%s%s", fieldPath, typnm, valueVariant(f.value, f.field.Tag))
 			readOnlyTag := f.field.Tag.Get("edit") == "-"
 			def, hasDef := f.field.Tag.Lookup("default")
 
@@ -298,7 +301,8 @@ func (fm *Form) Init() {
 						if hasDef || fm.Modified != nil {
 							labelWidget.Update()
 						}
-						if fm.isShouldDisplayer {
+						f := fm.structFields.At(fieldPath)
+						if fm.isShouldDisplayer || fmt.Sprintf("value-%s-%s%s", fieldPath, typnm, valueVariant(f.value, f.field.Tag)) != valnm {
 							fm.Update()
 						}
 					})
