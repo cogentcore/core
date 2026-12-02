@@ -22,6 +22,7 @@ import (
 	"image/color"
 
 	"cogentcore.org/core/colors"
+	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/htmlcore/css"
@@ -1561,4 +1562,119 @@ func TestAcceptFor(t *testing.T) {
 		assert.Equal(t, want, req.Header.Get("Accept"), u)
 		assert.NotContains(t, req.Header.Get("Accept"), "avif", u)
 	}
+}
+
+// TestInlineLinkWidgetsClick tests that clicking on the widgets in an
+// inline link opens it: a button made of a block in a link (as the buttons
+// of emails, with an inline-block div in an a), on its text and on its
+// padding, and an image in a link.
+func TestInlineLinkWidgetsClick(t *testing.T) {
+	b := core.NewBody()
+	b.Styler(func(s *styles.Style) { s.Min.X.Dp(600) })
+	ctx := NewContext()
+	var opened []string
+	ctx.OpenURL = func(url string, e events.Event) { opened = append(opened, url) }
+	img := `data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==`
+	assert.NoError(t, ReadHTMLString(ctx, b, `<div><a href="/verify" style="text-decoration:none">
+<div id="button" style="text-align:center;margin:16px 25px;display:inline-block;border-radius:8px;background-color:rgb(90, 35, 185);padding:16px 24px"><span style="color:rgb(255, 255, 255)">Click to verify</span></div>
+</a></div><p>A <a href="/image"><img id="image" src="`+img+`" width="40" height="40"></a> image.</p>`))
+	var button, linked *core.WidgetBase
+	b.WalkDown(func(n tree.Node) bool {
+		if wb := core.AsWidget(n); wb != nil {
+			if nd, ok := wb.Property("node").(*html.Node); ok {
+				switch GetAttr(nd, "id") {
+				case "button":
+					if _, isText := n.(*core.Text); !isText && button == nil {
+						button = wb
+					}
+				case "image":
+					linked = wb
+				}
+			}
+		}
+		return tree.Continue
+	})
+	require.NotNil(t, button)
+	require.NotNil(t, linked)
+	core.RenderImage(b, core.Locked(b, func() {
+		ev := b.Scene.RenderWindow().SystemWindow.Events()
+		click := func(pos image.Point) {
+			ev.MouseButton(events.MouseDown, events.Left, pos, 0)
+			ev.MouseButton(events.MouseUp, events.Left, pos, 0)
+		}
+		bb := button.Geom.TotalBBox
+		click(image.Pt((bb.Min.X+bb.Max.X)/2, (bb.Min.Y+bb.Max.Y)/2)) // on its text
+		click(image.Pt(bb.Min.X+4, bb.Min.Y+4))                       // on its padding
+		ib := linked.Geom.TotalBBox
+		click(image.Pt((ib.Min.X+ib.Max.X)/2, (ib.Min.Y+ib.Max.Y)/2))
+	}), core.Locked(b, func() {
+		assert.Equal(t, []string{"/verify", "/verify", "/image"}, opened)
+	}))
+}
+
+// TestLinkInfo tests that the widgets of links (a link that is a block,
+// the text in it, a button made of a block in a link, and an image in a
+// link) show the URL in their tooltips and have Copy link in their context
+// menus, which copies it.
+func TestLinkInfo(t *testing.T) {
+	b := core.NewBody()
+	ctx := NewContext()
+	img := `data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==`
+	assert.NoError(t, ReadHTMLString(ctx, b, `<a id="block" href="/block" style="display:block">Block link</a>
+<div><a href="/button"><div id="button" style="display:inline-block;padding:8px"><span>Button</span></div></a></div>
+<p>A <a href="/image"><img id="image" src="`+img+`" width="20" height="20"></a> image.</p><p id="text">See <a href="/text">this</a>.</p>`))
+	want := map[string]string{"block": "/block", "button": "/button", "image": "/image"}
+
+	var widgets []core.Widget
+	b.WalkDown(func(n tree.Node) bool {
+		if w, ok := n.(core.Widget); ok {
+			if nd, ok := w.AsWidget().Property("node").(*html.Node); ok && want[GetAttr(nd, "id")] != "" {
+				widgets = append(widgets, w)
+			}
+		}
+		return tree.Continue
+	})
+	require.Len(t, widgets, 3)
+	var text *core.Text // of the block link
+	widgets[0].AsTree().WalkDown(func(n tree.Node) bool {
+		if tx, ok := n.(*core.Text); ok && text == nil {
+			text = tx
+		}
+		return tree.Continue
+	})
+	require.NotNil(t, text)
+	assert.Equal(t, "/block", text.Tooltip, "the text in the block link")
+	core.RenderImage(b, core.Locked(b, func() {
+		var textLink *core.Text // a link in text, whose tooltip and menu are those of core.Text
+		b.WalkDown(func(n tree.Node) bool {
+			if tx, ok := n.(*core.Text); ok && len(tx.Links) > 0 {
+				textLink = tx
+			}
+			return tree.Continue
+		})
+		if assert.NotNil(t, textLink) {
+			assert.Equal(t, "/text", textLink.Links[0].URL)
+		}
+		for _, w := range widgets {
+			wb := w.AsWidget()
+			href := want[GetAttr(wb.Property("node").(*html.Node), "id")]
+			assert.Equal(t, href, wb.Tooltip, "%T of %s", w, href)
+			m := core.NewScene()
+			for _, f := range wb.ContextMenus {
+				f(m, image.Point{})
+			}
+			var copyLink *core.Button
+			for _, c := range m.Children {
+				if bt, ok := c.(*core.Button); ok && bt.Text == "Copy link" {
+					copyLink = bt
+				}
+			}
+			if !assert.NotNil(t, copyLink, "%T of %s", w, href) {
+				continue
+			}
+			copyLink.Send(events.Click)
+			md := wb.Events().Clipboard().Read([]string{mimedata.TextPlain})
+			assert.Equal(t, href, md.Text(mimedata.TextPlain), "%T of %s", w, href)
+		}
+	}))
 }
