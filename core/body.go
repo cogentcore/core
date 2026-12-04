@@ -46,6 +46,7 @@ func NewBody(name ...string) *Body {
 		// we load the settings in NewBody so that people can
 		// add their own settings to AllSettings first
 		errors.Log(LoadAllSettings())
+		restoreWorkingDir()
 	}
 	bd.SetName(nm)
 	bd.Title = nm

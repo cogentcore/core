@@ -6,6 +6,7 @@ package core
 
 import (
 	"errors"
+	"image"
 	"path/filepath"
 	"testing"
 	"time"
@@ -136,4 +137,28 @@ func waitStageDeleted(b *Body, st *Stage) {
 		}
 		time.Sleep(time.Millisecond)
 	}
+}
+
+// TestSnackbarClosedMenu tests that a snackbar whose context is in a menu
+// that has been closed is shown in the window, instead of panicking.
+func TestSnackbarClosedMenu(t *testing.T) {
+	b := newBodyForSnackbar()
+	NewText(b).SetText("closed menu")
+	AssertRender(t, b, filepath.Join("snackbar", "closed-menu"), func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		menu := NewMenu(func(m *Scene, pos image.Point) {
+			NewButton(m).SetText("Item")
+		}, b, image.Point{})
+		menu.Run()
+		m := menu.Scene
+		if !menu.ClosePopup() {
+			t.Fatal("menu not closed")
+		}
+		ErrorSnackbar(m, errors.New("file not found"))
+		top := b.Scene.Stage.popups.top()
+		if top == nil || top.Type != SnackbarStage {
+			t.Fatal("snackbar not shown in the window")
+		}
+	})
 }

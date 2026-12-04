@@ -169,7 +169,7 @@ type Events struct {
 	dragOS bool
 
 	// dragMoves is whether the last drag moves by default, instead of
-	// copying, as set by its source (see [dragMover]).
+	// copying, as set by its source (see [DragMover]).
 	dragMoves bool
 
 	// dragCopy is whether the drag sprite shows that the drop would copy.
@@ -180,19 +180,19 @@ type Events struct {
 	dragCopyOffset image.Point
 }
 
-// dragMover is implemented by widgets with an option for whether dragging
+// DragMover is implemented by widgets with an option for whether dragging
 // their items moves them by default, instead of copying them, in which
 // case the modifier keys that otherwise move them copy them.
-type dragMover interface {
-	dragMovesDefault() bool
+type DragMover interface {
+	DragMovesDefault() bool
 }
 
 // dragMovesFrom returns whether a drag from the given widget moves by
-// default, as set by it or the first widget above it that is a [dragMover].
+// default, as set by it or the first widget above it that is a [DragMover].
 func dragMovesFrom(w Widget) bool {
 	for n := tree.Node(w); n != nil; n = n.AsTree().Parent {
-		if dm, ok := n.(dragMover); ok {
-			return dm.dragMovesDefault()
+		if dm, ok := n.(DragMover); ok {
+			return dm.DragMovesDefault()
 		}
 	}
 	return false
@@ -339,16 +339,16 @@ func (em *Events) handlePosEvent(e events.Event) {
 			em.setCursorFromStyle()
 			return
 		}
-		if !tree.IsNil(em.slide) {
-			if len(sc.selectedText) > 0 && !em.slide.AsWidget().posInScBBox(pos) {
-				// allow multi-select
-			} else {
-				em.slide.AsWidget().HandleEvent(e)
-				em.slide.AsWidget().Send(events.SlideMove, e)
-				e.SetHandled()
-				em.setCursorFromStyle()
-				return
-			}
+		// A slide continues wherever the mouse moves, as a selection of
+		// text across texts (see [Text.selectTo]), unless a drag of the
+		// widget that was pressed can still start out of it (as for the
+		// index text of a row of a list), which is handled below.
+		if !tree.IsNil(em.slide) && (tree.IsNil(em.dragPress) || em.slide.AsWidget().posInScBBox(pos)) {
+			em.slide.AsWidget().HandleEvent(e)
+			em.slide.AsWidget().Send(events.SlideMove, e)
+			e.SetHandled()
+			em.setCursorFromStyle()
+			return
 		}
 	case events.MouseUp:
 		// a slide of a sprite stops wherever the mouse is released
@@ -552,28 +552,8 @@ func (em *Events) handlePosEvent(e events.Event) {
 			} else if !tree.IsNil(em.slidePress) && em.dragStartCheck(e, TimingSettings.SlideStartTime, TimingSettings.DragStartDistance) {
 				em.cancelRepeatClick()
 				em.cancelLongPress()
-				if em.slide != nil { // out of original bbox
-					var nextSlide Widget
-					for i := n - 1; i >= 0; i-- {
-						w := em.mouseInBBox[i]
-						if _, ok := w.(*Text); ok {
-							nextSlide = w
-							break
-						}
-					}
-					slb := em.slide.AsWidget()
-					if pos.Y > slb.Geom.TotalBBox.Max.Y || pos.X > slb.Geom.TotalBBox.Max.X {
-						ec := e.Clone()
-						ec.AsBase().WhereLocal = slb.Geom.TotalBBox.Max
-						slb.Send(events.SlideMove, ec)
-					}
-					if nextSlide != nil {
-						em.slide = nextSlide
-						slb = em.slide.AsWidget()
-						ec := e.Clone()
-						ec.AsBase().WhereLocal = slb.Geom.TotalBBox.Min
-						slb.Send(events.SlideStart, ec)
-					}
+				if em.slide != nil { // it continues (see above)
+					em.slide.AsWidget().Send(events.SlideMove, e)
 				} else {
 					em.slide = em.slidePress
 					em.slide.AsWidget().Send(events.SlideStart, e)
@@ -1099,22 +1079,29 @@ func (em *Events) dragStartCheck(e events.Event, dur time.Duration, dist int) bo
 // and storing the data for later use during Drop.
 // A drag does not officially start until this is called.
 func (em *Events) DragStart(w Widget, data any, e events.Event) {
+	em.dragStartFrom(w, w, data, e)
+}
+
+// dragStartFrom starts a drag from the given source widget, which gets the
+// events of the drag, as [events.DropDeleteSource], with the image of the
+// given widget, which can be a part of it, as for a row of a list.
+func (em *Events) dragStartFrom(source, image Widget, data any, e events.Event) {
 	ms := em.scene.Stage.Main
 	if ms == nil {
 		return
 	}
-	em.drag = w
+	em.drag = source
 	em.dragData = data
 	em.slide = nil // a drag replaces any slide in progress
 	em.dragFiles = nil
-	if fd, ok := w.(FileDragger); ok {
+	if fd, ok := source.(FileDragger); ok {
 		em.dragFiles = fd.DragFiles()
 	}
 	em.dragOS = false
-	em.dragMoves = dragMovesFrom(w)
+	em.dragMoves = dragMovesFrom(source)
 	em.dragCopy = events.DropModFor(e.Modifiers(), em.dragMoves) == events.DropCopy
 	// TODO: maybe show the number of items being dragged
-	em.dragImage = clone.AsRGBA(gradient.ApplyOpacity(grabRenderFrom(w), 0.5))
+	em.dragImage = clone.AsRGBA(gradient.ApplyOpacity(grabRenderFrom(image), 0.5))
 	em.addDragSprites(e.WindowPos())
 }
 
@@ -1308,12 +1295,14 @@ func (em *Events) DropFinalize(de *events.DragDrop) {
 	if de.DropMod != events.DropMove {
 		return
 	}
-	de.Typ = events.DropDeleteSource
-	de.ClearHandled()
+	// a copy, so that the drop stays handled for the other listeners of it
+	dd := *de
+	dd.Typ = events.DropDeleteSource
+	dd.ClearHandled()
 	// the source can be in another window, for a drop from the operating system
 	src := de.Source.(Widget).AsWidget()
 	src.runInWindow(em.scene.AsWidget(), func() {
-		src.HandleEvent(de)
+		src.HandleEvent(&dd)
 	})
 }
 
@@ -1452,12 +1441,26 @@ func (em *Events) focusNext() bool {
 // that can accept focus after the given item.
 // It returns true if a focus item is found.
 func (em *Events) FocusNextFrom(from Widget) bool {
-	next := widgetNextFunc(from, func(w Widget) bool {
-		wb := w.AsWidget()
-		return wb.IsDisplayable() && !wb.StateIs(states.Disabled) && wb.AbilityIs(abilities.Focusable)
-	})
+	next := widgetNextFunc(from, tabFocusable)
 	em.setFocus(next)
 	return !tree.IsNil(next)
+}
+
+// tabFocusable returns whether the given widget gets the focus when it is
+// moved to the next or previous widget, as with Tab: it is shown, enabled,
+// and focusable, and neither it nor a widget it is in has
+// [abilities.SkipTab].
+func tabFocusable(w Widget) bool {
+	wb := w.AsWidget()
+	if !wb.IsDisplayable() || wb.StateIs(states.Disabled) || !wb.AbilityIs(abilities.Focusable) {
+		return false
+	}
+	for n := tree.Node(w); n != nil; n = n.AsTree().Parent {
+		if pw, ok := n.(Widget); ok && pw.AsWidget().AbilityIs(abilities.SkipTab) {
+			return false
+		}
+	}
+	return true
 }
 
 // focusOnOrNext sets the focus on the given item, or the next one that can
@@ -1508,10 +1511,7 @@ func (em *Events) focusPrev() bool {
 // focusPrevFrom sets the focus on the previous item before the given item
 // (can be nil).
 func (em *Events) focusPrevFrom(from Widget) bool {
-	prev := widgetPrevFunc(from, func(w Widget) bool {
-		wb := w.AsWidget()
-		return wb.IsDisplayable() && !wb.StateIs(states.Disabled) && wb.AbilityIs(abilities.Focusable)
-	})
+	prev := widgetPrevFunc(from, tabFocusable)
 	em.setFocus(prev)
 	return !tree.IsNil(prev)
 }

@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"cogentcore.org/core/base/elide"
@@ -76,6 +77,11 @@ type Text struct {
 	// selectAnchor is the rune index where a selection by sliding started,
 	// which stays an end of the selection as the other end moves.
 	selectAnchor int
+
+	// selectTexts are the texts that a selection by sliding that started in
+	// this text can extend to, in the order of the document (see
+	// [Text.selectTo]), found when it started.
+	selectTexts []*Text
 
 	// highlights are regions that will be highlighted in the text
 	// when rendered. Indexes are into richText.Join() runes.
@@ -321,23 +327,14 @@ func (tx *Text) Init() {
 	tx.On(events.SlideStart, func(e events.Event) {
 		e.SetHandled()
 		tx.SetState(true, states.Sliding)
-		if len(tx.Scene.selectedText) == 0 {
-			tx.SetFocusQuiet()
-		}
+		tx.SetFocusQuiet()
 		// the selection starts where the mouse was pressed, before it moved
 		// far enough to start the slide
-		tx.selectAnchor = tx.pixelToRune(e.StartPos())
-		tx.selectRange.Start = tx.selectAnchor
-		tx.selectRange.End = tx.selectAnchor
-		if !slices.Contains(tx.Scene.selectedText, tx) {
-			tx.Scene.selectedText = append(tx.Scene.selectedText, tx)
-		}
-		tx.NeedsRender()
+		tx.startSelect(tx.pixelToRune(e.StartPos()))
 	})
 	tx.On(events.SlideMove, func(e events.Event) {
 		e.SetHandled()
-		tx.selectUpdate(tx.pixelToRune(e.Pos()))
-		tx.NeedsRender()
+		tx.selectTo(e.Pos())
 	})
 	tx.On(events.SlideStop, func(e events.Event) {
 		if TheApp.SystemPlatform().IsMobile() {
@@ -452,19 +449,7 @@ func (tx *Text) copy() { //types:add
 	if !tx.hasSelection() {
 		return
 	}
-	var sel string
-	if len(tx.Scene.selectedText) > 0 {
-		for _, st := range tx.Scene.selectedText {
-			if len(sel) > 0 {
-				sel += "\n"
-			}
-			sel += string(st.richText.Join()[st.selectRange.Start:st.selectRange.End])
-		}
-	} else {
-		// note: selectRange is in runes, not string indexes.
-		sel = string(tx.richText.Join()[tx.selectRange.Start:tx.selectRange.End])
-	}
-	md := mimedata.NewText(sel)
+	md := mimedata.NewText(tx.selectedText())
 	em := tx.Events()
 	if em != nil {
 		em.Clipboard().Write(md)
@@ -656,10 +641,11 @@ func (tx *Text) minContentWidth() float32 {
 
 // longestWordWidth returns the width of the longest word (by its number of
 // characters) of the given text in the given style, which is the
-// min-content width of the text when it wraps.
+// min-content width of the text when it wraps. Words are separated by the
+// spaces that lines break at: no-break spaces join them.
 func longestWordWidth(sc *Scene, st *styles.Style, txt string) float32 {
 	longest := ""
-	for w := range strings.FieldsSeq(txt) {
+	for w := range strings.FieldsFuncSeq(txt, isBreakSpace) {
 		if utf8.RuneCountInString(w) > utf8.RuneCountInString(longest) {
 			longest = w
 		}
@@ -670,6 +656,16 @@ func longestWordWidth(sc *Scene, st *styles.Style, txt string) float32 {
 	sty, tsty := st.NewRichText()
 	lines := sc.TextShaper().WrapLines(rich.NewText(sty, []rune(longest)), sty, tsty, math32.Vec2(1e6, 1e6))
 	return math32.Ceil(lines.Bounds.Size().X)
+}
+
+// isBreakSpace returns whether the rune is a space that lines can break at,
+// which is not a no-break space.
+func isBreakSpace(r rune) bool {
+	switch r {
+	case '\u00a0', '\u2007', '\u202f': // no-break, figure, and narrow no-break
+		return false
+	}
+	return unicode.IsSpace(r)
 }
 
 // wrapsToWidth returns whether the text is laid out in the width that it
@@ -739,7 +735,7 @@ func (tx *Text) TextRunes() []rune {
 // to define the meaning of the Region line, char values for the matches.
 // The bool return value indicates whether this widget handled the search,
 // thereby excluding further searching within the elements under it.
-func (tx *Text) Search(find string, useCase bool) ([]textpos.Match, bool) {
+func (tx *Text) Search(find string, useCase CaseSensitive) ([]textpos.Match, bool) {
 	return SearchRunes(tx.richText.Join(), find, useCase), true
 }
 
@@ -764,7 +760,7 @@ func (tx *Text) HighlightMatches(matches []textpos.Match) bool {
 // SelectMatch selects match at given index from among those returned
 // from the Search method. scroll = scroll widget into view.
 // reset = clear selection instead of selecting (does not scroll).
-func (tx *Text) SelectMatch(matches []textpos.Match, index int, scroll, reset bool) {
+func (tx *Text) SelectMatch(matches []textpos.Match, index int, scroll SelectionScroll, reset SelectionReset) {
 	if reset {
 		tx.selectReset()
 		return

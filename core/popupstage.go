@@ -43,6 +43,16 @@ func (st *Stage) runPopup() *Stage {
 		})
 		return st
 	}
+	// a context in a deleted stage, such as a closed menu, uses the
+	// current window instead
+	if ctx.Scene.Stage.Main == nil {
+		rw := getCurrentRenderWindow()
+		if rw == nil || rw.mains.top() == nil {
+			return st
+		}
+		st.Context = rw.mains.top().Scene
+		ctx = st.Context.AsWidget()
+	}
 
 	if st.Type == SnackbarStage {
 		st.Scene.makeSceneBars()

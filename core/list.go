@@ -192,7 +192,12 @@ type ListBase struct { //core:no-new
 	// currently hovered row
 	hoverRow int
 
-	// list of currently dragged indexes
+	// dropIndex is the index of the item highlighted as the target of a
+	// drop in progress, or -1 (see [ListBase.SetDropIndex]).
+	dropIndex int
+
+	// draggedIndexes are the indexes of the items being dragged from
+	// the list, which are deleted after a move (see [ListBase.dragStart]).
 	draggedIndexes []int
 
 	// VisibleRows is the total number of rows visible in allocated display size.
@@ -255,6 +260,7 @@ func (lb *ListBase) Init() {
 	lb.AddContextMenu(lb.contextMenu)
 	lb.InitSelectedIndex = -1
 	lb.hoverRow = -1
+	lb.dropIndex = -1
 	lb.MinRows = 4
 	lb.ReadOnlyKeyNav = true
 
@@ -399,10 +405,12 @@ func (lb *ListBase) StyleValue(w Widget, s *styles.Style, row, col int) {
 		hv := units.Ch(float32(lb.maxWidth))
 		s.Min.X.Value = max(s.Min.X.Value, hv.Convert(s.Min.X.Unit, &s.UnitContext).Value)
 	}
+	s.Wrap = false // one line, as for the switches of bit flags
 	s.SetTextWrap(false)
 }
 
-func (lb *ListBase) dragMovesDefault() bool { return lb.DragMoves }
+// DragMovesDefault returns [ListBase.DragMoves] (see [DragMover]).
+func (lb *ListBase) DragMovesDefault() bool { return lb.DragMoves }
 
 func (lb *ListBase) AsListBase() *ListBase {
 	return lb
@@ -463,6 +471,14 @@ func (lb *ListBase) rowFromEventPos(e events.Event) (row, idx int, isValid bool)
 		isValid = false
 	}
 	return
+}
+
+// IndexFromEvent returns the index of the item under the position of the
+// given event, as for a drop of something onto an item, and whether there
+// is an item there.
+func (lb *ListBase) IndexFromEvent(e events.Event) (int, bool) {
+	_, idx, ok := lb.rowFromEventPos(e)
+	return idx, ok
 }
 
 // clickSelectEvent is a helper for processing selection events
@@ -742,9 +758,6 @@ func (lb *ListBase) MakeGridIndex(p *tree.Plan, i, si int, itxt string, invis bo
 			w.On(events.Drop, func(e events.Event) {
 				lb.dragDrop(e)
 			})
-			w.On(events.DropDeleteSource, func(e events.Event) {
-				lb.dropDeleteSource(e)
-			})
 		}
 		w.Updater(func() {
 			si, _, invis := ls.SliceIndex(i)
@@ -843,7 +856,7 @@ func (lb *ListBase) deleteAtRow(row int) {
 // NewAtSelect updates the selected rows based on
 // inserting a new element at the given index.
 func (lb *ListBase) NewAtSelect(i int) {
-	sl := lb.SelectedIndexesList(false) // ascending
+	sl := lb.SelectedIndexesList(reflectx.Ascending)
 	lb.ResetSelectedIndexes()
 	for _, ix := range sl {
 		if ix >= i {
@@ -856,7 +869,7 @@ func (lb *ListBase) NewAtSelect(i int) {
 // DeleteAtSelect updates the selected rows based on
 // deleting the element at the given index.
 func (lb *ListBase) DeleteAtSelect(i int) {
-	sl := lb.SelectedIndexesList(true) // desscending
+	sl := lb.SelectedIndexesList(reflectx.Descending)
 	lb.ResetSelectedIndexes()
 	for _, ix := range sl {
 		switch {
@@ -1260,6 +1273,24 @@ func (lb *ListBase) selectFocusedRow() {
 }
 
 // indexIsSelected returns the selected status of given slice index
+// SetDropIndex highlights the item at the given index as the target of
+// a drop in progress, as for a folder that dragged files would be dropped
+// into, or no item for -1.
+func (lb *ListBase) SetDropIndex(idx int) {
+	if lb.dropIndex == idx {
+		return
+	}
+	lb.dropIndex = idx
+	lb.NeedsRender()
+}
+
+// rowBackgroundOf returns the background of the row of the given item, at
+// the given row of the grid.
+func (lg *ListGrid) rowBackgroundOf(ls *ListBase, si, row int) image.Image {
+	drop := si == ls.dropIndex
+	return lg.rowBackground(ls.indexIsSelected(si) || drop, si%2 == 1, row == ls.hoverRow || drop)
+}
+
 func (lb *ListBase) indexIsSelected(idx int) bool {
 	if lb.IsReadOnly() && !lb.ReadOnlyMultiSelect {
 		return idx == lb.SelectedIndex
@@ -1274,7 +1305,7 @@ func (lb *ListBase) ResetSelectedIndexes() {
 
 // SelectedIndexesList returns list of selected indexes,
 // sorted either ascending or descending
-func (lb *ListBase) SelectedIndexesList(descendingSort bool) []int {
+func (lb *ListBase) SelectedIndexesList(order reflectx.SortOrder) []int {
 	rws := make([]int, len(lb.SelectedIndexes))
 	i := 0
 	for r := range lb.SelectedIndexes {
@@ -1286,7 +1317,7 @@ func (lb *ListBase) SelectedIndexesList(descendingSort bool) []int {
 		rws[i] = r
 		i++
 	}
-	if descendingSort {
+	if order == reflectx.Descending {
 		sort.Slice(rws, func(i, j int) bool {
 			return rws[i] > rws[j]
 		})
@@ -1464,7 +1495,7 @@ func (lb *ListBase) CopySelectToMime() mimedata.Mimes {
 	if nitms == 0 {
 		return nil
 	}
-	ixs := lb.SelectedIndexesList(false) // ascending
+	ixs := lb.SelectedIndexesList(reflectx.Ascending)
 	md := make(mimedata.Mimes, 0, nitms)
 	for _, i := range ixs {
 		lb.mimeDataIndex(&md, i)
@@ -1494,7 +1525,7 @@ func (lb *ListBase) cutIndexes() { //types:add
 	}
 
 	lb.copyIndexes(false)
-	ixs := lb.SelectedIndexesList(true) // descending sort
+	ixs := lb.SelectedIndexesList(reflectx.Descending)
 	idx := ixs[0]
 	lb.unselectAllIndexes()
 	for _, i := range ixs {
@@ -1611,7 +1642,7 @@ func (lb *ListBase) duplicate() int { //types:add
 	if nitms == 0 {
 		return -1
 	}
-	ixs := lb.SelectedIndexesList(true) // descending sort -- last first
+	ixs := lb.SelectedIndexesList(reflectx.Descending) // last first
 	pasteAt := ixs[0]
 	lb.copyIndexes(true)
 	dt := lb.This.(Lister).MimeDataType()
@@ -1622,56 +1653,54 @@ func (lb *ListBase) duplicate() int { //types:add
 
 //////// Drag-n-Drop
 
-// selectRowIfNone selects the row the mouse is on if there
-// are no currently selected items.  Returns false if no valid mouse row.
-func (lb *ListBase) selectRowIfNone(e events.Event) bool {
-	nitms := len(lb.SelectedIndexes)
-	if nitms > 0 {
-		return true
-	}
-	row, _, isValid := lb.ListGrid.indexFromPixel(e.Pos())
+// dragSelectRow selects the row where the given drag started, where the
+// mouse was pressed, if it is not selected already, so that the row that is
+// dragged is the one that was pressed, and returns false if there is none.
+// It replaces the selection, rather than extending it with the modifier
+// keys of the drag, which choose whether the drop copies or moves.
+func (lb *ListBase) dragSelectRow(e events.Event) bool {
+	row, _, isValid := lb.ListGrid.indexFromPixel(e.StartPos())
 	if !isValid {
 		return false
 	}
-	lb.updateSelectRow(row, e.SelectMode())
+	if !lb.indexIsSelected(row + lb.StartIndex) {
+		lb.updateSelectRow(row, events.SelectOne)
+	}
 	return true
 }
 
-// mousePosInGrid returns true if the event mouse position is
-// located within the slicegrid.
-func (lb *ListBase) mousePosInGrid(e events.Event) bool {
-	return lb.ListGrid.mousePosInGrid(e.Pos())
-}
-
 func (lb *ListBase) dragStart(e events.Event) {
-	if !lb.selectRowIfNone(e) || !lb.mousePosInGrid(e) {
+	if !lb.dragSelectRow(e) {
 		return
 	}
-	ixs := lb.SelectedIndexesList(false) // ascending
+	ixs := lb.SelectedIndexesList(reflectx.Ascending)
 	if len(ixs) == 0 {
 		return
 	}
 	md := lb.This.(Lister).CopySelectToMime()
+	// the list is the source of the drag, which gets the DropDeleteSource
+	// of a move, with the image of the first row, and it keeps the indexes
+	// of the dragged items, to delete them after a move
 	w, ok := lb.rowFirstWidget(ixs[0] - lb.StartIndex)
 	if ok {
-		lb.Scene.Events.DragStart(w, md, e)
+		lb.draggedIndexes = ixs
+		lb.Scene.Events.dragStartFrom(lb.This.(Widget), w, md, e)
 		e.SetHandled()
-		// } else {
-		// 	fmt.Println("List DND programmer error")
 	}
 }
 
 func (lb *ListBase) dragDrop(e events.Event) {
 	de := e.(*events.DragDrop)
-	if de.Data == nil {
+	if de.Data == nil || lb.IsReadOnly() { // (made read-only after Init)
 		return
 	}
 	pos := de.Pos()
 	idx, ok := lb.indexFromPos(pos.Y)
 	if ok {
-		// sv.DraggedIndexes = nil
 		lb.tmpIndex = idx
-		lb.saveDraggedIndexes(idx)
+		if de.Source == lb.This {
+			lb.shiftDraggedIndexes(idx)
+		}
 		md := de.Data.(mimedata.Mimes)
 		mf := func(m *Scene, pos image.Point) {
 			lb.Scene.Events.DragMenuAddModText(m, de.DropMod)
@@ -1698,6 +1727,9 @@ func (lb *ListBase) dropDeleteSource(_ events.Event) {
 		tl.dropDeleteItems()
 		return
 	}
+	if len(lb.draggedIndexes) == 0 {
+		return
+	}
 	sort.Slice(lb.draggedIndexes, func(i, j int) bool {
 		return lb.draggedIndexes[i] > lb.draggedIndexes[j]
 	})
@@ -1709,21 +1741,14 @@ func (lb *ListBase) dropDeleteSource(_ events.Event) {
 	lb.SelectIndexEvent(idx, events.SelectOne)
 }
 
-// saveDraggedIndexes saves selectedindexes into dragged indexes
-// taking into account insertion at idx
-func (lb *ListBase) saveDraggedIndexes(idx int) {
-	sz := len(lb.SelectedIndexes)
-	if sz == 0 {
-		lb.draggedIndexes = nil
-		return
-	}
-	ixs := lb.SelectedIndexesList(false) // ascending
-	lb.draggedIndexes = make([]int, len(ixs))
-	for i, ix := range ixs {
+// shiftDraggedIndexes shifts the dragged indexes for the insertion of
+// the dragged items at the given index of the same list, as for a move
+// within it, so that they are the indexes of the items to delete after it.
+func (lb *ListBase) shiftDraggedIndexes(idx int) {
+	sz := len(lb.draggedIndexes)
+	for i, ix := range lb.draggedIndexes {
 		if ix > idx {
 			lb.draggedIndexes[i] = ix + sz // make room for insertion
-		} else {
-			lb.draggedIndexes[i] = ix
 		}
 	}
 }
@@ -2092,7 +2117,7 @@ func (lb *ListBase) TextRunes() []rune {
 // to define the meaning of the Region line, char values for the matches.
 // The bool return value indicates whether this widget handled the search,
 // thereby excluding further searching within the elements under it.
-func (lb *ListBase) Search(find string, useCase bool) ([]textpos.Match, bool) {
+func (lb *ListBase) Search(find string, useCase CaseSensitive) ([]textpos.Match, bool) {
 	var results []textpos.Match
 	for rw := range lb.SliceSize {
 		val := lb.sliceElementValue(rw)
@@ -2143,13 +2168,13 @@ func (lb *ListBase) HighlightMatches(matches []textpos.Match) bool {
 // SelectMatch selects match at given index from among those returned
 // from the Search method. scroll = scroll widget into view.
 // reset = clear selection instead of selecting.
-func (lb *ListBase) SelectMatch(matches []textpos.Match, index int, scroll, reset bool) {
+func (lb *ListBase) SelectMatch(matches []textpos.Match, index int, scroll SelectionScroll, reset SelectionReset) {
 	nWidgPerRow, idxOff := lb.RowWidgetNs()
 	match := matches[index]
 	lg := lb.ListGrid
 	rw := match.Region.Start.Line
 	if rw < lb.StartIndex || rw >= lb.StartIndex+lb.VisibleRows {
-		if reset || !scroll {
+		if reset == SelectReset || scroll == SelectNoScroll {
 			return
 		}
 		lb.ScrollToIndex(rw)
@@ -2246,6 +2271,11 @@ func (lg *ListGrid) SizeFromChildren(iter int, pass LayoutPasses) math32.Vector2
 	// fmt.Println("VisRows:", sg.VisRows, "rh:", sg.RowHeight, "ht:", minHt)
 	// visHt := sg.RowHeight * float32(sg.VisRows)
 	csz.Y = minHt
+	// room for the vertical scrollbar, which would otherwise be taken from
+	// the width of the rows, which then overflow (see [Frame.ManageOverflow])
+	if lg.HasScroll[math32.Y] {
+		csz.X += math32.Ceil(lg.Styles.ScrollbarWidth.Dots)
+	}
 	return csz
 }
 
@@ -2404,7 +2434,7 @@ func (lg *ListGrid) ChildBackground(child Widget) image.Image {
 	lg.updateBackgrounds()
 	row, _ := ls.widgetIndex(child)
 	si := row + ls.StartIndex
-	return lg.rowBackground(ls.indexIsSelected(si), si%2 == 1, row == ls.hoverRow)
+	return lg.rowBackgroundOf(ls, si, row)
 }
 
 func (lg *ListGrid) renderStripes() {
@@ -2419,12 +2449,10 @@ func (lg *ListGrid) renderStripes() {
 	rows := lg.layout.Shape.Y
 	cols := lg.layout.Shape.X
 	st := pos
-	offset := 0
 	ls := lg.list()
 	startIndex := 0
 	if ls != nil {
 		startIndex = ls.StartIndex
-		offset = startIndex % 2
 	}
 	for r := range rows {
 		si := r + startIndex
@@ -2443,16 +2471,19 @@ func (lg *ListGrid) renderStripes() {
 		st.Y = miny
 		ssz := sz
 		ssz.Y = ht
-		stripe := (r+offset)%2 == 1
-		sbg := lg.rowBackground(ls.indexIsSelected(si), stripe, r == ls.hoverRow)
+		sbg := lg.rowBackgroundOf(ls, si, r)
 		pc.BlitBox(st, ssz, sbg)
 		st.Y += ht
 	}
 }
 
 // mousePosInGrid returns true if the event mouse position is
-// located within the slicegrid.
+// located within the slicegrid. It is false for a nil grid, as that of a
+// list before it is first made, which can get events then.
 func (lg *ListGrid) mousePosInGrid(pt image.Point) bool {
+	if lg == nil {
+		return false
+	}
 	ptrel := lg.PointToRelPos(pt)
 	sz := lg.Geom.ContentBBox.Size()
 	if lg.visibleRows == 0 || sz.Y == 0 {

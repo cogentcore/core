@@ -53,10 +53,17 @@ func (wb *WidgetBase) Style() {
 
 	// we do these things even if we are overriding the style
 	defer func() {
-		// note: this does not un-set the Invisible if not None, because all kinds of things
-		// can turn invisible to off.
+		// Invisible is only un-set here if it was set here, for Display
+		// none, as other things can set it too (as the stacks of a Frame).
 		if wb.Styles.Display == styles.DisplayNone {
 			wb.SetState(true, states.Invisible)
+			wb.displayNone = true
+		} else if wb.displayNone {
+			wb.SetState(false, states.Invisible)
+			wb.displayNone = false
+			if pw != nil { // its parent is laid out again, with it
+				pw.NeedsLayout()
+			}
 		}
 		psz := math32.Vector2{}
 		if pw != nil {
@@ -230,7 +237,8 @@ func setFromTag(tags reflect.StructTag, tag string, set func(v float32)) {
 
 // styleFromTags adds a [WidgetBase.Styler] to the given widget
 // to set its style properties based on the given [reflect.StructTag].
-// Width, height, and grow properties are supported.
+// Width, height, and grow properties are supported, and also new-window,
+// and drag-moves for the lists of slices (see [ListBase.DragMoves]).
 func styleFromTags(w Widget, tags reflect.StructTag) {
 	w.AsWidget().Styler(func(s *styles.Style) {
 		setFromTag(tags, "width", s.Min.X.Ch)
@@ -244,6 +252,14 @@ func styleFromTags(w Widget, tags reflect.StructTag) {
 	})
 	if tags.Get("new-window") == "+" {
 		w.AsWidget().setFlag(true, widgetValueNewWindow)
+	}
+	if tags.Get("drag-moves") == "+" {
+		switch x := w.(type) {
+		case *ListButton:
+			x.DragMoves = true
+		case Lister:
+			x.AsListBase().DragMoves = true
+		}
 	}
 }
 

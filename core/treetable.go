@@ -52,6 +52,12 @@ type TreeTable struct {
 	// to a struct, with its children, as for filtering the items.
 	ShowItem func(item any) bool `json:"-" xml:"-"`
 
+	// MatchItem, if set, returns whether the given item, a pointer to a
+	// struct, matches a search, in which case only the items that match
+	// are shown, with their children, and with the items that they are
+	// in, which are open, whether they are closed or not.
+	MatchItem func(item any) bool `json:"-" xml:"-"`
+
 	// FitWidth is whether the tree column has the width that the other
 	// columns leave in the width of the table, so that the table fits in
 	// it, without scrolling, as on a small screen, with the values of the
@@ -62,6 +68,11 @@ type TreeTable struct {
 	// of items, such as categories, show only the tree, and not the values
 	// of their other fields.
 	HideGroupValues bool
+
+	// ReadOnlyDrag is whether the rows of a read-only tree table can be
+	// dragged, for the app to handle where they are dropped, as for
+	// moving them in its own data: the tree table itself does not change.
+	ReadOnlyDrag bool
 
 	// itemsSet is the Items for which the item type and rows were set.
 	itemsSet any
@@ -373,7 +384,7 @@ func (tt *TreeTable) sortSiblings(sl reflect.Value, field []int) {
 		}
 		items = reflect.Append(items, item)
 	}
-	reflectx.StructSliceSort(items.Interface(), field, !tt.sortDescending)
+	reflectx.StructSliceSort(items.Interface(), field, reflectx.SortOrder(!tt.sortDescending))
 	for i := range n {
 		item := items.Index(i)
 		sl.Index(i).Set(item)
@@ -400,13 +411,17 @@ func (tt *TreeTable) updateRows() {
 	}
 
 	tt.rows = tt.rows[:0]
-	tt.walkItems(tt.itemsValue(), reflect.Value{}, 0, func(item, parent reflect.Value, depth int) bool {
-		if tt.ShowItem != nil && !tt.ShowItem(item.Interface()) {
-			return false
-		}
-		tt.rows = append(tt.rows, treeTableRow{item: item, parent: parent, depth: depth})
-		return !tt.itemClosed(item)
-	})
+	if tt.MatchItem != nil {
+		tt.matchRows(tt.itemsValue(), reflect.Value{}, 0, false)
+	} else {
+		tt.walkItems(tt.itemsValue(), reflect.Value{}, 0, func(item, parent reflect.Value, depth int) bool {
+			if tt.ShowItem != nil && !tt.ShowItem(item.Interface()) {
+				return false
+			}
+			tt.rows = append(tt.rows, treeTableRow{item: item, parent: parent, depth: depth})
+			return !tt.itemClosed(item)
+		})
+	}
 	rs := reflect.MakeSlice(tt.sliceUnderlying.Type(), len(tt.rows), len(tt.rows))
 	for i, r := range tt.rows {
 		rs.Index(i).Set(r.item)
@@ -425,6 +440,30 @@ func (tt *TreeTable) updateRows() {
 		}
 	}
 	tt.SelectedIndex = min(tt.SelectedIndex, len(tt.rows)-1)
+}
+
+// matchRows adds the rows of the given items and their children that are
+// shown for [TreeTable.MatchItem]: those that match, with all of their
+// children, which are all shown if in is true, as they are in an item that
+// matches, and the items that they are in. It returns whether it added any.
+func (tt *TreeTable) matchRows(sl, parent reflect.Value, depth int, in bool) bool {
+	added := false
+	for i := range sl.Len() {
+		item := itemAt(sl, i)
+		if !isItem(item) || (tt.ShowItem != nil && !tt.ShowItem(item.Interface())) {
+			continue
+		}
+		n := len(tt.rows)
+		tt.rows = append(tt.rows, treeTableRow{item: item, parent: parent, depth: depth})
+		match := in || tt.MatchItem(item.Interface())
+		children := tt.childrenIndex != nil && tt.matchRows(tt.children(item), item, depth+1, match)
+		if !match && !children {
+			tt.rows = tt.rows[:n]
+			continue
+		}
+		added = true
+	}
+	return added
 }
 
 // validIndex returns whether the given row index is that of a visible item.
@@ -525,9 +564,10 @@ func (tt *TreeTable) valueChanged(row int) {
 //////// Open and close
 
 // IsClosed returns whether the item at the given row index is closed,
-// with its children not shown.
+// with its children not shown. The items are all open while they are
+// searched, with [TreeTable.MatchItem].
 func (tt *TreeTable) IsClosed(idx int) bool {
-	return tt.validIndex(idx) && tt.itemClosed(tt.rows[idx].item)
+	return tt.MatchItem == nil && tt.validIndex(idx) && tt.itemClosed(tt.rows[idx].item)
 }
 
 // itemClosed returns whether the given item is closed.
@@ -568,9 +608,10 @@ func (tt *TreeTable) ToggleClose(idx int) {
 }
 
 // setClosed sets whether the item at the given row index is closed,
-// if it has children.
+// if it has children, and the items are not searched, while which
+// they are all open (see [TreeTable.MatchItem]).
 func (tt *TreeTable) setClosed(idx int, closed bool) {
-	if !tt.validIndex(idx) || tt.numChildren(tt.rows[idx].item) == 0 || tt.IsClosed(idx) == closed {
+	if tt.MatchItem != nil || !tt.validIndex(idx) || tt.numChildren(tt.rows[idx].item) == 0 || tt.IsClosed(idx) == closed {
 		return
 	}
 	tt.setItemClosed(tt.rows[idx].item, closed)
@@ -617,10 +658,7 @@ func (tt *TreeTable) closedChanged() {
 func (tt *TreeTable) NewAt(idx int) {
 	switch {
 	case idx < 0 || len(tt.rows) == 0:
-		item := tt.newItem()
-		sl := tt.itemsValue()
-		insertItem(sl, sl.Len(), item)
-		tt.edited(item)
+		tt.insertItemAt(-1, 0, tt.newItem())
 	case idx == 0:
 		tt.InsertBefore(0)
 	default:
@@ -640,16 +678,38 @@ func (tt *TreeTable) InsertAfter(idx int) {
 	tt.insertNew(idx, 1)
 }
 
+// NewItem returns a new item, a pointer to a struct with the default
+// values of its fields, for [TreeTable.InsertItemAfter].
+func (tt *TreeTable) NewItem() any {
+	return tt.newItem().Interface()
+}
+
+// InsertItemAfter inserts the given item, as made by [TreeTable.NewItem],
+// after the item at the given row index, as its sibling, or at the end of
+// the top-level items if there is no item at the index.
+func (tt *TreeTable) InsertItemAfter(idx int, item any) {
+	tt.insertItemAt(idx, 1, reflect.ValueOf(item))
+}
+
 // insertNew inserts a new item at the given offset from the item at
 // the given row index among its siblings.
 func (tt *TreeTable) insertNew(idx, offset int) {
-	if !tt.validIndex(idx) {
-		tt.NewAt(-1)
-		return
+	tt.insertItemAt(idx, offset, tt.newItem())
+}
+
+// insertItemAt inserts the given item at the given offset from the item
+// at the given row index among its siblings, or at the end of the
+// top-level items if there is no item at the index.
+func (tt *TreeTable) insertItemAt(idx, offset int, item reflect.Value) {
+	sl, k := tt.itemsValue(), -1
+	if tt.validIndex(idx) {
+		sl, k = tt.siblingsOf(idx)
+		k += offset
 	}
-	item := tt.newItem()
-	sl, k := tt.siblingsOf(idx)
-	insertItem(sl, k+offset, item)
+	if k < 0 {
+		k = sl.Len()
+	}
+	insertItem(sl, k, item)
 	tt.edited(item)
 }
 
@@ -680,7 +740,7 @@ func (tt *TreeTable) DeleteAt(idx int) {
 
 // DeleteSelected deletes the selected items, with their children.
 func (tt *TreeTable) DeleteSelected() {
-	for _, idx := range tt.SelectedIndexesList(true) { // last first, so the others stay
+	for _, idx := range tt.SelectedIndexesList(reflectx.Descending) { // last first, so the others stay
 		tt.DeleteAt(idx)
 	}
 }
@@ -873,7 +933,7 @@ func (tt *TreeTable) moveSelected(idx, delta int) {
 
 // Duplicate inserts copies of the selected items after the last of them.
 func (tt *TreeTable) Duplicate() {
-	ixs := tt.SelectedIndexesList(true)
+	ixs := tt.SelectedIndexesList(reflectx.Descending)
 	if len(ixs) == 0 {
 		return
 	}
@@ -886,7 +946,7 @@ func (tt *TreeTable) Duplicate() {
 // within another selected item, with which they are copied.
 func (tt *TreeTable) selectedTopItems() []reflect.Value {
 	var items []reflect.Value
-	for _, idx := range tt.SelectedIndexesList(false) {
+	for _, idx := range tt.SelectedIndexesList(reflectx.Ascending) {
 		if tt.validIndex(idx) && !tt.hasSelectedAncestor(idx) {
 			items = append(items, tt.rows[idx].item)
 		}
@@ -1081,6 +1141,9 @@ func (tt *TreeTable) dragStart(e events.Event, cell Widget) {
 // dragDrop handles a drop onto the tree table, with a menu of the ways
 // to paste the dropped items relative to the item under the mouse.
 func (tt *TreeTable) dragDrop(e events.Event) {
+	if tt.IsReadOnly() { // for the app to handle (see ReadOnlyDrag)
+		return
+	}
 	e.SetHandled()
 	de := e.(*events.DragDrop)
 	md, ok := de.Data.(mimedata.Mimes)
@@ -1136,6 +1199,10 @@ func (tt *TreeTable) withinDragged(item reflect.Value) bool {
 
 // dropDeleteItems deletes the dragged items after they are moved.
 func (tt *TreeTable) dropDeleteItems() {
+	if tt.IsReadOnly() { // the app handles it (see ReadOnlyDrag)
+		tt.draggedItems = nil
+		return
+	}
 	for _, item := range tt.draggedItems {
 		tt.removeItem(tt.itemsValue(), item)
 	}
@@ -1171,14 +1238,15 @@ func (tt *TreeTable) makeTreeCell(p *tree.Plan, i int) {
 		w.SetProperty(ListRowProperty, i)
 		w.SetProperty(ListColProperty, 0)
 		w.Styler(func(s *styles.Style) {
-			s.SetAbilities(!tt.IsReadOnly(), abilities.Draggable)
+			s.SetAbilities(!tt.IsReadOnly() || tt.ReadOnlyDrag, abilities.Draggable)
 			s.Direction = styles.Row
 			s.Align.Items = styles.Center
 			s.Gap.X.Em(0.1)
 			s.Padding.Zero()
 			// the indentation is padding, which the spacing setting scales,
 			// but it is not for spacing, so it stays the same, as in a Tree
-			s.Padding.Left.Em(ConstantSpacing(float32(tt.rowDepth(i))))
+			w.depth = tt.rowDepth(i)
+			s.Padding.Left.Em(ConstantSpacing(float32(w.depth)))
 			s.Grow.Set(1, 0)
 			if tt.treeWidthSet() { // see ListGrid.fixColumnWidths
 				s.Overflow.X = styles.OverflowHidden
@@ -1211,6 +1279,10 @@ func (tt *TreeTable) makeTreeCell(p *tree.Plan, i int) {
 		w.Updater(func() {
 			_, _, invis := tt.SliceIndex(i)
 			w.SetState(invis, states.Invisible)
+			if tt.rowDepth(i) != w.depth { // as when scrolled, which only updates
+				w.Style()
+				tt.NeedsLayout()
+			}
 		})
 		w.Maker(func(p *tree.Plan) {
 			tt.makeBranch(p, i)
@@ -1289,6 +1361,11 @@ type treeTableCell struct {
 
 	// tt is the tree table of the cell.
 	tt *TreeTable
+
+	// depth is the depth of the item for which the cell was styled, which
+	// its indentation is for: when the cell shows an item of another depth,
+	// as when the table is scrolled, it is styled again.
+	depth int
 }
 
 func (tc *treeTableCell) SizeDown(iter int) bool {
@@ -1358,8 +1435,13 @@ func (tt *TreeTable) makeBranch(p *tree.Plan, i int) {
 		w.Updater(func() {
 			si, _, invis := tt.SliceIndex(i)
 			leaf := invis || !tt.validIndex(si) || tt.numChildren(tt.rows[si].item) == 0
+			wasLeaf := w.StateIs(states.Indeterminate)
 			w.SetState(leaf, states.Indeterminate)
 			w.SetState(!leaf && !tt.IsClosed(si), states.Checked)
+			if leaf != wasLeaf { // as when scrolled, which only updates: its abilities
+				w.Style()
+				w.NeedsRender()
+			}
 		})
 	})
 }

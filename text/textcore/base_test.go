@@ -277,3 +277,20 @@ func TestCursorTargetClosedLines(t *testing.T) {
 		ed.NeedsRender()
 	}))
 }
+
+// TestVisChars tests that the visible size is never negative, as with a
+// char size of 0 before styling (whose NaN or -Inf is MinInt64 as an int
+// on amd64), so that the slices of line renders have a valid length.
+func TestVisChars(t *testing.T) {
+	assert.Equal(t, 0, visChars(100, 0))
+	assert.Equal(t, 0, visChars(0, 0))
+	assert.Equal(t, 0, visChars(-5, 22))
+	assert.Equal(t, 0, visChars(-100, 0))
+	assert.Equal(t, 4, visChars(100, 22))
+
+	ed := NewBase(core.NewBody())
+	ed.charSize.Set(0, 0)
+	ed.Geom.Size.Alloc.Content.Set(200, 0)
+	ed.visSizeFromAlloc()
+	assert.Equal(t, image.Point{}, ed.visSize)
+}

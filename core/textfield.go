@@ -57,6 +57,11 @@ type TextField struct { //core:embedder
 	// then an error color, icon, and tooltip will be displayed.
 	Validator func() error `json:"-" xml:"-"`
 
+	// PasteFilter, if set, is a function that changes the text pasted
+	// into the text field before it is inserted, as to take an email
+	// address out of a mailto: link.
+	PasteFilter func(text string) string `json:"-" xml:"-"`
+
 	// LeadingIcon, if specified, indicates to add a button
 	// at the start of the text field with this icon.
 	// See [TextField.SetLeadingIcon].
@@ -345,7 +350,7 @@ func (tf *TextField) Init() {
 			tf.SetFocus()
 		}
 		e.SetHandled()
-		tf.selectAll()
+		tf.SelectAll()
 		tf.startCursor()
 	})
 	tf.On(events.SlideStart, func(e events.Event) {
@@ -869,6 +874,12 @@ func (tf *TextField) clearSelected() {
 	tf.selectReset()
 }
 
+// HasSelection returns whether there is a selected region of text, as
+// after [TextField.SelectAll], which typing replaces.
+func (tf *TextField) HasSelection() bool {
+	return tf.hasSelection()
+}
+
 // hasSelection returns whether there is a selected region of text
 func (tf *TextField) hasSelection() bool {
 	tf.selectUpdate()
@@ -928,8 +939,9 @@ func (tf *TextField) selectRegionUpdate(pos int) {
 	tf.selectUpdate()
 }
 
-// selectAll selects all the text
-func (tf *TextField) selectAll() {
+// SelectAll selects all of the text, which typing then replaces (as for a
+// value proposed in a field, such as the last one chosen).
+func (tf *TextField) SelectAll() {
 	tf.selectRange.Start = 0
 	tf.selectInit = 0
 	tf.selectRange.End = len(tf.editText)
@@ -943,7 +955,7 @@ func (tf *TextField) selectAll() {
 func (tf *TextField) selectWord() {
 	sz := len(tf.editText)
 	if sz <= 3 {
-		tf.selectAll()
+		tf.SelectAll()
 		return
 	}
 	tf.selectRange = textpos.WordAt(tf.editText, tf.cursorPos)
@@ -1039,14 +1051,18 @@ func (tf *TextField) paste() { //types:add
 		if tf.cursorPos >= tf.selectRange.Start && tf.cursorPos < tf.selectRange.End {
 			tf.deleteSelection()
 		}
-		tf.insertAtCursor(data.Text(mimedata.TextPlain))
+		text := data.Text(mimedata.TextPlain)
+		if tf.PasteFilter != nil {
+			text = tf.PasteFilter(text)
+		}
+		tf.insertAtCursor(text)
 	}
 }
 
 // insertAtCursor inserts the given text at current cursor position.
 func (tf *TextField) insertAtCursor(str string) {
-	if tf.hasSelection() {
-		tf.cut()
+	if tf.hasSelection() { // replaced, not cut to the clipboard, as in browsers
+		tf.deleteSelection()
 	}
 	rs := []rune(str)
 	rsl := len(rs)
@@ -1279,7 +1295,7 @@ func (tf *TextField) stopCursor() {
 // toggleSprite turns on or off the cursor sprite.
 func (tf *TextField) toggleCursor(on bool) {
 	TextCursor(on, tf.AsWidget(), textFieldSpriteName, tf.CursorWidth.Dots, tf.lineHeight, tf.CursorColor, func() image.Point {
-		return tf.charRenderPos(tf.cursorPos).ToPointFloor()
+		return TextCursorPoint(tf.charRenderPos(tf.cursorPos))
 	})
 }
 
@@ -1296,7 +1312,7 @@ func (tf *TextField) updateCursorPosition() {
 	ms.Sprites.Lock()
 	sp, ok := ms.Sprites.SpriteByNameNoLock(textFieldSpriteName)
 	if ok {
-		sp.EventBBox.Min = tf.charRenderPos(tf.cursorPos).ToPointFloor()
+		sp.EventBBox.Min = TextCursorPoint(tf.charRenderPos(tf.cursorPos))
 	}
 	ms.Sprites.Unlock()
 	// The sprites are removed when the scene is rebuilt or resized,
@@ -1632,7 +1648,7 @@ func (tf *TextField) handleKeyEvents() {
 		case keymap.SelectAll:
 			e.SetHandled()
 			tf.cancelComplete()
-			tf.selectAll()
+			tf.SelectAll()
 		case keymap.Copy:
 			e.SetHandled()
 			tf.cancelComplete()
@@ -1994,7 +2010,7 @@ func (tf *TextField) TextRunes() []rune {
 // to define the meaning of the Region line, char values for the matches.
 // The bool return value indicates whether this widget handled the search,
 // thereby excluding further searching within the elements under it.
-func (tf *TextField) Search(find string, useCase bool) ([]textpos.Match, bool) {
+func (tf *TextField) Search(find string, useCase CaseSensitive) ([]textpos.Match, bool) {
 	return SearchRunes(tf.editText, find, useCase), true
 }
 
@@ -2019,7 +2035,7 @@ func (tf *TextField) HighlightMatches(matches []textpos.Match) bool {
 // SelectMatch selects match at given index from among those returned
 // from the Search method. scroll = scroll widget into view.
 // reset = clear selection instead of selecting (does not scroll).
-func (tf *TextField) SelectMatch(matches []textpos.Match, index int, scroll, reset bool) {
+func (tf *TextField) SelectMatch(matches []textpos.Match, index int, scroll SelectionScroll, reset SelectionReset) {
 	if reset {
 		tf.selectReset()
 		return

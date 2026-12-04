@@ -11,6 +11,7 @@ import (
 
 	"cogentcore.org/core/base/labels"
 	"cogentcore.org/core/events"
+	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
@@ -117,6 +118,12 @@ func (fr *Frame) Init() {
 		}
 		em := fr.Events()
 		if em == nil {
+			return
+		}
+		// the frame itself, also with a quiet focus; not with Shift, which
+		// selects, or goes to the next or previous tab (see [keymap.OfFallback])
+		if em.focus == fr.This && !e.HasAnyModifier(key.Shift) && fr.scrollKey(kf) {
+			e.SetHandled()
 			return
 		}
 		grid := fr.Styles.Display == styles.Grid

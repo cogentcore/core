@@ -69,6 +69,10 @@ type App struct {
 
 	// KeyMods are the current key mods
 	KeyMods key.Modifiers
+
+	// badge is the badge set by [App.SetBadge], shown before the title
+	// of the page (see [pageTitle]).
+	badge string
 }
 
 // NewWindow creates a new window with the given options.

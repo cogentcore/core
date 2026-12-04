@@ -40,6 +40,15 @@ import (
 	"cogentcore.org/core/tree"
 )
 
+// maxTextWidth is the maximum width of the blocks of text of a page
+// ([textBlocks]), in CSS inches. Code, images, and the widgets of element
+// handlers, such as simulations, can be wider.
+const maxTextWidth = 9
+
+// textBlocks is the CSS selector of the blocks of text of a page, which
+// are at most [maxTextWidth] wide.
+const textBlocks = "p, h1, h2, h3, h4, h5, h6, ul, ol, dl, blockquote, table, hr, figcaption, details"
+
 // Content manages and displays the content of a set of pages.
 type Content struct {
 	core.Splits
@@ -56,6 +65,11 @@ type Content struct {
 	// for literature reference wikilinks in the format [[@CiteKey]].
 	References *csl.KeyList
 
+	// NoTabs is whether the page is shown without tabs, as it is on the
+	// web, where pages can not be opened in new tabs, as for content that
+	// is one page, such as a document in another app.
+	NoTabs bool
+
 	// pages are the pages that constitute the content.
 	pages []*bcontent.Page
 
@@ -66,6 +80,11 @@ type Content struct {
 
 	// pagesByURL has the [bcontent.Page] for each [bcontent.Page.URL].
 	pagesByURL map[string]*bcontent.Page
+
+	// pageBases are the base URLs of the pages in the mounts of a [MountFS]
+	// source, the directories of their files, against which the relative
+	// URLs of their resources are resolved.
+	pageBases map[*bcontent.Page]string
 
 	// pagesByCategory has the [bcontent.Page]s for each of all [bcontent.Page.Categories].
 	pagesByCategory map[string][]*bcontent.Page
@@ -119,6 +138,10 @@ type Content struct {
 	// elements that are not appropriate for that.
 	inPDFRender bool
 
+	// noWebURL is whether the content does not use the URL of the web page,
+	// as for the help of an app (see [OpenHelp]), whose own URL it is.
+	noWebURL bool
+
 	// The previous and next page, if applicable. They must be stored on this struct
 	// to avoid stale local closure variables.
 	prevPage, nextPage *bcontent.Page
@@ -170,26 +193,30 @@ func (ct *Content) Init() {
 	ct.SetSplits(0.2, 0.8)
 
 	ct.Context = htmlcore.NewContext()
-	// in the page, which has its own padding, and not too wide to read
-	// (as on a wide screen), and big enough to not constrain PDF render
-	ct.Context.Style = "body { margin: 0; max-width: 9in; }"
-	ct.Context.DelayedImageLoad = false // not useful for content
+	// in the page, which has its own padding; the blocks of text of the page
+	// (at any depth, as in the element of a simulation that is not closed)
+	// are not too wide to read (as on a wide screen), and big enough to not
+	// constrain PDF render, but code, images, and the widgets of element
+	// handlers (which do not get the styles), such as simulations, can have
+	// the whole width of the page.
+	ct.Context.SetStyle(fmt.Sprintf("body { margin: 0; } %s { max-width: %din; }", textBlocks, maxTextWidth))
+	ct.Context.SetDelayedImageLoad(false) // not useful for content
 	// The source does not change until SetSource, which resets the cache.
-	ct.Context.ImageCache = htmlcore.NewImageCache(ImageCacheBytes)
-	ct.Context.OpenURL = func(url string, e events.Event) {
+	ct.Context.SetImageCache(htmlcore.NewImageCache(ImageCacheBytes))
+	ct.Context.SetOpenURL(func(url string, e events.Event) {
 		ct.OpenEvent(url, e)
-	}
-	ct.Context.GetURL = func(url string) (*http.Response, error) {
+	})
+	ct.Context.SetGetURL(func(url string) (*http.Response, error) {
 		return htmlcore.GetURLFromFS(ct.Source, url)
-	}
+	})
 	ct.Context.AddWikilinkHandler(ct.citeWikilink)
 	ct.Context.AddWikilinkHandler(ct.mainWikilink)
-	ct.Context.ElementHandlers["embed-page"] = func(ctx *htmlcore.Context) bool {
+	ct.Context.AddElementHandler("embed-page", func(ctx *htmlcore.Context) bool {
 		errors.Log(ct.embedPage(ctx))
 		return true
-	}
-	ct.Context.ElementHandlers["pre"] = ct.htmlPreHandler
-	ct.Context.AttributeHandlers["id"] = ct.htmlIDAttributeHandler
+	})
+	ct.Context.AddElementHandler("pre", ct.htmlPreHandler)
+	ct.Context.AddAttributeHandler("id", ct.htmlIDAttributeHandler)
 	ct.Context.AddWidgetHandler(ct.widgetHandler)
 
 	ct.Maker(func(p *tree.Plan) {
@@ -202,7 +229,7 @@ func (ct *Content) Init() {
 		tree.Add(p, func(w *core.Frame) {
 			ct.rightFrame = w
 			w.Maker(func(p *tree.Plan) {
-				if core.TheApp.Platform() == system.Web || system.GenerateHTMLArg() {
+				if ct.NoTabs || core.TheApp.Platform() == system.Web || system.GenerateHTMLArg() {
 					ct.pageMaker(p, 0)
 				} else {
 					tree.Add(p, func(w *core.Tabs) {
@@ -373,16 +400,27 @@ func (ct *Content) pageByName(name string) *bcontent.Page {
 	return nil
 }
 
-// SetSource sets the source filesystem for the content.
+// Files is the source filesystem of the content of the app (the
+// [Content.Source] that was set last), for the code of its pages to open
+// data files in it by their path in the content, as in
+// table.OpenFS(content.Files, "datasets/planets.csv", tensor.Comma).
+var Files fs.FS
+
+// SetSource sets the source filesystem for the content,
+// which is also the [Files] of the app.
 func (ct *Content) SetSource(source fs.FS) *Content {
 	ct.Source = source
-	if ct.Context.ImageCache != nil {
-		ct.Context.ImageCache.Reset()
+	Files = source
+	if ic := ct.Context.ImageCache(); ic != nil {
+		ic.Reset()
 	}
 	ct.pages = []*bcontent.Page{}
 	ct.pagesByName = map[string]*bcontent.Page{}
 	ct.pagesByURL = map[string]*bcontent.Page{}
 	ct.pagesByCategory = map[string][]*bcontent.Page{}
+	ct.pageBases = map[*bcontent.Page]string{}
+	mfs, _ := source.(*MountFS)
+	var mounted []*bcontent.Page // pages in mounts, named after the others
 	errors.Log(fs.WalkDir(ct.Source, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -397,18 +435,26 @@ func (ct *Content) SetSource(source fs.FS) *Content {
 		if ext != ".md" && ext != ".html" {
 			return nil
 		}
+		if mfs != nil {
+			if mt, rel := mfs.mountOf(path); mt != nil {
+				pg, err := ct.newMountedPage(mt, rel)
+				if err != nil {
+					return err
+				}
+				mounted = append(mounted, pg)
+				return nil
+			}
+		}
 		pg, err := bcontent.NewPage(ct.Source, path)
 		if err != nil {
 			return err
 		}
-		ct.pages = append(ct.pages, pg)
-		ct.pagesByName[strings.ToLower(pg.Name)] = pg
-		ct.pagesByURL[pg.URL] = pg
-		for _, cat := range pg.Categories {
-			ct.pagesByCategory[cat] = append(ct.pagesByCategory[cat], pg)
-		}
+		ct.addPage(pg)
 		return nil
 	}))
+	if mfs != nil {
+		ct.addMountedPages(mfs, mounted)
+	}
 	ct.categories = maps.Keys(ct.pagesByCategory)
 	slices.SortFunc(ct.categories, func(a, b string) int {
 		if a == "Other" {
@@ -531,11 +577,14 @@ func (ct *Content) loadPage(w *core.Frame) error {
 	ct.loads++
 	staged := stagePages && core.TheApp.Platform() == system.Web && ct.current.Heading == "" && !ct.inPDFRender
 	if staged {
-		ct.Context.StageSize = ct.stageSize()
+		ct.Context.SetStageSize(ct.stageSize())
 		ct.leftScroll = ct.leftFrame.Geom.Scroll.Y
 	}
+	// The relative URLs of the resources of a page in a mount of a MountFS
+	// are relative to the page.
+	ct.Context.SetPageURL(ct.pageBase(ct.current.Page))
 	err = htmlcore.ReadMD(ct.Context, w, b)
-	ct.Context.StageSize = 0
+	ct.Context.SetStageSize(0)
 	if err != nil {
 		return err
 	}
@@ -695,7 +744,13 @@ func (ct *Content) makeCategories() bool {
 		return false
 	}
 
+	// Without categories, all of the pages are in "Other", and they are
+	// listed as the pages of the content, with no category trees.
+	flat := ct.noCategories()
 	cats := core.NewTree(ct.leftFrame).SetText("<b>Categories</b>")
+	if flat {
+		cats.SetText("<b>Pages</b>")
+	}
 	cats.SetReadOnly(true)
 	cats.OnSelect(func(e events.Event) {
 		if cats.IsRootSelected() {
@@ -705,6 +760,18 @@ func (ct *Content) makeCategories() bool {
 	ct.categoriesTree = cats
 	ct.categoryTrees = make([]*core.Tree, len(ct.categories))
 	ct.categoryPages = map[*core.Tree]*bcontent.Page{}
+	if flat {
+		ct.categoryTrees = nil
+		for _, pg := range ct.pagesByCategory["Other"] {
+			pgTree := core.NewTree(cats).SetText(pg.Name)
+			ct.categoryPages[pgTree] = pg
+			pgTree.OnSelect(func(e events.Event) {
+				ct.OpenEvent(pg.URL, e)
+			})
+		}
+		ct.updateCategories(false)
+		return true
+	}
 	for i, cat := range ct.categories {
 		catTree := core.NewTree(cats).SetText(cat).SetClosed(true)
 		ct.categoryTrees[i] = catTree
@@ -730,6 +797,13 @@ func (ct *Content) makeCategories() bool {
 	return true
 }
 
+// noCategories returns whether the pages have no categories, so that
+// they are all in the "Other" category, in which case the categories tree
+// lists the pages, as "Pages", without category trees.
+func (ct *Content) noCategories() bool {
+	return len(ct.categories) == 1 && ct.categories[0] == "Other"
+}
+
 // updateCategories selects the nodes of the categories tree for the current page
 // and opens the categories that contain it, closing the others, as a new tree has them.
 // If restyle is true, the nodes whose selection changes are styled again.
@@ -751,6 +825,12 @@ func (ct *Content) updateCategories(restyle bool) {
 
 	// The root is selected by a click on it until the home page opens.
 	setSelected(ct.categoriesTree, false)
+	if ct.categoryTrees == nil { // the pages, without categories
+		for _, k := range ct.categoriesTree.Children {
+			pgTree := k.(*core.Tree)
+			setSelected(pgTree, ct.categoryPages[pgTree] == ct.current.Page)
+		}
+	}
 	for i, catTree := range ct.categoryTrees {
 		setSelected(catTree, ct.current.Page.Name == ct.categories[i])
 		hasPage := false
@@ -806,7 +886,7 @@ func (ct *Content) updateScene() {
 // html element. A title attribute may also be specified to override the
 // heading text.
 func (ct *Content) embedPage(ctx *htmlcore.Context) error {
-	src := htmlcore.GetAttr(ctx.Node, "src")
+	src := htmlcore.GetAttr(ctx.Node(), "src")
 	if src == "" {
 		return fmt.Errorf("missing src attribute in <embed-page>")
 	}
@@ -814,7 +894,7 @@ func (ct *Content) embedPage(ctx *htmlcore.Context) error {
 	if pg == nil {
 		return fmt.Errorf("page %q not found in <embed-page>", src)
 	}
-	title := htmlcore.GetAttr(ctx.Node, "title")
+	title := htmlcore.GetAttr(ctx.Node(), "title")
 	if title == "" {
 		title = pg.Name
 	}
@@ -825,7 +905,10 @@ func (ct *Content) embedPage(ctx *htmlcore.Context) error {
 	lead, _, _ := bytes.Cut(b, []byte("\n#"))
 	heading := fmt.Sprintf("## %s\n\n*Main page: [[%s]]*\n\n", title, pg.Name)
 	res := append([]byte(heading), lead...)
-	return htmlcore.ReadMD(ctx, ctx.BlockParent, res)
+	base := ctx.PageURL()
+	ctx.SetPageURL(ct.pageBase(pg))
+	defer ctx.SetPageURL(base)
+	return htmlcore.ReadMD(ctx, ctx.BlockParent(), res)
 }
 
 // setStageTitle sets the title of the stage based on the current page URL,

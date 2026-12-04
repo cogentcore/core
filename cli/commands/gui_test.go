@@ -466,3 +466,27 @@ func TestInWindowDialogs(t *testing.T) {
 		assert.Len(t, cs.Entries, len(Standard()), "reset")
 	})
 }
+
+// TestBarAppItems tests that the entries of a command bar with items of an
+// app before them are moved by dragging them, and that the items of the app
+// are not moved among them.
+func TestBarAppItems(t *testing.T) {
+	cs := testCommands(t, filepath.Join(t.TempDir(), "commands.json"))
+	require.GreaterOrEqual(t, len(cs.Entries), 2)
+	b := core.NewBody()
+	tb := cs.Bar(b, func(string) {})
+	tb.FirstMaker(func(p *tree.Plan) {
+		tree.AddAt(p, "app", func(w *core.Button) { w.SetText("App") })
+	})
+	core.RenderImage(b, core.Locked(b, func() {
+		require.Equal(t, "app", tb.Child(0).AsTree().Name, "the item of the app first")
+		e0, e1 := cs.Entries[0], cs.Entries[1]
+		tb.MoveFunc(2, 1) // the second entry before the first
+		assert.Equal(t, []*Entry{e1, e0}, cs.Entries[:2])
+		n := len(cs.Entries)
+		tb.MoveFunc(0, 1) // the item of the app
+		tb.MoveFunc(1, 0) // onto the item of the app
+		assert.Equal(t, []*Entry{e1, e0}, cs.Entries[:2], "not moved")
+		assert.Len(t, cs.Entries, n)
+	}))
+}

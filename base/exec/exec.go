@@ -26,7 +26,7 @@ import (
 // If the command fails, it will return an error with the command output.
 // The given cmd and args may include references
 // to environment variables in $FOO format, in which case these will be
-// expanded before the command is run.
+// expanded before the command is run, unless [Config.NoExpand].
 //
 // Ran reports if the command ran (rather than was not found or not executable).
 // Code reports the exit code the command returned if it ran. If err == nil, ran
@@ -42,13 +42,15 @@ func (c *Config) exec(ctx context.Context, sio *StdIO, start bool, cmd string, a
 		}
 		return os.Getenv(s)
 	}
-	cmd = os.Expand(cmd, expand)
-	// the expanded args are a new slice, so the caller's are not changed
-	eargs := make([]string, len(args))
-	for i, a := range args {
-		eargs[i] = os.Expand(a, expand)
+	if !c.NoExpand {
+		cmd = os.Expand(cmd, expand)
+		// the expanded args are a new slice, so the caller's are not changed
+		eargs := make([]string, len(args))
+		for i, a := range args {
+			eargs[i] = os.Expand(a, expand)
+		}
+		args = eargs
 	}
-	args = eargs
 	excmd, ran, code, err := c.run(ctx, sio, start, cmd, args...)
 	_ = code
 	if err == nil {
@@ -195,3 +197,39 @@ func ExitStatus(err error) int {
 	}
 	return 1
 }
+
+// ErrorMode specifies whether a command that fails is an error to report:
+// [ErrorsFail] or [ErrorsOK].
+type ErrorMode bool
+
+const (
+	// ErrorsOK does not report an error when the command fails.
+	ErrorsOK ErrorMode = true
+
+	// ErrorsFail reports an error when the command fails.
+	ErrorsFail ErrorMode = false
+)
+
+// StartMode specifies whether to start a command in the background without
+// waiting for it to finish ([Background]) or wait for it ([Foreground]).
+type StartMode bool
+
+const (
+	// Background starts the command without waiting for it to finish.
+	Background StartMode = true
+
+	// Foreground waits for the command to finish.
+	Foreground StartMode = false
+)
+
+// OutputMode specifies whether to capture the output of a command and
+// return it ([CaptureOutput]) or send it to the standard output ([NoCapture]).
+type OutputMode bool
+
+const (
+	// CaptureOutput captures the output and returns it.
+	CaptureOutput OutputMode = true
+
+	// NoCapture sends the output to the standard output.
+	NoCapture OutputMode = false
+)

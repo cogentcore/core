@@ -388,8 +388,8 @@ func TestConfigUserFiles(t *testing.T) {
 	os.Args = []string{"test"}
 	dir := t.TempDir()
 	user := filepath.Join(dir, "user.toml")
-	require.NoError(t, os.WriteFile(user, []byte("Note = \"user\"\nNData = 3\n"), 0o644))
-	require.NoError(t, os.WriteFile(filepath.Join(dir, "proj.toml"), []byte("NData = 12\n"), 0o644))
+	require.NoError(t, os.WriteFile(user, []byte("Note = \"user\"\nNData = 3\nDebug = true\n"), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "proj.toml"), []byte("NData = 12\nDebug = false\n"), 0o644))
 	opts := DefaultOptions("Test")
 	opts.IncludePaths = []string{dir}
 	opts.UserFiles = []string{filepath.Join(dir, "missing.toml"), user}
@@ -399,6 +399,7 @@ func TestConfigUserFiles(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "user", cfg.Note)
 	assert.Equal(t, 12, cfg.NData)
+	assert.False(t, cfg.Debug, "an explicit false of the project overrides the user")
 
 	// an existing user file with a syntax error is reported
 	require.NoError(t, os.WriteFile(user, []byte("Note = \n"), 0o644))
@@ -446,4 +447,23 @@ func TestNestedConfig(t *testing.T) {
 	for i, field := range fs.Values {
 		assert.Equal(t, expected[i], field.Names, "index=%d", i)
 	}
+}
+
+type testFlagRootConfig struct {
+	Run testFlagRunConfig
+}
+
+type testFlagRunConfig struct {
+	Run  int `flag:"run"`
+	Runs int
+}
+
+// TestNestedFlagTag tests that a nested field with a flag tag can be set
+// by its qualified name, also when its flag name is that of its struct.
+func TestNestedFlagTag(t *testing.T) {
+	cfg := &testFlagRootConfig{}
+	_, err := SetFromArgs(cfg, []string{"-run.run", "3", "-run.runs", "1"}, ErrNotFound)
+	require.NoError(t, err)
+	assert.Equal(t, 3, cfg.Run.Run)
+	assert.Equal(t, 1, cfg.Run.Runs)
 }

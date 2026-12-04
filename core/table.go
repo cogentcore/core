@@ -36,6 +36,12 @@ type Table struct {
 	// TableStyler is an optional styling function for table items.
 	TableStyler TableStyler `copier:"-" json:"-" xml:"-"`
 
+	// HeaderIcons are icons shown in the headers of the columns of the
+	// fields with the given names instead of their labels, which are in
+	// their tooltips, as for narrow columns (such as a paperclip for the
+	// number of attachments).
+	HeaderIcons map[string]icons.Icon `copier:"-" display:"-" json:"-" xml:"-"`
+
 	// SelectedField is the current selection field; initially select value in this field.
 	SelectedField string `copier:"-" display:"-" json:"-" xml:"-"`
 
@@ -182,6 +188,8 @@ func (tb *Table) Init() {
 
 // StyleValue performs additional value widget styling
 func (tb *Table) StyleValue(w Widget, s *styles.Style, row, col int) {
+	// one line, as for the switches of bit flags
+	s.Wrap = false
 	if tb.columnWidth(col) > 0 { // see ListGrid.fixColumnWidths
 		s.SetTextWrap(false)
 		return
@@ -339,13 +347,18 @@ func (tb *Table) makeHeader(p *tree.Plan) {
 						} else {
 							htxt = strcase.ToSentence(field.Name)
 						}
-						w.SetText(htxt)
 						w.Tooltip = htxt + " (click to sort by)"
 						doc, ok := types.GetDoc(reflect.Value{}, tb.elementValue, field, htxt)
 						if ok && doc != "" {
 							w.Tooltip += ": " + doc
 						}
-						tb.headerWidths[fli] = len(htxt)
+						if ic := tb.HeaderIcons[field.Name]; ic != "" {
+							w.SetIcon(ic).SetText("") // the label is in the tooltip
+							tb.headerWidths[fli] = 2
+						} else {
+							w.SetText(htxt)
+							tb.headerWidths[fli] = len(htxt)
+						}
 						if fli == tb.sortIndex {
 							if tb.sortDescending {
 								w.SetIndicator(icons.KeyboardArrowDown)
@@ -517,11 +530,12 @@ func (tb *Table) makeFieldValue(p *tree.Plan, i, fli int) {
 	valnm := fmt.Sprintf("value-%d-%s-%s", fli, itxt, reflectx.ShortTypeName(field.Type))
 	tags := field.Tag
 	if uv.Kind() == reflect.Slice || uv.Kind() == reflect.Map {
+		// after the field's own tags, which are kept and take precedence
 		ni := reflect.StructTag(`display:"no-inline" new-window:"+"`)
 		if tags == "" {
-			tags += " " + ni
-		} else {
 			tags = ni
+		} else {
+			tags += " " + ni
 		}
 	}
 	readOnlyTag := tags.Get("edit") == "-"
@@ -629,7 +643,7 @@ func (tb *Table) SortSlice() {
 	if tb.SortFunc != nil && tb.SortFunc(field.Name, tb.sortDescending) {
 		return
 	}
-	reflectx.StructSliceSort(tb.Slice, field.Index, !tb.sortDescending)
+	reflectx.StructSliceSort(tb.Slice, field.Index, reflectx.SortOrder(!tb.sortDescending))
 }
 
 // SortColumn sorts the slice for the given field index.
@@ -871,7 +885,7 @@ func (tb *Table) TextRunes() []rune {
 // to define the meaning of the Region line, char values for the matches.
 // The bool return value indicates whether this widget handled the search,
 // thereby excluding further searching within the elements under it.
-func (tb *Table) Search(find string, useCase bool) ([]textpos.Match, bool) {
+func (tb *Table) Search(find string, useCase CaseSensitive) ([]textpos.Match, bool) {
 	var results []textpos.Match
 	for rw := range tb.SliceSize {
 		val := tb.sliceElementValue(rw)
@@ -934,14 +948,14 @@ func (tb *Table) HighlightMatches(matches []textpos.Match) bool {
 // SelectMatch selects match at given index from among those returned
 // from the Search method. scroll = scroll widget into view.
 // reset = clear selection instead of selecting.
-func (tb *Table) SelectMatch(matches []textpos.Match, index int, scroll, reset bool) {
+func (tb *Table) SelectMatch(matches []textpos.Match, index int, scroll SelectionScroll, reset SelectionReset) {
 	nWidgPerRow, idxOff := tb.RowWidgetNs()
 	match := matches[index]
 	lg := tb.ListGrid
 	ln := match.Region.Start.Line
 	rw := ln / tb.numVisibleFields
 	if rw < tb.StartIndex || rw >= tb.StartIndex+tb.VisibleRows {
-		if reset || !scroll {
+		if reset == SelectReset || scroll == SelectNoScroll {
 			return
 		}
 		tb.ScrollToIndex(rw)

@@ -201,6 +201,16 @@ func addMimeData(ctyp *C.char, typlen C.int, cdata *C.char, datalen C.int) {
 // note: this does not happen in time for main startup
 // due to the delayed initialization of all the gui stuff.
 
+//export macReopen
+func macReopen() {
+	go TheApp.ShowHidden()
+}
+
+//export macQuitReq
+func macQuitReq() {
+	go TheApp.QuitReq()
+}
+
 //export macOpenFile
 func macOpenFile(fname *C.char, flen C.int) {
 	ofn := C.GoString(fname)

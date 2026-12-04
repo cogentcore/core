@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 # the Cogent Core packages that do not use the GUI, including those that the
 # generic functions of the packages use.
 std="io/fs log/slog path/filepath reflect"
-core="base/errors base/fileinfo base/fsx base/labels base/num base/reflectx base/slicesx base/strcase math32 types"
+core="base/errors enums base/fileinfo base/fsx base/labels base/num base/reflectx base/slicesx base/strcase math32 types"
 
 pkgs="$std"
 for p in $core; do pkgs="$pkgs cogentcore.org/core/$p"; done

@@ -5,6 +5,7 @@ Categories = ["Concepts"]
 A cheat sheet of all possible **struct tags** and their meanings. See the linked pages for further explanations with examples.
 
 * `edit:"-"` — prevent users from editing a field in a [[form]] or [[table]]
+* `tab:"-"` — skip a field in a [[form]] when moving the focus with Tab and Shift+Tab (it can still be clicked)
 * `label:"{Label}"` — change the label text for a field in a [[form]] or [[table]]
 * `default:"{value}"` — specify a default value for a field in a [[form]], [[cli]], or [[settings]]
 * `set:"-"` — do not [[generate]] a [[generate#setter]]
@@ -15,6 +16,7 @@ A cheat sheet of all possible **struct tags** and their meanings. See the linked
 * `width:"{number}"`, `height:"{number}"`, `max-width:"{number}"`, `max-height:"{number}"` — specifies the size of the field's value widget in a [[form]] or [[table]], setting the [[styles#min]] (no prefix) or [[styles#max]] width in `Ch` (chars) or height in `Em` (font height units).
 * `grow:"{number}"`, `grow-y:"{number}"` — specifies the [[styles#grow]] factor for the field's value widget in the X or Y dimension.
 * `new-window:"+"` — causes a struct field in a [[form]] or [[table]] to open in a new popup dialog window by default, instead of requiring a `Shift` key to do so. The default is to open a full window dialog (see [[dialog#types|dialog types]]).
+* `drag-moves:"+"` — causes dragging the rows of the [[list]] or [[table]] that a slice field in a [[form]] or [[table]] opens to move them by default, instead of copying them, which otherwise requires the `Shift` key; `Shift` then copies them.
 * `display` — customize the appearance of a field in a [[form]] or [[table]]
     - `display:"-"` — hide a field
     - `display:"add-fields"` — expand subfields in a [[form]]

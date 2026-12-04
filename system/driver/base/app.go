@@ -207,6 +207,10 @@ func (a *App) GetScreens() {
 	// no-op by default
 }
 
+func (a *App) SetBadge(label string) {
+	// no-op by default
+}
+
 func (a *App) OpenURL(url string) {
 	// no-op by default
 }
@@ -219,6 +223,11 @@ func (a *App) Clipboard(win system.Window) system.Clipboard {
 func (a *App) Cursor(win system.Window) system.Cursor {
 	// no-op by default
 	return &system.CursorBase{}
+}
+
+func (a *App) Notifier() system.Notifier {
+	// not supported by default
+	return &system.NotifierBase{}
 }
 
 func (a *App) ShowVirtualKeyboard(typ styles.VirtualKeyboards) {

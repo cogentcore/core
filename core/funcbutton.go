@@ -59,6 +59,10 @@ type FuncButton struct {
 	// bet set using [FuncButton.SetFunc].
 	reflectFunc reflect.Value
 
+	// funcText is the name of the function as text, such as "Update files",
+	// which is the default text of the button, for [FuncButton.Label].
+	funcText string
+
 	// Args are the [FuncArg] objects associated with the
 	// arguments of the function. They are automatically set in
 	// [FuncButton.SetFunc], but they can be customized to configure
@@ -167,7 +171,7 @@ func (fb *FuncButton) Init() {
 func (fb *FuncButton) SetText(v string) *FuncButton {
 	ptext := fb.Text
 	fb.Text = v
-	if fb.typesFunc != nil && fb.Text != ptext && ptext != "" {
+	if fb.typesFunc != nil && fb.Text != ptext && ptext != "" && v != "" {
 		fb.typesFunc.Doc = types.FormatDoc(fb.typesFunc.Doc, ptext, fb.Text)
 		fb.SetTooltip(fb.typesFunc.Doc)
 	}
@@ -242,6 +246,19 @@ func isAnonymousFunction(fnm string) bool {
 	return funcN || fnm == "reflect.makeFuncStub" // used for anonymous functions in interpreters
 }
 
+// Label returns the text of the button if it is set; otherwise it returns
+// the name of the function as text, such as "Update files", for a button
+// with only an icon.
+func (fb *FuncButton) Label() string {
+	if fb.Text != "" {
+		return fb.Text
+	}
+	if fb.funcText != "" {
+		return fb.funcText
+	}
+	return fb.Name
+}
+
 // setFuncImpl is the underlying implementation of [FuncButton.SetFunc].
 // It should typically not be used by end-user code.
 func (fb *FuncButton) setFuncImpl(gfun *types.Func, rfun reflect.Value) *FuncButton {
@@ -280,6 +297,7 @@ func (fb *FuncButton) setFuncImpl(gfun *types.Func, rfun reflect.Value) *FuncBut
 		return r
 	}, snm)
 	txt := strcase.ToSentence(snm)
+	fb.funcText = txt
 	fb.SetText(txt)
 	// doc formatting interferes with anonymous functions
 	if !isAnonymous {
@@ -323,11 +341,29 @@ func (fb *FuncButton) callFuncShowReturns() {
 		return
 	}
 	rargs := make([]reflect.Value, len(fb.Args))
+	ftyp := fb.reflectFunc.Type()
 	for i, arg := range fb.Args {
-		rargs[i] = reflect.ValueOf(arg.Value)
+		rargs[i] = funcArgValue(arg.Value, ftyp.In(i))
 	}
 	rets := fb.reflectFunc.Call(rargs)
 	fb.showReturnsDialog(rets)
+}
+
+// funcArgValue returns the given argument value as the given type of the
+// parameter of the function. The value widgets of the arguments can set
+// a value of the underlying type of a named type (as a bool for a switch
+// of a type textpos.MatchSyntax bool), which is converted to the type (only
+// between types of the same kind, not int to string), and
+// a nil value is the zero value of the type.
+func funcArgValue(value any, typ reflect.Type) reflect.Value {
+	v := reflect.ValueOf(value)
+	if !v.IsValid() {
+		return reflect.Zero(typ)
+	}
+	if v.Kind() == typ.Kind() && !v.Type().AssignableTo(typ) && v.Type().ConvertibleTo(typ) {
+		return v.Convert(typ)
+	}
+	return v
 }
 
 // confirmDialog runs the confirm dialog.

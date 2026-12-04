@@ -20,7 +20,7 @@ import (
 	"cogentcore.org/core/system"
 	"cogentcore.org/core/system/composer"
 	"cogentcore.org/core/system/driver/base"
-	"github.com/go-gl/glfw/v3.4/glfw"
+	"github.com/cogentcore/glfw4/v3.4/glfw"
 )
 
 // Window is the implementation of [system.Window] for the desktop platform.
@@ -35,6 +35,10 @@ type Window struct {
 
 	// ScreenName is the name of the last known screen this window was on
 	ScreenWindow string
+
+	// hidden is whether the window is hidden by [Window.Hide], until
+	// [Window.Raise] shows it again. It is only used on the main thread.
+	hidden bool
 }
 
 func (w *Window) IsVisible() bool {
@@ -88,7 +92,9 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 	if !fullscreen {
 		pos := opts.Pos.Add(sc.Geometry.Min) // screen relative
 		glw.SetPos(pos.X, pos.Y)
+		w.GeomMu.Lock()
 		w.Pos = pos
+		w.GeomMu.Unlock()
 	}
 	if opts.Icon != nil {
 		glw.SetIcon(opts.Icon)
@@ -131,12 +137,12 @@ setScreen:
 	defer w.Mu.Unlock()
 	w.ScreenWindow = sc.Name
 	w.PhysDPI = sc.PhysicalDPI
-	if w.DevicePixelRatio != sc.DevicePixelRatio {
-		w.DevicePixelRatio = sc.DevicePixelRatio
-	}
+	w.GeomMu.Lock() // see [base.WindowMulti.GeomMu]
+	w.DevicePixelRatio = sc.DevicePixelRatio
 	if w.LogDPI == 0 {
 		w.LogDPI = sc.LogicalDPI
 	}
+	w.GeomMu.Unlock()
 	return sc
 }
 
@@ -168,15 +174,14 @@ func (w *Window) GetScreenOverlap() *system.Screen {
 	return csc
 }
 
+// Position returns the position of the window, as set by [Window.Moved],
+// relative to the given screen if it is not nil. It does not wait on
+// [Window.Mu], which is held while the window renders, and opening a new
+// window gets the position of the last one.
 func (w *Window) Position(screen *system.Screen) image.Point {
-	w.Mu.Lock()
-	defer w.Mu.Unlock()
-	if w.Glw == nil {
-		return w.Pos
-	}
-	var ps image.Point
-	ps.X, ps.Y = w.Glw.GetPos()
-	w.Pos = ps
+	w.GeomMu.Lock()
+	ps := w.Pos
+	w.GeomMu.Unlock()
 	if screen != nil {
 		ps = ps.Sub(screen.Geometry.Min)
 	}
@@ -357,11 +362,33 @@ func (w *Window) Raise() {
 		if w.Glw == nil { // by time we got to main, could be diff
 			return
 		}
-		if w.Is(system.Minimized) {
+		switch {
+		case w.hidden:
+			w.hidden = false
+			w.Glw.Show()
+			w.Flgs.SetFlag(false, system.Minimized)
+			w.Glw.Focus()
+			w.Event.Window(events.WinShow)
+		case w.Is(system.Minimized):
 			w.Glw.Restore()
-		} else {
+		default:
 			w.Glw.Focus()
 		}
+	})
+}
+
+func (w *Window) Hide() {
+	if w.IsClosed() {
+		return
+	}
+	w.App.RunOnMain(func() {
+		if w.Glw == nil || w.hidden {
+			return
+		}
+		w.hidden = true
+		w.Glw.Hide()
+		w.Flgs.SetFlag(true, system.Minimized)
+		w.Event.Window(events.WinMinimize)
 	})
 }
 
@@ -415,7 +442,8 @@ func (w *Window) SetMousePos(x, y float64) {
 	w.Mu.Lock()
 	defer w.Mu.Unlock()
 	if TheApp.Platform() == system.MacOS {
-		w.Glw.SetCursorPos(x/float64(w.DevicePixelRatio), y/float64(w.DevicePixelRatio))
+		dpr := float64(w.pixelRatio())
+		w.Glw.SetCursorPos(x/dpr, y/dpr)
 	} else {
 		w.Glw.SetCursorPos(x, y)
 	}
@@ -437,9 +465,9 @@ func (w *Window) SetCursorEnabled(enabled, raw bool) {
 
 func (w *Window) Moved(gw *glfw.Window, x, y int) {
 	go func() {
-		w.Mu.Lock()
+		w.GeomMu.Lock() // see [Window.Position]
 		w.Pos = image.Pt(x, y)
-		w.Mu.Unlock()
+		w.GeomMu.Unlock()
 		// w.app.GetScreens() // this can crash here on win disconnect..
 		w.updateGeometry() // critical to update size etc here.
 		w.Event.Window(events.WinMove)
@@ -475,14 +503,15 @@ func (w *Window) updateGeometry() {
 	w.GeomMu.Lock()
 	w.WnSize = wsz
 	w.PixelSize = fbsz
+	w.LogDPI = sc.LogicalDPI
 	w.GeomMu.Unlock()
 	w.PhysDPI = sc.PhysicalDPI
-	w.LogDPI = sc.LogicalDPI
+	newsc := w.ScreenWindow // read under Mu: Screen sets it on other goroutines
 	w.Mu.Unlock()
 	w.Draw.System.Renderer.SetSize(fbsz)
-	if cursc != w.ScreenWindow {
+	if cursc != newsc {
 		if ScreenDebug {
-			log.Printf("desktop.Window.updateGeometry: %v: got new screen: %v (was: %v)\n", w.Nm, w.ScreenWindow, cursc)
+			log.Printf("desktop.Window.updateGeometry: %v: got new screen: %v (was: %v)\n", w.Nm, newsc, cursc)
 		}
 	}
 	w.Event.WindowResize()
@@ -528,4 +557,11 @@ func (w *Window) Iconify(gw *glfw.Window, iconified bool) {
 		w.Screen() // gets parameters
 		w.Event.Window(events.WinMinimize)
 	}
+}
+
+// pixelRatio returns the DevicePixelRatio of the window, which is set
+// on other goroutines (see [base.WindowMulti.GeomMu]).
+func (w *Window) pixelRatio() float32 {
+	_, dpr := w.ScaleDPI()
+	return dpr
 }
