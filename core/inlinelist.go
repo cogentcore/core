@@ -117,13 +117,40 @@ func (il *InlineList) SetSlice(sl any) *InlineList {
 }
 
 // NewAt inserts a new blank element at the given index in the slice.
-// -1 indicates to insert the element at the end.
+// -1 indicates to insert the element at the end. When the slice is then
+// longer than the inline length (see [AppearanceSettingsData.InlineLengths]),
+// some of its elements are not shown, so it opens the slice in a dialog,
+// with the new element selected, and sends the change when the dialog is
+// closed, as a [Form] then shows the slice with a [ListButton].
 func (il *InlineList) NewAt(idx int) {
 	if il.isArray {
 		return
 	}
 	reflectx.SliceNewAt(il.Slice, idx)
-	il.UpdateChange()
+	n := reflectx.Underlying(reflect.ValueOf(il.Slice)).Len()
+	if n <= AppearanceSettings.InlineLengths.Slice {
+		il.UpdateChange()
+		return
+	}
+	if idx < 0 || idx >= n {
+		idx = n - 1
+	}
+	il.OpenDialog(idx)
+}
+
+// OpenDialog opens the slice in a [List] in a full dialog, with the element
+// at the given index selected (none if it is -1). The list is updated when
+// the dialog is closed.
+func (il *InlineList) OpenDialog(selected int) {
+	d := NewBody(il.ValueTitle)
+	NewText(d).SetType(TextSupporting).SetText(il.Tooltip)
+	ls := NewList(d).SetSlice(il.Slice)
+	ls.SetValueTitle(il.ValueTitle).SetReadOnly(il.IsReadOnly())
+	ls.InitSelectedIndex = selected
+	d.OnClose(func(e events.Event) {
+		il.UpdateChange()
+	})
+	d.RunFullDialog(il)
 }
 
 // DeleteAt deletes the element at the given index from the slice.
@@ -150,12 +177,6 @@ func (il *InlineList) contextMenu(m *Scene, idx int) {
 		il.DeleteAt(idx)
 	})
 	NewButton(m).SetText("Open in dialog").SetIcon(icons.OpenInNew).OnClick(func(e events.Event) {
-		d := NewBody(il.ValueTitle)
-		NewText(d).SetType(TextSupporting).SetText(il.Tooltip)
-		NewList(d).SetSlice(il.Slice).SetValueTitle(il.ValueTitle).SetReadOnly(il.IsReadOnly())
-		d.OnClose(func(e events.Event) {
-			il.UpdateChange()
-		})
-		d.RunFullDialog(il)
+		il.OpenDialog(-1)
 	})
 }

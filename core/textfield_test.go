@@ -81,11 +81,19 @@ func TestTextFieldClear(t *testing.T) {
 func TestTextFieldClearClick(t *testing.T) {
 	b := NewBody()
 	tf := NewTextField(b).AddClearButton().SetText("Hello, world!")
+	input := ""
+	tf.OnInput(func(e events.Event) {
+		input = tf.Text()
+		if input == "" {
+			input = "(cleared)"
+		}
+	})
 	AssertRender(t, b, "text-field/clear-click", func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
 		tf.trailingIconButton.Send(events.Click)
 		assert.Equal(t, "", tf.Text())
+		assert.Equal(t, "(cleared)", input, "an Input event, as for other edits")
 	})
 }
 

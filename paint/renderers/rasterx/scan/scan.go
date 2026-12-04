@@ -246,9 +246,62 @@ func (s *Scanner) Start(a fixed.Point26_6) {
 	s.A = a
 }
 
-// Line adds a linear segment to the current curve.
+// Line adds a linear segment to the current curve. The parts of it above
+// or below the rows of the scanner, which cover none of them, are skipped,
+// as for the sides of a very tall box of which only a part is visible,
+// whose rows would otherwise be stepped through one by one.
 func (s *Scanner) Line(b fixed.Point26_6) {
 	s.Set(b)
+	a := s.A
+	h := fixed.Int26_6(64 * len(s.CellIndex))
+	if (a.Y <= 0 && b.Y <= 0) || (a.Y >= h && b.Y >= h) {
+		s.moveTo(b)
+		return
+	}
+	if a.Y >= 0 && a.Y <= h && b.Y >= 0 && b.Y <= h {
+		s.line(b)
+		return
+	}
+	// split where it crosses the top and bottom of the rows
+	at := func(y fixed.Int26_6) fixed.Point26_6 {
+		x := int64(a.X) + int64(b.X-a.X)*int64(y-a.Y)/int64(b.Y-a.Y)
+		return fixed.Point26_6{X: fixed.Int26_6(x), Y: y}
+	}
+	var pts []fixed.Point26_6
+	if b.Y > a.Y {
+		if a.Y < 0 {
+			pts = append(pts, at(0))
+		}
+		if b.Y > h {
+			pts = append(pts, at(h))
+		}
+	} else {
+		if a.Y > h {
+			pts = append(pts, at(h))
+		}
+		if b.Y < 0 {
+			pts = append(pts, at(0))
+		}
+	}
+	pts = append(pts, b)
+	for _, p := range pts {
+		if mid := (s.A.Y + p.Y) / 2; mid >= 0 && mid <= h {
+			s.line(p)
+		} else {
+			s.moveTo(p)
+		}
+	}
+}
+
+// moveTo moves the pen to the given point without accumulating any
+// area or coverage, for a part of a line outside of the rows.
+func (s *Scanner) moveTo(b fixed.Point26_6) {
+	s.SetCell(int(b.X/64), int(b.Y/64))
+	s.A = b
+}
+
+// line adds a linear segment within the rows to the current curve.
+func (s *Scanner) line(b fixed.Point26_6) {
 	x0, y0 := s.A.X, s.A.Y
 	x1, y1 := b.X, b.Y
 	dx, dy := x1-x0, y1-y0
@@ -488,4 +541,13 @@ func NewScanner(xs Spanner, width, height int) (sc *Scanner) {
 // clip drawing of the spans int the Draw func by the clip rectangle.
 func (s *Scanner) SetClip(r image.Rectangle) {
 	s.Clip = r
+}
+
+// GetClip returns the clip rectangle, or the bounds if there is none.
+func (s *Scanner) GetClip() image.Rectangle {
+	b := image.Rect(0, 0, s.Width, len(s.CellIndex))
+	if s.Clip.Dx() != 0 && s.Clip.Dy() != 0 {
+		b = b.Intersect(s.Clip)
+	}
+	return b
 }

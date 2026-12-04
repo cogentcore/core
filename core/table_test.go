@@ -15,6 +15,7 @@ import (
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/icons"
+	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/styles/units"
@@ -199,7 +200,7 @@ func TestTableFocusShrink(t *testing.T) {
 	RenderImage(b, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		last = tb.StartIndex + tb.VisibleRows - 2 // the last fully visible one
+		last = tb.StartIndex + tb.shownRows() - 2 // the last fully visible one
 		tb.IndexGrabFocus(last)
 	}, func() {
 		b.AsyncLock()
@@ -617,5 +618,112 @@ func TestTableTimeOneLine(t *testing.T) {
 			}
 		}
 		assert.Equal(t, 2*len(rows), n, "a date and a time per row")
+	}))
+}
+
+// TestTableAddAtEndShown tests that an item added at the end of a table
+// whose rows scroll is shown in full, with the focus in its cell, as the
+// last row (the scroll bar was clamped to the end of the items before it,
+// which scrolled the rows away from it, clearing its focus), and that it
+// stays shown, selected, when the rows shrink without the focus in it, as
+// for the virtual keyboard that its focus shows.
+func TestTableAddAtEndShown(t *testing.T) {
+	type item struct{ Name string }
+	items := make([]item, 40)
+	b := NewBody()
+	ht := float32(600)
+	b.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(300), units.Dp(ht))
+		s.Max.Set(units.Dp(300), units.Dp(ht))
+	})
+	tb := NewTable(b).SetSlice(&items)
+	last := 0
+	shown := func(msg string) {
+		lg := tb.ListGrid
+		assert.LessOrEqual(t, tb.StartIndex, tb.SliceSize-tb.shownRows(), msg+": not past the last start")
+		assert.GreaterOrEqual(t, last, tb.StartIndex, msg)
+		assert.Less(t, last, tb.StartIndex+tb.VisibleRows, msg)
+		sb := lg.Scrolls[math32.Y]
+		require.NotNil(t, sb)
+		assert.InDelta(t, sb.effectiveMax(), sb.Value, 0.5, msg+": scrolled to the end")
+		rht := lg.rowHeight
+		assert.InDelta(t, float32(tb.StartIndex)-sb.Value/rht, lg.Geom.Scroll.Y/rht, 0.01, msg+": rows offset as the scroll bar")
+	}
+	RenderImage(b, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		tb.NewAt(-1)
+		last = len(items) - 1
+	}, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		shown("added")
+		idx, _, foc := tb.focusedCell()
+		assert.NotNil(t, foc, "focused")
+		assert.Equal(t, last, idx, "the new item is focused")
+		tb.Events().setFocus(nil) // (as before it is focused)
+		ht = 250
+		b.Restyle()
+		b.NeedsLayout()
+	}, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		assert.Equal(t, last, tb.SelectedIndex)
+		shown("shrunk")
+	})
+}
+
+// TestTableScrollClearsFocus tests that scrolling the rows clears the
+// focus of any cell, not only of a text field, as of a check box, whose
+// focus highlight would otherwise move with its item.
+func TestTableScrollClearsFocus(t *testing.T) {
+	type item struct {
+		Name string
+		Done bool
+	}
+	items := make([]item, 40)
+	b := NewBody()
+	b.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(300), units.Dp(400))
+		s.Max.Set(units.Dp(300), units.Dp(400))
+	})
+	tb := NewTable(b).SetSlice(&items)
+	RenderImage(b, Locked(b, func() {
+		cell := tb.cellOf(2, 1)
+		require.NotNil(t, cell)
+		cell.SetFocus()
+		_, _, foc := tb.focusedCell()
+		require.NotNil(t, foc, "the check box is focused")
+		tb.ListGrid.endEdit()
+		_, _, foc = tb.focusedCell()
+		assert.Nil(t, foc, "no focus once scrolling")
+	}))
+}
+
+// TestTableScrollRowsCoverView tests that the rows of widgets reach the
+// bottom of the view when the top row is partly scrolled out of it, by
+// most of a row, instead of leaving a gap where the row partly shown at
+// the bottom has no widget (see [ListBase.shownRows]).
+func TestTableScrollRowsCoverView(t *testing.T) {
+	type item struct{ Name string }
+	items := make([]item, 40)
+	b := NewBody()
+	b.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(300), units.Dp(400))
+		s.Max.Set(units.Dp(300), units.Dp(400))
+	})
+	tb := NewTable(b).SetSlice(&items)
+	RenderImage(b, Locked(b, func() {
+		lg := tb.ListGrid
+		sb := lg.Scrolls[math32.Y]
+		require.NotNil(t, sb)
+		rht := lg.rowHeight
+		view := lg.Geom.Size.Alloc.Content.Y
+		for _, frac := range []float32{0, 0.3, 0.6, 0.9, 0.99} {
+			sb.SetValue((10 + frac) * rht)
+			lg.ScrollChanged(math32.Y, sb)
+			rowsEnd := float32(tb.StartIndex+tb.VisibleRows) * rht
+			assert.GreaterOrEqual(t, rowsEnd, sb.Value+view, "rows reach the bottom, scrolled %v of a row", frac)
+		}
 	}))
 }

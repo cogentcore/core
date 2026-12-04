@@ -10,6 +10,7 @@ import (
 
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -94,4 +95,108 @@ func TestInlineListWrapInForm(t *testing.T) {
 		assert.LessOrEqual(t, fm.Geom.Pos.Total.X+fm.Geom.Size.Actual.Total.X, right+0.5, "the form fits")
 		assert.LessOrEqual(t, il.Geom.Pos.Total.X+il.Geom.Size.Actual.Total.X, right+0.5, "the list fits")
 	}))
+}
+
+// TestInlineListAddOpensDialog tests that adding an element to an inline
+// list beyond the inline length, which would not be shown, opens the
+// list in a dialog with the new element selected, and that adding one
+// within the inline length does not.
+func TestInlineListAddOpensDialog(t *testing.T) {
+	n := 4 // (the default, which is not set when this test runs first)
+	defer func(prev int) { AppearanceSettings.InlineLengths.Slice = prev }(AppearanceSettings.InlineLengths.Slice)
+	AppearanceSettings.InlineLengths.Slice = n
+	sl := make([]int, n-1)
+	b := NewBody()
+	il := NewInlineList(b).SetSlice(&sl)
+	b.runAndShowNewWindow()
+	rw := b.Scene.RenderWindow()
+	add := func() {
+		b.AsyncLock()
+		il.ChildByName("add-button").(*Button).Send(events.Click)
+		b.AsyncUnlock()
+		b.waitNoEvents(rw)
+	}
+
+	// up to the inline length: still shown inline
+	add()
+	b.AsyncLock()
+	assert.Len(t, sl, n)
+	assert.Equal(t, b.Scene, rw.mains.top().Scene, "no dialog")
+	b.AsyncUnlock()
+
+	// beyond it: a dialog with the new element selected
+	add()
+	b.AsyncLock()
+	assert.Len(t, sl, n+1)
+	d := rw.mains.top().Scene
+	require.NotEqual(t, b.Scene, d, "the dialog is open")
+	ls := tree.ChildByType[*List](d.Body)
+	require.NotNil(t, ls)
+	assert.Equal(t, n, ls.SelectedIndex)
+	d.Close()
+	b.AsyncUnlock()
+	rc := b.Scene.renderContext()
+	rc.Lock()
+	b.Close()
+	rc.Unlock()
+}
+
+// TestInlineListFormSwitch tests that a slice field of a form that becomes
+// longer than the inline length, by adding to its inline list, is shown with
+// a list button once the dialog of the new element is closed, and with an
+// inline list again once it is short enough.
+func TestInlineListFormSwitch(t *testing.T) {
+	type st struct{ Items []int }
+	n := 4 // (the default, which is not set when this test runs first)
+	defer func(prev int) { AppearanceSettings.InlineLengths.Slice = prev }(AppearanceSettings.InlineLengths.Slice)
+	AppearanceSettings.InlineLengths.Slice = n
+	v := &st{Items: make([]int, n)}
+	b := NewBody()
+	fm := NewForm(b).SetStruct(v)
+	b.runAndShowNewWindow()
+	rw := b.Scene.RenderWindow()
+	field := func() Widget {
+		var w Widget
+		for c := range fm.AllWidgets() {
+			switch c.(type) {
+			case *InlineList, *ListButton:
+				if w == nil {
+					w = c
+				}
+			}
+		}
+		return w
+	}
+
+	b.AsyncLock()
+	il, ok := field().(*InlineList)
+	require.True(t, ok, "an inline list at the inline length")
+	il.ChildByName("add-button").(*Button).Send(events.Click)
+	b.AsyncUnlock()
+	b.waitNoEvents(rw)
+
+	b.AsyncLock()
+	assert.Len(t, v.Items, n+1)
+	d := rw.mains.top().Scene
+	require.NotEqual(t, b.Scene, d, "the dialog is open")
+	d.Close()
+	b.AsyncUnlock()
+	b.waitNoEvents(rw)
+
+	b.AsyncLock()
+	lb, ok := field().(*ListButton)
+	require.True(t, ok, "a list button beyond the inline length")
+	v.Items = v.Items[:n]
+	lb.SendChange()
+	b.AsyncUnlock()
+	b.waitNoEvents(rw)
+
+	b.AsyncLock()
+	_, ok = field().(*InlineList)
+	assert.True(t, ok, "an inline list again")
+	b.AsyncUnlock()
+	rc := b.Scene.renderContext()
+	rc.Lock()
+	b.Close()
+	rc.Unlock()
 }

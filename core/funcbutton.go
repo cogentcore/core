@@ -369,11 +369,11 @@ func funcArgValue(value any, typ reflect.Type) reflect.Value {
 // confirmDialog runs the confirm dialog.
 func (fb *FuncButton) confirmDialog() {
 	ctx := fb.goodContext()
-	d := NewBody(fb.Text + "?")
-	NewText(d).SetType(TextSupporting).SetText("Are you sure you want to " + strings.ToLower(fb.Text) + "? " + fb.Tooltip)
+	d := NewBody(fb.Label() + "?")
+	NewText(d).SetType(TextSupporting).SetText("Are you sure you want to " + strings.ToLower(fb.Label()) + "? " + fb.Tooltip)
 	d.AddBottomBar(func(bar *Frame) {
 		d.AddCancel(bar)
-		d.AddOK(bar).SetText(fb.Text).OnClick(func(e events.Event) {
+		d.AddOK(bar).SetText(fb.Label()).OnClick(func(e events.Event) {
 			fb.callFuncShowReturns()
 		})
 	})
@@ -395,7 +395,7 @@ func (fb *FuncButton) CallFunc() {
 		fb.confirmDialog()
 		return
 	}
-	d := NewBody(fb.Text)
+	d := NewBody(fb.Label())
 	NewText(d).SetType(TextSupporting).SetText(fb.Tooltip)
 	str := funcArgsToStruct(fb.Args)
 	sv := NewForm(d).SetStruct(str.Addr().Interface())
@@ -443,7 +443,7 @@ func (fb *FuncButton) CallFunc() {
 
 	d.AddBottomBar(func(bar *Frame) {
 		d.AddCancel(bar)
-		d.AddOK(bar).SetText(fb.Text).OnClick(func(e events.Event) {
+		d.AddOK(bar).SetText(fb.Label()).OnClick(func(e events.Event) {
 			d.Close() // note: the other Close event happens too late!
 			accept()
 		})
@@ -489,7 +489,7 @@ func (fb *FuncButton) showReturnsDialog(rets []reflect.Value) {
 	if !fb.ShowReturn {
 		for _, ret := range rets {
 			if err, ok := reflect.TypeAssert[error](ret); ok && err != nil {
-				ErrorSnackbar(fb, err, fb.Text+" failed")
+				ErrorSnackbar(fb, err, fb.Label()+" failed")
 				return
 			}
 		}
@@ -502,9 +502,9 @@ func (fb *FuncButton) showReturnsDialog(rets []reflect.Value) {
 	for i, ret := range rets {
 		fb.Returns[i].Value = ret.Interface()
 	}
-	main := "Result of " + fb.Text
+	main := "Result of " + fb.Label()
 	if len(rets) == 0 {
-		main = fb.Text + " succeeded"
+		main = fb.Label() + " succeeded"
 	}
 	if !fb.ShowReturnAsDialog {
 		var txt strings.Builder

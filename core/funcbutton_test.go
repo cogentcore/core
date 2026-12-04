@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -110,4 +111,42 @@ func TestCallFuncNamedTypes(t *testing.T) {
 	assert.Equal(t, callFuncSyntax(true), gotSyntax)
 	assert.Equal(t, callFuncNames{"a"}, gotNames)
 	assert.Equal(t, 0, gotN)
+}
+
+// newFolderFunc is a named function with an argument, for
+// [TestFuncButtonIconOnlyDialog].
+func newFolderFunc(name string) {}
+
+// TestFuncButtonIconOnlyDialog tests that the argument dialog of a func
+// button with only an icon is titled by the name of its function, which
+// is also the text of its OK button, instead of an empty one.
+func TestFuncButtonIconOnlyDialog(t *testing.T) {
+	b := NewBody()
+	fb := NewFuncButton(b).SetFunc(newFolderFunc)
+	fb.SetText("")
+	b.runAndShowNewWindow()
+	b.AsyncLock()
+	fb.CallFunc()
+	b.AsyncUnlock()
+	rw := b.Scene.RenderWindow()
+	b.waitNoEvents(rw)
+
+	b.AsyncLock()
+	d := rw.mains.top().Scene
+	assert.NotEqual(t, b.Scene, d, "the dialog is not open")
+	var texts []string
+	d.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {
+		if bt, ok := cw.(*Button); ok {
+			texts = append(texts, bt.Text)
+		}
+		return tree.Continue
+	})
+	assert.Equal(t, "New folder func", d.Body.Title)
+	assert.Contains(t, texts, "New folder func")
+	d.Close()
+	b.AsyncUnlock()
+	rc := b.Scene.renderContext()
+	rc.Lock()
+	b.Close()
+	rc.Unlock()
 }

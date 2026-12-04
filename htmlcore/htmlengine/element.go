@@ -5,14 +5,17 @@
 package htmlengine
 
 import (
+	"image"
 	"slices"
 	"strconv"
 	"strings"
 
+	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/cursors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/htmlcore/css"
+	"cogentcore.org/core/icons"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/units"
@@ -195,8 +198,13 @@ func handleInlineElement(ctx *Context, tag, display string) {
 	case "", "inline":
 		if !ctx.isTextElement(ctx.Node) {
 			// an inline element with widgets in it, which are in the run
-			// of inline content that it is in
+			// of inline content that it is in; those of a link open it
+			// (as an image in a link, or a block in it that is a button,
+			// as in emails)
 			ctx.NewParent = ctx.Parent()
+			if href := GetAttr(ctx.Node, "href"); tag == "a" && href != "" {
+				ctx.addLink(href)
+			}
 			return
 		}
 		ctx.handleWidget(ctx.Node, handleTextTag(ctx))
@@ -315,15 +323,21 @@ func (c *Context) flexDirection(n *html.Node) string {
 	return v
 }
 
-// linkFrame makes the given frame of an a element open the given URL.
-func (c *Context) linkFrame(w *core.Frame, href string) {
+// addLink adds the a element being read, with the given URL, to the links
+// whose widgets open them when clicked on (see [Context.handleInLink]).
+func (c *Context) addLink(href string) {
 	if c.linkFrames == nil {
 		c.linkFrames = map[*html.Node]string{}
 	}
+	c.linkFrames[c.Node] = href
+}
+
+// linkFrame makes the given frame of an a element open the given URL.
+func (c *Context) linkFrame(w *core.Frame, href string) {
 	link := c.Node
-	c.linkFrames[link] = href
+	c.addLink(href)
 	w.SetProperty("href", href)
-	w.SetTooltip(href)
+	linkInfo(w, href)
 	w.Styler(func(s *styles.Style) {
 		s.SetAbilities(true, abilities.Clickable)
 		s.Cursor = cursors.Pointer
@@ -334,10 +348,28 @@ func (c *Context) linkFrame(w *core.Frame, href string) {
 	})
 }
 
+// linkInfo shows the given URL of a link in the tooltip of the given
+// widget of it, unless it has a tooltip of its own, and adds Copy link to
+// its context menu, as for the links in text (see [core.Text]).
+func linkInfo(w core.Widget, href string) {
+	wb := w.AsWidget()
+	if wb.Tooltip == "" {
+		wb.SetTooltip(href)
+	}
+	wb.AddContextMenu(func(m *core.Scene, pos image.Point) {
+		core.NewButton(m).SetText("Copy link").SetIcon(icons.Copy).OnClick(func(e events.Event) {
+			if em := wb.Events(); em != nil {
+				em.Clipboard().Write(mimedata.NewText(href))
+			}
+		})
+	})
+}
+
 // handleInLink makes the given widget of the given node, if it is in a
-// link that is a frame (see linkFrame), open the link when clicked on, as
-// the frame does: the widgets in it that can be pressed, as its text,
-// otherwise get the clicks instead of the frame.
+// link (see addLink), open the link when clicked on: in a link that is a
+// frame, as the frame does, as the widgets in it that can be pressed, as
+// its text, otherwise get the clicks instead of the frame, and in an inline
+// link with widgets in it, which has no widget of its own.
 func (c *Context) handleInLink(node *html.Node, w core.Widget) {
 	c.handleInButton(node, w)
 	if len(c.linkFrames) == 0 {
@@ -354,7 +386,12 @@ func (c *Context) handleInLink(node *html.Node, w core.Widget) {
 			}
 		}
 		wb := w.AsWidget()
-		wb.Styler(func(s *styles.Style) { s.Cursor = cursors.Pointer })
+		linkInfo(w, href)
+		wb.Styler(func(s *styles.Style) {
+			// (as an image or a frame, which do not get clicks otherwise)
+			s.SetAbilities(true, abilities.Clickable)
+			s.Cursor = cursors.Pointer
+		})
 		link := n
 		wb.OnClick(func(e events.Event) {
 			if e.IsHandled() {
