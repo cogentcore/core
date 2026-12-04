@@ -13,7 +13,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/sgtdi/fswatcher"
+	"github.com/sgtdi/fswatcher/v2"
 )
 
 // fsWatcher is a running [fswatcher.Watcher], which sends the changed
@@ -26,9 +26,12 @@ type fsWatcher struct {
 // newFSWatcher starts an [fswatcher.Watcher] of the files directly within
 // the given directories, which sends the changed paths to the given
 // channel until ctx is canceled. ready is closed when watching has started.
+// The paths of the events have their symbolic links resolved, as do the
+// paths of the nodes of the tree.
 func newFSWatcher(ctx context.Context, dirs []string, paths chan<- string, ready chan struct{}) (*fsWatcher, error) {
 	opts := []fswatcher.WatcherOpt{
 		fswatcher.WithReadyChannel(ready),
+		fswatcher.WithHidden(), // as the tree can show them
 	}
 	for _, d := range dirs {
 		opts = append(opts, fswatcher.WithPath(d, fswatcher.WithDepth(fswatcher.WatchTopLevel)))
@@ -84,11 +87,11 @@ func watchDirs(ctx context.Context, dirs []string, ready chan struct{}) (*watchB
 	}
 
 	// restart replaces the watcher with a new one of the current
-	// directories, as fswatcher keeps watching a directory that it could
-	// not drop (which happens after the directory is renamed or removed,
-	// on Linux), and then drops all of the events of a new directory with
-	// its path (as a directory within it, which is not watched). The events
-	// can be lost while it restarts, so it sends that they were lost.
+	// directories, if it cannot drop a directory, which it would then
+	// keep watching (as fswatcher v1 did for a directory that was renamed
+	// or removed, on Linux), dropping the events of a new directory with
+	// its path. The events can be lost while it restarts, so it sends
+	// that they were lost.
 	restart := func() {
 		fw.cancel()
 		nready := make(chan struct{})

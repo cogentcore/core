@@ -11,14 +11,15 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/sgtdi/fswatcher"
+	"github.com/sgtdi/fswatcher/v2"
 )
 
 // watchFilePickerDir watches the files directly within the given
 // directory until ctx is canceled, calling changed from another
 // goroutine after changes, which are collected for 200ms.
 func watchFilePickerDir(ctx context.Context, dir string, changed func()) error {
-	w, err := fswatcher.New(fswatcher.WithPath(dir, fswatcher.WithDepth(fswatcher.WatchTopLevel)))
+	w, err := fswatcher.New(fswatcher.WithHidden(), // as the picker can show them
+		fswatcher.WithPath(dir, fswatcher.WithDepth(fswatcher.WatchTopLevel)))
 	if err != nil {
 		return err
 	}
