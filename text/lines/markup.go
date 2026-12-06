@@ -230,9 +230,11 @@ func (ls *Lines) layoutViews() {
 // markupLines generates markup of given range of lines.
 // end is *inclusive* line. Called after edits, under Lock().
 // returns true if all lines were marked up successfully.
+// Without syntax highlighting, the lines are marked up with their custom
+// tags only, as the misspelled words and the diagnostics.
 func (ls *Lines) markupLines(st, ed int) bool {
 	n := ls.numLines()
-	if !ls.Highlighter.Has || n == 0 {
+	if n == 0 {
 		return false
 	}
 	if ed >= n {
@@ -241,7 +243,11 @@ func (ls *Lines) markupLines(st, ed int) bool {
 	allgood := true
 	for ln := st; ln <= ed; ln++ {
 		ltxt := ls.lines[ln]
-		mt, err := ls.Highlighter.MarkupTagsLine(ln, ltxt)
+		var mt lexer.Line
+		var err error
+		if ls.Highlighter.Has {
+			mt, err = ls.Highlighter.MarkupTagsLine(ln, ltxt)
+		}
 		var mu rich.Text
 		if err == nil {
 			ls.hiTags[ln] = mt
@@ -320,14 +326,25 @@ func (ls *Lines) linesDeleted(tbe *textpos.Edit) {
 	stln := tbe.Region.Start.Line
 	edln := tbe.Region.End.Line
 	if edln > stln {
+		// The slots of the lines from the start line to before the end
+		// line are deleted, keeping that of the end line for the joined
+		// line (see [Lines.virtualDeleted]), so its markup and tags are
+		// set here for its text, before it is marked up again below:
+		// otherwise it is shown with the markup of the end line, whose
+		// text is only that of its end (as when joining a line with the
+		// next, without syntax highlighting).
 		tags := ls.joinTags(tbe)
 		ls.markup = append(ls.markup[:stln], ls.markup[edln:]...)
+		ls.markup[stln] = rich.NewText(ls.fontStyle, ls.lines[stln])
 		ls.tags = append(ls.tags[:stln], ls.tags[edln:]...)
 		ls.tags[stln] = tags
 		ls.hiTags = append(ls.hiTags[:stln], ls.hiTags[edln:]...)
+		ls.hiTags[stln] = nil
 		if len(ls.virtual) > edln {
 			ls.virtual = append(ls.virtual[:stln], ls.virtual[edln:]...)
 		}
+		// (the views are laid out again from the start line below, as the
+		// number of their line starts is not that of the lines)
 		if ls.Highlighter.UsingParse() {
 			pfs := ls.parseState.Done()
 			pfs.SymsMu.Lock() // (see markupApplyEdits)

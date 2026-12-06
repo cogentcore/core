@@ -192,6 +192,10 @@ type Base struct { //core:embedder
 	// lineNoRenders are the cached rendered line numbers
 	lineNoRenders []renderCache
 
+	// displayCheck is the state of the checking of the display
+	// (see core.DebugSettingsData.TextDisplayCheck).
+	displayCheck displayCheck
+
 	// tabRender is a shaped tab
 	tabRender *shaped.Lines
 
@@ -230,6 +234,7 @@ func (ed *Base) Init() {
 	ed.Frame.Init()
 	ed.Styles.Font.Family = rich.Monospace // critical
 	ed.SetLines(lines.NewLines())
+	ed.handleDisplayCheck()
 	ed.Styler(func(s *styles.Style) {
 		s.SetAbilities(true, abilities.Activatable, abilities.Hoverable, abilities.Slideable, abilities.DoubleClickable, abilities.TripleClickable)
 		s.SetAbilities(!ed.IsReadOnly(), abilities.Focusable)

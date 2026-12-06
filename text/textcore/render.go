@@ -63,6 +63,7 @@ func (ed *Base) RenderWidget() {
 		ed.RenderChildren()
 		ed.RenderScrolls()
 		ed.updateCursorPosition()
+		ed.checkDisplay()
 		ed.EndRender()
 	}
 }

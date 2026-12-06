@@ -16,11 +16,13 @@ import (
 // MarkupLineRich returns the [rich.Text] styled line for each tag.
 // Takes both the hi highlighting tags and extra tags.
 // The style provides the starting default style properties.
+// Without a highlighting style (nil), the tags with [Properties], as
+// misspelled words, still get their decorations.
 func MarkupLineRich(hs *Style, sty *rich.Style, txt []rune, hitags, tags lexer.Line) rich.Text {
-	if len(txt) > maxLineLen { // avoid overflow
-		return rich.NewText(sty, txt[:maxLineLen])
+	if len(txt) > MaxLineLen { // avoid overflow
+		return rich.NewText(sty, txt[:MaxLineLen])
 	}
-	if hs == nil {
+	if hs == nil && len(tags) == 0 {
 		return rich.NewText(sty, txt)
 	}
 	sz := len(txt)
@@ -73,9 +75,10 @@ func MarkupLineRich(hs *Style, sty *rich.Style, txt []rune, hitags, tags lexer.L
 			if srng.Intersect(trng).Len() <= 0 {
 				continue
 			}
-			entry := hs.Tag(tr.Token.Token)
-			if !entry.IsZero() {
-				entry.ToRichStyle(&cst)
+			if hs != nil { // else only the decorations of the custom tags
+				if entry := hs.Tag(tr.Token.Token); !entry.IsZero() {
+					entry.ToRichStyle(&cst)
+				}
 			}
 			if tp, ok := Properties[tr.Token.Token]; ok {
 				applyPropertyDecorations(&cst, tp)

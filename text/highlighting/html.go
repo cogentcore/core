@@ -10,9 +10,12 @@ import (
 	"cogentcore.org/core/text/parse/lexer"
 )
 
-// maxLineLen prevents overflow in allocating line length
 const (
-	maxLineLen = 64 * 1024
+	// MaxLineLen is the maximum length of a line that is marked up: the
+	// markup of a longer line is of its start only, which prevents
+	// overflow in allocating line length.
+	MaxLineLen = 64 * 1024
+
 	maxNumTags = 1024
 )
 
@@ -32,7 +35,7 @@ const (
 // takes both the hi tags and extra tags.  Only fully nested tags are supported,
 // with any dangling ends truncated.
 func MarkupLineHTML(txt []rune, hitags, tags lexer.Line, escapeHTML HTMLEscape) []byte {
-	if len(txt) > maxLineLen { // avoid overflow
+	if len(txt) > MaxLineLen { // avoid overflow
 		return nil
 	}
 	sz := len(txt)

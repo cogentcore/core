@@ -834,6 +834,12 @@ type DebugSettingsData struct { //types:add
 
 	// Print a trace of Go language type parsing and inference process
 	GoTypeTrace bool
+
+	// TextDisplayCheck checks that each render of a text editor shows the
+	// text of its lines, as they are wrapped, at its scroll position, and
+	// logs the state of the editor and the keys typed before when it does
+	// not (as for the start of a line not shown after typing at its end).
+	TextDisplayCheck bool
 }
 
 func (db *DebugSettingsData) Defaults() {
