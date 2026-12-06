@@ -9,7 +9,7 @@ package xyz
 import (
 	"image"
 
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/paint"
 	"cogentcore.org/core/paint/renderers/htmlcanvas"
 	"cogentcore.org/core/text/shaped/shapers/shapedjs"

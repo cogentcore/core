@@ -22,7 +22,7 @@ import (
 	"slices"
 	"strings"
 
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/base/iox/xmlx"
 	"cogentcore.org/core/base/reflectx"
 	"cogentcore.org/core/base/stack"

@@ -7,7 +7,7 @@
 package core
 
 import (
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 	"image"
 
 	"cogentcore.org/core/colors"

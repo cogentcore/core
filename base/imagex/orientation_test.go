@@ -36,6 +36,16 @@ func exifJPEG(t *testing.T, orientation int, bo binary.ByteOrder) []byte {
 	if orientation == 0 {
 		return b
 	}
+	seg := append([]byte("Exif\x00\x00"), exifTIFF(orientation, bo)...)
+	app1 := []byte{0xFF, 0xE1, 0, 0}
+	binary.BigEndian.PutUint16(app1[2:], uint16(len(seg)+2))
+	app1 = append(app1, seg...)
+	return append(append([]byte{0xFF, 0xD8}, app1...), b[2:]...)
+}
+
+// exifTIFF returns the TIFF data of EXIF metadata with the given
+// orientation in the given byte order.
+func exifTIFF(orientation int, bo binary.ByteOrder) []byte {
 	tiff := make([]byte, 8+2+12+4)
 	if bo == binary.LittleEndian {
 		copy(tiff, "II")
@@ -49,11 +59,7 @@ func exifJPEG(t *testing.T, orientation int, bo binary.ByteOrder) []byte {
 	bo.PutUint16(tiff[12:], 3)      // SHORT
 	bo.PutUint32(tiff[14:], 1)
 	bo.PutUint16(tiff[18:], uint16(orientation))
-	seg := append([]byte("Exif\x00\x00"), tiff...)
-	app1 := []byte{0xFF, 0xE1, 0, 0}
-	binary.BigEndian.PutUint16(app1[2:], uint16(len(seg)+2))
-	app1 = append(app1, seg...)
-	return append(append([]byte{0xFF, 0xD8}, app1...), b[2:]...)
+	return tiff
 }
 
 // isRed returns whether the given color is mostly red (else blue).
@@ -97,4 +103,17 @@ func TestJPEGOrientation(t *testing.T) {
 	}
 	assert.Equal(t, 1, jpegOrientation(exifJPEG(t, 0, nil)), "no EXIF")
 	assert.Equal(t, 1, jpegOrientation([]byte("not a jpeg")))
+}
+
+// TestHEICOrientation tests finding the EXIF orientation of HEIC data, in
+// an item of the file, as iPhones save it (with 4 bytes of the offset of
+// its TIFF data before it).
+func TestHEICOrientation(t *testing.T) {
+	for _, bo := range []binary.ByteOrder{binary.LittleEndian, binary.BigEndian} {
+		b := append([]byte("\x00\x00\x00\x18ftypheic....meta....mdat\x00\x00\x00\x06"), "Exif\x00\x00"...)
+		b = append(b, exifTIFF(6, bo)...)
+		b = append(b, "more image data"...)
+		assert.Equal(t, 6, heicOrientation(b), "%v", bo)
+	}
+	assert.Equal(t, 1, heicOrientation([]byte("\x00\x00\x00\x18ftypheic no exif")))
 }

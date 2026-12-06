@@ -9,7 +9,7 @@ import (
 	"image"
 
 	"cogentcore.org/core/base/errors"
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 )
 
 // Texture has texture image and other params.

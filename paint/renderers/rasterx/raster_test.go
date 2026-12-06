@@ -16,7 +16,7 @@ import (
 	"time"
 
 	"cogentcore.org/core/base/goscript"
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/colors/gradient"
 	"cogentcore.org/core/math32"

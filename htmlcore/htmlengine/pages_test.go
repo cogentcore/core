@@ -12,7 +12,7 @@ import (
 	"strings"
 	"testing"
 
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 )
 
 // TestPages is the regression test of the rendering of whole pages: the

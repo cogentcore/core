@@ -12,7 +12,7 @@ import (
 	"image/draw"
 	"testing"
 
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 )
 
 func TestColorSpace(t *testing.T) {

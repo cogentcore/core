@@ -125,13 +125,32 @@ func orient(im image.Image, o int) image.Image {
 	return dst
 }
 
-// decodeOriented decodes the given image data in Go, turning JPEG images
-// upright as their EXIF orientation says (see [jpegOrientation]), as
-// browsers and image viewers show them.
+// decodeOriented decodes the given image data in Go, turning JPEG and HEIC
+// images upright as their EXIF orientation says (see [jpegOrientation] and
+// [heicOrientation]), as browsers and image viewers show them.
 func decodeOriented(b []byte) (image.Image, string, error) {
 	im, format, err := image.Decode(bytes.NewReader(b))
-	if err != nil || format != "jpeg" {
+	if err != nil {
 		return im, format, err
 	}
-	return orient(im, jpegOrientation(b)), format, nil
+	switch format {
+	case "jpeg":
+		return orient(im, jpegOrientation(b)), format, nil
+	case "heic": // as registered by cogentcore.org/core/base/imagex/heic
+		return orient(im, heicOrientation(b)), format, nil
+	}
+	return im, format, nil
+}
+
+// heicOrientation returns the EXIF orientation (1 to 8) of the given HEIC
+// data, as iPhones save the pixels as the sensor has them, or 1 if it has
+// none. The EXIF metadata is an item of the file, found by searching for
+// its header and the start of its TIFF data.
+func heicOrientation(b []byte) int {
+	for _, h := range []string{"Exif\x00\x00II*\x00", "Exif\x00\x00MM\x00*"} {
+		if i := bytes.Index(b, []byte(h)); i >= 0 {
+			return exifOrientation(b[i+6:])
+		}
+	}
+	return 1
 }

@@ -20,7 +20,7 @@ import (
 	svgpkg "cogentcore.org/core/svg"
 
 	"cogentcore.org/core/base/errors"
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles/units"
@@ -456,14 +456,10 @@ func getImage(ctx *Context, src string) (*http.Response, error) {
 }
 
 // decodeImage decodes the image in the given reader, of any format that
-// is registered, as ICO (see ico.go), which [imagex.Read] decodes but
-// returns an error for, as it is not one of its formats.
+// is registered, as ICO (see ico.go).
 func decodeImage(r io.Reader) (image.Image, error) {
 	im, _, err := imagex.Read(r)
-	if im != nil {
-		return im, nil
-	}
-	return nil, err
+	return im, err
 }
 
 // looksLikeSVG returns whether the given image data is an SVG document.

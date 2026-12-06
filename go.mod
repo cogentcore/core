@@ -31,6 +31,7 @@ require (
 	github.com/h2non/filetype v1.1.3
 	github.com/hack-pad/hackpadfs v0.2.4
 	github.com/jackmordaunt/icns/v2 v2.2.7
+	github.com/jdeng/goheif v0.1.2
 	github.com/jeandeaual/go-locale v0.0.0-20250612000132-0ef82f21eade
 	github.com/mattn/go-shellwords v1.0.12
 	github.com/mitchellh/go-homedir v1.1.0

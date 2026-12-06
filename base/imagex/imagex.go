@@ -100,6 +100,8 @@ func OpenFS(fsys fs.FS, filename string) (image.Image, Formats, error) {
 // The format is inferred automatically,
 // and is returned using the Formats enum.
 // png, jpeg, gif, tiff, bmp, and webp are supported.
+// Other formats registered with the image package (see [image.RegisterFormat]),
+// as HEIC by [cogentcore.org/core/base/imagex/heic], are read too, as [None].
 // On the web, the browser decodes the formats that it supports,
 // which is much faster, and the result is a [JSRGBA].
 func Read(r io.Reader) (image.Image, Formats, error) {
@@ -107,8 +109,8 @@ func Read(r io.Reader) (image.Image, Formats, error) {
 	if err != nil {
 		return im, None, err
 	}
-	f, err := ExtToFormat(ext)
-	return im, f, err
+	f, _ := ExtToFormat(ext)
+	return im, f, nil
 }
 
 // Save saves the image to the given filename,
@@ -149,6 +151,6 @@ func Write(im image.Image, w io.Writer, f Formats) error {
 	case BMP:
 		return bmp.Encode(w, im)
 	default:
-		return fmt.Errorf("iox/imagex.Save: format %q not valid", f)
+		return fmt.Errorf("imagex.Save: format %q not valid", f)
 	}
 }

@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"cogentcore.org/core/base/fileinfo/mimedata"
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/icons"

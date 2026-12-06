@@ -14,7 +14,7 @@ import (
 	"os"
 	"strings"
 
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/math32"
 	_ "cogentcore.org/core/paint/renderers"

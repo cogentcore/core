@@ -15,6 +15,8 @@ import (
 	"encoding/json"
 	"image"
 	"image/color"
+	"io"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -101,4 +103,18 @@ func TestJSON(t *testing.T) {
 	bounds, content, _, _, _, _ = ImagesEqual(jo.Image.Image, no.Image.Image, 1)
 	assert.True(t, bounds)
 	assert.True(t, content)
+}
+
+// TestReadOtherFormat tests reading an image of a format registered by
+// another package, as HEIC: it was an error, so that it was not shown.
+func TestReadOtherFormat(t *testing.T) {
+	image.RegisterFormat("testother", "TESTOTHER", func(r io.Reader) (image.Image, error) {
+		return image.NewRGBA(image.Rect(0, 0, 3, 2)), nil
+	}, func(r io.Reader) (image.Config, error) {
+		return image.Config{Width: 3, Height: 2}, nil
+	})
+	im, f, err := Read(strings.NewReader("TESTOTHER"))
+	assert.NoError(t, err)
+	assert.Equal(t, None, f)
+	assert.Equal(t, image.Pt(3, 2), im.Bounds().Size())
 }

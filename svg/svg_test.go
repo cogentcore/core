@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	"cogentcore.org/core/base/fsx"
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/colors/cam/hct"
 	"cogentcore.org/core/math32"

@@ -12,7 +12,7 @@ import (
 	"image"
 	"io/fs"
 
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/paint/renderers/rasterx"
