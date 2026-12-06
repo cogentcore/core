@@ -6,9 +6,12 @@ package core
 
 import (
 	"image"
+	"strconv"
 	"testing"
+	"time"
 
 	"cogentcore.org/core/events"
+	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
@@ -117,11 +120,12 @@ func TestInlineListAddOpensDialog(t *testing.T) {
 		b.waitNoEvents(rw)
 	}
 
-	// up to the inline length: still shown inline
+	// up to the inline length: still shown inline, and focused
 	add()
 	b.AsyncLock()
 	assert.Len(t, sl, n)
 	assert.Equal(t, b.Scene, rw.mains.top().Scene, "no dialog")
+	assert.Equal(t, il.ChildByName("value-"+strconv.Itoa(n-1)), b.Scene.Events.focus, "the new element is focused")
 	b.AsyncUnlock()
 
 	// beyond it: a dialog with the new element selected
@@ -195,6 +199,60 @@ func TestInlineListFormSwitch(t *testing.T) {
 	_, ok = field().(*InlineList)
 	assert.True(t, ok, "an inline list again")
 	b.AsyncUnlock()
+	rc := b.Scene.renderContext()
+	rc.Lock()
+	b.Close()
+	rc.Unlock()
+}
+
+// TestInlineListInsertKeys tests that the Insert and InsertAfter keys
+// (Control+I and Control+O) add an element before or after the one being
+// edited, as in a [List], and focus it.
+func TestInlineListInsertKeys(t *testing.T) {
+	defer func(prev int) { AppearanceSettings.InlineLengths.Slice = prev }(AppearanceSettings.InlineLengths.Slice)
+	AppearanceSettings.InlineLengths.Slice = 6
+	sl := []string{"a", "b"}
+	b := NewBody()
+	il := NewInlineList(b).SetSlice(&sl)
+	b.runAndShowNewWindow()
+	rw := b.Scene.RenderWindow()
+	focused := func(idx int) bool { // once it is rendered
+		return assert.Eventually(t, func() bool {
+			b.AsyncLock()
+			defer b.AsyncUnlock()
+			w := il.ChildByName("value-" + strconv.Itoa(idx))
+			return w != nil && b.Scene.Events.focus == w
+		}, 5*time.Second, 10*time.Millisecond)
+	}
+	press := func(kf keymap.Functions) {
+		rn, code, mods, err := kf.Chord().Decode()
+		require.NoError(t, err)
+		rw.SystemWindow.Events().KeyChord(rn, code, mods)
+		b.waitNoEvents(rw)
+	}
+	b.AsyncLock()
+	il.ChildByName("value-0").(Widget).AsWidget().SetFocus()
+	b.AsyncUnlock()
+	b.waitNoEvents(rw)
+
+	press(keymap.InsertAfter) // after a
+	b.AsyncLock()
+	assert.Equal(t, []string{"a", "", "b"}, sl)
+	b.AsyncUnlock()
+	assert.True(t, focused(1), "the new element after it")
+
+	press(keymap.Insert) // before the new one
+	b.AsyncLock()
+	assert.Equal(t, []string{"a", "", "", "b"}, sl)
+	b.AsyncUnlock()
+	assert.True(t, focused(1), "the new element before it")
+
+	il.SetReadOnly(true)
+	press(keymap.InsertAfter)
+	b.AsyncLock()
+	assert.Len(t, sl, 4, "not when read-only")
+	b.AsyncUnlock()
+
 	rc := b.Scene.renderContext()
 	rc.Lock()
 	b.Close()
