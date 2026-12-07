@@ -224,7 +224,7 @@ func chromaTagsForLine(tags *lexer.Line, toks []chroma.Token) {
 // syntax highlighting settings
 func (hi *Highlighter) chromaTagsAll(txt []byte) ([]lexer.Line, error) {
 	txtstr := string(txt) // expensive!
-	iterator, err := hi.lexer.Tokenise(nil, txtstr)
+	iterator, err := hi.lexer.Tokenise(txtstr)
 	if err != nil {
 		slog.Error(err.Error())
 		return nil, err
@@ -234,7 +234,7 @@ func (hi *Highlighter) chromaTagsAll(txt []byte) ([]lexer.Line, error) {
 		slog.Error(err.Error())
 		return nil, err
 	}
-	lines := chroma.SplitTokensIntoLines(toks)
+	lines := slices.Collect(chroma.SplitTokensIntoLines(slices.Values(toks)))
 	sz := len(lines)
 	tags := make([]lexer.Line, sz)
 	for li, lt := range lines {
@@ -258,7 +258,7 @@ func ChromaTagsLine(clex chroma.Lexer, txt string) (lexer.Line, error) {
 	if txt[n-1] != '\n' {
 		txt += "\n"
 	}
-	iterator, err := clex.Tokenise(nil, txt)
+	iterator, err := clex.Tokenise(txt)
 	if err != nil {
 		slog.Error(err.Error())
 		return nil, err

@@ -17,6 +17,26 @@ func Bash(reg *chroma.LexerRegistry) {
 	register(reg, "bash.xml", xmlBash)
 }
 
+//go:embed go.xml
+var xmlGo string
+
+// Go adds the chroma lexer for Go (go, golang),
+// and the lexers that it uses (Go Template),
+// to the registry.
+func Go(reg *chroma.LexerRegistry) {
+	register(reg, "go.xml", xmlGo)
+	register(reg, "go_template.xml", xmlGoTemplate)
+}
+
+//go:embed go_template.xml
+var xmlGoTemplate string
+
+// GoTemplate adds the chroma lexer for Go Template (go-template, go-text-template)
+// to the registry.
+func GoTemplate(reg *chroma.LexerRegistry) {
+	register(reg, "go_template.xml", xmlGoTemplate)
+}
+
 //go:embed toml.xml
 var xmlTOML string
 

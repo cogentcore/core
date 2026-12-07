@@ -48,7 +48,7 @@ func TestLexers(t *testing.T) {
 }
 
 func tokens(t *testing.T, lex chroma.Lexer, src string) []chroma.Token {
-	it, err := lex.Tokenise(nil, src)
+	it, err := lex.Tokenise(src)
 	require.NoError(t, err)
 	return slices.Collect(it)
 }
