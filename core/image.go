@@ -58,6 +58,11 @@ type Image struct {
 
 	// prevSize is the cached allocated size for the last rendered image.
 	prevSize math32.Vector2
+
+	// fitWidth is the width that the image was last fit to in
+	// [Image.SizeUp], from the width of its parent, which it keeps while
+	// its parent has room for it.
+	fitWidth float32
 }
 
 func (im *Image) WidgetValue() any { return &im.Image }
@@ -113,11 +118,29 @@ func (im *Image) SizeUp() {
 				psz := pwb.Geom.Size.Alloc.Content.Sub(pwb.Geom.Size.InnerSpace)
 				pwd = 0.95 * psz.X
 			}
+			w := obj.X
 			if pwd > 0 {
-				csz.X = min(obj.X, pwd)
-				csz.Y = im.roundHeight((csz.X / obj.X) * obj.Y)
-			} else {
+				w = min(obj.X, pwd)
+				// The width of the parent is from its last layout, in
+				// which it may have been sized by the image (as a table
+				// cell or inline block around it): its width is kept while
+				// the parent has room for it, or it would shrink by 5% on
+				// each layout (as the logos of emails did).
+				if im.fitWidth > w && im.fitWidth <= min(obj.X, pwd/0.95) {
+					w = im.fitWidth
+				}
+			}
+			// a max of a fixed size (as max-width: 200px), while one
+			// relative to the parent is applied in [Image.SizeDown]
+			if mx := im.Styles.Max.X; mx.Dots > 0 && mx.Unit != units.UnitPw && mx.Unit != units.UnitPh && mx.Custom == nil {
+				w = min(w, mx.Dots)
+			}
+			im.fitWidth = w
+			if w == obj.X {
 				csz = obj
+			} else {
+				csz.X = w
+				csz.Y = im.roundHeight((w / obj.X) * obj.Y)
 			}
 		}
 		osz := styles.ObjectSizeFromFit(im.Styles.ObjectFit, obj, csz)
