@@ -29,6 +29,17 @@ func CallFunc(ctx Widget, fun any) {
 	NewSoloFuncButton(ctx).SetFunc(fun).CallFunc()
 }
 
+// CallRenameFunc calls the given function that renames a file, whose first
+// argument is its new name, popping up a dialog for its arguments in which
+// the new name starts as the given current name of the file, and then calls
+// after, if it is non-nil. It is used for renaming files, as in [FilePicker]
+// and filetree.
+func CallRenameFunc(ctx Widget, rename any, name string, after func()) {
+	fb := NewSoloFuncButton(ctx).SetFunc(rename).SetAfterFunc(after)
+	fb.Args[0].SetValue(name)
+	fb.CallFunc()
+}
+
 // NewSoloFuncButton returns a standalone [FuncButton] with a fake parent
 // with the given context for popping up any dialogs.
 func NewSoloFuncButton(ctx Widget) *FuncButton {
