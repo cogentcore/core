@@ -71,6 +71,13 @@ func ReadDocument(ctx *Context, parent core.Widget, n *html.Node) error {
 	ctx.Title = ""
 	ctx.reading = true
 	defer func() { ctx.reading = false }()
+	// the frame of the document is its root, as the viewport of a page:
+	// the containing block of its absolute elements, which it contains
+	// unless it scrolls (as the page of an email from SAP, all absolute,
+	// which was cut off at the height of its static content, nothing)
+	if fr := core.AsFrame(parent); fr != nil {
+		fr.SizesAbsolute = true
+	}
 	err := readHTMLNode(ctx, parent, n)
 	ctx.lockStylesOf(parent)
 	return err

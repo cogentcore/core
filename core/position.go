@@ -52,8 +52,9 @@ type FixedContainer interface {
 
 // containingBlock returns the widget that the given out of flow
 // widget is positioned relative to: for absolute, the nearest widget
-// that it is in that is positioned (not static), or otherwise that
-// scrolls (as the document does in a browser); for fixed, the viewport of
+// that it is in that is positioned (not static) or the root of a document
+// ([Frame.SizesAbsolute]), or otherwise that scrolls (as the document
+// does in a browser); for fixed, the viewport of
 // the nearest [FixedContainer] that it is in, or else the scene.
 func (wb *WidgetBase) containingBlock() *WidgetBase {
 	if wb.Styles.Position == styles.PositionFixed {
@@ -65,6 +66,9 @@ func (wb *WidgetBase) containingBlock() *WidgetBase {
 		var scroller *WidgetBase
 		for p := wb.parentWidget(); p != nil; p = p.parentWidget() {
 			if p.Styles.Position != styles.PositionStatic {
+				return p
+			}
+			if fr := AsFrame(p.This); fr != nil && fr.SizesAbsolute {
 				return p
 			}
 			if scroller == nil && (p.Styles.Overflow.X >= styles.OverflowAuto || p.Styles.Overflow.Y >= styles.OverflowAuto) {
@@ -79,6 +83,44 @@ func (wb *WidgetBase) containingBlock() *WidgetBase {
 		return wb.Scene.AsWidget()
 	}
 	return wb.parentWidget()
+}
+
+// addOutOfFlowExtent adds the extent of the widget, after its SizeUp, to
+// that of the out of flow widgets of its containing block, if it is
+// absolute (see [layoutState.outOfFlowExtent]): from the top left of the
+// block to its far side, by its inset, or from the start for an inset that
+// is not set, as its static position is not known yet. As in CSS, the
+// absolute widgets of a box that scrolls extend the area that it scrolls,
+// as the page of an email from SAP (all of its parts absolute), which was
+// cut off at the height of the static content of the message, nothing.
+func (wb *WidgetBase) addOutOfFlowExtent() {
+	if wb.Styles.Position != styles.PositionAbsolute {
+		return
+	}
+	cb := wb.containingBlock()
+	if cb == nil {
+		return
+	}
+	fr := AsFrame(cb.This)
+	if fr == nil {
+		return
+	}
+	in := wb.Styles.Inset.Dots()
+	set := wb.Styles.InsetSet
+	sz := wb.Geom.Size.Actual.Total
+	ext := &fr.layout.outOfFlowExtent
+	switch {
+	case set.Left:
+		ext.X = max(ext.X, in.Left+sz.X)
+	case !set.Right:
+		ext.X = max(ext.X, sz.X)
+	}
+	switch {
+	case set.Top:
+		ext.Y = max(ext.Y, in.Top+sz.Y)
+	case !set.Bottom:
+		ext.Y = max(ext.Y, sz.Y)
+	}
 }
 
 // fixedViewport returns the viewport of the nearest [FixedContainer] that

@@ -275,7 +275,12 @@ func (fr *Frame) sizeOverflow() {
 		excess.SetMax(over)
 		return tree.Continue
 	})
-	fr.layout.overflow = sz.Internal.Add(excess)
+	// the room of the children is in its actual content, which can be
+	// larger than the size of its content, as for a frame that scrolls
+	// taller than its content, which then scrolled short of an overflowing child
+	fr.layout.overflow = sz.Internal.Max(sz.Actual.Content).Add(excess)
+	// its absolute widgets overflow it (see [Frame.addOutOfFlowExtent])
+	fr.layout.overflow.SetMax(fr.layout.outOfFlowExtent)
 	sz.extent = sz.Actual.Total
 	for d := math32.X; d <= math32.Y; d++ {
 		// Its own content only overflows it beyond a Max (otherwise its
@@ -285,6 +290,7 @@ func (fr *Frame) sizeOverflow() {
 		if sz.Max.Dim(d) > 0 {
 			ov = max(ov, fr.layout.overflow.Dim(d))
 		}
+		ov = max(ov, fr.layout.outOfFlowExtent.Dim(d)) // they overflow it in any case
 		if fr.Styles.Overflow.Dim(d) != styles.OverflowVisible {
 			continue
 		}
