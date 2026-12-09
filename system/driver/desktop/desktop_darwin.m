@@ -149,6 +149,61 @@ void clipReadText() {
     }
 }
 
+// clipReadImage reads an image on the clipboard (as a screenshot or an
+// image copied from a web page) as PNG data, converting TIFF, with
+// addMimeData. Files copied (as in the Finder) are read by clipReadFiles
+// instead: their image is just an icon.
+void clipReadImage() {
+    @autoreleasepool {
+        NSPasteboard *pb = [NSPasteboard generalPasteboard];
+        if(pb == NULL) {
+            return;
+        }
+        if ([pb canReadObjectForClasses:@[[NSURL class]] options:@{NSPasteboardURLReadingFileURLsOnlyKey: @YES}]) {
+            return;
+        }
+        NSData* png = [pb dataForType:NSPasteboardTypePNG];
+        if (png == nil) {
+            NSData* tiff = [pb dataForType:NSPasteboardTypeTIFF];
+            if (tiff == nil) {
+                return;
+            }
+            NSBitmapImageRep* rep = [NSBitmapImageRep imageRepWithData:tiff];
+            if (rep == nil) {
+                return;
+            }
+            png = [rep representationUsingType:NSBitmapImageFileTypePNG properties:@{}];
+            if (png == nil) {
+                return;
+            }
+        }
+        const char* typ = "image/png";
+        addMimeData((char*)typ, (int)strlen(typ), (char*)[png bytes], (int)[png length]);
+    }
+}
+
+// clipReadFiles reads the files on the clipboard (as copied in the
+// Finder) as a text/uri-list, one file:// URL per line, with addMimeData.
+void clipReadFiles() {
+    @autoreleasepool {
+        NSPasteboard *pb = [NSPasteboard generalPasteboard];
+        if(pb == NULL) {
+            return;
+        }
+        NSArray* urls = [pb readObjectsForClasses:@[[NSURL class]] options:@{NSPasteboardURLReadingFileURLsOnlyKey: @YES}];
+        if (urls == nil || [urls count] == 0) {
+            return;
+        }
+        NSMutableString* list = [NSMutableString string];
+        for (NSURL* u in urls) {
+            [list appendFormat:@"%@\r\n", [[u filePathURL] absoluteString]];
+        }
+        const char* typ = "text/uri-list";
+        const char* data = [list UTF8String];
+        addMimeData((char*)typ, (int)strlen(typ), (char*)data, (int)strlen(data));
+    }
+}
+
 bool clipWrite() {
     @autoreleasepool {
         NSPasteboard *pb = [NSPasteboard generalPasteboard];
