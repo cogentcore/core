@@ -214,16 +214,18 @@ func (c *Context) browserStyler(node *html.Node, w core.Widget, decls []*cssDecl
 			if isText {
 				s.Text.WhiteSpace = text.WrapAsNeeded
 			}
-			if ps != nil { // white-space and text-align are inherited in CSS
+			if ps != nil { // white-space, text-align, and overflow-wrap are inherited in CSS
 				s.Text.WhiteSpace = ps.Text.WhiteSpace
 				s.Text.Align = ps.Text.Align
+				s.Text.BreakWords = ps.Text.BreakWords
 			}
 		}
 		if tag == "" && isText {
 			s.Text.WhiteSpace = text.WrapAsNeeded
-			if ps != nil { // white-space and text-align are inherited in CSS
+			if ps != nil { // white-space, text-align, and overflow-wrap are inherited in CSS
 				s.Text.WhiteSpace = ps.Text.WhiteSpace
 				s.Text.Align = ps.Text.Align
+				s.Text.BreakWords = ps.Text.BreakWords
 				// the lines of the text of a block are clamped by it, and
 				// its text is cut with an ellipsis when it clips it
 				s.Text.LineClamp = ps.Text.LineClamp

@@ -22,6 +22,7 @@ import (
 	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/styles/units"
+	"cogentcore.org/core/system"
 	"cogentcore.org/core/text/highlighting"
 	"cogentcore.org/core/text/lines"
 	"cogentcore.org/core/text/rich"
@@ -185,6 +186,19 @@ type Base struct { //core:embedder
 	// LinkHandler handles link clicks.
 	// If it is nil, they are sent to the standard web URL handler.
 	LinkHandler func(tl *rich.Hyperlink)
+
+	// PasteHandler, if set, is called by [Base.Paste] (from its key, the
+	// context menu, or a middle click) with the clipboard, before the text
+	// on it is pasted, and returns whether it took the paste, as an app that
+	// attaches an image or files on the clipboard, so that no text is pasted.
+	// See also [Base.PasteAvailable].
+	PasteHandler func(cb system.Clipboard) bool
+
+	// PasteAvailable, if set, returns whether there is something on the
+	// given clipboard to paste, which enables the Paste of the context menu,
+	// as an image or files that the [Base.PasteHandler] takes. If it is
+	// nil, Paste is enabled when the clipboard is not empty.
+	PasteAvailable func(cb system.Clipboard) bool
 
 	// lineRenders are the cached rendered lines of text.
 	lineRenders []renderCache

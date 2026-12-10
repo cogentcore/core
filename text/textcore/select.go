@@ -278,8 +278,13 @@ func (ed *Base) Copy(reset core.SelectionReset) *textpos.Edit {
 	return tbe
 }
 
-// Paste inserts text from the clipboard at current cursor position
+// Paste inserts text from the clipboard at current cursor position,
+// unless the [Base.PasteHandler] takes the paste.
 func (ed *Base) Paste() {
+	if ed.PasteHandler != nil && ed.PasteHandler(ed.Clipboard()) {
+		ed.NeedsRender()
+		return
+	}
 	data := ed.Clipboard().Read([]string{fileinfo.TextPlain})
 	if data != nil {
 		ed.InsertAtCursor(data.TypeData(fileinfo.TextPlain))

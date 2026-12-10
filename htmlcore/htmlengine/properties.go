@@ -487,6 +487,17 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 				st.legacyCenter = true
 			}
 		})
+	case "overflow-wrap", "word-wrap", "word-break":
+		// a long word (as a URL) can be broken anywhere, so that the text
+		// is as narrow as its box needs it to be (its min-content width),
+		// with overflow-wrap: anywhere and word-break: break-all (and
+		// break-word, the same as overflow-wrap: anywhere in CSS). With
+		// overflow-wrap: break-word, a word is broken only when it does
+		// not fit its line, as text always is when it is drawn, and the
+		// text is as wide as its longest word (as the vote counts of
+		// lobste.rs, in boxes as wide as them, which were broken)
+		brk := lval == "anywhere" || (prop == "word-break" && (lval == "break-all" || lval == "break-word"))
+		return op(func(st *cssState, s, ps *styles.Style) { s.Text.BreakWords = brk })
 	case "white-space":
 		ws := text.WrapAsNeeded
 		switch lval {
