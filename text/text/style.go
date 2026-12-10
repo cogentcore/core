@@ -74,6 +74,14 @@ type Style struct { //types:add
 	// as text-overflow: ellipsis in CSS.
 	Ellipsis bool
 
+	// BreakWords (not inherited) is whether the words of wrapped text can
+	// be broken anywhere (as a long URL), as overflow-wrap: anywhere and
+	// word-break: break-all in CSS, so that the text can be as narrow as a
+	// character (its min-content width), rather than as wide as its
+	// longest word, which otherwise widens the boxes that it is in. A word
+	// that does not fit its line is broken either way when it is drawn.
+	BreakWords bool
+
 	// Direction specifies the default text direction, which can be overridden if the
 	// unicode text is typically written in a different direction.
 	Direction rich.Directions

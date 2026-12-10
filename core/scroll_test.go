@@ -5,6 +5,7 @@
 package core
 
 import (
+	"image"
 	"testing"
 
 	"cogentcore.org/core/events"
@@ -147,5 +148,64 @@ func TestScrollToLargeWidget(t *testing.T) {
 		scroll = fr.Geom.Scroll.Y
 		big.ScrollToThis()
 		assert.Equal(t, scroll, fr.Geom.Scroll.Y, "already filling the view")
+	})
+}
+
+// TestScrollHorizontalInVertical tests that a mostly vertical scroll of the
+// wheel or trackpad over a frame that only scrolls horizontally (as a wide
+// table in a page, as tall as the page, whose scrollbar was out of view)
+// goes on to the frame around it that scrolls vertically, as in browsers,
+// while a horizontal one scrolls it, and that a frame that only scrolls
+// horizontally with no frame around it that scrolls vertically (as a row of
+// tabs) scrolls horizontally for a vertical scroll.
+func TestScrollHorizontalInVertical(t *testing.T) {
+	b := NewBody()
+	page := NewFrame(b)
+	page.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Overflow.Set(styles.OverflowAuto)
+		s.Min.Set(units.Dp(300), units.Dp(200))
+		s.Max.Set(units.Dp(300), units.Dp(200))
+	})
+	wide := NewFrame(page)
+	wide.Styler(func(s *styles.Style) {
+		s.Overflow.X = styles.OverflowAuto
+		s.Grow.Set(1, 0)
+	})
+	NewFrame(wide).Styler(func(s *styles.Style) { s.Min.Set(units.Dp(1000), units.Dp(1000)) })
+
+	row := NewFrame(b) // no frame around it scrolls vertically
+	row.Styler(func(s *styles.Style) {
+		s.Overflow.X = styles.OverflowAuto
+		s.Max.X.Dp(300)
+	})
+	NewFrame(row).Styler(func(s *styles.Style) { s.Min.Set(units.Dp(1000), units.Dp(20)) })
+
+	RenderImage(b, func() {}, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		require.True(t, page.HasScroll[math32.Y])
+		require.Equal(t, [2]bool{true, false}, wide.HasScroll, "only horizontally")
+		require.Equal(t, [2]bool{true, false}, row.HasScroll)
+
+		x0 := wide.Scrolls[math32.X].Value
+		down := events.NewScroll(image.Point{}, math32.Vec2(1, 20), 0)
+		wide.scrollDelta(down)
+		assert.False(t, down.IsHandled(), "goes on to the page")
+		assert.Equal(t, x0, wide.Scrolls[math32.X].Value, "not sideways")
+		page.scrollDelta(down)
+		assert.True(t, down.IsHandled())
+		assert.Greater(t, page.Scrolls[math32.Y].Value, float32(0), "the page scrolls")
+
+		right := events.NewScroll(image.Point{}, math32.Vec2(20, 1), 0)
+		wide.scrollDelta(right)
+		assert.True(t, right.IsHandled())
+		assert.Greater(t, wide.Scrolls[math32.X].Value, x0, "sideways")
+
+		r0 := row.Scrolls[math32.X].Value
+		down = events.NewScroll(image.Point{}, math32.Vec2(0, 20), 0)
+		row.scrollDelta(down)
+		assert.True(t, down.IsHandled())
+		assert.Greater(t, row.Scrolls[math32.X].Value, r0, "the row scrolls sideways")
 	})
 }

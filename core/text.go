@@ -630,6 +630,11 @@ func (tx *Text) minContentWidth() float32 {
 	if !tx.Styles.Text.WhiteSpace.HasWordWrap() || tx.Scene == nil || tx.Styles.Font.Size.Dots == 0 {
 		return tx.Geom.Size.Actual.Content.X
 	}
+	if tx.Styles.Text.BreakWords {
+		// its words are broken to fit its lines (as a long URL), down to
+		// about a character
+		return min(tx.Styles.Font.Size.Dots, tx.Geom.Size.Actual.Content.X)
+	}
 	key := fmt.Sprintf("%s\x00%g", tx.Text, tx.Styles.Font.Size.Dots)
 	if tx.minWordKey == key {
 		return tx.minWord

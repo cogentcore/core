@@ -9,8 +9,8 @@ import (
 	"time"
 
 	"cogentcore.org/core/events"
-	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/events/key"
+	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/states"
@@ -298,16 +298,36 @@ func (fr *Frame) scrollDelta(e events.Event) {
 			e.SetHandled()
 		}
 	} else if fr.HasScroll[math32.X] {
-		if se.Delta.X != 0 {
+		vertical := math32.Abs(fdel.Y) > math32.Abs(fdel.X)
+		if vertical && fr.parentScrollsY() {
+			// a mostly vertical scroll goes on to the frame around it that
+			// scrolls vertically, as in browsers (as for a wide table in a
+			// page, whose horizontal scroll took all of the scrolling of a
+			// trackpad, which went sideways, and the page did not scroll)
+			return
+		}
+		if !vertical {
 			if fr.scrollActionDelta(math32.X, fdel.X) {
 				e.SetHandled()
 			}
-		} else if se.Delta.Y != 0 {
+		} else if fdel.Y != 0 {
+			// with no frame around it that scrolls vertically (as a
+			// row of tabs), it scrolls horizontally
 			if fr.scrollActionDelta(math32.X, fdel.Y) {
 				e.SetHandled()
 			}
 		}
 	}
+}
+
+// parentScrollsY returns whether a frame around this one scrolls vertically.
+func (fr *Frame) parentScrollsY() bool {
+	for p := fr.parentScrollFrame(); p != nil; p = p.parentScrollFrame() {
+		if p.HasScroll[math32.Y] {
+			return true
+		}
+	}
+	return false
 }
 
 // parentScrollFrame returns the first parent frame that has active scrollbars.

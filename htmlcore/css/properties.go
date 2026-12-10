@@ -36,7 +36,7 @@ var InheritedProperties = map[string]bool{
 	"word-spacing": true, "text-align": true, "text-indent": true, "text-transform": true,
 	"text-shadow": true, "white-space": true, "visibility": true, "cursor": true, "direction": true, "pointer-events": true,
 	"list-style": true, "list-style-type": true, "list-style-position": true, "quotes": true,
-	"word-break": true, "overflow-wrap": true, "hyphens": true, "tab-size": true,
+	"word-break": true, "overflow-wrap": true, "word-wrap": true, "hyphens": true, "tab-size": true,
 	"border-collapse": true, "border-spacing": true, "caption-side": true, "empty-cells": true,
 }
 

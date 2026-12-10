@@ -147,6 +147,17 @@ func (im *Image) SizeUp() {
 		sz.Actual.Content = osz
 		sz.SetTotalFromContent(&sz.Actual)
 	}
+	if mx := im.Styles.Max.X; im.Styles.Min.X.Value != 0 && (mx.Unit == units.UnitPw || mx.Unit == units.UnitPh || mx.Custom != nil) {
+		// an image of a width whose max width is relative to its parent
+		// (as the responsive images of max-width: 100% in web pages) can be as
+		// narrow as its parent, however wide it is, as its min-content
+		// width is nothing in CSS (a compressible replaced element), so
+		// that a table cell with it is narrowed to fit its table, and
+		// it is within the cell (as the ad of width="970" atop a
+		// newsletter in a table of 600px, which overflowed it), also before
+		// it is loaded
+		im.Geom.Size.minWidth = math32.Ceil(im.Geom.Size.Space.X)
+	}
 }
 
 // aspectSize returns the given size of the image with the aspect ratio of
