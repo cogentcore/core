@@ -16,10 +16,13 @@
       <rule pattern="#.*">
         <token type="Comment"/>
       </rule>
-      <rule pattern="(false|true)\b">
+      <rule words="false true" suffix="\b">
         <token type="KeywordConstant"/>
       </rule>
-      <rule pattern="\d\d\d\d-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d\+)?(Z|[+-]\d{2}:\d{2})">
+      <rule pattern="\d{4}-\d{2}-\d{2}([Tt ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?([Zz]|[+-]\d{2}:\d{2})?)?">
+        <token type="LiteralDate"/>
+      </rule>
+      <rule pattern="\d{2}:\d{2}(:\d{2}(\.\d+)?)?">
         <token type="LiteralDate"/>
       </rule>
       <rule pattern="[+-]?[0-9](_?\d)*\.\d+">
@@ -28,10 +31,16 @@
       <rule pattern="[+-]?[0-9](_?\d)*">
         <token type="LiteralNumberInteger"/>
       </rule>
+      <rule pattern="(?s)&#34;{3}(?:\\.|&#34;(?!&#34;&#34;)|[^&#34;\\])*&#34;{3,5}">
+        <token type="LiteralStringDouble"/>
+      </rule>
+      <rule pattern="(?s)&#39;{3}.*?&#39;{3,5}">
+        <token type="LiteralStringSingle"/>
+      </rule>
       <rule pattern="&#34;(\\\\|\\&#34;|[^&#34;])*&#34;">
         <token type="LiteralStringDouble"/>
       </rule>
-      <rule pattern="&#39;(\\\\|\\&#39;|[^&#39;])*&#39;">
+      <rule pattern="&#39;[^&#39;]*&#39;">
         <token type="LiteralStringSingle"/>
       </rule>
       <rule pattern="[.,=\[\]{}]">

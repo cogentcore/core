@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 # The standard library image packages, then the Cogent Core packages of the
 # GUI.
 std="image image/color image/draw"
-core="base/iox/imagex colors colors/gradient content core cursors events filetree htmlcore keymap paint styles styles/abilities styles/states styles/styleprops styles/units text/lines text/rich text/text text/textcore tree"
+core="base/imagex colors colors/gradient content core cursors events filetree htmlcore keymap paint styles styles/abilities styles/states styles/styleprops styles/units text/lines text/rich text/text text/textcore tree"
 
 pkgs="$std"
 for p in $core; do pkgs="$pkgs cogentcore.org/core/$p"; done

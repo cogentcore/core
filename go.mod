@@ -7,7 +7,7 @@ require (
 	github.com/BurntSushi/toml v1.6.0
 	github.com/Masterminds/semver/v3 v3.2.1
 	github.com/adrg/strutil v0.3.1
-	github.com/alecthomas/chroma/v3 v3.0.0-alpha.5.0.20261015230651-e17ffc9bfce4
+	github.com/alecthomas/chroma/v3 v3.1.0
 	github.com/andybalholm/cascadia v1.3.3
 	github.com/anthonynsimon/bild v0.14.0
 	github.com/asticode/go-astiav v0.43.0
@@ -31,6 +31,7 @@ require (
 	github.com/h2non/filetype v1.1.3
 	github.com/hack-pad/hackpadfs v0.2.4
 	github.com/jackmordaunt/icns/v2 v2.2.7
+	github.com/jdeng/goheif v0.1.2
 	github.com/jeandeaual/go-locale v0.0.0-20250612000132-0ef82f21eade
 	github.com/mattn/go-shellwords v1.0.12
 	github.com/mitchellh/go-homedir v1.1.0
@@ -65,7 +66,7 @@ require (
 	github.com/charmbracelet/x/termios v0.1.1 // indirect
 	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
 	github.com/danieljoos/wincred v1.2.3 // indirect
-	github.com/dlclark/regexp2/v2 v2.7.1 // indirect
+	github.com/dlclark/regexp2/v2 v2.10.1 // indirect
 	github.com/go-jose/go-jose/v4 v4.1.9 // indirect
 	github.com/gobwas/glob v0.2.3 // indirect
 	github.com/hack-pad/go-indexeddb v0.3.2 // indirect

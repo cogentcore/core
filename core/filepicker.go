@@ -378,7 +378,7 @@ func (fp *FilePicker) makeFilesRow(p *tree.Plan) {
 				SetTooltip("Rename the selected file").
 				OnClick(func(e events.Event) {
 					fn := fp.files[w.SelectedIndex]
-					NewSoloFuncButton(w).SetFunc(fn.Rename).SetAfterFunc(fp.updateFilesEvent).CallFunc()
+					CallRenameFunc(w, fn.Rename, fn.Name, fp.updateFilesEvent)
 				})
 			NewButton(m).SetText("Info").SetIcon(icons.Info).
 				SetTooltip("View information about the selected file").

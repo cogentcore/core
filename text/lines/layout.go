@@ -6,9 +6,12 @@ package lines
 
 import (
 	"fmt"
+	"log/slog"
+	"slices"
 	"unicode"
 
 	"cogentcore.org/core/base/slicesx"
+	"cogentcore.org/core/text/highlighting"
 	"cogentcore.org/core/text/rich"
 	"cogentcore.org/core/text/textpos"
 )
@@ -76,6 +79,13 @@ func (ls *Lines) layoutViewLinesRange(vw *view, st, ed int) {
 	if ed+1 < n {
 		ved = vw.lineToVline[ed+1]
 	}
+	// The layout of the other lines is kept only if it is of their lines
+	// now: after lines are inserted or deleted, the view lines after them
+	// are of their previous line numbers, so they are all laid out again.
+	if vw.viewLines == 0 || vst < 0 || vst > ved || ved > vw.viewLines || vw.vlineStarts[min(vst, vw.viewLines-1)].Line != st || (ved < vw.viewLines && vw.vlineStarts[ved].Line != ed+1) {
+		ls.layoutViewLinesFrom(vw, st)
+		return
+	}
 	var muls []rich.Text
 	var starts []textpos.Pos
 	vls := make([]int, 0, ed-st+1) // the first view line of each line
@@ -101,6 +111,7 @@ func (ls *Lines) layoutViewLinesRange(vw *view, st, ed int) {
 // Any [VirtualText] for the view is included, so the returned
 // view line starts are in display chars (see [Lines.srcToDisplay]).
 func (ls *Lines) layoutViewLine(vw *view, ln int, txt []rune, mu rich.Text) ([]rich.Text, []textpos.Pos) {
+	mu = ls.markupOfText(ln, txt, mu)
 	width := vw.width
 	txt, mu, forced := ls.displayLine(vw, ln, txt, mu)
 	lt := mu.Clone()
@@ -227,6 +238,35 @@ func (ls *Lines) layoutViewLine(vw *view, ln int, txt []rune, mu rich.Text) ([]r
 	}
 	muls = append(muls, lt[last:])
 	return muls, vst
+}
+
+// markupOfText returns the given markup of the given line if it is of its
+// text, as it must be, or else, as a failsafe, the plain text, so that the
+// text is always shown, logging the error: the markup is set from the text
+// after each edit, and after it is highlighted (as of other text, the markup
+// of the line after a joined line was shown for it, without its start).
+// The markup of a line longer than [highlighting.MaxLineLen] is of its
+// start only.
+func (ls *Lines) markupOfText(ln int, txt []rune, mu rich.Text) rich.Text {
+	mt := txt[:min(len(txt), highlighting.MaxLineLen)]
+	i := 0
+	ok := true
+	for _, sp := range mu {
+		if len(sp) == 0 {
+			continue
+		}
+		sn, rn := rich.SpanLen(sp)
+		if i+rn > len(mt) || !slices.Equal(sp[sn:sn+rn], mt[i:i+rn]) {
+			ok = false
+			break
+		}
+		i += rn
+	}
+	if ok && i == len(mt) {
+		return mu
+	}
+	slog.Error("lines: the markup of a line is not of its text, so it is shown as plain text", "line", ln, "text", string(txt), "markup", string(mu.Join()))
+	return rich.NewText(ls.fontStyle, txt)
 }
 
 func NextSpace(txt []rune, pos int) int {

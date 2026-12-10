@@ -6,7 +6,9 @@ import "github.com/alecthomas/chroma/v3"
 
 // all are the functions of the XML lexers, by the name of their lexer.
 var all = map[string]func(reg *chroma.LexerRegistry){
-	"Bash": Bash,
-	"TOML": TOML,
-	"XML":  XML,
+	"Bash":        Bash,
+	"Go":          Go,
+	"Go Template": GoTemplate,
+	"TOML":        TOML,
+	"XML":         XML,
 }

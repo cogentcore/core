@@ -147,8 +147,7 @@ func toValue(value any, tags reflect.StructTag) Value {
 		if _, ok := value.([]rune); ok {
 			return NewTextField()
 		}
-		isStruct := (reflectx.NonPointerType(elemType).Kind() == reflect.Struct)
-		if !noInline && (inline || (!isStruct && sz <= AppearanceSettings.InlineLengths.Slice && !tree.IsNode(elemType))) {
+		if inlineSlice(sz, elemType, inline, noInline) {
 			return NewInlineList()
 		}
 		return NewListButton()
@@ -157,6 +156,42 @@ func toValue(value any, tags reflect.StructTag) Value {
 	}
 
 	return NewTextField() // final fallback
+}
+
+// inlineSlice returns whether a slice of the given length and type of
+// element is shown in an [InlineList] instead of a [ListButton], with
+// the given display tag settings: only when it is short enough to be shown
+// in full, unless the tag says otherwise.
+func inlineSlice(length int, elemType reflect.Type, inline, noInline bool) bool {
+	if noInline {
+		return false
+	}
+	if inline {
+		return true
+	}
+	isStruct := reflectx.NonPointerType(elemType).Kind() == reflect.Struct
+	return !isStruct && length <= AppearanceSettings.InlineLengths.Slice && !tree.IsNode(elemType)
+}
+
+// valueVariant returns a suffix for the name of the [Value] widget of the
+// given value with the given tags, which differs for the different types
+// of widget that its current state is shown with, so that the widget is
+// re-made as another type when that changes: a slice that has become longer
+// than the inline length is shown with a [ListButton], not an
+// [InlineList], and one that has become shorter in an [InlineList].
+func valueVariant(value reflect.Value, tags reflect.StructTag) string {
+	uv := reflectx.Underlying(value)
+	if !uv.IsValid() || uv.Kind() != reflect.Slice {
+		return ""
+	}
+	if uv.Type().Elem().Kind() == reflect.Uint8 || uv.Type().Elem().Kind() == reflect.Int32 {
+		return "" // []byte and []rune are text fields
+	}
+	display := tags.Get("display")
+	if inlineSlice(uv.Len(), uv.Type().Elem(), display == "inline", display == "no-inline") {
+		return ""
+	}
+	return "-button"
 }
 
 // FieldWidgeter is an interface that struct types can implement to specify the

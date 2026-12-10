@@ -15,7 +15,7 @@ import (
 	"unsafe"
 
 	"cogentcore.org/core/base/errors"
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/gpu"
 	"cogentcore.org/core/gpu/gpudraw"
 	"cogentcore.org/core/math32"

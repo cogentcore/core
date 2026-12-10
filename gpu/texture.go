@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 
 	"cogentcore.org/core/base/errors"
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/base/slicesx"
 	"github.com/oliverbestmann/webgpu/wgpu"
 )

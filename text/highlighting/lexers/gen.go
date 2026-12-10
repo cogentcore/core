@@ -25,11 +25,11 @@ import (
 )
 
 // included are the XML files of the lexers that have a function, which are
-// only those that Cogent Core apps use, until chroma provides individual
-// lexers itself (https://github.com/alecthomas/chroma/issues/1414).
-// go_template.xml is also copied for the Go lexer, written by hand in go.go.
+// only those that Cogent Core apps use, as chroma does not provide
+// individual lexers itself (https://github.com/alecthomas/chroma/issues/1414).
 var included = []string{
 	"bash.xml",
+	"go.xml",
 	"toml.xml",
 	"xml.xml",
 }
@@ -64,7 +64,7 @@ func main() {
 		check(os.Remove(f))
 	}
 
-	// Read the definitions, copying go_template.xml for go.go.
+	// Read the definitions.
 	byName := map[string]*lexer{}
 	byFile := map[string]*lexer{}
 	data := map[string][]byte{}
@@ -72,9 +72,6 @@ func main() {
 		b, err := os.ReadFile(f)
 		check(err)
 		base := filepath.Base(f)
-		if base == "go_template.xml" {
-			check(os.WriteFile(base, b, 0666))
-		}
 		data[base] = b
 		var cfg config
 		check(xml.Unmarshal(b, &cfg))

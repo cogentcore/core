@@ -30,8 +30,8 @@ func TestGoLexers(t *testing.T) {
 	sources = append(sources, "package main\n\nvar t = `{{range .X}}{{.}}{{end}}`\n")
 
 	gol := NewGoLexers()
-	assert.Equal(t, 2, len(gol.Lexers))
-	for _, lex := range gol.Lexers {
+	assert.Equal(t, 2, len(gol.All()))
+	for _, lex := range gol.All() {
 		cfg := lex.Config()
 		t.Run(cfg.Name, func(t *testing.T) {
 			full := lexers.GlobalLexerRegistry.Get(cfg.Name)
@@ -54,7 +54,7 @@ func TestGoLexers(t *testing.T) {
 }
 
 func tokens(t *testing.T, lex chroma.Lexer, src string) []chroma.Token {
-	it, err := lex.Tokenise(nil, src)
+	it, err := lex.Tokenise(src)
 	require.NoError(t, err)
 	return slices.Collect(it)
 }

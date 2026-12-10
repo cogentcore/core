@@ -11,7 +11,7 @@ package pimage
 import (
 	"image"
 
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/math32"
 	"golang.org/x/image/draw"
 	"golang.org/x/image/math/f64"

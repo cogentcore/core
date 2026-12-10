@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"cogentcore.org/core/base/exec"
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/cmd/config"
 	"cogentcore.org/core/cmd/rendericon"
 	"cogentcore.org/core/content/bcontent"

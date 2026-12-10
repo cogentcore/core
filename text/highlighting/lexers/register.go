@@ -11,8 +11,9 @@
 //	highlighting.AddLexers(lexers.Bash, lexers.TOML)
 //
 // The lexers are copies of the chroma lexers, for only the few languages
-// that Cogent Core apps use, until chroma provides individual lexers itself
-// (https://github.com/alecthomas/chroma/issues/1414). A language is added
+// that Cogent Core apps use, as chroma does not provide individual lexers
+// itself (https://github.com/alecthomas/chroma/issues/1414). They are
+// updated from the chroma version in go.mod with go generate. A language is added
 // by adding its XML file to the included list of gen.go. Each function also
 // adds the lexers that its lexer uses. Importing
 // cogentcore.org/core/text/highlighting/alllexers uses all of the chroma

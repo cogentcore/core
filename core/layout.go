@@ -456,6 +456,11 @@ type layoutState struct {
 	// floats is the layout of a column with floating children, if it has any.
 	floats *floatLayout
 
+	// outOfFlowExtent is the extent of the absolute widgets of which the
+	// frame is the containing block, from its top left, set in its SizeUp
+	// (see [Frame.addOutOfFlowExtent]): it scrolls to them, as in CSS.
+	outOfFlowExtent math32.Vector2
+
 	// growExtra is the extra space that children with a Grow factor grow
 	// into, which is within the actual size of a frame that does not grow
 	// (see [Frame.childSpace]), while other children (such as GrowWrap
@@ -1000,6 +1005,7 @@ func (fr *Frame) SizeUp() {
 	}
 	fr.sizeFromStyle()
 	fr.layout.ScrollSize.SetZero() // we don't know yet
+	fr.layout.outOfFlowExtent.SetZero()
 	fr.setInitCells()
 	fr.This.(Layouter).LayoutSpace()
 	fr.sizeUpChildren() // kids do their own thing
@@ -1056,6 +1062,7 @@ func (fr *Frame) sizeUpChildren() {
 	}
 	fr.forVisibleChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
 		cw.SizeUp()
+		cwb.addOutOfFlowExtent()
 		return tree.Continue
 	})
 }
@@ -1288,10 +1295,41 @@ func (fr *Frame) rowSpanAlloc(cidx image.Point, span int, extra float32) float32
 	return sum
 }
 
+// fitRounding sets the given size of the content of the frame to its Max,
+// in each dimension, where it is larger by no more than 1 dot per cell:
+// that is from the rounding up of the sizes of the cells, each to whole
+// dots, as for columns that are each a width in mm that add up to the
+// width of their table (as the tables of the emails of SAP, which
+// scrolled by a few dots, in a box as wide as them).
+func (fr *Frame) fitRounding(ksz *math32.Vector2) {
+	sz := &fr.Geom.Size
+	for d := math32.X; d <= math32.Y; d++ {
+		mx := sz.Max.Dim(d)
+		if mx <= 0 {
+			continue
+		}
+		n := float32(fr.layout.Shape.X)
+		if d == math32.Y {
+			n = float32(fr.layout.Shape.Y)
+		}
+		if ex := ksz.Dim(d) - mx; ex > 0 && n > 1 && ex <= n {
+			ksz.SetDim(d, mx)
+		}
+	}
+}
+
 // sizeFromChildrenFit gathers Actual size from kids, and calls LaySetContentFitOverflow
 // to update Actual and Internal size based on this.
 func (fr *Frame) sizeFromChildrenFit(iter int, pass LayoutPasses) {
 	ksz := fr.This.(Layouter).SizeFromChildren(iter, pass)
+	fr.fitRounding(&ksz)
+	if fr.SizesAbsolute {
+		for d := math32.X; d <= math32.Y; d++ {
+			if fr.Styles.Overflow.Dim(d) < styles.OverflowAuto { // (scrolls to them otherwise)
+				ksz.SetDim(d, max(ksz.Dim(d), fr.layout.outOfFlowExtent.Dim(d)))
+			}
+		}
+	}
 	fr.laySetContentFitOverflow(ksz, pass)
 	fr.sizeOverflow()
 	if DebugSettings.LayoutTrace {
@@ -3337,12 +3375,19 @@ func (wb *WidgetBase) setBBoxesFromAllocs() {
 
 // childClipBBox returns the bounding box that the children of the widget
 // are clipped to: its content box, or, if it does not clip its children
-// ([styles.Style.NoClip]), that of the nearest widget that it is in that does.
+// ([styles.Style.NoClip]), that of the nearest widget that it is in that does,
+// going from a widget out of flow to its containing block, as in CSS, where
+// the boxes between them do not clip it.
 func (wb *WidgetBase) childClipBBox() image.Rectangle {
 	clip := wb
 	for clip.noClip() {
-		p := clip.parentWidget()
-		if p == nil {
+		var p *WidgetBase
+		if clip.outOfFlow() {
+			p = clip.containingBlock()
+		} else {
+			p = clip.parentWidget()
+		}
+		if p == nil || p == clip {
 			break
 		}
 		clip = p
@@ -3370,8 +3415,14 @@ func (wb *WidgetBase) setBBoxes() {
 		}
 	} else {
 		clip := pwb
-		if wb.outOfFlow() { // not clipped by its parent (see [WidgetBase.RenderWidget])
-			if gp := pwb.parentWidget(); gp != nil {
+		if wb.outOfFlow() {
+			// clipped as its containing block clips (see [WidgetBase.RenderWidget]),
+			// not by the widgets between them, as in CSS (as the page of an
+			// email from SAP, absolute in a frame without static content,
+			// which was cut off at the height of that frame)
+			if cb := wb.containingBlock(); cb != nil && cb != wb {
+				clip = cb
+			} else if gp := pwb.parentWidget(); gp != nil {
 				clip = gp
 			}
 		}

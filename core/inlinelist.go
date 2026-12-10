@@ -8,10 +8,12 @@ import (
 	"image"
 	"reflect"
 	"strconv"
+	"strings"
 
 	"cogentcore.org/core/base/reflectx"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
+	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/tree"
 )
@@ -38,6 +40,26 @@ func (il *InlineList) Init() {
 		// instead of needing a horizontal scrollbar
 		s.Wrap = true
 		s.Shrink.X = 1
+	})
+	// Insert and InsertAfter add an element before or after the one being
+	// edited, as in a [List], which is focused
+	il.OnFinal(events.KeyChord, func(e events.Event) {
+		if il.isArray || il.IsReadOnly() {
+			return
+		}
+		kf := keymap.Of(e.KeyChord())
+		if kf != keymap.Insert && kf != keymap.InsertAfter {
+			return
+		}
+		idx := il.focusedIndex()
+		if idx < 0 {
+			return
+		}
+		e.SetHandled()
+		if kf == keymap.InsertAfter {
+			idx++
+		}
+		il.NewAt(idx)
 	})
 	il.Maker(func(p *tree.Plan) {
 		sl := reflectx.Underlying(reflect.ValueOf(il.Slice))
@@ -116,14 +138,73 @@ func (il *InlineList) SetSlice(sl any) *InlineList {
 	return il
 }
 
-// NewAt inserts a new blank element at the given index in the slice.
-// -1 indicates to insert the element at the end.
+// NewAt inserts a new blank element at the given index in the slice, and
+// focuses it. -1 indicates to insert the element at the end. When the slice is then
+// longer than the inline length (see [AppearanceSettingsData.InlineLengths]),
+// some of its elements are not shown, so it opens the slice in a dialog,
+// with the new element selected, and sends the change when the dialog is
+// closed, as a [Form] then shows the slice with a [ListButton].
 func (il *InlineList) NewAt(idx int) {
 	if il.isArray {
 		return
 	}
 	reflectx.SliceNewAt(il.Slice, idx)
-	il.UpdateChange()
+	n := reflectx.Underlying(reflect.ValueOf(il.Slice)).Len()
+	if idx < 0 || idx >= n {
+		idx = n - 1
+	}
+	if n <= AppearanceSettings.InlineLengths.Slice {
+		il.UpdateChange()
+		il.focusAt(idx)
+		return
+	}
+	il.OpenDialog(idx)
+}
+
+// focusedIndex returns the index of the element whose widget has the focus,
+// or a widget in it, or -1 if none does.
+func (il *InlineList) focusedIndex() int {
+	em := il.Events()
+	if em == nil || tree.IsNil(em.focus) {
+		return -1
+	}
+	for n := tree.Node(em.focus); n != nil; n = n.AsTree().Parent {
+		if n.AsTree().Parent == il.This {
+			if i, ok := strings.CutPrefix(n.AsTree().Name, "value-"); ok {
+				if idx, err := strconv.Atoi(i); err == nil {
+					return idx
+				}
+			}
+			return -1
+		}
+	}
+	return -1
+}
+
+// focusAt sets the focus on the widget of the element at the given index,
+// as a new one, so that it can be typed in, once it is shown.
+func (il *InlineList) focusAt(idx int) {
+	w := il.ChildByName("value-" + strconv.Itoa(idx))
+	if w == nil {
+		return
+	}
+	wb := w.(Widget).AsWidget()
+	wb.Defer(wb.SetFocus)
+}
+
+// OpenDialog opens the slice in a [List] in a full dialog, with the element
+// at the given index selected (none if it is -1). The list is updated when
+// the dialog is closed.
+func (il *InlineList) OpenDialog(selected int) {
+	d := NewBody(il.ValueTitle)
+	NewText(d).SetType(TextSupporting).SetText(il.Tooltip)
+	ls := NewList(d).SetSlice(il.Slice)
+	ls.SetValueTitle(il.ValueTitle).SetReadOnly(il.IsReadOnly())
+	ls.InitSelectedIndex = selected
+	d.OnClose(func(e events.Event) {
+		il.UpdateChange()
+	})
+	d.RunFullDialog(il)
 }
 
 // DeleteAt deletes the element at the given index from the slice.
@@ -150,12 +231,6 @@ func (il *InlineList) contextMenu(m *Scene, idx int) {
 		il.DeleteAt(idx)
 	})
 	NewButton(m).SetText("Open in dialog").SetIcon(icons.OpenInNew).OnClick(func(e events.Event) {
-		d := NewBody(il.ValueTitle)
-		NewText(d).SetType(TextSupporting).SetText(il.Tooltip)
-		NewList(d).SetSlice(il.Slice).SetValueTitle(il.ValueTitle).SetReadOnly(il.IsReadOnly())
-		d.OnClose(func(e events.Event) {
-			il.UpdateChange()
-		})
-		d.RunFullDialog(il)
+		il.OpenDialog(-1)
 	})
 }

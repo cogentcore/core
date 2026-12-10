@@ -12,7 +12,7 @@ import (
 	"text/template"
 
 	"cogentcore.org/core/base/exec"
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/base/strcase"
 	"cogentcore.org/core/cmd/config"
 	"cogentcore.org/core/cmd/rendericon"

@@ -19,6 +19,8 @@ int setThreadPri(double p);
 void clipClear();
 bool clipIsEmpty();
 void clipReadText();
+void clipReadImage();
+void clipReadFiles();
 void pasteWriteAddText(char* data, int dlen);
 bool clipWrite();
 void pushCursor(int);
@@ -34,9 +36,11 @@ import (
 	"os/exec"
 	"os/user"
 	"path/filepath"
+	"strings"
 	"unsafe"
 
 	"cogentcore.org/core/base/errors"
+	"cogentcore.org/core/base/fileinfo"
 	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/system"
 )
@@ -113,6 +117,19 @@ func (cl *Clipboard) Read(types []string) mimedata.Mimes {
 	cl.Data = nil
 	CurMimeData = &cl.Data
 
+	switch {
+	case types[0] == fileinfo.TextURIList:
+		onMain(func() {
+			C.clipReadFiles() // calls addMimeData
+		})
+		return cl.Data
+	case strings.HasPrefix(types[0], "image/"):
+		onMain(func() {
+			C.clipReadImage() // calls addMimeData, as image/png
+		})
+		return cl.Data
+	}
+
 	wantText := mimedata.IsText(types[0])
 
 	if wantText {
@@ -134,8 +151,6 @@ func (cl *Clipboard) Read(types []string) mimedata.Mimes {
 				return mimedata.NewMime(types[0], dat)
 			}
 		}
-	} else {
-		// todo: deal with image formats etc
 	}
 	return cl.Data
 }

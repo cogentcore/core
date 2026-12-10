@@ -7,6 +7,7 @@ package textcore
 import (
 	"fmt"
 	"image"
+	"time"
 	"unicode"
 
 	"cogentcore.org/core/base/fileinfo"
@@ -52,6 +53,13 @@ type Editor struct { //core:embedder
 	// spell is the functions and data for spelling correction.
 	spell *spellCheck
 
+	// spellTimer runs the spell check of the whole document after a
+	// pause in its changes, and spellGen is the generation of its
+	// changes, which invalidates a check of an earlier one (see
+	// [Editor.scheduleSpellCheck]).
+	spellTimer *time.Timer
+	spellGen   int
+
 	// curFilename is the current filename from Lines. Used to detect changed file.
 	curFilename string
 }
@@ -60,6 +68,7 @@ func (ed *Editor) Init() {
 	ed.Base.Init()
 	ed.editorSetLines(ed.Lines)
 	ed.setSpell()
+	ed.handleSpellCheck()
 	ed.AddContextMenu(ed.contextMenu)
 	ed.handleKeyChord()
 	ed.handleMouse()

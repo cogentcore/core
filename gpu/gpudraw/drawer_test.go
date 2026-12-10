@@ -10,7 +10,7 @@ import (
 	"image/draw"
 	"testing"
 
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/gpu"
 	"cogentcore.org/core/math32"
 	"github.com/stretchr/testify/assert"

@@ -123,6 +123,10 @@ const (
 	DataJSON  = "application/json"
 	DataXML   = "application/xml"
 	DataCSV   = "text/csv"
+
+	// TextURIList is a list of URIs, one per line (ended by CRLF), as of
+	// files read from the clipboard.
+	TextURIList = "text/uri-list"
 )
 
 // These are the known file types, organized by category

@@ -172,9 +172,7 @@ func (fn *Node) DeleteFile() error {
 func (fn *Node) RenameFiles() { //types:add
 	fn.FileRoot().NeedsLayout()
 	fn.SelectedFunc(func(sn *Node) {
-		fb := core.NewSoloFuncButton(sn).SetFunc(sn.RenameFile)
-		fb.Args[0].SetValue(sn.Name)
-		fb.CallFunc()
+		core.CallRenameFunc(sn, sn.RenameFile, sn.Name, nil)
 	})
 }
 

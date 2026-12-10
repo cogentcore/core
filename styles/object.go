@@ -8,7 +8,7 @@ import (
 	"image"
 	"image/draw"
 
-	"cogentcore.org/core/base/iox/imagex"
+	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/math32"
 	"github.com/anthonynsimon/bild/transform"
 )

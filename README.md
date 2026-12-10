@@ -12,7 +12,7 @@
     <a href="https://github.com/cogentcore/core/tags"><img alt="Version" src="https://img.shields.io/github/v/tag/cogentcore/core?label=version&color=blue"></a>
 </p>
 
-Cogent Core is a free and open source framework for building powerful, fast, elegant 2D and 3D apps that run on macOS, Windows, Linux, iOS, Android, and web with a single Go codebase, allowing you to Code Once, Run Everywhere (Core). See the [website](https://cogentcore.org) for more information, including [extensive documentation](https://cogentcore.org/core) and interactive examples you can directly edit and run. The documentation itself is a Cogent Core app running on the web using wasm. You must complete the [install instructions](https://cogentcore.org/core/install) on the website before developing with Cogent Core on your system.
+Cogent Core is a free and open source framework for building powerful, fast, elegant 2D and 3D apps that run on macOS, Windows, Linux, iOS, Android, and web with a single Go codebase, allowing you to Code Once, Run Everywhere (Core). See the [website](https://cogentcore.org) for more information, including [extensive documentation](https://cogentcore.org/core) and interactive examples you can directly edit and run. The documentation itself is a Cogent Core app running on the web as a pure JavaScript app, via [goscript](https://github.com/s4wave/goscript). You must complete the [install instructions](https://cogentcore.org/core/install) on the website before developing with Cogent Core on your system.
 
 Cogent Core requires Go 1.27.0 or later.
 

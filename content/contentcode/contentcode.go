@@ -67,7 +67,7 @@ var defaultImports = []string{
 	"cogentcore.org/core/base/errors",
 	"cogentcore.org/core/base/fileinfo",
 	"cogentcore.org/core/base/fsx",
-	"cogentcore.org/core/base/iox/imagex",
+	"cogentcore.org/core/base/imagex",
 	"cogentcore.org/core/base/labels",
 	"cogentcore.org/core/base/num",
 	"cogentcore.org/core/base/reflectx",

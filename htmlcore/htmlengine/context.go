@@ -634,7 +634,7 @@ func (c *Context) addStyleOrigin(style string, origin css.Origin) {
 func (c *Context) LinkButton(bt *core.Button, url string) *core.Button {
 	bt.SetProperty("tag", "a")
 	bt.SetProperty("href", url)
-	bt.SetTooltip(url)
+	linkInfo(bt, url)
 	bt.OnClick(func(e events.Event) {
 		c.OpenURL(url, e)
 	})

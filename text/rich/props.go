@@ -5,14 +5,16 @@
 package rich
 
 import (
-	"cogentcore.org/core/base/errors"
+	"image/color"
+	"log/slog"
+	"strconv"
+	"strings"
+
 	"cogentcore.org/core/base/reflectx"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/colors/gradient"
 	"cogentcore.org/core/enums"
 	"cogentcore.org/core/styles/styleprops"
-	"strconv"
-	"strings"
 )
 
 // FromProperties sets style field values based on the given property list.
@@ -143,7 +145,9 @@ var styleFuncs = map[string]styleprops.Func{
 			}
 			return
 		}
-		fs.SetFillColor(colors.ToUniform(errors.Log1(gradient.FromAny(val, cc))))
+		if c, ok := parseColor(key, val, cc); ok {
+			fs.SetFillColor(c)
+		}
 	},
 	"stroke-color": func(obj any, key string, val any, parent any, cc colors.Context) {
 		fs := obj.(*Style)
@@ -155,7 +159,9 @@ var styleFuncs = map[string]styleprops.Func{
 			}
 			return
 		}
-		fs.SetStrokeColor(colors.ToUniform(errors.Log1(gradient.FromAny(val, cc))))
+		if c, ok := parseColor(key, val, cc); ok {
+			fs.SetStrokeColor(c)
+		}
 	},
 	"background-color": func(obj any, key string, val any, parent any, cc colors.Context) {
 		fs := obj.(*Style)
@@ -167,7 +173,9 @@ var styleFuncs = map[string]styleprops.Func{
 			}
 			return
 		}
-		fs.SetBackground(colors.ToUniform(errors.Log1(gradient.FromAny(val, cc))))
+		if c, ok := parseColor(key, val, cc); ok {
+			fs.SetBackground(c)
+		}
 	},
 	"opacity": func(obj any, key string, val any, parent any, cc colors.Context) {
 		fs := obj.(*Style)
@@ -229,4 +237,18 @@ func (s *Style) SetFromHTMLTag(tag string) bool {
 		did = true
 	}
 	return did
+}
+
+// parseColor returns the uniform color of the given value of a color
+// property, and false for a value that is not a color (as the system color
+// windowtext of the emails of Outlook), which is ignored, as invalid
+// declarations are in CSS, rather than making the text transparent (as
+// the text of replies from Outlook was).
+func parseColor(key string, val any, cc colors.Context) (color.Color, bool) {
+	img, err := gradient.FromAny(val, cc)
+	if err != nil || img == nil {
+		slog.Debug("rich: not a color", "key", key, "value", val, "err", err)
+		return nil, false
+	}
+	return colors.ToUniform(img), true
 }

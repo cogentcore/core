@@ -63,6 +63,18 @@ type Frame struct {
 	// a story of npr.org beside its title, whose rows stay together).
 	FrLastRow bool `set:"-" display:"-"`
 
+	// SizesAbsolute is whether the frame is the root of a document, as the
+	// frame that htmlcore reads HTML into: the containing block of its
+	// absolute widgets that are not in a positioned widget, as the viewport
+	// of a page in a browser, and, in each dimension in which it does not
+	// scroll, sized to contain them, as an iframe sized to its page (see
+	// [WidgetBase.addOutOfFlowExtent]). Elsewhere, as in CSS, absolute
+	// widgets take no space, and only extend the area that a frame that
+	// they are in scrolls. This is for HTML whose parts can all be
+	// absolute, as an email laid out as a printed page, so that it is as
+	// tall as its page, before what is after it.
+	SizesAbsolute bool `set:"-" display:"-"`
+
 	// layout contains implementation state info for doing layout
 	layout layoutState
 

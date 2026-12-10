@@ -83,7 +83,31 @@ func (r *Dasher) LineF(b fixed.Point26_6) {
 	} else {
 		bnorm = TurnPort90(ToLength(b.Sub(a), r.U)) // Intra segment normal
 	}
-	for segLen+r.DeltaDash > r.Dashes[r.DashPlace] {
+	// only the part of the line that can be seen is dashed: the dash
+	// pattern is advanced over the rest (see [Dasher.visiblePart])
+	t0, t1 := r.visiblePart(a, b)
+	if t0 >= t1 {
+		r.skipDashes(segLen)
+		r.A = b
+		r.Ln = bnorm
+		return
+	}
+	end, rest := b, fixed.Int26_6(0)
+	if t0 > 0 {
+		l0 := fixed.Int26_6(float64(segLen) * t0)
+		r.skipDashes(l0)
+		r.A = a.Add(ToLength(ba, l0))
+		r.Ln = bnorm
+	}
+	if t1 < 1 {
+		l1 := fixed.Int26_6(float64(segLen) * t1)
+		end = a.Add(ToLength(ba, l1))
+		rest = segLen - l1
+	}
+	a = r.A
+	ba = end.Sub(a)
+	segLen = Length(ba)
+	for segLen > 0 && segLen+r.DeltaDash > r.Dashes[r.DashPlace] {
 		nl := r.Dashes[r.DashPlace] - r.DeltaDash
 		nlt += nl
 		r.DashLineStrokeBit(a.Add(ToLength(ba, nlt)), bnorm, false)
@@ -95,8 +119,70 @@ func (r *Dasher) LineF(b fixed.Point26_6) {
 			r.DashPlace = 0
 		}
 	}
+	r.DeltaDash += max(segLen, 0)
+	r.DashLineStrokeBit(end, bnorm, true)
+	if rest > 0 {
+		r.skipDashes(rest)
+		r.A = b
+		r.Ln = bnorm
+	}
+}
+
+// visiblePart returns the part of the line from a to b, as the fractions
+// of its length where it starts and ends, that is in the clip of the
+// scanner, with a margin for the width of the stroke and its joins and
+// caps: t0 >= t1 if none of it is.
+func (r *Dasher) visiblePart(a, b fixed.Point26_6) (t0, t1 float64) {
+	clip := r.GetClip()
+	m := float64(2*max(r.U, r.MLimit) + 4*64)
+	minX, minY := float64(clip.Min.X*64)-m, float64(clip.Min.Y*64)-m
+	maxX, maxY := float64(clip.Max.X*64)+m, float64(clip.Max.Y*64)+m
+	x0, y0 := float64(a.X), float64(a.Y)
+	dx, dy := float64(b.X)-x0, float64(b.Y)-y0
+	t0, t1 = 0, 1
+	// Liang-Barsky: p*t <= q for each side
+	for _, pq := range [4][2]float64{{-dx, x0 - minX}, {dx, maxX - x0}, {-dy, y0 - minY}, {dy, maxY - y0}} {
+		p, q := pq[0], pq[1]
+		if p == 0 {
+			if q < 0 {
+				return 1, 0
+			}
+			continue
+		}
+		t := q / p
+		if p < 0 {
+			t0 = max(t0, t)
+		} else {
+			t1 = min(t1, t)
+		}
+	}
+	return t0, t1
+}
+
+// skipDashes advances the dash pattern by the given length without drawing
+// the dashes, for a line that is not seen (see [Dasher.outsideClip]), so
+// that the dashes after it are where they would be.
+func (r *Dasher) skipDashes(segLen fixed.Int26_6) {
+	var cycle fixed.Int26_6
+	for _, d := range r.Dashes {
+		cycle += d
+	}
+	if len(r.Dashes)%2 == 1 { // the dashes and gaps swap each time
+		cycle *= 2
+	}
+	if cycle > 0 {
+		segLen %= cycle
+	}
+	for segLen+r.DeltaDash > r.Dashes[r.DashPlace] {
+		segLen -= r.Dashes[r.DashPlace] - r.DeltaDash
+		r.DashIsGap = !r.DashIsGap
+		r.DeltaDash = 0
+		r.DashPlace++
+		if r.DashPlace == len(r.Dashes) {
+			r.DashPlace = 0
+		}
+	}
 	r.DeltaDash += segLen
-	r.DashLineStrokeBit(b, bnorm, true)
 }
 
 // SetStroke set the parameters for stroking a line. width is the width of the line, miterlimit is the miter cutoff

@@ -59,4 +59,7 @@ type Scanner interface {
 	// SetClip sets an optional clipping rectangle to restrict rendering only to
 	// that region. If rect is zero (image.Rectangle{}), then clipping is disabled.
 	SetClip(rect image.Rectangle)
+
+	// GetClip returns the clipping rectangle, or the bounds if there is none.
+	GetClip() image.Rectangle
 }
