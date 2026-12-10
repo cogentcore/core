@@ -795,7 +795,7 @@ func (ed *Editor) contextMenu(m *core.Scene, pos image.Point) {
 				ed.Cut()
 			})
 		core.NewButton(m).SetText("Paste").SetIcon(icons.ContentPaste).
-			SetKey(keymap.Paste).SetState(ed.Clipboard().IsEmpty(), states.Disabled).
+			SetKey(keymap.Paste).SetState(!ed.pasteAvailable(), states.Disabled).
 			OnClick(func(e events.Event) {
 				ed.Paste()
 			})
@@ -818,6 +818,16 @@ func (ed *Editor) contextMenu(m *core.Scene, pos image.Point) {
 				})
 		}
 	}
+}
+
+// pasteAvailable returns whether there is something on the clipboard to
+// paste, with [Base.PasteAvailable] if it is set.
+func (ed *Editor) pasteAvailable() bool {
+	cb := ed.Clipboard()
+	if ed.PasteAvailable != nil {
+		return ed.PasteAvailable(cb)
+	}
+	return !cb.IsEmpty()
 }
 
 // JumpToLinePrompt jumps to given line number (minus 1) from prompt
