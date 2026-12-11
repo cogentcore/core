@@ -179,6 +179,7 @@ var _ = register(func() {
 			"Texinfo":             reflect.ValueOf(p_cogentcore_org_core_base_fileinfo.Texinfo),
 			"Text":                reflect.ValueOf(p_cogentcore_org_core_base_fileinfo.Text),
 			"TextPlain":           reflect.ValueOf(p_cogentcore_org_core_base_fileinfo.TextPlain),
+			"TextURIList":         reflect.ValueOf(p_cogentcore_org_core_base_fileinfo.TextURIList),
 			"Trash":               reflect.ValueOf(p_cogentcore_org_core_base_fileinfo.Trash),
 			"Troff":               reflect.ValueOf(p_cogentcore_org_core_base_fileinfo.Troff),
 			"TrueType":            reflect.ValueOf(p_cogentcore_org_core_base_fileinfo.TrueType),
