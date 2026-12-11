@@ -10,6 +10,7 @@ package web
 import (
 	"image"
 	"log/slog"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -170,15 +171,20 @@ func (a *App) SystemInfo() string {
 	return "User agent: " + js.Global().Get("navigator").Get("userAgent").String()
 }
 
-func (a *App) OpenURL(url string) {
-	if !strings.HasPrefix(url, "file://") {
-		js.Global().Call("open", url)
+func (a *App) OpenURL(u string) {
+	if !strings.HasPrefix(u, "file://") {
+		js.Global().Call("open", u)
 		return
 	}
-	filename := strings.TrimPrefix(url, "file://")
+	// the path of a file URL is escaped (as fsx.FileURL does), as a space
+	// in the name of a file is %20
+	filename := strings.TrimPrefix(u, "file://")
+	if pu, err := url.Parse(u); err == nil {
+		filename = pu.Path
+	}
 	b, err := os.ReadFile(filename)
 	if err != nil {
-		js.Global().Call("open", url)
+		js.Global().Call("open", u)
 		return
 	}
 	// If we have a file URL that exists in the filesystem,
