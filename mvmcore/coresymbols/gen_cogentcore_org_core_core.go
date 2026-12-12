@@ -99,6 +99,7 @@ func RecycleTabWidget[T tree.NodeValue](ts *Tabs, name string) *T {
 			"ButtonTypesN":                  reflect.ValueOf(p_cogentcore_org_core_core.ButtonTypesN),
 			"ButtonTypesValues":             reflect.ValueOf(p_cogentcore_org_core_core.ButtonTypesValues),
 			"CallFunc":                      reflect.ValueOf(p_cogentcore_org_core_core.CallFunc),
+			"CallRenameFunc":                reflect.ValueOf(p_cogentcore_org_core_core.CallRenameFunc),
 			"Canvas":                        reflect.ValueOf((*p_cogentcore_org_core_core.Canvas)(nil)),
 			"CaseSensitive":                 reflect.ValueOf((*p_cogentcore_org_core_core.CaseSensitive)(nil)),
 			"Chooser":                       reflect.ValueOf((*p_cogentcore_org_core_core.Chooser)(nil)),
