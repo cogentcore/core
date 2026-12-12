@@ -157,9 +157,25 @@ const (
 	pdfFilterDCT     pdfFilter = "DCTDecode"
 )
 
+// pdfValContinuesName returns whether the given value needs a space after
+// a name before it, as a number or a reference does, but not a value that
+// starts with a delimiter.
 func pdfValContinuesName(val any) bool {
+	// one type per case: under goscript (js), a case of several types that
+	// includes a map type (pdfDict) also matches the numbers (in a box) of
+	// an interface, which wrote /Size14 for /Size 14, so the PDF was broken
 	switch val.(type) {
-	case string, pdfName, pdfFilter, pdfArray, pdfDict, pdfStream:
+	case string:
+		return false
+	case pdfName:
+		return false
+	case pdfFilter:
+		return false
+	case pdfArray:
+		return false
+	case pdfDict:
+		return false
+	case pdfStream:
 		return false
 	}
 	return true
