@@ -19,7 +19,7 @@ require (
 	github.com/cogentcore/glfw4/v3.4/glfw v0.1.0-pre.2.0.20261121165724-248ae4b326b2
 	github.com/cogentcore/mvm v0.0.0-20261128220831-b69c3e55c816
 	github.com/cogentcore/star-tex v0.7.2-0.20260625151004-a16970c7d698
-	github.com/cogentcore/typesetting v0.0.0-20261022123550-2cd93a91580e
+	github.com/cogentcore/typesetting v0.0.0-20261213152058-956635325caa
 	github.com/coreos/go-oidc/v3 v3.17.0
 	github.com/creack/pty v1.1.24
 	github.com/faiface/beep v1.1.0
