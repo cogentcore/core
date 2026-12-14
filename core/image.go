@@ -10,7 +10,9 @@ import (
 
 	"cogentcore.org/core/paint"
 	"image"
+	"io"
 	"io/fs"
+	"os"
 
 	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/colors"
@@ -186,18 +188,32 @@ func (im *Image) inWedge(pos image.Point) bool {
 }
 
 // Open sets the image to the image located at the given filename.
+// An animated GIF is an [imagex.Animated], which plays when its play
+// wedge is clicked.
 func (im *Image) Open(filename Filename) error { //types:add
-	img, _, err := imagex.Open(string(filename))
+	f, err := os.Open(string(filename))
 	if err != nil {
 		return err
 	}
-	im.SetImage(img)
-	return nil
+	defer f.Close()
+	return im.read(f)
 }
 
-// OpenFS sets the image to the image located at the given filename in the given fs.
+// OpenFS sets the image to the image located at the given filename in the
+// given fs, as [Image.Open] does.
 func (im *Image) OpenFS(fsys fs.FS, filename string) error {
-	img, _, err := imagex.OpenFS(fsys, filename)
+	f, err := fsys.Open(filename)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	return im.read(f)
+}
+
+// read sets the image to the image read from the given reader, which is
+// an [imagex.Animated] for an animated GIF.
+func (im *Image) read(r io.Reader) error {
+	img, _, err := imagex.ReadAnimated(r)
 	if err != nil {
 		return err
 	}

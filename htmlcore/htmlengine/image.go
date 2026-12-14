@@ -460,14 +460,7 @@ func getImage(ctx *Context, src string) (*http.Response, error) {
 // [imagex.Animated], which plays when its play wedge is clicked (see
 // [core.Image]).
 func decodeImage(r io.Reader) (image.Image, error) {
-	data, err := io.ReadAll(r)
-	if err != nil {
-		return nil, err
-	}
-	if a := imagex.DecodeAnimated(data); a != nil {
-		return a, nil
-	}
-	im, _, err := imagex.Read(bytes.NewReader(data))
+	im, _, err := imagex.ReadAnimated(r)
 	return im, err
 }
 

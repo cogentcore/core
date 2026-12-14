@@ -9,6 +9,7 @@ import (
 	"image"
 	"image/draw"
 	"image/gif"
+	"io"
 	"time"
 )
 
@@ -25,9 +26,10 @@ type Animated struct {
 
 // DecodeAnimated returns the animated image of the given image data if it
 // is an animated GIF, with more than one frame, and nil otherwise (as for
-// another format, or a GIF that cannot be decoded).
+// another format, or a GIF that cannot be decoded). Other data is not
+// decoded: only a GIF is scanned for a second frame (see [IsAnimatedGIF]).
 func DecodeAnimated(data []byte) *Animated {
-	if !bytes.HasPrefix(data, []byte("GIF8")) {
+	if !IsAnimatedGIF(data) {
 		return nil
 	}
 	g, err := gif.DecodeAll(bytes.NewReader(data))
@@ -41,6 +43,76 @@ func DecodeAnimated(data []byte) *Animated {
 	}
 	a.RGBA = p.Frame
 	return a
+}
+
+// ReadAnimated reads an image from the given reader, as [Read] does, except
+// that an animated GIF is an [Animated] image, whose frames can be played
+// (as by [cogentcore.org/core/core.Image]).
+func ReadAnimated(r io.Reader) (image.Image, Formats, error) {
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return nil, None, err
+	}
+	if a := DecodeAnimated(data); a != nil {
+		return a, GIF, nil
+	}
+	return Read(bytes.NewReader(data))
+}
+
+// IsAnimatedGIF returns whether the given data is a GIF with more than one
+// frame, by scanning its blocks up to its second frame, without decoding
+// them, which takes little time next to decoding it.
+func IsAnimatedGIF(data []byte) bool {
+	if len(data) < 13 || !bytes.HasPrefix(data, []byte("GIF8")) {
+		return false
+	}
+	// after the header and the logical screen descriptor
+	i := 13
+	if flags := data[10]; flags&0x80 != 0 { // the global color table
+		i += 3 << (flags&7 + 1)
+	}
+	// subBlocks skips the data sub-blocks at i, up to their terminator.
+	subBlocks := func() bool {
+		for i < len(data) {
+			n := int(data[i])
+			i++
+			if n == 0 {
+				return true
+			}
+			i += n
+		}
+		return false
+	}
+	frames := 0
+	for i < len(data) {
+		switch data[i] {
+		case 0x21: // an extension: its label and its sub-blocks
+			i += 2
+			if !subBlocks() {
+				return false
+			}
+		case 0x2C: // an image descriptor
+			frames++
+			if frames > 1 {
+				return true
+			}
+			if i+10 > len(data) {
+				return false
+			}
+			flags := data[i+9]
+			i += 10
+			if flags&0x80 != 0 { // the local color table
+				i += 3 << (flags&7 + 1)
+			}
+			i++ // the LZW minimum code size
+			if !subBlocks() {
+				return false
+			}
+		default: // the trailer (0x3B), or not a block
+			return false
+		}
+	}
+	return false
 }
 
 // NumFrames returns the number of frames of the animation.

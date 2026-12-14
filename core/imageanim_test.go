@@ -9,6 +9,8 @@ import (
 	"image"
 	"image/color"
 	"image/gif"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -38,6 +40,21 @@ func testAnimated(t *testing.T) *imagex.Animated {
 	a := imagex.DecodeAnimated(b.Bytes())
 	require.NotNil(t, a)
 	return a
+}
+
+// TestImageOpenAnimated tests that an animated GIF file opened by an
+// image is an animated image.
+func TestImageOpenAnimated(t *testing.T) {
+	var b bytes.Buffer
+	require.NoError(t, gif.EncodeAll(&b, testAnimated(t).GIF))
+	fn := filepath.Join(t.TempDir(), "anim.gif")
+	require.NoError(t, os.WriteFile(fn, b.Bytes(), 0666))
+	im := NewImage(NewBody())
+	require.NoError(t, im.Open(Filename(fn)))
+	require.IsType(t, &imagex.Animated{}, im.Image)
+	assert.Equal(t, 2, im.Image.(*imagex.Animated).NumFrames())
+	require.NoError(t, im.OpenFS(os.DirFS(filepath.Dir(fn)), "anim.gif"))
+	assert.IsType(t, &imagex.Animated{}, im.Image)
 }
 
 // TestImageAnimated tests that an animated image does not play until its

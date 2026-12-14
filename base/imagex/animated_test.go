@@ -101,3 +101,58 @@ func TestNotAnimated(t *testing.T) {
 	assert.Nil(t, DecodeAnimated(b.Bytes()))
 	assert.Nil(t, DecodeAnimated([]byte("GIF89a")), "broken")
 }
+
+// TestIsAnimatedGIF tests the scan of a GIF for a second frame, against
+// decoding it: of GIFs with and without local color tables and
+// extensions, and of truncated ones, which it never reads past.
+func TestIsAnimatedGIF(t *testing.T) {
+	still := image.NewPaletted(image.Rect(0, 0, 4, 4), palette.Plan9)
+	var b bytes.Buffer
+	require.NoError(t, gif.Encode(&b, still, nil))
+	stillGIF := bytes.Clone(b.Bytes())
+	local := &gif.GIF{ // local color tables, and a global one
+		Image: []*image.Paletted{
+			image.NewPaletted(image.Rect(0, 0, 4, 4), color.Palette{color.Black, color.White}),
+			image.NewPaletted(image.Rect(0, 0, 4, 4), palette.WebSafe),
+		},
+		Delay:  []int{1, 1},
+		Config: image.Config{ColorModel: color.Palette{color.Black, color.White, color.Gray{128}}, Width: 4, Height: 4},
+	}
+	b.Reset()
+	require.NoError(t, gif.EncodeAll(&b, local))
+	for _, tc := range []struct {
+		name string
+		data []byte
+		want bool
+	}{
+		{"once", testGIF(t, -1), true},
+		{"forever", testGIF(t, 0), true},
+		{"local", b.Bytes(), true},
+		{"still", stillGIF, false},
+		{"png", []byte("\x89PNG\r\n\x1a\n"), false},
+	} {
+		assert.Equal(t, tc.want, IsAnimatedGIF(tc.data), tc.name)
+		g, err := gif.DecodeAll(bytes.NewReader(tc.data))
+		if err == nil {
+			assert.Equal(t, tc.want, len(g.Image) > 1, "decoded: %s", tc.name)
+		}
+		for n := range tc.data { // (no panic)
+			IsAnimatedGIF(tc.data[:n])
+		}
+	}
+}
+
+// TestReadAnimated tests that an animated GIF is read as an animated
+// image, and another image as it is by Read.
+func TestReadAnimated(t *testing.T) {
+	im, f, err := ReadAnimated(bytes.NewReader(testGIF(t, 0)))
+	require.NoError(t, err)
+	assert.Equal(t, GIF, f)
+	assert.IsType(t, &Animated{}, im)
+	var b bytes.Buffer
+	require.NoError(t, png.Encode(&b, image.NewRGBA(image.Rect(0, 0, 3, 2))))
+	im, f, err = ReadAnimated(&b)
+	require.NoError(t, err)
+	assert.Equal(t, PNG, f)
+	assert.Equal(t, image.Pt(3, 2), im.Bounds().Size())
+}
