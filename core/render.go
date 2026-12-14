@@ -802,12 +802,15 @@ func (wb *WidgetBase) Defer(fun func()) {
 }
 
 // runDeferred runs deferred functions on all widgets in the scene.
+// Functions deferred while they run, as by one of them, run after
+// the next render.
 func (sc *Scene) runDeferred() {
 	for _, cwb := range sc.AllWidgets() {
-		for _, f := range cwb.Deferred {
+		fs := cwb.Deferred
+		cwb.Deferred = nil
+		for _, f := range fs {
 			f()
 		}
-		cwb.Deferred = nil
 	}
 }
 
