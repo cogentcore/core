@@ -9,6 +9,8 @@ import (
 	"container/list"
 	"image"
 	"sync"
+
+	"cogentcore.org/core/base/imagex"
 )
 
 // ImageCache is a cache of decoded images, keyed by their resolved URL,
@@ -162,6 +164,13 @@ func (ic *ImageCache) remove(e *list.Element) {
 // imageBytes returns the size of the decoded pixels of the given image.
 func imageBytes(img image.Image) int {
 	sz := img.Bounds().Size()
+	if a, ok := img.(*imagex.Animated); ok { // its frames, and its first frame
+		n := 4 * sz.X * sz.Y
+		for _, f := range a.GIF.Image {
+			n += len(f.Pix)
+		}
+		return n
+	}
 	bpp := 4
 	switch img.(type) {
 	case *image.Gray, *image.Alpha, *image.Paletted:

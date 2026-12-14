@@ -13,11 +13,16 @@ import (
 	"io/fs"
 
 	"cogentcore.org/core/base/imagex"
+	"cogentcore.org/core/colors"
+	"cogentcore.org/core/cursors"
+	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/paint/renderers/rasterx"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/sides"
+	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/system"
 	"cogentcore.org/core/tree"
@@ -28,6 +33,11 @@ import (
 // See [styles.Style.ObjectFit] to control the image rendering within
 // the allocated size. The default minimum requested size is the pixel
 // size in [units.Dp] units (1/160th of an inch).
+//
+// An animated image ([imagex.Animated], as an animated GIF) shows its
+// first frame with a play wedge over it, and plays only when the wedge
+// is clicked, which pauses it again (see [Image.Play]): it does not play
+// by itself, as constantly moving images are a distraction.
 type Image struct {
 	WidgetBase
 
@@ -59,6 +69,23 @@ type Image struct {
 	// prevSize is the cached allocated size for the last rendered image.
 	prevSize math32.Vector2
 
+	// player has the frames of an animated image, once it plays.
+	player *imagex.AnimationPlayer
+
+	// playing is whether the animated image is playing.
+	playing bool
+
+	// frameTime is the time in ms that the current frame has been shown.
+	frameTime float32
+
+	// prevFrame is the [imagex.AnimationPlayer.Count] of the frame of the
+	// last rendered image, -1 for an image that is not playing.
+	prevFrame int
+
+	// wedge is the center and radius of the play wedge of an animated
+	// image, as last rendered, in which a click plays or pauses it.
+	wedge math32.Vector3
+
 	// fitWidth is the width that the image was last fit to in
 	// [Image.SizeUp], from the width of its parent, which it keeps while
 	// its parent has room for it.
@@ -71,7 +98,91 @@ func (im *Image) Init() {
 	im.WidgetBase.Init()
 	im.Styler(func(s *styles.Style) {
 		s.ObjectFit = styles.FitContain
+		if im.animated() != nil {
+			s.SetAbilities(true, abilities.Clickable, abilities.Hoverable)
+			s.Cursor = cursors.Pointer
+		}
 	})
+	// first, before any click handler of its own, as of a link that it is
+	// in, which gets the clicks outside of the wedge
+	im.OnFirst(events.Click, func(e events.Event) {
+		if im.animated() == nil || !im.inWedge(e.Pos()) {
+			return
+		}
+		e.SetHandled()
+		if im.playing {
+			im.Pause()
+		} else {
+			im.Play()
+		}
+	})
+}
+
+// animated returns the image as an [imagex.Animated], or nil if it is not one.
+func (im *Image) animated() *imagex.Animated {
+	a, _ := im.Image.(*imagex.Animated)
+	return a
+}
+
+// IsPlaying returns whether the animated image is playing (see [Image.Play]).
+func (im *Image) IsPlaying() bool {
+	return im.playing && im.player != nil && im.player.Animated() == im.animated()
+}
+
+// Play plays the animated image ([imagex.Animated]), if it is one, from
+// where it was paused, or from its start, until it ends or [Image.Pause]
+// is called, while it is visible.
+func (im *Image) Play() {
+	a := im.animated()
+	if a == nil || im.IsPlaying() {
+		return
+	}
+	if im.player == nil || im.player.Animated() != a || im.player.Ended {
+		im.player = a.NewPlayer()
+	}
+	im.playing = true
+	im.frameTime = 0
+	p := im.player
+	im.Animate(func(an *Animation) {
+		if !im.playing || im.player != p || im.animated() != p.Animated() {
+			an.Done = true
+			return
+		}
+		im.frameTime += an.Dt
+		delay := float32(p.Delay().Milliseconds())
+		if im.frameTime < delay {
+			return
+		}
+		im.frameTime -= delay
+		if im.frameTime > delay { // (behind, as after a pause of the scene)
+			im.frameTime = 0
+		}
+		if !p.Next() {
+			im.playing = false
+			an.Done = true
+		}
+		im.NeedsRender()
+	})
+	im.NeedsRender()
+}
+
+// Pause pauses the animated image, if it is playing (see [Image.Play]).
+func (im *Image) Pause() {
+	if !im.playing {
+		return
+	}
+	im.playing = false
+	im.NeedsRender()
+}
+
+// inWedge returns whether the given position is in the play wedge of an
+// animated image.
+func (im *Image) inWedge(pos image.Point) bool {
+	if im.wedge.Z <= 0 {
+		return false
+	}
+	d := math32.FromPoint(pos).Sub(math32.Vec2(im.wedge.X, im.wedge.Y))
+	return d.Length() <= im.wedge.Z
 }
 
 // Open sets the image to the image located at the given filename.
@@ -208,8 +319,17 @@ func (im *Image) SizeDown(iter int) bool {
 func (im *Image) Render() {
 	im.WidgetBase.Render()
 
+	im.wedge = math32.Vector3{}
 	if im.Image == nil {
 		return
+	}
+	// the current frame of an animated image that played, else the image
+	src, frame := im.Image, -1
+	if a := im.animated(); a != nil {
+		src = a.RGBA
+		if im.player != nil && im.player.Animated() == a {
+			src, frame = im.player.Frame, im.player.Count
+		}
 	}
 	r := im.Geom.ContentBBox
 	if r == (image.Rectangle{}) || im.Image.Bounds().Size() == (image.Point{}) {
@@ -231,16 +351,17 @@ func (im *Image) Render() {
 	}
 
 	var rimg image.Image
-	if im.prevImage == im.Image && im.Styles.ObjectFit == im.prevObjectFit && im.Geom.Size.Actual.Content == im.prevSize {
+	if im.prevImage == im.Image && frame == im.prevFrame && im.Styles.ObjectFit == im.prevObjectFit && im.Geom.Size.Actual.Content == im.prevSize {
 		rimg = im.prevRenderImage
 	} else {
 		im.prevImage = im.Image
+		im.prevFrame = frame
 		im.prevObjectFit = im.Styles.ObjectFit
 		im.prevSize = im.Geom.Size.Actual.Content
 		if useLocalResize {
-			rimg = im.Styles.ResizeImageLocal(im.Image, im.Geom.Size.Actual.Content)
+			rimg = im.Styles.ResizeImageLocal(src, im.Geom.Size.Actual.Content)
 		} else {
-			rimg = im.Styles.ResizeImage(im.Image, im.Geom.Size.Actual.Content)
+			rimg = im.Styles.ResizeImage(src, im.Geom.Size.Actual.Content)
 		}
 		// the image is in its rounded corners, as in CSS (as the round
 		// avatars of lobste.rs)
@@ -260,10 +381,44 @@ func (im *Image) Render() {
 		}
 		sp = r.Min.Sub(org)
 	}
-	pim := im.Scene.Painter.DrawImage(rimg, im.Image, r, sp, draw.Over)
+	pim := im.Scene.Painter.DrawImage(rimg, src, r, sp, draw.Over)
 	if id, ok := im.Properties["id"]; ok {
 		pim.Anchor = id.(string)
 	}
+	if im.animated() != nil {
+		im.renderWedge(r)
+	}
+}
+
+// renderWedge renders the play wedge of an animated image in the center
+// of the given visible box of its image, while it is not playing, and a
+// pause sign there while it is playing and hovered.
+func (im *Image) renderWedge(r image.Rectangle) {
+	sz := math32.FromPoint(r.Size())
+	rad := min(im.Styles.UnitContext.Dp(24), min(sz.X, sz.Y)/3)
+	if rad < 4 {
+		return
+	}
+	c := math32.FromPoint(r.Min).Add(sz.MulScalar(0.5))
+	im.wedge = math32.Vec3(c.X, c.Y, rad)
+	playing := im.IsPlaying()
+	if playing && !im.StateIs(states.Hovered) {
+		return
+	}
+	pc := &im.Scene.Painter
+	pc.Stroke.Color = nil
+	pc.Fill.Color = colors.Uniform(color.RGBA{0, 0, 0, 140})
+	pc.Circle(c.X, c.Y, rad)
+	pc.Draw()
+	pc.Fill.Color = colors.Uniform(color.White)
+	if playing {
+		w, h := 0.22*rad, rad
+		pc.Rectangle(c.X-1.5*w, c.Y-h/2, w, h)
+		pc.Rectangle(c.X+0.5*w, c.Y-h/2, w, h)
+	} else {
+		pc.Polygon(math32.Vec2(c.X-0.35*rad, c.Y-0.5*rad), math32.Vec2(c.X-0.35*rad, c.Y+0.5*rad), math32.Vec2(c.X+0.55*rad, c.Y))
+	}
+	pc.Draw()
 }
 
 func (im *Image) MakeToolbar(p *tree.Plan) {
