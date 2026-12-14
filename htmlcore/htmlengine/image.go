@@ -456,9 +456,11 @@ func getImage(ctx *Context, src string) (*http.Response, error) {
 }
 
 // decodeImage decodes the image in the given reader, of any format that
-// is registered, as ICO (see ico.go).
+// is registered, as ICO (see ico.go). An animated GIF is an
+// [imagex.Animated], which plays when its play wedge is clicked (see
+// [core.Image]).
 func decodeImage(r io.Reader) (image.Image, error) {
-	im, _, err := imagex.Read(r)
+	im, _, err := imagex.ReadAnimated(r)
 	return im, err
 }
 
