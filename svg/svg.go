@@ -157,14 +157,19 @@ func (sv *SVG) SetSize(size math32.Vector2) {
 	sv.SetUnitContext(&sv.Root.Paint)
 }
 
-// DeleteAll deletes any existing elements in this svg
+// DeleteAll deletes any existing elements in this svg, and resets the name
+// of the root and the ids in use, so that a new drawing read into it starts
+// afresh: a root still named with an id from before (as svg318) would take
+// that id from an element of the new drawing (as rect318) in [SVG.GatherIDs].
 func (sv *SVG) DeleteAll() {
 	if sv.Root == nil || sv.Root.This == nil {
 		return
 	}
 	sv.Root.Paint.Defaults()
 	sv.Root.DeleteChildren()
+	sv.Root.SetName("svg")
 	sv.Defs.DeleteChildren()
+	sv.UniqueIDs = nil
 }
 
 // Base returns the current Color activated in the context.

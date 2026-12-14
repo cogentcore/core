@@ -8,6 +8,7 @@ import (
 	"image"
 	"image/color"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"cogentcore.org/core/colors/gradient"
@@ -104,6 +105,28 @@ func TestGatherIDsKeepsNames(t *testing.T) {
 	ok, id := SplitNameID("circle", first.Name)
 	assert.True(t, ok && id > 0, first.Name)
 	assert.Equal(t, 998+2, len(sv.UniqueIDs), "the rects, the circle, and the root")
+}
+
+// TestReadXMLResetsRoot tests that reading a drawing into an SVG that had
+// one before starts from a root without a name and ids from before: the root
+// kept the name with an id that GatherIDs had given it (as svg318), and when
+// the new drawing had an element with that id (as rect318), GatherIDs
+// registered the root first and renamed the element.
+func TestReadXMLResetsRoot(t *testing.T) {
+	sv := NewSVG(math32.Vec2(100, 100))
+	sv.GatherIDs()
+	ok, id := SplitNameID("svg", sv.Root.Name)
+	require.True(t, ok && id > 0, sv.Root.Name)
+	rnm := NameID("rect", id)
+	src := `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
+<rect id="` + rnm + `" x="10" y="10" width="20" height="20"/>
+</svg>`
+	require.NoError(t, sv.ReadXML(strings.NewReader(src)))
+	assert.Equal(t, "svg", sv.Root.Name)
+	sv.GatherIDs()
+	require.Equal(t, 1, sv.Root.NumChildren())
+	assert.Equal(t, rnm, sv.Root.Child(0).AsTree().Name)
+	assert.NotEqual(t, NameID("svg", id), sv.Root.Name)
 }
 
 // TestGradientsForNodes tests making and updating the gradients
