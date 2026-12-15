@@ -324,6 +324,17 @@ func TestTreeTableBranchKeys(t *testing.T) {
 		assert.Equal(t, 2, tt.SelectedIndex)
 		assert.False(t, tt.IsClosed(2), "right opens")
 		b.AsyncUnlock()
+		press(key.CodeUpArrow)
+		press(key.CodeUpArrow)
+		press(key.CodeLeftArrow)
+		b.AsyncLock()
+		assert.Equal(t, 0, tt.SelectedIndex)
+		assert.True(t, tt.IsClosed(0), "left closes the top-level item")
+		b.AsyncUnlock()
+		press(key.CodeLeftArrow) // a closed top-level item has no parent to go to
+		b.AsyncLock()
+		assert.Equal(t, 0, tt.SelectedIndex, "left on a closed top-level item stays")
+		b.AsyncUnlock()
 	})
 }
 

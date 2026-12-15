@@ -471,8 +471,12 @@ func (tt *TreeTable) validIndex(idx int) bool {
 	return idx >= 0 && idx < len(tt.rows)
 }
 
-// rowOf returns the row index of the given item, or -1 if it is not visible.
+// rowOf returns the row index of the given item, or -1 if it is not visible
+// or is not valid (as the parent of a top-level item).
 func (tt *TreeTable) rowOf(item reflect.Value) int {
+	if !item.IsValid() {
+		return -1
+	}
 	return slices.IndexFunc(tt.rows, func(r treeTableRow) bool {
 		return r.item.UnsafePointer() == item.UnsafePointer()
 	})
@@ -1531,7 +1535,7 @@ func (tt *TreeTable) keyInput(e events.Event) {
 		case keymap.MoveLeft:
 			if !tt.IsClosed(idx) && tt.numChildren(tt.rows[idx].item) > 0 {
 				tt.Close(idx)
-			} else if pi := tt.rowOf(tt.rows[idx].parent); tt.rows[idx].parent.IsValid() && pi >= 0 {
+			} else if pi := tt.rowOf(tt.rows[idx].parent); pi >= 0 {
 				tt.ScrollToIndex(pi)
 				tt.updateSelectIndex(pi, true, events.SelectOne)
 			}
