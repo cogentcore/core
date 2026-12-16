@@ -2424,17 +2424,6 @@ func (fr *Frame) sizeDownWrap(iter int) bool {
 			fb = max(fb-cwb.boxSizingSpace().X, 0)
 			ksz.X = min(max(fb+cwb.Geom.Size.Space.X, cwb.Geom.Size.minWidth), fit)
 		}
-		if d == math32.X && cwb.Styles.Grow.X > 0 && cwb.Styles.Max.X.Unit == units.UnitPw && cwb.Styles.Min.X.Unit == units.UnitPw {
-			// A widget whose width is a percentage of the row (its Max,
-			// with a Min of 0 in percent: as for a percentage width in
-			// CSS, not a max-width) needs that much room in its line, as
-			// for the hypothetical main size of a flex item in CSS (as the
-			// containers of width: 100% of edition.cnn.com, each on a line
-			// of its own, which were all on one line).
-			if mw := fr.growMaxWidth(cwb); mw > 0 {
-				ksz.X = max(ksz.X, min(mw, fit))
-			}
-		}
 		if first {
 			n = 1
 			sum = ksz.Dim(d) + gap

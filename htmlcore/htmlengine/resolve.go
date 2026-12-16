@@ -923,9 +923,8 @@ func (r *resolver) sizes() {
 				// In a row that wraps, an item needs its width in its
 				// line, as for its hypothetical main size in CSS (as the
 				// containers of width: 100% of edition.cnn.com, each on a
-				// line of its own, which were all on one line): a Min of
-				// 0 in percent of the width marks it for core (as no Min).
-				s.Min.X = units.Pw(0)
+				// line of its own, which were all on one line): its basis.
+				s.Basis.X = *st.width
 			}
 		}
 		if st.display == "table-cell" && st.width.Unit != units.UnitPw {
