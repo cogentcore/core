@@ -88,7 +88,6 @@ func handleVideo(ctx *Context) core.Widget {
 		// aspect ratio, as in browsers
 		s.Position = styles.PositionAbsolute
 		s.Inset.Set(units.Zero())
-		s.InsetSet.Set(true)
 		s.ObjectFit = styles.FitContain
 		s.Min.Zero()
 	})

@@ -32,7 +32,7 @@ package units
 	for _, v := range units.UnitsValues() {
 		// we ignore dots because they also set the dots field
 		// as a special case
-		if v == units.UnitDot {
+		if v == units.UnitDot || v.IsKeyword() { // (keywords have no value)
 			continue
 		}
 		s := v.String()

@@ -112,6 +112,7 @@ type cssState struct {
 	visibility     string // the visibility property, if any
 	width          *units.Value
 	heightFit      bool // a height of fit-content (or max- or min-content)
+	maxContent     bool // a width of max-content (see resolver.sizes)
 	height         *units.Value
 	minWidth       *units.Value
 	minHeight      *units.Value

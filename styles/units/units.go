@@ -112,4 +112,26 @@ const (
 
 	// UnitDot represents real display pixels. They are generally only used internally.
 	UnitDot
+
+	// UnitAuto represents the auto keyword of CSS: no length, whose meaning
+	// depends on where it is used, such as an inset or margin that is not
+	// set (see styles.Style.Inset). It is 0 dots. See [Units.IsKeyword].
+	UnitAuto
+
+	// UnitContent represents the size of the content of the element, whose
+	// meaning depends on where it is used: as a Min width, the width of its
+	// content without wrapping (as max-content in CSS), and as a Max width,
+	// the width that its content needs (its min-content width in CSS), when
+	// that is more than its Min (see styles.Style.Min and Max). It is 0 dots.
+	// See [Units.IsKeyword].
+	UnitContent
 )
+
+// IsKeyword returns whether the unit is a keyword (as auto), which
+// has no length: its value is ignored, and it is 0 dots.
+func (u Units) IsKeyword() bool {
+	return u == UnitAuto || u == UnitContent
+}
+
+// keywordCSS has the names of the keyword units, as in CSS (for auto).
+var keywordCSS = map[Units]string{UnitAuto: "auto", UnitContent: "content"}

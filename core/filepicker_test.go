@@ -14,9 +14,12 @@ import (
 
 	"cogentcore.org/core/base/dirsort"
 	"cogentcore.org/core/base/fileinfo"
+	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/base/sharedfile"
+	"cogentcore.org/core/events"
 	"cogentcore.org/core/styles/units"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestFilePicker(t *testing.T) {
@@ -157,4 +160,271 @@ func TestFilePickerColumnWidths(t *testing.T) {
 	})
 	assert.NoError(t, other.Reload())
 	assert.Equal(t, map[string]float32{"Name": 200}, other.Data.ColumnWidths)
+}
+
+func writeTestFile(t *testing.T, path, text string) {
+	require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
+	require.NoError(t, os.WriteFile(path, []byte(text), 0o644))
+}
+
+func readTestFile(t *testing.T, path string) string {
+	b, err := os.ReadFile(path)
+	require.NoError(t, err)
+	return string(b)
+}
+
+// testFileDragger is a [FileDragger] drag source.
+type testFileDragger struct {
+	files []string
+}
+
+func (fd *testFileDragger) DragFiles() []string { return fd.files }
+
+func TestDroppedFiles(t *testing.T) {
+	skipOnWeb(t, "drops files of the operating system")
+	dir := t.TempDir()
+	f := filepath.Join(dir, "f.txt")
+	writeTestFile(t, f, "f\n")
+	d := filepath.Join(dir, "d")
+	require.NoError(t, os.Mkdir(d, 0o755))
+	md := mimedata.Mimes{
+		mimedata.NewTextData(f),
+		mimedata.NewTextData("file://" + d), // directories too
+		mimedata.NewTextData(filepath.Join(dir, "missing.txt")),
+		mimedata.NewTextData("relative.txt"),
+		mimedata.NewTextData("some text"),
+		{Type: "image/png", Data: []byte(f)},
+	}
+	assert.Equal(t, []string{f, d}, DroppedFiles(&events.DragDrop{Data: md}))
+
+	fd := &testFileDragger{files: []string{d}}
+	assert.Equal(t, []string{d}, DroppedFiles(&events.DragDrop{Data: md, Source: fd}), "files of the source")
+}
+
+func TestFilePickerDrop(t *testing.T) {
+	skipOnWeb(t, "drops files of the operating system")
+	dir := t.TempDir()
+	other := t.TempDir()
+	writeTestFile(t, filepath.Join(dir, "a.txt"), "a\n")
+	writeTestFile(t, filepath.Join(other, "a.txt"), "other a\n")
+	writeTestFile(t, filepath.Join(other, "b.txt"), "b\n")
+	writeTestFile(t, filepath.Join(other, "d", "c.txt"), "c\n")
+	writeTestFile(t, filepath.Join(other, "m.txt"), "m\n")
+
+	b := NewBody()
+	fp := NewFilePicker(b).SetFilename(dir + string(filepath.Separator))
+	b.runAndShowNewWindow()
+	drop := func(mod events.DropMods, paths ...string) {
+		var md mimedata.Mimes
+		for _, p := range paths {
+			md = append(md, mimedata.NewTextData(p))
+		}
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		de := &events.DragDrop{DropMod: mod, Data: md}
+		de.Typ = events.Drop
+		fp.filesDrop(de)
+	}
+
+	// copy a file and a directory
+	drop(events.DropCopy, filepath.Join(other, "b.txt"), filepath.Join(other, "d"))
+	assert.Equal(t, "b\n", readTestFile(t, filepath.Join(dir, "b.txt")))
+	assert.Equal(t, "c\n", readTestFile(t, filepath.Join(dir, "d", "c.txt")))
+	assert.FileExists(t, filepath.Join(other, "b.txt"))
+
+	// move
+	drop(events.DropMove, filepath.Join(other, "m.txt"))
+	assert.Equal(t, "m\n", readTestFile(t, filepath.Join(dir, "m.txt")))
+	assert.NoFileExists(t, filepath.Join(other, "m.txt"))
+
+	// an existing file is not overwritten without asking
+	drop(events.DropCopy, filepath.Join(other, "a.txt"))
+	assert.Equal(t, "a\n", readTestFile(t, filepath.Join(dir, "a.txt")))
+
+	// a file in the directory itself is left alone
+	drop(events.DropMove, filepath.Join(dir, "a.txt"))
+	assert.Equal(t, "a\n", readTestFile(t, filepath.Join(dir, "a.txt")))
+
+	rc := b.Scene.renderContext()
+	rc.Lock()
+	b.Close()
+	rc.Unlock()
+}
+
+func TestMovePath(t *testing.T) {
+	skipOnWeb(t, "moves files of the operating system")
+	dir := t.TempDir()
+	writeTestFile(t, filepath.Join(dir, "d", "x.txt"), "x\n")
+	require.NoError(t, movePath(filepath.Join(dir, "e"), filepath.Join(dir, "d")))
+	assert.Equal(t, "x\n", readTestFile(t, filepath.Join(dir, "e", "x.txt")))
+	assert.NoDirExists(t, filepath.Join(dir, "d"))
+}
+
+// TestFilePickerFavorites tests adding the current directory to the
+// favorites, going to a favorite, the toolbar, the recent paths, and the
+// dialog for editing them. (The settings of the offscreen app are saved in
+// a temporary directory.)
+func TestFilePickerFavorites(t *testing.T) {
+	skipOnWeb(t, "uses temporary directories of the operating system")
+	dir := newPickerDir(t)
+	prevFavs := slices.Clone(SystemSettings.FavPaths)
+	defer func() { SystemSettings.FavPaths = prevFavs }()
+	b := NewBody()
+	fp := NewFilePicker(b).SetFilename(filepath.Join(dir, "a.go"))
+	tb := NewToolbar(b)
+	tb.Maker(fp.MakeToolbar)
+	RenderImage(b, Locked(b, func() {
+		assert.Len(t, tb.Children, 5, "up, favorite, update, new folder, and the overflow menu")
+
+		sub := filepath.Join(dir, "sub")
+		fp.directory = sub
+		fp.updateFilesEvent()
+		n := len(SystemSettings.FavPaths)
+		fp.addPathToFavorites()
+		require.Len(t, SystemSettings.FavPaths, n+1)
+		fav := SystemSettings.FavPaths[n]
+		assert.Equal(t, "sub", fav.Name)
+		fp.addPathToFavorites()
+		assert.Len(t, SystemSettings.FavPaths, n+1, "not added twice")
+
+		fp.directoryUp()
+		assert.Equal(t, dir, fp.directory)
+		fp.favoritesSelect(n)
+		assert.Equal(t, sub, fp.directory, "went to the favorite")
+		fp.favoritesSelect(-1)
+		fp.favoritesSelect(n + 1)
+		assert.Equal(t, sub, fp.directory)
+
+		var items []ChooserItem
+		fp.addRecentPathItems(&items)
+		assert.Contains(t, slices.Collect(func(yield func(any) bool) {
+			for _, it := range items {
+				if !yield(it.Value) {
+					return
+				}
+			}
+		}), dir, "the recent paths")
+		fp.editRecentPaths()
+	}), Locked(b, func() {
+		d := TopScene(b)
+		require.NotNil(t, d)
+		assert.Equal(t, "Recent file paths", d.Body.Title)
+		ok := ButtonByText(d, "OK")
+		require.NotNil(t, ok)
+		ok.Send(events.Click)
+	}))
+}
+
+// newPickerDir returns a temporary directory with a.go, b.txt, and sub/c.go.
+func newPickerDir(t *testing.T) string {
+	t.Helper()
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	require.NoError(t, err)
+	for _, f := range []string{"a.go", "b.txt", "sub/c.go"} {
+		p := filepath.Join(dir, filepath.FromSlash(f))
+		require.NoError(t, os.MkdirAll(filepath.Dir(p), 0o755))
+		require.NoError(t, os.WriteFile(p, []byte("x"), 0o644))
+	}
+	return dir
+}
+
+// pickerNames returns the names of the files of the file picker.
+func pickerNames(fp *FilePicker) []string {
+	var names []string
+	for _, f := range fp.files {
+		names = append(names, f.Name)
+	}
+	return names
+}
+
+// TestFilePickerNavigate tests selecting files, opening a directory, going
+// up, making a new folder, and the selected file.
+func TestFilePickerNavigate(t *testing.T) {
+	skipOnWeb(t, "uses temporary directories of the operating system")
+	dir := newPickerDir(t)
+	b := NewBody()
+	fp := NewFilePicker(b).SetFilename(filepath.Join(dir, "a.go"))
+	selects := 0
+	fp.OnSelect(func(e events.Event) { selects++ })
+	RenderImage(b, Locked(b, func() {
+		assert.ElementsMatch(t, []string{"a.go", "b.txt", "sub"}, pickerNames(fp))
+		assert.Equal(t, filepath.Join(dir, "a.go"), fp.SelectedFile())
+
+		sub := -1
+		for i, f := range fp.files {
+			if f.Name == "sub" {
+				sub = i
+			}
+		}
+		fp.fileSelect(sub)
+		assert.Equal(t, "sub", fp.SelectedFileInfo().Name)
+		assert.False(t, fp.selectFile(), "a directory is opened, not selected")
+		assert.Equal(t, filepath.Join(dir, "sub"), fp.directory)
+		assert.Equal(t, []string{"c.go"}, pickerNames(fp))
+		assert.Nil(t, fp.SelectedFileInfo())
+
+		fp.fileSelect(0)
+		assert.True(t, fp.selectFile(), "a file is selected")
+		assert.Equal(t, filepath.Join(dir, "sub", "c.go"), fp.SelectedFile())
+		fp.fileSelect(-1)
+
+		fp.directoryUp()
+		assert.Equal(t, dir, fp.directory)
+		require.NoError(t, fp.newFolder("made"))
+		assert.Contains(t, pickerNames(fp), "made")
+		assert.Greater(t, selects, 1)
+	}))
+}
+
+// TestFilePickerFilters tests the directory and extension filters, and
+// setting the extensions.
+func TestFilePickerFilters(t *testing.T) {
+	skipOnWeb(t, "uses temporary directories of the operating system")
+	dir := newPickerDir(t)
+	b := NewBody()
+	fp := NewFilePicker(b).SetFilename(dir + string(filepath.Separator))
+	RenderImage(b, Locked(b, func() {
+		fp.Filterer = FilePickerDirOnlyFilter
+		fp.updateFilesEvent()
+		assert.Equal(t, []string{"sub"}, pickerNames(fp))
+
+		fp.SetExtensions("go, TXT")
+		assert.Equal(t, map[string]string{".go": ".go", ".txt": ".TXT"}, fp.extensionMap)
+		fp.SetExtensions(".go")
+		fp.Filterer = FilePickerExtensionOnlyFilter
+		fp.updateFilesEvent()
+		assert.ElementsMatch(t, []string{"a.go", "sub"}, pickerNames(fp), "files of the extension, and directories")
+
+		fp.selectedFilename = "b.txt"
+		fp.SetExtensions("")
+		assert.Equal(t, ".txt", fp.extensions, "the extension of the selected file")
+	}))
+}
+
+// TestFilePickerComplete tests completing file names, and selecting a
+// file by name, which adds the extension if it is not found.
+func TestFilePickerComplete(t *testing.T) {
+	skipOnWeb(t, "uses temporary directories of the operating system")
+	dir := newPickerDir(t)
+	b := NewBody()
+	fp := NewFilePicker(b).SetFilename(dir + string(filepath.Separator))
+	RenderImage(b, Locked(b, func() {
+		md := fp.fileComplete(nil, "a", 0, 1)
+		require.Len(t, md.Matches, 1)
+		assert.Equal(t, "a.go", md.Matches[0].Text)
+		all := fp.fileComplete(nil, "", 0, 0)
+		assert.Len(t, all.Matches, 3)
+		ed := fp.fileCompleteEdit(nil, "a", 1, md.Matches[0], "a")
+		assert.Equal(t, "a.go", ed.NewText)
+
+		fp.setSelectedFile("b.txt")
+		assert.Equal(t, "b.txt", fp.selectedFilename)
+		assert.Equal(t, "b.txt", fp.SelectedFileInfo().Name)
+		fp.extensionField.SetText(".go")
+		fp.setSelectedFile("new")
+		assert.Equal(t, "new.go", fp.selectedFilename, "the extension is added to a new file")
+
+		info := fp.SelectedFileInfo()
+		assert.True(t, info == nil || info.Name != "new.go")
+	}))
 }

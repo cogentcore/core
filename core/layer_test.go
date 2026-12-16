@@ -48,7 +48,6 @@ func layerTestScene(c color.RGBA) (b *Body, video, dialog *layerTestBox) {
 	overlay.Styler(func(s *styles.Style) {
 		s.Position = styles.PositionFixed
 		s.Inset.Set(units.Zero())
-		s.InsetSet.Set(true)
 		s.Background = colors.Uniform(colors.WithAF32(colors.Black, 0.5))
 	})
 	dialog = tree.New[layerTestBox](overlay)
@@ -56,7 +55,6 @@ func layerTestScene(c color.RGBA) (b *Body, video, dialog *layerTestBox) {
 		s.Position = styles.PositionAbsolute
 		s.Inset.Right.Zero()
 		s.Inset.Bottom.Zero()
-		s.InsetSet.Right, s.InsetSet.Bottom = true, true
 		s.Min.Set(units.Dp(100), units.Dp(50))
 		s.Background = colors.Uniform(colors.White)
 	})

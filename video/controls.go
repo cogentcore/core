@@ -180,14 +180,13 @@ func (c *Controls) Init() {
 	c.Styler(func(s *styles.Style) {
 		s.Position = styles.PositionAbsolute
 		s.Inset.Left, s.Inset.Right, s.Inset.Bottom = units.Zero(), units.Zero(), units.Zero()
-		s.InsetSet.Left, s.InsetSet.Right, s.InsetSet.Bottom = true, true, true
 		s.Direction = styles.Column
 		// (no background of its own: see Render)
 		s.Color = white
 		s.Padding.Set(units.Dp(4), units.Dp(8))
 		s.Gap.Zero()
 		if c.audio { // (the whole box, with the row in its middle)
-			s.Inset.Top, s.InsetSet.Top = units.Zero(), true
+			s.Inset.Top = units.Zero()
 			s.Justify.Content = styles.Center
 		}
 	})

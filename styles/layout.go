@@ -43,8 +43,11 @@ func (s *Style) LayoutToDots(uc *units.Context) {
 	s.Gap.ToDots(uc)
 	s.ScrollbarWidth.ToDots(uc)
 	s.Inset.ToDots(uc)
-	s.FlexBasis.ToDots(uc)
+	s.Basis.ToDots(uc)
 
+	if s.Max.X.IsContent() { // the min, until its content is known
+		s.Max.X.Dots = s.Min.X.Dots
+	}
 	// max must be at least as much as min
 	if s.Max.X.Dots > 0 {
 		s.Max.X.Dots = max(s.Max.X.Dots, s.Min.X.Dots)

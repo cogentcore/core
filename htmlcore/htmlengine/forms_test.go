@@ -596,3 +596,21 @@ func TestOpenLink(t *testing.T) {
 		assert.Equal(t, []string{"second #x"}, got)
 	}))
 }
+
+// TestFieldPercentWidthBasis tests that a text field of a percentage width
+// in a parent that is as wide as its content (an inline block) starts at
+// its intrinsic width, its basis, and that with a min-width of 0 it shrinks
+// to fit a narrow parent, as in CSS (as the email field of github.com).
+func TestFieldPercentWidthBasis(t *testing.T) {
+	var wide float32
+	widgetsByID(t, `<div style="width: 600px"><div id="box" style="display: inline-block"><input id="f" style="width: 100%"></div></div>`,
+		func(ws map[string]*core.WidgetBase, dp float32) {
+			wide = ws["f"].Geom.Size.Actual.Total.X / dp
+			assert.Greater(t, wide, float32(100), "its intrinsic width")
+			assert.Less(t, wide, float32(400), "not the width of the outer block")
+		})
+	widgetsByID(t, `<div style="width: 80px"><div id="box" style="display: inline-block"><input id="f" style="width: 100%; min-width: 0"></div></div>`,
+		func(ws map[string]*core.WidgetBase, dp float32) {
+			assert.LessOrEqual(t, ws["f"].Geom.Size.Actual.Total.X/dp, float32(81), "shrinks to fit")
+		})
+}

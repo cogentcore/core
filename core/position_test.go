@@ -45,7 +45,6 @@ func TestPositionAbsolute(t *testing.T) {
 		abs.Styler(func(s *styles.Style) {
 			s.Position = styles.PositionAbsolute
 			s.Inset.Top, s.Inset.Right = units.Dp(10), units.Dp(20)
-			s.InsetSet.Top, s.InsetSet.Right = true, true
 		})
 		NewFrame(parent) // after the absolute one
 	}, func(parent, static *Frame) {
@@ -67,12 +66,44 @@ func TestPositionAbsoluteStretch(t *testing.T) {
 		abs.Styler(func(s *styles.Style) {
 			s.Position = styles.PositionAbsolute
 			s.Inset.Set(units.Dp(10))
-			s.InsetSet.Set(true)
 		})
 	}, func(parent, static *Frame) {
 		dp := parent.Styles.UnitContext.Dots(units.UnitDp)
 		assert.InDelta(t, 280*dp, abs.Geom.Size.Actual.Total.X, 2)
 		assert.InDelta(t, 180*dp, abs.Geom.Size.Actual.Total.Y, 2)
+	})
+}
+
+// TestPositionAbsoluteCenter tests that a positioned widget with all of its
+// insets set and auto margins keeps its size, centered between its insets,
+// and that with only its horizontal margins auto, it is centered in width
+// and stretched in height.
+func TestPositionAbsoluteCenter(t *testing.T) {
+	var abs, horiz *Frame
+	positionTest(t, func(parent, static *Frame) {
+		abs = fixedFrame(parent, 40, 30)
+		abs.Styler(func(s *styles.Style) {
+			s.Position = styles.PositionAbsolute
+			s.Inset.Set(units.Dp(10))
+			s.Margin.Set(units.Auto())
+		})
+		horiz = fixedFrame(parent, 40, 30)
+		horiz.Styler(func(s *styles.Style) {
+			s.Position = styles.PositionAbsolute
+			s.Inset.Set(units.Zero())
+			s.Margin.Left, s.Margin.Right = units.Auto(), units.Auto()
+		})
+	}, func(parent, static *Frame) {
+		dp := parent.Styles.UnitContext.Dots(units.UnitDp)
+		pp, psz := parent.Geom.Pos.Total, parent.Geom.Size.Actual.Total
+		assert.InDelta(t, 40*dp, abs.Geom.Size.Actual.Total.X, 1.5)
+		assert.InDelta(t, 30*dp, abs.Geom.Size.Actual.Total.Y, 1.5)
+		assert.InDelta(t, pp.X+(psz.X-40*dp)/2, abs.Geom.Pos.Total.X, 1.5)
+		assert.InDelta(t, pp.Y+(psz.Y-30*dp)/2, abs.Geom.Pos.Total.Y, 1.5)
+		assert.InDelta(t, 40*dp, horiz.Geom.Size.Actual.Total.X, 1.5)
+		assert.InDelta(t, pp.X+(psz.X-40*dp)/2, horiz.Geom.Pos.Total.X, 1.5)
+		assert.InDelta(t, psz.Y, horiz.Geom.Size.Actual.Total.Y, 1.5)
+		assert.InDelta(t, pp.Y, horiz.Geom.Pos.Total.Y, 1.5)
 	})
 }
 
@@ -83,7 +114,6 @@ func TestPositionRelative(t *testing.T) {
 		rel.Styler(func(s *styles.Style) {
 			s.Position = styles.PositionRelative
 			s.Inset.Left, s.Inset.Top = units.Dp(5), units.Dp(7)
-			s.InsetSet.Left, s.InsetSet.Top = true, true
 		})
 		after = fixedFrame(parent, 40, 30)
 	}, func(parent, static *Frame) {
@@ -120,7 +150,6 @@ func TestPositionEvents(t *testing.T) {
 	over.Styler(func(s *styles.Style) {
 		s.Position = styles.PositionAbsolute
 		s.Inset.Top, s.Inset.Left = units.Dp(0), units.Dp(0)
-		s.InsetSet.Top, s.InsetSet.Left = true, true
 		s.SetAbilities(true, abilities.Clickable)
 	})
 	under := fixedFrame(b, 300, 300)
@@ -162,7 +191,6 @@ func TestPositionSticky(t *testing.T) {
 	sticky.Styler(func(s *styles.Style) {
 		s.Position = styles.PositionSticky
 		s.Inset.Top = units.Dp(5)
-		s.InsetSet.Top = true
 	})
 	fixedFrame(section, 100, 500)
 	fixedFrame(scroller, 100, 1000) // after the section
@@ -197,7 +225,6 @@ func TestPositionRaised(t *testing.T) {
 		s.Position = styles.PositionAbsolute
 		s.ZIndex = 5
 		s.Inset.Top, s.Inset.Left = units.Ph(100), units.Dp(0)
-		s.InsetSet.Top, s.InsetSet.Left = true, true
 		s.Background = colors.Uniform(colors.Red)
 		s.SetAbilities(true, abilities.Clickable)
 	})
@@ -238,7 +265,6 @@ func TestPositionHiddenEvents(t *testing.T) {
 		s.Position = styles.PositionAbsolute
 		s.ZIndex = 5
 		s.Inset.Top, s.Inset.Left = units.Ph(100), units.Dp(0)
-		s.InsetSet.Top, s.InsetSet.Left = true, true
 		s.Opacity = 0
 		s.NoClip = true
 	})
@@ -275,7 +301,6 @@ func TestPositionCoveredEvents(t *testing.T) {
 		s.Position = styles.PositionAbsolute
 		s.ZIndex = 5
 		s.Inset.Top, s.Inset.Left = units.Ph(100), units.Dp(0)
-		s.InsetSet.Top, s.InsetSet.Left = true, true
 		s.Background = colors.Uniform(colors.White)
 	})
 	menu.FinalStyler(func(s *styles.Style) { s.Abilities = 0 })
@@ -316,7 +341,6 @@ func TestPositionTransparentContent(t *testing.T) {
 	over.Styler(func(s *styles.Style) {
 		s.Position = styles.PositionAbsolute
 		s.Inset.Top, s.Inset.Left = units.Dp(0), units.Dp(0)
-		s.InsetSet.Top, s.InsetSet.Left = true, true
 		s.Min.Set(units.Dp(200), units.Dp(40))
 		s.Padding.Zero()
 	})
@@ -342,7 +366,6 @@ func TestPositionTranslucentBackground(t *testing.T) {
 	over.Styler(func(s *styles.Style) {
 		s.Position = styles.PositionAbsolute
 		s.Inset.Top, s.Inset.Left = units.Dp(0), units.Dp(0)
-		s.InsetSet.Top, s.InsetSet.Left = true, true
 		s.Min.Set(units.Dp(200), units.Dp(40))
 		s.Background = colors.Uniform(color.RGBA{0, 0, 0, 64}) // (premultiplied: 25% black)
 	})
@@ -367,7 +390,6 @@ func TestPositionPercentOfContainingBlock(t *testing.T) {
 	dot.Styler(func(s *styles.Style) {
 		s.Position = styles.PositionAbsolute
 		s.Inset.Top, s.Inset.Left = units.Dp(0), units.Dp(0)
-		s.InsetSet.Top, s.InsetSet.Left = true, true
 		s.Margin.Left = units.Pw(50)
 	})
 	layoutGeom(b, func() {
@@ -393,7 +415,6 @@ func TestPositionNegativeZIndex(t *testing.T) {
 		s.Position = styles.PositionAbsolute
 		s.ZIndex = -1
 		s.Inset.Top, s.Inset.Left = units.Dp(4), units.Dp(-4)
-		s.InsetSet.Top, s.InsetSet.Left = true, true
 		s.Min.Set(units.Dp(100), units.Dp(100))
 		s.Background = colors.Uniform(colors.Green)
 	})
@@ -427,7 +448,6 @@ func TestPositionStatic(t *testing.T) {
 	panel.Styler(func(s *styles.Style) {
 		s.Position = styles.PositionAbsolute
 		s.Inset.Left = units.Dp(0)
-		s.InsetSet.Left = true
 	})
 	RenderImage(b, Locked(b, func() {
 		bb, pb := button.Geom.TotalBBox, panel.Geom.Pos.Total
@@ -449,7 +469,6 @@ func TestPositionEmptyParentRendered(t *testing.T) {
 	holder.Styler(func(s *styles.Style) {
 		s.Position = styles.PositionAbsolute
 		s.Inset.Top, s.Inset.Left = units.Dp(0), units.Dp(0)
-		s.InsetSet.Top, s.InsetSet.Left = true, true
 		s.Padding.Zero()
 		s.ZIndex = 10
 		s.NoClip = true
@@ -458,7 +477,6 @@ func TestPositionEmptyParentRendered(t *testing.T) {
 	banner.Styler(func(s *styles.Style) {
 		s.Position = styles.PositionAbsolute
 		s.Inset.Top, s.Inset.Left = units.Dp(0), units.Dp(0)
-		s.InsetSet.Top, s.InsetSet.Left = true, true
 		s.Background = colors.Uniform(colors.Red)
 	})
 	var pos image.Point
@@ -481,13 +499,11 @@ func TestSceneWidgetAt(t *testing.T) {
 	over.Styler(func(s *styles.Style) {
 		s.Position = styles.PositionAbsolute
 		s.Inset.Top, s.Inset.Left = units.Dp(0), units.Dp(0)
-		s.InsetSet.Top, s.InsetSet.Left = true, true
 	})
 	hidden := fixedFrame(b, 50, 50)
 	hidden.Styler(func(s *styles.Style) {
 		s.Position = styles.PositionAbsolute
 		s.Inset.Top, s.Inset.Left = units.Dp(0), units.Dp(100)
-		s.InsetSet.Top, s.InsetSet.Left = true, true
 		s.Opacity = 0
 		s.Abilities = 0
 	})
@@ -564,7 +580,6 @@ func TestPositionFixedContainer(t *testing.T) {
 	fixed.Styler(func(s *styles.Style) {
 		s.Position = styles.PositionFixed
 		s.Inset.Set(units.Zero())
-		s.InsetSet.Set(true)
 	})
 	RenderImage(b, func() {
 		b.AsyncLock()

@@ -74,6 +74,27 @@ func (v *Value) Dot(val float32) {
 	v.Custom = nil
 }
 
+// Auto returns a new value of the auto keyword of CSS (see [UnitAuto]).
+func Auto() Value {
+	return Value{Unit: UnitAuto}
+}
+
+// Content returns a new value of the size of the content (see [UnitContent]).
+func Content() Value {
+	return Value{Unit: UnitContent}
+}
+
+// IsAuto returns whether the value is the auto keyword (see [UnitAuto]).
+func (v Value) IsAuto() bool {
+	return v.Unit == UnitAuto && v.Custom == nil
+}
+
+// IsContent returns whether the value is the size of the content
+// (see [UnitContent]).
+func (v Value) IsContent() bool {
+	return v.Unit == UnitContent && v.Custom == nil
+}
+
 // Custom returns a new custom value that has the dots
 // of the value returned by the given function.
 func Custom(fun func(uc *Context) float32) Value {
@@ -111,12 +132,18 @@ func (v *Value) Convert(to Units, uc *Context) Value {
 
 // String implements the [fmt.Stringer] interface.
 func (v *Value) String() string {
+	if v.Unit.IsKeyword() {
+		return keywordCSS[v.Unit]
+	}
 	return fmt.Sprintf("%g%s", v.Value, v.Unit.String())
 }
 
 // StringCSS returns the value as a string suitable for CSS
 // by changing dp to px and using % if applicable.
 func (v Value) StringCSS() string {
+	if v.Unit.IsKeyword() {
+		return keywordCSS[v.Unit]
+	}
 	if v.Unit == UnitDp {
 		v.Unit = UnitPx // non-pointer so can change directly
 	}
@@ -159,6 +186,12 @@ func (v Value) StringCSSDp() string {
 
 // SetString sets value from a string
 func (v *Value) SetString(str string) error {
+	for u, nm := range keywordCSS {
+		if kw := strings.ToLower(strings.TrimSpace(str)); kw == nm || kw == u.String() {
+			*v = Value{Unit: u}
+			return nil
+		}
+	}
 	trstr := strings.TrimSpace(strings.ReplaceAll(str, "%", "pct"))
 	sz := len(trstr)
 	if sz < 2 {
@@ -183,6 +216,9 @@ func (v *Value) SetString(str string) error {
 	var numstr string
 	un := UnitPx // default to pixels
 	for _, u := range UnitsValues() {
+		if u.IsKeyword() {
+			continue
+		}
 		nm := u.String()
 		unsz := len(nm)
 		if ends[unsz-1] == nm {

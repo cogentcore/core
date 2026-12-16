@@ -65,8 +65,8 @@ func ToCSS(s *Style, idName, htmlName string) string {
 		if s.Shrink.X > 0 && s.Shrink.X != 1 { // 0 is a factor of 1, as in CSS
 			add("flex-shrink", fmt.Sprintf("%g", s.Shrink.X))
 		}
-		if s.FlexBasis.Value > 0 {
-			add("flex-basis", length(s.FlexBasis))
+		if s.Basis.X.Value > 0 {
+			add("flex-basis", length(s.Basis.X))
 		}
 		addAlign("align-content", s.Align.Content)
 		addAlign("justify-items", s.Justify.Items)
@@ -92,7 +92,7 @@ func ToCSS(s *Style, idName, htmlName string) string {
 	// The position of the widget, out of the layout or moved in it.
 	if s.Position != PositionStatic {
 		add("position", s.Position.String())
-		set, inset := s.InsetSet, s.Inset
+		set, inset := s.InsetSet(), s.Inset
 		for i, v := range []units.Value{inset.Top, inset.Right, inset.Bottom, inset.Left} {
 			if []bool{set.Top, set.Right, set.Bottom, set.Left}[i] {
 				add(cssSides[i], length(v))

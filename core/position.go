@@ -106,7 +106,7 @@ func (wb *WidgetBase) addOutOfFlowExtent() {
 		return
 	}
 	in := wb.Styles.Inset.Dots()
-	set := wb.Styles.InsetSet
+	set := wb.Styles.InsetSet()
 	sz := wb.Geom.Size.Actual.Total
 	ext := &fr.layout.outOfFlowExtent
 	switch {
@@ -162,7 +162,7 @@ func (fr *Frame) sizeDownOutOfFlow() {
 			sz.SetTotalFromContent(&sz.Actual)
 		}
 		in := cwb.Styles.Inset.Dots()
-		set := cwb.Styles.InsetSet
+		set := cwb.Styles.InsetSet()
 		_, cbsz := cwb.containingBlock().paddingBox()
 		// sizes that are relative to the parent are of the containing block
 		space := sz.Space
@@ -178,7 +178,7 @@ func (fr *Frame) sizeDownOutOfFlow() {
 				}
 			}
 		}
-		center := cwb.Styles.InsetCenter
+		center := cwb.Styles.InsetCenter()
 		if set.Left && set.Right && !center[0] {
 			sz.Actual.Total.X = max(cbsz.X-in.Left-in.Right, 0)
 		}
@@ -207,10 +207,10 @@ func (wb *WidgetBase) setPosOutOfFlow(parPos math32.Vector2) {
 		}
 	}
 	in := wb.Styles.Inset.Dots()
-	set := wb.Styles.InsetSet
+	set := wb.Styles.InsetSet()
 	sz := wb.Geom.Size.Actual.Total
 	pos := wb.Geom.RelPos.Add(parPos) // the static position
-	center := wb.Styles.InsetCenter
+	center := wb.Styles.InsetCenter()
 	switch {
 	case set.Left && set.Right && center[0]: // centered between them
 		pos.X = cbpos.X + in.Left + math32.Floor((cbsz.X-in.Left-in.Right-sz.X)/2)
@@ -235,7 +235,7 @@ func (wb *WidgetBase) setPosOutOfFlow(parPos math32.Vector2) {
 func (wb *WidgetBase) relativeOffset() math32.Vector2 {
 	var off math32.Vector2
 	in := wb.Styles.Inset.Dots()
-	set := wb.Styles.InsetSet
+	set := wb.Styles.InsetSet()
 	switch {
 	case set.Left:
 		off.X = in.Left
@@ -263,7 +263,7 @@ func (wb *WidgetBase) stickyOffset(pwb *WidgetBase, pos math32.Vector2) math32.V
 		return off
 	}
 	in := wb.Styles.Inset.Dots()
-	set := wb.Styles.InsetSet
+	set := wb.Styles.InsetSet()
 	size := wb.Geom.Size.Actual.Total
 	// the visible part of the scroll frame, and the content of the parent
 	// (all of the content of the scroll frame, if it is the parent)

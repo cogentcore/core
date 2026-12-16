@@ -76,12 +76,33 @@ type Style struct { //types:add
 	// Min is the minimum size of the actual content, exclusive of additional space
 	// from padding, border, margin; 0 = default is sum of Min for all content
 	// (which _includes_ space for all sub-elements).
-	// This is equivalent to the Basis for the CSS flex styling model.
+	// It is also the size that the element starts from, unless it has a
+	// [Style.Basis], which it can shrink from to its Min.
+	// A Min width of [units.Content] is the width of its content without
+	// wrapping (its preferred width), whatever the width that it is given,
+	// which it then overflows, as a width of max-content in CSS (as a ticker
+	// of items in a row that scrolls).
 	Min units.XY `display:"inline"`
 
 	// Max is the maximum size of the actual content, exclusive of additional space
 	// from padding, border, margin; 0 = default provides no Max size constraint
+	// A Max width of [units.Content] is the Min width, unless the width
+	// that the content needs (its min-content width) is larger, as which it
+	// is then as wide as that, as the width of a table in CSS (with an automatic
+	// layout), which is as wide as its cells need to be when they are wider
+	// than it.
 	Max units.XY `display:"inline"`
+
+	// Basis, if positive, is the size that the element starts from: its
+	// preferred size, from which it grows (by Grow) and shrinks (by Shrink)
+	// down to the min-content size of its content (and not below Min), as
+	// the flex-basis of CSS, and as the width of a table cell in CSS, which
+	// its column is narrowed from to fit its table. A row that wraps needs
+	// room for it in a line (as the hypothetical main size of a flex item).
+	// Unlike Min, it is not a minimum: Min is the hard minimum (as the
+	// min-width of CSS). It is of the border box for [BoxBorderBox].
+	// Only the X (width) dimension is currently supported, as for Shrink.
+	Basis units.XY `display:"inline"`
 
 	// Grow is the proportional amount that the element can grow (stretch)
 	// if there is more space available.  0 = default = no growth.
@@ -174,31 +195,12 @@ type Style struct { //types:add
 	// effective margin to allocate for the element.
 	MaxBoxShadow []Shadow
 
-	// ContentMinWidth is whether the width of the element is at least the
-	// min-content width of its content, even over its Max width, as for the
-	// width of a table in CSS (with an automatic layout), which is as wide
-	// as its cells need to be when they are wider than it.
-	ContentMinWidth bool
-
-	// MaxContentWidth is whether the width of the element is the width of
-	// its content without wrapping (its preferred width), whatever the width
-	// that it is given, which it then overflows, as for a width of
-	// max-content in CSS (as a ticker of items in a row that scrolls).
-	MaxContentWidth bool
-
 	// FixedSpacing is whether the spacing of the element (its margin,
 	// padding and gap) is fixed: not scaled by the Spacing setting of the app
 	// (see core.AppearanceSettingsData.Spacing), as for the elements of
 	// web pages, whose spacing is that of their CSS. (The FontSize
 	// setting still applies.)
 	FixedSpacing bool
-
-	// FlexBasis, if positive, is the width that the widget starts from in a
-	// row that wraps, which its line needs room for (down to its min-content
-	// width), instead of its preferred width, as the flex-basis of CSS (as
-	// the hypothetical main size of a flex item). It grows and shrinks from
-	// there by Grow and Shrink, as usual.
-	FlexBasis units.Value
 
 	// AspectRatio, if positive, is the ratio of the width to the height of
 	// the element, from which its height follows its width when its height
@@ -270,20 +272,14 @@ type Style struct { //types:add
 	// Inset has the offsets (top, right, bottom, left) of the edges of
 	// a widget that is not [PositionStatic] from those of its containing
 	// block ([PositionAbsolute], [PositionFixed]), or from its position in
-	// the layout ([PositionRelative]), for the sides in [Style.InsetSet].
+	// the layout ([PositionRelative]). A side that is [units.Auto] (the
+	// default) is not set: the size or the position in the layout of the
+	// widget determine its position there (see [Style.InsetSet]). A widget
+	// with both of its insets set in a dimension (as left and right) and
+	// both of its margins in it auto keeps its own size in it, centered
+	// between them, instead of being stretched to them, as in CSS (as a
+	// modal dialog, centered in the window; see [Style.InsetCenter]).
 	Inset sides.Values `display:"inline"`
-
-	// InsetSet has the sides of [Style.Inset] that are set, as opposed to
-	// auto (the default), for which the size or the position in the layout
-	// of the widget determine its position.
-	InsetSet sides.Sides[bool] `display:"inline"`
-
-	// InsetCenter is, for each dimension (X, Y), whether a widget that is
-	// not [PositionStatic] and has both of its insets set in it (as left
-	// and right) keeps its own size in it, centered between them, instead
-	// of being stretched to them, as for auto margins of an element with a
-	// definite size in CSS (as a modal dialog, centered in the window).
-	InsetCenter [2]bool
 
 	// Translate moves the widget from its position by this offset when it
 	// is rendered, without changing the layout, as the translate of the
@@ -364,6 +360,23 @@ func (s *Style) Defaults() {
 	s.IconSize.Set(units.Em(1))
 	s.Font.Defaults()
 	s.Text.Defaults()
+	s.Inset.Set(units.Auto()) // not set
+}
+
+// InsetSet returns the sides of [Style.Inset] that are set: not
+// [units.Auto].
+func (s *Style) InsetSet() sides.Sides[bool] {
+	in := &s.Inset
+	return sides.Sides[bool]{Top: !in.Top.IsAuto(), Right: !in.Right.IsAuto(), Bottom: !in.Bottom.IsAuto(), Left: !in.Left.IsAuto()}
+}
+
+// InsetCenter returns, for each dimension (X, Y), whether both of the
+// margins of the widget in it are [units.Auto], with which a widget that
+// is not [PositionStatic] and has both of its insets set in it is centered
+// between them, keeping its own size (see [Style.Inset]).
+func (s *Style) InsetCenter() [2]bool {
+	m := &s.Margin
+	return [2]bool{m.Left.IsAuto() && m.Right.IsAuto(), m.Top.IsAuto() && m.Bottom.IsAuto()}
 }
 
 // ZeroSpace sets all the spacing elements to zero: Padding, Border, Margin, Gap

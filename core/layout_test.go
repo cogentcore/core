@@ -6,6 +6,7 @@ package core
 
 import (
 	"fmt"
+	"image"
 	"os"
 	"path/filepath"
 	"strings"
@@ -1169,4 +1170,543 @@ func TestLayoutGridSpanGrowFlexible(t *testing.T) {
 		assert.Equal(t, float32(0), first.Geom.Size.Actual.Total.X, "the empty column")
 		assert.InDelta(t, g.Geom.Size.Actual.Content.X, title.Geom.Size.Actual.Total.X, 1, "the title is as wide as the grid")
 	}))
+}
+
+// layoutGeom lays out the body and calls fun with the layout done,
+// holding the lock of its window, as it is still being rendered.
+func layoutGeom(b *Body, fun func()) {
+	RenderImage(b, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		fun()
+	})
+}
+
+// fixedFrame returns a new frame of the given size in dp.
+func fixedFrame(parent Widget, w, h float32) *Frame {
+	fr := NewFrame(parent)
+	fr.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(w), units.Dp(h))
+		s.Max.Set(units.Dp(w), units.Dp(h))
+		s.Background = nil
+	})
+	return fr
+}
+
+func TestLayoutJustifySpaceBetween(t *testing.T) {
+	for _, jc := range []styles.Aligns{styles.SpaceBetween, styles.SpaceAround, styles.SpaceEvenly} {
+		b := NewBody()
+		row := NewFrame(b)
+		row.Styler(func(s *styles.Style) {
+			s.Min.X.Dp(400)
+			s.Gap.Zero()
+			s.Justify.Content = jc
+		})
+		kids := []*Frame{fixedFrame(row, 50, 20), fixedFrame(row, 50, 20), fixedFrame(row, 50, 20)}
+		layoutGeom(b, func() {
+			x0 := row.Geom.Pos.Content.X
+			w := row.Geom.Size.Actual.Content.X
+			extra := w - 3*kids[0].Geom.Size.Actual.Total.X
+			var want []float32
+			switch jc {
+			case styles.SpaceBetween:
+				want = []float32{0, extra / 2, extra}
+			case styles.SpaceAround:
+				sp := extra / 3
+				want = []float32{sp / 2, 1.5 * sp, 2.5 * sp}
+			case styles.SpaceEvenly:
+				sp := extra / 4
+				want = []float32{sp, 2 * sp, 3 * sp}
+			}
+			for i, k := range kids {
+				got := k.Geom.Pos.Total.X - x0 - float32(i)*k.Geom.Size.Actual.Total.X
+				assert.InDelta(t, want[i], got, 1.5, "%v child %d", jc, i)
+			}
+		})
+	}
+}
+
+func TestLayoutGridColSpan(t *testing.T) {
+	b := NewBody()
+	grid := NewFrame(b)
+	grid.Styler(func(s *styles.Style) {
+		s.Display = styles.Grid
+		s.Columns = 3
+		s.Gap.Set(units.Dp(4))
+	})
+	var kids []*Frame
+	for range 3 {
+		kids = append(kids, fixedFrame(grid, 60, 20))
+	}
+	span := fixedFrame(grid, 0, 20) // spans the first two columns
+	span.Styler(func(s *styles.Style) {
+		s.ColSpan = 2
+		s.Max.X.Zero()
+		s.Grow.X = 1
+	})
+	last := fixedFrame(grid, 60, 20)
+	// a wide spanning cell in the last row widens its columns
+	wide := fixedFrame(grid, 300, 20)
+	wide.Styler(func(s *styles.Style) { s.ColSpan = 3 })
+	layoutGeom(b, func() {
+		assert.Equal(t, image.Point{0, 1}, span.Geom.Cell)
+		assert.Equal(t, image.Point{2, 1}, last.Geom.Cell)
+		assert.Equal(t, image.Point{0, 2}, wide.Geom.Cell)
+		assert.Equal(t, image.Point{3, 3}, grid.layout.Shape)
+		// the cell after the span is in the column of the third cell of the first row
+		assert.InDelta(t, kids[2].Geom.Pos.Total.X, last.Geom.Pos.Total.X, 1)
+		// the span covers the first two columns and the gap between them
+		assert.InDelta(t, kids[1].Geom.Pos.Total.X+kids[1].Geom.Size.Alloc.Total.X-kids[0].Geom.Pos.Total.X,
+			span.Geom.Size.Alloc.Total.X, 1.5)
+		total := kids[2].Geom.Pos.Total.X + kids[2].Geom.Size.Alloc.Total.X - kids[0].Geom.Pos.Total.X
+		assert.GreaterOrEqual(t, total+1, wide.Geom.Size.Actual.Total.X)
+	})
+}
+
+func TestLayoutGrowMaxAlign(t *testing.T) {
+	b := NewBody()
+	col := NewFrame(b)
+	col.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Min.X.Dp(400)
+		s.Grow.Set(0, 0)
+	})
+	fr := NewFrame(col)
+	fr.Styler(func(s *styles.Style) {
+		s.Min.Y.Dp(20)
+		s.Max.X.Dp(200)
+		s.Grow.Set(1, 0)
+		s.Align.Self = styles.Center
+	})
+	layoutGeom(b, func() {
+		// it grows to its max, and is centered in the space it would have had
+		w := fr.Geom.Size.Actual.Total.X
+		assert.InDelta(t, fr.Styles.Max.X.Dots, w, 1)
+		off := fr.Geom.Pos.Total.X - col.Geom.Pos.Content.X
+		assert.InDelta(t, (col.Geom.Size.Actual.Content.X-w)/2, off, 1.5)
+	})
+}
+
+func TestLayoutImagePercentWidth(t *testing.T) {
+	b := NewBody()
+	b.Styler(func(s *styles.Style) { s.Min.X.Dp(400) })
+	im := NewImage(b)
+	im.SetImage(image.NewRGBA(image.Rect(0, 0, 200, 100)))
+	im.Styler(func(s *styles.Style) {
+		s.Min.X.Pw(50)
+	})
+	layoutGeom(b, func() {
+		sz := im.Geom.Size.Actual.Content
+		assert.Greater(t, sz.X, float32(0))
+		assert.InDelta(t, sz.X/2, sz.Y, 1, "aspect ratio of %v", sz)
+		_ = math32.Vector2{}
+	})
+}
+
+// TestLayoutAlignBaseline tests a row aligned on baselines: texts of
+// different sizes have the same baseline, as a group at the end of the
+// line, and a frame without text is at the end of the line.
+func TestLayoutAlignBaseline(t *testing.T) {
+	b := NewBody()
+	row := NewFrame(b)
+	row.Styler(func(s *styles.Style) {
+		s.Direction = styles.Row
+		s.Align.Items = styles.Baseline
+		s.Padding.Zero()
+		s.Gap.Zero()
+	})
+	big := NewText(row).SetText("Big")
+	big.Styler(func(s *styles.Style) { s.Font.Size = units.Dp(40) })
+	small := NewText(row).SetText("small")
+	small.Styler(func(s *styles.Style) { s.Font.Size = units.Dp(12) })
+	box := fixedFrame(row, 10, 10)
+	tall := fixedFrame(row, 10, 80) // the line is taller than the texts
+	layoutGeom(b, func() {
+		bigBase, ok := big.firstBaseline()
+		assert.True(t, ok)
+		smallBase, ok := small.firstBaseline()
+		assert.True(t, ok)
+		_, ok = box.firstBaseline()
+		assert.False(t, ok, "no text")
+		assert.InDelta(t, big.Geom.Pos.Total.Y+bigBase, small.Geom.Pos.Total.Y+smallBase, 1, "the same baseline")
+		lineEnd := tall.Geom.Pos.Total.Y + tall.Geom.Size.Actual.Total.Y
+		assert.InDelta(t, lineEnd, big.Geom.Pos.Total.Y+big.Geom.Size.Actual.Total.Y, 1, "the texts are at the end of the line")
+		assert.InDelta(t, lineEnd, box.Geom.Pos.Total.Y+box.Geom.Size.Actual.Total.Y, 1, "a frame without text is at the end")
+	})
+}
+
+// TestLayoutRowHeightColWidth tests the heights of the rows and widths of
+// the columns of a grid, of rows that wrap, and of columns that wrap.
+func TestLayoutRowHeightColWidth(t *testing.T) {
+	b := NewBody()
+	grid := NewFrame(b)
+	grid.Styler(func(s *styles.Style) {
+		s.Display = styles.Grid
+		s.Columns = 2
+		s.Gap.Zero()
+	})
+	for _, h := range []float32{10, 20, 30, 40} { // rows of 20 and 40
+		fixedFrame(grid, h, h)
+	}
+	rows := NewFrame(b)
+	rows.Styler(func(s *styles.Style) {
+		s.Wrap = true
+		s.Min.X.Dp(110) // (room for 2, not 3, with rounding)
+		s.Max.X.Dp(110)
+		s.Gap.Zero()
+	})
+	for _, h := range []float32{10, 30, 50, 20} { // 50 wide: 2 per row
+		fixedFrame(rows, 50, h)
+	}
+	cols := NewFrame(b)
+	cols.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Wrap = true
+		s.Min.Y.Dp(110)
+		s.Max.Y.Dp(110)
+		s.Gap.Zero()
+	})
+	for _, w := range []float32{10, 30, 50, 20} { // 50 high: 2 per column
+		fixedFrame(cols, w, 50)
+	}
+	layoutAtWidth(b, 800, 600, func(dp float32) {
+		near := func(want, got float32, err error, msg string) {
+			t.Helper()
+			require.NoError(t, err, msg)
+			assert.InDelta(t, want*dp, got, 1, msg)
+		}
+		gl := &grid.layout
+		h, err := gl.rowHeight(0, 0)
+		near(20, h, err, "grid row 0")
+		h, err = gl.rowHeight(1, 0)
+		near(40, h, err, "grid row 1")
+		w, err := gl.colWidth(0, 1)
+		near(40, w, err, "grid column 1")
+		_, err = gl.rowHeight(2, 0)
+		assert.Error(t, err)
+		_, err = gl.colWidth(0, 2)
+		assert.Error(t, err)
+
+		rl := &rows.layout
+		require.Len(t, rl.Wraps, 2, "two rows")
+		h, err = rl.rowHeight(0, 0)
+		near(30, h, err, "wrapped row 0")
+		h, err = rl.rowHeight(1, 1)
+		near(50, h, err, "wrapped row 1")
+		w, err = rl.colWidth(1, 0)
+		near(50, w, err, "a column of wrapped row 1")
+		_, err = rl.rowHeight(2, 0)
+		assert.Error(t, err)
+		_, err = rl.rowHeight(0, 2)
+		assert.Error(t, err)
+		_, err = rl.colWidth(2, 0)
+		assert.Error(t, err)
+		_, err = rl.colWidth(0, 2)
+		assert.Error(t, err)
+
+		cl := &cols.layout
+		require.Len(t, cl.Wraps, 2, "two columns")
+		w, err = cl.colWidth(0, 0)
+		near(30, w, err, "wrapped column 0")
+		w, err = cl.colWidth(0, 1)
+		near(50, w, err, "wrapped column 1")
+		h, err = cl.rowHeight(1, 1)
+		near(50, h, err, "a row of wrapped column 1")
+		_, err = cl.rowHeight(0, 2)
+		assert.Error(t, err)
+		_, err = cl.rowHeight(2, 0)
+		assert.Error(t, err)
+		_, err = cl.colWidth(0, 2)
+		assert.Error(t, err)
+		_, err = cl.colWidth(2, 0)
+		assert.Error(t, err)
+
+		assert.NotEmpty(t, gl.String())
+		assert.NotEmpty(t, rl.String())
+	})
+}
+
+// TestLayoutFlexBasis tests that the children of a flex row with a flex
+// basis start from it as their preferred width, limited by their max.
+func TestLayoutFlexBasis(t *testing.T) {
+	b := NewBody()
+	row := NewFrame(b)
+	row.Styler(func(s *styles.Style) {
+		s.Display = styles.Flex
+		s.Direction = styles.Row
+		s.Gap.Zero()
+	})
+	item := func(maxX float32) *Frame {
+		fr := NewFrame(row)
+		fr.Styler(func(s *styles.Style) {
+			s.Min.Set(units.Dp(10), units.Dp(10))
+			s.Basis.X.Dp(100)
+			if maxX > 0 {
+				s.Max.X.Dp(maxX)
+			}
+		})
+		return fr
+	}
+	a, c := item(0), item(60)
+	layoutAtWidth(b, 800, 600, func(dp float32) {
+		assert.InDelta(t, 100*dp, a.Geom.Size.preferred.X, 2, "the flex basis")
+		assert.InDelta(t, 60*dp, c.Geom.Size.preferred.X, 2, "limited by the max")
+	})
+}
+
+// TestLayoutGridBasis tests that a column of a grid with a cell of a basis
+// starts from it, and that the columns without one are narrowed first when
+// the grid is too narrow, down to their content, before it is narrowed from
+// its basis, down to its content, as the columns of a table of widths in CSS.
+func TestLayoutGridBasis(t *testing.T) {
+	for _, tc := range []struct {
+		width    float32
+		atBasis  bool
+		describe string
+	}{
+		{500, true, "the other column is narrowed first"},
+		{150, false, "narrowed from its basis when the other is at its minimum"},
+	} {
+		b := NewBody()
+		b.Styler(func(s *styles.Style) { s.Padding.Zero() })
+		grid := NewFrame(b)
+		grid.Styler(func(s *styles.Style) {
+			s.Display = styles.Grid
+			s.Columns = 2
+			s.Gap.Zero()
+		})
+		cell := func() *Frame {
+			fr := NewFrame(grid)
+			fr.Styler(func(s *styles.Style) { s.Padding.Zero() })
+			return fr
+		}
+		a := cell()
+		a.Styler(func(s *styles.Style) { s.Basis.X.Dp(300) })
+		NewText(a).SetText("A")
+		NewText(cell()).SetText(strings.Repeat("Some text that wraps in its column. ", 20))
+		layoutAtWidth(b, tc.width, 600, func(dp float32) {
+			w := a.Geom.Size.Actual.Total.X / dp
+			if tc.atBasis {
+				assert.InDelta(t, 300, w, 2, tc.describe)
+			} else {
+				assert.Less(t, w, float32(150), tc.describe)
+				assert.Greater(t, w, float32(5), "not below its content")
+			}
+		})
+	}
+}
+
+// TestLayoutRowBaseline tests that a row aligned on baselines within
+// another one has the baseline of its first line, so that its text lines
+// up with the text beside it.
+func TestLayoutRowBaseline(t *testing.T) {
+	b := NewBody()
+	outer := NewFrame(b)
+	outer.Styler(func(s *styles.Style) {
+		s.Direction = styles.Row
+		s.Align.Items = styles.Baseline
+	})
+	tx := NewText(outer).SetText("Outer")
+	inner := NewFrame(outer)
+	inner.Styler(func(s *styles.Style) {
+		s.Direction = styles.Row
+		s.Align.Items = styles.Baseline
+	})
+	fixedFrame(inner, 10, 60) // a tall item without text
+	itx := NewText(inner).SetText("Inner")
+	layoutAtWidth(b, 800, 600, func(dp float32) {
+		base := func(wb *WidgetBase) float32 {
+			bl, ok := wb.firstBaseline()
+			require.True(t, ok)
+			return wb.Geom.Pos.Total.Y + bl
+		}
+		ib, ok := inner.rowBaseline()
+		require.True(t, ok)
+		assert.Greater(t, ib, float32(0))
+		assert.InDelta(t, base(tx.AsWidget()), base(itx.AsWidget()), 2, "the texts line up")
+		_, ok = b.rowBaseline()
+		assert.False(t, ok, "a column")
+	})
+}
+
+// TestLayoutStacked tests that the children of a stacked frame all get its
+// size, or only the top one with LayoutStackTopOnly, and the source and
+// destination boxes of direct rendering.
+func TestLayoutStacked(t *testing.T) {
+	for _, topOnly := range []bool{false, true} {
+		b := NewBody()
+		st := NewFrame(b)
+		st.Styler(func(s *styles.Style) {
+			s.Display = styles.Stacked
+			s.Min.Set(units.Dp(80), units.Dp(60))
+		})
+		st.LayoutStackTopOnly = topOnly
+		a := fixedFrame(st, 10, 10)
+		c := fixedFrame(st, 20, 20)
+		st.StackTop = 1
+		layoutAtWidth(b, 800, 600, func(dp float32) {
+			csz := st.Geom.Size.Actual.Content
+			assert.Equal(t, csz, c.Geom.Size.Alloc.Total, "the top gets the size")
+			if !topOnly {
+				assert.Equal(t, csz, a.Geom.Size.Alloc.Total, "all get the size")
+			}
+			dst, src, empty := c.DirectRenderDrawBBoxes(image.Rect(0, 0, 20, 20))
+			assert.False(t, empty)
+			assert.Equal(t, c.Geom.TotalBBox.Add(b.Scene.SceneGeom.Pos), dst)
+			assert.Equal(t, image.Rect(0, 0, 20, 20), src)
+			_, _, empty = c.DirectRenderDrawBBoxes(image.Rectangle{})
+			assert.True(t, empty)
+		})
+	}
+}
+
+func TestGridRowSpan(t *testing.T) {
+	b := NewBody()
+	grid := NewFrame(b)
+	grid.Styler(func(s *styles.Style) {
+		s.Display = styles.Grid
+		s.Columns = 2
+		s.Gap.Zero()
+		s.Padding.Zero()
+	})
+	tall := fixedFrame(grid, 50, 100)
+	tall.Styler(func(s *styles.Style) { s.RowSpan = 2 })
+	top := fixedFrame(grid, 60, 30)
+	bottom := fixedFrame(grid, 60, 30)
+	next := fixedFrame(grid, 40, 20) // in the row below the spanning one
+	layoutGeom(b, func() {
+		dp := grid.Styles.UnitContext.Dots(units.UnitDp)
+		assert.Equal(t, image.Point{1, 0}, top.Geom.Cell)
+		assert.Equal(t, image.Point{1, 1}, bottom.Geom.Cell)
+		assert.Equal(t, image.Point{0, 2}, next.Geom.Cell)
+		x0, y0 := grid.Geom.Pos.Content.X, grid.Geom.Pos.Content.Y
+		// the rows are heightened evenly to fit the cell that spans them
+		assert.InDelta(t, y0+50*dp, bottom.Geom.Pos.Total.Y, 2)
+		assert.InDelta(t, x0+50*dp, bottom.Geom.Pos.Total.X, 2)
+		assert.InDelta(t, y0+100*dp, next.Geom.Pos.Total.Y, 2)
+		assert.InDelta(t, x0, next.Geom.Pos.Total.X, 1)
+	})
+}
+
+// wrapText is text that is much wider than 300 dp on one line.
+var wrapText = strings.Repeat("Some words that wrap. ", 12)
+
+// shrinkTest makes a frame 300 dp wide, styled by the given function,
+// and calls add to add its children before laying it out.
+func shrinkTest(_ *testing.T, style func(s *styles.Style), add func(fr *Frame), check func(fr *Frame, dp float32)) {
+	b := NewBody()
+	fr := NewFrame(b)
+	fr.Styler(func(s *styles.Style) {
+		s.Min.X.Dp(300)
+		s.Max.X.Dp(300)
+		s.Gap.Zero()
+		s.Padding.Zero()
+		style(s)
+	})
+	add(fr)
+	layoutGeom(b, func() {
+		check(fr, fr.Styles.UnitContext.Dots(units.UnitDp))
+	})
+}
+
+// shrinkingText adds text that shrinks to the given frame.
+func shrinkingText(fr *Frame, txt string) *Text {
+	tx := NewText(fr).SetText(txt)
+	tx.Styler(func(s *styles.Style) { s.Shrink.X = 1 })
+	return tx
+}
+
+func TestShrinkRow(t *testing.T) {
+	var a, c *Text
+	shrinkTest(t, func(s *styles.Style) {}, func(fr *Frame) {
+		a = shrinkingText(fr, wrapText)
+		c = shrinkingText(fr, wrapText[:len(wrapText)/2])
+	}, func(fr *Frame, dp float32) {
+		wa, wc := a.Geom.Size.Alloc.Total.X, c.Geom.Size.Alloc.Total.X
+		assert.LessOrEqual(t, wa+wc, 300*dp+1)
+		// in proportion to their widths
+		assert.Greater(t, wa, wc)
+		// and the text wraps in them
+		assert.LessOrEqual(t, a.Geom.Size.Actual.Total.X, wa+1)
+		assert.Greater(t, a.Geom.Size.Actual.Total.Y, c.Geom.Size.Actual.Total.Y/2)
+	})
+}
+
+func TestShrinkGrid(t *testing.T) {
+	var cells []*Text
+	shrinkTest(t, func(s *styles.Style) {
+		s.Display = styles.Grid
+		s.Columns = 2
+	}, func(fr *Frame) {
+		for range 4 {
+			cells = append(cells, shrinkingText(fr, wrapText))
+		}
+	}, func(fr *Frame, dp float32) {
+		assert.LessOrEqual(t, fr.Geom.Size.Actual.Total.X, 300*dp+1)
+		w0, w1 := cells[0].Geom.Size.Alloc.Total.X, cells[1].Geom.Size.Alloc.Total.X
+		assert.LessOrEqual(t, w0+w1, 300*dp+1)
+		assert.InDelta(t, w0, cells[2].Geom.Size.Alloc.Total.X, 1) // columns are consistent
+	})
+}
+
+func TestShrinkColumn(t *testing.T) {
+	var inner *Frame
+	var fixed *Frame
+	shrinkTest(t, func(s *styles.Style) { s.Direction = styles.Column }, func(fr *Frame) {
+		// a frame that does not grow, but shrinks, with wide text in it
+		inner = NewFrame(fr)
+		inner.Styler(func(s *styles.Style) { s.Shrink.X = 1; s.Direction = styles.Column })
+		NewText(inner).SetText(wrapText).Styler(func(s *styles.Style) { s.Shrink.X = 1 })
+		// a frame that does not shrink keeps its size
+		fixed = fixedFrame(fr, 400, 10)
+	}, func(fr *Frame, dp float32) {
+		assert.LessOrEqual(t, inner.Geom.Size.Actual.Total.X, 300*dp+1)
+		assert.InDelta(t, 400*dp, fixed.Geom.Size.Actual.Total.X, 1)
+	})
+}
+
+func TestShrinkWrapRow(t *testing.T) {
+	var row *Frame
+	shrinkTest(t, func(s *styles.Style) { s.Direction = styles.Column }, func(fr *Frame) {
+		// a shrinking wrapped row (that does not grow) is as wide as
+		// its content on one line, up to the width of the column
+		row = NewFrame(fr)
+		row.Styler(func(s *styles.Style) { s.Wrap = true; s.Shrink.X = 1; s.Gap.Zero() })
+		for range 3 {
+			fixedFrame(row, 50, 10)
+		}
+	}, func(fr *Frame, dp float32) {
+		assert.InDelta(t, 150*dp, row.Geom.Size.Actual.Total.X, 2)
+		assert.InDelta(t, 10*dp, row.Geom.Size.Actual.Total.Y, 1)
+	})
+	shrinkTest(t, func(s *styles.Style) { s.Direction = styles.Column }, func(fr *Frame) {
+		row = NewFrame(fr)
+		row.Styler(func(s *styles.Style) { s.Wrap = true; s.Shrink.X = 1; s.Gap.Zero() })
+		for range 8 {
+			fixedFrame(row, 50, 10)
+		}
+	}, func(fr *Frame, dp float32) {
+		// six fit on a line, as they do exactly (6 * 50 dp in 300 dp), with
+		// their sizes rounded up to whole dots (less than a dot each)
+		assert.LessOrEqual(t, row.Geom.Size.Actual.Total.X, 300*dp+6)
+		assert.InDelta(t, 20*dp, row.Geom.Size.Actual.Total.Y, 2) // two lines
+	})
+}
+
+func TestShrinkMinContent(t *testing.T) {
+	var word *Text
+	shrinkTest(t, func(s *styles.Style) {
+		s.Display = styles.Grid
+		s.Columns = 2
+	}, func(fr *Frame) {
+		// texts that are as wide as they are on one line, as in htmlcore
+		word = shrinkingText(fr, "Unbreakable")
+		shrinkingText(fr, wrapText+wrapText)
+	}, func(fr *Frame, dp float32) {
+		// the column is not narrower than the word
+		w := word.minContentWidth()
+		assert.Greater(t, w, float32(40)*dp)
+		assert.GreaterOrEqual(t, word.Geom.Size.Alloc.Total.X, w-1)
+		assert.LessOrEqual(t, word.Geom.Size.Actual.Total.Y, 30*dp) // one line
+	})
 }

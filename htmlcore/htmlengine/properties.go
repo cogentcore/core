@@ -291,8 +291,9 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 		}
 		return op(func(st *cssState, s, ps *styles.Style) {
 			if prop == "width" {
-				// as wide as its content on one line (see styles.MaxContentWidth)
-				s.MaxContentWidth = lval == "max-content"
+				// as wide as its content on one line (see styles.Style.Min),
+				// set after the sizes (see resolver.sizes)
+				st.maxContent = lval == "max-content"
 			}
 			if prop == "height" { // the height of its content (as for a modal dialog)
 				st.heightFit = strings.Contains(lval, "fit-content") || lval == "max-content" || lval == "min-content"
@@ -782,10 +783,10 @@ func setInset(env *css.LengthEnv, s *styles.Style, i int, v string) {
 		pct = units.UnitPh
 	}
 	l, ok := env.Length(v, pct)
-	css.SetSide(&s.InsetSet, i, ok)
-	if ok {
-		css.SetValueSide(&s.Inset, i, l)
+	if !ok {
+		l = units.Auto()
 	}
+	css.SetValueSide(&s.Inset, i, l)
 }
 
 func setMargin(st *cssState, i int, v string) {
