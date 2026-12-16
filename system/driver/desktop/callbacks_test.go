@@ -193,3 +193,43 @@ func TestAppMisc(t *testing.T) {
 	TheApp.RunOnMain(func() { TheApp.MonitorChange(nil, glfw.Connected) })
 	assert.Positive(t, TheApp.NScreens())
 }
+
+// TestPollScreenChanges tests that polling the screens reads them again
+// when their number has changed, as when a monitor is unplugged without
+// glfw reporting it, and updates the windows: it did not read them, so
+// the windows kept the DPI of the unplugged monitor.
+func TestPollScreenChanges(t *testing.T) {
+	w := newTestWindow(t)
+	drainEvents(w, 50*time.Millisecond)
+	var nmon int
+	TheApp.RunOnMain(func() { nmon = len(glfw.GetMonitors()) })
+	if nmon == 0 {
+		t.Skip("no monitors")
+	}
+	TheApp.Mu.Lock()
+	TheApp.Screens = append(TheApp.Screens, &system.Screen{Name: "Unplugged", LogicalDPI: 1})
+	TheApp.Mu.Unlock()
+	TheApp.RunOnMain(func() {
+		lastScreenPoll = time.Time{}
+		TheApp.PollScreenChanges()
+	})
+	assert.Equal(t, nmon, TheApp.NScreens(), "the screens are read again")
+	evs := drainEvents(w, 200*time.Millisecond)
+	var screenUpdate bool
+	for _, e := range evs {
+		if we, ok := e.(*events.WindowEvent); ok && we.Action == events.ScreenUpdate {
+			screenUpdate = true
+		}
+	}
+	assert.True(t, screenUpdate, "the windows are updated")
+
+	TheApp.RunOnMain(func() { // no change: no update
+		lastScreenPoll = time.Time{}
+		TheApp.PollScreenChanges()
+	})
+	for _, e := range drainEvents(w, 200*time.Millisecond) {
+		if we, ok := e.(*events.WindowEvent); ok {
+			assert.NotEqual(t, events.ScreenUpdate, we.Action)
+		}
+	}
+}

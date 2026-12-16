@@ -7,6 +7,7 @@ package desktop
 import (
 	"image"
 	"log"
+	"os"
 	"slices"
 	"time"
 
@@ -19,8 +20,9 @@ import (
 
 var (
 	// ScreenDebug turns on various debugging statements about monitor changes
-	// and updates from glfw.
-	ScreenDebug = false
+	// and updates from glfw. It is on when the COGENT_SCREEN_DEBUG
+	// environment variable is set.
+	ScreenDebug = os.Getenv("COGENT_SCREEN_DEBUG") != ""
 
 	// ScreenPollInterval is the time between checking if screens have changed.
 	// This is primarily for detecting changes after sleep, in which case
@@ -50,6 +52,15 @@ func (a *App) MonitorChange(monitor *glfw.Monitor, event glfw.PeripheralEvent) {
 	}
 	// glfw is used on the main thread, where this callback runs
 	a.GetScreens()
+	a.screensChanged("monitorChange")
+}
+
+// screensChanged updates the windows for the current screens (after
+// [App.GetScreens]): the logical DPI and device pixel ratio of each window
+// from the screen it is now on, and then sends
+// an [events.ScreenUpdate] event, which updates all of the windows.
+// The from argument says what found the change, for [ScreenDebug].
+func (a *App) screensChanged(from string) {
 	// the windows are updated on another goroutine, as they lock App.Mu
 	go func() {
 		a.Mu.Lock()
@@ -57,18 +68,28 @@ func (a *App) MonitorChange(monitor *glfw.Monitor, event glfw.PeripheralEvent) {
 		a.Mu.Unlock()
 		if len(wins) == 0 {
 			if ScreenDebug {
-				log.Println("ScreenDebug: monitorChange: no windows, NOT sending screen update")
+				log.Printf("ScreenDebug: %s: no windows, NOT sending screen update\n", from)
 			}
 			return
 		}
-		if ScreenDebug {
-			log.Println("ScreenDebug: monitorChange: sending screen update")
-		}
 		for _, w := range wins {
-			sc := w.Screen()
-			if sc != nil {
-				w.SetLogicalDPI(sc.LogicalDPI)
+			sc := w.Screen() // (also sets its device pixel ratio)
+			if sc == nil {
+				continue
 			}
+			w.SetLogicalDPI(sc.LogicalDPI)
+			if ScreenDebug {
+				w.Mu.Lock()
+				scn := w.ScreenWindow
+				w.Mu.Unlock()
+				w.GeomMu.Lock()
+				dpr := w.DevicePixelRatio
+				w.GeomMu.Unlock()
+				log.Printf("ScreenDebug: %s: window %q is on screen %q: logical DPI %g, device pixel ratio %g, pixel size %v\n", from, w.Nm, scn, w.LogicalDPI(), dpr, w.Size())
+			}
+		}
+		if ScreenDebug {
+			log.Printf("ScreenDebug: %s: sending screen update\n", from)
 		}
 		wins[0].Event.Window(events.ScreenUpdate)
 	}()
@@ -76,6 +97,10 @@ func (a *App) MonitorChange(monitor *glfw.Monitor, event glfw.PeripheralEvent) {
 
 var lastScreenPoll time.Time
 
+// PollScreenChanges checks whether the screens have changed, every
+// [ScreenPollInterval], as glfw does not report every change (as of
+// monitors unplugged during sleep), and updates the windows if so,
+// as [App.MonitorChange] does. It is called on the main thread.
 func (a *App) PollScreenChanges() {
 	now := time.Now()
 	if now.Sub(lastScreenPoll) < ScreenPollInterval {
@@ -83,39 +108,41 @@ func (a *App) PollScreenChanges() {
 	}
 	lastScreenPoll = now
 
-	mons := glfw.GetMonitors()
-	ns := len(mons)
-	if ns == 0 {
+	if len(glfw.GetMonitors()) == 0 {
 		return
 	}
-	csc := make([]*system.Screen, ns)
-	if len(mons) != len(a.Screens) {
-		goto doUpdate
-	}
+	a.Mu.Lock()
+	old := make([]system.Screen, len(a.Screens))
 	for i, sc := range a.Screens {
-		ssc := &system.Screen{}
-		*ssc = *sc
-		csc[i] = ssc
+		old[i] = *sc
 	}
+	a.Mu.Unlock()
+	// the screens are always read again, so that they are current after a
+	// change of their number (they were not, so the windows kept the DPI
+	// of a monitor that was unplugged, with a screen update every second)
 	a.GetScreens()
-	for i, sc := range a.Screens {
-		if i >= len(csc) { // number could have changed
-			goto doUpdate
-		}
-		ssc := csc[i]
-		if *ssc != *sc {
-			goto doUpdate
-		}
-	}
-	return // no change
-doUpdate:
-	if len(a.Windows) > 0 {
-		fw := a.Windows[0]
+	if !a.screensEqual(old) {
 		if ScreenDebug {
-			log.Println("ScreenDebug: PollScreenChanges: sending screen update")
+			log.Printf("ScreenDebug: PollScreenChanges: screens changed: %d screens (was %d)\n", len(a.Screens), len(old))
 		}
-		fw.Event.Window(events.ScreenUpdate)
+		a.screensChanged("PollScreenChanges")
 	}
+}
+
+// screensEqual returns whether the current screens are the same as the
+// given ones.
+func (a *App) screensEqual(old []system.Screen) bool {
+	a.Mu.Lock()
+	defer a.Mu.Unlock()
+	if len(old) != len(a.Screens) {
+		return false
+	}
+	for i, sc := range a.Screens {
+		if old[i] != *sc {
+			return false
+		}
+	}
+	return true
 }
 
 func (a *App) GetScreens() {
