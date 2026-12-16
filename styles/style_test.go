@@ -326,11 +326,11 @@ func TestToCSS(t *testing.T) {
 	s.Justify.Items = End
 	s.Justify.Self = Center
 	s.Overflow.Set(OverflowAuto, OverflowHidden)
-	s.BoxSizing = BoxBorderBox
+	s.BorderBox = true
 	s.AspectRatio = 1.5
 	s.ColSpan = 2
 	s.RowSpan = 3
-	s.Position = PositionAbsolute
+	s.Position = PositionContainer
 	s.Inset.Set(units.Dp(1), units.Auto(), units.Auto(), units.Dp(4))
 	s.ZIndex = 5
 	s.Float = FloatLeft

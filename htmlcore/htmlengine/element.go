@@ -184,7 +184,7 @@ func handleTextBlock(ctx *Context, tag string) {
 		// width of the table without widening it, which for a figure is
 		// that of its image when it has a width (as for a thumbnail).
 		if iw := tableImageWidth(p); iw > 0 {
-			w.FinalStyler(func(s *styles.Style) { s.Max.X = units.Dp(iw); s.BoxSizing = styles.BoxBorderBox })
+			w.FinalStyler(func(s *styles.Style) { s.Max.X = units.Dp(iw); s.BorderBox = true })
 		}
 	}
 }

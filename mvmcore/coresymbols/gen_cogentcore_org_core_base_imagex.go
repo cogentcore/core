@@ -10,6 +10,8 @@ import (
 var _ = register(func() {
 	add(map[string]map[string]reflect.Value{
 		"cogentcore.org/core/base/imagex": {
+			"Animated":            reflect.ValueOf((*p_cogentcore_org_core_base_imagex.Animated)(nil)),
+			"AnimationPlayer":     reflect.ValueOf((*p_cogentcore_org_core_base_imagex.AnimationPlayer)(nil)),
 			"AsRGBA":              reflect.ValueOf(p_cogentcore_org_core_base_imagex.AsRGBA),
 			"Assert":              reflect.ValueOf(p_cogentcore_org_core_base_imagex.Assert),
 			"BMP":                 reflect.ValueOf(p_cogentcore_org_core_base_imagex.BMP),
@@ -17,6 +19,7 @@ var _ = register(func() {
 			"CloneAsRGBA":         reflect.ValueOf(p_cogentcore_org_core_base_imagex.CloneAsRGBA),
 			"ColorsEqual":         reflect.ValueOf(p_cogentcore_org_core_base_imagex.ColorsEqual),
 			"Crop":                reflect.ValueOf(p_cogentcore_org_core_base_imagex.Crop),
+			"DecodeAnimated":      reflect.ValueOf(p_cogentcore_org_core_base_imagex.DecodeAnimated),
 			"DiffImage":           reflect.ValueOf(p_cogentcore_org_core_base_imagex.DiffImage),
 			"ExtToFormat":         reflect.ValueOf(p_cogentcore_org_core_base_imagex.ExtToFormat),
 			"Formats":             reflect.ValueOf((*p_cogentcore_org_core_base_imagex.Formats)(nil)),
@@ -25,6 +28,7 @@ var _ = register(func() {
 			"FromBase64":          reflect.ValueOf(p_cogentcore_org_core_base_imagex.FromBase64),
 			"GIF":                 reflect.ValueOf(p_cogentcore_org_core_base_imagex.GIF),
 			"ImagesEqual":         reflect.ValueOf(p_cogentcore_org_core_base_imagex.ImagesEqual),
+			"IsAnimatedGIF":       reflect.ValueOf(p_cogentcore_org_core_base_imagex.IsAnimatedGIF),
 			"JPEG":                reflect.ValueOf(p_cogentcore_org_core_base_imagex.JPEG),
 			"JSON":                reflect.ValueOf((*p_cogentcore_org_core_base_imagex.JSON)(nil)),
 			"JSONEncoded":         reflect.ValueOf((*p_cogentcore_org_core_base_imagex.JSONEncoded)(nil)),
@@ -35,6 +39,7 @@ var _ = register(func() {
 			"OpenFS":              reflect.ValueOf(p_cogentcore_org_core_base_imagex.OpenFS),
 			"PNG":                 reflect.ValueOf(p_cogentcore_org_core_base_imagex.PNG),
 			"Read":                reflect.ValueOf(p_cogentcore_org_core_base_imagex.Read),
+			"ReadAnimated":        reflect.ValueOf(p_cogentcore_org_core_base_imagex.ReadAnimated),
 			"Resize":              reflect.ValueOf(p_cogentcore_org_core_base_imagex.Resize),
 			"Save":                reflect.ValueOf(p_cogentcore_org_core_base_imagex.Save),
 			"TIFF":                reflect.ValueOf(p_cogentcore_org_core_base_imagex.TIFF),

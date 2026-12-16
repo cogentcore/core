@@ -178,7 +178,7 @@ func (c *Controls) Init() {
 	c.Frame.Init()
 	white := colors.Uniform(color.White)
 	c.Styler(func(s *styles.Style) {
-		s.Position = styles.PositionAbsolute
+		s.Position = styles.PositionContainer
 		s.Inset.Left, s.Inset.Right, s.Inset.Bottom = units.Zero(), units.Zero(), units.Zero()
 		s.Direction = styles.Column
 		// (no background of its own: see Render)

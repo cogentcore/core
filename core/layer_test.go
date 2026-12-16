@@ -46,13 +46,13 @@ func layerTestScene(c color.RGBA) (b *Body, video, dialog *layerTestBox) {
 	})
 	overlay := NewFrame(b)
 	overlay.Styler(func(s *styles.Style) {
-		s.Position = styles.PositionFixed
+		s.Position = styles.PositionScene
 		s.Inset.Set(units.Zero())
 		s.Background = colors.Uniform(colors.WithAF32(colors.Black, 0.5))
 	})
 	dialog = tree.New[layerTestBox](overlay)
 	dialog.Styler(func(s *styles.Style) {
-		s.Position = styles.PositionAbsolute
+		s.Position = styles.PositionContainer
 		s.Inset.Right.Zero()
 		s.Inset.Bottom.Zero()
 		s.Min.Set(units.Dp(100), units.Dp(50))

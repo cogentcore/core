@@ -32,7 +32,7 @@ func (fr *Frame) sizeUpIntrinsicFrame() {
 	if fr.Styles.Overflow.X >= styles.OverflowAuto {
 		minw = 0 // its content scrolls
 	}
-	if fr.contained(math32.X) { // as if it had no content
+	if fr.sizeAsEmpty(math32.X) { // as if it had no content
 		minw, prefw = 0, 0
 	}
 	if fr.Styles.Min.X.IsContent() {
@@ -41,7 +41,7 @@ func (fr *Frame) sizeUpIntrinsicFrame() {
 		sz.Actual.Content.X = max(sz.Actual.Content.X, math32.Ceil(prefw))
 		sz.SetTotalFromContent(&sz.Actual)
 	}
-	if fr.onlyFloats() && !fr.contained(math32.X) {
+	if fr.onlyFloats() && !fr.sizeAsEmpty(math32.X) {
 		// the floats are its content, of which its width is (as the buttons
 		// of the bar of google.com, floats in boxes in a row, which were
 		// as wide as nothing)
@@ -212,7 +212,7 @@ func narrowTo(cwb *WidgetBase, alloc, width float32, block bool) float32 {
 // overflows its children visibly beyond their Max (see [Frame.sizeOverflow]);
 // afterward, it is the actual width of its content, as given.
 func (fr *Frame) overflowWidth(iter int, maxSize float32) float32 {
-	if iter > 0 || !fr.HasChildren() || fr.Styles.Display == styles.Custom {
+	if iter > 0 || !fr.HasChildren() {
 		return maxSize
 	}
 	excess := max(fr.layout.overflow.X-fr.Geom.Size.Internal.X, 0)

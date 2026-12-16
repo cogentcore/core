@@ -78,7 +78,11 @@ func ToCSS(s *Style, idName, htmlName string) string {
 			add("overflow-y", s.Overflow.Y.String())
 		}
 	}
-	add("box-sizing", s.BoxSizing.String())
+	if s.BorderBox {
+		add("box-sizing", "border-box")
+	} else {
+		add("box-sizing", "content-box")
+	}
 	if s.AspectRatio > 0 {
 		add("aspect-ratio", fmt.Sprintf("%g", s.AspectRatio))
 	}
@@ -90,8 +94,8 @@ func ToCSS(s *Style, idName, htmlName string) string {
 	}
 
 	// The position of the widget, out of the layout or moved in it.
-	if s.Position != PositionStatic {
-		add("position", s.Position.String())
+	if s.Position != PositionInParent {
+		add("position", s.Position.CSS())
 		set, inset := s.InsetSet(), s.Inset
 		for i, v := range []units.Value{inset.Top, inset.Right, inset.Bottom, inset.Left} {
 			if []bool{set.Top, set.Right, set.Bottom, set.Left}[i] {

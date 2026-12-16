@@ -689,7 +689,7 @@ func (fr *Frame) laySetContentFitOverflow(nsz math32.Vector2, pass LayoutPasses)
 		!(fr.Styles.Shrink.X > 0 && fr.Styles.Direction == styles.Row)
 	mx := sz.Max
 	for d := math32.X; d <= math32.Y; d++ {
-		if nosz || fr.contained(d) {
+		if nosz || fr.sizeAsEmpty(d) {
 			continue // (contained: as if it had no content)
 		}
 		// a frame that scrolls is as large as its style, unless it shrinks
@@ -841,11 +841,11 @@ func (wb *WidgetBase) styleMinDots() math32.Vector2 {
 }
 
 // boxSizingSpace returns the size of the padding and border of the widget
-// if its Min and Max sizes include them ([styles.BoxBorderBox]), which is
+// if its Min and Max sizes include them ([styles.Style.BorderBox]), which is
 // subtracted from them for the size of the content, or zero otherwise.
 func (wb *WidgetBase) boxSizingSpace() math32.Vector2 {
 	s := &wb.Styles
-	if s.BoxSizing != styles.BoxBorderBox {
+	if !s.BorderBox {
 		return math32.Vector2{}
 	}
 	return s.Padding.Dots().Size().Add(s.Border.Width.Dots().Size())
@@ -936,11 +936,10 @@ func (wb *WidgetBase) updateParentRelSizes() bool {
 	return got
 }
 
-// contained returns whether the size of the widget in the given dimension
-// does not depend on its content ([styles.Style.Contain]).
-func (wb *WidgetBase) contained(d math32.Dims) bool {
-	c := wb.Styles.Contain
-	return c == styles.ContainSize || (c == styles.ContainInlineSize && d == math32.X)
+// sizeAsEmpty returns whether the size of the widget in the given dimension
+// does not depend on its content ([styles.Style.SizeAsEmpty]).
+func (wb *WidgetBase) sizeAsEmpty(d math32.Dims) bool {
+	return wb.Styles.SizeAsEmpty.Dim(d)
 }
 
 // aspectHeight returns the height of the content of the widget for its
@@ -951,7 +950,7 @@ func (wb *WidgetBase) aspectHeight(w float32) float32 {
 	if r <= 0 || w <= 0 || wb.Styles.Min.Y.Value > 0 {
 		return 0
 	}
-	if wb.Styles.BoxSizing == styles.BoxBorderBox {
+	if wb.Styles.BorderBox {
 		bs := wb.boxSizingSpace()
 		return max(math32.Ceil((w+bs.X)/r-bs.Y), 0)
 	}
@@ -999,11 +998,6 @@ func (wb *WidgetBase) sizeUpParts() {
 }
 
 func (fr *Frame) SizeUp() {
-	if fr.Styles.Display == styles.Custom {
-		fr.SizeUpWidget()
-		fr.sizeUpChildren()
-		return
-	}
 	if !fr.HasChildren() {
 		fr.SizeUpWidget() // behave like a widget
 		return
@@ -1030,7 +1024,7 @@ func (fr *Frame) SizeUp() {
 // 200px, which started from their text on one line), and as a table cell
 // of a width in CSS, whose column is narrowed from it to fit its table.
 func (fr *Frame) sizeUpBasis() {
-	if fr.Styles.Display == styles.Stacked || fr.Styles.Display == styles.Custom {
+	if fr.Styles.Display == styles.Stacked {
 		return
 	}
 	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
@@ -1654,9 +1648,6 @@ func (fr *Frame) SizeDown(iter int) bool {
 // iteration is required.  It allocates sizes to fit given parent-allocated
 // total size.
 func (fr *Frame) sizeDownFrame(iter int) bool {
-	if fr.Styles.Display == styles.Custom {
-		return fr.sizeDownCustom(iter)
-	}
 	if !fr.HasChildren() || !fr.layout.shapeCheck(fr, "SizeDown") {
 		return fr.WidgetBase.SizeDown(iter) // behave like a widget
 	}
@@ -2659,27 +2650,6 @@ func (fr *Frame) sizeDownAllocActualStacked(_ int) {
 	})
 }
 
-func (fr *Frame) sizeDownCustom(iter int) bool {
-	fr.updateParentRelSizes()
-	fr.growToAlloc()
-	sz := &fr.Geom.Size
-	if DebugSettings.LayoutTrace {
-		fmt.Println(fr, "Custom Managing Alloc:", sz.Alloc.Content)
-	}
-	styles.SetClampMaxVector(&sz.Alloc.Content, sz.Max) // can't be more than max..
-	// this allocates our full size to each child, same as ActualStacked all case
-	asz := sz.Actual.Content
-	fr.ForWidgetChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		ksz := &cwb.Geom.Size
-		ksz.Alloc.Total = asz
-		ksz.SetContentFromTotal(&ksz.Alloc)
-		return tree.Continue
-	})
-	redo := fr.sizeDownChildren(iter)
-	fr.sizeDownParts(iter) // no std role, just get sizes
-	return redo
-}
-
 // sizeFinalUpdateChildrenSizes can optionally be called for layouts
 // that dynamically create child elements based on final layout size.
 // It ensures that the children are properly sized.
@@ -2740,11 +2710,6 @@ func (wb *WidgetBase) sizeFinalParts() {
 }
 
 func (fr *Frame) SizeFinal() {
-	if fr.Styles.Display == styles.Custom {
-		fr.WidgetBase.SizeFinal() // behave like a widget
-		fr.WidgetBase.sizeFinalChildren()
-		return
-	}
 	if !fr.HasChildren() || !fr.layout.shapeCheck(fr, "SizeFinal") {
 		fr.WidgetBase.SizeFinal() // behave like a widget
 		return
@@ -2898,11 +2863,6 @@ func (wb *WidgetBase) positionChildren() {
 // Position uses the final sizes to position everything within layouts
 // according to alignment settings.
 func (fr *Frame) Position() {
-	if fr.Styles.Display == styles.Custom {
-		fr.positionFromPos()
-		fr.positionChildren()
-		return
-	}
 	if !fr.HasChildren() || !fr.layout.shapeCheck(fr, "Position") {
 		fr.WidgetBase.Position() // behave like a widget
 		return
@@ -3566,13 +3526,6 @@ func (fr *Frame) applyScenePosChildren() {
 // This step can be performed when scrolling after updating Scroll.
 func (fr *Frame) ApplyScenePos() {
 	fr.scrollResetIfNone()
-	if fr.Styles.Display == styles.Custom {
-		fr.WidgetBase.ApplyScenePos()
-		fr.applyScenePosChildren()
-		fr.PositionScrolls()
-		fr.applyScenePosParts() // in case they fit inside parent
-		return
-	}
 	// note: ly.Geom.Scroll has the X, Y scrolling offsets, set by Layouter.ScrollChanged function
 	if !fr.HasChildren() || !fr.layout.shapeCheck(fr, "ScenePos") {
 		fr.WidgetBase.ApplyScenePos() // behave like a widget
@@ -3592,15 +3545,6 @@ func (fr *Frame) scrollResetIfNone() {
 			fr.Geom.Scroll.SetDim(d, 0)
 		}
 	}
-}
-
-// positionFromPos does Custom positioning from style positions.
-func (fr *Frame) positionFromPos() {
-	fr.forVisibleChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		cwb.Geom.RelPos.X = cwb.Styles.Pos.X.Dots
-		cwb.Geom.RelPos.Y = cwb.Styles.Pos.Y.Dots
-		return tree.Continue
-	})
 }
 
 // DirectRenderDrawBBoxes returns the destination and source bounding boxes

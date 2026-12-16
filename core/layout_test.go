@@ -312,18 +312,20 @@ func TestCustomLayout(t *testing.T) {
 	})
 	fr := NewFrame(b)
 	fr.Styler(func(s *styles.Style) {
-		s.Display = styles.Custom
+		s.Position = styles.PositionRelative // (their containing block)
 		s.Grow.Set(1, 1)
 	})
 	NewFrame(fr).Styler(func(s *styles.Style) {
 		s.Background = colors.Scheme.Select.Container
 		s.Min.Set(units.Dp(40))
-		s.Pos.Set(units.Dp(5))
+		s.Position = styles.PositionContainer
+		s.Inset.Left, s.Inset.Top = units.Dp(5), units.Dp(5)
 	})
 	NewFrame(fr).Styler(func(s *styles.Style) {
 		s.Background = colors.Scheme.Error.Base
 		s.Min.Set(units.Dp(40))
-		s.Pos.Set(units.Dp(50))
+		s.Position = styles.PositionContainer
+		s.Inset.Left, s.Inset.Top = units.Dp(50), units.Dp(50)
 	})
 	AssertRender(t, b, "layout/custom")
 }
@@ -331,13 +333,13 @@ func TestCustomLayout(t *testing.T) {
 func TestCustomLayoutButton(t *testing.T) {
 	b := NewBody()
 	b.Styler(func(s *styles.Style) {
-		s.Display = styles.Custom
 		s.Min.Set(units.Dp(200), units.Dp(100))
 	})
 	bt := NewButton(b).SetText("Hello")
 	bt.Styler(func(s *styles.Style) {
 		s.Min.X.Dp(100)
-		s.Pos.Set(units.Dp(25))
+		s.Position = styles.PositionContainer
+		s.Inset.Left, s.Inset.Top = units.Dp(25), units.Dp(25)
 	})
 	AssertRender(t, b, "layout/custom-button")
 }

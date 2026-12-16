@@ -301,16 +301,16 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 			st.setSize(prop, st.env.LengthPtr(lval, pct))
 		})
 	case "position":
-		pos := styles.PositionStatic
+		pos := styles.PositionInParent
 		switch lval {
 		case "sticky":
 			pos = styles.PositionSticky
 		case "relative":
 			pos = styles.PositionRelative
 		case "absolute":
-			pos = styles.PositionAbsolute
+			pos = styles.PositionContainer
 		case "fixed":
-			pos = styles.PositionFixed
+			pos = styles.PositionScene
 		}
 		return op(func(st *cssState, s, ps *styles.Style) { s.Position = pos })
 	case "top", "right", "bottom", "left":
@@ -382,7 +382,7 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 			st.zeroScale = zero // (see resolve)
 		})
 	case "container-type", "container", "contain":
-		c := styles.ContainNone
+		var c styles.XY[bool]
 		v := lval
 		if prop == "container" { // name / type
 			_, v, _ = strings.Cut(lval, "/")
@@ -390,14 +390,12 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 		for f := range strings.FieldsSeq(v) {
 			switch f {
 			case "size", "strict":
-				c = styles.ContainSize
+				c.Set(true)
 			case "inline-size":
-				if c == styles.ContainNone {
-					c = styles.ContainInlineSize
-				}
+				c.X = true
 			}
 		}
-		return op(func(st *cssState, s, ps *styles.Style) { s.Contain = c })
+		return op(func(st *cssState, s, ps *styles.Style) { s.SizeAsEmpty = c })
 	case "contain-intrinsic-width", "contain-intrinsic-height", "contain-intrinsic-size":
 		// the lengths of the values, without auto (the size that a box
 		// last had, which is the length until it is laid out); none is no size

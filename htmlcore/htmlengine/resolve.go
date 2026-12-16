@@ -108,17 +108,17 @@ func (r *resolver) intrinsicSize() {
 			return
 		}
 		d := r.dots(v)
-		if s.BoxSizing == styles.BoxBorderBox {
+		if s.BorderBox {
 			d += extra
 		}
 		if d > r.dots(min) {
 			*min = units.Dot(d)
 		}
 	}
-	if s.Contain == styles.ContainSize || s.Contain == styles.ContainInlineSize {
+	if s.SizeAsEmpty.X {
 		set(st.intrinsicWidth, &s.Min.X, pad.Left+pad.Right+border.Left+border.Right)
 	}
-	if s.Contain == styles.ContainSize {
+	if s.SizeAsEmpty.Y {
 		set(st.intrinsicHeight, &s.Min.Y, pad.Top+pad.Bottom+border.Top+border.Bottom)
 	}
 }
@@ -193,7 +193,7 @@ func (r *resolver) layoutDisplay() {
 			// tracks, as for a marquee)
 			n := 0
 			r.wb.ForWidgetChildren(func(i int, cw core.Widget, cwb *core.WidgetBase) bool {
-				if p := cwb.Styles.Position; p != styles.PositionAbsolute && p != styles.PositionFixed {
+				if p := cwb.Styles.Position; p != styles.PositionContainer && p != styles.PositionScene {
 					n++
 				}
 				return tree.Continue
@@ -436,13 +436,13 @@ func (r *resolver) flow() {
 		}
 	}
 	bs.block = isBlockDisplay(st.display) || st.display == anonymousInline
-	if s.Position != styles.PositionStatic {
+	if s.Position != styles.PositionInParent {
 		// positioned elements are painted after the others, which the
 		// background of the parent in their margins would cover (margins
 		// are transparent in CSS)
 		s.FillMargin = false
 	}
-	outOfFlow := s.Position == styles.PositionAbsolute || s.Position == styles.PositionFixed
+	outOfFlow := s.Position == styles.PositionContainer || s.Position == styles.PositionScene
 	if outOfFlow || s.Float != styles.FloatNone {
 		bs.block = false // not in the flow of blocks, and its width fits its content
 	}
@@ -576,7 +576,7 @@ func (r *resolver) itemGrowth() {
 	case bs.block && st.display != "table":
 		s.Grow.X = 1
 		if w := strings.TrimSpace(r.c.declaration(r.node, "width")); ((st.width == nil && (w == "" || w == "auto")) || (st.width != nil && st.width.Unit == units.UnitPw)) && !st.maxContent &&
-			st.display == "flex" && s.Contain == styles.ContainNone && r.c.hasRigidItem(r.node) && r.c.inBlockFlow(r.node) {
+			st.display == "flex" && !s.SizeAsEmpty.X && r.c.hasRigidItem(r.node) && r.c.inBlockFlow(r.node) {
 			// a flex container of an auto (or percentage) width in blocks in
 			// the flow, with
 			// an item that does not shrink, is as wide as its containing
@@ -584,16 +584,16 @@ func (r *resolver) itemGrowth() {
 			// and does not widen (as the header of edition.cnn.com, with
 			// the items of its navigation, which its script hides until
 			// the rest fit in it, by its width)
-			s.Contain = styles.ContainInlineSize
+			s.SizeAsEmpty.X = true
 		}
-		if st.width == nil && s.Contain == styles.ContainNone && !st.maxContent && (st.display == "block" || st.display == "flow-root") &&
+		if st.width == nil && !s.SizeAsEmpty.X && !st.maxContent && (st.display == "block" || st.display == "flow-root") &&
 			r.node != nil && r.node.Data != "body" && r.node.Data != "html" && r.c.hasFixedWidthChild(r.node) && r.c.inBlockFlow(r.node) {
 			// a block of an auto width in blocks in the flow is as wide as
 			// its containing block, which a child of a fixed width that is
 			// wider overflows, as in CSS, and does not widen (as the blue
 			// instructions of the reCAPTCHA challenge, with a div of 400px
 			// and padding, which overflowed its frame of 400px in width)
-			s.Contain = styles.ContainInlineSize
+			s.SizeAsEmpty.X = true
 		}
 	case st.display == "table-cell":
 		s.Shrink.X = 1 // the columns of a table fit in its width
@@ -652,13 +652,13 @@ func (r *resolver) flexBasis() {
 	if node == nil || node.Parent == nil || st.flexGrow <= 0 {
 		return
 	}
-	if ps.IsFlexWrap() && st.minWidth != nil && r.s.Contain == styles.ContainNone {
+	if ps.IsFlexWrap() && st.minWidth != nil && !r.s.SizeAsEmpty.X {
 		// an item of a basis of 0 with a min-width (not auto) in a row
 		// that wraps is in a line by its min-width, not its content, which
 		// it grows from to fill the line, as in CSS (as the content of the
 		// page of a repository of GitHub, of flex: 1 1 0 and min-width:
 		// 1px, beside which its sidebar did not fit)
-		r.s.Contain = styles.ContainInlineSize
+		r.s.SizeAsEmpty.X = true
 	}
 	sum, n := float32(0), 0
 	for sib := node.Parent.FirstChild; sib != nil; sib = sib.NextSibling {
@@ -882,7 +882,7 @@ func (r *resolver) sizes() {
 	dots := r.dots
 	// sizes: Min and Max are the size of the content box (or of the
 	// border box, for box-sizing: border-box, of which core subtracts
-	// the padding and border; see styles.BoxSizing)
+	// the padding and border; see styles.Style.BorderBox)
 	pad := css.SideDots(&s.Padding, dots)
 	if bs.markers { // the markers of the items take the space of the padding
 		mw := dots(&markerWidth)
@@ -893,7 +893,7 @@ func (r *resolver) sizes() {
 	r.pad = pad
 	r.bw = css.SideDots(&s.Border.Width, dots)
 	if st.borderBox {
-		s.BoxSizing = styles.BoxBorderBox
+		s.BorderBox = true
 	}
 	if st.width != nil {
 		intrinsic := s.Min.X
@@ -1043,7 +1043,7 @@ func (r *resolver) sizes() {
 	// and that of the body is that of the viewport, which scrolls anyway.
 	// A box that is out of flow with its top and bottom set is as high as
 	// they make it (in its containing block), so it can scroll too.
-	insetHeight := (s.Position == styles.PositionAbsolute || s.Position == styles.PositionFixed) &&
+	insetHeight := (s.Position == styles.PositionContainer || s.Position == styles.PositionScene) &&
 		!s.Inset.Top.IsAuto() && !s.Inset.Bottom.IsAuto()
 	// (an aspect ratio makes the height follow the width, which is
 	// definite, and the top and bottom of a box out of flow make its height
@@ -1070,7 +1070,7 @@ func (r *resolver) sizes() {
 		(st.height == nil && st.maxHeight == nil && !insetHeight && !flexHeight && !r.flexMaxColumn() && s.Overflow.Y != styles.OverflowVisible) {
 		s.Overflow.Y = styles.OverflowVisible
 	}
-	if s.Position == styles.PositionAbsolute || s.Position == styles.PositionFixed {
+	if s.Position == styles.PositionContainer || s.Position == styles.PositionScene {
 		// an element with both insets in a dimension, auto margins in it,
 		// and a definite size in it is centered between the insets, not
 		// stretched to them (as the modal dialogs of pkg.go.dev, centered

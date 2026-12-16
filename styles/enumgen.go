@@ -92,16 +92,16 @@ func (i *Directions) UnmarshalText(text []byte) error {
 	return enums.UnmarshalText(i, text, "Directions")
 }
 
-var _DisplaysValues = []Displays{0, 1, 2, 3, 4}
+var _DisplaysValues = []Displays{0, 1, 2, 3}
 
 // DisplaysN is the highest valid value for type Displays, plus one.
-const DisplaysN Displays = 5
+const DisplaysN Displays = 4
 
-var _DisplaysValueMap = map[string]Displays{`flex`: 0, `stacked`: 1, `grid`: 2, `custom`: 3, `none`: 4}
+var _DisplaysValueMap = map[string]Displays{`flex`: 0, `stacked`: 1, `grid`: 2, `none`: 3}
 
-var _DisplaysDescMap = map[Displays]string{0: `Flex is the default layout model, based on a simplified version of the CSS flex layout: uses MainAxis to specify the direction, Wrap for wrapping of elements, and Min, Max, and Grow values on elements to determine sizing.`, 1: `Stacked is a stack of elements, with one on top that is visible`, 2: `Grid is the X, Y grid layout, with Columns specifying the number of elements in the X axis.`, 3: `Custom means that no automatic layout will be applied to elements, which can then be managed via custom code by setting the [Style.Pos] position.`, 4: `None means the item is not displayed: sets the Invisible state`}
+var _DisplaysDescMap = map[Displays]string{0: `Flex is the default layout model, based on a simplified version of the CSS flex layout: uses MainAxis to specify the direction, Wrap for wrapping of elements, and Min, Max, and Grow values on elements to determine sizing.`, 1: `Stacked is a stack of elements, with one on top that is visible`, 2: `Grid is the X, Y grid layout, with Columns specifying the number of elements in the X axis.`, 3: `None means the item is not displayed: sets the Invisible state`}
 
-var _DisplaysMap = map[Displays]string{0: `flex`, 1: `stacked`, 2: `grid`, 3: `custom`, 4: `none`}
+var _DisplaysMap = map[Displays]string{0: `flex`, 1: `stacked`, 2: `grid`, 3: `none`}
 
 // String returns the string representation of this Displays value.
 func (i Displays) String() string { return enums.String(i, _DisplaysMap) }
@@ -220,11 +220,11 @@ var _PositionsValues = []Positions{0, 1, 2, 3, 4}
 // PositionsN is the highest valid value for type Positions, plus one.
 const PositionsN Positions = 5
 
-var _PositionsValueMap = map[string]Positions{`static`: 0, `relative`: 1, `absolute`: 2, `fixed`: 3, `sticky`: 4}
+var _PositionsValueMap = map[string]Positions{`in-parent`: 0, `relative`: 1, `container`: 2, `scene`: 3, `sticky`: 4}
 
-var _PositionsDescMap = map[Positions]string{0: `PositionStatic is the default: the widget is in the layout of its parent.`, 1: `PositionRelative is in the layout of its parent, and then offset from its position in the layout by [Style.Inset], without changing the layout. It is also the containing block of the widgets in it that are [PositionAbsolute].`, 2: `PositionAbsolute is not in the layout of its parent: it is positioned by [Style.Inset] relative to its containing block, which is the nearest widget that it is in that is not [PositionStatic], or the scene. Its size is that of its content, unless both of the opposite sides of an inset are set, in which case it fills the space between them.`, 3: `PositionFixed is like [PositionAbsolute], but positioned relative to the scene, so that it does not scroll.`, 4: `PositionSticky is in the layout of its parent, like [PositionStatic], but when its parent frame that scrolls is scrolled past it, it stays at the [Style.Inset] (top, bottom, left, right) from the edges of the visible part of that frame, within its parent, as the sticky position of CSS (as a table of contents beside a long page).`}
+var _PositionsDescMap = map[Positions]string{0: `PositionInParent is the default: the widget is in the layout of its parent. CSS: position: static.`, 1: `PositionRelative is in the layout of its parent, and then offset from its position in the layout by [Style.Inset], without changing the layout. It is also the containing block of the widgets in it that are [PositionContainer]. CSS: position: relative.`, 2: `PositionContainer is not in the layout of its parent: it is positioned by [Style.Inset] relative to its containing block, which is the nearest widget that it is in that is not [PositionInParent], or the scene. Its size is that of its content, unless both of the opposite sides of an inset are set, in which case it fills the space between them (or is centered between them with auto margins). CSS: position: absolute.`, 3: `PositionScene is like [PositionContainer], but positioned relative to the scene, so that it does not scroll. CSS: position: fixed.`, 4: `PositionSticky is in the layout of its parent, like [PositionInParent], but when its parent frame that scrolls is scrolled past it, it stays at the [Style.Inset] (top, bottom, left, right) from the edges of the visible part of that frame, within its parent (as a table of contents beside a long page). CSS: position: sticky.`}
 
-var _PositionsMap = map[Positions]string{0: `static`, 1: `relative`, 2: `absolute`, 3: `fixed`, 4: `sticky`}
+var _PositionsMap = map[Positions]string{0: `in-parent`, 1: `relative`, 2: `container`, 3: `scene`, 4: `sticky`}
 
 // String returns the string representation of this Positions value.
 func (i Positions) String() string { return enums.String(i, _PositionsMap) }
@@ -335,92 +335,6 @@ func (i Clears) MarshalText() ([]byte, error) { return []byte(i.String()), nil }
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
 func (i *Clears) UnmarshalText(text []byte) error { return enums.UnmarshalText(i, text, "Clears") }
-
-var _ContainmentsValues = []Containments{0, 1, 2}
-
-// ContainmentsN is the highest valid value for type Containments, plus one.
-const ContainmentsN Containments = 3
-
-var _ContainmentsValueMap = map[string]Containments{`none`: 0, `inline-size`: 1, `size`: 2}
-
-var _ContainmentsDescMap = map[Containments]string{0: `ContainNone is the default: the size of the element depends on its content.`, 1: `ContainInlineSize is for an element whose width does not depend on its content (as if it were empty), which overflows it instead.`, 2: `ContainSize is for an element whose width and height do not depend on its content (as if it were empty), which overflows it instead.`}
-
-var _ContainmentsMap = map[Containments]string{0: `none`, 1: `inline-size`, 2: `size`}
-
-// String returns the string representation of this Containments value.
-func (i Containments) String() string { return enums.String(i, _ContainmentsMap) }
-
-// SetString sets the Containments value from its string representation,
-// and returns an error if the string is invalid.
-func (i *Containments) SetString(s string) error {
-	return enums.SetString(i, s, _ContainmentsValueMap, "Containments")
-}
-
-// Int64 returns the Containments value as an int64.
-func (i Containments) Int64() int64 { return int64(i) }
-
-// SetInt64 sets the Containments value from an int64.
-func (i *Containments) SetInt64(in int64) { *i = Containments(in) }
-
-// Desc returns the description of the Containments value.
-func (i Containments) Desc() string { return enums.Desc(i, _ContainmentsDescMap) }
-
-// ContainmentsValues returns all possible values for the type Containments.
-func ContainmentsValues() []Containments { return _ContainmentsValues }
-
-// Values returns all possible values for the type Containments.
-func (i Containments) Values() []enums.Enum { return enums.Values(_ContainmentsValues) }
-
-// MarshalText implements the [encoding.TextMarshaler] interface.
-func (i Containments) MarshalText() ([]byte, error) { return []byte(i.String()), nil }
-
-// UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Containments) UnmarshalText(text []byte) error {
-	return enums.UnmarshalText(i, text, "Containments")
-}
-
-var _BoxSizingsValues = []BoxSizings{0, 1}
-
-// BoxSizingsN is the highest valid value for type BoxSizings, plus one.
-const BoxSizingsN BoxSizings = 2
-
-var _BoxSizingsValueMap = map[string]BoxSizings{`content-box`: 0, `border-box`: 1}
-
-var _BoxSizingsDescMap = map[BoxSizings]string{0: `BoxContentBox is the default: the sizes are of the content, without the padding and border.`, 1: `BoxBorderBox is for sizes that include the padding and border.`}
-
-var _BoxSizingsMap = map[BoxSizings]string{0: `content-box`, 1: `border-box`}
-
-// String returns the string representation of this BoxSizings value.
-func (i BoxSizings) String() string { return enums.String(i, _BoxSizingsMap) }
-
-// SetString sets the BoxSizings value from its string representation,
-// and returns an error if the string is invalid.
-func (i *BoxSizings) SetString(s string) error {
-	return enums.SetString(i, s, _BoxSizingsValueMap, "BoxSizings")
-}
-
-// Int64 returns the BoxSizings value as an int64.
-func (i BoxSizings) Int64() int64 { return int64(i) }
-
-// SetInt64 sets the BoxSizings value from an int64.
-func (i *BoxSizings) SetInt64(in int64) { *i = BoxSizings(in) }
-
-// Desc returns the description of the BoxSizings value.
-func (i BoxSizings) Desc() string { return enums.Desc(i, _BoxSizingsDescMap) }
-
-// BoxSizingsValues returns all possible values for the type BoxSizings.
-func BoxSizingsValues() []BoxSizings { return _BoxSizingsValues }
-
-// Values returns all possible values for the type BoxSizings.
-func (i BoxSizings) Values() []enums.Enum { return enums.Values(_BoxSizingsValues) }
-
-// MarshalText implements the [encoding.TextMarshaler] interface.
-func (i BoxSizings) MarshalText() ([]byte, error) { return []byte(i.String()), nil }
-
-// UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *BoxSizings) UnmarshalText(text []byte) error {
-	return enums.UnmarshalText(i, text, "BoxSizings")
-}
 
 var _ObjectFitsValues = []ObjectFits{0, 1, 2, 3, 4}
 

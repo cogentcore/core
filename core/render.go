@@ -727,18 +727,18 @@ func (wb *WidgetBase) raisedTo() *WidgetBase {
 }
 
 // positionedAncestor returns the nearest widget that the widget is in that
-// is positioned (not [styles.PositionStatic]), if that is not its parent,
+// is positioned (not [styles.PositionInParent]), if that is not its parent,
 // or nil. An absolute or fixed widget of no z-index is rendered after the
 // content of that one, as in CSS, where it is painted after the widgets in
 // the flow (as the absolute images of edition.cnn.com, in a picture before
 // the ::after of their box, which painted over them).
 func (wb *WidgetBase) positionedAncestor() *WidgetBase {
 	parent := wb.parentWidget()
-	if parent == nil || parent.Styles.Position != styles.PositionStatic {
+	if parent == nil || parent.Styles.Position != styles.PositionInParent {
 		return nil
 	}
 	for p := parent.parentWidget(); p != nil; p = p.parentWidget() {
-		if p.Styles.Position != styles.PositionStatic || p.Styles.ZIndex != 0 {
+		if p.Styles.Position != styles.PositionInParent || p.Styles.ZIndex != 0 {
 			return p
 		}
 	}
