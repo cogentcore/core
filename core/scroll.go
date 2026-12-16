@@ -166,12 +166,19 @@ func (fr *Frame) positionScroll(d math32.Dims) {
 	}
 	if ssz.X <= 0 || ssz.Y <= 0 {
 		// a scrollbar of no width is not shown, but the frame still
-		// scrolls (by the wheel, as with scrollbar-width: none in CSS)
+		// scrolls (by the wheel, as with scrollbar-width: none in CSS);
+		// its geometry is kept for the check above, and it is not
+		// rendered: it was rendered for every position of the scene,
+		// which rendered the whole scene for it, as it is transparent
+		// over the content of its frame (see seeThroughRoot), which made
+		// the videos of npr.org choppy (in the frames of its players)
 		sb.SetState(true, states.Invisible)
 		sb.Max = maxSize
 		sb.SetVisiblePercent(visPct)
-		sb.SetValue(sb.Value) // keep in range
+		sb.Value = math32.Clamp(sb.Value, sb.Min, sb.effectiveMax()) // keep in range
 		fr.This.(Layouter).SetScrollParams(d, sb)
+		sb.Geom.Pos.Total = pos
+		sb.Geom.Size.Actual.Content = ssz
 		return
 	}
 	sb.SetState(false, states.Invisible)

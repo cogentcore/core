@@ -43,6 +43,16 @@ func TestScrollNoScrollbarWidth(t *testing.T) {
 		assert.Greater(t, sb.Max, float32(500), "its scroll range")
 		assert.True(t, fr.scrollActionDelta(math32.Y, 50), "it scrolls")
 		assert.Greater(t, sb.Value, float32(0))
+
+		// positioning it again does not render its scrollbar, which is
+		// not shown (it rendered the whole scene for it, as it is
+		// transparent over the content of the frame, at each position)
+		b.Scene.setFlag(false, sceneNeedsRender)
+		sb.setFlag(false, widgetNeedsRender)
+		fr.ApplyScenePos()
+		assert.False(t, sb.hasFlag(widgetNeedsRender), "not rendered")
+		assert.False(t, b.Scene.hasFlag(sceneNeedsRender), "nothing rendered")
+		assert.Nil(t, sb.seeThroughRoot(), "it renders nothing over its frame")
 	})
 }
 

@@ -8,13 +8,21 @@ package htmlengine
 
 import (
 	"image"
+	"image/color"
+	"image/draw"
 	"log/slog"
 	"strings"
+	"sync"
 
+	"cogentcore.org/core/base/profile"
+
+	"cogentcore.org/core/colors"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/math32"
+	"cogentcore.org/core/paint/renderers/rasterx"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/units"
+	"cogentcore.org/core/system/composer"
 	"cogentcore.org/core/types"
 )
 
@@ -34,6 +42,17 @@ type VideoBox struct {
 	// Audio is whether it is the box of an audio element with controls,
 	// a bar (see handleAudio).
 	Audio bool
+
+	// mu guards frame and changed, which are set as the video plays.
+	mu sync.Mutex
+
+	// frame is the frame of the video to show (see [VideoBox.SetFrame]),
+	// and changed is whether it changed since it was last drawn.
+	frame   *image.RGBA
+	changed bool
+
+	// direct is whether the box is a direct render of its scene.
+	direct bool
 }
 
 // (the type is registered when the package is initialized, as typegen
@@ -41,6 +60,153 @@ type VideoBox struct {
 // goroutine, which would change the types while others read them)
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/htmlcore/htmlengine.VideoBox", IDName: "video-box",
 	Doc: "VideoBox is the box of a video element on desktop platforms.", Embeds: []types.Field{{Name: "Frame"}}, Instance: &VideoBox{}})
+
+// The frames of a video are drawn by the GPU, scaled to fit the image of
+// its box, as of the video widget of the video package: the box is a
+// direct render of its scene ([core.Scene.AddDirectRender]), whose region
+// of the box is transparent once it has a frame ([VideoBox.Render]); its
+// render source draws the frame there, after the scene, and then the
+// region of the box of the scene over it, with what is over the video (its
+// controls, and the titles and overlays of players of pages).
+
+// SetFrame sets the frame of the video to show in the box (in place of
+// its poster), which is drawn when the box is rendered next. It is called
+// with the lock of the scene.
+func (vb *VideoBox) SetFrame(frame *image.RGBA) {
+	vb.mu.Lock()
+	vb.frame, vb.changed = frame, true
+	vb.mu.Unlock()
+	if vb.Image != nil {
+		vb.Image.SetImage(nil) // (the poster)
+	}
+	if !vb.direct && vb.Scene != nil {
+		vb.direct = true
+		vb.Scene.AddDirectRender(vb)
+	}
+}
+
+// VideoFrame returns the frame of the video shown in the box, if any
+// (see [VideoBox.SetFrame]).
+func (vb *VideoBox) VideoFrame() *image.RGBA {
+	vb.mu.Lock()
+	defer vb.mu.Unlock()
+	return vb.frame
+}
+
+// currentFrame returns the frame to show, if any, and whether it is the
+// one drawn last.
+func (vb *VideoBox) currentFrame() (*image.RGBA, bool) {
+	vb.mu.Lock()
+	defer vb.mu.Unlock()
+	unchanged := !vb.changed
+	vb.changed = false
+	return vb.frame, unchanged
+}
+
+// hasFrame returns whether the box has a frame to show.
+func (vb *VideoBox) hasFrame() bool {
+	vb.mu.Lock()
+	defer vb.mu.Unlock()
+	return vb.frame != nil
+}
+
+// Render renders the box, whose content is left transparent once it has
+// a frame, which its render source draws there.
+func (vb *VideoBox) Render() {
+	vb.Frame.Render()
+	if vb.hasFrame() {
+		vb.Scene.Painter.BlitBox(vb.Geom.Pos.Content, vb.Geom.Size.Actual.Content, nil)
+	}
+}
+
+func (vb *VideoBox) Destroy() {
+	if vb.direct && vb.Scene != nil {
+		vb.Scene.DeleteDirectRender(vb)
+	}
+	vb.Frame.Destroy()
+}
+
+// RenderSource returns the source that draws the frame of the box, scaled
+// by the GPU to fit its image (by the object fit of the image), with black
+// around it, and the region of the box of the scene over it.
+func (vb *VideoBox) RenderSource(op draw.Op) composer.Source {
+	frame, unchanged := vb.currentFrame()
+	if frame == nil || vb.Scene == nil {
+		return nil
+	}
+	rd, ok := vb.Scene.Renderer.(*rasterx.Renderer)
+	if !ok {
+		return nil
+	}
+	visible := vb.Geom.ContentBBox
+	if visible.Empty() {
+		return nil
+	}
+	off := vb.Scene.SceneGeom.Pos
+	fs := &frameSource{box: visible.Add(off), frame: frame, unchanged: unchanged,
+		scene: rd.Image(), sceneBox: visible, scenePos: visible.Min.Add(off)}
+
+	// The region of the image (or of the content of the box) that the
+	// frame is fit in, and the part of it that is visible.
+	pos, size := vb.Geom.Pos.Content, vb.Geom.Size.Actual.Content
+	fit := styles.FitContain
+	if img := vb.Image; img != nil && img.Geom.Size.Actual.Content.X > 0 {
+		pos, size, fit = img.Geom.Pos.Content, img.Geom.Size.Actual.Content, img.Styles.ObjectFit
+	}
+	fsz := math32.FromPoint(frame.Bounds().Size())
+	osz := styles.ObjectSizeFromFit(fit, fsz, size)
+	if fit == styles.FitScaleDown && osz.X >= fsz.X {
+		osz = fsz
+	}
+	fpos := pos.Add(size.Sub(osz).MulScalar(0.5)) // (centered)
+	fr := image.Rectangle{Min: fpos.ToPointFloor(), Max: fpos.Add(osz).ToPointCeil()}
+	dest := fr.Intersect(visible)
+	if dest.Empty() || fr.Dx() <= 0 || fr.Dy() <= 0 {
+		return fs
+	}
+	sx := fsz.X / float32(fr.Dx())
+	sy := fsz.Y / float32(fr.Dy())
+	fs.srcBBox = image.Rect(int(float32(dest.Min.X-fr.Min.X)*sx), int(float32(dest.Min.Y-fr.Min.Y)*sy),
+		int(float32(dest.Max.X-fr.Min.X)*sx), int(float32(dest.Max.Y-fr.Min.Y)*sy))
+	fs.destBBox = dest.Add(off)
+	return fs
+}
+
+// frameSource is the [composer.Source] of a [VideoBox] with a frame.
+type frameSource struct {
+	// box is the visible part of the content of the box, in the
+	// coordinates of the window, which is filled with black.
+	box image.Rectangle
+
+	// destBBox and srcBBox are the regions of the window and of the frame
+	// in which the visible part of the frame is drawn.
+	destBBox, srcBBox image.Rectangle
+
+	frame     *image.RGBA
+	unchanged bool
+
+	// scene is the image of the scene, and sceneBox is the region of the
+	// box in it, which is drawn at scenePos in the window, over the frame.
+	scene    image.Image
+	sceneBox image.Rectangle
+	scenePos image.Point
+}
+
+func (fs *frameSource) Draw(c composer.Composer) {
+	cd, ok := c.(*composer.ComposerDrawer)
+	if !ok {
+		return
+	}
+	if profile.Timings && !fs.unchanged {
+		profile.Value("videobox draw new frame width", float64(fs.frame.Rect.Dx()))
+	}
+	cd.Drawer.Copy(fs.box.Min, colors.Uniform(color.Black), fs.box, draw.Src, composer.Unchanged)
+	if !fs.destBBox.Empty() {
+		cd.Drawer.Scale(fs.destBBox, fs.frame, fs.srcBBox, 0, draw.Src, fs.unchanged)
+	}
+	// (the image of the scene is already on the GPU, drawn before)
+	cd.Drawer.Copy(fs.scenePos, fs.scene, fs.sceneBox, draw.Over, composer.Unchanged)
+}
 
 func (vb *VideoBox) Init() {
 	vb.Frame.Init()

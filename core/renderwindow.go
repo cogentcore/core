@@ -13,6 +13,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	"cogentcore.org/core/base/profile"
+
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/base/reflectx"
 	"cogentcore.org/core/colors/matcolor"
@@ -953,7 +955,9 @@ func (w *renderWindow) renderAsync(cp composer.Composer) {
 	}
 	// pr := profile.Start("Compose")
 	// fmt.Println("start compose")
+	cst := time.Now()
 	cp.Compose()
+	profile.Timing("core window compose", time.Since(cst))
 	// pr.End()
 	occluded := isOccluded(cp)
 	w.SystemWindow.Unlock()

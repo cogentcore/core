@@ -7,6 +7,7 @@
 package htmlengine
 
 import (
+	"image"
 	"strings"
 
 	"cogentcore.org/core/base/errors"
@@ -70,6 +71,12 @@ type VideoBox struct {
 
 // RenderGroup returns true, as on desktop platforms.
 func (vb *VideoBox) RenderGroup() bool { return true }
+
+// SetFrame does nothing, as a VideoBox is never made on the web.
+func (vb *VideoBox) SetFrame(frame *image.RGBA) {}
+
+// VideoFrame returns nil, as a VideoBox is never made on the web.
+func (vb *VideoBox) VideoFrame() *image.RGBA { return nil }
 
 // SetVideoSize sets the size of the video, as on desktop platforms.
 func (vb *VideoBox) SetVideoSize(width, height int) {

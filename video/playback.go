@@ -8,6 +8,8 @@ import (
 	"sync"
 	"time"
 
+	"cogentcore.org/core/base/profile"
+
 	"cogentcore.org/core/base/errors"
 )
 
@@ -293,7 +295,14 @@ func (p *Playback) run(done chan struct{}, frames <-chan Frame, errs <-chan erro
 		p.mu.Lock()
 		p.position = f.Time
 		p.mu.Unlock()
+		if profile.Timings && !showNow {
+			// (late frames are shown late, not dropped: the video lags)
+			profile.Timing("video frame late", max(0, time.Since(start.Add(at))))
+			profile.Value("video frames buffered", float64(len(frames)))
+		}
+		ost := time.Now()
 		p.OnFrame(f)
+		profile.Timing("video OnFrame", time.Since(ost))
 	}
 }
 

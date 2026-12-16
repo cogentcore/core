@@ -80,7 +80,8 @@ func ObjectSizeFromFit(fit ObjectFits, obj, box math32.Vector2) math32.Vector2 {
 }
 
 // ResizeImage resizes the given image according to [Style.ObjectFit]
-// in an object of the given box size. It returns an [imagex.WrapJS] image
+// in an object of the given box size, or the image itself when it is
+// already of the size that it is fit at. It returns an [imagex.WrapJS] image
 // that is a pointer to an html image object on web, and resizing is done
 // efficiently for that platform.
 func (s *Style) ResizeImage(img image.Image, box math32.Vector2) image.Image {
@@ -90,7 +91,10 @@ func (s *Style) ResizeImage(img image.Image, box math32.Vector2) image.Image {
 		return img
 	}
 	szi := sz.ToPointFloor()
-	rimg := imagex.Resize(img, szi)
+	rimg := img
+	if szi != img.Bounds().Size() { // (as the frames of a video, decoded at their size)
+		rimg = imagex.Resize(img, szi)
+	}
 	if s.ObjectFit != FitCover || (box.X >= sz.X && box.Y >= sz.Y) {
 		return rimg
 	}
@@ -109,7 +113,10 @@ func (s *Style) ResizeImageLocal(img image.Image, box math32.Vector2) image.Imag
 		return img
 	}
 	szi := sz.ToPointFloor()
-	rimg := transform.Resize(img, szi.X, szi.Y, transform.Linear)
+	rimg := img
+	if szi != img.Bounds().Size() {
+		rimg = transform.Resize(img, szi.X, szi.Y, transform.Linear)
+	}
 	if s.ObjectFit != FitCover || (box.X >= sz.X && box.Y >= sz.Y) {
 		return rimg
 	}
