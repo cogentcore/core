@@ -177,7 +177,7 @@ func handleCell(ctx *Context, _ string) core.Widget {
 			s.Min.X.Zero()
 		case pct > 0:
 			s.Min.X, s.Max.X = units.Pw(pct), units.Pw(pct)
-			s.BoxSizing = styles.BoxBorderBox
+			s.BorderBox = true
 		}
 		if fixed {
 			s.Overflow.X = styles.OverflowAuto // no min-content width (it wraps)
@@ -185,11 +185,11 @@ func handleCell(ctx *Context, _ string) core.Widget {
 			s.Grow.X, s.Shrink.X = fixedWeight, 1
 			if fixedPct > 0 { // the percentage of the table of its columns
 				s.Min.X, s.Max.X = units.Pw(fixedPct), units.Pw(fixedPct)
-				s.BoxSizing = styles.BoxBorderBox
+				s.BorderBox = true
 			}
 			if fixedPx > 0 { // the width of its columns
 				s.Min.X, s.Max.X = units.Dp(fixedPx), units.Dp(fixedPx)
-				s.BoxSizing = styles.BoxBorderBox
+				s.BorderBox = true
 				s.Grow.X = 0
 			}
 		}

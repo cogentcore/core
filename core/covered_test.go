@@ -28,16 +28,14 @@ func TestIsInvisibleCovered(t *testing.T) {
 		target.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(200), units.Dp(100)) })
 		inner := NewFrame(target) // (its own children never cover it)
 		inner.Styler(func(s *styles.Style) {
-			s.Position = styles.PositionAbsolute
+			s.Position = styles.PositionContainer
 			s.Inset.Set(units.Zero())
-			s.InsetSet.Set(true)
 			s.Background = colors.Uniform(colors.Black)
 		})
 		overlay := NewFrame(b)
 		overlay.Styler(func(s *styles.Style) {
-			s.Position = styles.PositionFixed
+			s.Position = styles.PositionScene
 			s.Inset.Set(units.Zero())
-			s.InsetSet.Set(true)
 			s.Background = bg
 			s.ZIndex = z
 		})
@@ -89,9 +87,8 @@ func TestRenderGroupCovered(t *testing.T) {
 	child := NewText(tg).SetText("time")
 	overlay := NewFrame(b)
 	overlay.Styler(func(s *styles.Style) {
-		s.Position = styles.PositionAbsolute
+		s.Position = styles.PositionContainer
 		s.Inset.Set(units.Zero())
-		s.InsetSet.Set(true)
 		s.Background = colors.Uniform(colors.WithAF32(colors.Black, 0.5))
 	})
 	RenderImage(b, func() {}, func() {
@@ -135,11 +132,9 @@ func TestRenderGroupOverlay(t *testing.T) {
 	child := NewText(tg).SetText("frame")
 	bar := tree.New[testOverlay](box)
 	bar.Styler(func(s *styles.Style) {
-		s.Position = styles.PositionAbsolute
+		s.Position = styles.PositionContainer
 		s.Inset.Bottom = units.Zero()
 		s.Inset.Left = units.Zero()
-		s.InsetSet.Bottom = true
-		s.InsetSet.Left = true
 		s.Min.Set(units.Dp(300), units.Dp(30))
 		s.Background = colors.Uniform(colors.WithAF32(colors.Black, 0.5))
 	})
@@ -174,16 +169,14 @@ func TestRenderGroupOverlayTransparent(t *testing.T) {
 	})
 	controls := NewFrame(player)
 	controls.Styler(func(s *styles.Style) {
-		s.Position = styles.PositionAbsolute
+		s.Position = styles.PositionContainer
 		s.Inset.Set(units.Zero())
-		s.InsetSet.Set(true)
 		s.Background = colors.Uniform(colors.Transparent)
 	})
 	bar := NewFrame(controls)
 	bar.Styler(func(s *styles.Style) {
-		s.Position = styles.PositionAbsolute
+		s.Position = styles.PositionContainer
 		s.Inset.Bottom = units.Zero()
-		s.InsetSet.Bottom = true
 		s.Min.Set(units.Dp(300), units.Dp(30))
 		s.Background = colors.Uniform(colors.WithAF32(colors.Black, 0.5))
 	})
@@ -222,9 +215,8 @@ func TestRenderTransparentOverlapAgain(t *testing.T) {
 			NewText(b).SetText("under the menu")
 			menu := NewFrame(b)
 			menu.Styler(func(s *styles.Style) {
-				s.Position = styles.PositionAbsolute
+				s.Position = styles.PositionContainer
 				s.Inset.Top, s.Inset.Left = units.Dp(10), units.Dp(10)
-				s.InsetSet.Top, s.InsetSet.Left = true, true
 				s.Background = colors.Uniform(colors.White)
 			})
 			tx := NewText(menu).SetText("Menu item")

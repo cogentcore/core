@@ -86,9 +86,8 @@ func handleVideo(ctx *Context) core.Widget {
 	img.Styler(func(s *styles.Style) {
 		// it fills the box, with the video contained in it, keeping its
 		// aspect ratio, as in browsers
-		s.Position = styles.PositionAbsolute
+		s.Position = styles.PositionContainer
 		s.Inset.Set(units.Zero())
-		s.InsetSet.Set(true)
 		s.ObjectFit = styles.FitContain
 		s.Min.Zero()
 	})

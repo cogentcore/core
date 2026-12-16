@@ -57,6 +57,9 @@ func TestValueConvert(t *testing.T) {
 	var ctxt Context
 	ctxt.Defaults()
 	for _, un := range UnitsValues() {
+		if un.IsKeyword() {
+			continue // (see TestKeywords)
+		}
 		v1 := New(1.0, un)
 		s1 := fmt.Sprintf("%v = %v dots", v1, v1.ToDots(&ctxt))
 		v2 := StringToValue("1.0" + un.String())
@@ -86,4 +89,23 @@ func TestStringCSSDp(t *testing.T) {
 	assert.Equal(t, "160px", Pt(72).StringCSSDp())
 	assert.Equal(t, "1.5em", Em(1.5).StringCSSDp())
 	assert.Equal(t, "50%", Pw(50).StringCSSDp())
+}
+
+// TestKeywords tests the keyword units, which have no length: they are 0
+// dots, and are written and read as their names in CSS.
+func TestKeywords(t *testing.T) {
+	var uc Context
+	uc.Defaults()
+	for _, v := range []Value{Auto(), Content()} {
+		assert.True(t, v.Unit.IsKeyword())
+		assert.Equal(t, float32(0), v.ToDots(&uc))
+		assert.Equal(t, v, StringToValue(v.StringCSS()), v.StringCSS())
+	}
+	assert.Equal(t, "auto", Auto().StringCSS())
+	assert.Equal(t, "content", Content().StringCSS())
+	assert.True(t, Auto().IsAuto())
+	assert.False(t, Zero().IsAuto())
+	assert.False(t, Value{}.IsAuto(), "the zero value is 0dp, not auto")
+	assert.True(t, Content().IsContent())
+	assert.False(t, New(5, UnitDp).Unit.IsKeyword())
 }

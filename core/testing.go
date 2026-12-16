@@ -117,6 +117,14 @@ func (bd *Body) waitNoEvents(rw *renderWindow) {
 	rw.noEventsChan = ch
 	rw.noEventsMu.Unlock()
 	rw.wake()
+	if sw := rw.SystemWindow; sw != nil {
+		// a paint event now, instead of at the next tick of the paint
+		// events of the window, which are sent at the refresh rate of its
+		// screen while it is not idle: a test of many steps waited for
+		// one at each (as the fuzz test of the editor display of textcore,
+		// of thousands of keys, which took more than 8 minutes)
+		sw.SendPaintEvent()
+	}
 	<-ch
 }
 

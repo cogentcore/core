@@ -40,8 +40,6 @@ func TestStyleFromPropertyLayout(t *testing.T) {
 		"align-content":    "space-between",
 		"align-items":      "center",
 		"align-self":       "end",
-		"x":                "3px",
-		"y":                "4px",
 		"width":            "10em",
 		"height":           "20px",
 		"max-width":        "30dp",
@@ -66,8 +64,6 @@ func TestStyleFromPropertyLayout(t *testing.T) {
 	assert.Equal(t, SpaceBetween, s.Align.Content)
 	assert.Equal(t, Center, s.Align.Items)
 	assert.Equal(t, End, s.Align.Self)
-	assert.Equal(t, units.Px(3), s.Pos.X)
-	assert.Equal(t, units.Px(4), s.Pos.Y)
 	assert.Equal(t, units.Em(10), s.Min.X, "width sets the min")
 	assert.Equal(t, units.Px(20), s.Min.Y)
 	assert.Equal(t, units.Dp(30), s.Max.X)

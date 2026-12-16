@@ -100,7 +100,9 @@ func (e *LengthEnv) Length(v string, pct units.Units) (units.Value, bool) {
 		}
 	}
 	var l units.Value
-	if err := l.SetString(v); err != nil {
+	if err := l.SetString(v); err != nil || l.Unit.IsKeyword() {
+		// (keywords, as auto, are not lengths: those that apply are set
+		// by the properties that take them)
 		return units.Value{}, false
 	}
 	switch l.Unit {

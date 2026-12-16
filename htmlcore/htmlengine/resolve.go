@@ -40,6 +40,14 @@ type resolver struct {
 
 	// pad and bw are the padding and border widths of the widget, in dots.
 	pad, bw sides.Floats
+
+	// tableMinContent is whether the widget is a table of a fixed width
+	// that is at least as wide as its cells (a Max of [units.Content]).
+	tableMinContent bool
+
+	// insetCenter is, for each dimension (X, Y), whether the widget is
+	// positioned and centered between its insets, by auto margins in it.
+	insetCenter [2]bool
 }
 
 // resolveCSS resolves the declarations that depend on each other
@@ -100,17 +108,17 @@ func (r *resolver) intrinsicSize() {
 			return
 		}
 		d := r.dots(v)
-		if s.BoxSizing == styles.BoxBorderBox {
+		if s.BorderBox {
 			d += extra
 		}
 		if d > r.dots(min) {
 			*min = units.Dot(d)
 		}
 	}
-	if s.Contain == styles.ContainSize || s.Contain == styles.ContainInlineSize {
+	if s.SizeAsEmpty.X {
 		set(st.intrinsicWidth, &s.Min.X, pad.Left+pad.Right+border.Left+border.Right)
 	}
-	if s.Contain == styles.ContainSize {
+	if s.SizeAsEmpty.Y {
 		set(st.intrinsicHeight, &s.Min.Y, pad.Top+pad.Bottom+border.Top+border.Bottom)
 	}
 }
@@ -164,8 +172,9 @@ func (r *resolver) layoutDisplay() {
 		if isTable && !strings.EqualFold(strings.TrimSpace(r.c.declaration(node, "table-layout")), "fixed") &&
 			st.width != nil && st.width.Unit != units.UnitPw {
 			// the width of a table is at least that of its cells (as the
-			// infoboxes of Wikipedia with images wider than their width)
-			s.ContentMinWidth = true
+			// infoboxes of Wikipedia with images wider than their width;
+			// see sizes, which sets its Max)
+			r.tableMinContent = true
 		}
 
 		if !isTable && (node == nil || !strings.HasPrefix(node.Data, "t")) {
@@ -184,7 +193,7 @@ func (r *resolver) layoutDisplay() {
 			// tracks, as for a marquee)
 			n := 0
 			r.wb.ForWidgetChildren(func(i int, cw core.Widget, cwb *core.WidgetBase) bool {
-				if p := cwb.Styles.Position; p != styles.PositionAbsolute && p != styles.PositionFixed {
+				if p := cwb.Styles.Position; p != styles.PositionContainer && p != styles.PositionScene {
 					n++
 				}
 				return tree.Continue
@@ -402,6 +411,12 @@ func (r *resolver) isIframe() bool {
 	return r.node != nil && r.node.Data == "iframe"
 }
 
+// isImage returns whether the widget is an image (as of an img).
+func (r *resolver) isImage() bool {
+	_, ok := r.wb.This.(*core.Image)
+	return ok
+}
+
 // flow sets whether the widget is block-level, in the flow of blocks,
 // and the alignment of an inline element in its line (or of the content
 // of a table cell).
@@ -421,13 +436,13 @@ func (r *resolver) flow() {
 		}
 	}
 	bs.block = isBlockDisplay(st.display) || st.display == anonymousInline
-	if s.Position != styles.PositionStatic {
+	if s.Position != styles.PositionInParent {
 		// positioned elements are painted after the others, which the
 		// background of the parent in their margins would cover (margins
 		// are transparent in CSS)
 		s.FillMargin = false
 	}
-	outOfFlow := s.Position == styles.PositionAbsolute || s.Position == styles.PositionFixed
+	outOfFlow := s.Position == styles.PositionContainer || s.Position == styles.PositionScene
 	if outOfFlow || s.Float != styles.FloatNone {
 		bs.block = false // not in the flow of blocks, and its width fits its content
 	}
@@ -551,10 +566,17 @@ func (r *resolver) itemGrowth() {
 			s.Grow.Y = 1
 		}
 		s.Shrink.X = 1
+	case bs.block && st.width == nil && r.isImage():
+		// a block image of an auto width is as wide as its image, as a
+		// replaced element, not its line (as the cartoon of a substack
+		// newsletter, of display: block and width: auto !important over its
+		// width="550", which filled its cell, of width="1456", at the height
+		// of its image: stretched), up to its max-width
+		s.Shrink.X = 1
 	case bs.block && st.display != "table":
 		s.Grow.X = 1
-		if w := strings.TrimSpace(r.c.declaration(r.node, "width")); ((st.width == nil && (w == "" || w == "auto")) || (st.width != nil && st.width.Unit == units.UnitPw)) && !s.MaxContentWidth &&
-			st.display == "flex" && s.Contain == styles.ContainNone && r.c.hasRigidItem(r.node) && r.c.inBlockFlow(r.node) {
+		if w := strings.TrimSpace(r.c.declaration(r.node, "width")); ((st.width == nil && (w == "" || w == "auto")) || (st.width != nil && st.width.Unit == units.UnitPw)) && !st.maxContent &&
+			st.display == "flex" && !s.SizeAsEmpty.X && r.c.hasRigidItem(r.node) && r.c.inBlockFlow(r.node) {
 			// a flex container of an auto (or percentage) width in blocks in
 			// the flow, with
 			// an item that does not shrink, is as wide as its containing
@@ -562,16 +584,16 @@ func (r *resolver) itemGrowth() {
 			// and does not widen (as the header of edition.cnn.com, with
 			// the items of its navigation, which its script hides until
 			// the rest fit in it, by its width)
-			s.Contain = styles.ContainInlineSize
+			s.SizeAsEmpty.X = true
 		}
-		if st.width == nil && s.Contain == styles.ContainNone && !s.MaxContentWidth && (st.display == "block" || st.display == "flow-root") &&
+		if st.width == nil && !s.SizeAsEmpty.X && !st.maxContent && (st.display == "block" || st.display == "flow-root") &&
 			r.node != nil && r.node.Data != "body" && r.node.Data != "html" && r.c.hasFixedWidthChild(r.node) && r.c.inBlockFlow(r.node) {
 			// a block of an auto width in blocks in the flow is as wide as
 			// its containing block, which a child of a fixed width that is
 			// wider overflows, as in CSS, and does not widen (as the blue
 			// instructions of the reCAPTCHA challenge, with a div of 400px
 			// and padding, which overflowed its frame of 400px in width)
-			s.Contain = styles.ContainInlineSize
+			s.SizeAsEmpty.X = true
 		}
 	case st.display == "table-cell":
 		s.Shrink.X = 1 // the columns of a table fit in its width
@@ -617,7 +639,7 @@ func (r *resolver) flexBasis() {
 			// (its basis is where it starts from in a row that wraps)
 			st.width = nil
 			if l, ok := st.env.Length(st.flexBasis, units.UnitPw); ok {
-				r.s.FlexBasis = l
+				r.s.Basis.X = l
 			}
 			return
 		}
@@ -630,13 +652,13 @@ func (r *resolver) flexBasis() {
 	if node == nil || node.Parent == nil || st.flexGrow <= 0 {
 		return
 	}
-	if ps.IsFlexWrap() && st.minWidth != nil && r.s.Contain == styles.ContainNone {
+	if ps.IsFlexWrap() && st.minWidth != nil && !r.s.SizeAsEmpty.X {
 		// an item of a basis of 0 with a min-width (not auto) in a row
 		// that wraps is in a line by its min-width, not its content, which
 		// it grows from to fill the line, as in CSS (as the content of the
 		// page of a repository of GitHub, of flex: 1 1 0 and min-width:
 		// 1px, beside which its sidebar did not fit)
-		r.s.Contain = styles.ContainInlineSize
+		r.s.SizeAsEmpty.X = true
 	}
 	sum, n := float32(0), 0
 	for sib := node.Parent.FirstChild; sib != nil; sib = sib.NextSibling {
@@ -687,7 +709,7 @@ func (r *resolver) flexBasisGrowth() {
 			// whose cards on one line made it wrap below the column of 25%
 			// beside it, on stella.nl)
 			if p, err := strconv.ParseFloat(strings.TrimSuffix(b, "%"), 32); err == nil {
-				s.FlexBasis = units.Pw(float32(p))
+				s.Basis.X = units.Pw(float32(p))
 			}
 			return
 		}
@@ -698,7 +720,7 @@ func (r *resolver) flexBasisGrowth() {
 			// only the rest of the row (as the images of the cards of
 			// theguardian.com, of flex-basis: 50%, beside text of
 			// flex-grow: 1 that took their width)
-			s.Min.X, s.FlexBasis = s.Max.X, s.Max.X
+			s.Min.X, s.Basis.X = s.Max.X, s.Max.X
 			s.Grow.X = 0
 		}
 		return
@@ -860,7 +882,7 @@ func (r *resolver) sizes() {
 	dots := r.dots
 	// sizes: Min and Max are the size of the content box (or of the
 	// border box, for box-sizing: border-box, of which core subtracts
-	// the padding and border; see styles.BoxSizing)
+	// the padding and border; see styles.Style.BorderBox)
 	pad := css.SideDots(&s.Padding, dots)
 	if bs.markers { // the markers of the items take the space of the padding
 		mw := dots(&markerWidth)
@@ -871,7 +893,7 @@ func (r *resolver) sizes() {
 	r.pad = pad
 	r.bw = css.SideDots(&s.Border.Width, dots)
 	if st.borderBox {
-		s.BoxSizing = styles.BoxBorderBox
+		s.BorderBox = true
 	}
 	if st.width != nil {
 		intrinsic := s.Min.X
@@ -891,29 +913,33 @@ func (r *resolver) sizes() {
 			s.Min.X = units.Value{}
 			s.Grow.X = 1
 			if _, isField := wb.This.(*core.TextField); isField && intrinsic.Value > 0 {
-				// A text field (input) is as wide as its intrinsic width
-				// in a parent that is as wide as its content, and can
-				// shrink, as in CSS (as the email field of github.com).
-				s.Min.X = intrinsic
+				// A text field (input) starts at its intrinsic width (its
+				// basis) in a parent that is as wide as its content, and
+				// can shrink, as in CSS (as the email field of github.com).
+				s.Basis.X = intrinsic
 				s.Shrink.X = 1
 			}
 			if r.ps != nil && r.pbs != nil && r.pbs.display == "flex" && r.ps.Wrap && r.ps.Direction == styles.Row {
 				// In a row that wraps, an item needs its width in its
 				// line, as for its hypothetical main size in CSS (as the
 				// containers of width: 100% of edition.cnn.com, each on a
-				// line of its own, which were all on one line): a Min of
-				// 0 in percent of the width marks it for core (as no Min).
-				s.Min.X = units.Pw(0)
+				// line of its own, which were all on one line): its basis.
+				s.Basis.X = *st.width
 			}
 		}
 		if st.display == "table-cell" && st.width.Unit != units.UnitPw {
-			// the width of a cell is the least width of its column, which
+			// the width of a cell is the preferred width of its column, which
 			// it fills (as the cells of the names under the photos of the
 			// infoboxes of Wikipedia, narrower than the photos), without
 			// taking the extra width of the table, which the columns of
 			// automatic width get (as for the logo of Hacker News)
 			s.Max.X = units.Value{}
 			s.Grow.X = 0.001
+			// It is its basis, not its min: it is narrowed from it to fit its
+			// table, down to the width of its content, as in CSS (as the cell
+			// of width="1456" of the cartoon of a substack newsletter, in a
+			// table of width 100% in a column of 550px, which it widened).
+			s.Basis.X, s.Min.X = s.Min.X, units.Value{}
 		}
 		nowrap := s.Text.WhiteSpace == text.WrapNever || s.Text.WhiteSpace == text.WhiteSpacePre
 		if st.display == "table-cell" && st.width.Unit == units.UnitPw && nowrap {
@@ -1016,8 +1042,8 @@ func (r *resolver) sizes() {
 	// and that of the body is that of the viewport, which scrolls anyway.
 	// A box that is out of flow with its top and bottom set is as high as
 	// they make it (in its containing block), so it can scroll too.
-	insetHeight := (s.Position == styles.PositionAbsolute || s.Position == styles.PositionFixed) &&
-		s.InsetSet.Top && s.InsetSet.Bottom
+	insetHeight := (s.Position == styles.PositionContainer || s.Position == styles.PositionScene) &&
+		!s.Inset.Top.IsAuto() && !s.Inset.Bottom.IsAuto()
 	// (an aspect ratio makes the height follow the width, which is
 	// definite, and the top and bottom of a box out of flow make its height
 	// that of its containing block between them, as in CSS: the player of
@@ -1043,13 +1069,14 @@ func (r *resolver) sizes() {
 		(st.height == nil && st.maxHeight == nil && !insetHeight && !flexHeight && !r.flexMaxColumn() && s.Overflow.Y != styles.OverflowVisible) {
 		s.Overflow.Y = styles.OverflowVisible
 	}
-	if s.Position == styles.PositionAbsolute || s.Position == styles.PositionFixed {
+	if s.Position == styles.PositionContainer || s.Position == styles.PositionScene {
 		// an element with both insets in a dimension, auto margins in it,
 		// and a definite size in it is centered between the insets, not
 		// stretched to them (as the modal dialogs of pkg.go.dev, centered
 		// in the window)
-		s.InsetCenter[0] = s.InsetSet.Left && s.InsetSet.Right && st.marginAuto[1] && st.marginAuto[3] && st.width != nil
-		s.InsetCenter[1] = s.InsetSet.Top && s.InsetSet.Bottom && st.marginAuto[0] && st.marginAuto[2] && (st.height != nil || st.heightFit)
+		// (with auto margins: see margins)
+		r.insetCenter[0] = s.InsetSet().Left && s.InsetSet().Right && st.marginAuto[1] && st.marginAuto[3] && st.width != nil
+		r.insetCenter[1] = s.InsetSet().Top && s.InsetSet().Bottom && st.marginAuto[0] && st.marginAuto[2] && (st.height != nil || st.heightFit)
 	}
 	if st.height != nil {
 		mn, mx := *st.height, *st.height
@@ -1073,12 +1100,10 @@ func (r *resolver) sizes() {
 		s.Grow.Y = 0
 	}
 	if st.minWidth != nil {
-		_, isField := r.wb.This.(*core.TextField)
 		// a fixed width larger than the min-width is kept, as min-width
 		// only raises the width in CSS
 		keepWidth := st.width != nil && st.width.Unit != units.UnitPw && r.dots(st.width) >= r.dots(st.minWidth)
-		if !(isField && st.minWidth.Value == 0 && s.Shrink.X > 0) && !keepWidth {
-			// (a text field that can shrink keeps its intrinsic width)
+		if !keepWidth {
 			s.Min.X = *st.minWidth
 		}
 	}
@@ -1123,6 +1148,14 @@ func (r *resolver) sizes() {
 	}
 	if st.maxHeight != nil {
 		s.Max.Y = *st.maxHeight
+	}
+	if st.maxContent {
+		// as wide as its content on one line, which it is not narrowed from
+		s.Min.X = units.Content()
+	}
+	if r.tableMinContent {
+		// as wide as its width (its Min), or its cells (see layoutDisplay)
+		s.Max.X = units.Content()
 	}
 }
 
@@ -1240,6 +1273,15 @@ func (r *resolver) margins() {
 	c.collapseMargins(wb, s, ps, bs, pbs, pad, bw, &top, &bottom)
 	s.Margin.Top = units.Dot(top)
 	s.Margin.Bottom = units.Dot(bottom)
+	// auto margins center a positioned element between its insets
+	// (see styles.Style.Inset); those of an element of an auto size are
+	// 0, which stretches it (see sizes)
+	if r.insetCenter[0] {
+		s.Margin.Left, s.Margin.Right = units.Auto(), units.Auto()
+	}
+	if r.insetCenter[1] {
+		s.Margin.Top, s.Margin.Bottom = units.Auto(), units.Auto()
+	}
 }
 
 // flexDefiniteHeight returns whether the element is a flex item whose

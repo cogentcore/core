@@ -12,12 +12,16 @@ import (
 	"testing"
 	"time"
 
+	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/events"
+	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/icons"
+	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // The menu search dialog lists the stages of other windows while their
@@ -230,4 +234,396 @@ func TestMenuSearchFuncButtonLabel(t *testing.T) {
 		texts = append(texts, it.Text)
 	}
 	assert.Equal(t, []string{"Update files", "Add"}, texts)
+}
+
+// menuTest is a body with a button with a menu, for testing menus with
+// mouse events sent to its window.
+type menuTest struct {
+	t       *testing.T
+	b       *Body
+	bt      *Button
+	clicked []string
+}
+
+// newMenuTest returns a new [menuTest], with a button with a menu made by
+// the given function, which can add items with [menuTest.item].
+func newMenuTest(t *testing.T, menu func(mt *menuTest, m *Scene)) *menuTest {
+	mt := &menuTest{t: t, b: NewBody()}
+	mt.b.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(400), units.Dp(300)) })
+	mt.bt = NewButton(mt.b).SetText("Menu")
+	mt.bt.SetMenu(func(m *Scene, pos image.Point) { menu(mt, m) })
+	return mt
+}
+
+// item adds an item with the given text to the given menu, which records
+// its clicks, and has the given submenu, if it is not nil.
+func (mt *menuTest) item(m *Scene, text string, sub func(m *Scene)) {
+	b := NewButton(m).SetText(text)
+	if sub != nil {
+		b.SetMenu(func(m *Scene, pos image.Point) { sub(m) })
+		return
+	}
+	b.OnClick(func(e events.Event) { mt.clicked = append(mt.clicked, text) })
+}
+
+// menus returns the texts of the first items of the open menus,
+// from the bottom one.
+func (mt *menuTest) menus() []string {
+	mt.b.AsyncLock()
+	defer mt.b.AsyncUnlock()
+	var texts []string
+	ps := mt.b.Scene.Stage.popups
+	for i := range ps.stack.Len() {
+		st := ps.stack.Values[i]
+		if st.Type == MenuStage && st.Scene.HasChildren() {
+			texts = append(texts, AsButton(st.Scene.Child(0)).Text)
+		}
+	}
+	return texts
+}
+
+// center returns the center of the button with the given text, in the
+// window: the menu button, or an item in the top menu with it.
+func (mt *menuTest) center(text string) image.Point {
+	mt.b.AsyncLock()
+	defer mt.b.AsyncUnlock()
+	var w *WidgetBase
+	if text == mt.bt.Text {
+		w = mt.bt.AsWidget()
+	} else {
+		ps := mt.b.Scene.Stage.popups
+		for i := ps.stack.Len() - 1; i >= 0 && w == nil; i-- {
+			for _, kid := range ps.stack.Values[i].Scene.Children {
+				if b := AsButton(kid); b != nil && b.Text == text {
+					w = b.AsWidget()
+					break
+				}
+			}
+		}
+	}
+	require.NotNil(mt.t, w, text)
+	bb := w.winBBox()
+	return bb.Min.Add(bb.Max).Div(2)
+}
+
+// wait waits for the open menus to have the given first items.
+func (mt *menuTest) wait(want ...string) {
+	for range 100 {
+		if got := mt.menus(); assert.ObjectsAreEqual(want, got) || (len(want) == 0 && len(got) == 0) {
+			return
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	assert.Equal(mt.t, want, mt.menus())
+}
+
+// TestMenuPressDrag tests opening a menu by pressing the mouse button on
+// its button, dragging to an item, and releasing it on the item, which
+// clicks it; and that a click on the button leaves the menu open, and
+// releasing it elsewhere after dragging closes it.
+func TestMenuPressDrag(t *testing.T) {
+	mt := newMenuTest(t, func(mt *menuTest, m *Scene) {
+		mt.item(m, "A", nil)
+		mt.item(m, "B", nil)
+	})
+	imagex.UpdateTestImagesFor(t) // the image is not compared
+	AssertRender(t, mt.b, "menu-press-drag", func() {
+		src := mt.b.Scene.RenderWindow().SystemWindow.Events()
+		btc := mt.center("Menu")
+		src.MouseButton(events.MouseDown, events.Left, btc, 0)
+		mt.wait("A") // open while pressed
+		bc := mt.center("B")
+		src.MouseMove(btc.Add(image.Pt(0, 2)))
+		src.MouseMove(bc)
+		src.MouseButton(events.MouseUp, events.Left, bc, 0)
+		mt.wait()
+		assert.Equal(t, []string{"B"}, mt.clicked)
+
+		// a click leaves it open, and an item can then be clicked
+		src.MouseButton(events.MouseDown, events.Left, btc, 0)
+		src.MouseButton(events.MouseUp, events.Left, btc, 0)
+		mt.wait("A")
+		time.Sleep(100 * time.Millisecond)
+		mt.wait("A")
+		ac := mt.center("A")
+		src.MouseMove(ac)
+		src.MouseButton(events.MouseDown, events.Left, ac, 0)
+		src.MouseButton(events.MouseUp, events.Left, ac, 0)
+		mt.wait()
+		assert.Equal(t, []string{"B", "A"}, mt.clicked)
+
+		// releasing it elsewhere closes it
+		src.MouseButton(events.MouseDown, events.Left, btc, 0)
+		mt.wait("A")
+		off := image.Pt(btc.X+300, btc.Y+300)
+		src.MouseMove(off)
+		src.MouseButton(events.MouseUp, events.Left, off, 0)
+		mt.wait()
+		assert.Equal(t, []string{"B", "A"}, mt.clicked)
+	})
+}
+
+// TestSubmenuParentClick tests that clicking on an item of a menu with an
+// open submenu clicks it: the submenu of another item opens in place of
+// the open one, and another item is clicked, closing all of the menus.
+func TestSubmenuParentClick(t *testing.T) {
+	mt := newMenuTest(t, func(mt *menuTest, m *Scene) {
+		mt.item(m, "Sub1", func(m *Scene) { mt.item(m, "X", nil) })
+		mt.item(m, "Sub2", func(m *Scene) { mt.item(m, "Y", nil) })
+		mt.item(m, "Plain", nil)
+	})
+	imagex.UpdateTestImagesFor(t) // the image is not compared
+	AssertRender(t, mt.b, "submenu-parent-click", func() {
+		src := mt.b.Scene.RenderWindow().SystemWindow.Events()
+		click := func(text string) {
+			p := mt.center(text)
+			src.MouseMove(p)
+			src.MouseButton(events.MouseDown, events.Left, p, 0)
+			src.MouseButton(events.MouseUp, events.Left, p, 0)
+		}
+		click("Menu")
+		mt.wait("Sub1")
+		click("Sub1")
+		mt.wait("Sub1", "X")
+		click("Sub2")
+		mt.wait("Sub1", "Y")
+		click("Sub1")
+		mt.wait("Sub1", "X")
+		click("Plain")
+		mt.wait()
+		assert.Equal(t, []string{"Plain"}, mt.clicked)
+	})
+}
+
+// TestMenuPressDragSubmenu tests dragging through submenus with the mouse
+// button pressed on the menu button: dragging over an item with a submenu
+// opens it, in place of another, and releasing over an item of a submenu,
+// or of the menu after dragging back into it, clicks it.
+func TestMenuPressDragSubmenu(t *testing.T) {
+	mt := newMenuTest(t, func(mt *menuTest, m *Scene) {
+		mt.item(m, "Sub1", func(m *Scene) { mt.item(m, "X", nil) })
+		mt.item(m, "Sub2", func(m *Scene) { mt.item(m, "Y", nil) })
+		mt.item(m, "Plain", nil)
+	})
+	imagex.UpdateTestImagesFor(t) // the image is not compared
+	AssertRender(t, mt.b, "menu-press-drag-submenu", func() {
+		src := mt.b.Scene.RenderWindow().SystemWindow.Events()
+		drag := func(text string) image.Point {
+			p := mt.center(text)
+			src.MouseMove(p)
+			return p
+		}
+		btc := mt.center("Menu")
+		src.MouseButton(events.MouseDown, events.Left, btc, 0)
+		mt.wait("Sub1")
+		drag("Sub1")
+		mt.wait("Sub1", "X")
+		drag("Sub1") // stays open
+		mt.wait("Sub1", "X")
+		drag("Sub2")
+		mt.wait("Sub1", "Y")
+		p := drag("Y")
+		src.MouseButton(events.MouseUp, events.Left, p, 0)
+		mt.wait()
+		assert.Equal(t, []string{"Y"}, mt.clicked)
+
+		src.MouseButton(events.MouseDown, events.Left, btc, 0)
+		mt.wait("Sub1")
+		drag("Sub2")
+		mt.wait("Sub1", "Y")
+		p = drag("Plain") // closes the submenu
+		mt.wait("Sub1")
+		src.MouseButton(events.MouseUp, events.Left, p, 0)
+		mt.wait()
+		assert.Equal(t, []string{"Y", "Plain"}, mt.clicked)
+	})
+}
+
+// TestMenuPressDragTooltip tests dragging into a submenu with a tooltip
+// shown on top of the menus (which crashed).
+func TestMenuPressDragTooltip(t *testing.T) {
+	mt := newMenuTest(t, func(mt *menuTest, m *Scene) {
+		mt.item(m, "Sub1", func(m *Scene) { mt.item(m, "X", nil) })
+		mt.item(m, "Plain", nil)
+	})
+	imagex.UpdateTestImagesFor(t) // the image is not compared
+	AssertRender(t, mt.b, "menu-press-drag-tooltip", func() {
+		src := mt.b.Scene.RenderWindow().SystemWindow.Events()
+		btc := mt.center("Menu")
+		src.MouseButton(events.MouseDown, events.Left, btc, 0)
+		mt.wait("Sub1")
+		mt.b.AsyncLock()
+		tip := NewScene("tip")
+		NewText(tip).SetText("A tooltip")
+		NewPopupStage(TooltipStage, tip, mt.bt).Run()
+		mt.b.AsyncUnlock()
+		p := mt.center("Sub1")
+		src.MouseMove(p)
+		mt.wait("Sub1", "X")
+		p = mt.center("X")
+		src.MouseMove(p)
+		src.MouseButton(events.MouseUp, events.Left, p, 0)
+		mt.wait()
+		assert.Equal(t, []string{"X"}, mt.clicked)
+	})
+}
+
+// TestMenuItemContextMenu tests the context menu of an item of a menu,
+// which is opened on top of the menu by right-clicking the item, and whose
+// items can be clicked, such as to edit a script of the commands.
+func TestMenuItemContextMenu(t *testing.T) {
+	mt := newMenuTest(t, func(mt *menuTest, m *Scene) {
+		mt.item(m, "A", nil)
+		b := NewButton(m).SetText("B")
+		b.AddContextMenu(func(m *Scene, pos image.Point) { mt.item(m, "Edit B", nil) })
+	})
+	imagex.UpdateTestImagesFor(t) // the image is not compared
+	AssertRender(t, mt.b, "menu-item-context-menu", func() {
+		src := mt.b.Scene.RenderWindow().SystemWindow.Events()
+		click := func(text string, but events.Buttons) {
+			p := mt.center(text)
+			src.MouseMove(p)
+			src.MouseButton(events.MouseDown, but, p, 0)
+			src.MouseButton(events.MouseUp, but, p, 0)
+		}
+		click("Menu", events.Left)
+		mt.wait("A")
+		click("B", events.Right)
+		mt.wait("A", "Edit B")
+		click("Edit B", events.Left)
+		mt.wait()
+		assert.Equal(t, []string{"Edit B"}, mt.clicked)
+	})
+}
+
+// TestContextMenuKeyMaps tests the context menu bindings of the standard
+// key maps: Shift+F10 and the Menu key, and on macOS Option+Return.
+func TestContextMenuKeyMaps(t *testing.T) {
+	for _, km := range keymap.StandardMaps {
+		chords := []key.Chord{"Shift+F10", "ContextMenu"}
+		if strings.HasPrefix(km.Name, "Mac") {
+			chords = append(chords, "Alt+ReturnEnter")
+		}
+		for _, ch := range chords {
+			assert.Equal(t, keymap.ContextMenu, km.Map[ch], "%s: %s", km.Name, ch)
+		}
+	}
+}
+
+// TestContextMenuKey tests that the context menu key functions show the
+// context menu of the focused widget, at the widget.
+func TestContextMenuKey(t *testing.T) {
+	b := NewBody()
+	NewButton(b).SetText("First")
+	bt := NewButton(b).SetText("Button")
+	bt.AddContextMenu(func(m *Scene, pos image.Point) {
+		NewButton(m).SetText("Item")
+	})
+	imagex.UpdateTestImagesFor(t) // the image is not compared
+	AssertRender(t, b, "context-menu-key", func() {
+		src := b.Scene.RenderWindow().SystemWindow.Events()
+		var shift key.Modifiers
+		shift.SetFlag(true, key.Shift)
+		menu := func() *Stage {
+			b.AsyncLock()
+			defer b.AsyncUnlock()
+			return b.Scene.Stage.popups.top()
+		}
+		for _, ch := range []struct {
+			name string
+			code key.Codes
+			mods key.Modifiers
+		}{
+			{"Shift+F10", key.CodeF10, shift},
+			{"ContextMenu", key.CodeContextMenu, 0},
+		} {
+			assert.Equal(t, keymap.ContextMenu, keymap.Of(key.Chord(ch.name)), ch.name)
+			b.AsyncLock()
+			bt.SetFocus()
+			b.AsyncUnlock()
+			src.Key(events.KeyDown, 0, ch.code, ch.mods)
+			src.Key(events.KeyUp, 0, ch.code, ch.mods)
+			var st *Stage
+			for range 100 {
+				if st = menu(); st != nil {
+					break
+				}
+				time.Sleep(20 * time.Millisecond)
+			}
+			require.NotNil(t, st, ch.name)
+			b.AsyncLock()
+			bb := bt.winBBox()
+			assert.Equal(t, MenuStage, st.Type, ch.name)
+			assert.True(t, st.Pos.In(bb.Inset(-1)) || st.Pos == bb.Max, "%s: the menu at %v is at the button %v", ch.name, st.Pos, bb)
+			st.ClosePopup()
+			b.AsyncUnlock()
+			for range 100 {
+				if menu() == nil {
+					break
+				}
+				time.Sleep(20 * time.Millisecond)
+			}
+		}
+	})
+}
+
+// TestNewWindow tests that the Window menu of the standard context menu
+// starts with New window, with the New key, when the app sets
+// [NewWindowFunc], and that the New key, sent to the window, makes a new
+// window with it, from the scene of the window.
+func TestNewWindow(t *testing.T) {
+	skipOnWeb(t, "there is one window")
+	b := NewBody() // (loads the settings, with the key map, the first time)
+	NewText(b).SetText("Main")
+	prevMap := keymap.ActiveMapName
+	keymap.SetActiveMapName("MacStandard")
+	defer keymap.SetActiveMapName(prevMap)
+	var from *Scene
+	var made []*Body
+	NewWindowFunc = func(sc *Scene) *Body {
+		from = sc
+		nb := NewBody("New")
+		NewText(nb).SetText("New window")
+		made = append(made, nb)
+		return nb
+	}
+	defer func() { NewWindowFunc = nil }()
+	RenderImage(b, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		m := NewScene()
+		b.Scene.standardContextMenu(m, image.Point{})
+		var win *Button
+		for _, c := range m.Children {
+			if bt, ok := c.(*Button); ok && bt.Text == "Window" {
+				win = bt
+			}
+		}
+		require.NotNil(t, win)
+		wm := NewScene()
+		win.Menu(wm, image.Point{})
+		first, ok := wm.Child(0).(*Button)
+		require.True(t, ok)
+		assert.Equal(t, "New window", first.Text)
+		assert.Equal(t, keymap.New.Chord(), first.Shortcut)
+	}, func() {
+		src := b.Scene.RenderWindow().SystemWindow.Events()
+		var meta key.Modifiers
+		meta.SetFlag(true, key.Meta)
+		src.Key(events.KeyDown, 'n', key.CodeN, meta)
+		src.Key(events.KeyUp, 'n', key.CodeN, meta)
+		assert.Eventually(t, func() bool {
+			b.AsyncLock()
+			defer b.AsyncUnlock()
+			return len(made) == 1 && made[0].Scene.RenderWindow() != nil
+		}, 3*time.Second, 20*time.Millisecond, "a new window")
+		b.AsyncLock()
+		assert.Equal(t, b.Scene, from)
+		b.AsyncUnlock()
+		if len(made) == 1 {
+			made[0].AsyncLock()
+			made[0].Close()
+			made[0].AsyncUnlock()
+		}
+	})
 }

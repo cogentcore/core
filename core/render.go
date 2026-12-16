@@ -21,12 +21,15 @@ import (
 	"cogentcore.org/core/colors/cam/hct"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/math32"
+	"cogentcore.org/core/paint"
 	"cogentcore.org/core/paint/render"
 	_ "cogentcore.org/core/paint/renderers" // installs default renderer
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/sides"
 	"cogentcore.org/core/system"
+	"cogentcore.org/core/system/composer"
 	"cogentcore.org/core/tree"
+	"golang.org/x/image/draw"
 )
 
 // AsyncLock must be called before making any updates in a separate goroutine
@@ -724,18 +727,18 @@ func (wb *WidgetBase) raisedTo() *WidgetBase {
 }
 
 // positionedAncestor returns the nearest widget that the widget is in that
-// is positioned (not [styles.PositionStatic]), if that is not its parent,
+// is positioned (not [styles.PositionInParent]), if that is not its parent,
 // or nil. An absolute or fixed widget of no z-index is rendered after the
 // content of that one, as in CSS, where it is painted after the widgets in
 // the flow (as the absolute images of edition.cnn.com, in a picture before
 // the ::after of their box, which painted over them).
 func (wb *WidgetBase) positionedAncestor() *WidgetBase {
 	parent := wb.parentWidget()
-	if parent == nil || parent.Styles.Position != styles.PositionStatic {
+	if parent == nil || parent.Styles.Position != styles.PositionInParent {
 		return nil
 	}
 	for p := parent.parentWidget(); p != nil; p = p.parentWidget() {
-		if p.Styles.Position != styles.PositionStatic || p.Styles.ZIndex != 0 {
+		if p.Styles.Position != styles.PositionInParent || p.Styles.ZIndex != 0 {
 			return p
 		}
 	}
@@ -1142,4 +1145,79 @@ func startTargetedProfile() {
 func endTargetedProfile() {
 	profile.Report(time.Millisecond)
 	profile.Profiling = false
+}
+
+//////// Scene
+
+// SceneSource returns a [composer.Source] for the given scene
+// using the given suggested draw operation.
+func SceneSource(sc *Scene, op draw.Op) composer.Source {
+	if sc.Painter.State == nil || sc.Renderer == nil {
+		return nil
+	}
+	render := sc.Painter.RenderDone()
+	return &paintSource{render: render, renderer: sc.Renderer, drawOp: op, drawPos: sc.SceneGeom.Pos}
+}
+
+// paintSource is the [composer.Source] for [paint.Painter] content, such as for a [Scene].
+type paintSource struct {
+
+	// render is the render content.
+	render render.Render
+
+	// renderer is the renderer for drawing the painter content.
+	renderer render.Renderer
+
+	// drawOp is the [draw.Op] operation: [draw.Src] to copy source,
+	// [draw.Over] to alpha blend.
+	drawOp draw.Op
+
+	// drawPos is the position offset for the [Image] renderer to
+	// use in its Draw to a [composer.Drawer] (i.e., the [Scene] position).
+	drawPos image.Point
+}
+
+//////// Scrim
+
+// ScrimSource returns a [composer.Source] for a scrim with the given bounding box.
+func ScrimSource(bbox image.Rectangle) composer.Source {
+	return &scrimSource{bbox: bbox}
+}
+
+// scrimSource is a [composer.Source] implementation for a scrim.
+type scrimSource struct {
+	bbox image.Rectangle
+}
+
+//////// Sprites
+
+// SpritesSource returns a [composer.Source] for rendering [Sprites].
+func SpritesSource(stage *Stage, mainScene *Scene) composer.Source {
+	stage.Sprites.Lock()
+	defer stage.Sprites.Unlock()
+
+	// Sprites are drawn in window coordinates, so the painter covers the
+	// scene from the top left of the window, as the scene is offset in it
+	// by the safe area on mobile platforms: it was the size of the scene,
+	// which clipped the sprites (such as a text cursor) below that height.
+	sz := math32.FromPoint(mainScene.SceneGeom.Pos.Add(mainScene.SceneGeom.Size))
+	if stage.spritePainter == nil || stage.spritePainter.Size != sz {
+		stage.spritePainter = paint.NewPainter(sz)
+		stage.spritePainter.UnitContext = mainScene.Styles.UnitContext
+		stage.spriteRenderer = paint.NewSourceRenderer(sz)
+	}
+	pc := stage.spritePainter
+	pc.Fill.Color = colors.Uniform(colors.Transparent)
+	pc.Clear()
+	stage.Sprites.Do(func(sl *SpriteList) {
+		for _, sp := range sl.Values {
+			if sp == nil || !sp.Active || sp.Draw == nil {
+				continue
+			}
+			sp.Draw(stage.spritePainter)
+		}
+	})
+	stage.Sprites.modified = false
+	render := stage.spritePainter.RenderDone()
+	return &paintSource{render: render, renderer: stage.spriteRenderer, drawOp: draw.Over, drawPos: image.Point{}}
 }

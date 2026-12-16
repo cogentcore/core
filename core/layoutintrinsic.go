@@ -32,16 +32,16 @@ func (fr *Frame) sizeUpIntrinsicFrame() {
 	if fr.Styles.Overflow.X >= styles.OverflowAuto {
 		minw = 0 // its content scrolls
 	}
-	if fr.contained(math32.X) { // as if it had no content
+	if fr.sizeAsEmpty(math32.X) { // as if it had no content
 		minw, prefw = 0, 0
 	}
-	if fr.Styles.MaxContentWidth {
+	if fr.Styles.Min.X.IsContent() {
 		// as wide as its content on one line, which it is not narrowed from
 		minw = prefw
 		sz.Actual.Content.X = max(sz.Actual.Content.X, math32.Ceil(prefw))
 		sz.SetTotalFromContent(&sz.Actual)
 	}
-	if fr.onlyFloats() && !fr.contained(math32.X) {
+	if fr.onlyFloats() && !fr.sizeAsEmpty(math32.X) {
 		// the floats are its content, of which its width is (as the buttons
 		// of the bar of google.com, floats in boxes in a row, which were
 		// as wide as nothing)
@@ -54,7 +54,7 @@ func (fr *Frame) sizeUpIntrinsicFrame() {
 			sz.SetTotalFromContent(&sz.Actual)
 		}
 	}
-	if fr.Styles.ContentMinWidth && sz.Max.X > 0 && minw > sz.Max.X {
+	if fr.Styles.Max.X.IsContent() && sz.Max.X > 0 && minw > sz.Max.X {
 		// as wide as its content needs to be (as a table in CSS)
 		sz.Max.X = math32.Ceil(minw)
 		sz.Actual.Content.X = max(sz.Actual.Content.X, sz.Max.X)
@@ -193,7 +193,7 @@ func narrowTo(cwb *WidgetBase, alloc, width float32, block bool) float32 {
 	if alloc <= width {
 		return alloc
 	}
-	if cwb.Styles.MaxContentWidth { // not narrowed: it overflows
+	if cwb.Styles.Min.X.IsContent() { // not narrowed: it overflows
 		return max(alloc, cwb.Geom.Size.minWidth)
 	}
 	if block && cwb.HasChildren() {
@@ -212,7 +212,7 @@ func narrowTo(cwb *WidgetBase, alloc, width float32, block bool) float32 {
 // overflows its children visibly beyond their Max (see [Frame.sizeOverflow]);
 // afterward, it is the actual width of its content, as given.
 func (fr *Frame) overflowWidth(iter int, maxSize float32) float32 {
-	if iter > 0 || !fr.HasChildren() || fr.Styles.Display == styles.Custom {
+	if iter > 0 || !fr.HasChildren() {
 		return maxSize
 	}
 	excess := max(fr.layout.overflow.X-fr.Geom.Size.Internal.X, 0)

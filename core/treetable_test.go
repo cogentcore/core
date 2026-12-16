@@ -324,6 +324,17 @@ func TestTreeTableBranchKeys(t *testing.T) {
 		assert.Equal(t, 2, tt.SelectedIndex)
 		assert.False(t, tt.IsClosed(2), "right opens")
 		b.AsyncUnlock()
+		press(key.CodeUpArrow)
+		press(key.CodeUpArrow)
+		press(key.CodeLeftArrow)
+		b.AsyncLock()
+		assert.Equal(t, 0, tt.SelectedIndex)
+		assert.True(t, tt.IsClosed(0), "left closes the top-level item")
+		b.AsyncUnlock()
+		press(key.CodeLeftArrow) // a closed top-level item has no parent to go to
+		b.AsyncLock()
+		assert.Equal(t, 0, tt.SelectedIndex, "left on a closed top-level item stays")
+		b.AsyncUnlock()
 	})
 }
 
@@ -841,6 +852,32 @@ func TestTreeTableColumnLongText(t *testing.T) {
 			assert.InDelta(t, cell.Geom.TotalBBox.Max.X, value.Geom.TotalBBox.Max.X, 2, "row %d", row)
 		}
 	})
+}
+
+// TestTreeTableColumnAlloc tests that the value of the tree cell of a
+// column of a set width is allocated the width that it is fit in, which a
+// text field renders its box in: its box was narrower than its text, which
+// ran past it, when the width of the column was set again in a table wider
+// than its frame (as for each list in Cogent Lists).
+func TestTreeTableColumnAlloc(t *testing.T) {
+	long := strings.Repeat("long text ", 20)
+	tasks := []*task{{Name: long}, {Name: "short"}}
+	b := NewBody()
+	b.Styler(func(s *styles.Style) { s.Min.X.Dp(600) })
+	tt := NewTreeTable(b).SetItems(&tasks)
+	tt.ColumnWidths = map[string]float32{"Name": 200}
+	RenderImage(b, Locked(b, func() {
+		tt.ColumnWidths = map[string]float32{"Name": 400} // (as for another list)
+		tt.Update()
+	}), Locked(b, func() {
+		nw, _ := tt.RowWidgetNs()
+		for row := range 2 {
+			cell := AsWidget(tt.ListGrid.Child(row * nw))
+			value := AsWidget(cell.Child(cell.NumChildren() - 1))
+			assert.Greater(t, value.Geom.Size.Actual.Total.X, float32(300), "row %d", row)
+			assert.InDelta(t, value.Geom.Size.Actual.Total.X, value.Geom.Size.Alloc.Total.X, 1, "row %d", row)
+		}
+	}))
 }
 
 // TestTreeTableInsertSorted tests that inserting an item while the items
@@ -1658,4 +1695,89 @@ func TestTreeTableReadOnlyDrag(t *testing.T) {
 		assert.Len(t, tasks[0].Children, 2, "not deleted")
 		assert.Nil(t, b.Scene.Stage.popups.top(), "no menu")
 	})
+}
+
+// treeTableMenu returns the context menu of the tree table with the given
+// row selected.
+func treeTableMenu(tt *TreeTable, idx int) *Scene {
+	tt.SelectIndexEvent(idx, events.SelectOne)
+	m := NewScene()
+	tt.contextMenu(m, image.Point{})
+	return m
+}
+
+// TestTreeTableMenuActions tests the actions of the context menu of an
+// editable tree table and of a read-only one, moving items, pasting, and
+// assigning pasted items.
+func TestTreeTableMenuActions(t *testing.T) {
+	b := NewBody()
+	tasks := testTasks()
+	tt := NewTreeTable(b).SetItems(&tasks)
+	RenderImage(b, Locked(b, func() {
+		click := func(idx int, text string) {
+			t.Helper()
+			bt := ButtonByText(treeTableMenu(tt, idx), text)
+			require.NotNil(t, bt, text)
+			bt.Send(events.Click)
+		}
+		assert.Equal(t, []string{"Work", "  Email", "  Report", "    Outline", "Home", "  Dishes"}, rowNames(tt))
+		click(1, "Move down") // Email
+		assert.Equal(t, []string{"Work", "  Report", "    Outline", "  Email", "Home", "  Dishes"}, rowNames(tt))
+		tt.MoveItemUp(3) // Email
+		assert.Equal(t, []string{"Work", "  Email", "  Report", "    Outline", "Home", "  Dishes"}, rowNames(tt))
+		click(2, "Move up") // Report
+		assert.Equal(t, []string{"Work", "  Report", "    Outline", "  Email", "Home", "  Dishes"}, rowNames(tt))
+
+		click(rowIndex(rowNames(tt), "Home"), "Add child")
+		assert.Len(t, tasks[1].Children, 2)
+		click(0, "Insert after") // Work
+		assert.Len(t, tasks, 3)
+		click(0, "Insert before")
+		assert.Len(t, tasks, 4)
+		click(0, "Delete")
+		assert.Len(t, tasks, 3)
+
+		idx := rowIndex(rowNames(tt), "  Email")
+		click(idx, "Indent") // into Report, its previous sibling
+		assert.Contains(t, rowNames(tt), "    Email")
+		idx = rowIndex(rowNames(tt), "    Email")
+		click(idx, "Outdent")
+		assert.Contains(t, rowNames(tt), "  Email")
+
+		// copying and pasting
+		click(0, "Copy") // (which resets the selection)
+		md := tt.Clipboard().Read([]string{tt.MimeDataType()})
+		require.NotEmpty(t, md)
+		home := rowIndex(rowNames(tt), "Home")
+		tt.PasteAssign(md, home)
+		works := 0
+		for _, tk := range tasks {
+			if tk.Name == "Work" {
+				works++
+			}
+		}
+		assert.Equal(t, 2, works, "Home is assigned the copy of Work")
+		n := len(tasks)
+		m := NewScene()
+		tt.makeTreePasteMenu(m, md, -1, events.DropCopy, nil)
+		ButtonByText(m, "Insert at end").Send(events.Click)
+		assert.Len(t, tasks, n+1)
+		assert.Nil(t, ButtonByText(m, "Assign to"), "not for an index out of range")
+		assert.Equal(t, &tt.Items, tt.WidgetValue())
+
+		tt.SetReadOnly(true)
+		m = treeTableMenu(tt, 0)
+		assert.NotNil(t, ButtonByText(m, "View"))
+		assert.Nil(t, ButtonByText(m, "Delete"), "read-only")
+	}))
+}
+
+// rowIndex returns the index of the given name in the row names, or -1.
+func rowIndex(names []string, name string) int {
+	for i, n := range names {
+		if n == name {
+			return i
+		}
+	}
+	return -1
 }

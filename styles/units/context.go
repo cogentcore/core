@@ -179,6 +179,8 @@ func (uc *Context) Dots(un Units) float32 {
 		return uc.DPI / DpPerInch
 	case UnitDot:
 		return 1.0
+	case UnitAuto, UnitContent: // keywords, of no length
+		return 0
 	}
 	return uc.DPI
 }

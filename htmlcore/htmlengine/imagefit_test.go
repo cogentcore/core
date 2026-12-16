@@ -9,6 +9,7 @@ import (
 	"encoding/base64"
 	"image"
 	"image/png"
+	"strings"
 	"testing"
 
 	"cogentcore.org/core/core"
@@ -107,4 +108,61 @@ func TestImageMaxPercentInTable(t *testing.T) {
 		assert.InDelta(t, isz.X*250/970, isz.Y, 1.5, "with its aspect")
 		assert.False(t, sc.HasScroll[0], "no scrolling sideways")
 	})
+}
+
+// TestImageBlockAutoInWideCell tests the cartoon of a substack newsletter:
+// a block image of width: auto !important (over its width="550") and
+// max-width: 100%, in a cell of width="1456" in a table of width 100% in a
+// column of 550px. The width of the cell is its preferred width, narrowed
+// to fit the table, as in CSS (it widened the table to 1456px), and the
+// image is as wide as its image, up to its max-width, with its aspect
+// ratio (it filled the cell, at the height of its image: stretched).
+func TestImageBlockAutoInWideCell(t *testing.T) {
+	var buf bytes.Buffer
+	require.NoError(t, png.Encode(&buf, image.NewRGBA(image.Rect(0, 0, 1100, 780))))
+	uri := "data:image/png;base64," + base64.StdEncoding.EncodeToString(buf.Bytes())
+	img := `<img id="i" width="550" height="390" src="` + uri + `" style="display:block; height:auto; width:auto !important; max-width:100% !important; margin:0 auto">`
+	for _, tc := range []struct {
+		name, src string
+		maxW      float32 // the most width of the image, in px
+	}{
+		{"cell", `<div style="max-width:550px"><table width="100%"><tr><td></td><td id="cell" width="1456" style="text-align:center"><a style="display:block" href="x">` + img + `</a></td><td></td></tr></table></div>`, 550},
+		{"wide", `<div style="width:1600px">` + strings.Replace(img, "max-width:100% !important;", "", 1) + `</div>`, 1100},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			bd := core.NewBody()
+			sc := core.NewFrame(bd)
+			sc.Styler(func(s *styles.Style) {
+				s.Direction = styles.Column
+				s.Min.Set(units.Dp(800), units.Dp(600))
+				s.Max.Set(units.Dp(800), units.Dp(600))
+				s.Overflow.Set(styles.OverflowAuto)
+			})
+			require.NoError(t, ReadHTMLString(NewContext(), sc, tc.src))
+			byID := func(id string) *core.WidgetBase {
+				var w *core.WidgetBase
+				sc.WalkDown(func(k tree.Node) bool {
+					if wb := core.AsWidget(k); wb != nil && wb.Property("id") == id {
+						w = wb
+					}
+					return tree.Continue
+				})
+				return w
+			}
+			im := byID("i")
+			require.NotNil(t, im)
+			core.RenderImage(bd, func() {}, func() {
+				bd.AsyncLock()
+				defer bd.AsyncUnlock()
+				dp := bd.Styles.UnitContext.Dots(units.UnitDp)
+				sz := im.Geom.Size.Actual.Total.DivScalar(dp)
+				assert.LessOrEqual(t, sz.X, tc.maxW+1, "within its max-width or as wide as its image")
+				assert.Greater(t, sz.X, 0.9*tc.maxW, "nearly as wide")
+				assert.InDelta(t, 780.0/1100.0, sz.Y/sz.X, 0.01, "its aspect ratio")
+				if cell := byID("cell"); cell != nil {
+					assert.LessOrEqual(t, cell.Geom.Size.Actual.Total.X/dp, float32(551), "the cell fits its table")
+				}
+			})
+		})
+	}
 }

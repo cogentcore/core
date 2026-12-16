@@ -30,7 +30,7 @@ There are also two different values for each size, according to the box model:
 
 ![Box model](media/box-model.png)
 
-* **Content** represents the inner contents, which is what the style Min and Max values specify (unless [[doc:styles.Style.BoxSizing]] is [[doc:styles.BoxBorderBox]]), and has the height and width shown in the above figure.
+* **Content** represents the inner contents, which is what the style Min and Max values specify (unless [[doc:styles.Style.BorderBox]] is true), and has the height and width shown in the above figure.
 
 * **Total** represents the full size including the padding, border and margin spacing.
 
@@ -77,7 +77,7 @@ The following sections describe some details of the layout logic that matter whe
 
 `Max` is the maximum size of the content box, like `Min`, so the padding and border are added to it for the total size. A widget with `Grow` grows up to its `Max` content size, and if it is allocated more than that, the extra space around it is used for its alignment within its allocation (see [[#positioning]]).
 
-With a [[doc:styles.Style.BoxSizing]] of [[doc:styles.BoxBorderBox]], `Min` and `Max` instead include the padding and border, as with `box-sizing: border-box` in CSS.
+With [[doc:styles.Style.BorderBox]], `Min` and `Max` instead include the padding and border, as with `box-sizing: border-box` in CSS.
 
 ### Growing within frames that do not grow
 
@@ -109,13 +109,13 @@ A frame with an [[doc:styles.Style.Overflow]] of [[doc:styles.OverflowAuto]] get
 
 ### Positioned widgets
 
-A widget with a [[doc:styles.Style.Position]] other than the default [[doc:styles.PositionStatic]] is positioned by its [[doc:styles.Style.Inset]], like the `position` property of CSS:
+A widget with a [[doc:styles.Style.Position]] other than the default [[doc:styles.PositionInParent]] is positioned by its [[doc:styles.Style.Inset]], like the `position` property of CSS:
 
 * [[doc:styles.PositionRelative]] is laid out normally, and then offset by its inset in the `Position` pass, without changing the layout of the widgets around it.
 
-* [[doc:styles.PositionAbsolute]] is out of the flow of the layout of its parent: it is sized like the other children, but takes no space in its parent, and is positioned by its inset relative to its _containing block_, which is the nearest widget that it is in that is not static (or that scrolls). If both opposite sides of its inset are set (as in [[doc:styles.Style.InsetSet]]), it fills the space between them in that dimension.
+* [[doc:styles.PositionContainer]] is out of the flow of the layout of its parent: it is sized like the other children, but takes no space in its parent, and is positioned by its inset relative to its _containing block_, which is the nearest widget that it is in that is not static (or that scrolls). If both opposite sides of its inset are set (as in [[doc:styles.Style.InsetSet]]), it fills the space between them in that dimension.
 
-* [[doc:styles.PositionFixed]] is like absolute, but relative to the scene, so that it does not scroll.
+* [[doc:styles.PositionScene]] is like absolute, but relative to the scene, so that it does not scroll.
 
 ### Floats
 

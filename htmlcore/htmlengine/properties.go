@@ -291,8 +291,9 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 		}
 		return op(func(st *cssState, s, ps *styles.Style) {
 			if prop == "width" {
-				// as wide as its content on one line (see styles.MaxContentWidth)
-				s.MaxContentWidth = lval == "max-content"
+				// as wide as its content on one line (see styles.Style.Min),
+				// set after the sizes (see resolver.sizes)
+				st.maxContent = lval == "max-content"
 			}
 			if prop == "height" { // the height of its content (as for a modal dialog)
 				st.heightFit = strings.Contains(lval, "fit-content") || lval == "max-content" || lval == "min-content"
@@ -300,16 +301,16 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 			st.setSize(prop, st.env.LengthPtr(lval, pct))
 		})
 	case "position":
-		pos := styles.PositionStatic
+		pos := styles.PositionInParent
 		switch lval {
 		case "sticky":
 			pos = styles.PositionSticky
 		case "relative":
 			pos = styles.PositionRelative
 		case "absolute":
-			pos = styles.PositionAbsolute
+			pos = styles.PositionContainer
 		case "fixed":
-			pos = styles.PositionFixed
+			pos = styles.PositionScene
 		}
 		return op(func(st *cssState, s, ps *styles.Style) { s.Position = pos })
 	case "top", "right", "bottom", "left":
@@ -381,7 +382,7 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 			st.zeroScale = zero // (see resolve)
 		})
 	case "container-type", "container", "contain":
-		c := styles.ContainNone
+		var c styles.XY[bool]
 		v := lval
 		if prop == "container" { // name / type
 			_, v, _ = strings.Cut(lval, "/")
@@ -389,14 +390,12 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 		for f := range strings.FieldsSeq(v) {
 			switch f {
 			case "size", "strict":
-				c = styles.ContainSize
+				c.Set(true)
 			case "inline-size":
-				if c == styles.ContainNone {
-					c = styles.ContainInlineSize
-				}
+				c.X = true
 			}
 		}
-		return op(func(st *cssState, s, ps *styles.Style) { s.Contain = c })
+		return op(func(st *cssState, s, ps *styles.Style) { s.SizeAsEmpty = c })
 	case "contain-intrinsic-width", "contain-intrinsic-height", "contain-intrinsic-size":
 		// the lengths of the values, without auto (the size that a box
 		// last had, which is the length until it is laid out); none is no size
@@ -782,10 +781,10 @@ func setInset(env *css.LengthEnv, s *styles.Style, i int, v string) {
 		pct = units.UnitPh
 	}
 	l, ok := env.Length(v, pct)
-	css.SetSide(&s.InsetSet, i, ok)
-	if ok {
-		css.SetValueSide(&s.Inset, i, l)
+	if !ok {
+		l = units.Auto()
 	}
+	css.SetValueSide(&s.Inset, i, l)
 }
 
 func setMargin(st *cssState, i int, v string) {

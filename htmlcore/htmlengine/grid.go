@@ -319,7 +319,7 @@ func (c *Context) spanStyle(env *css.LengthEnv, kn *html.Node, s *styles.Style, 
 		}
 		width -= m.Value
 	}
-	s.BoxSizing = styles.BoxBorderBox
+	s.BorderBox = true
 	s.Min.X, s.Max.X = units.Dp(width), units.Dp(width)
 	s.Grow.X, s.Shrink.X = 0, 0
 }
@@ -348,8 +348,8 @@ func (c *Context) noAutoMin(kn *html.Node) bool {
 // tracks not size them (see [Context.noAutoMin]): the tracks share the
 // width by their fr, and it overflows them.
 func containFlexible(s *styles.Style, tracks []string, noMin bool) {
-	if noMin && s.Contain == styles.ContainNone && !slices.ContainsFunc(tracks, func(t string) bool { return !strings.HasSuffix(t, "fr") }) {
-		s.Contain = styles.ContainInlineSize
+	if noMin && !s.SizeAsEmpty.X && !slices.ContainsFunc(tracks, func(t string) bool { return !strings.HasSuffix(t, "fr") }) {
+		s.SizeAsEmpty.X = true
 	}
 }
 
@@ -364,7 +364,7 @@ func gridTrackStyle(env *css.LengthEnv, s *styles.Style, track string, flexible 
 		mn, mx, _ := strings.Cut(inner, ",")
 		mx = strings.TrimSpace(mx)
 		if strings.HasSuffix(mx, "fr") || mx == "auto" {
-			if mn = strings.TrimSpace(mn); (mn == "0" || mn == "0px") && s.Contain == styles.ContainNone {
+			if mn = strings.TrimSpace(mn); (mn == "0" || mn == "0px") && !s.SizeAsEmpty.X {
 				// the content of a cell does not size its track, so the
 				// tracks share the width by their fr (as the cells of the
 				// repository grid of github.com, whose hidden panels
@@ -372,7 +372,7 @@ func gridTrackStyle(env *css.LengthEnv, s *styles.Style, track string, flexible 
 				// it (as the documentation of pkg.go.dev, in minmax(0,
 				// auto), whose long lines of code made the page wider than
 				// the window), and it overflows them
-				s.Contain = styles.ContainInlineSize
+				s.SizeAsEmpty.X = true
 			}
 			if mn != "0" && mn != "0px" && mn != "auto" {
 				if l, ok := env.Length(mn, units.UnitPw); ok {
@@ -381,14 +381,14 @@ func gridTrackStyle(env *css.LengthEnv, s *styles.Style, track string, flexible 
 					// empty, which was narrower, so that the header was to
 					// the left of where it is in browsers)
 					s.Min.X = l
-					s.BoxSizing = styles.BoxBorderBox
+					s.BorderBox = true
 				}
 			}
 			track = mx
 		} else if l, ok := env.Length(mx, units.UnitPw); ok {
 			s.Grow.X, s.Shrink.X = 1, 1
 			s.Max.X = l
-			s.BoxSizing = styles.BoxBorderBox
+			s.BorderBox = true
 			return
 		}
 	}
@@ -399,7 +399,7 @@ func gridTrackStyle(env *css.LengthEnv, s *styles.Style, track string, flexible 
 		return
 	}
 	if l, ok := env.Length(track, units.UnitPw); ok {
-		s.BoxSizing = styles.BoxBorderBox
+		s.BorderBox = true
 		// a length or a percentage of the grid is the width of the track,
 		// which its content does not narrow (as the 21.5% navigation of
 		// pkg.go.dev, beside documentation with wide lines of code)

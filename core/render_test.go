@@ -12,6 +12,8 @@ import (
 	"cogentcore.org/core/colors/gradient"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/abilities"
+	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
@@ -322,3 +324,79 @@ func TestAsyncLockIfShown(t *testing.T) {
 	rc.Unlock()
 	assert.False(t, lockIfShown(bt), "closed")
 }
+
+type benchTableStruct struct {
+	Icon  icons.Icon
+	Age   int
+	Score float32
+	Name  string
+	File  Filename
+}
+
+// Note: MUST remove "go" in renderwindow.go call to w.renderAsync!
+func BenchmarkTable(bm *testing.B) {
+	b := NewBody()
+	table := make([]benchTableStruct, 50)
+	NewTable(b).SetSlice(&table)
+	b.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(1280), units.Dp(720))
+	})
+	AssertRender(bm, b, "table/benchmark", Locked(b, func() {
+		w := b.Scene.RenderWindow()
+		for range bm.N {
+			b.Scene.NeedsRender()
+			w.renderWindow() // Note: MUST remove "go" in renderwindow.go call to w.renderAsync!
+		}
+	}))
+	if !profileRenderBench {
+		return
+	}
+	AssertRender(bm, b, "table/profile", Locked(b, func() {
+		w := b.Scene.RenderWindow()
+		// startCPUMemoryProfile()
+		startTargetedProfile()
+		for range 200 {
+			b.Scene.NeedsRender()
+			w.renderWindow() // Note: MUST remove "go" in renderwindow.go call to w.renderAsync!
+		}
+		endTargetedProfile()
+		// endCPUMemoryProfile()
+	}))
+}
+
+// Note: MUST remove "go" in renderwindow.go call to w.renderAsync!
+func BenchmarkForm(bm *testing.B) {
+	b := NewBody()
+	s := styles.NewStyle()
+	s.SetState(true, states.Active)
+	s.SetAbilities(true, abilities.Checkable)
+	NewForm(b).SetStruct(s)
+	b.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(1280), units.Dp(720))
+	})
+	AssertRender(bm, b, "form/benchmark", Locked(b, func() {
+		w := b.Scene.RenderWindow()
+		for range bm.N {
+			b.Scene.NeedsRender()
+			w.renderWindow() // Note: MUST remove "go" in renderwindow.go call to w.renderAsync!
+		}
+	}))
+	if !profileRenderBench {
+		return
+	}
+	AssertRender(bm, b, "form/profile", Locked(b, func() {
+		w := b.Scene.RenderWindow()
+		// startCPUMemoryProfile()
+		startTargetedProfile()
+		for range 200 {
+			b.Scene.NeedsRender()
+			w.renderWindow() // Note: MUST remove "go" in renderwindow.go call to w.renderAsync!
+		}
+		endTargetedProfile()
+		// endCPUMemoryProfile()
+	}))
+}
+
+// profileRenderBench is whether the render benchmarks also profile the
+// rendering (set it to true to do so).
+var profileRenderBench = false

@@ -105,7 +105,7 @@ const (
 // layout is independent of the content that scrolls under it), and not under
 // the widgets that it is in (of a negative z-index).
 func (wb *WidgetBase) isLayerRoot() bool {
-	return wb.Styles.Position == styles.PositionFixed && wb.Styles.ZIndex >= 0
+	return wb.Styles.Position == styles.PositionScene && wb.Styles.ZIndex >= 0
 }
 
 // layerStart is called by [WidgetBase.StartRender] while the scene is

@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"unicode"
@@ -29,6 +30,7 @@ import (
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/text/textpos"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // checkDisplaySync checks that the display of the editor is that of its
@@ -156,11 +158,21 @@ func TestEditorDisplaySyncFuzz(t *testing.T) {
 		core.DebugSettings.TextDisplayCheck = prevCheck
 		assert.NotContains(t, logBuf.String(), "the display is not that of the text")
 	}()
-	seeds := 40
-	if testing.Short() {
-		seeds = 4
+	// 4 seeds by default: all 40 with TEXTCORE_FUZZ=1, or one with
+	// TEXTCORE_FUZZ_SEED=n (as to reproduce a failure)
+	seeds := []int{0, 1, 2, 3}
+	if os.Getenv("TEXTCORE_FUZZ") != "" {
+		seeds = make([]int, 40)
+		for i := range seeds {
+			seeds[i] = i
+		}
 	}
-	for seed := range seeds {
+	if s := os.Getenv("TEXTCORE_FUZZ_SEED"); s != "" {
+		n, err := strconv.Atoi(s)
+		require.NoError(t, err)
+		seeds = []int{n}
+	}
+	for _, seed := range seeds {
 		rnd := rand.New(rand.NewSource(int64(seed)))
 		spellOn := seed%2 == 1 // the image is compared without spelling marks
 		width := float32(40 + rnd.Intn(30))
@@ -264,11 +276,19 @@ func TestEditorDisplaySyncFuzz(t *testing.T) {
 		}
 		var cursor textpos.Pos
 		var spos float32
+		// the markup of all of the text, as for the fresh one, which is
+		// waited for, as it is done in the background
+		var markup func()
 		steps = append(steps, func() {
 			b.AsyncLock()
 			defer b.AsyncUnlock()
+			markup = waitMarkup(t, &ed.Base) // (only now: it takes no more inputs than it holds)
+		}, func() {
+			markup() // (not locked: it waits for the event loop)
+		}, func() {
+			b.AsyncLock()
+			defer b.AsyncUnlock()
 			cursor, spos = ed.CursorPos, ed.scrollPos
-			ed.Lines.ReMarkup() // as for the fresh one
 		})
 		img := core.RenderImage(b, steps...)
 		if failed {

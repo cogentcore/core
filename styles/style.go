@@ -29,66 +29,121 @@ import (
 // and likewise for all sub-styles as fields here.
 
 // Style contains all of the style properties used for GUI widgets.
+// The layout properties come first, followed by those of rendering.
+// They are based on those of CSS, which the CSS section of the comment
+// of each describes the mapping to.
 type Style struct { //types:add
 
 	// State holds style-relevant state flags, for convenient styling access,
 	// given that styles typically depend on element states.
+	//
+	// CSS: the pseudo-classes of the state, as :hover, :focus, :active,
+	// :checked and :disabled.
 	State states.States
 
 	// Abilities specifies the abilities of this element, which determine
 	// which kinds of states the element can express.
 	// This is used by the system/events system.  Putting this info next
 	// to the State info makes it easy to configure and manage.
+	//
+	// CSS: none (determined by the type of an element in HTML, as a link
+	// or a button being clickable and focusable).
 	Abilities abilities.Abilities
 
-	// the cursor to switch to upon hovering over the element (inherited)
-	Cursor cursors.Cursor
-
-	// Padding is the transparent space around central content of box,
-	// which is _included_ in the size of the standard box rendering.
-	Padding sides.Values `display:"inline"`
-
-	// Margin is the outer-most transparent space around box element,
-	// which is _excluded_ from standard box rendering.
-	Margin sides.Values `display:"inline"`
-
-	// Display controls how items are displayed, in terms of layout
+	// Display is how the element lays out its children (as a [Flex] row
+	// or column, a [Grid], or [Stacked] on top of each other), or
+	// [DisplayNone] for an element that is not displayed.
+	//
+	// CSS: display (flex, grid, none); the block and inline layouts of
+	// CSS are made of [Flex] columns and rows that wrap.
 	Display Displays
 
 	// Direction specifies the way in which elements are laid out, or
 	// the dimension on which an element is longer / travels in.
+	//
+	// CSS: flex-direction.
 	Direction Directions
 
 	// Wrap causes elements to wrap around in the CrossAxis dimension
 	// to fit within sizing constraints.
+	//
+	// CSS: flex-wrap: wrap.
 	Wrap bool
 
 	// Justify specifies the distribution of elements along the main axis,
 	// i.e., the same as Direction, for Flex Display.  For Grid, the main axis is
 	// given by the writing direction (e.g., Row-wise for latin based languages).
+	//
+	// CSS: justify-content, justify-items and justify-self.
 	Justify AlignSet `display:"inline"`
 
 	// Align specifies the cross-axis alignment of elements, orthogonal to the
 	// main Direction axis. For Grid, the cross-axis is orthogonal to the
 	// writing direction (e.g., Column-wise for latin based languages).
+	//
+	// CSS: align-content, align-items and align-self.
 	Align AlignSet `display:"inline"`
 
 	// Min is the minimum size of the actual content, exclusive of additional space
 	// from padding, border, margin; 0 = default is sum of Min for all content
 	// (which _includes_ space for all sub-elements).
-	// This is equivalent to the Basis for the CSS flex styling model.
+	// It is also the size that the element starts from, unless it has a
+	// [Style.Basis], which it can shrink from to its Min.
+	// A Min width of [units.Content] is the width of its content without
+	// wrapping (its preferred width), whatever the width that it is given,
+	// which it then overflows (as a ticker of items in a row that scrolls).
+	//
+	// CSS: min-width and min-height, and also width and height, which an
+	// element starts from (a fixed width sets both Min and Max). A Min width
+	// of [units.Content] is a width of max-content.
 	Min units.XY `display:"inline"`
 
 	// Max is the maximum size of the actual content, exclusive of additional space
-	// from padding, border, margin; 0 = default provides no Max size constraint
+	// from padding, border, margin; 0 = default provides no Max size constraint.
+	// A Max width of [units.Content] is the Min width, unless the width
+	// that the content needs (its min-content width) is larger, as which it
+	// is then as wide as that.
+	//
+	// CSS: max-width and max-height (and width and height, with Min). A Max
+	// width of [units.Content] is the width of a table with an automatic
+	// layout, which is as wide as its cells need to be when they are wider
+	// than it.
 	Max units.XY `display:"inline"`
+
+	// Basis, if positive, is the size that the element starts from: its
+	// preferred size, from which it grows (by Grow) and shrinks (by Shrink)
+	// down to the min-content size of its content (and not below Min).
+	// A row that wraps needs room for it in a line. Unlike Min, it is not
+	// a minimum. It is of the border box for [Style.BorderBox].
+	// Only the X (width) dimension is currently supported, as for Shrink.
+	//
+	// CSS: flex-basis (the hypothetical main size of a flex item), and the
+	// width of a table cell, which its column is narrowed from to fit its
+	// table.
+	Basis units.XY `display:"inline"`
 
 	// Grow is the proportional amount that the element can grow (stretch)
 	// if there is more space available.  0 = default = no growth.
 	// Extra available space is allocated as: Grow / sum (all Grow).
 	// Important: grow elements absorb available space and thus are not
 	// subject to alignment (Center, End).
+	//
+	// CSS: flex-grow (in the main axis), and align-self: stretch (in the
+	// cross axis); a block in CSS grows to the width of its parent.
 	Grow math32.Vector2
+
+	// Shrink is the proportional amount that the element shrinks in width,
+	// from its preferred width toward its min-content width, if there is less
+	// space available. Every element that can be narrower than its preferred
+	// width (such as wrapping text) shrinks: 0 = default = a factor of 1.
+	// In a row or a grid, the columns are narrowed in proportion to Shrink
+	// and their width, to fit within the frame, and an element in a column
+	// is at most as wide as the column. Elements that wrap their content
+	// (such as text) then wrap it within their width.
+	// Only the X (width) dimension is currently supported.
+	//
+	// CSS: flex-shrink.
+	Shrink math32.Vector2
 
 	// GrowWrap is a special case for Text elements where it grows initially
 	// in the horizontal axis, so that its text is wrapped and aligned within
@@ -98,18 +153,267 @@ type Style struct { //types:add
 	// not need this, as it starts out at its preferred width (its width on one
 	// line), so it is only set for text with other alignments (such as
 	// centered). Do NOT set this for non-Text elements.
+	//
+	// CSS: none (text in CSS is laid out in the width of its block).
 	GrowWrap bool
 
-	// Shrink is the proportional amount that the element shrinks in width,
-	// from its preferred width toward its min-content width, if there is less
-	// space available, as in the CSS flex-shrink property. Every element that
-	// can be narrower than its preferred width (such as wrapping text) shrinks:
-	// 0 = default = a factor of 1. In a row or a grid, the columns are narrowed
-	// in proportion to Shrink and their width, to fit within the frame, and an
-	// element in a column is at most as wide as the column. Elements that
-	// wrap their content (such as text) then wrap it within their width.
-	// Only the X (width) dimension is currently supported.
-	Shrink math32.Vector2
+	// Overflow determines how to handle overflowing content in a layout.
+	// Default is OverflowVisible.  Set to OverflowAuto to enable scrollbars.
+	//
+	// CSS: overflow-x and overflow-y.
+	Overflow XY[Overflows]
+
+	// Padding is the transparent space around central content of box,
+	// which is _included_ in the size of the standard box rendering.
+	//
+	// CSS: padding.
+	Padding sides.Values `display:"inline"`
+
+	// Margin is the outer-most transparent space around box element,
+	// which is _excluded_ from standard box rendering. Auto margins
+	// ([units.Auto]) center a positioned element between its insets
+	// (see [Style.Inset]).
+	//
+	// CSS: margin (in CSS, auto margins also align blocks in the layout,
+	// which [Style.Align] does here).
+	Margin sides.Values `display:"inline"`
+
+	// Gap is the extra space added between the elements in the layout.
+	//
+	// CSS: column-gap and row-gap (gap).
+	Gap units.XY `display:"inline"`
+
+	// ScrollbarWidth is the width of layout scrollbars. It defaults
+	// to [DefaultScrollbarWidth], and it is inherited.
+	//
+	// CSS: scrollbar-width (as a length, instead of auto or thin).
+	ScrollbarWidth units.Value
+
+	// FixedSpacing is whether the spacing of the element (its margin,
+	// padding and gap) is fixed: not scaled by the Spacing setting of the app
+	// (see core.AppearanceSettingsData.Spacing), as for the elements of
+	// web pages, whose spacing is that of their CSS. (The FontSize
+	// setting still applies.)
+	//
+	// CSS: none (set for all of the elements of web pages).
+	FixedSpacing bool
+
+	// SizeAsEmpty is, for each dimension (X, Y), whether the element is
+	// sized in it as if it were empty: by its Min, padding and border, and
+	// as it grows or shrinks in its parent, not by its children, which
+	// overflow it instead of making it larger. Its children are still laid
+	// out and rendered in it, within its size. This is how a block in a web
+	// page is as wide as its parent, whatever the width of its content.
+	//
+	// CSS: the size containment of the contain property: contain:
+	// inline-size (X) and size (X and Y), as container-type sets for
+	// container queries (the other kinds of containment of CSS are not
+	// supported). It is also set for blocks of an auto width, which are
+	// as wide as their containing block in CSS.
+	SizeAsEmpty XY[bool] `display:"inline"`
+
+	// ZIndex orders the rendering of widgets that are not [PositionInParent],
+	// or that are and have a ZIndex other than 0: they are rendered after the
+	// other children of their parent (on top of them), in increasing order of
+	// ZIndex, except that those with a negative ZIndex are rendered first.
+	//
+	// CSS: z-index (which also applies to the flex and grid items of CSS
+	// that are not positioned).
+	ZIndex int
+
+	// Position is the way that the widget is positioned. The default,
+	// [PositionInParent], is in the layout of its parent; the others are
+	// positioned by [Style.Inset] (see [Positions]). It applies in any
+	// [Style.Display] of the parent.
+	//
+	// CSS: position (static, relative, absolute, fixed and sticky are
+	// [PositionInParent], [PositionRelative], [PositionContainer],
+	// [PositionScene] and [PositionSticky]).
+	Position Positions
+
+	// Inset has the offsets (top, right, bottom, left) of the edges of
+	// a widget that is not [PositionInParent] from those of its containing
+	// block ([PositionContainer], [PositionScene]), or from its position in
+	// the layout ([PositionRelative]). A side that is [units.Auto] (the
+	// default) is not set: the size or the position in the layout of the
+	// widget determine its position there (see [Style.InsetSet]). A widget
+	// with both of its insets set in a dimension (as left and right) and
+	// both of its margins in it auto keeps its own size in it, centered
+	// between them, instead of being stretched to them (as a modal dialog,
+	// centered in the window; see [Style.InsetCenter]).
+	//
+	// CSS: top, right, bottom and left (inset).
+	Inset sides.Values `display:"inline"`
+
+	// Translate moves the widget from its position by this offset when it
+	// is rendered, without changing the layout. Percentages of the element
+	// width and height ([units.UnitEw], [units.UnitEh]) are of its own size.
+	//
+	// CSS: the translate of the transform property.
+	Translate units.XY `display:"inline"`
+
+	// Rotate rotates the rendering of the widget by this angle in degrees
+	// (clockwise) around its center, without changing the layout.
+	//
+	// CSS: the rotate of the transform property.
+	Rotate float32
+
+	// AspectRatio, if positive, is the ratio of the width to the height of
+	// the element, from which its height follows its width when its height
+	// is not set (by its Min); its content can still make it higher. It is
+	// of the content box, or of the border box for [Style.BorderBox].
+	//
+	// CSS: aspect-ratio.
+	AspectRatio float32
+
+	// Zoom, if positive, is a factor that all of the absolute sizes of the
+	// widget (as dp, px, and pt, and its font sizes) are multiplied by,
+	// as the DPI of its [units.Context] is. It is inherited, as for zooming
+	// the content of a frame (as a page in a web browser). Zero is 1.
+	//
+	// CSS: zoom.
+	Zoom float32
+
+	// Float makes the widget float to the left or right of its parent:
+	// it is out of the flow of the layout of its parent (a column), and the
+	// widgets after it that start beside it are narrowed to be beside it.
+	//
+	// CSS: float.
+	Float Floats
+
+	// Clear moves the widget down below the widgets before it that float
+	// on the given sides.
+	//
+	// CSS: clear.
+	Clear Clears
+
+	// NoClip is whether the children of the widget are not clipped to its
+	// content box: they are clipped by the nearest widget that it is in that
+	// does clip (or scrolls) instead.
+	//
+	// CSS: overflow: visible, for which the content that overflows an
+	// element is shown (which is clipped by its frame here otherwise, even
+	// with [OverflowVisible]).
+	NoClip bool
+
+	// BorderBox is whether the Min, Max and Basis sizes include the
+	// padding and border (the border box), instead of being of the content
+	// alone (the default).
+	//
+	// CSS: box-sizing: border-box.
+	BorderBox bool
+
+	// Columns is, for a [Grid], the number of columns: the elements are
+	// placed in rows of this many cells. If it is 0, the grid is about
+	// square: the square root of the number of elements.
+	//
+	// CSS: grid-template-columns (the number of its tracks, whose widths
+	// follow from the elements in them and their Min, Grow and Basis).
+	Columns int
+
+	// ColSpan is the number of sequential columns that this element
+	// occupies within a grid layout.
+	//
+	// CSS: grid-column: span n (and the colspan of a table cell).
+	ColSpan int
+
+	// RowSpan is the number of sequential rows that this element occupies
+	// within a grid layout. The cells after it in the rows below it are
+	// placed in the columns after it.
+	//
+	// CSS: grid-row: span n (and the rowspan of a table cell).
+	RowSpan int
+
+	// IconSize specifies the size of icons in this widget, if it has icons.
+	// The default icon size is 1em for X and Y. This is inherited.
+	//
+	// CSS: none (icons in CSS are images or fonts, sized as those).
+	IconSize units.XY `display:"inline"`
+
+	// ObjectFit is, for a replaced object (an image, video, etc) or a
+	// background image, the way in which the object is fit into the
+	// element.
+	//
+	// CSS: object-fit (and background-size for a background image).
+	ObjectFit ObjectFits
+
+	// ObjectPosition is, for a replaced object (an image, video, etc) or a
+	// background image, the X,Y position of the object within the space
+	// allocated for it (see ObjectFit).
+	//
+	// CSS: object-position (and background-position).
+	ObjectPosition units.XY
+
+	// Border is a rendered border around the element.
+	//
+	// CSS: border (its width, style, color and radius).
+	Border Border
+
+	// MaxBorder is the largest border that will ever be rendered
+	// around the element, the size of which is used for computing
+	// the effective margin to allocate for the element.
+	//
+	// CSS: none (the layout of CSS changes with the border).
+	MaxBorder Border
+
+	// BoxShadow is the box shadows to render around box (can have multiple).
+	//
+	// CSS: box-shadow.
+	BoxShadow []Shadow
+
+	// MaxBoxShadow contains the largest shadows that will ever be rendered
+	// around the element, the size of which are used for computing the
+	// effective margin to allocate for the element.
+	//
+	// CSS: none.
+	MaxBoxShadow []Shadow
+
+	// BoxShadowOutside is whether the box shadows are outside of the
+	// layout of the element: no space is allocated for them around it
+	// (they are not in its effective margin), and they are rendered around
+	// its box, outside of its bounds.
+	//
+	// CSS: box-shadow, which is always outside of the layout.
+	BoxShadowOutside bool
+
+	// Color specifies the text / content color, and it is inherited.
+	//
+	// CSS: color.
+	Color image.Image
+
+	// Background specifies the background of the element. It is not inherited,
+	// and it is nil (transparent) by default.
+	//
+	// CSS: background-color and background-image.
+	Background image.Image
+
+	// Opacity is the alpha value between 0 and 1 to apply to the
+	// foreground and background of this element and all of its children.
+	//
+	// CSS: opacity.
+	Opacity float32
+
+	// StateLayer, if above zero, indicates to create a state layer over
+	// the element with this much opacity (on a scale of 0-1) and the
+	// color Color (or StateColor if it defined). It is automatically
+	// set based on State, but can be overridden in stylers.
+	//
+	// CSS: none (as the state layers of Material Design).
+	StateLayer float32
+
+	// StateColor, if not nil, is the color to use for the StateLayer
+	// instead of Color. If you want to disable state layers
+	// for an element, do not use this; instead, set StateLayer to 0.
+	//
+	// CSS: none.
+	StateColor image.Image
+
+	// ActualBackground is the computed actual background rendered for the element,
+	// taking into account its Background, Opacity, StateLayer, and parent
+	// ActualBackground. It is automatically computed and should not be set manually.
+	//
+	// CSS: none (computed).
+	ActualBackground image.Image `display:"-"`
 
 	// RenderBox determines whether to render the standard box model for the element.
 	// This is typically necessary for most elements and helps prevent text, border,
@@ -121,7 +425,10 @@ type Style struct { //types:add
 	// If you want to overlay widgets on top of each other, you might want
 	// to use RenderBox so that the widget(s) on top do not fully obscure
 	// the widgets below. (To place widgets on top of each other,
-	// set [Style.Display] = [Custom] on the parent widget).
+	// position them with [Style.Position] = [PositionContainer] in a
+	// parent with [PositionRelative].)
+	//
+	// CSS: none.
 	RenderBox bool
 
 	// FillMargin determines is whether to fill the margin with
@@ -132,223 +439,39 @@ type Style struct { //types:add
 	// is fully managed by something that is guaranteed to render the
 	// appropriate background color for the element. It is irrelevant if RenderBox
 	// is false.
+	//
+	// CSS: none.
 	FillMargin bool
-
-	// Overflow determines how to handle overflowing content in a layout.
-	// Default is OverflowVisible.  Set to OverflowAuto to enable scrollbars.
-	Overflow XY[Overflows]
-
-	// For layouts, extra space added between elements in the layout.
-	Gap units.XY `display:"inline"`
-
-	// For grid layouts, the number of columns to use.
-	// If > 0, number of rows is computed as N elements / Columns.
-	// Used as a constraint in layout if individual elements
-	// do not specify their row, column positions
-	Columns int
-
-	// If this object is a replaced object (image, video, etc)
-	// or has a background image, ObjectFit specifies the way
-	// in which the replaced object should be fit into the element.
-	ObjectFit ObjectFits
-
-	// If this object is a replaced object (image, video, etc)
-	// or has a background image, ObjectPosition specifies the
-	// X,Y position of the object within the space allocated for
-	// the object (see ObjectFit).
-	ObjectPosition units.XY
-
-	// Border is a rendered border around the element.
-	Border Border
-
-	// MaxBorder is the largest border that will ever be rendered
-	// around the element, the size of which is used for computing
-	// the effective margin to allocate for the element.
-	MaxBorder Border
-
-	// BoxShadow is the box shadows to render around box (can have multiple)
-	BoxShadow []Shadow
-
-	// MaxBoxShadow contains the largest shadows that will ever be rendered
-	// around the element, the size of which are used for computing the
-	// effective margin to allocate for the element.
-	MaxBoxShadow []Shadow
-
-	// ContentMinWidth is whether the width of the element is at least the
-	// min-content width of its content, even over its Max width, as for the
-	// width of a table in CSS (with an automatic layout), which is as wide
-	// as its cells need to be when they are wider than it.
-	ContentMinWidth bool
-
-	// MaxContentWidth is whether the width of the element is the width of
-	// its content without wrapping (its preferred width), whatever the width
-	// that it is given, which it then overflows, as for a width of
-	// max-content in CSS (as a ticker of items in a row that scrolls).
-	MaxContentWidth bool
-
-	// FixedSpacing is whether the spacing of the element (its margin,
-	// padding and gap) is fixed: not scaled by the Spacing setting of the app
-	// (see core.AppearanceSettingsData.Spacing), as for the elements of
-	// web pages, whose spacing is that of their CSS. (The FontSize
-	// setting still applies.)
-	FixedSpacing bool
-
-	// FlexBasis, if positive, is the width that the widget starts from in a
-	// row that wraps, which its line needs room for (down to its min-content
-	// width), instead of its preferred width, as the flex-basis of CSS (as
-	// the hypothetical main size of a flex item). It grows and shrinks from
-	// there by Grow and Shrink, as usual.
-	FlexBasis units.Value
-
-	// AspectRatio, if positive, is the ratio of the width to the height of
-	// the element, from which its height follows its width when its height
-	// is not set (by its Min), as the aspect-ratio property of CSS (its
-	// content can still make it higher). It is of the content box, or of
-	// the border box for [BoxBorderBox].
-	AspectRatio float32
-
-	// Contain is the dimensions in which the size of the element does not
-	// depend on its content, as the size containment of CSS (for container
-	// queries, which are of the size of the container, so its content
-	// cannot change it).
-	Contain Containments
-
-	// BoxShadowOutside is whether the box shadows are outside of the
-	// layout of the element, as in CSS: no space is allocated for them
-	// around it (they are not in its effective margin), and they are
-	// rendered around its box, outside of its bounds.
-	BoxShadowOutside bool
-
-	// Color specifies the text / content color, and it is inherited.
-	Color image.Image
-
-	// Background specifies the background of the element. It is not inherited,
-	// and it is nil (transparent) by default.
-	Background image.Image
-
-	// alpha value between 0 and 1 to apply to the foreground and background
-	// of this element and all of its children.
-	Opacity float32
-
-	// Zoom, if positive, is a factor that all of the absolute sizes of the
-	// widget (as dp, px, and pt, and its font sizes) are multiplied by,
-	// as the DPI of its [units.Context] is. It is inherited, as for zooming
-	// the content of a frame (as a page in a web browser). Zero is 1.
-	Zoom float32
-
-	// StateLayer, if above zero, indicates to create a state layer over
-	// the element with this much opacity (on a scale of 0-1) and the
-	// color Color (or StateColor if it defined). It is automatically
-	// set based on State, but can be overridden in stylers.
-	StateLayer float32
-
-	// StateColor, if not nil, is the color to use for the StateLayer
-	// instead of Color. If you want to disable state layers
-	// for an element, do not use this; instead, set StateLayer to 0.
-	StateColor image.Image
-
-	// ActualBackground is the computed actual background rendered for the element,
-	// taking into account its Background, Opacity, StateLayer, and parent
-	// ActualBackground. It is automatically computed and should not be set manually.
-	ActualBackground image.Image
 
 	// VirtualKeyboard is the virtual keyboard to display, if any,
 	// on mobile platforms when this element is focused. It is not
 	// used if the element is read only.
+	//
+	// CSS: none (the inputmode attribute of HTML).
 	VirtualKeyboard VirtualKeyboards
 
-	// Pos is used for the position of the widget if the parent frame
-	// has [Style.Display] = [Custom].
-	Pos units.XY `display:"inline"`
+	// Cursor is the cursor to switch to upon hovering over the element.
+	// It is inherited.
+	//
+	// CSS: cursor.
+	Cursor cursors.Cursor
 
-	// Position is the way that the widget is positioned, as with the
-	// position property of CSS. The default, [PositionStatic], is in the
-	// layout of its parent. See [Positions] for the others, which are
-	// positioned by [Style.Inset].
-	Position Positions
-
-	// Inset has the offsets (top, right, bottom, left) of the edges of
-	// a widget that is not [PositionStatic] from those of its containing
-	// block ([PositionAbsolute], [PositionFixed]), or from its position in
-	// the layout ([PositionRelative]), for the sides in [Style.InsetSet].
-	Inset sides.Values `display:"inline"`
-
-	// InsetSet has the sides of [Style.Inset] that are set, as opposed to
-	// auto (the default), for which the size or the position in the layout
-	// of the widget determine its position.
-	InsetSet sides.Sides[bool] `display:"inline"`
-
-	// InsetCenter is, for each dimension (X, Y), whether a widget that is
-	// not [PositionStatic] and has both of its insets set in it (as left
-	// and right) keeps its own size in it, centered between them, instead
-	// of being stretched to them, as for auto margins of an element with a
-	// definite size in CSS (as a modal dialog, centered in the window).
-	InsetCenter [2]bool
-
-	// Translate moves the widget from its position by this offset when it
-	// is rendered, without changing the layout, as the translate of the
-	// transform property of CSS. Percentages of the element width and
-	// height ([units.UnitEw], [units.UnitEh]) are of its own size.
-	Translate units.XY `display:"inline"`
-
-	// Rotate rotates the rendering of the widget by this angle in degrees
-	// (clockwise) around its center, without changing the layout, as the
-	// rotate of the transform property of CSS.
-	Rotate float32
-
-	// Float makes the widget float to the left or right of its parent,
-	// as the float property of CSS: it is out of the flow of the layout of
-	// its parent (a column), and the widgets after it that start beside it
-	// are narrowed to be beside it.
-	Float Floats
-
-	// Clear moves the widget down below the widgets before it that float
-	// on the given sides, as the clear property of CSS.
-	Clear Clears
-
-	// NoClip is whether the children of the widget are not clipped to its
-	// content box, as for content that overflows it in CSS with visible
-	// overflow: they are clipped by the nearest widget that it is in that
-	// does clip (or scrolls) instead.
-	NoClip bool
-
-	// BoxSizing is whether the Min and Max sizes are of the content
-	// (the default), or also include the padding and border, as the
-	// box-sizing property of CSS.
-	BoxSizing BoxSizings
-
-	// ZIndex orders the rendering of widgets that are not [PositionStatic],
-	// or that are and have a ZIndex other than 0 (as the flex and grid items
-	// of CSS with a z-index), as the z-index property of CSS: they are
-	// rendered after the other children of their parent (on top of them),
-	// in increasing order of ZIndex, except that those with a negative
-	// ZIndex are rendered first.
-	ZIndex int
-
-	// specifies the number of sequential columns that this element should occupy
-	// within a grid layout
-	ColSpan int
-
-	// RowSpan is the number of sequential rows that this element occupies
-	// within a grid layout. The cells after it in the rows below it are
-	// placed in the columns after it.
-	RowSpan int
-
-	// ScrollbarWidth is the width of layout scrollbars. It defaults
-	// to [DefaultScrollbarWidth], and it is inherited.
-	ScrollbarWidth units.Value
-
-	// IconSize specifies the size of icons in this widget, if it has icons.
-	// The default icon size is 1em for X and Y. This is inherited.
-	IconSize units.XY `display:"inline"`
-
-	// Font styling parameters applicable to individual spans of text.
+	// Font has the styling parameters applicable to individual spans of text.
+	//
+	// CSS: the font properties (font-family, font-size, font-weight,
+	// font-style) and text-decoration.
 	Font Font
 
-	// Text styling parameters applicable to a paragraph of text.
+	// Text has the styling parameters applicable to a paragraph of text.
+	//
+	// CSS: the text properties (text-align, line-height, white-space,
+	// text-indent and others).
 	Text Text
 
-	// unit context: parameters necessary for anchoring relative units
+	// UnitContext has the parameters necessary for converting relative
+	// units (as em and percentages) to dots.
+	//
+	// CSS: none (computed).
 	UnitContext units.Context
 }
 
@@ -361,9 +484,47 @@ func (s *Style) Defaults() {
 	s.Opacity = 1
 	s.RenderBox = true
 	s.FillMargin = true
-	s.IconSize.Set(units.Em(1))
 	s.Font.Defaults()
 	s.Text.Defaults()
+}
+
+// ShouldDisplay returns whether the given field of the style is shown in
+// the editor of the style (see core.ShouldDisplayer): only those that
+// apply, given its other settings.
+func (s *Style) ShouldDisplay(field string) bool {
+	switch field {
+	case "Direction", "Wrap":
+		return s.Display == Flex
+	case "Justify", "Align", "Gap":
+		return s.Display == Flex || s.Display == Grid
+	case "Columns":
+		return s.Display == Grid
+	case "Inset":
+		return s.Position != PositionInParent
+	case "Float":
+		return s.Position == PositionInParent || s.Position == PositionRelative
+	case "FillMargin":
+		return s.RenderBox
+	case "StateColor":
+		return s.StateLayer > 0
+	}
+	return true
+}
+
+// InsetSet returns the sides of [Style.Inset] that are set: not
+// [units.Auto].
+func (s *Style) InsetSet() sides.Sides[bool] {
+	in := &s.Inset
+	return sides.Sides[bool]{Top: !in.Top.IsAuto(), Right: !in.Right.IsAuto(), Bottom: !in.Bottom.IsAuto(), Left: !in.Left.IsAuto()}
+}
+
+// InsetCenter returns, for each dimension (X, Y), whether both of the
+// margins of the widget in it are [units.Auto], with which a widget that
+// is not [PositionInParent] and has both of its insets set in it is centered
+// between them, keeping its own size (see [Style.Inset]).
+func (s *Style) InsetCenter() [2]bool {
+	m := &s.Margin
+	return [2]bool{m.Left.IsAuto() && m.Right.IsAuto(), m.Top.IsAuto() && m.Bottom.IsAuto()}
 }
 
 // ZeroSpace sets all the spacing elements to zero: Padding, Border, Margin, Gap

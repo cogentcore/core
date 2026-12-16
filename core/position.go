@@ -14,8 +14,8 @@ import (
 	"cogentcore.org/core/tree"
 )
 
-// Widgets with a [styles.Style.Position] of [styles.PositionAbsolute] or
-// [styles.PositionFixed] are out of the flow of the layout of their parent:
+// Widgets with a [styles.Style.Position] of [styles.PositionContainer] or
+// [styles.PositionScene] are out of the flow of the layout of their parent:
 // they are sized and positioned like the other children, but they take no
 // space in the layout of the parent, and they are positioned by their
 // [styles.Style.Inset] relative to their containing block.
@@ -24,7 +24,7 @@ import (
 // layout of its parent (absolute or fixed position).
 func (wb *WidgetBase) outOfFlow() bool {
 	p := wb.Styles.Position
-	return p == styles.PositionAbsolute || p == styles.PositionFixed
+	return p == styles.PositionContainer || p == styles.PositionScene
 }
 
 // forFlowChildren calls the given function for the visible children
@@ -40,7 +40,7 @@ func (wb *WidgetBase) forFlowChildren(fun func(i int, cw Widget, cwb *WidgetBase
 }
 
 // FixedContainer is implemented by a widget in which the widgets with a
-// fixed position ([styles.PositionFixed]) are fixed in a widget other than
+// fixed position ([styles.PositionScene]) are fixed in a widget other than
 // the scene, as a web page in a browser is in the viewport of its tab,
 // which does not scroll with it (as with the elements that are the
 // containing blocks of their fixed descendants in CSS, as with transforms).
@@ -57,15 +57,15 @@ type FixedContainer interface {
 // does in a browser); for fixed, the viewport of
 // the nearest [FixedContainer] that it is in, or else the scene.
 func (wb *WidgetBase) containingBlock() *WidgetBase {
-	if wb.Styles.Position == styles.PositionFixed {
+	if wb.Styles.Position == styles.PositionScene {
 		if vp := wb.fixedViewport(); vp != nil {
 			return vp
 		}
 	}
-	if wb.Styles.Position == styles.PositionAbsolute {
+	if wb.Styles.Position == styles.PositionContainer {
 		var scroller *WidgetBase
 		for p := wb.parentWidget(); p != nil; p = p.parentWidget() {
-			if p.Styles.Position != styles.PositionStatic {
+			if p.Styles.Position != styles.PositionInParent {
 				return p
 			}
 			if fr := AsFrame(p.This); fr != nil && fr.SizesAbsolute {
@@ -94,7 +94,7 @@ func (wb *WidgetBase) containingBlock() *WidgetBase {
 // as the page of an email from SAP (all of its parts absolute), which was
 // cut off at the height of the static content of the message, nothing.
 func (wb *WidgetBase) addOutOfFlowExtent() {
-	if wb.Styles.Position != styles.PositionAbsolute {
+	if wb.Styles.Position != styles.PositionContainer {
 		return
 	}
 	cb := wb.containingBlock()
@@ -106,7 +106,7 @@ func (wb *WidgetBase) addOutOfFlowExtent() {
 		return
 	}
 	in := wb.Styles.Inset.Dots()
-	set := wb.Styles.InsetSet
+	set := wb.Styles.InsetSet()
 	sz := wb.Geom.Size.Actual.Total
 	ext := &fr.layout.outOfFlowExtent
 	switch {
@@ -162,7 +162,7 @@ func (fr *Frame) sizeDownOutOfFlow() {
 			sz.SetTotalFromContent(&sz.Actual)
 		}
 		in := cwb.Styles.Inset.Dots()
-		set := cwb.Styles.InsetSet
+		set := cwb.Styles.InsetSet()
 		_, cbsz := cwb.containingBlock().paddingBox()
 		// sizes that are relative to the parent are of the containing block
 		space := sz.Space
@@ -178,7 +178,7 @@ func (fr *Frame) sizeDownOutOfFlow() {
 				}
 			}
 		}
-		center := cwb.Styles.InsetCenter
+		center := cwb.Styles.InsetCenter()
 		if set.Left && set.Right && !center[0] {
 			sz.Actual.Total.X = max(cbsz.X-in.Left-in.Right, 0)
 		}
@@ -198,7 +198,7 @@ func (wb *WidgetBase) setPosOutOfFlow(parPos math32.Vector2) {
 	cb := wb.containingBlock()
 	off, cbsz := cb.paddingBox()
 	cbpos := cb.Geom.Pos.Total.Add(off).Add(cb.Geom.Scroll.Round()) // with its content
-	if wb.Styles.Position == styles.PositionFixed {
+	if wb.Styles.Position == styles.PositionScene {
 		// relative to the scene, or a viewport (as of a web page), which
 		// does not scroll with its content
 		cbpos = off
@@ -207,10 +207,10 @@ func (wb *WidgetBase) setPosOutOfFlow(parPos math32.Vector2) {
 		}
 	}
 	in := wb.Styles.Inset.Dots()
-	set := wb.Styles.InsetSet
+	set := wb.Styles.InsetSet()
 	sz := wb.Geom.Size.Actual.Total
 	pos := wb.Geom.RelPos.Add(parPos) // the static position
-	center := wb.Styles.InsetCenter
+	center := wb.Styles.InsetCenter()
 	switch {
 	case set.Left && set.Right && center[0]: // centered between them
 		pos.X = cbpos.X + in.Left + math32.Floor((cbsz.X-in.Left-in.Right-sz.X)/2)
@@ -235,7 +235,7 @@ func (wb *WidgetBase) setPosOutOfFlow(parPos math32.Vector2) {
 func (wb *WidgetBase) relativeOffset() math32.Vector2 {
 	var off math32.Vector2
 	in := wb.Styles.Inset.Dots()
-	set := wb.Styles.InsetSet
+	set := wb.Styles.InsetSet()
 	switch {
 	case set.Left:
 		off.X = in.Left
@@ -263,7 +263,7 @@ func (wb *WidgetBase) stickyOffset(pwb *WidgetBase, pos math32.Vector2) math32.V
 		return off
 	}
 	in := wb.Styles.Inset.Dots()
-	set := wb.Styles.InsetSet
+	set := wb.Styles.InsetSet()
 	size := wb.Geom.Size.Actual.Total
 	// the visible part of the scroll frame, and the content of the parent
 	// (all of the content of the scroll frame, if it is the parent)
@@ -325,7 +325,7 @@ func (wb *WidgetBase) translateOffset() math32.Vector2 {
 // z-index among its siblings: if it is positioned (not static), or has a
 // z-index (see [styles.Style.ZIndex]).
 func (wb *WidgetBase) stacked() bool {
-	return wb.Styles.Position != styles.PositionStatic || wb.Styles.ZIndex != 0
+	return wb.Styles.Position != styles.PositionInParent || wb.Styles.ZIndex != 0
 }
 
 // renderOrder returns the children of the widget in the order that they are

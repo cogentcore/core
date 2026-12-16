@@ -1655,3 +1655,20 @@ func TestFloatCellInRow(t *testing.T) {
 			assert.GreaterOrEqual(t, ws["t"].Geom.Size.Actual.Total.Y, 320*dp, "the table too")
 		})
 }
+
+// TestWrapPercentWidth tests that items of a percentage width in a row
+// that wraps need that much room in their line, as for the hypothetical
+// main size of a flex item in CSS (their Basis): two items of width: 100%,
+// with short content, are each on a line of their own (as the containers
+// of edition.cnn.com, which were all on one line).
+func TestWrapPercentWidth(t *testing.T) {
+	src := `<div style="display: flex; flex-wrap: wrap; width: 400px">` +
+		`<div id="a" style="width: 100%">A</div><div id="b" style="width: 100%">B</div></div>`
+	widgetsByID(t, src, func(ws map[string]*core.WidgetBase, dp float32) {
+		a, b := ws["a"], ws["b"]
+		require.NotNil(t, a)
+		require.NotNil(t, b)
+		assert.Greater(t, b.Geom.Pos.Total.Y, a.Geom.Pos.Total.Y, "b is on the line below a")
+		assert.InDelta(t, 400*dp, a.Geom.Size.Actual.Total.X, float64(2*dp), "a fills its line")
+	})
+}

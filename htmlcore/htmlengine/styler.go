@@ -112,6 +112,7 @@ type cssState struct {
 	visibility     string // the visibility property, if any
 	width          *units.Value
 	heightFit      bool // a height of fit-content (or max- or min-content)
+	maxContent     bool // a width of max-content (see resolver.sizes)
 	height         *units.Value
 	minWidth       *units.Value
 	minHeight      *units.Value
@@ -360,7 +361,7 @@ func (c *Context) browserStyler(node *html.Node, w core.Widget, decls []*cssDecl
 				}
 			}
 		}
-		if s.ZIndex != 0 && s.Position == styles.PositionStatic && (pbs == nil || !isFlexOrGrid(pbs.display)) {
+		if s.ZIndex != 0 && s.Position == styles.PositionInParent && (pbs == nil || !isFlexOrGrid(pbs.display)) {
 			// as in CSS, the z-index of a static element only applies to
 			// flex and grid items (as the site header of pkg.go.dev, over
 			// the sticky header of the page)

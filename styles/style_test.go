@@ -321,18 +321,17 @@ func TestToCSS(t *testing.T) {
 	s.Gap.Set(units.Dp(4))
 	s.Wrap = true
 	s.Shrink.Set(2, 2)
-	s.FlexBasis = units.Dp(50)
+	s.Basis.X = units.Dp(50)
 	s.Align.Content = Center
 	s.Justify.Items = End
 	s.Justify.Self = Center
 	s.Overflow.Set(OverflowAuto, OverflowHidden)
-	s.BoxSizing = BoxBorderBox
+	s.BorderBox = true
 	s.AspectRatio = 1.5
 	s.ColSpan = 2
 	s.RowSpan = 3
-	s.Position = PositionAbsolute
-	s.Inset.Set(units.Dp(1), units.Dp(2), units.Dp(3), units.Dp(4))
-	s.InsetSet.Set(true, false, false, true)
+	s.Position = PositionContainer
+	s.Inset.Set(units.Dp(1), units.Auto(), units.Auto(), units.Dp(4))
 	s.ZIndex = 5
 	s.Float = FloatLeft
 	s.Clear = ClearLeft
@@ -405,6 +404,10 @@ func TestToCSS(t *testing.T) {
 	assert.Contains(t, parts, "border-radius:1px 2px 3px 4px")
 	s.Text.WhiteSpace = text.WhiteSpacePreWrap
 	assert.Contains(t, ToCSS(s, "frame", "div"), "white-space:pre-wrap")
+	s.Opacity = 0 // fully transparent, which is written
+	assert.Contains(t, strings.Split(ToCSS(s, "frame", "div"), ";"), "opacity:0")
+	s.Opacity = 1 // the default, which is not
+	assert.NotContains(t, ToCSS(s, "frame", "div"), "opacity")
 }
 
 func TestColorToCSS(t *testing.T) {

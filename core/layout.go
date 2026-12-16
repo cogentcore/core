@@ -676,7 +676,12 @@ func (fr *Frame) laySetContentFitOverflow(nsz math32.Vector2, pass LayoutPasses)
 	asz := &sz.Actual.Content
 	isz := &sz.Internal
 	sz.setInitContentMin(sz.Min) // start from style
-	*isz = nsz                   // internal is always accurate!
+	if fr.Styles.Basis.X.Dots > 0 && pass != SizeUpPass && sz.Alloc.Content.X > 0 {
+		// its basis, as it has in SizeUp (see [Frame.sizeUpBasis]), within
+		// the width that it is given, down to its content
+		asz.X = max(asz.X, min(fr.basisWidth()-sz.Space.X, sz.Alloc.Content.X))
+	}
+	*isz = nsz // internal is always accurate!
 	oflow := &fr.Styles.Overflow
 	// wrapped content is sized by its allocation, except that wrapped
 	// rows that shrink are as wide as they are on one line, until then
@@ -684,7 +689,7 @@ func (fr *Frame) laySetContentFitOverflow(nsz math32.Vector2, pass LayoutPasses)
 		!(fr.Styles.Shrink.X > 0 && fr.Styles.Direction == styles.Row)
 	mx := sz.Max
 	for d := math32.X; d <= math32.Y; d++ {
-		if nosz || fr.contained(d) {
+		if nosz || fr.sizeAsEmpty(d) {
 			continue // (contained: as if it had no content)
 		}
 		// a frame that scrolls is as large as its style, unless it shrinks
@@ -836,11 +841,11 @@ func (wb *WidgetBase) styleMinDots() math32.Vector2 {
 }
 
 // boxSizingSpace returns the size of the padding and border of the widget
-// if its Min and Max sizes include them ([styles.BoxBorderBox]), which is
+// if its Min and Max sizes include them ([styles.Style.BorderBox]), which is
 // subtracted from them for the size of the content, or zero otherwise.
 func (wb *WidgetBase) boxSizingSpace() math32.Vector2 {
 	s := &wb.Styles
-	if s.BoxSizing != styles.BoxBorderBox {
+	if !s.BorderBox {
 		return math32.Vector2{}
 	}
 	return s.Padding.Dots().Size().Add(s.Border.Width.Dots().Size())
@@ -931,11 +936,10 @@ func (wb *WidgetBase) updateParentRelSizes() bool {
 	return got
 }
 
-// contained returns whether the size of the widget in the given dimension
-// does not depend on its content ([styles.Style.Contain]).
-func (wb *WidgetBase) contained(d math32.Dims) bool {
-	c := wb.Styles.Contain
-	return c == styles.ContainSize || (c == styles.ContainInlineSize && d == math32.X)
+// sizeAsEmpty returns whether the size of the widget in the given dimension
+// does not depend on its content ([styles.Style.SizeAsEmpty]).
+func (wb *WidgetBase) sizeAsEmpty(d math32.Dims) bool {
+	return wb.Styles.SizeAsEmpty.Dim(d)
 }
 
 // aspectHeight returns the height of the content of the widget for its
@@ -946,7 +950,7 @@ func (wb *WidgetBase) aspectHeight(w float32) float32 {
 	if r <= 0 || w <= 0 || wb.Styles.Min.Y.Value > 0 {
 		return 0
 	}
-	if wb.Styles.BoxSizing == styles.BoxBorderBox {
+	if wb.Styles.BorderBox {
 		bs := wb.boxSizingSpace()
 		return max(math32.Ceil((w+bs.X)/r-bs.Y), 0)
 	}
@@ -994,11 +998,6 @@ func (wb *WidgetBase) sizeUpParts() {
 }
 
 func (fr *Frame) SizeUp() {
-	if fr.Styles.Display == styles.Custom {
-		fr.SizeUpWidget()
-		fr.sizeUpChildren()
-		return
-	}
 	if !fr.HasChildren() {
 		fr.SizeUpWidget() // behave like a widget
 		return
@@ -1009,7 +1008,7 @@ func (fr *Frame) SizeUp() {
 	fr.setInitCells()
 	fr.This.(Layouter).LayoutSpace()
 	fr.sizeUpChildren() // kids do their own thing
-	fr.sizeUpFlexBasis()
+	fr.sizeUpBasis()
 	fr.sizeFromChildrenFit(0, SizeUpPass)
 	fr.sizeUpIntrinsicFrame()
 	fr.sizeAspect(false)
@@ -1018,30 +1017,42 @@ func (fr *Frame) SizeUp() {
 	}
 }
 
-// sizeUpFlexBasis sets the width of the children of a row that have a
-// [styles.Style.FlexBasis] to it (down to their min-content width), as
-// their preferred width, from which they grow and shrink, as a flex item
-// in CSS (as the events of the current events portal of Wikipedia, of
-// flex: 100 1 200px, which started from their text on one line).
-func (fr *Frame) sizeUpFlexBasis() {
-	if fr.Styles.Display != styles.Flex || fr.Styles.Direction != styles.Row {
+// sizeUpBasis sets the width of the children that have a
+// [styles.Style.Basis] to it (down to their min-content width), as their
+// preferred width, from which they grow and shrink, as a flex item in CSS
+// (as the events of the current events portal of Wikipedia, of flex: 100 1
+// 200px, which started from their text on one line), and as a table cell
+// of a width in CSS, whose column is narrowed from it to fit its table.
+func (fr *Frame) sizeUpBasis() {
+	if fr.Styles.Display == styles.Stacked {
 		return
 	}
 	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		fb := cwb.Styles.FlexBasis.Dots
-		if fb <= 0 {
+		if cwb.Styles.Basis.X.Dots <= 0 {
 			return tree.Continue
 		}
 		sz := &cwb.Geom.Size
-		w := math32.Ceil(max(fb+sz.Space.X, sz.minWidth))
-		if mx := sz.Max.X; mx > 0 {
-			w = min(w, mx+sz.Space.X)
-		}
+		w := cwb.basisWidth()
 		sz.Actual.Total.X = w
 		sz.SetContentFromTotal(&sz.Actual)
 		sz.preferred.X = w
+		sz.prefWidth = max(sz.prefWidth, w)
 		return tree.Continue
 	})
+}
+
+// basisWidth returns the total width of the widget from its
+// [styles.Style.Basis] (which must be positive): the basis, which is of its
+// border box for box-sizing: border-box, down to its min-content width,
+// and up to its Max.
+func (wb *WidgetBase) basisWidth() float32 {
+	sz := &wb.Geom.Size
+	fb := max(wb.Styles.Basis.X.Dots-wb.boxSizingSpace().X, 0)
+	w := math32.Ceil(max(fb+sz.Space.X, sz.minWidth))
+	if mx := sz.Max.X; mx > 0 {
+		w = min(w, mx+sz.Space.X)
+	}
+	return w
 }
 
 // LayoutSpace sets our Space based on Styles and Scroll.
@@ -1637,9 +1648,6 @@ func (fr *Frame) SizeDown(iter int) bool {
 // iteration is required.  It allocates sizes to fit given parent-allocated
 // total size.
 func (fr *Frame) sizeDownFrame(iter int) bool {
-	if fr.Styles.Display == styles.Custom {
-		return fr.sizeDownCustom(iter)
-	}
 	if !fr.HasChildren() || !fr.layout.shapeCheck(fr, "SizeDown") {
 		return fr.WidgetBase.SizeDown(iter) // behave like a widget
 	}
@@ -2029,7 +2037,7 @@ func (fr *Frame) shrinkWidths() (widths []float32, shrunk bool) {
 	li := &fr.layout
 	sz := &fr.Geom.Size
 	rowOrGrid := fr.Styles.Display == styles.Grid || (fr.Styles.Display == styles.Flex && fr.Styles.Direction == styles.Row)
-	if li.Wraps != nil || len(li.Cells) == 0 || !rowOrGrid || fr.Styles.MaxContentWidth {
+	if li.Wraps != nil || len(li.Cells) == 0 || !rowOrGrid || fr.Styles.Min.X.IsContent() {
 		// (the content of a frame as wide as its content is not narrowed)
 		return nil, false
 	}
@@ -2145,35 +2153,102 @@ func (fr *Frame) shrinkWidths() (widths []float32, shrunk bool) {
 			}
 		}
 	}
-	for range 2 { // again for those that are not at their minimum
-		sum := float32(0)
-		for c := range n {
-			if shrink[c] > 0 {
-				sum += shrink[c] * widths[c]
+	// shrinkTo narrows the columns that shrink, in proportion to their
+	// shrink and width, down to the given minimums, by the deficit, which
+	// is what is left after.
+	shrinkTo := func(minw []float32) {
+		shr := slices.Clone(shrink)
+		for range n + 1 { // again for those that are not at their minimum
+			sum := float32(0)
+			for c := range n {
+				if shr[c] > 0 {
+					sum += shr[c] * widths[c]
+				}
+			}
+			if sum <= 0 { // none can shrink any more
+				break
+			}
+			left := deficit
+			for c := range n {
+				if shr[c] == 0 {
+					continue
+				}
+				w := widths[c]
+				nw := max(math32.Round(w-deficit*shr[c]*w/sum), min(minw[c], w))
+				left -= w - nw
+				widths[c] = nw
+				if nw == minw[c] {
+					shr[c] = 0 // cannot shrink any more
+				}
+			}
+			deficit = left // those that can shrink more do
+			if left <= 0.5 {
+				break
 			}
 		}
-		if sum <= 0 { // none can shrink any more
-			break
-		}
-		left := deficit
-		for c := range n {
-			if shrink[c] == 0 {
-				continue
-			}
-			w := widths[c]
-			nw := max(math32.Round(w-deficit*shrink[c]*w/sum), minw[c])
-			left -= w - nw
-			widths[c] = nw
-			if nw == minw[c] {
-				shrink[c] = 0 // cannot shrink any more
-			}
-		}
-		if left <= 0.5 {
-			break
-		}
-		deficit = left // those that can shrink more do
 	}
+	if bmin := fr.basisMinWidths(shrink, minw, widths); bmin != nil {
+		// In a grid (as a table), the columns of cells with a basis (a width
+		// in CSS) are narrowed from it only after the others are at their
+		// minimum, as in CSS (as a header of a width over two columns of a
+		// table, with notes in a column of an automatic width, which wrap).
+		shrinkTo(bmin)
+		if deficit <= 0.5 {
+			return widths, true
+		}
+	}
+	shrinkTo(minw)
 	return widths, true
+}
+
+// basisMinWidths returns the minimum widths of the columns of a grid for
+// [Frame.shrinkWidths] in which the columns of cells with a
+// [styles.Style.Basis] are at least as wide as it, which are shrunk to
+// before shrinking those columns, or nil if it is not a grid or none have
+// one. A cell that spans columns widens the columns that shrink evenly.
+func (fr *Frame) basisMinWidths(shrink, minw, widths []float32) []float32 {
+	if fr.Styles.Display != styles.Grid {
+		return nil
+	}
+	n := len(minw)
+	var bmin []float32
+	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
+		c := cwb.Geom.Cell.X
+		if cwb.Styles.Basis.X.Dots <= 0 || c >= n {
+			return tree.Continue
+		}
+		if bmin == nil {
+			bmin = slices.Clone(minw)
+		}
+		w := cwb.basisWidth()
+		end := min(c+fr.colSpan(cwb), n)
+		if end-c == 1 {
+			if shrink[c] > 0 {
+				bmin[c] = max(bmin[c], min(w, widths[c]))
+			}
+			return tree.Continue
+		}
+		// (in proportion to the room that they have to their width, up to it)
+		sum := fr.layout.Gap.X * float32(end-c-1)
+		room := float32(0)
+		for k := c; k < end; k++ {
+			if shrink[k] > 0 {
+				sum += bmin[k]
+				room += widths[k] - bmin[k]
+			} else {
+				sum += widths[k]
+			}
+		}
+		if extra := min(w-sum, room); extra > 0 {
+			for k := c; k < end; k++ {
+				if shrink[k] > 0 {
+					bmin[k] += extra * (widths[k] - bmin[k]) / room
+				}
+			}
+		}
+		return tree.Continue
+	})
+	return bmin
 }
 
 // frWidths returns the widths of the columns of a grid whose columns all
@@ -2185,7 +2260,7 @@ func (fr *Frame) shrinkWidths() (widths []float32, shrunk bool) {
 // made their columns wider).
 func (fr *Frame) frWidths(width float32) []float32 {
 	li := &fr.layout
-	if !fr.FrColumns || fr.Styles.Display != styles.Grid || li.Wraps != nil || fr.Styles.MaxContentWidth {
+	if !fr.FrColumns || fr.Styles.Display != styles.Grid || li.Wraps != nil || fr.Styles.Min.X.IsContent() {
 		return nil
 	}
 	n := li.Shape.X
@@ -2343,22 +2418,11 @@ func (fr *Frame) sizeDownWrap(iter int) bool {
 			// hypothetical main size of a flex item in CSS.
 			ksz.X = max(ksz.X, min(cwb.Geom.Size.preferred.X, fit))
 		}
-		if fb := cwb.Styles.FlexBasis.Dots; d == math32.X && fb > 0 {
-			// its basis, down to its min-content width (see [styles.Style.FlexBasis]),
+		if fb := cwb.Styles.Basis.X.Dots; d == math32.X && fb > 0 {
+			// its basis, down to its min-content width (see [styles.Style.Basis]),
 			// which is of its border box for box-sizing: border-box
 			fb = max(fb-cwb.boxSizingSpace().X, 0)
 			ksz.X = min(max(fb+cwb.Geom.Size.Space.X, cwb.Geom.Size.minWidth), fit)
-		}
-		if d == math32.X && cwb.Styles.Grow.X > 0 && cwb.Styles.Max.X.Unit == units.UnitPw && cwb.Styles.Min.X.Unit == units.UnitPw {
-			// A widget whose width is a percentage of the row (its Max,
-			// with a Min of 0 in percent: as for a percentage width in
-			// CSS, not a max-width) needs that much room in its line, as
-			// for the hypothetical main size of a flex item in CSS (as the
-			// containers of width: 100% of edition.cnn.com, each on a line
-			// of its own, which were all on one line).
-			if mw := fr.growMaxWidth(cwb); mw > 0 {
-				ksz.X = max(ksz.X, min(mw, fit))
-			}
 		}
 		if first {
 			n = 1
@@ -2575,27 +2639,6 @@ func (fr *Frame) sizeDownAllocActualStacked(_ int) {
 	})
 }
 
-func (fr *Frame) sizeDownCustom(iter int) bool {
-	fr.updateParentRelSizes()
-	fr.growToAlloc()
-	sz := &fr.Geom.Size
-	if DebugSettings.LayoutTrace {
-		fmt.Println(fr, "Custom Managing Alloc:", sz.Alloc.Content)
-	}
-	styles.SetClampMaxVector(&sz.Alloc.Content, sz.Max) // can't be more than max..
-	// this allocates our full size to each child, same as ActualStacked all case
-	asz := sz.Actual.Content
-	fr.ForWidgetChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		ksz := &cwb.Geom.Size
-		ksz.Alloc.Total = asz
-		ksz.SetContentFromTotal(&ksz.Alloc)
-		return tree.Continue
-	})
-	redo := fr.sizeDownChildren(iter)
-	fr.sizeDownParts(iter) // no std role, just get sizes
-	return redo
-}
-
 // sizeFinalUpdateChildrenSizes can optionally be called for layouts
 // that dynamically create child elements based on final layout size.
 // It ensures that the children are properly sized.
@@ -2656,11 +2699,6 @@ func (wb *WidgetBase) sizeFinalParts() {
 }
 
 func (fr *Frame) SizeFinal() {
-	if fr.Styles.Display == styles.Custom {
-		fr.WidgetBase.SizeFinal() // behave like a widget
-		fr.WidgetBase.sizeFinalChildren()
-		return
-	}
 	if !fr.HasChildren() || !fr.layout.shapeCheck(fr, "SizeFinal") {
 		fr.WidgetBase.SizeFinal() // behave like a widget
 		return
@@ -2814,11 +2852,6 @@ func (wb *WidgetBase) positionChildren() {
 // Position uses the final sizes to position everything within layouts
 // according to alignment settings.
 func (fr *Frame) Position() {
-	if fr.Styles.Display == styles.Custom {
-		fr.positionFromPos()
-		fr.positionChildren()
-		return
-	}
 	if !fr.HasChildren() || !fr.layout.shapeCheck(fr, "Position") {
 		fr.WidgetBase.Position() // behave like a widget
 		return
@@ -3482,13 +3515,6 @@ func (fr *Frame) applyScenePosChildren() {
 // This step can be performed when scrolling after updating Scroll.
 func (fr *Frame) ApplyScenePos() {
 	fr.scrollResetIfNone()
-	if fr.Styles.Display == styles.Custom {
-		fr.WidgetBase.ApplyScenePos()
-		fr.applyScenePosChildren()
-		fr.PositionScrolls()
-		fr.applyScenePosParts() // in case they fit inside parent
-		return
-	}
 	// note: ly.Geom.Scroll has the X, Y scrolling offsets, set by Layouter.ScrollChanged function
 	if !fr.HasChildren() || !fr.layout.shapeCheck(fr, "ScenePos") {
 		fr.WidgetBase.ApplyScenePos() // behave like a widget
@@ -3508,15 +3534,6 @@ func (fr *Frame) scrollResetIfNone() {
 			fr.Geom.Scroll.SetDim(d, 0)
 		}
 	}
-}
-
-// positionFromPos does Custom positioning from style positions.
-func (fr *Frame) positionFromPos() {
-	fr.forVisibleChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		cwb.Geom.RelPos.X = cwb.Styles.Pos.X.Dots
-		cwb.Geom.RelPos.Y = cwb.Styles.Pos.Y.Dots
-		return tree.Continue
-	})
 }
 
 // DirectRenderDrawBBoxes returns the destination and source bounding boxes

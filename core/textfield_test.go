@@ -5,7 +5,6 @@
 package core
 
 import (
-	"cogentcore.org/core/base/fileinfo"
 	"errors"
 	"image"
 	"math/rand"
@@ -13,8 +12,10 @@ import (
 	"testing"
 	"time"
 
+	"cogentcore.org/core/base/fileinfo"
 	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/base/imagex"
+	"cogentcore.org/core/colors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/icons"
@@ -23,7 +24,9 @@ import (
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/units"
+	"cogentcore.org/core/text/textpos"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestTextField(t *testing.T) {
@@ -540,5 +543,451 @@ func TestTextFieldTypeOverSelection(t *testing.T) {
 	}, Locked(b, func() {
 		assert.Equal(t, "W", tf.Text(), "replaced")
 		assert.Equal(t, "kept", tf.Clipboard().Read([]string{fileinfo.TextPlain}).Text(fileinfo.TextPlain), "the clipboard")
+	}))
+}
+
+// cursorColumns returns the pixel columns of the given image in the given
+// rows that are mostly of the given color, as those of a text cursor.
+func cursorColumns(img *image.RGBA, y0, y1 int, clr image.Image) []int {
+	r, g, b, _ := colors.ToUniform(clr).RGBA()
+	near := func(a uint8, b uint32) bool {
+		d := int(a)<<8 - int(b)
+		return d > -0x3000 && d < 0x3000
+	}
+	var cols []int
+	for x := img.Bounds().Min.X; x < img.Bounds().Max.X; x++ {
+		n := 0
+		for y := y0; y < y1; y++ {
+			c := img.RGBAAt(x, y)
+			if near(c.R, r) && near(c.G, g) && near(c.B, b) {
+				n++
+			}
+		}
+		if n > (y1-y0)/2 {
+			cols = append(cols, x)
+		}
+	}
+	return cols
+}
+
+// inkColumns returns whether each pixel column of the given image in the
+// given rows has dark (text) pixels in it.
+func inkColumns(img *image.RGBA, y0, y1 int) []bool {
+	ink := make([]bool, img.Bounds().Max.X)
+	for x := range ink {
+		for y := y0; y < y1; y++ {
+			c := img.RGBAAt(x, y)
+			if int(c.R)+int(c.G)+int(c.B) < 3*160 {
+				ink[x] = true
+				break
+			}
+		}
+	}
+	return ink
+}
+
+// TestTextFieldCursorPosition tests that the cursor of a text field, at normal
+// zoom, is drawn where [TextCursorPoint] puts it, and that it is centered in
+// the space between the ink of the characters before and after it, on
+// average over the positions between the letters of a text: with the Floor
+// of the exact position, it was about a pixel to the left of that space,
+// touching the character before it.
+func TestTextFieldCursorPosition(t *testing.T) {
+	text := "Hello, World! The quick brown fox jumps over lazy dogs"
+
+	// the exact positions between the characters, and the ink of the text
+	b := NewBody()
+	tf := NewTextField(b).SetText(text)
+	tf.Styler(func(s *styles.Style) { s.Min.X.Dp(700) })
+	var xs []float32
+	var y0, y1 int
+	img := RenderImage(b, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		for i := 0; i <= len(text); i++ {
+			p := tf.charRenderPos(i).Sub(math32.FromPoint(tf.Scene.SceneGeom.Pos))
+			xs = append(xs, p.X)
+			y0, y1 = int(p.Y)+2, int(p.Y+tf.lineHeight)-2
+		}
+	})
+	ink := inkColumns(img, y0, y1)
+
+	// the cursor is drawn at the columns of TextCursorPoint (its line is
+	// 2 pixels wide, centered on it)
+	const pos = 1 // between H and e
+	cb := NewBody()
+	ctf := NewTextField(cb).SetText(text)
+	ctf.Styler(func(s *styles.Style) { s.Min.X.Dp(700) })
+	cimg := RenderImage(cb, func() {
+		cb.AsyncLock()
+		ctf.SetFocus()
+		cb.AsyncUnlock()
+	}, func() {
+		cb.AsyncLock()
+		ctf.cursorPos = pos
+		ctf.updateCursorPosition()
+		cb.AsyncUnlock()
+	})
+	c := TextCursorPoint(math32.Vec2(xs[pos], 0)).X
+	assert.Equal(t, []int{c - 1, c}, cursorColumns(cimg, y0, y1, ctf.CursorColor), "the cursor columns, at %.2f", xs[pos])
+
+	// the gaps between the cursor and the ink before and after it
+	sumBefore, sumAfter, n := 0, 0, 0
+	for i := 1; i < len(text); i++ {
+		if text[i-1] == ' ' || text[i] == ' ' {
+			continue // only between the ink of two characters
+		}
+		x := xs[i]
+		prev, next := -1, -1 // the last ink column left of x, the first right of it
+		for c := int(x); c >= 0; c-- {
+			if float32(c)+0.5 < x && ink[c] {
+				prev = c
+				break
+			}
+		}
+		for c := int(x); c < len(ink); c++ {
+			if float32(c)+0.5 > x && ink[c] {
+				next = c
+				break
+			}
+		}
+		require.True(t, prev >= 0 && next >= 0, "ink around %d", i)
+		c := TextCursorPoint(math32.Vec2(x, 0)).X
+		sumBefore += (c - 1) - prev - 1 // negative: it overlaps the ink
+		sumAfter += next - c - 1
+		n++
+	}
+	before, after := float32(sumBefore)/float32(n), float32(sumAfter)/float32(n)
+	t.Logf("%d positions: mean gap to the ink before %.2f, after %.2f", n, before, after)
+	assert.InDelta(t, before, after, 0.5, "the cursor is centered between the characters")
+}
+
+// newEditTextField returns a new text field with the given text, in a
+// new body, wide enough for the text to all be visible.
+func newEditTextField(text string) (*Body, *TextField) {
+	b := NewBody()
+	tf := NewTextField(b).SetText(text)
+	tf.Styler(func(s *styles.Style) {
+		s.Min.X.Em(30)
+	})
+	return b, tf
+}
+
+// TestTextFieldWordMoves tests moving the cursor by words, and to the
+// start and end, with the keyboard.
+func TestTextFieldWordMoves(t *testing.T) {
+	b, tf := newEditTextField("one two three")
+	AssertRender(t, b, "text-field/word-moves", Locked(b, func() {
+		tf.SetFocus()
+		SendKeyFunction(tf, keymap.Home)
+		assert.Equal(t, 0, tf.CursorPos())
+		SendKeyFunction(tf, keymap.WordRight)
+		assert.Equal(t, 3, tf.CursorPos())
+		SendKeyFunction(tf, keymap.WordRight)
+		assert.Equal(t, 7, tf.CursorPos())
+		SendKeyFunction(tf, keymap.WordLeft)
+		assert.Equal(t, 3, tf.CursorPos(), "word left stops at the space before the word")
+		SendKeyFunction(tf, keymap.End)
+		assert.Equal(t, 13, tf.CursorPos())
+		SendKeyFunction(tf, keymap.WordLeft)
+		assert.Equal(t, 7, tf.CursorPos())
+		SendKeyFunction(tf, keymap.MoveLeft)
+		assert.Equal(t, 6, tf.CursorPos())
+		tf.SetCursorPos(100)
+		assert.Equal(t, 13, tf.CursorPos(), "clamped to the end")
+		tf.SetCursorPos(2).SetCursorEnd()
+		assert.Equal(t, 13, tf.CursorPos())
+	}))
+}
+
+// TestTextFieldDeleteWords tests deleting words and killing to the end
+// of the text with the keyboard.
+func TestTextFieldDeleteWords(t *testing.T) {
+	b, tf := newEditTextField("one two three")
+	AssertRender(t, b, "text-field/delete-words", Locked(b, func() {
+		tf.SetFocus()
+		SendKeyFunction(tf, keymap.End)
+		SendKeyFunction(tf, keymap.BackspaceWord)
+		assert.Equal(t, "one two", string(tf.editText))
+		assert.Equal(t, 7, tf.CursorPos())
+		SendKeyFunction(tf, keymap.Home)
+		SendKeyFunction(tf, keymap.DeleteWord)
+		assert.Equal(t, " two", string(tf.editText))
+		assert.Equal(t, 0, tf.CursorPos(), "the cursor stays")
+		SendKeyFunction(tf, keymap.MoveRight)
+		SendKeyFunction(tf, keymap.Kill)
+		assert.Equal(t, " ", string(tf.editText))
+		assert.Equal(t, 1, tf.CursorPos())
+	}))
+}
+
+// TestTextFieldCutPaste tests cutting, copying, and pasting the selected
+// text through the clipboard.
+func TestTextFieldCutPaste(t *testing.T) {
+	b, tf := newEditTextField("hello world")
+	AssertRender(t, b, "text-field/cut-paste", Locked(b, func() {
+		tf.SetFocus()
+		tf.SetSelectRange(textpos.Range{Start: 0, End: 5})
+		assert.True(t, tf.hasSelection())
+		SendKeyFunction(tf, keymap.Copy)
+		assert.False(t, tf.hasSelection(), "copying clears the selection")
+		assert.Equal(t, "hello", tf.Clipboard().Read([]string{mimedata.TextPlain}).Text(mimedata.TextPlain))
+
+		tf.SetSelectRange(textpos.Range{Start: 5, End: 11})
+		SendKeyFunction(tf, keymap.Cut)
+		assert.Equal(t, "hello", string(tf.editText))
+		assert.Equal(t, " world", tf.Clipboard().Read([]string{mimedata.TextPlain}).Text(mimedata.TextPlain))
+
+		tf.SetCursorPos(0)
+		SendKeyFunction(tf, keymap.Paste)
+		assert.Equal(t, " worldhello", string(tf.editText))
+		assert.Equal(t, 6, tf.CursorPos())
+
+		tf.SetSelectRange(textpos.Range{Start: 6, End: 11})
+		tf.SetCursorPos(7)
+		SendKeyFunction(tf, keymap.Paste)
+		assert.Equal(t, " world world", string(tf.editText), "replaces the selection with the cursor in it")
+	}))
+}
+
+// TestTextFieldNoEchoCopy tests that the text of a password field is not
+// copied or cut to the clipboard.
+func TestTextFieldNoEchoCopy(t *testing.T) {
+	b := NewBody()
+	tf := NewTextField(b).SetTypePassword().SetText("secret")
+	AssertRender(t, b, "text-field/no-echo-copy", Locked(b, func() {
+		tf.Clipboard().Write(mimedata.NewText("clip"))
+		tf.SetSelectRange(textpos.Range{Start: 0, End: 6})
+		tf.copy()
+		tf.cut()
+		assert.Equal(t, "clip", tf.Clipboard().Read([]string{mimedata.TextPlain}).Text(mimedata.TextPlain))
+		assert.Equal(t, "secret", string(tf.editText))
+	}))
+}
+
+// TestTextFieldUndoRedo tests undoing and redoing edits, where quick
+// edits are grouped into one undo.
+func TestTextFieldUndoRedo(t *testing.T) {
+	b, tf := newEditTextField("start")
+	AssertRender(t, b, "text-field/undo-redo", Locked(b, func() {
+		tf.SetFocus()
+		SendKeyFunction(tf, keymap.Undo)
+		assert.Equal(t, "start", string(tf.editText), "nothing to undo")
+		tf.SetText("")
+
+		TypeText(tf, "hello")
+		tf.undos.lastSave = time.Time{} // ends the group of edits
+		TypeText(tf, " you")
+		assert.Equal(t, "hello you", string(tf.editText))
+
+		SendKeyFunction(tf, keymap.Undo)
+		assert.Equal(t, "hello", string(tf.editText), "undoes the last group")
+		SendKeyFunction(tf, keymap.Undo)
+		assert.Equal(t, "", string(tf.editText), "undoes the first group")
+		SendKeyFunction(tf, keymap.Undo)
+		assert.Equal(t, "", string(tf.editText))
+
+		SendKeyFunction(tf, keymap.Redo)
+		assert.Equal(t, "hello", string(tf.editText))
+		SendKeyFunction(tf, keymap.Redo)
+		assert.Equal(t, "hello you", string(tf.editText))
+		SendKeyFunction(tf, keymap.Redo)
+		assert.Equal(t, "hello you", string(tf.editText), "nothing to redo")
+	}))
+}
+
+// TestTextFieldSearch tests searching the text of a text field.
+func TestTextFieldSearch(t *testing.T) {
+	b, tf := newEditTextField("abc ABC abc")
+	AssertRender(t, b, "text-field/search", Locked(b, func() {
+		res := SearchWidgets(b, "abc", UseCase)
+		assert.Equal(t, 2, res.Len())
+		assert.Equal(t, 3, SearchWidgets(b, "abc", IgnoreCase).Len())
+		SearchHighlight(b, res)
+		assert.Len(t, tf.highlights, 2)
+		SearchSelect(res, 1, SelectSet)
+		assert.Equal(t, textpos.Range{Start: 8, End: 11}, tf.selectRange)
+		SearchSelect(res, 1, SelectReset)
+		assert.False(t, tf.hasSelection())
+		assert.Equal(t, "abc ABC abc", string(tf.TextRunes()))
+	}))
+}
+
+// TestTextFieldCompose tests composing text with an input method, as sent
+// by the drivers: the text being composed is shown at the cursor without
+// an Input event, and the committed text follows its end as KeyChords.
+func TestTextFieldCompose(t *testing.T) {
+	b := NewBody()
+	tf := NewTextField(b).SetText("hello world")
+	inputs := 0
+	tf.OnInput(func(e events.Event) { inputs++ })
+	compose := func(text string, start, end int) {
+		tf.HandleEvent(events.NewTextComposition(text, start, end))
+	}
+	AssertRender(t, b, "text-field/compose", func() {
+		b.AsyncLock() // (it is rendered meanwhile)
+		defer b.AsyncUnlock()
+		tf.SetFocus()
+		tf.cursorPos = 6
+		compose("にほん", 3, 3)
+		assert.Equal(t, "hello にほんworld", string(tf.editText))
+		assert.Equal(t, 9, tf.cursorPos)
+		compose("日本", 0, 2) // converted, with the clause selected
+		assert.Equal(t, "hello 日本world", string(tf.editText))
+		assert.Equal(t, 8, tf.cursorPos)
+		assert.Equal(t, 0, inputs)
+	}, func() {
+		b.AsyncLock() // (it is rendered meanwhile)
+		defer b.AsyncUnlock()
+		// commit
+		compose("", 0, 0)
+		assert.Equal(t, "hello world", string(tf.editText))
+		assert.Equal(t, 6, tf.cursorPos)
+		for _, r := range "日本" {
+			tf.HandleEvent(events.NewKey(events.KeyChord, r, 0, 0))
+		}
+		assert.Equal(t, "hello 日本world", string(tf.editText))
+		assert.Equal(t, 8, tf.cursorPos)
+
+		// composing replaces the selection
+		tf.selectRange.Start, tf.selectRange.End = 0, 5
+		tf.cursorPos = 5
+		compose("x", 1, 1)
+		assert.Equal(t, "x 日本world", string(tf.editText))
+		compose("", 0, 0)
+		assert.Equal(t, " 日本world", string(tf.editText))
+	})
+}
+
+// TestTextFieldTextInputBefore tests that a focused text field sets the
+// text before its cursor in the text input state of its window, which
+// the keyboard of iOS uses for its predictions: after the cursor moves,
+// as by a tap, before the text being composed, and none for a password.
+func TestTextFieldTextInputBefore(t *testing.T) {
+	b := NewBody()
+	tf := NewTextField(b).SetText("Milk and eggs")
+	pw := NewTextField(b).SetTypePassword().SetText("secret")
+	before := func() string {
+		rw := b.Scene.RenderWindow()
+		if rw.textInput == nil {
+			return "<none>"
+		}
+		return rw.textInput.Before
+	}
+	b.runAndShowNewWindow()
+	defer func() {
+		b.AsyncLock()
+		b.Close()
+		b.AsyncUnlock()
+	}()
+	locked := func(fun func()) {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		fun()
+	}
+	locked(func() {
+		tf.SetFocus()
+		tf.cursorPos = 8
+		tf.updateTextInput()
+		assert.Equal(t, "Milk and", before())
+		tf.cursorPos = 4 // moved, as by a tap
+		tf.updateTextInput()
+		assert.Equal(t, "Milk", before())
+		tf.HandleEvent(events.NewTextComposition("にほん", 3, 3))
+		tf.updateTextInput()
+		assert.Equal(t, "Milk", before(), "before the text being composed")
+		tf.HandleEvent(events.NewTextComposition("", 0, 0))
+		pw.SetFocus()
+		pw.cursorPos = 6
+		pw.updateTextInput()
+		assert.Equal(t, "", before(), "not the text of a password")
+	})
+}
+
+// TestTextFieldBackspace tests deleting the rune before the cursor, and
+// the selection, with backspace.
+func TestTextFieldBackspace(t *testing.T) {
+	b := NewBody()
+	tf := NewTextField(b).SetText("hello")
+	RenderImage(b, Locked(b, func() {
+		tf.SetFocus()
+		SendKeyFunction(tf, keymap.End)
+		SendKeyFunction(tf, keymap.Backspace)
+		SendKeyFunction(tf, keymap.Backspace)
+		assert.Equal(t, "hel", string(tf.editText))
+		SendKeyFunction(tf, keymap.Home)
+		SendKeyFunction(tf, keymap.Backspace)
+		assert.Equal(t, "hel", string(tf.editText), "nothing before the start")
+		SendKeyFunction(tf, keymap.SelectAll)
+		SendKeyFunction(tf, keymap.Backspace)
+		assert.Equal(t, "", string(tf.editText), "the selection")
+	}))
+}
+
+// TestTextFieldWrappedLines tests moving the cursor up and down the lines
+// of a text field whose text wraps.
+func TestTextFieldWrappedLines(t *testing.T) {
+	b := NewBody()
+	tf := NewTextField(b).SetText("one two three four five six seven eight nine ten eleven twelve")
+	tf.Styler(func(s *styles.Style) {
+		s.Min.X.Em(8)
+		s.Max.X.Em(8)
+	})
+	AssertRender(t, b, "text-field/wrapped-lines", Locked(b, func() {
+		require.Greater(t, tf.numLines, 2, "the text wraps")
+		tf.SetFocus()
+		SendKeyFunction(tf, keymap.Home)
+		assert.Equal(t, 0, tf.cursorLine)
+		SendKeyFunction(tf, keymap.MoveDown)
+		SendKeyFunction(tf, keymap.MoveDown)
+		assert.Equal(t, 2, tf.cursorLine)
+		SendKeyFunction(tf, keymap.MoveUp)
+		assert.Equal(t, 1, tf.cursorLine)
+		pos := tf.cursorPos
+		rn, code, mods, err := keymap.MoveDown.Chord().Decode()
+		require.NoError(t, err)
+		mods.SetFlag(true, key.Shift)
+		sendKeyMods(tf, rn, code, mods)
+		assert.True(t, tf.hasSelection(), "shift selects")
+		assert.Greater(t, tf.cursorPos, pos)
+		for range tf.numLines {
+			SendKeyFunction(tf, keymap.MoveDown)
+		}
+		assert.Equal(t, tf.numLines-1, tf.cursorLine, "stops at the last line")
+		for range tf.numLines {
+			SendKeyFunction(tf, keymap.MoveUp)
+		}
+		assert.Equal(t, 0, tf.cursorLine, "stops at the first line")
+	}))
+}
+
+// TestTextFieldContextMenuError tests the context menu of a text field,
+// and clearing a validation error when the text becomes valid.
+func TestTextFieldContextMenuError(t *testing.T) {
+	b := NewBody()
+	b.Styler(func(s *styles.Style) { s.Min.Set(units.Em(15), units.Em(6)) })
+	tf := NewTextField(b).SetText("short")
+	tf.SetValidator(func() error {
+		if len(tf.Text()) < 8 {
+			return errors.New("too short")
+		}
+		return nil
+	})
+	RenderImage(b, Locked(b, func() {
+		m := NewScene()
+		tf.contextMenu(m, image.Point{})
+		assert.NotNil(t, ButtonByText(m, "Copy"))
+		assert.NotNil(t, ButtonByText(m, "Paste"))
+		tf.SetReadOnly(true)
+		m = NewScene()
+		tf.contextMenu(m, image.Point{})
+		assert.Nil(t, ButtonByText(m, "Paste"), "read-only")
+		tf.SetReadOnly(false)
+
+		tf.SendChange()
+		assert.Error(t, tf.error)
+		tf.SetText("long enough")
+		tf.SendChange()
+		assert.NoError(t, tf.error, "cleared")
 	}))
 }

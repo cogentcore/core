@@ -31,11 +31,12 @@ func (s *Style) LayoutDefaults() {
 	s.Align.Defaults()
 	s.Gap.Set(units.Em(0.5))
 	s.ScrollbarWidth = DefaultScrollbarWidth
+	s.IconSize.Set(units.Em(1))
+	s.Inset.Set(units.Auto()) // not set
 }
 
 // LayoutToDots runs ToDots on unit values, to compile down to raw pixels
 func (s *Style) LayoutToDots(uc *units.Context) {
-	s.Pos.ToDots(uc)
 	s.Min.ToDots(uc)
 	s.Max.ToDots(uc)
 	s.Padding.ToDots(uc)
@@ -43,8 +44,11 @@ func (s *Style) LayoutToDots(uc *units.Context) {
 	s.Gap.ToDots(uc)
 	s.ScrollbarWidth.ToDots(uc)
 	s.Inset.ToDots(uc)
-	s.FlexBasis.ToDots(uc)
+	s.Basis.ToDots(uc)
 
+	if s.Max.X.IsContent() { // the min, until its content is known
+		s.Max.X.Dots = s.Min.X.Dots
+	}
 	// max must be at least as much as min
 	if s.Max.X.Dots > 0 {
 		s.Max.X.Dots = max(s.Max.X.Dots, s.Min.X.Dots)
@@ -110,10 +114,6 @@ const (
 	// Grid is the X, Y grid layout, with Columns specifying the number
 	// of elements in the X axis.
 	Grid
-
-	// Custom means that no automatic layout will be applied to elements,
-	// which can then be managed via custom code by setting the [Style.Pos] position.
-	Custom
 
 	// None means the item is not displayed: sets the Invisible state
 	DisplayNone
@@ -213,38 +213,54 @@ const (
 	OverflowScroll
 )
 
-// Positions are the ways that widgets can be positioned, as with the
-// position property of CSS (see [Style.Position]).
+// Positions are the ways that a widget can be positioned (see [Style.Position]).
 type Positions int32 //enums:enum -trim-prefix Position -transform kebab
 
 const (
-	// PositionStatic is the default: the widget is in the layout of its parent.
-	PositionStatic Positions = iota
+	// PositionInParent is the default: the widget is in the layout of its
+	// parent.
+	//
+	// CSS: position: static.
+	PositionInParent Positions = iota
 
 	// PositionRelative is in the layout of its parent, and then offset
 	// from its position in the layout by [Style.Inset], without changing
 	// the layout. It is also the containing block of the widgets in it
-	// that are [PositionAbsolute].
+	// that are [PositionContainer].
+	//
+	// CSS: position: relative.
 	PositionRelative
 
-	// PositionAbsolute is not in the layout of its parent: it is positioned
-	// by [Style.Inset] relative to its containing block, which is the nearest
-	// widget that it is in that is not [PositionStatic], or the scene.
-	// Its size is that of its content, unless both of the opposite sides
-	// of an inset are set, in which case it fills the space between them.
-	PositionAbsolute
+	// PositionContainer is not in the layout of its parent: it is
+	// positioned by [Style.Inset] relative to its containing block, which
+	// is the nearest widget that it is in that is not [PositionInParent],
+	// or the scene. Its size is that of its content, unless both of the
+	// opposite sides of an inset are set, in which case it fills the space
+	// between them (or is centered between them with auto margins).
+	//
+	// CSS: position: absolute.
+	PositionContainer
 
-	// PositionFixed is like [PositionAbsolute], but positioned relative
+	// PositionScene is like [PositionContainer], but positioned relative
 	// to the scene, so that it does not scroll.
-	PositionFixed
+	//
+	// CSS: position: fixed.
+	PositionScene
 
-	// PositionSticky is in the layout of its parent, like [PositionStatic],
-	// but when its parent frame that scrolls is scrolled past it, it stays
-	// at the [Style.Inset] (top, bottom, left, right) from the edges of the
-	// visible part of that frame, within its parent, as the sticky
-	// position of CSS (as a table of contents beside a long page).
+	// PositionSticky is in the layout of its parent, like
+	// [PositionInParent], but when its parent frame that scrolls is
+	// scrolled past it, it stays at the [Style.Inset] (top, bottom, left,
+	// right) from the edges of the visible part of that frame, within its
+	// parent (as a table of contents beside a long page).
+	//
+	// CSS: position: sticky.
 	PositionSticky
 )
+
+// CSS returns the name of the position in CSS.
+func (p Positions) CSS() string {
+	return [...]string{"static", "relative", "absolute", "fixed", "sticky"}[p]
+}
 
 // Floats are the ways that widgets can float (see [Style.Float]).
 type Floats int32 //enums:enum -trim-prefix Float -transform kebab
@@ -275,35 +291,4 @@ const (
 
 	// ClearBoth moves the widget below all of the floats.
 	ClearBoth
-)
-
-// Containments are the dimensions in which the size of an element does
-// not depend on its content, as the size containment of CSS (which a
-// container for container queries has).
-type Containments int32 //enums:enum -trim-prefix Contain -transform kebab
-
-const (
-	// ContainNone is the default: the size of the element depends on its content.
-	ContainNone Containments = iota
-
-	// ContainInlineSize is for an element whose width does not depend on its
-	// content (as if it were empty), which overflows it instead.
-	ContainInlineSize
-
-	// ContainSize is for an element whose width and height do not depend on
-	// its content (as if it were empty), which overflows it instead.
-	ContainSize
-)
-
-// BoxSizings are the boxes that the Min and Max sizes are of,
-// as the box-sizing property of CSS.
-type BoxSizings int32 //enums:enum -trim-prefix Box -transform kebab
-
-const (
-	// BoxContentBox is the default: the sizes are of the content,
-	// without the padding and border.
-	BoxContentBox BoxSizings = iota
-
-	// BoxBorderBox is for sizes that include the padding and border.
-	BoxBorderBox
 )

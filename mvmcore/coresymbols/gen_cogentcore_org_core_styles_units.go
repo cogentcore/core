@@ -10,9 +10,11 @@ import (
 var _ = register(func() {
 	add(map[string]map[string]reflect.Value{
 		"cogentcore.org/core/styles/units": {
+			"Auto":          reflect.ValueOf(p_cogentcore_org_core_styles_units.Auto),
 			"Ch":            reflect.ValueOf(p_cogentcore_org_core_styles_units.Ch),
 			"Cm":            reflect.ValueOf(p_cogentcore_org_core_styles_units.Cm),
 			"CmPerInch":     reflect.ValueOf(p_cogentcore_org_core_styles_units.CmPerInch),
+			"Content":       reflect.ValueOf(p_cogentcore_org_core_styles_units.Content),
 			"Context":       reflect.ValueOf((*p_cogentcore_org_core_styles_units.Context)(nil)),
 			"Custom":        reflect.ValueOf(p_cogentcore_org_core_styles_units.Custom),
 			"Dot":           reflect.ValueOf(p_cogentcore_org_core_styles_units.Dot),
@@ -38,8 +40,10 @@ var _ = register(func() {
 			"Q":             reflect.ValueOf(p_cogentcore_org_core_styles_units.Q),
 			"Rem":           reflect.ValueOf(p_cogentcore_org_core_styles_units.Rem),
 			"StringToValue": reflect.ValueOf(p_cogentcore_org_core_styles_units.StringToValue),
+			"UnitAuto":      reflect.ValueOf(p_cogentcore_org_core_styles_units.UnitAuto),
 			"UnitCh":        reflect.ValueOf(p_cogentcore_org_core_styles_units.UnitCh),
 			"UnitCm":        reflect.ValueOf(p_cogentcore_org_core_styles_units.UnitCm),
+			"UnitContent":   reflect.ValueOf(p_cogentcore_org_core_styles_units.UnitContent),
 			"UnitDot":       reflect.ValueOf(p_cogentcore_org_core_styles_units.UnitDot),
 			"UnitDp":        reflect.ValueOf(p_cogentcore_org_core_styles_units.UnitDp),
 			"UnitEh":        reflect.ValueOf(p_cogentcore_org_core_styles_units.UnitEh),
