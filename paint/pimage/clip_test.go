@@ -25,8 +25,8 @@ func TestTransformClip(t *testing.T) {
 	for _, clip := range []image.Rectangle{{}, image.Rect(0, 0, 10, 10)} {
 		dest := image.NewRGBA(image.Rect(0, 0, 20, 20))
 		draw.Draw(dest, dest.Bounds(), image.NewUniform(white), image.Point{}, draw.Src)
-		pr := NewTransform(m, m, src.Bounds(), src, nil, draw.Over)
-		pr.Clip = clip
+		// (not NewTransform, which wraps the source for js, as bun cannot)
+		pr := &Params{Cmd: Transform, Transform: m, Cumulative: m, Rect: src.Bounds(), Source: src, Op: draw.Over, Clip: clip}
 		pr.Render(dest)
 		assert.Equal(t, red, dest.RGBAAt(5, 5), "within the clip")
 		if clip.Empty() {
