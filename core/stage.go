@@ -391,8 +391,8 @@ func (st *Stage) doUpdate() (stageMods, sceneMods bool) {
 	}
 	ust := time.Now()
 	scMods := st.Scene.doUpdate()
-	if scMods && profile.Timings {
-		profile.Timing("core scene update "+st.Scene.Name, time.Since(ust))
+	if scMods && profile.Profiling {
+		profile.Add("core scene update "+st.Scene.Name, time.Since(ust))
 	}
 	sceneMods = sceneMods || scMods
 	// if stageMods || sceneMods {

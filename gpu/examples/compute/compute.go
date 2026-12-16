@@ -11,7 +11,7 @@ import (
 	"runtime"
 	"unsafe"
 
-	"cogentcore.org/core/base/timer"
+	"cogentcore.org/core/base/profile"
 	"cogentcore.org/core/gpu"
 	"cogentcore.org/core/math32"
 	// "cogentcore.org/core/system/driver/web/jsfs"
@@ -73,7 +73,7 @@ func compute(n int) int {
 
 	dvl := dv.Values.Values[0]
 
-	fillTmr := timer.Time{}
+	fillTmr := profile.Time{}
 	fillTmr.Start()
 	sd := make([]Data, n)
 	for i := range sd {
@@ -81,16 +81,16 @@ func compute(n int) int {
 		sd[i].B = rand.Float32()
 	}
 	fillTmr.Stop()
-	upTmr := timer.Time{}
+	upTmr := profile.Time{}
 	upTmr.Start()
 	gpu.SetValueFrom(dvl, sd)
 	upTmr.Stop()
 	in := make([]Data, n) // save inputs to check results
 	copy(in, sd)
 
-	gpuTmr := timer.Time{}
-	cpyTmr := timer.Time{}
-	readTmr := timer.Time{}
+	gpuTmr := profile.Time{}
+	cpyTmr := profile.Time{}
+	readTmr := profile.Time{}
 	gpuTmr.Start()
 	nItr := 1
 

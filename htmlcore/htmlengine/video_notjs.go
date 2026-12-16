@@ -14,8 +14,6 @@ import (
 	"strings"
 	"sync"
 
-	"cogentcore.org/core/base/profile"
-
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/math32"
@@ -51,8 +49,9 @@ type VideoBox struct {
 	frame   *image.RGBA
 	changed bool
 
-	// direct is whether the box is a direct render of its scene.
-	direct bool
+	// directScene is the scene that the box is a direct render of, if
+	// any, which is that of the box (see [VideoBox.syncDirect]).
+	directScene *core.Scene
 }
 
 // (the type is registered when the package is initialized, as typegen
@@ -79,8 +78,23 @@ func (vb *VideoBox) SetFrame(frame *image.RGBA) {
 	if vb.Image != nil {
 		vb.Image.SetImage(nil) // (the poster)
 	}
-	if !vb.direct && vb.Scene != nil {
-		vb.direct = true
+	vb.syncDirect()
+}
+
+// syncDirect makes the box a direct render of its scene, and not of the
+// scene that it was in before, if any, as it is moved into another scene
+// when it is kept as its page is read again (as by its scripts, which
+// read the content of a page in another scene): its frames were not drawn
+// in the scene that it was moved into, which showed black.
+func (vb *VideoBox) syncDirect() {
+	if vb.directScene == vb.Scene {
+		return
+	}
+	if vb.directScene != nil {
+		vb.directScene.DeleteDirectRender(vb)
+	}
+	vb.directScene = vb.Scene
+	if vb.Scene != nil {
 		vb.Scene.AddDirectRender(vb)
 	}
 }
@@ -115,13 +129,15 @@ func (vb *VideoBox) hasFrame() bool {
 func (vb *VideoBox) Render() {
 	vb.Frame.Render()
 	if vb.hasFrame() {
+		vb.syncDirect()
 		vb.Scene.Painter.BlitBox(vb.Geom.Pos.Content, vb.Geom.Size.Actual.Content, nil)
 	}
 }
 
 func (vb *VideoBox) Destroy() {
-	if vb.direct && vb.Scene != nil {
-		vb.Scene.DeleteDirectRender(vb)
+	if vb.directScene != nil {
+		vb.directScene.DeleteDirectRender(vb)
+		vb.directScene = nil
 	}
 	vb.Frame.Destroy()
 }
@@ -196,9 +212,6 @@ func (fs *frameSource) Draw(c composer.Composer) {
 	cd, ok := c.(*composer.ComposerDrawer)
 	if !ok {
 		return
-	}
-	if profile.Timings && !fs.unchanged {
-		profile.Value("videobox draw new frame width", float64(fs.frame.Rect.Dx()))
 	}
 	cd.Drawer.Copy(fs.box.Min, colors.Uniform(color.Black), fs.box, draw.Src, composer.Unchanged)
 	if !fs.destBBox.Empty() {

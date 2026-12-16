@@ -957,7 +957,7 @@ func (w *renderWindow) renderAsync(cp composer.Composer) {
 	// fmt.Println("start compose")
 	cst := time.Now()
 	cp.Compose()
-	profile.Timing("core window compose", time.Since(cst))
+	profile.Add("core window compose", time.Since(cst))
 	// pr.End()
 	occluded := isOccluded(cp)
 	w.SystemWindow.Unlock()

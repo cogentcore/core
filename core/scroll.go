@@ -123,6 +123,42 @@ func (fr *Frame) ScrollUpdateFromGeom(d math32.Dims) {
 	fr.NeedsRender()
 }
 
+// RestoreScroll sets the scroll position of the frame (as for its
+// [WidgetBase.Geom] Scroll) to the given one, as that of an earlier frame
+// for the same content, which a new frame has once it is laid out: it has
+// no scrollbars before that, and it was rendered first at its top (as the
+// playlists of a page that its scripts make new as they change it, which
+// flickered).
+func (fr *Frame) RestoreScroll(pos math32.Vector2) {
+	fr.pendingScroll = &pos
+	for d := math32.X; d <= math32.Y; d++ {
+		if fr.HasScroll[d] && fr.Scrolls[d] != nil {
+			fr.Geom.Scroll.SetDim(d, pos.Dim(d))
+			fr.ScrollUpdateFromGeom(d)
+		}
+	}
+}
+
+// applyPendingScroll applies the scroll position of [Frame.RestoreScroll]
+// once the frame has been laid out with its scrollbars.
+func (fr *Frame) applyPendingScroll() {
+	if fr.pendingScroll == nil {
+		return
+	}
+	pos := *fr.pendingScroll
+	fr.pendingScroll = nil
+	for d := math32.X; d <= math32.Y; d++ {
+		sb := fr.Scrolls[d]
+		if !fr.HasScroll[d] || sb == nil {
+			continue
+		}
+		maxSize, visSize, _ := fr.This.(Layouter).ScrollValues(d)
+		v := math32.Clamp(-pos.Dim(d), 0, max(0, maxSize-visSize))
+		sb.Value = v
+		fr.Geom.Scroll.SetDim(d, -v)
+	}
+}
+
 // ScrollValues returns the maximum size that could be scrolled,
 // the visible size (which could be less than the max size, in which
 // case no scrollbar is needed), and visSize / maxSize as the VisiblePct.

@@ -295,14 +295,13 @@ func (p *Playback) run(done chan struct{}, frames <-chan Frame, errs <-chan erro
 		p.mu.Lock()
 		p.position = f.Time
 		p.mu.Unlock()
-		if profile.Timings && !showNow {
+		if profile.Profiling && !showNow {
 			// (late frames are shown late, not dropped: the video lags)
-			profile.Timing("video frame late", max(0, time.Since(start.Add(at))))
-			profile.Value("video frames buffered", float64(len(frames)))
+			profile.Add("video frame late", max(0, time.Since(start.Add(at))))
 		}
 		ost := time.Now()
 		p.OnFrame(f)
-		profile.Timing("video OnFrame", time.Since(ost))
+		profile.Add("video OnFrame", time.Since(ost))
 	}
 }
 

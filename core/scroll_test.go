@@ -56,6 +56,41 @@ func TestScrollNoScrollbarWidth(t *testing.T) {
 	})
 }
 
+// TestRestoreScroll tests that a new frame that has its scroll position
+// restored before it is laid out is rendered first at that position (it
+// has no scrollbars before its layout, and was rendered at its top first,
+// as the playlists of web pages that their scripts make new, which
+// flickered), and that its position is kept in range.
+func TestRestoreScroll(t *testing.T) {
+	b := NewBody()
+	fr := NewFrame(b)
+	fr.Styler(func(s *styles.Style) {
+		s.Overflow.Y = styles.OverflowAuto
+		s.Max.Y.Dp(100)
+		s.Min.X.Dp(100)
+	})
+	tall := NewFrame(fr)
+	tall.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(50), units.Dp(1000)) })
+	fr.RestoreScroll(math32.Vec2(0, -300))
+	RenderImage(b, func() {}, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		sb := fr.Scrolls[math32.Y]
+		if !assert.True(t, fr.HasScroll[math32.Y]) || !assert.NotNil(t, sb) {
+			return
+		}
+		assert.Equal(t, float32(-300), fr.Geom.Scroll.Y)
+		assert.Equal(t, float32(300), sb.Value)
+		assert.Equal(t, fr.Geom.Pos.Content.Y-300, tall.Geom.Pos.Total.Y, "its content is scrolled")
+		assert.Nil(t, fr.pendingScroll)
+
+		fr.RestoreScroll(math32.Vec2(0, -5000)) // (past its end)
+		fr.applyPendingScroll()
+		maxSize, visSize, _ := fr.ScrollValues(math32.Y)
+		assert.Equal(t, visSize-maxSize, fr.Geom.Scroll.Y, "in range")
+	})
+}
+
 // TestScrollbarsMovedScene tests that the scrollbars of a frame that is
 // moved into another scene (as the content of a web page, read in one and
 // shown in another) are in that scene, in which they are rendered (they

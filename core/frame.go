@@ -84,6 +84,10 @@ type Frame struct {
 	// Scrolls are the scroll bars, which are fully managed as needed.
 	Scrolls [2]*Slider `copier:"-" json:"-" xml:"-" set:"-"`
 
+	// pendingScroll is the scroll position set by [Frame.RestoreScroll]
+	// before the frame had its scrollbars, applied once it is laid out.
+	pendingScroll *math32.Vector2
+
 	// handleKeyNav indicates whether this frame should handle keyboard
 	// navigation events using the default handlers. Set to false to allow
 	// custom event handling.

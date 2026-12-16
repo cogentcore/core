@@ -3514,6 +3514,7 @@ func (fr *Frame) applyScenePosChildren() {
 // parents accumulated position and scrollbar position.
 // This step can be performed when scrolling after updating Scroll.
 func (fr *Frame) ApplyScenePos() {
+	fr.applyPendingScroll()
 	fr.scrollResetIfNone()
 	// note: ly.Geom.Scroll has the X, Y scrolling offsets, set by Layouter.ScrollChanged function
 	if !fr.HasChildren() || !fr.layout.shapeCheck(fr, "ScenePos") {

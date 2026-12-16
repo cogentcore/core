@@ -589,9 +589,8 @@ func (d *decoder) sendVideo(sink decodeSink) (bool, error) {
 	if err := d.scaled.Data().ToImage(img); err != nil {
 		return false, fmt.Errorf("video: copying frame: %w", err)
 	}
-	if profile.Timings {
-		profile.Timing("video convert to rgba", time.Since(cst))
-		profile.Value("video frame width", float64(w))
+	if profile.Profiling {
+		profile.Add("video convert to rgba", time.Since(cst))
 	}
 	return sink.video(Frame{Image: rotateImage(img, d.rotation), Time: t}), nil
 }
