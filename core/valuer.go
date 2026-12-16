@@ -113,6 +113,12 @@ func toValue(value any, tags reflect.StructTag) Value {
 	if _, ok := value.(image.Image); ok {
 		return NewImageButton()
 	}
+	if _, ok := value.(*image.Image); ok {
+		// a nil image (as a color of a style that is not set yet) is edited
+		// as a color, which sets it to a uniform image of that color
+		// (the image of a value that is not nil is its own type, above)
+		return NewColorButton()
+	}
 
 	inline := tags.Get("display") == "inline"
 	noInline := tags.Get("display") == "no-inline"

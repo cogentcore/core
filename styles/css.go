@@ -212,8 +212,8 @@ func ToCSS(s *Style, idName, htmlName string) string {
 		shadows = append(shadows, css)
 	}
 	add("box-shadow", strings.Join(shadows, ","))
-	if s.Opacity > 0 && s.Opacity < 1 {
-		add("opacity", fmt.Sprintf("%g", s.Opacity))
+	if s.Opacity < 1 { // (0 is fully transparent, which add would skip; the default is 1)
+		parts = append(parts, "opacity:"+fmt.Sprintf("%g", max(s.Opacity, 0)))
 	}
 
 	return strings.Join(parts, ";")

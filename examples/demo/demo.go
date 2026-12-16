@@ -690,8 +690,17 @@ func makeStyles(tab *core.Frame) {
 		s.Background = colors.Scheme.Select.Container
 		s.Grow.Set(1, 1)
 	})
-	fr.Style() // must style immediately to get correct default values
 	fm.SetStruct(&fr.Styles)
+	// the form is updated once the frame has been styled in its parent
+	// (styling it before then would give it the zero styles of its
+	// unstyled parents, as an opacity of 0, inherited)
+	styled := false
+	fr.FinalStyler(func(s *styles.Style) {
+		if !styled {
+			styled = true
+			fr.Defer(fm.Update)
+		}
+	})
 	fm.OnChange(func(e events.Event) {
 		fr.OverrideStyle = true
 		fr.Update()

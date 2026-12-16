@@ -413,7 +413,7 @@ type Style struct { //types:add
 	// ActualBackground. It is automatically computed and should not be set manually.
 	//
 	// CSS: none (computed).
-	ActualBackground image.Image
+	ActualBackground image.Image `display:"-"`
 
 	// RenderBox determines whether to render the standard box model for the element.
 	// This is typically necessary for most elements and helps prevent text, border,

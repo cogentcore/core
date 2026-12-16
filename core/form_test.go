@@ -92,6 +92,27 @@ func TestFormStyle(t *testing.T) {
 	AssertRender(t, b, "form/style")
 }
 
+// TestFormNilColor tests that a nil color of a style (as its Background,
+// or its Color before it is styled) is edited with a color button, as a
+// color that is set is, instead of being shown as text (which the form
+// kept after the color was set).
+func TestFormNilColor(t *testing.T) {
+	b := NewBody()
+	s := styles.NewStyle()
+	s.Color = nil
+	fm := NewForm(b).SetStruct(s)
+	var buttons int
+	RenderImage(b, func() {}, Locked(b, func() {
+		fm.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {
+			if _, ok := cw.(*ColorButton); ok {
+				buttons++
+			}
+			return true
+		})
+	}))
+	assert.Equal(t, 2, buttons, "Color and Background")
+}
+
 type giveUpParams struct {
 	ProbThr         float32
 	MinGiveUpSum    float32
