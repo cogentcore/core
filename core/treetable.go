@@ -1398,6 +1398,10 @@ func (tc *treeTableCell) fitValue() bool {
 	width := max(tc.Geom.Size.Alloc.Content.X-other, 0)
 	space := vs.Actual.Total.X - vs.Actual.Content.X
 	vs.Actual.Total.X, vs.Actual.Content.X = width, max(width-space, 0)
+	// its allocation too, which a text field renders its box in (with
+	// RenderAllocBox), and which was otherwise that of an earlier layout
+	// (narrower than its text, which ran past it, as in Cogent Lists)
+	vs.Alloc.Total.X, vs.Alloc.Content.X = vs.Actual.Total.X, vs.Actual.Content.X
 	vs.Max.X = vs.Actual.Content.X // as a TextField sizes itself to its text, up to its max
 	return true
 }

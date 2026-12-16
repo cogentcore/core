@@ -854,6 +854,32 @@ func TestTreeTableColumnLongText(t *testing.T) {
 	})
 }
 
+// TestTreeTableColumnAlloc tests that the value of the tree cell of a
+// column of a set width is allocated the width that it is fit in, which a
+// text field renders its box in: its box was narrower than its text, which
+// ran past it, when the width of the column was set again in a table wider
+// than its frame (as for each list in Cogent Lists).
+func TestTreeTableColumnAlloc(t *testing.T) {
+	long := strings.Repeat("long text ", 20)
+	tasks := []*task{{Name: long}, {Name: "short"}}
+	b := NewBody()
+	b.Styler(func(s *styles.Style) { s.Min.X.Dp(600) })
+	tt := NewTreeTable(b).SetItems(&tasks)
+	tt.ColumnWidths = map[string]float32{"Name": 200}
+	RenderImage(b, Locked(b, func() {
+		tt.ColumnWidths = map[string]float32{"Name": 400} // (as for another list)
+		tt.Update()
+	}), Locked(b, func() {
+		nw, _ := tt.RowWidgetNs()
+		for row := range 2 {
+			cell := AsWidget(tt.ListGrid.Child(row * nw))
+			value := AsWidget(cell.Child(cell.NumChildren() - 1))
+			assert.Greater(t, value.Geom.Size.Actual.Total.X, float32(300), "row %d", row)
+			assert.InDelta(t, value.Geom.Size.Actual.Total.X, value.Geom.Size.Alloc.Total.X, 1, "row %d", row)
+		}
+	}))
+}
+
 // TestTreeTableInsertSorted tests that inserting an item while the items
 // are sorted puts the focus on its row after it is sorted.
 func TestTreeTableInsertSorted(t *testing.T) {
