@@ -132,18 +132,6 @@ type Style struct { //types:add
 	// cross axis); a block in CSS grows to the width of its parent.
 	Grow math32.Vector2
 
-	// GrowWrap is a special case for Text elements where it grows initially
-	// in the horizontal axis, so that its text is wrapped and aligned within
-	// all of the available space, but then it does not grow thereafter, so
-	// that alignment operations still work (Grow elements do not align because
-	// they absorb all available space). Text that is aligned at the start does
-	// not need this, as it starts out at its preferred width (its width on one
-	// line), so it is only set for text with other alignments (such as
-	// centered). Do NOT set this for non-Text elements.
-	//
-	// CSS: none (text in CSS is laid out in the width of its block).
-	GrowWrap bool
-
 	// Shrink is the proportional amount that the element shrinks in width,
 	// from its preferred width toward its min-content width, if there is less
 	// space available. Every element that can be narrower than its preferred
@@ -156,6 +144,18 @@ type Style struct { //types:add
 	//
 	// CSS: flex-shrink.
 	Shrink math32.Vector2
+
+	// GrowWrap is a special case for Text elements where it grows initially
+	// in the horizontal axis, so that its text is wrapped and aligned within
+	// all of the available space, but then it does not grow thereafter, so
+	// that alignment operations still work (Grow elements do not align because
+	// they absorb all available space). Text that is aligned at the start does
+	// not need this, as it starts out at its preferred width (its width on one
+	// line), so it is only set for text with other alignments (such as
+	// centered). Do NOT set this for non-Text elements.
+	//
+	// CSS: none (text in CSS is laid out in the width of its block).
+	GrowWrap bool
 
 	// Overflow determines how to handle overflowing content in a layout.
 	// Default is OverflowVisible.  Set to OverflowAuto to enable scrollbars.
@@ -212,6 +212,15 @@ type Style struct { //types:add
 	// as wide as their containing block in CSS.
 	SizeAsEmpty XY[bool] `display:"inline"`
 
+	// ZIndex orders the rendering of widgets that are not [PositionInParent],
+	// or that are and have a ZIndex other than 0: they are rendered after the
+	// other children of their parent (on top of them), in increasing order of
+	// ZIndex, except that those with a negative ZIndex are rendered first.
+	//
+	// CSS: z-index (which also applies to the flex and grid items of CSS
+	// that are not positioned).
+	ZIndex int
+
 	// Position is the way that the widget is positioned. The default,
 	// [PositionInParent], is in the layout of its parent; the others are
 	// positioned by [Style.Inset] (see [Positions]). It applies in any
@@ -221,15 +230,6 @@ type Style struct { //types:add
 	// [PositionInParent], [PositionRelative], [PositionContainer],
 	// [PositionScene] and [PositionSticky]).
 	Position Positions
-
-	// ZIndex orders the rendering of widgets that are not [PositionInParent],
-	// or that are and have a ZIndex other than 0: they are rendered after the
-	// other children of their parent (on top of them), in increasing order of
-	// ZIndex, except that those with a negative ZIndex are rendered first.
-	//
-	// CSS: z-index (which also applies to the flex and grid items of CSS
-	// that are not positioned).
-	ZIndex int
 
 	// Inset has the offsets (top, right, bottom, left) of the edges of
 	// a widget that is not [PositionInParent] from those of its containing
