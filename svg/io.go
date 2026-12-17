@@ -18,6 +18,7 @@ import (
 	"io/fs"
 	"log"
 	"log/slog"
+	"maps"
 	"os"
 	"slices"
 	"strings"
@@ -124,10 +125,17 @@ func (sv *SVG) UnmarshalXML(decoder *xml.Decoder, se xml.StartElement) error {
 	var curTxt *Text
 	inTspn := false
 	var curTspn *Text
+	// spans are the open tspan elements, innermost last; the text of an
+	// outer one after an inner one ends is a span of its own (contFrom),
+	// following the inner one, as a parent text has only a list of spans
+	var spans []*Text
+	var contFrom *Text
 	var defPrevPar Node // previous parent before a def encountered
 	var groupStack stack.Stack[string]
 	var uses []pendingUse
 	defer func() { sv.resolveUses(uses) }()
+	var grads []*Gradient // gradients whose stops are in one defined after them
+	defer func() { sv.resolveGradientStops(grads) }()
 	sawRoot := false  // whether the root svg element has started
 	var nested []Node // the inner groups of nested svg elements
 
@@ -225,6 +233,12 @@ func (sv *SVG) UnmarshalXML(decoder *xml.Decoder, se xml.StartElement) error {
 					default:
 						curPar.AsTree().SetProperty(attr.Name.Local, attr.Value)
 					}
+				}
+				// without a view box, a user unit is a px of its width and height
+				// (not the view box of a drawing read before)
+				if !slices.ContainsFunc(se.Attr, func(a xml.Attr) bool { return a.Name.Local == "viewBox" }) {
+					curSvg.ViewBox.Min = math32.Vector2{}
+					curSvg.ViewBox.Size.Set(sv.PhysicalWidth.Dots, sv.PhysicalHeight.Dots)
 				}
 			case nm == "desc":
 				inDesc = true
@@ -474,12 +488,17 @@ func (sv *SVG) UnmarshalXML(decoder *xml.Decoder, se xml.StartElement) error {
 						}
 						txt = NewText(curTxt)
 						tree.SetUniqueName(txt)
+						if len(spans) > 0 { // nested: the style of the outer span
+							txt.Properties = spanStyle(spans[len(spans)-1])
+						}
 					} else if curTxt != nil {
 						txt = NewText(curPar)
 						tree.SetUniqueName(txt)
 					}
 					inTspn = true
 					curTspn = txt
+					spans = append(spans, txt)
+					contFrom = nil
 				}
 				if txt == nil {
 					break
@@ -530,6 +549,7 @@ func (sv *SVG) UnmarshalXML(decoder *xml.Decoder, se xml.StartElement) error {
 						} else {
 							txt.AdjustGlyphs = false
 						}
+					case "space": // xml:space: its spaces are collapsed as it is read, and written as they are
 					default:
 						txt.SetProperty(attr.Name.Local, attr.Value)
 					}
@@ -542,19 +562,18 @@ func (sv *SVG) UnmarshalXML(decoder *xml.Decoder, se xml.StartElement) error {
 					}
 					switch attr.Name.Local {
 					case "href":
-						nm := attr.Value
-						nm = strings.TrimPrefix(nm, "#")
+						nm := strings.TrimPrefix(attr.Value, "#")
+						grad.StopsName = nm
 						hr := curPar.AsTree().ChildByName(nm, 0)
-						if hr != nil {
-							if hrg, ok := hr.(*Gradient); ok {
-								grad.StopsName = nm
-								grad.Grad = gradient.CopyOf(hrg.Grad)
-								if _, ok := grad.Grad.(*gradient.Linear); !ok {
-									cp := grad.Grad
-									grad.Grad = gradient.NewLinear()
-									*grad.Grad.AsBase() = *cp.AsBase()
-								}
+						if hrg, ok := hr.(*Gradient); ok {
+							grad.Grad = gradient.CopyOf(hrg.Grad)
+							if _, ok := grad.Grad.(*gradient.Linear); !ok {
+								cp := grad.Grad
+								grad.Grad = gradient.NewLinear()
+								*grad.Grad.AsBase() = *cp.AsBase()
 							}
+						} else { // defined after it, as Inkscape can write it
+							grads = append(grads, grad)
 						}
 					}
 				}
@@ -570,19 +589,18 @@ func (sv *SVG) UnmarshalXML(decoder *xml.Decoder, se xml.StartElement) error {
 					}
 					switch attr.Name.Local {
 					case "href":
-						nm := attr.Value
-						nm = strings.TrimPrefix(nm, "#")
+						nm := strings.TrimPrefix(attr.Value, "#")
+						grad.StopsName = nm
 						hr := curPar.AsTree().ChildByName(nm, 0)
-						if hr != nil {
-							if hrg, ok := hr.(*Gradient); ok {
-								grad.StopsName = nm
-								grad.Grad = gradient.CopyOf(hrg.Grad)
-								if _, ok := grad.Grad.(*gradient.Radial); !ok {
-									cp := grad.Grad
-									grad.Grad = gradient.NewRadial()
-									*grad.Grad.AsBase() = *cp.AsBase()
-								}
+						if hrg, ok := hr.(*Gradient); ok {
+							grad.Grad = gradient.CopyOf(hrg.Grad)
+							if _, ok := grad.Grad.(*gradient.Radial); !ok {
+								cp := grad.Grad
+								grad.Grad = gradient.NewRadial()
+								*grad.Grad.AsBase() = *cp.AsBase()
 							}
+						} else { // defined after it, as Inkscape can write it
+							grads = append(grads, grad)
 						}
 					}
 				}
@@ -870,9 +888,18 @@ func (sv *SVG) UnmarshalXML(decoder *xml.Decoder, se xml.StartElement) error {
 				}
 				inTxt = false
 				curTxt = nil
+				spans, contFrom = nil, nil
 			case "tspan":
-				inTspn = false
+				if len(spans) > 0 {
+					spans = spans[:len(spans)-1]
+				}
 				curTspn = nil
+				if len(spans) > 0 { // the rest of the outer span
+					contFrom = spans[len(spans)-1]
+				} else {
+					inTspn = false
+					contFrom = nil
+				}
 			case "defs":
 				if inDef {
 					inDef = false
@@ -914,6 +941,14 @@ func (sv *SVG) UnmarshalXML(decoder *xml.Decoder, se xml.StartElement) error {
 				sv.Title += trspc
 			case inDesc:
 				sv.Desc += trspc
+			case inTspn && curTspn == nil && contFrom != nil && curTxt != nil:
+				// the text of an outer span after an inner one, in its style
+				if t := collapseSpace(string(se)); strings.TrimSpace(t) != "" || t == " " {
+					curTspn = NewText(curTxt)
+					tree.SetUniqueName(curTspn)
+					curTspn.Properties = spanStyle(contFrom)
+					curTspn.Text = t
+				}
 			case inTspn && curTspn != nil:
 				curTspn.Text += collapseSpace(string(se))
 			case inTxt && curTxt != nil:
@@ -1004,6 +1039,22 @@ func XMLAddAttr(attr *[]xml.Attr, name, val string) {
 	*attr = append(*attr, at)
 }
 
+// groupAttributes are the properties of a group (a layer), or of a span
+// (its role as a line), that are written as their own (Inkscape)
+// attributes, not in its style.
+var groupAttributes = map[string]bool{"groupmode": true, "label": true, "insensitive": true, "role": true}
+
+// styleProperties returns the properties that are written in the style
+// attribute: those that are not attributes of their own.
+func styleProperties(properties map[string]any) map[string]any {
+	if !slices.ContainsFunc(slices.Collect(maps.Keys(properties)), func(k string) bool { return groupAttributes[k] }) {
+		return properties
+	}
+	sp := maps.Clone(properties)
+	maps.DeleteFunc(sp, func(k string, v any) bool { return groupAttributes[k] })
+	return sp
+}
+
 // InkscapeProperties are property keys that should be prefixed with "inkscape:"
 var InkscapeProperties = map[string]bool{
 	"isstock": true,
@@ -1030,7 +1081,7 @@ func MarshalXML(n tree.Node, enc *XMLEncoder, setName string) string {
 	// _, isgp := n.(*Group)
 	_, ismark := n.(*Marker)
 	if issvg && !ismark {
-		sp := styleprops.ToXMLString(properties)
+		sp := styleprops.ToXMLString(styleProperties(properties))
 		if sp != "" {
 			XMLAddAttr(&se.Attr, "style", sp)
 		}
@@ -1069,12 +1120,10 @@ func MarshalXML(n tree.Node, enc *XMLEncoder, setName string) string {
 				if slices.IndexFunc(se.Attr, func(a xml.Attr) bool { return a.Name.Local == k }) < 0 {
 					XMLAddAttr(&se.Attr, k, sv)
 				}
-			case "groupmode":
-				XMLAddAttr(&se.Attr, "inkscape:groupmode", sv)
-				if st, has := properties["style"]; has {
-					XMLAddAttr(&se.Attr, "style", reflectx.ToString(st))
-				} else {
-					XMLAddAttr(&se.Attr, "style", "display:inline")
+			case "groupmode", "label":
+				XMLAddAttr(&se.Attr, "inkscape:"+k, sv)
+				if k == "groupmode" && !slices.ContainsFunc(se.Attr, func(a xml.Attr) bool { return a.Name.Local == "style" }) {
+					XMLAddAttr(&se.Attr, "style", "display:inline") // a visible layer
 				}
 			case "insensitive":
 				if sv == "true" {
@@ -1126,8 +1175,24 @@ func MarshalXML(n tree.Node, enc *XMLEncoder, setName string) string {
 		} else {
 			nm = "tspan"
 		}
-		XMLAddAttr(&se.Attr, "x", fmt.Sprintf("%g", nd.Pos.X))
-		XMLAddAttr(&se.Attr, "y", fmt.Sprintf("%g", nd.Pos.Y))
+		if nm == "text" {
+			// its spaces as they are: they are collapsed when it is read
+			XMLAddAttr(&se.Attr, "xml:space", "preserve")
+		}
+		if role, ok := properties["role"]; ok && nm == "tspan" {
+			XMLAddAttr(&se.Attr, "sodipodi:role", reflectx.ToString(role))
+		}
+		if nm == "tspan" && nd.laidOut {
+			// a span laid out by its text has the position that it was
+			// given, if any, from which those after it follow
+			addXMLPoints(&se.Attr, "x", nd.CharPosX, nd.absPos.X, nd.hasX)
+			addXMLPoints(&se.Attr, "y", nd.CharPosY, nd.absPos.Y, nd.hasY)
+			addXMLPoints(&se.Attr, "dx", nd.CharPosDX, 0, false)
+			addXMLPoints(&se.Attr, "dy", nd.CharPosDY, 0, false)
+		} else {
+			XMLAddAttr(&se.Attr, "x", fmt.Sprintf("%g", nd.Pos.X))
+			XMLAddAttr(&se.Attr, "y", fmt.Sprintf("%g", nd.Pos.Y))
+		}
 		text = nd.Text
 	case *Image:
 		hasPixels := nd.Pixels != nil && nd.Pixels.Image != nil
@@ -1194,6 +1259,33 @@ func MarshalXML(n tree.Node, enc *XMLEncoder, setName string) string {
 		enc.EncodeToken(cd)
 	}
 	return se.Name.Local
+}
+
+// addXMLPoints adds the attribute of the given name with the given list of
+// values, if there are more than one, or else with the given value, if has.
+func addXMLPoints(attr *[]xml.Attr, name string, pts []float32, v float32, has bool) {
+	if len(pts) > 1 || (len(pts) == 1 && !has) {
+		strs := make([]string, len(pts))
+		for i, p := range pts {
+			strs[i] = fmt.Sprintf("%g", p)
+		}
+		XMLAddAttr(attr, name, strings.Join(strs, " "))
+		return
+	}
+	if has {
+		XMLAddAttr(attr, name, fmt.Sprintf("%g", v))
+	}
+}
+
+// spanStyle returns the style properties of the given span (tspan) that
+// the spans nested in it inherit: all but its role (a line, in Inkscape).
+func spanStyle(sp *Text) map[string]any {
+	if len(sp.Properties) == 0 {
+		return nil
+	}
+	props := maps.Clone(sp.Properties)
+	delete(props, "role")
+	return props
 }
 
 // addXMLViewBox adds the viewBox attribute of the given view box,
@@ -1315,16 +1407,6 @@ func (sv *SVG) MarshalXMLx(enc *XMLEncoder, se xml.StartElement) error {
 	me := xml.StartElement{}
 	me.Name.Local = "svg"
 
-	hasNamedView := false
-	if sv.Root.NumChildren() > 0 {
-		kd := sv.Root.Children[0]
-		if md, ismd := kd.(*MetaData); ismd {
-			if strings.HasPrefix(md.Name, "namedview") {
-				hasNamedView = true
-			}
-		}
-	}
-
 	// PhysicalWidth and PhysicalHeight define the viewport in SVG terminology:
 	// https://www.w3.org/TR/SVG/coords.html
 	// these are defined in "abstract" units.
@@ -1335,10 +1417,9 @@ func (sv *SVG) MarshalXMLx(enc *XMLEncoder, se xml.StartElement) error {
 		XMLAddAttr(&me.Attr, "height", fmt.Sprintf("%g", sv.PhysicalHeight.Dots))
 	}
 	XMLAddAttr(&me.Attr, "viewBox", fmt.Sprintf("%g %g %g %g", sv.Root.ViewBox.Min.X, sv.Root.ViewBox.Min.Y, sv.Root.ViewBox.Size.X, sv.Root.ViewBox.Size.Y))
-	if hasNamedView {
-		XMLAddAttr(&me.Attr, "xmlns:inkscape", "http://www.inkscape.org/namespaces/inkscape")
-		XMLAddAttr(&me.Attr, "xmlns:sodipodi", "http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd")
-	}
+	// always declared: layers and markers have inkscape: and sodipodi: attributes
+	XMLAddAttr(&me.Attr, "xmlns:inkscape", "http://www.inkscape.org/namespaces/inkscape")
+	XMLAddAttr(&me.Attr, "xmlns:sodipodi", "http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd")
 	XMLAddAttr(&me.Attr, "xmlns:xlink", "http://www.w3.org/1999/xlink")
 	XMLAddAttr(&me.Attr, "xmlns", "http://www.w3.org/2000/svg")
 	enc.EncodeToken(me)
@@ -1390,4 +1471,34 @@ func SetStandardXMLAttr(ni Node, name, val string) bool {
 		return true
 	}
 	return false
+}
+
+// resolveGradientStops copies the stops of the gradients that the given
+// gradients refer to (by href, in their StopsName), which were defined
+// after them, so were not found when they were read; one that refers to
+// another of them gets its stops when that one has them.
+func (sv *SVG) resolveGradientStops(grads []*Gradient) {
+	done := map[*Gradient]bool{}
+	var resolve func(gr *Gradient, depth int)
+	resolve = func(gr *Gradient, depth int) {
+		if done[gr] || depth > len(grads) {
+			return
+		}
+		done[gr] = true
+		sg, ok := sv.findByName(gr.StopsName).(*Gradient)
+		if !ok || sg == gr {
+			slog.Debug("svg: gradient refers to a gradient that does not exist", "href", gr.StopsName)
+			return
+		}
+		if slices.Contains(grads, sg) {
+			resolve(sg, depth+1)
+		}
+		if gr.Grad == nil || sg.Grad == nil || len(gr.Grad.AsBase().Stops) > 0 {
+			return // its own stops are its stops
+		}
+		gr.Grad.AsBase().CopyStopsFrom(sg.Grad.AsBase())
+	}
+	for _, gr := range grads {
+		resolve(gr, 0)
+	}
 }

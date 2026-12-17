@@ -5,12 +5,15 @@
 package svg
 
 import (
+	"strconv"
 	"strings"
 	"unicode"
 
+	"cogentcore.org/core/base/reflectx"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/math32"
-	"cogentcore.org/core/text/htmltext"
+	"cogentcore.org/core/styles/units"
+	"cogentcore.org/core/text/rich"
 	"cogentcore.org/core/text/shaped"
 	"cogentcore.org/core/text/text"
 )
@@ -69,6 +72,67 @@ type Text struct {
 	// laidOut is whether the span is laid out by its parent text
 	// (which aligns its spans by its text-anchor).
 	laidOut bool
+}
+
+// AbsPos returns the absolute position of a span (tspan) of a parent text,
+// and whether its x and y are set: a span follows the one before it in
+// the dimensions that are not.
+func (g *Text) AbsPos() (pos math32.Vector2, hasX, hasY bool) {
+	return g.absPos, g.hasX, g.hasY
+}
+
+// SetAbsPos sets the absolute position of a span (tspan) of a parent text,
+// in both dimensions, as its x and y, from which the spans after it follow.
+func (g *Text) SetAbsPos(pos math32.Vector2) {
+	g.absPos, g.hasX, g.hasY = pos, true, true
+	g.Pos = pos
+}
+
+// advance returns the advance of the text of a span, as laid out: the
+// width of its glyphs and spaces, also those at its end (which are not in
+// its bounds), from which the span after it follows.
+func (g *Text) advance() float32 {
+	if g.TextShaped == nil || len(g.TextShaped.Lines) == 0 {
+		return 0
+	}
+	adv := float32(0)
+	for _, run := range g.TextShaped.Lines[0].Runs {
+		adv += run.Advance()
+	}
+	return max(adv, g.TextShaped.Bounds.Size().X)
+}
+
+// baselineShift returns the shift of the baseline of the span, from that
+// of the given parent text, for its baseline-shift property: super and sub
+// raise and lower it by a third and a fifth of the size of the font of the
+// text, and a length or percentage (of the size of its font) raises it.
+func (g *Text) baselineShift(par *Text) float32 {
+	v, ok := g.Properties["baseline-shift"]
+	if !ok {
+		return 0
+	}
+	fh := par.Paint.Text.FontSize.Dots * par.Paint.Font.Size
+	switch s := strings.TrimSpace(reflectx.ToString(v)); s {
+	case "super":
+		return -fh / 3
+	case "sub":
+		return fh / 5
+	case "baseline", "":
+		return 0
+	default:
+		if pct, ok := strings.CutSuffix(s, "%"); ok {
+			if f, err := strconv.ParseFloat(pct, 32); err == nil {
+				return -float32(f) / 100 * fh
+			}
+			return 0
+		}
+		var uv units.Value
+		if err := uv.SetString(s); err == nil {
+			uv.ToDots(&g.Paint.UnitContext)
+			return -uv.Dots
+		}
+	}
+	return 0
 }
 
 // collapseSpace returns the given text with its runs of white space
@@ -155,21 +219,22 @@ func (g *Text) layoutSpans(sv *SVG) {
 			pen.Y += kt.CharPosDY[0]
 		}
 		kt.Pos = pen
+		kt.Pos.Y += kt.baselineShift(g) // only this span
 		kt.laidOut = true
 		kt.LocalBBox(sv)
-		if kt.TextShaped != nil {
-			pen.X += kt.TextShaped.Bounds.Size().X
-		}
+		pen.X += kt.advance()
 		chunk = append(chunk, kt)
 	}
 	flush()
 }
 
+// SVGName returns the element name of the text: tspan for a span of a
+// parent text, and text for any other, also with text of its own.
 func (g *Text) SVGName() string {
-	if len(g.Text) == 0 {
-		return "text"
+	if _, ok := g.Parent.(*Text); ok {
+		return "tspan"
 	}
-	return "tspan"
+	return "text"
 }
 
 // IsParText returns true if this element serves as a parent text element
@@ -199,14 +264,26 @@ func (g *Text) LocalBBox(sv *SVG) math32.Box2 {
 	if pc.Fill.Color != nil {
 		fs.SetFillColor(colors.ApplyOpacity(colors.ToUniform(pc.Fill.Color), pc.Fill.Opacity))
 	}
-	tx, _ := htmltext.HTMLToRich([]byte(g.Text), &fs, nil)
-	// fmt.Println(tx)
+	// SVG text is plain text, whose entities the XML reader has decoded
+	// (a "<" in it is a character, not markup), as it is: the spaces at
+	// its ends separate it from other spans.
+	tx := rich.NewText(&fs, []rune(g.Text))
 	sz := math32.Vec2(10000, 10000) // no wrapping!!
 	g.TextShaped = sv.TextShaper.WrapLines(tx, &fs, &pc.Text, sz)
 	if len(g.TextShaped.Lines) > 0 {
 		baseOff := g.TextShaped.Lines[0].Offset
 		g.TextShaped.StartAtBaseline() // remove top-left offset
-		return g.TextShaped.Bounds.Translate(g.Pos.Sub(baseOff))
+		bb := g.TextShaped.Bounds.Translate(g.Pos.Sub(baseOff))
+		if !g.laidOut { // aligned at its position, as it is rendered
+			w := g.TextShaped.Bounds.Size().X
+			switch pc.Text.Align {
+			case text.Center:
+				bb = bb.Translate(math32.Vec2(-w/2, 0))
+			case text.End:
+				bb = bb.Translate(math32.Vec2(-w, 0))
+			}
+		}
+		return bb
 	}
 	return math32.Box2{Min: g.Pos, Max: g.Pos}
 

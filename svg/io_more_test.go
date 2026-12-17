@@ -186,3 +186,118 @@ func TestTextSpanSpaceBBox(t *testing.T) {
 	assert.Equal(t, spans, tx.BBox, "the box of the lines, not the origin")
 	assert.Greater(t, tx.BBox.Min.Y, float32(10), "%v", tx.BBox)
 }
+
+// spanTexts returns the spans of the given parent text that have text.
+func spanTexts(tx *Text) []*Text {
+	var sps []*Text
+	for _, k := range tx.Children {
+		if kt := k.(*Text); kt.Text != "" {
+			sps = append(sps, kt)
+		}
+	}
+	return sps
+}
+
+// TestTextNestedSpans tests that a span (tspan) in another, as Inkscape
+// saves a word styled within a line, has the style of the outer one with
+// its own, as does the text of the outer one after it, but not its role,
+// and follows the span before it.
+func TestTextNestedSpans(t *testing.T) {
+	sv := openString(t, `<svg width="200" height="200" viewBox="0 0 200 200">
+<text id="txt" x="10" y="100"><tspan style="role:line;font-size:20px" x="10" y="100">ab<tspan style="font-weight:bold">cd</tspan>ef</tspan></text>
+</svg>`)
+	sv.RenderImage()
+	sps := spanTexts(sv.FindNamedElement("txt").(*Text))
+	require.Len(t, sps, 3)
+	assert.Equal(t, []string{"ab", "cd", "ef"}, []string{sps[0].Text, sps[1].Text, sps[2].Text})
+	for i, sp := range sps {
+		assert.Equal(t, "20px", sp.Property("font-size"), "span %d", i)
+		_, hasX, _ := sp.AbsPos()
+		assert.Equal(t, i == 0, hasX, "span %d", i)
+		assert.Equal(t, i == 0, sp.Property("role") != nil, "span %d", i)
+	}
+	assert.Equal(t, "bold", sps[1].Property("font-weight"))
+	assert.Nil(t, sps[2].Property("font-weight"))
+	assert.InDelta(t, sps[0].BBox.Max.X, sps[1].BBox.Min.X, 1)
+	assert.InDelta(t, sps[1].BBox.Max.X, sps[2].BBox.Min.X, 1)
+}
+
+// TestTextSpanSpaces tests that the space at the end of a span is before
+// the span after it.
+func TestTextSpanSpaces(t *testing.T) {
+	sv := openString(t, `<svg width="200" height="200" viewBox="0 0 200 200">
+<text id="txt" x="10" y="100" style="font-size:20px"><tspan x="10" y="100">ab </tspan><tspan style="font-weight:bold">cd</tspan></text>
+<text id="one" x="10" y="150" style="font-size:20px">ab cd</text>
+</svg>`)
+	sv.RenderImage()
+	sps := spanTexts(sv.FindNamedElement("txt").(*Text))
+	require.Len(t, sps, 2)
+	one := sv.FindNamedElement("one").(*Text)
+	assert.InDelta(t, one.BBox.Max.X, sps[1].BBox.Max.X, 2, "as in one span")
+}
+
+// TestWriteCenteredSpans tests that the spans of a centered line keep their
+// places when the text is written and read back: only the first has a
+// position, from which the line is centered, as the others follow it.
+func TestWriteCenteredSpans(t *testing.T) {
+	src := `<svg width="200" height="200" viewBox="0 0 200 200">
+<text id="txt" x="100" y="100" style="text-anchor:middle;font-size:20px"><tspan x="100" y="100">ab</tspan><tspan style="font-weight:bold">cd</tspan><tspan>ef</tspan></text>
+</svg>`
+	sv := openString(t, src)
+	sv.RenderImage()
+	out := sv.XMLString()
+	sv2 := openString(t, out)
+	sv2.RenderImage()
+	sps, sps2 := spanTexts(sv.FindNamedElement("txt").(*Text)), spanTexts(sv2.FindNamedElement("txt").(*Text))
+	require.Len(t, sps2, 3, out)
+	for i := range sps {
+		assert.InDelta(t, sps[i].BBox.Min.X, sps2[i].BBox.Min.X, 0.01, "span %d: %s", i, out)
+	}
+	assert.InDelta(t, 100, (sps[0].BBox.Min.X+sps[2].BBox.Max.X)/2, 1, "centered")
+}
+
+// TestTextBaselineShift tests that a span with a baseline-shift of super or
+// sub is raised or lowered from the baseline of its line, as the spans
+// after it are not.
+func TestTextBaselineShift(t *testing.T) {
+	sv := openString(t, `<svg width="200" height="200" viewBox="0 0 200 200">
+<text id="txt" x="10" y="100" style="font-size:30px">x<tspan style="baseline-shift:super;font-size:65%">2</tspan>y<tspan style="baseline-shift:sub;font-size:65%">i</tspan>z</text>
+</svg>`)
+	sv.RenderImage()
+	sps := spanTexts(sv.FindNamedElement("txt").(*Text))
+	require.Len(t, sps, 5)
+	assert.InDelta(t, 100-10, sps[1].Pos.Y, 0.01, "super")
+	assert.InDelta(t, 100, sps[2].Pos.Y, 0.01, "after it")
+	assert.InDelta(t, 100+6, sps[3].Pos.Y, 0.01, "sub")
+	assert.InDelta(t, 100, sps[4].Pos.Y, 0.01, "after it")
+}
+
+// TestTextCenteredBBox tests that the box of a centered text is where it is
+// rendered, centered at its position.
+func TestTextCenteredBBox(t *testing.T) {
+	sv := openString(t, `<svg width="200" height="200" viewBox="0 0 200 200">
+<text id="c" x="100" y="100" style="font-size:20px;text-anchor:middle">centered</text>
+<text id="e" x="100" y="150" style="font-size:20px;text-anchor:end">end</text>
+</svg>`)
+	sv.RenderImage()
+	c := sv.FindNamedElement("c").(*Text)
+	assert.InDelta(t, 100, c.BBox.Center().X, 1)
+	e := sv.FindNamedElement("e").(*Text)
+	assert.InDelta(t, 100, e.BBox.Max.X, 1)
+}
+
+// TestTextPlain tests that the text of a text is plain text, not HTML:
+// "<xy>" (written as &lt;xy&gt;) is drawn, as its characters.
+func TestTextPlain(t *testing.T) {
+	sv := openString(t, `<svg width="300" height="200" viewBox="0 0 300 200">
+<text id="txt" x="10" y="100" style="font-size:20px"><tspan x="10" y="100">w = &lt;xy&gt; &amp; b</tspan></text>
+<text id="one" x="10" y="150" style="font-size:20px">w = xy &amp; b</text>
+</svg>`)
+	sv.RenderImage()
+	sps := spanTexts(sv.FindNamedElement("txt").(*Text))
+	require.Len(t, sps, 1)
+	assert.Equal(t, "w = <xy> & b", sps[0].Text)
+	one := sv.FindNamedElement("one").(*Text)
+	assert.Equal(t, "w = xy & b", one.Text)
+	assert.Greater(t, sps[0].BBox.Size().X, one.BBox.Size().X+10, "< and > drawn")
+}
