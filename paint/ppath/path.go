@@ -93,8 +93,9 @@ func ToArcFlags(cmd float32) (ArcSize, ArcSweep) {
 	return large, sweep
 }
 
-// fromArcFlags converts the largeArc and sweep boolean flags to a value stored in the path.
-func fromArcFlags(large ArcSize, sweep ArcSweep) float32 {
+// FromArcFlags converts the largeArc and sweep boolean flags to the value
+// stored in the path (see [ToArcFlags]).
+func FromArcFlags(large ArcSize, sweep ArcSweep) float32 {
 	f := float32(0.0)
 	if large {
 		f += 1.0
@@ -539,7 +540,7 @@ func (p *Path) ArcTo(rx, ry, rot float32, large ArcSize, sweep ArcSweep, x, y fl
 			p.CubeTo(bezier[1].X, bezier[1].Y, bezier[2].X, bezier[2].Y, bezier[3].X, bezier[3].Y)
 		}
 	} else {
-		*p = append(*p, ArcTo, rx, ry, phi, fromArcFlags(large, sweep), end.X, end.Y, ArcTo)
+		*p = append(*p, ArcTo, rx, ry, phi, FromArcFlags(large, sweep), end.X, end.Y, ArcTo)
 	}
 }
 
