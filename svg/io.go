@@ -1243,7 +1243,7 @@ func MarshalXMLGradient(n *Gradient, name string, enc *XMLEncoder) {
 			XMLAddAttr(&me.Attr, "fy", fmt.Sprintf("%g", r.Focal.Y))
 		}
 		if r.Radius != (math32.Vector2{}) {
-			XMLAddAttr(&me.Attr, "r", fmt.Sprintf("%g", max(r.Radius.X, r.Radius.Y)))
+			XMLAddAttr(&me.Attr, "r", fmt.Sprintf("%g", r.Radius.X))
 		}
 	}
 	XMLAddAttr(&me.Attr, "gradientUnits", gb.Units.String())
@@ -1252,8 +1252,15 @@ func MarshalXMLGradient(n *Gradient, name string, enc *XMLEncoder) {
 		XMLAddAttr(&me.Attr, "spreadMethod", gb.Spread.String())
 	}
 
-	if gb.Transform != math32.Identity2() {
-		XMLAddAttr(&me.Attr, "gradientTransform", fmt.Sprintf("matrix(%g,%g,%g,%g,%g,%g)", gb.Transform.XX, gb.Transform.YX, gb.Transform.XY, gb.Transform.YY, gb.Transform.X0, gb.Transform.Y0))
+	xf := gb.Transform
+	if r, ok := gr.(*gradient.Radial); ok && r.Radius.X != r.Radius.Y && r.Radius.X != 0 {
+		// SVG has only circles of radius r: an ellipse is that of the
+		// horizontal radius, scaled vertically about the center
+		c := r.Center
+		xf = xf.Mul(math32.Translate2D(c.X, c.Y).Scale(1, r.Radius.Y/r.Radius.X).Translate(-c.X, -c.Y))
+	}
+	if xf != math32.Identity2() {
+		XMLAddAttr(&me.Attr, "gradientTransform", fmt.Sprintf("matrix(%g,%g,%g,%g,%g,%g)", xf.XX, xf.YX, xf.XY, xf.YY, xf.X0, xf.Y0))
 	}
 
 	if n.StopsName != "" {

@@ -13,6 +13,7 @@ import (
 	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/math32"
+	"github.com/stretchr/testify/assert"
 )
 
 func ExampleLinear() {
@@ -252,4 +253,44 @@ func TestHCT(t *testing.T) {
 		idx++
 	}
 	// fmt.Printf("\n%#v\n", hct)
+}
+
+// TestRadialAxes tests that the radii of an elliptical radial gradient
+// in user space are along the axes of its coordinates, as transformed:
+// by a scale that is not uniform (which a rotation and scales of the
+// radii decomposed it into, swapping them), a rotation, and both.
+func TestRadialAxes(t *testing.T) {
+	r := NewRadial()
+	r.Units = UserSpaceOnUse
+	r.Center = math32.Vec2(100, 100)
+	r.Focal = r.Center
+	r.Radius = math32.Vec2(40, 10) // wide
+	r.AddStop(colors.Black, 0).AddStop(colors.White, 1)
+	gray := func(x, y float32) uint8 {
+		return colors.AsRGBA(r.At(int(x), int(y))).R
+	}
+	tests := []struct {
+		name string
+		xf   math32.Matrix2
+		// along is a point at half of the long radius, and across one
+		// at twice the short radius, from the center, as transformed
+		along, across math32.Vector2
+	}{
+		{"identity", math32.Identity2(), math32.Vec2(20, 0), math32.Vec2(0, 20)},
+		{"scale 2,3", math32.Scale2D(2, 3), math32.Vec2(40, 0), math32.Vec2(0, 60)},
+		{"rotate 90", math32.Rotate2D(math32.Pi / 2), math32.Vec2(0, 20), math32.Vec2(-20, 0)},
+		{"rotate 90, scale 2,3", math32.Rotate2D(math32.Pi/2).Scale(2, 3), math32.Vec2(0, 40), math32.Vec2(-60, 0)},
+	}
+	for _, tt := range tests {
+		r.Update(1, math32.B2(0, 0, 400, 400), tt.xf)
+		c := tt.xf.MulPoint(r.Center)
+		a := c.Add(tt.along)
+		x := c.Add(tt.across)
+		assert.InDelta(t, 128, int(gray(a.X, a.Y)), 20, "%s: half way along the long radius", tt.name)
+		assert.Equal(t, uint8(255), gray(x.X, x.Y), "%s: beyond the short radius", tt.name)
+		_, _, rad := r.TransformedCoords()
+		sx, sy := tt.xf.MulVector(math32.Vec2(40, 0)).Length(), tt.xf.MulVector(math32.Vec2(0, 10)).Length()
+		assert.InDelta(t, sx, rad.X, 0.01, tt.name)
+		assert.InDelta(t, sy, rad.Y, 0.01, tt.name)
+	}
 }

@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"cogentcore.org/core/colors/gradient"
 	"cogentcore.org/core/math32"
 	_ "cogentcore.org/core/paint/renderers"
 	. "cogentcore.org/core/svg"
@@ -228,4 +229,26 @@ func TestWriteTspans(t *testing.T) {
 func TestUpdateBBoxesText(t *testing.T) {
 	sv := openString(t, `<svg xmlns="http://www.w3.org/2000/svg"><text x="10" y="20">hi</text></svg>`)
 	assert.NotPanics(t, sv.UpdateBBoxes)
+}
+
+// TestWriteEllipticalRadial tests writing a radial gradient whose radii
+// differ, which SVG does not have: as a circle of the horizontal radius,
+// scaled vertically about its center by its transform, which renders the
+// same when read back.
+func TestWriteEllipticalRadial(t *testing.T) {
+	sv := openString(t, `<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="g1" cx="100" cy="50" r="80" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="black"/><stop offset="1" stop-color="white"/></radialGradient></defs><rect fill="url(#g1)" width="200" height="100"/></svg>`)
+	gr := sv.FindNamedElement("g1").(*Gradient)
+	rg := gr.Grad.(*gradient.Radial)
+	rg.Radius = math32.Vec2(80, 20) // wide
+	img := sv.RenderImage().(*image.RGBA)
+	out := sv.XMLString()
+	assert.Contains(t, out, `r="80"`)
+	assert.Contains(t, out, "gradientTransform")
+	sv2 := NewSVG(math32.Vec2(200, 100))
+	require.NoError(t, sv2.ReadXML(strings.NewReader(out)), out)
+	img2 := sv2.RenderImage().(*image.RGBA)
+	for _, p := range []image.Point{{140, 50}, {100, 65}, {100, 80}, {60, 45}} {
+		assert.InDelta(t, int(img.RGBAAt(p.X, p.Y).R), int(img2.RGBAAt(p.X, p.Y).R), 2, "at %v", p)
+	}
+	assert.Equal(t, uint8(255), img2.RGBAAt(100, 80).R, "beyond the short radius")
 }
