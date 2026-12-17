@@ -22,7 +22,7 @@ import (
 
 // TestZIndexFlexItem tests that a flex item with a z-index, which is not
 // positioned, is rendered over the items after it with lower ones, as in
-// CSS (as the site header of pkg.go.dev, whose dropdown menus are over
+// CSS (as a site header whose dropdown menus are over
 // the sticky header of the page, a grid item with a lower z-index), and
 // that the z-index of a static element that is not a flex or grid item
 // has no effect.
@@ -55,7 +55,7 @@ func TestZIndexFlexItem(t *testing.T) {
 
 // TestBorderTriangle tests the borders of a box of no size with a colored
 // top and transparent sides, which is a triangle in CSS (as the arrow of
-// the language select of the Rust site, in its ::after): the sides of a
+// a custom select, in its ::after): the sides of a
 // border are filled between its outer and inner edges, with mitered
 // corners.
 func TestBorderTriangle(t *testing.T) {
@@ -117,7 +117,7 @@ func TestImageBorderRadius(t *testing.T) {
 
 // TestModalDialog tests a dialog that scripts show as modal (marked with
 // ModalAttr, as by showModal), with the style of browsers for :modal and a
-// fixed width (as the jump dialog of pkg.go.dev): it is centered in the
+// fixed width (as a "jump to" dialog): it is centered in the
 // window, as high as its content, over the page; a closed dialog is not
 // shown.
 func TestModalDialog(t *testing.T) {
@@ -139,7 +139,7 @@ func TestModalDialog(t *testing.T) {
 
 // TestButtonAlign tests the alignment of the content of buttons: centered
 // by default, and at the start of one with text-align: left and a display
-// of flex (as the jump button of pkg.go.dev).
+// of flex (as a "jump to" button).
 func TestButtonAlign(t *testing.T) {
 	src := `<button id="a" style="width: 300px">Center</button><button id="b" style="width: 300px; display: flex; text-align: left">Jump to</button>`
 	widgetsByID(t, src, func(ws map[string]*core.WidgetBase, dp float32) {

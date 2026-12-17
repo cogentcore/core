@@ -15,8 +15,8 @@ import (
 )
 
 // TestSpaceBetweenInlineBlocks tests that the white space between inline
-// blocks (as the words of the heading of github.com, each in an inline
-// block for animating them) is a space, as in browsers, but not the white
+// blocks (as the words of a heading, each in an inline block for
+// animating them) is a space, as in browsers, but not the white
 // space at the start and end of the line.
 func TestSpaceBetweenInlineBlocks(t *testing.T) {
 	b := core.NewBody()
@@ -64,8 +64,8 @@ func TestInlineBoxes(t *testing.T) {
 }
 
 // TestInlineRunWithAbsolute tests an absolutely positioned element between
-// inline blocks (as the reply info of the postings of craigslist.org,
-// between the reply button and the actions): it is out of the flow, and
+// inline blocks (as reply info between a reply button and the actions
+// of a posting): it is out of the flow, and
 // does not break the line, so the inline blocks are on one line.
 func TestInlineRunWithAbsolute(t *testing.T) {
 	src := `<div style="width: 600px"><button id="reply">reply</button>` +

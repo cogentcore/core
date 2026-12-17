@@ -66,8 +66,8 @@ func MediaRangeMatches(f string, width, height float32) bool {
 // is true in Chrome, which this follows: its features are supported,
 // except the properties and values of other browsers (-moz-, -ms-, -o-) and
 // of iOS, so that the fallbacks in @supports not (...) do not apply (as
-// the widths of the sections of theguardian.com for browsers without
-// display: grid, which made them narrow). The preludes of the other
+// the widths of sections for browsers without display: grid, which made
+// them narrow). The preludes of the other
 // grouping rules that are parsed as @supports (as @layer name) are true.
 func SupportsMatches(cond string) bool {
 	p := supportsParser{s: cond}

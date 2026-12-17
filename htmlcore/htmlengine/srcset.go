@@ -17,8 +17,8 @@ import (
 // The responsive images of HTML: the source of an img is chosen from the
 // source elements of its picture (by their media and type) and from the
 // candidates of a srcset (by their density, or their width for the sizes
-// of the image), as in browsers, as the images of nytimes.com/wirecutter,
-// which have a srcset and no src.
+// of the image), as in browsers, as for images that have a srcset and no
+// src.
 
 // imageSource returns the URL of the image to show for the given img
 // element, and its density (the number of its pixels per CSS px), or ""
@@ -68,7 +68,7 @@ func imageTypeSupported(typ string) bool {
 // most density. The density of a width descriptor is its width over that
 // of the image from the given sizes. The given src (of the img) is a
 // candidate of 1x if the srcset has density descriptors and none of 1x, as
-// in browsers (as the images of wikipedia.org, with a src and a srcset of 2x).
+// in browsers (as for images with a src and a srcset of 2x).
 func (c *Context) srcsetCandidate(srcset, sizes, src string) (string, float32) {
 	type candidate struct {
 		url     string
@@ -208,7 +208,7 @@ func devicePixelRatio() float32 {
 // noscript is not read (with scripts, whose contents are its text): the
 // image for pages without scripts of lazy images, whose scripts set their
 // sources as they are shown (as <img loading="lazy"><noscript><img
-// src="..."></noscript> on nytimes.com), or "" if there is none.
+// src="..."></noscript>), or "" if there is none.
 func (c *Context) noscriptImage(n *html.Node) (string, float32) {
 	ns := nextElement(n)
 	if ns == nil && n.Parent != nil && n.Parent.DataAtom == atom.Picture {

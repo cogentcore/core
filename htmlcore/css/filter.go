@@ -13,9 +13,9 @@ import (
 )
 
 // Filter is the filter property of CSS for images: a list of the
-// functions that transform the colors of their pixels, in order (as the
-// white submenu wedges of pkg.go.dev, grey icons with a filter of
-// brightness(0) saturate(1) invert(1)).
+// functions that transform the colors of their pixels, in order (as
+// white icons made from grey ones with a filter of brightness(0)
+// saturate(1) invert(1)).
 type Filter []filterFunc
 
 // filterFunc is a function of a filter, with its amount.

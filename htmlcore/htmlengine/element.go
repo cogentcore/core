@@ -52,8 +52,7 @@ var textBlockTags = map[string]bool{"pre": true, "p": true, "h1": true, "h2": tr
 
 // clippedRows returns whether the given rows of a table (a row group or
 // row) are positioned out of the table and clipped to nothing, as visually
-// hidden headers for screen readers (as the thead.sr-only of the diffs of
-// GitHub), which are then not in it, as in browsers, rather than a row of
+// hidden headers for screen readers (as a thead.sr-only), which are then not in it, as in browsers, rather than a row of
 // its grid (of which only the clip would hide the text).
 func (c *Context) clippedRows(n *html.Node) bool {
 	pos := c.declaration(n, "position")
@@ -268,8 +267,8 @@ func (c *Context) arrange(n *html.Node, fr *core.Frame) {
 	switch c.displayOf(n) {
 	case "flex", "inline-flex":
 		if strings.HasSuffix(c.flexDirection(n), "-reverse") {
-			// the items from the end (as the image of the lead story of
-			// theguardian.com, on the right of its text by row-reverse)
+			// the items from the end (as an image put on the right of its
+			// text by row-reverse)
 			slices.Reverse(fr.Children)
 		}
 	}
@@ -286,8 +285,8 @@ func (c *Context) arrange(n *html.Node, fr *core.Frame) {
 
 // arrangeOrder puts the children of the given flex or grid container in
 // the order of their order property (stably: those of the same order are
-// in the order of the document), as in CSS (as the images of the stories
-// of npr.org, before their titles by an order of -1).
+// in the order of the document), as in CSS (as images put before their
+// titles by an order of -1).
 func (c *Context) arrangeOrder(fr *core.Frame) {
 	orders := map[tree.Node]int{}
 	for _, k := range fr.Children {
@@ -409,7 +408,7 @@ func (c *Context) handleInLink(node *html.Node, w core.Widget) {
 // that its children can be read into its parent. Then the floats in it
 // are beside the blocks after it, as in CSS, where they are not limited
 // to the block that they are in (as they are in core). Such blocks are
-// common wrappers, as the section elements of Wikipedia.
+// common wrappers, as section elements.
 func (c *Context) flattensBlock(n *html.Node) bool {
 	switch n.Data {
 	case "body", "html", "form", "a", "button", "label", "details", "dialog", "fieldset":
@@ -473,9 +472,8 @@ func (c *Context) unstyledBlock(n *html.Node) bool {
 
 // noBoxProperty returns whether the given property does not change the box
 // of an element or what is drawn for it (as the animations and transitions
-// of the rule for reduced motion of Wikipedia, for all elements, so that
-// its sections were not flattened, and the next one was below the floats
-// of one).
+// of a rule for reduced motion for all elements, so that sections are
+// still flattened, and the next one is not below the floats of one).
 func noBoxProperty(prop string) bool {
 	for _, p := range []string{"animation", "transition", "scroll-", "page-break-", "break-"} {
 		if strings.HasPrefix(prop, p) {
@@ -500,8 +498,8 @@ func (c *Context) hasFloatChild(n *html.Node) bool {
 
 // handleInButton makes the text of the given widget, if it is in a button
 // element (at the given node or in it), not selectable, as in browsers, so
-// that the button gets the presses and clicks on it (as the toggles of the
-// contents of Wikipedia, whose text is in elements in the button).
+// that the button gets the presses and clicks on it (as toggles whose text is
+// in elements in the button).
 func (c *Context) handleInButton(node *html.Node, w core.Widget) {
 	if _, isText := w.(*core.Text); !isText {
 		return

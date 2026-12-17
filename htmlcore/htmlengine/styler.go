@@ -106,8 +106,8 @@ type cssState struct {
 	intrinsicWidth, intrinsicHeight *units.Value
 
 	// bgCurrentColor is whether the background color is currentcolor,
-	// the color of the element as it is styled (as the masked chevrons of
-	// the menus of MDN), which was transparent.
+	// the color of the element as it is styled (as masked chevrons of
+	// menus), which would otherwise be transparent.
 	bgCurrentColor bool
 	visibility     string // the visibility property, if any
 	width          *units.Value
@@ -317,8 +317,8 @@ func (c *Context) browserStyler(node *html.Node, w core.Widget, decls []*cssDecl
 			if d := strings.TrimSpace(c.declaration(node, "display")); d == "" || d == "inline" {
 				// an inline element that is a box (see isInlineBox) does not
 				// change the height of its line by its vertical padding and
-				// border, as in CSS (as the padded links of the sidebar of
-				// daringfireball.net, in lines as high as their text)
+				// border, as in CSS (as padded links in a sidebar, in
+				// lines as high as their text)
 				// (in dots when the units are converted)
 				lessBy := func(m units.Value, by ...units.Value) units.Value {
 					return units.Value{Custom: func(uc *units.Context) float32 {
@@ -336,8 +336,7 @@ func (c *Context) browserStyler(node *html.Node, w core.Widget, decls []*cssDecl
 		if node != nil && isButtonNode(node) && c.declaration(node, "justify-content") == "" {
 			// the content of a button is aligned by its text-align (center
 			// by default), and at the start of one with a display of flex
-			// or grid (as the jump button of pkg.go.dev, which is left
-			// aligned with both)
+			// or grid (as a button that is left aligned with both)
 			switch c.declaration(node, "display") {
 			case "flex", "inline-flex", "grid", "inline-grid":
 				s.Justify.Content = styles.Start
@@ -345,8 +344,8 @@ func (c *Context) browserStyler(node *html.Node, w core.Widget, decls []*cssDecl
 				if s.Direction == styles.Column {
 					// the content of a button that is a block is in the
 					// middle of its height, as in browsers, and its text is
-					// aligned by its text-align (as the listen buttons of
-					// npr.org, of text-align: left, whose labels were at
+					// aligned by its text-align (as buttons of
+					// text-align: left, whose labels would otherwise be at
 					// their tops)
 					s.Justify.Content = styles.Center
 					break
@@ -363,8 +362,8 @@ func (c *Context) browserStyler(node *html.Node, w core.Widget, decls []*cssDecl
 		}
 		if s.ZIndex != 0 && s.Position == styles.PositionInParent && (pbs == nil || !isFlexOrGrid(pbs.display)) {
 			// as in CSS, the z-index of a static element only applies to
-			// flex and grid items (as the site header of pkg.go.dev, over
-			// the sticky header of the page)
+			// flex and grid items (as a site header over
+			// a sticky header of the page)
 			s.ZIndex = 0
 		}
 		if tag == "body" && st.hasBg && pw != nil { // the canvas has the background of the body
@@ -406,7 +405,7 @@ func isBlockDisplay(d string) bool {
 // it and the element of its parent widget, outermost first. These have no
 // widgets of their own (they are in the text of a run), but their
 // inherited properties apply to the widgets of their children, as the font
-// size of the edit links of Wikipedia, which are inline blocks.
+// size of links that are inline blocks.
 func (c *Context) inlineInheritedOps(node *html.Node, wb *core.WidgetBase) []styleOp {
 	if node == nil || node.Type != html.ElementNode {
 		return nil
@@ -460,8 +459,7 @@ func isButtonNode(n *html.Node) bool {
 // setHiddenAbilities sets the abilities of a widget of an element with
 // visibility: hidden, which gets no events, but whose children get them
 // when they are visible (visibility: visible), as in CSS (as the items of
-// the other ways to sign in with two factors on GitHub, in a hidden list,
-// which could not be clicked), unlike those of an element that is clipped
+// a hidden list with visible items, which could not be clicked), unlike those of an element that is clipped
 // out or not rendered at all (no abilities).
 func setHiddenAbilities(s *styles.Style) {
 	s.Abilities = 0

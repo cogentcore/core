@@ -24,8 +24,8 @@ import (
 )
 
 // cssMask is the mask of an element (mask-image and its size, position,
-// and repeat), as for the icons of Wikipedia, which are the background
-// color of empty elements shown through the mask of an SVG image.
+// and repeat), as for icons that are the background color of empty
+// elements shown through the mask of an SVG image.
 type cssMask struct {
 	url, size, position  string
 	repeat               bool
@@ -329,7 +329,7 @@ func (mf *maskFill) imageAt(x, y int) color.Color {
 
 // applyBackgroundImage sets the background of the given style to its
 // background image (over its color, if any), if the given state has one,
-// as for the icons of the browsers of MDN and the chevrons of go.dev.
+// as for icons and chevrons drawn as background images.
 func (c *Context) applyBackgroundImage(st *cssState, s *styles.Style) {
 	m := st.bgImage
 	if m == nil || m.url == "" || (st.mask != nil && st.mask.url != "") {

@@ -73,7 +73,7 @@ func (c *Context) arrangeDetails(n *html.Node, fr *core.Frame) {
 	setMarker()
 	summary.Styler(func(s *styles.Style) {
 		// hoverable for summary:hover (as the highlight of the items of
-		// the sidebar of MDN)
+		// a sidebar)
 		s.SetAbilities(true, abilities.Clickable, abilities.Hoverable)
 		s.Cursor = cursors.Pointer
 	})
@@ -91,7 +91,7 @@ func (c *Context) arrangeDetails(n *html.Node, fr *core.Frame) {
 
 // noListMarker returns whether the given list item has no marker, by a
 // list-style-type of none, or a list-style shorthand with none and no image
-// (as the summaries of the tooltips of pkg.go.dev, with list-style: none).
+// (as summaries used for tooltips, with list-style: none).
 func (c *Context) noListMarker(n *html.Node) bool {
 	// the longhand or the shorthand, whichever is last in the cascade
 	prop, v := c.lastDeclaration(n, "list-style-type", "list-style")

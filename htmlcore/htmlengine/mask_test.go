@@ -18,7 +18,7 @@ import (
 )
 
 // TestMaskImage tests that an element with a mask-image shows its
-// background color through the mask (as the icons of Wikipedia), with
+// background color through the mask (as icons drawn as masks), with
 // mask-size, mask-position, and mask-repeat, not a box of the color.
 func TestMaskImage(t *testing.T) {
 	assert.Equal(t, "a b.svg", css.MaskURL(`url("a b.svg")`))
@@ -70,8 +70,8 @@ func TestMaskImage(t *testing.T) {
 }
 
 // TestMinWidthBelowWidth tests that a min-width smaller than the width does
-// not make an element smaller than its width (as the icons of Wikipedia,
-// with a width of 20px and a min-width of 10px).
+// not make an element smaller than its width (as an icon with a width of
+// 20px and a min-width of 10px).
 func TestMinWidthBelowWidth(t *testing.T) {
 	b := core.NewBody()
 	ctx := NewContext()
@@ -94,7 +94,7 @@ func TestMinWidthBelowWidth(t *testing.T) {
 }
 
 // TestRotatedMask tests that the rotate of a transform rotates the
-// rendering of an element (as the carets of the contents of Wikipedia,
+// rendering of an element (as the carets of a table of contents,
 // down-pointing icons rotated by -90deg to point right), including its
 // masked background.
 func TestRotatedMask(t *testing.T) {
@@ -130,7 +130,7 @@ func TestRotatedMask(t *testing.T) {
 }
 
 // TestMaskCurrentColor tests a mask over a background of currentcolor (as
-// the chevrons of the menu buttons of MDN, which were not shown, as the
+// the chevrons of menu buttons, which were not shown, as the
 // color was transparent), and that a background-color of initial is
 // transparent (as those buttons, which were gray).
 func TestMaskCurrentColor(t *testing.T) {

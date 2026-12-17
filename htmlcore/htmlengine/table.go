@@ -135,8 +135,8 @@ func handleCell(ctx *Context, _ string) core.Widget {
 		}
 	}
 	// the columns of a table with the fixed layout are as wide as its
-	// columns (col) say, not as its content, which wraps (as the diffs of
-	// Wikipedia, whose long lines are in columns of 48%)
+	// columns (col) say, not as its content, which wraps (as diffs whose
+	// long lines are in columns of 48%)
 	// (and columns with widths in pixels are that wide)
 	fixed, fixedWeight, fixedPct, fixedPx := false, float32(0), float32(0), float32(0)
 	if table := ancestorTable(ctx.Node); table != nil && strings.EqualFold(strings.TrimSpace(ctx.declaration(table, "table-layout")), "fixed") {
@@ -169,10 +169,9 @@ func handleCell(ctx *Context, _ string) core.Widget {
 		switch {
 		case pct >= 100:
 			// all of the width that the other columns leave it, which is
-			// what browsers give it (as the text of the message boxes of
-			// Wikipedia, beside their icons, which were as wide as their
-			// tables, which were wider than the article, over the column
-			// beside it)
+			// what browsers give it (as the text of message boxes beside
+			// their icons, which would otherwise be as wide as their
+			// tables, wider than the content, over the column beside it)
 			s.Grow.X, s.Shrink.X = 1e6, 1
 			s.Min.X.Zero()
 		case pct > 0:
@@ -209,7 +208,7 @@ func handleCell(ctx *Context, _ string) core.Widget {
 // columnWidths returns the widths of the columns of the given table from
 // its col elements (with span): as percentages, or 0 for those without
 // one (or with a width that is not a percentage), and in pixels (as
-// width="52" of the line numbers of the diffs of GitHub), or 0.
+// width="52" of the line numbers of diffs), or 0.
 func (c *Context) columnWidths(table *html.Node) ([]float32, []float32) {
 	var ws, pxs []float32
 	var walk func(n *html.Node)
@@ -307,8 +306,7 @@ type tableRows struct {
 // endTableRow fills the rest of the given row of a table (tr), after its
 // cells, with empty cells, so that the cells of the next row are in the
 // next row, as in HTML, and not in the slots that this row leaves empty
-// (as the major debates table of Wikipedia, whose header row of parties
-// has fewer cells than its columns). The slots of the row that cells
+// (as a table whose header row has fewer cells than its columns). The slots of the row that cells
 // above it take with their row spans are not filled.
 func (c *Context) endTableRow(tr *html.Node) {
 	table := ancestorTable(tr)

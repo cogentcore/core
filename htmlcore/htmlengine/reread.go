@@ -58,16 +58,16 @@ func describeNode(n *html.Node) string {
 // without the lock of the widgets of the page (see
 // [Context.PrepareReread]), and only their widgets are put in the page
 // with it, while those of all of the page are for a page read whole (as
-// for the main element of npr.org, of 4000 of its 6000 elements, for
-// which it was read whole, as the limit was a third).
+// for a main element of 4000 of the 6000 elements of a page, for which
+// it was read whole when the limit was a third).
 const maxReread = 1000
 
 // rereadLimit returns the number of elements beyond which the elements to
 // read again are read with the rest of the page: [maxReread], or two thirds
 // of the elements of a large page, which takes far longer to read again
-// whole (as the pull request files of GitHub, of 35000 elements, read
-// again whole in 9s for each 3000 elements of the diffs that it loads as
-// it is scrolled, which seemed stuck).
+// whole (as a page of large diffs, of 35000 elements, read again whole
+// in 9s for each 3000 elements of the diffs that it loads as it is
+// scrolled, which seemed stuck).
 func (c *Context) rereadLimit(root *html.Node) int {
 	n := 0
 	if root != nil {
@@ -95,7 +95,7 @@ func (c *Context) recordSheet(n *html.Node) {
 // addedStyle adds the rules added to the given style element (or the
 // rules of the given new style element), whose text is that before with
 // more at its end, as CSS-in-JS libraries add them as a page is made (as
-// emotion on nytimes.com, for each part of the page, each of which read
+// emotion does, for each part of the page, each of which read
 // the page again whole, which resized its elements each time). The rules
 // are recorded, not applied: the declarations of the elements are found
 // again with them (see [Context.updateDecls]). It returns false for
@@ -135,7 +135,7 @@ func (c *Context) addedStyle(n *html.Node) bool {
 // applied, as those added to style elements, so that the elements that
 // they may select are matched again (see [Context.addedRuleTargets]),
 // instead of the page being read again whole (as for the style sheets of
-// the parts of nytimes.com, which its scripts add as it loads). It returns
+// the parts of a page, which its scripts add as it loads). It returns
 // false for a change of a style element that is not an addition to it.
 func (c *Context) addedSheet(n *html.Node) bool {
 	if n.DataAtom == atom.Style {
@@ -201,8 +201,8 @@ func (c *Context) Reread(self, children []*html.Node) bool {
 // PrepareReread reads the given elements again as [Context.Reread] does,
 // into new widgets, with the styles of the context locked (see
 // [Context.LockStyles]), and without the lock of the widgets of the page
-// (as it takes time: as long as a second, on nytimes.com, in which the app
-// did not respond), and returns the function that puts the new widgets in
+// (as it takes time: as long as a second, on large pages, in which the
+// app would not respond), and returns the function that puts the new widgets in
 // the page, with the lock of the widgets held, or nil if they can not be
 // read again (see [Context.Fallback]).
 func (c *Context) PrepareReread(self, children []*html.Node) func() {
@@ -290,9 +290,8 @@ func (c *Context) prepareReread(self, children []*html.Node, apply *func()) bool
 		}
 		if from != nil && from.Type == html.ElementNode && !inHead(from) && c.undisplayed(from) && !hasNewSheet(c, from) {
 			// in an element that is not displayed, which has no widgets
-			// (as the video players of npr.org in its hidden dialogs,
-			// whose changes as they played read the page whole, as they
-			// were in main): its declarations are found again, and it is
+			// (as video players in hidden dialogs, whose changes as they
+			// play would read the page whole, when they are in main): its declarations are found again, and it is
 			// read when it is displayed (see Context.updateDecls)
 			if own {
 				changed = append(changed, n)
@@ -303,7 +302,7 @@ func (c *Context) prepareReread(self, children []*html.Node, apply *func()) bool
 		if r == nil && own && (n.DataAtom == atom.Html || n.DataAtom == atom.Body) {
 			// a change of the attributes of the html or body element (as
 			// the classes that scripts add to them, for the page as it
-			// loads, as on npr.org): it is styled again, with the elements
+			// loads): it is styled again, with the elements
 			// that the change may select differently (see
 			// Context.invalidation), unless it needs to be read again (as
 			// for its display; see Context.updateDecls)
@@ -312,8 +311,7 @@ func (c *Context) prepareReread(self, children []*html.Node, apply *func()) bool
 		}
 		if r == nil && !own && n.DataAtom == atom.Html {
 			// a change of the children of the html element, as an element
-			// added after the body (as scripts measure things with, as on
-			// npr.org): its children are read again, but the body, which
+			// added after the body (as scripts measure things with): its children are read again, but the body, which
 			// is kept (see Context.rereadHTML)
 			htmlChildren = n
 			return true
@@ -387,10 +385,9 @@ func (c *Context) prepareReread(self, children []*html.Node, apply *func()) bool
 	// the children of the html element that are read again (see
 	// rereadHTML), its head and those but its body, have their
 	// declarations found too, with those of the elements that the scripts
-	// add to them (as the scripts and styles that the scripts of npr.org
-	// added to its head, as it added an element after the body, which had
-	// no display: none of their own, so that their text was shown at the
-	// top of the page), and their style sheets are added
+	// add to them (as scripts and styles that scripts add to the head, as
+	// they add an element after the body, which have no display: none of
+	// their own, so that their text would be shown at the top of the page), and their style sheets are added
 	var htmlKids []*html.Node
 	if htmlChildren != nil {
 		for k := htmlChildren.FirstChild; k != nil; k = k.NextSibling {
@@ -400,7 +397,7 @@ func (c *Context) prepareReread(self, children []*html.Node, apply *func()) bool
 		}
 	}
 	// the style sheets added in the elements to read again (as those that
-	// the scripts of nytimes.com add with the parts of the page) add their
+	// scripts add with the parts of the page) add their
 	// rules, as those added to the head
 	for _, r := range append(slices.Clip(roots), htmlKids...) {
 		ok := true
@@ -419,8 +416,9 @@ func (c *Context) prepareReread(self, children []*html.Node, apply *func()) bool
 		html := documentElement(root)
 		if shallow, deep, ok := c.addedRuleTargets(html); ok {
 			// only the elements that the added rules select (as for those
-			// that the CSS-in-JS of nytimes.com adds as it loads, each
-			// time matching its 10000 elements again, for 1s)
+			// that CSS-in-JS adds as a page loads, which would otherwise
+			// match all of its elements again each time, for 1s on a page
+			// of 10000 elements)
 			c.addedShallow, c.addedDeep = shallow, deep
 			targeted, restyleAll = true, false
 			defer func() { c.addedShallow, c.addedDeep = nil, nil }()
@@ -459,8 +457,7 @@ func (c *Context) prepareReread(self, children []*html.Node, apply *func()) bool
 		}
 	}
 	// the elements whose changes as they are styled again their widgets can
-	// not be styled for (as of their display or pseudo-elements, as on
-	// nytimes.com) are read again too, with the elements that they are in,
+	// not be styled for (as of their display or pseudo-elements) are read again too, with the elements that they are in,
 	// instead of the page whole
 	c.addRoot = func(n *html.Node) bool {
 		if n.Parent == nil {
@@ -618,7 +615,7 @@ func (c *Context) rereadHTML(h *html.Node, touched, selfDirty map[*html.Node]boo
 // unshown returns whether the given element is never shown, nor its
 // children, so that its changes change nothing that is rendered: a
 // script, or an element of the head other than those of style sheets and
-// the title (as the meta elements that the scripts of github.com change).
+// the title (as the meta elements that scripts change).
 func unshown(n *html.Node) bool {
 	if n == nil || n.Type != html.ElementNode {
 		return false
@@ -790,8 +787,8 @@ func childNames(n tree.Node) map[string]bool {
 // count after it if that is in them too (as the new widgets of the same
 // name in a reread, or a widget of that name from an earlier one, as the
 // count of rereads starts again when the page is read whole: the names of
-// the children of a parent must be unique, as for the frames of github.com
-// as it loaded, which panicked).
+// the children of a parent must be unique, as for frames added
+// by scripts as a page loads, which panicked).
 func newWidgetName(names map[string]bool, name string, reread int) string {
 	if !names[name] {
 		return name
@@ -1085,7 +1082,7 @@ func touchedBy(sets ...map[*html.Node]bool) map[*html.Node]bool {
 // have not changed, nor any element in them, in an element whose children
 // have changed (only), whose frame is kept (see [reconciler.reconcile]),
 // as the old widgets of those elements are kept anyway: a script that
-// added an element to the body of npr.org read all of its 5000 elements
+// added an element to the body of a page read all of its 5000 elements
 // again, many times as it loaded. The widgets of each must be its frame
 // alone in that of its parent (see [Context.rereadable]), and not an item
 // of a list (whose markers are numbered as they are read).
@@ -1235,7 +1232,7 @@ func (rc *reconciler) placeKept() {
 // elements in them by (as .item:first-child a, or .tab + .panel p; see
 // [Context.deepPlaces]), as browsers match only the elements that the
 // changes may affect again (a script that added an element to the body of
-// npr.org matched all of its 8000 elements again, for 1s).
+// a page matched all of its 8000 elements again, for 1s).
 func (c *Context) shallowKept(keep map[*html.Node]core.Widget) map[*html.Node]bool {
 	if len(keep) == 0 || c.snaps == nil {
 		return nil

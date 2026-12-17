@@ -330,7 +330,7 @@ func handleSelect(ctx *Context) {
 	ctx.handleWidget(ctx.Node, ch)
 	// as in browsers, the text of the current option is at the start, on
 	// one line with the arrow at the end, in a select of any display (as
-	// the navigation select of pkg.go.dev, a block of 100% width)
+	// a navigation select that is a block of 100% width)
 	ch.FinalStyler(func(s *styles.Style) {
 		s.Display = styles.Flex
 		s.Direction = styles.Row
@@ -474,8 +474,8 @@ func fieldWidth(n *html.Node, tf *core.TextField) {
 		s.Min.X, s.Max.X = w, w
 		s.Grow.X = 0
 	})
-	// one that its CSS makes grow (as by flex-grow: 1, as the search field
-	// of pkg.go.dev, which fills the header) is not limited to it
+	// one that its CSS makes grow (as by flex-grow: 1, as a search field
+	// that fills a header) is not limited to it
 	tf.FinalStyler(func(s *styles.Style) {
 		if s.Grow.X > 0 && s.Max.X.Unit == w.Unit && s.Max.X.Value == w.Value {
 			s.Max.X = units.Value{}
@@ -508,7 +508,7 @@ func colorInput(ctx *Context, val string) core.Widget {
 // inputIcons makes the icons that are positioned over the given text input
 // element the icons of its text field: elements after it with no content
 // that are absolutely positioned and have an SVG mask or background image
-// (as the search icon of the search field of Wikipedia, at its start). It
+// (as a search icon at the start of a search field). It
 // is the leading icon for one at the left (or else the trailing one, for
 // one at the right), with the padding of the field on its side as the
 // space before the icon. The elements are not rendered.
@@ -652,9 +652,8 @@ func toggleAttr(n *html.Node, key string) {
 
 // handleHoverTarget makes the widget of the given element show the hover
 // of the control before it, if that is transparent: a checkbox or radio
-// button over the element that shows it, as the hidden checkboxes of the
-// menu buttons of Wikipedia (over their labels) and its radio buttons
-// (over their icons), which browsers style with :hover of the control.
+// button over the element that shows it, as hidden checkboxes of menu
+// buttons (over their labels) and hidden radio buttons (over their icons), which browsers style with :hover of the control.
 func (c *Context) handleHoverTarget(n *html.Node, w core.Widget) {
 	sw := c.hoverTargets[n]
 	if sw == nil {
@@ -676,7 +675,7 @@ func (c *Context) handleHoverTarget(n *html.Node, w core.Widget) {
 // cssFieldBorder makes the border of the given text field of an input (or
 // textarea) that of its CSS when it has the focus too, with no space for
 // the thicker border of an outlined field with the focus (which made it
-// higher than its CSS height, as for the search box of duckduckgo.com).
+// higher than its CSS height, as for a search box of a fixed height).
 func cssFieldBorder(tf *core.TextField) {
 	tf.FinalStyler(func(s *styles.Style) {
 		s.MaxBorder = s.Border

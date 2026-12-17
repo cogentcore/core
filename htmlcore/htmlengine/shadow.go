@@ -11,8 +11,8 @@ import (
 )
 
 // A page can be read as its composed tree (see [Context.ShadowScope]), in
-// which the content of the shadow root of an element (as of the web
-// components of reddit.com) is in its place, with the children of the
+// which the content of the shadow root of an element (as of web
+// components) is in its place, with the children of the
 // element that are assigned to each slot of it in the slot. The style sheets
 // of a shadow tree (style elements, and the style sheets that it adopts,
 // which scripts put in style elements of it) apply only to its elements,

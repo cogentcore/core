@@ -169,8 +169,8 @@ func (c *Context) mediaFeatureMatches(f string) bool {
 		return value == "light"
 	case "prefers-reduced-motion":
 		// CSS animations and transitions are not run, so pages show the
-		// final states of what they animate (as the headings of github.com
-		// that fade in, which were hidden)
+		// final states of what they animate (as headings that fade in,
+		// which would otherwise be hidden)
 		return value == "reduce" || value == ""
 	case "prefers-contrast", "forced-colors":
 		return value == "no-preference" || value == "none"

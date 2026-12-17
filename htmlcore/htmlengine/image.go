@@ -60,7 +60,7 @@ var svgRootSkip = map[string]bool{"display": true, "visibility": true, "opacity"
 // copy of it whose elements have the values of the SVG properties of the
 // cascade of the page (as of its style sheets, which the SVG reader does
 // not know) in their style attribute, with the var() functions in their
-// attributes (as in fill, as in the icons of BBC News) replaced by the
+// attributes (as in fill, as in themed icons) replaced by the
 // values of the custom properties of their elements, and the attributes
 // whose var() functions are invalid removed.
 func (c *Context) svgForRender(n *html.Node) *html.Node {
@@ -155,7 +155,7 @@ func (c *Context) svgStyle(n *html.Node, root bool) map[string]string {
 // numbers in user units (px) and degrees, with the given lengths, or false
 // if it cannot be one (as for percentages, which are of the box of the
 // element, or calc): the SVG reader logged errors for the units of CSS (as
-// translate(-.5em, 0), whose e it read as an exponent, on bicycling.com).
+// translate(-.5em, 0), whose e it read as an exponent).
 func svgTransform(env *css.LengthEnv, v string) (string, bool) {
 	v = strings.TrimSpace(v)
 	if strings.EqualFold(v, "none") {
@@ -223,8 +223,8 @@ func handleImage(ctx *Context, _ string) core.Widget {
 		img.SetTooltip(GetAttr(n, "alt"))
 		if fsrc, fdensity := ctx.noscriptImage(n); fsrc != "" {
 			// the image of its noscript, until its scripts set its source
-			// (as the many lazy images of nytimes.com, which were gray
-			// boxes until its scripts set them, 20-50s later), gotten in
+			// (as the many lazy images of large pages, which were gray
+			// boxes until their scripts set them, 20-50s later), gotten in
 			// the background if it can be (see Context.AsyncImages), as it
 			// is gotten before the page is read (see Context.PrefetchURLs)
 			img.Density = fdensity
@@ -302,7 +302,7 @@ func handleImage(ctx *Context, _ string) core.Widget {
 		}
 	}
 
-	// A filter (as the white wedges of pkg.go.dev, grey icons inverted) is
+	// A filter (as for white icons made by inverting grey ones) is
 	// applied to the pixels of the image, and to those of an svg rendered
 	// at twice its size (shown as an image of its size).
 	var filteredSize math32.Vector2
@@ -349,9 +349,8 @@ func handleImage(ctx *Context, _ string) core.Widget {
 	} else {
 		img = New[core.Image](ctx)
 		// stretched to its box, as for object-fit: fill, the default of
-		// CSS (it kept its aspect ratio, as the tiles of the challenges of
-		// reCAPTCHA, of the image of all of the tiles, which showed the
-		// wrong parts of it); before the styler of its CSS (object-fit)
+		// CSS (it kept its aspect ratio, as image tiles cut from one image of
+		// all of them, which showed the wrong parts of it); before the styler of its CSS (object-fit)
 		img.Styler(func(s *styles.Style) { s.ObjectFit = styles.FitFill })
 		img.NaturalDp = true  // in CSS px (see core.Image.NaturalDp)
 		img.Density = density // of its srcset candidate
@@ -437,8 +436,8 @@ func readImage(ctx *Context, src string) (image.Image, error) {
 }
 
 // getImage returns the response for the image at the given URL, also
-// for an error status if it has an image (as the default icon of the
-// favicons of duckduckgo.com, which browsers show, with a status of 404).
+// for an error status if it has an image (as a default icon that a
+// favicon server sends with a status of 404, which browsers show).
 func getImage(ctx *Context, src string) (*http.Response, error) {
 	resp, err := Get(ctx, src)
 	if err == nil || resp == nil || !strings.HasPrefix(resp.Header.Get("Content-Type"), "image/") {

@@ -16,7 +16,7 @@ import (
 // The URLs of the resources that a page gets as it is read, for an app to
 // get them in parallel before it is read (as the preload scanners of
 // browsers do), as reading a page gets them one at a time: the first read
-// of volkskrant.nl got 255 of them in 8s before it was shown.
+// of a large news page got 255 of them in 8s before it was shown.
 
 // PrefetchURLs returns the absolute URLs of the resources that reading the
 // given document with the context gets, as [Context.GetURL] gets them: its

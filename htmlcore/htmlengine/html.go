@@ -192,7 +192,7 @@ func readOneNode(ctx *Context, parent core.Widget, n *html.Node) {
 	}
 	if np != nil && n.FirstChild == nil && n.Type == html.ElementNode && n.Parent != nil && ctx.pseudoStyles != nil {
 		// the text of the ::before and ::after of an empty element (as the
-		// markers of the lines of the diffs of Wikipedia, in empty cells)
+		// markers of the lines of diffs, in empty cells)
 		if t := strings.TrimSpace(ctx.pseudoContent(n, "before") + ctx.pseudoContent(n, "after")); t != "" {
 			ctx.pseudoText(np, n, "before")
 			ctx.pseudoText(np, n, "after")

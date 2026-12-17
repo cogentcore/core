@@ -24,7 +24,7 @@ import (
 	"golang.org/x/net/html"
 )
 
-// TestFormSubmit tests submitting a form, as the search of google.com,
+// TestFormSubmit tests submitting a form, as a search form,
 // with Enter in its text field and with its submit buttons.
 func TestFormSubmit(t *testing.T) {
 	b := core.NewBody()
@@ -66,8 +66,8 @@ func TestFormSubmit(t *testing.T) {
 	}, opened)
 }
 
-// TestFormPost tests submitting forms with the POST method, as the
-// cookie consent of google.com, in each encoding.
+// TestFormPost tests submitting forms with the POST method, as a
+// cookie consent form, in each encoding.
 func TestFormPost(t *testing.T) {
 	b := core.NewBody()
 	ctx := NewContext()
@@ -187,7 +187,8 @@ func TestDetails(t *testing.T) {
 
 // TestToggleDetails tests that a click on a summary toggles its details
 // with Context.ToggleDetails when it is set, as for an app that runs
-// scripts (as the sidebar of MDN), which changes the document.
+// scripts (as a sidebar of collapsible sections), which changes the
+// document.
 func TestToggleDetails(t *testing.T) {
 	b := core.NewBody()
 	ctx := NewContext()
@@ -214,7 +215,7 @@ func TestToggleDetails(t *testing.T) {
 
 // TestRadioGroup tests that radio buttons are switches (as the widgets of
 // the page, for the scripts), and that checking one unchecks the others
-// of its group (as the appearance settings of Wikipedia).
+// of its group (as a group of settings).
 func TestRadioGroup(t *testing.T) {
 	b := core.NewBody()
 	ctx := NewContext()
@@ -244,7 +245,7 @@ func TestRadioGroup(t *testing.T) {
 
 // TestPositionedButtonClick tests clicks with the mouse on a button that is
 // positioned partly outside of its parent, with its text in an element (as
-// the toggles of the contents of Wikipedia): the button gets them, not its
+// the toggles of a table of contents): the button gets them, not its
 // text, also where it is outside of its parent.
 func TestPositionedButtonClick(t *testing.T) {
 	b := core.NewBody()
@@ -274,7 +275,7 @@ func TestPositionedButtonClick(t *testing.T) {
 }
 
 // TestCheckedSelector tests the :checked selector with the state of the
-// controls from [Context.Checked], as for the CSS menus of Wikipedia: a
+// controls from [Context.Checked], as for menus made with CSS only: a
 // menu after a hidden checkbox shows when the checkbox is checked, and the
 // checked attributes of the document are restored after it is read.
 func TestCheckedSelector(t *testing.T) {
@@ -309,7 +310,7 @@ func TestCheckedSelector(t *testing.T) {
 }
 
 // TestHoverSelector tests the :hover selector with the hovered elements
-// from [Context.Hovered], as for the menus of pkg.go.dev: a submenu after
+// from [Context.Hovered], as for menus made with CSS only: a submenu after
 // a span in a menu item shows on the hover of the item, which
 // [Context.HoverAffects] reports, and the document is unchanged after it
 // is read.
@@ -348,7 +349,7 @@ func TestHoverSelector(t *testing.T) {
 }
 
 // TestInputIcon tests an icon that is positioned over the start of a text
-// input (as the search icon of the search field of Wikipedia): it is the
+// input (as the search icon of a search field): it is the
 // leading icon of the text field, with the space before it as the padding
 // of the field, and it is not rendered as an element over the field.
 func TestInputIcon(t *testing.T) {
@@ -384,8 +385,8 @@ func TestInputIcon(t *testing.T) {
 }
 
 // TestInputButtonLabelClick tests that a mouse click on the label of an
-// input submit button (as the Compare selected revisions button of the
-// history of Wikipedia) submits its form: the label is not selectable
+// input submit button (as the submit button of a list of revisions)
+// submits its form: the label is not selectable
 // text, which would get the press.
 func TestInputButtonLabelClick(t *testing.T) {
 	b := core.NewBody()
@@ -412,7 +413,7 @@ func TestInputButtonLabelClick(t *testing.T) {
 }
 
 // TestButtonHover tests that buttons (button elements and input buttons,
-// as the Compare selected revisions button of Wikipedia) are darkened
+// as an input submit button) are darkened
 // when the mouse is over them, by the state layer of their hover state.
 func TestButtonHover(t *testing.T) {
 	b := core.NewBody()
@@ -436,7 +437,7 @@ func TestButtonHover(t *testing.T) {
 }
 
 // TestTransparentControlHover tests that the element after a transparent
-// checkbox (as the hidden checkboxes of the menu buttons of Wikipedia,
+// checkbox (as the hidden checkboxes of menu buttons made with CSS only,
 // over their labels) shows the hover of the checkbox, with a state layer.
 func TestTransparentControlHover(t *testing.T) {
 	b := core.NewBody()
@@ -464,8 +465,8 @@ func TestTransparentControlHover(t *testing.T) {
 	}))
 }
 
-// TestSelectOneLine tests a select that is a block of 100% width (as the
-// navigation select of pkg.go.dev): the text of its option is on one line
+// TestSelectOneLine tests a select that is a block of 100% width (as a
+// navigation select on a narrow page): the text of its option is on one line
 // with its arrow, at its start, and a select with no appearance (which
 // draws its own arrow, as a background) has no arrow of its own.
 func TestSelectOneLine(t *testing.T) {
@@ -494,7 +495,7 @@ func TestSelectOneLine(t *testing.T) {
 }
 
 // TestTextarea tests that a textarea is a text field of its text (which
-// wraps on lines, as the search box of Google), not an editor, which is
+// wraps on lines, as a search box), not an editor, which is
 // only for monospaced text.
 func TestTextarea(t *testing.T) {
 	widgetsByID(t, `<textarea id="t" placeholder="Search">hello world</textarea>`, func(ws map[string]*core.WidgetBase, dp float32) {
@@ -507,7 +508,7 @@ func TestTextarea(t *testing.T) {
 
 // TestPointerEventsNone tests a button under an overlay that is positioned
 // over it with pointer-events: none, which its children inherit (as the
-// transparent overlays of the search box of Google, over its buttons):
+// transparent overlays of a search box, over its buttons):
 // the button gets the clicks.
 func TestPointerEventsNone(t *testing.T) {
 	b := core.NewBody()
@@ -536,8 +537,8 @@ func TestPointerEventsNone(t *testing.T) {
 
 // TestSelectDefaultStyle tests the style of a select with no CSS of its own,
 // which is that of browsers (small, with a thin border), not the larger
-// style of a chooser (as the version selects of the Python docs, which made
-// their header taller).
+// style of a chooser (as the version selects in the header of a docs
+// site, which made it taller).
 func TestSelectDefaultStyle(t *testing.T) {
 	widgetsByID(t, `<select id="s"><option>English</option></select>`, func(ws map[string]*core.WidgetBase, dp float32) {
 		s := ws["s"]
@@ -547,8 +548,8 @@ func TestSelectDefaultStyle(t *testing.T) {
 	})
 }
 
-// TestSummaryNoMarker tests a summary with list-style: none (as the
-// tooltips of pkg.go.dev), which has no disclosure marker, and one with
+// TestSummaryNoMarker tests a summary with list-style: none (as tooltips
+// made of details elements), which has no disclosure marker, and one with
 // the default style, which has one.
 func TestSummaryNoMarker(t *testing.T) {
 	src := `<style>.tip > summary { list-style: none }</style><details class="tip"><summary>Tagged</summary><p>more</p></details>` +
@@ -567,8 +568,8 @@ func TestSummaryNoMarker(t *testing.T) {
 
 // TestOpenLink tests that the clicks on a link frame (and its text) go to
 // Context.OpenLink with the link element, when it is set (as for scripts,
-// which get the click of the link that is clicked, as an item of the jump
-// dialog of pkg.go.dev, not of another link to the same URL).
+// which get the click of the link that is clicked, as an item of a list
+// of links, not of another link to the same URL).
 func TestOpenLink(t *testing.T) {
 	b := core.NewBody()
 	ctx := NewContext()
@@ -600,7 +601,8 @@ func TestOpenLink(t *testing.T) {
 // TestFieldPercentWidthBasis tests that a text field of a percentage width
 // in a parent that is as wide as its content (an inline block) starts at
 // its intrinsic width, its basis, and that with a min-width of 0 it shrinks
-// to fit a narrow parent, as in CSS (as the email field of github.com).
+// to fit a narrow parent, as in CSS (as the email field of a sign-up
+// form).
 func TestFieldPercentWidthBasis(t *testing.T) {
 	var wide float32
 	widgetsByID(t, `<div style="width: 600px"><div id="box" style="display: inline-block"><input id="f" style="width: 100%"></div></div>`,

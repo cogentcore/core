@@ -91,8 +91,7 @@ const (
 
 	// NoPointerEvents means that it does not get the events of the mouse,
 	// which go to the widgets under it, as for pointer-events: none in CSS
-	// (as the transparent overlays of the search box of Google, over its
-	// buttons). The widgets in it still get them, unless they have it too.
+	// (as transparent overlays over buttons). The widgets in it still get them, unless they have it too.
 	NoPointerEvents
 
 	// SkipTab means that it and the widgets in it are skipped when moving

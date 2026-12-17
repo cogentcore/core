@@ -16,7 +16,7 @@ import (
 )
 
 // TestFilterSVGImage tests that an img of an svg with a filter shows the
-// filtered colors (as the grey wedges of pkg.go.dev, which are white).
+// filtered colors (as grey icons that a filter makes white).
 func TestFilterSVGImage(t *testing.T) {
 	wedge := `data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"%3E%3Crect width="24" height="24" fill="%235f6368"/%3E%3C/svg%3E`
 	b := core.NewBody()

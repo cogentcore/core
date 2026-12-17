@@ -389,7 +389,7 @@ func (c *Context) updateDecls(changed, whole []*html.Node, free func(n *html.Nod
 		if ok {
 			// only the elements that the rules of its changed classes
 			// and id may select, as the invalidation sets of browsers (a
-			// class of the html or body element of npr.org matched all of
+			// class of the html or body element of a page matched all of
 			// its 8000 elements again)
 			var walk func(k *html.Node) bool
 			walk = func(k *html.Node) bool {
@@ -529,9 +529,8 @@ func (c *Context) updateDecls(changed, whole []*html.Node, free func(n *html.Nod
 				continue
 			}
 			if c.undisplayed(n) {
-				// not rendered (as the icons of the video players of
-				// npr.org in a hidden dialog, which changed as they
-				// played, each time reading the page whole, as no element
+				// not rendered (as the icons of video players in a
+				// hidden dialog, which changed as they played, each time reading the page whole, as no element
 				// that they are in had widgets of its own)
 				c.setPseudo(n, kind, nd, len(nd) > 0)
 				continue
@@ -552,8 +551,8 @@ func (c *Context) updateDecls(changed, whole []*html.Node, free func(n *html.Nod
 	for _, n := range order {
 		if inHead(n) || neverRendered(n) {
 			// not rendered (as a style element that is added, or the
-			// source elements of a picture, whose display the slideshows
-			// of npr.org changed many times a second, each reading the
+			// source elements of a picture, whose display slideshows
+			// change many times a second, each reading the
 			// page again)
 			continue
 		}
@@ -602,7 +601,7 @@ func (c *Context) updateDecls(changed, whole []*html.Node, free func(n *html.Nod
 			if p == "position" && inFlowPosition(old[n][p]) && inFlowPosition(nw[p]) {
 				// static and relative are both in the flow, so the widget
 				// is restyled for the change, with the layout (as for the
-				// images of npr.org as they load, hundreds of times)
+				// images of a page as they load, hundreds of times)
 				u.layout = true
 				continue
 			}
@@ -681,7 +680,7 @@ func samePseudo(a, b []*cssDecl) bool {
 // so those are the only ones that the rules whose :has() selectors are in
 // their subject compound are matched against. The others are matched
 // against all of the elements. (All of them for all of the rules, about
-// 600 of them, over the 5000 elements of npr.org, took long enough on each
+// 600 of them, over the 5000 elements of a page, took long enough on each
 // read of the layout by its scripts that the page hung.)
 func (c *Context) relationalChanges(root *html.Node, changed []*html.Node, add func(n *html.Node) bool) bool {
 	ix := c.index()
@@ -736,7 +735,7 @@ func (c *Context) relationalChanges(root *html.Node, changed []*html.Node, add f
 	// later siblings if a sibling combinator follows it: the elements that
 	// match them are found first (in above), then the elements in each are
 	// walked once, matched only against the rules whose key they have
-	// (most of them are matched in the body, as of npr.org)
+	// (most of them are matched in the body, on most pages)
 	regions := map[*html.Node][]int{} // the rules of each
 	var regionOrder []*html.Node
 	above := func(h *html.Node) bool {
@@ -1165,7 +1164,7 @@ func inHead(n *html.Node) bool {
 // unusedCustomProps returns whether the given properties are all custom
 // properties that no declaration of the page uses (with var()), so that
 // their changes change nothing (as the --vwo-el-* properties that the
-// A/B testing scripts of volkskrant.nl set on the html element, which has
+// A/B testing scripts set on the html element, which has
 // no widget of its own, for which the page was read whole).
 func (c *Context) unusedCustomProps(props []string) bool {
 	for _, p := range props {
@@ -1227,9 +1226,9 @@ func (c *Context) invalidation(n *html.Node) (selects func(k *html.Node) bool, s
 	}
 	if style := GetAttr(n, "style"); style != old.style && (strings.Contains(old.style, "--") || strings.Contains(style, "--")) {
 		// custom properties, which the elements in it inherit (only if its
-		// style changed: the html element of nytimes.com has them, and
-		// the changes of its lang and class matched its 7000 elements
-		// again, for 1s each)
+		// style changed: a page with them on its html
+		// element otherwise matched its 7000 elements again for each
+		// change of its lang and class, for 1s each)
 		return nil, false, false
 	}
 	oldClasses, newClasses := strings.Fields(old.class), strings.Fields(GetAttr(n, "class"))
@@ -1319,9 +1318,9 @@ func (c *Context) invalidation(n *html.Node) (selects func(k *html.Node) bool, s
 		// whether the rule may select it differently: for its states, if
 		// it may select it at all, by its key (its classes, id, and name
 		// are as they were; a rule of the :hover of a class with custom
-		// properties matched the 7000 elements of nytimes.com again as
-		// its scripts set the attributes of its html element to the
-		// values that they had)
+		// properties matched the 7000 elements of a page again as its
+		// scripts set the attributes of its html element to the values
+		// that they had)
 		mayChange := func() bool {
 			if sameStates(tokens) {
 				return cs == nil || cs.KeyIn(n)

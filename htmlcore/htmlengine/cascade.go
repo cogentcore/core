@@ -406,9 +406,9 @@ func (c *Context) resolveVars(n *html.Node, ds []*cssDecl) {
 		if ok && d.Property == "font" && !css.FontShorthandValid(v) {
 			// a value of var() that is not a valid font, as a style and a
 			// family without a size, is invalid at computed-value time,
-			// which unsets the font (as the rules of reddit.com, whose
-			// headings had the font of a theme that had no size, which
-			// browsers draw in the font of the text around them)
+			// which unsets the font (as for headings with the font of a
+			// theme that has no size, which browsers draw in the font of
+			// the text around them)
 			ok = false
 		}
 		d.Value = v
@@ -543,9 +543,9 @@ const minCustomIndex = 32
 // customDecl returns the last of the given sorted declarations of the
 // given element of the given property (a custom property), or nil. The
 // custom properties of elements with many declarations are indexed, as
-// they are looked up for each var() of the elements in them (as those of
-// the root of nytimes.com, hundreds of them, which took seconds to scan
-// in each read of its page). The index is made again when the
+// they are looked up for each var() of the elements in them (as the
+// hundreds of them that some pages set on the root, which took seconds
+// to scan in each read of the page). The index is made again when the
 // declarations are others (or more).
 func (c *Context) customDecl(n *html.Node, ds []*cssDecl, name string) *cssDecl {
 	if len(ds) < minCustomIndex {
@@ -708,7 +708,7 @@ func (c *Context) addLinkedStyle(href string) {
 
 // absoluteURLs returns the given CSS value with the relative URLs of its
 // url() functions made absolute, for the URL of the current style sheet
-// (to which they are relative, as the icons of MDN in its style sheets),
+// (to which they are relative, as icons in the style sheets of a page),
 // as they are used later relative to the page (see [Context.cssBaseURL]).
 func (c *Context) absoluteURLs(v string) string {
 	if c.cssBase == "" || !strings.Contains(v, "url(") {
@@ -788,8 +788,8 @@ func (c *Context) addHoverTrigger(sel string) {
 
 // HoverAffects returns whether the hover of the given element changes the
 // styles of other elements, by the :hover selectors of the style sheets of
-// the page that was read (as the menu items of pkg.go.dev, whose submenus
-// are shown on their hover), for which an app that sets [Context.Hovered]
+// the page that was read (as menu items whose submenus are shown on
+// their hover), for which an app that sets [Context.Hovered]
 // reads the page again when the hover of the element changes.
 func (c *Context) HoverAffects(n *html.Node) bool {
 	if n == nil || n.Type != html.ElementNode {

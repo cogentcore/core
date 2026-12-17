@@ -26,9 +26,9 @@ type styleOp func(st *cssState, s, ps *styles.Style)
 // compileDecls compiles the given declarations, in the order of the cascade
 // (see [Context.compileCSS]). One that is invalid, of a var() that has no
 // value (invalid at computed-value time), is unset, as in CSS: inherited,
-// or initial (as the headings of the rules of reddit.com, of a font of a
-// variable of a theme that it did not use, which were of the font of h2,
-// not of the text that they were in).
+// or initial (as headings with a font from a variable of a theme that
+// the page does not use, which are then of the font of h2, not of the
+// text that they are in).
 // The font properties are first, as in CSS the font size of an element
 // is computed before the lengths that are relative to it (as the ch unit,
 // and em in calc()).
@@ -58,9 +58,8 @@ func (c *Context) compileDecls(decls []*cssDecl) []styleOp {
 // a value that is not valid.
 func (c *Context) compileCSS(prop, val string) []styleOp {
 	if p, ok := strings.CutPrefix(prop, "-webkit-"); ok && css.WebkitAliases[p] {
-		// the old prefixed property is the standard one (as the
-		// -webkit-transform with which the slider of the photos of the
-		// postings of craigslist.org moves its slides); the last of them
+		// the old prefixed property is the standard one (as a
+		// -webkit-transform with which a photo slider moves its slides); the last of them
 		// in the cascade applies, as in browsers
 		prop = p
 	}
@@ -83,16 +82,16 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 		return ops
 	}
 	if prop == "clip" || prop == "clip-path" {
-		// a clip to nothing hides the element (as the visually hidden
-		// skip links of go.dev, of clip: rect(0 0 0 0), unset on focus);
+		// a clip to nothing hides the element (as visually hidden
+		// skip links, of clip: rect(0 0 0 0), unset on focus);
 		// other clips are not applied
 		zero := css.ZeroAreaClip(prop, lval)
 		return op(func(st *cssState, s, ps *styles.Style) { st.clippedOut = zero })
 	}
 	if prop == "visibility" && (lval == "inherit" || lval == "initial") {
-		// that of the parent, or visible (as the repository panels of
-		// github.com, which a script shows with visibility: inherit over
-		// the hidden of their class, which was kept)
+		// that of the parent, or visible (as panels that a
+		// script shows with visibility: inherit over the hidden of their
+		// class, which would otherwise be kept)
 		v := "visible"
 		if lval == "inherit" {
 			v = "" // (see resolve: that of the parent)
@@ -100,8 +99,8 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 		return op(func(st *cssState, s, ps *styles.Style) { st.visibility = v })
 	}
 	if lval == "initial" && (prop == "background" || prop == "background-color") {
-		// transparent, over the background of a control (as the menu
-		// buttons of MDN, which were gray)
+		// transparent, over the background of a control (as menu
+		// buttons, which would otherwise be gray)
 		return op(func(st *cssState, s, ps *styles.Style) {
 			st.background, st.hasBg, st.bgCurrentColor = nil, true, false
 		})
@@ -257,7 +256,7 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 		bg := css.BackgroundColor(val)
 		if bg == "" && prop == "background" && !strings.Contains(lval, "url(") && !strings.Contains(lval, "gradient(") {
 			// The shorthand without a color (as "0 0" or "none", as
-			// github.com resets its buttons with) sets the color to
+			// buttons are commonly reset with) sets the color to
 			// transparent; with an image or gradient, which are not
 			// supported, the color before it (a fallback) is kept.
 			switch lval {
@@ -541,8 +540,8 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 		return op(func(st *cssState, s, ps *styles.Style) { s.Wrap = wrap })
 	case "flex-flow":
 		// a direction and a wrap, in any order, each initial when omitted
-		// (the wrap is not a direction: a flex-flow of column nowrap, as
-		// the election results of nytimes.com, is a column)
+		// (the wrap is not a direction: a flex-flow of column nowrap is a
+		// column)
 		dir, wrap := "row", "nowrap"
 		for f := range strings.FieldsSeq(lval) {
 			if strings.Contains(f, "wrap") {

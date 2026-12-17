@@ -13,8 +13,8 @@ import (
 
 // TestLayerRules tests that the rules in @layer, @container, @scope, and
 // @starting-style blocks apply, including those nested in each other (as
-// in the style sheet of github.com, whose @container rules in its @layer
-// made the parser fail on the whole style sheet).
+// @container rules in an @layer, which made the parser fail on the whole
+// style sheet).
 func TestLayerRules(t *testing.T) {
 	ss := Parse("@layer base, brand;" +
 		"@layer brand{.a{color:red}@container (width>=1280px){.b{color:blue}}.c{color:green}}" +
