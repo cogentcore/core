@@ -43,15 +43,15 @@ func (rs *Renderer) RenderPath(pt *render.Path) {
 	style := &pt.Context.Style
 	p := pt.Path
 	if !ppath.ArcToCubeImmediate {
-		p = p.ReplaceArcs() // TODO: should we do this in writePath?
+		p = p.ReplaceArcs() // writePath has no arcs
 	}
 	rs.setTransform(&pt.Context)
 
 	if style.HasFill() || style.HasStroke() {
-		rs.writePath(pt.Path)
+		rs.writePath(p)
 	}
 
-	rs.curRect = pt.Path.FastBounds().ToRect() // TODO: more performance optimized approach (such as only computing for gradients)?
+	rs.curRect = p.FastBounds().ToRect() // TODO: more performance optimized approach (such as only computing for gradients)?
 	if style.HasFill() {
 		rs.setFill(style.Fill.Color)
 		rs.ctx.Call("fill", style.Fill.Rule.String())
