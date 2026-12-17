@@ -172,13 +172,19 @@ func PathArc(p ppath.Path) (EllipseArc, bool) {
 				ry *= lambda
 			}
 			circle := math32.Abs(rx-ry) <= arcEpsilon*max(rx, ry)
-			if !circle && !angleIsZero(phi) {
+			quarters, aligned := axisQuarters(phi)
+			if !circle && !aligned {
 				return a, false // rotated
 			}
 			cx, cy, t0, t1 := ppath.EllipseToCenter(start.X, start.Y, rx, ry, phi, large, sweep, end.X, end.Y)
-			if circle {
-				t0 += phi
-				t1 += phi
+			// the angles of the ellipse rotated by phi are those of the
+			// drawing less phi, for a circle, and for an ellipse rotated
+			// by quarter turns, whose radii are swapped for an odd number
+			// of them (as ppath stores arcs whose ry is larger than rx)
+			t0 += phi
+			t1 += phi
+			if !circle && quarters%2 == 1 {
+				rx, ry = ry, rx
 			}
 			ctr := math32.Vec2(cx, cy)
 			if narcs == 0 {
@@ -250,11 +256,16 @@ func PathArc(p ppath.Path) (EllipseArc, bool) {
 	return a, true
 }
 
-// angleIsZero returns whether the given angle is a multiple of π (the
-// rotation of an ellipse, whose axes are then those of the coordinates).
-func angleIsZero(phi float32) bool {
-	r := math32.Mod(math32.Abs(phi), math32.Pi)
-	return r < arcEpsilon || math32.Pi-r < arcEpsilon
+// axisQuarters returns the number of quarter turns (0 to 3) of the given
+// rotation of an ellipse, and whether it is a multiple of π/2, so that
+// the axes of the ellipse are those of the coordinates.
+func axisQuarters(phi float32) (int, bool) {
+	q := phi / (math32.Pi / 2)
+	n := math32.Round(q)
+	if math32.Abs(q-n)*(math32.Pi/2) >= arcEpsilon {
+		return 0, false
+	}
+	return ((int(n) % 4) + 4) % 4, true
 }
 
 // inkscapeArcProperties are the properties of a path that is an Inkscape

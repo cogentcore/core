@@ -132,3 +132,40 @@ func TestInkscapeArc(t *testing.T) {
 	assert.NotContains(t, out, "sodipodi:type")
 	assert.Contains(t, out, `sodipodi:nodetypes="cc"`)
 }
+
+// TestPathArcQuarterTurns tests that arcs of ellipses rotated by quarter
+// turns are arcs, with their ends where the path has them: ppath stores
+// an arc whose ry is larger than its rx with the radii swapped, rotated
+// by π/2.
+func TestPathArcQuarterTurns(t *testing.T) {
+	ppath.ArcToCubeImmediate = false
+	defer func() { ppath.ArcToCubeImmediate = true }()
+	for _, c := range []struct {
+		rx, ry, phi  float32
+		large, sweep bool
+		radius       math32.Vector2 // that of the arc, as it is drawn
+	}{
+		{222.5, 224.7, 0, true, true, math32.Vec2(222.5, 224.7)},
+		{40, 80, 0, false, true, math32.Vec2(40, 80)},
+		{80, 40, math32.Pi, false, false, math32.Vec2(80, 40)},
+		{80, 40, math32.Pi / 2, true, false, math32.Vec2(40, 80)},
+		{80, 40, -math32.Pi / 2, false, true, math32.Vec2(40, 80)},
+	} {
+		var p ppath.Path
+		p.MoveTo(100, 200)
+		p.ArcTo(c.rx, c.ry, c.phi, ppath.ArcSize(c.large), ppath.ArcSweep(c.sweep), 130, 120)
+		a, ok := PathArc(p)
+		if !assert.True(t, ok, "%v: %s", c, p.ToSVG()) {
+			continue
+		}
+		// its ends, in either order (an EllipseArc runs counterclockwise)
+		st, ed := a.Point(a.Start), a.Point(a.End)
+		if st.DistanceTo(math32.Vec2(100, 200)) > ed.DistanceTo(math32.Vec2(100, 200)) {
+			st, ed = ed, st
+		}
+		assert.Less(t, st.DistanceTo(math32.Vec2(100, 200)), float32(0.05), "%v start %v", c, st)
+		assert.Less(t, ed.DistanceTo(math32.Vec2(130, 120)), float32(0.05), "%v end %v", c, ed)
+		// its axes (its radii may be scaled up to reach)
+		assert.InDelta(t, c.radius.X/c.radius.Y, a.Radius.X/a.Radius.Y, 0.001, "%v radius %v", c, a.Radius)
+	}
+}
