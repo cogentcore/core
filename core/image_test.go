@@ -152,6 +152,7 @@ func testAnimated(t *testing.T) *imagex.Animated {
 // TestImageOpenAnimated tests that an animated GIF file opened by an
 // image is an animated image.
 func TestImageOpenAnimated(t *testing.T) {
+	skipOnWeb(t, "uses temporary directories of the operating system")
 	var b bytes.Buffer
 	require.NoError(t, gif.EncodeAll(&b, testAnimated(t).GIF))
 	fn := filepath.Join(t.TempDir(), "anim.gif")

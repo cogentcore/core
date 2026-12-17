@@ -158,6 +158,7 @@ func TestFuncButtonIconOnlyDialog(t *testing.T) {
 }
 
 func TestCallRenameFunc(t *testing.T) {
+	skipOnWeb(t, "uses temporary directories of the operating system")
 	fn := filepath.Join(t.TempDir(), "old-name.txt")
 	require.NoError(t, os.WriteFile(fn, []byte("x"), 0666))
 	fi, err := fileinfo.NewFileInfo(fn)

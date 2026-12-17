@@ -17,6 +17,7 @@ import (
 // platform) instead, keeping it as it is, until it is raised again, as
 // when the dock icon is clicked, and that it closes without it.
 func TestHideOnClose(t *testing.T) {
+	skipOnWeb(t, "there is one window, which is not hidden")
 	b := NewBody("hide-on-close")
 	NewText(b).SetText("Hello")
 	b.NewWindow().SetHideOnClose(true).Run()
@@ -53,6 +54,7 @@ func TestHideOnClose(t *testing.T) {
 // minutes to draw them all when it was shown, holding the window lock), and
 // that the updates are made once it is shown again.
 func TestHiddenNotUpdated(t *testing.T) {
+	skipOnWeb(t, "there is one window, which is not hidden")
 	b := NewBody("hidden-not-updated")
 	tx := NewText(b).SetText("Hello")
 	b.NewWindow().SetHideOnClose(true).Run()
