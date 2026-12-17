@@ -118,6 +118,25 @@ func (w *Window) MouseButtonEvent(gw *glfw.Window, button glfw.MouseButton, acti
 	glfw.PostEmptyEvent() // why?
 }
 
+// keyMods returns the modifier keys currently held down in the given window,
+// for events such as scrolling whose glfw callbacks do not give them.
+func keyMods(gw *glfw.Window) key.Modifiers {
+	var m key.Modifiers
+	down := func(keys ...glfw.Key) bool {
+		for _, k := range keys {
+			if gw.GetKey(k) == glfw.Press {
+				return true
+			}
+		}
+		return false
+	}
+	m.SetFlag(down(glfw.KeyLeftShift, glfw.KeyRightShift), key.Shift)
+	m.SetFlag(down(glfw.KeyLeftControl, glfw.KeyRightControl), key.Control)
+	m.SetFlag(down(glfw.KeyLeftAlt, glfw.KeyRightAlt), key.Alt)
+	m.SetFlag(down(glfw.KeyLeftSuper, glfw.KeyRightSuper), key.Meta)
+	return m
+}
+
 func (w *Window) ScrollEvent(gw *glfw.Window, xoff, yoff float64) {
 	delta := math32.Vec2(float32(xoff), float32(yoff)).MulScalar(-10)
 	if TheApp.Platform() == system.MacOS {
@@ -126,7 +145,7 @@ func (w *Window) ScrollEvent(gw *glfw.Window, xoff, yoff float64) {
 		delta.SetMulScalar(4) // other platforms need a bigger multiplier in general
 	}
 	where := w.CurMousePosPoint(gw)
-	w.Event.Scroll(where, delta)
+	w.Event.Scroll(where, delta, keyMods(gw))
 	glfw.PostEmptyEvent()
 }
 

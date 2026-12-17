@@ -70,6 +70,7 @@ func (wb *WidgetBase) AsyncLock() {
 		select {}
 	}
 	wb.Scene.asyncLocked = rc
+	rc.asyncScene.Store(wb.Scene)
 	wb.Scene.setFlag(true, sceneUpdating)
 }
 
@@ -101,6 +102,7 @@ func (wb *WidgetBase) AsyncLockIfShown() bool {
 		return false
 	}
 	wb.Scene.asyncLocked = rc
+	rc.asyncScene.Store(wb.Scene)
 	wb.Scene.setFlag(true, sceneUpdating)
 	return true
 }
@@ -122,6 +124,7 @@ func (wb *WidgetBase) AsyncUnlock() {
 		return
 	}
 	sc.setFlag(false, sceneUpdating)
+	rc.asyncScene.CompareAndSwap(sc, nil)
 	rc.Unlock()
 }
 

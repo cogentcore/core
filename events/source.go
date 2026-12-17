@@ -152,9 +152,12 @@ func (es *Source) MouseMove(where image.Point) {
 	es.Deque.Send(ev)
 }
 
-// Scroll creates and sends a scroll event with given values
-func (es *Source) Scroll(where image.Point, delta math32.Vector2) {
-	ev := NewScroll(where, delta, es.Last.Mods)
+// Scroll creates and sends a scroll event with given values.
+// mods are the modifier keys held during the scroll, which
+// the driver must get with the scroll itself: the modifiers of
+// the last key or mouse button event may have changed since.
+func (es *Source) Scroll(where image.Point, delta math32.Vector2, mods key.Modifiers) {
+	ev := NewScroll(where, delta, mods)
 	ev.Init()
 	es.Deque.Send(ev)
 }

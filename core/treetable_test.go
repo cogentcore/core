@@ -1100,7 +1100,7 @@ func TestTreeTableScrollHidden(t *testing.T) {
 		odd := false // whether a scroll was by an odd number of rows, as the
 		// rows of groups and items alternate
 		for range 8 {
-			src.Scroll(bb.Min.Add(bb.Size().Div(2)), math32.Vec2(0, 25))
+			src.Scroll(bb.Min.Add(bb.Size().Div(2)), math32.Vec2(0, 25), 0)
 			time.Sleep(100 * time.Millisecond)
 			b.AsyncLock()
 			odd = odd || tt.StartIndex%2 == 1
@@ -1437,7 +1437,7 @@ func TestTreeTableWheelEndsEdit(t *testing.T) {
 		b.AsyncUnlock()
 		src := b.Scene.RenderWindow().SystemWindow.Events()
 		for range 3 {
-			src.Scroll(bb.Min.Add(bb.Size().Div(2)), math32.Vec2(0, 25))
+			src.Scroll(bb.Min.Add(bb.Size().Div(2)), math32.Vec2(0, 25), 0)
 			time.Sleep(100 * time.Millisecond)
 		}
 		b.AsyncLock()
@@ -1543,7 +1543,7 @@ func TestTreeTableScrollIndent(t *testing.T) {
 		b.AsyncUnlock()
 		src := b.Scene.RenderWindow().SystemWindow.Events()
 		for range 6 {
-			src.Scroll(bb.Min.Add(bb.Size().Div(2)), math32.Vec2(0, 25))
+			src.Scroll(bb.Min.Add(bb.Size().Div(2)), math32.Vec2(0, 25), 0)
 			time.Sleep(100 * time.Millisecond)
 			b.AsyncLock()
 			nw, _ := tt.RowWidgetNs()
@@ -1599,7 +1599,7 @@ func TestTreeTableScrollBranch(t *testing.T) {
 		b.AsyncUnlock()
 		src := b.Scene.RenderWindow().SystemWindow.Events()
 		for range 10 { // until scrolled by an odd number of rows
-			src.Scroll(bb.Min.Add(bb.Size().Div(2)), math32.Vec2(0, 10))
+			src.Scroll(bb.Min.Add(bb.Size().Div(2)), math32.Vec2(0, 10), 0)
 			time.Sleep(100 * time.Millisecond)
 			b.AsyncLock()
 			odd := tt.StartIndex%2 == 1
@@ -1608,8 +1608,10 @@ func TestTreeTableScrollBranch(t *testing.T) {
 				break
 			}
 		}
+		// the require checks run without the lock: a failure must not
+		// leave it held, which would hang every test after this one
 		b.AsyncLock()
-		require.Equal(t, 1, tt.StartIndex%2, "scrolled by an odd number of rows")
+		start := tt.StartIndex
 		// the odd rows now show groups, where they showed items without children
 		nw, _ := tt.RowWidgetNs()
 		si := -1
@@ -1622,10 +1624,15 @@ func TestTreeTableScrollBranch(t *testing.T) {
 				break
 			}
 		}
-		require.NotNil(t, branch)
-		require.True(t, tt.IsClosed(si))
-		pt := branch.Geom.ContentBBox.Min.Add(branch.Geom.ContentBBox.Size().Div(2))
+		closed := si >= 0 && tt.IsClosed(si)
+		var pt image.Point
+		if branch != nil {
+			pt = branch.Geom.ContentBBox.Min.Add(branch.Geom.ContentBBox.Size().Div(2))
+		}
 		b.AsyncUnlock()
+		require.Equal(t, 1, start%2, "scrolled by an odd number of rows")
+		require.NotNil(t, branch)
+		require.True(t, closed)
 		src.MouseButton(events.MouseDown, events.Left, pt, 0)
 		src.MouseButton(events.MouseUp, events.Left, pt, 0)
 		time.Sleep(200 * time.Millisecond)

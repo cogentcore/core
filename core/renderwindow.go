@@ -726,6 +726,12 @@ type renderContext struct {
 	// for doing text layout.
 	textShaper shaped.Shaper
 
+	// asyncScene is the scene whose [WidgetBase.AsyncLock] (or
+	// [WidgetBase.AsyncLockIfShown]) holds the mutex, if any, for a test
+	// function that exits while holding it (as on a failed require) to
+	// be unlocked by [RenderImage] (see [unlockAbandoned]).
+	asyncScene atomic.Pointer[Scene]
+
 	// render mutex for locking out rendering and any destructive updates.
 	// It is locked at the [renderWindow] level during rendering and
 	// event processing to provide exclusive blocking of external updates.
