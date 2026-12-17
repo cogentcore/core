@@ -719,6 +719,7 @@ func (tf *TextField) cursorDown(steps int) {
 	if tf.numLines <= 1 {
 		return
 	}
+	tf.updateLinePos() // the line of the cursor, as typed
 	if tf.cursorLine >= tf.numLines-1 {
 		return
 	}
@@ -735,6 +736,7 @@ func (tf *TextField) cursorUp(steps int) {
 	if tf.numLines <= 1 {
 		return
 	}
+	tf.updateLinePos() // the line of the cursor, as typed
 	if tf.cursorLine <= 0 {
 		return
 	}
@@ -1246,6 +1248,9 @@ func (tf *TextField) charPos(idx int) math32.Vector2 {
 		return math32.Vector2{}
 	}
 	bb := tf.renderAll.RuneBounds(idx)
+	if idx >= len(tf.editText) && endsLine(tf.editText) {
+		return bb.Min // the start of the empty last line (see [shapedRunes])
+	}
 	if idx >= len(tf.editText) {
 		if tf.numLines > 1 && tf.editText[len(tf.editText)-1] == ' ' {
 			bb.Max.X += tf.lineHeight * 0.2
@@ -1666,6 +1671,10 @@ func (tf *TextField) handleKeyEvents() {
 			return
 		}
 		switch kf {
+		case keymap.Newline: // a new line, in the text, as Enter accepts it
+			e.SetHandled()
+			tf.cancelComplete()
+			tf.insertAtCursor("\n")
 		case keymap.Enter:
 			fallthrough
 		case keymap.FocusNext: // we process tab to make it EditDone as opposed to other ways of losing focus
@@ -1790,10 +1799,26 @@ func (tf *TextField) configTextSize(sz math32.Vector2) math32.Vector2 {
 	sty, tsty := tf.Styles.NewRichText()
 	etxs := *tsty
 	etxs.Align, etxs.AlignV = text.Start, text.Start // only works with this
-	tx := rich.NewText(sty, txt)
+	tx := rich.NewText(sty, shapedRunes(txt))
 	tf.renderAll = tf.Scene.TextShaper().WrapLines(tx, sty, &etxs, sz)
+	tf.updateLinePos()
 	rsz := tf.renderAll.Bounds.Size().Ceil()
 	return rsz
+}
+
+// endsLine returns whether the text ends with a new line.
+func endsLine(txt []rune) bool {
+	return len(txt) > 0 && txt[len(txt)-1] == '\n'
+}
+
+// shapedRunes returns the text to shape: a text that ends with a new line
+// has a space after it, so that the empty line after it is shaped and shown,
+// with the cursor on it, as soon as the new line is inserted.
+func shapedRunes(txt []rune) []rune {
+	if !endsLine(txt) {
+		return txt
+	}
+	return append(slices.Clip(txt), ' ')
 }
 
 func (tf *TextField) iconsSize() math32.Vector2 {
@@ -1973,7 +1998,7 @@ func (tf *TextField) layoutCurrent() {
 	availSz := sz.Actual.Content.Sub(icsz)
 	sty, tsty := tf.Styles.NewRichText()
 	tsty.Color = colors.ToUniform(clr)
-	tx := rich.NewText(sty, cur)
+	tx := rich.NewText(sty, shapedRunes(cur))
 	if tf.composition.active && !tf.NoEcho && len(tf.editText) > 0 {
 		tx = tf.compositionText(sty, cur)
 	}

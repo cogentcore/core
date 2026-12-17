@@ -49,6 +49,7 @@ const (
 	FocusPrev // Shift-Tab
 	Enter     // Enter / return key -- has various special functions
 	Accept    // Ctrl+Enter = accept any changes and close dialog / move to next
+	Newline   // Shift+Enter = insert a new line, where Enter accepts, as in a text field
 	CancelSelect
 	SelectMode
 	SelectAll
