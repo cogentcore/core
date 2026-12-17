@@ -13,8 +13,10 @@ go install cogentcore.org/core/svg/cmd/svg@main
 Example usage:
 
 ```sh
-# Render an svg file
-svg icon.svg 250
+# Render an svg file to icon.png, at the size of the drawing
+svg icon.svg
+# Render it 250 pixels wide (its height in proportion), to a given file
+svg icon.svg -w 250 -o icon250.png
 # Embed an image into an svg file
 svg embed-image image.png
 ```

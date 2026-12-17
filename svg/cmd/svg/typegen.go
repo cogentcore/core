@@ -6,9 +6,7 @@ import (
 	"cogentcore.org/core/types"
 )
 
-var _ = types.AddType(&types.Type{Name: "main.Config", IDName: "config", Fields: []types.Field{{Name: "Input", Doc: "Input is the filename of the input file"}, {Name: "Output", Doc: "Output is the filename of the output file.\nDefaults to input with the extension changed to the output format."}, {Name: "Fill", Doc: "Fill, if specified, indicates to fill the background of\nthe svg with the specified color in CSS format."}, {Name: "Render"}}})
-
-var _ = types.AddType(&types.Type{Name: "main.RenderConfig", IDName: "render-config", Fields: []types.Field{{Name: "Width", Doc: "Width is the width of the rendered image"}, {Name: "Height", Doc: "Height is the height of the rendered image.\nDefaults to width."}}})
+var _ = types.AddType(&types.Type{Name: "main.Config", IDName: "config", Fields: []types.Field{{Name: "Input", Doc: "Input is the filename of the input file"}, {Name: "Output", Doc: "Output is the filename of the output file.\nDefaults to input with the extension changed to the output format."}, {Name: "Fill", Doc: "Fill, if specified, indicates to fill the background of\nthe svg with the specified color in CSS format."}, {Name: "Width", Doc: "Width is the width of the rendered image, in pixels.\nDefaults to the width of the drawing (its width attribute, or else\nthat of its view box), or to the width for the given Height,\nin the proportions of the drawing."}, {Name: "Height", Doc: "Height is the height of the rendered image, in pixels.\nDefaults to the height for the Width, in the proportions\nof the drawing."}}})
 
 var _ = types.AddFunc(&types.Func{Name: "main.Render", Doc: "Render renders the input svg file to the output image file.", Directives: []types.Directive{{Tool: "cli", Directive: "cmd", Args: []string{"-root"}}}, Args: []string{"c"}, Returns: []string{"error"}})
 
