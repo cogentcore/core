@@ -242,6 +242,19 @@ func (rs *Renderer) setFont(spec string) {
 }
 
 func (rs *Renderer) setStroke(stroke *styles.Stroke) {
+	rs.setStrokeXf(stroke, math32.Identity2())
+}
+
+// setStrokeXf sets the stroke for drawing with the canvas transform
+// multiplied by xf, by which its width and dashes are divided.
+func (rs *Renderer) setStrokeXf(stroke *styles.Stroke, xf math32.Matrix2) {
+	scale := float32(1)
+	if !xf.IsIdentity() {
+		scale = math32.Sqrt(math32.Abs(xf.Det()))
+		if scale == 0 {
+			scale = 1
+		}
+	}
 	rs.ctx.Set("lineCap", stroke.Cap.String())
 	rs.ctx.Set("lineJoin", stroke.Join.String())
 	if stroke.Join == ppath.JoinMiter && !math32.IsNaN(stroke.MiterLimit) {
@@ -249,24 +262,35 @@ func (rs *Renderer) setStroke(stroke *styles.Stroke) {
 	}
 	dashes := []any{}
 	for _, dash := range stroke.Dashes {
-		dashes = append(dashes, dash)
+		dashes = append(dashes, dash/scale)
 	}
 	jsDashes := js.Global().Get("Array").New(dashes...)
 	rs.ctx.Call("setLineDash", jsDashes)
-	rs.ctx.Set("lineDashOffset", stroke.DashOffset)
-	rs.ctx.Set("lineWidth", stroke.Width.Dots)
+	rs.ctx.Set("lineDashOffset", stroke.DashOffset/scale)
+	rs.ctx.Set("lineWidth", stroke.Width.Dots/scale)
 	rs.setStrokeStyle(rs.imageToStyle(stroke.Color))
 }
 
 // toJSer is satisfied by [gradient.Gradient] on JS.
 type toJSer interface {
-	ToJS(ctx js.Value) js.Value
+	ToJS(ctx js.Value) (js.Value, math32.Matrix2)
 }
 
+// imageToStyle returns the canvas fill or stroke style for the given
+// image, for a gradient in the coordinates of the drawing.
 func (rs *Renderer) imageToStyle(clr image.Image) any {
+	style, _ := rs.imageToStyleXf(clr)
+	return style
+}
+
+// imageToStyleXf returns the canvas fill or stroke style for the given
+// image, and the transform from its coordinates to those of the drawing,
+// which is the identity except for elliptical radial gradients: the
+// canvas transform must include it to fill or stroke with them.
+func (rs *Renderer) imageToStyleXf(clr image.Image) (any, math32.Matrix2) {
 	if g, ok := clr.(gradient.Gradient); ok {
 		if tj, ok := g.(toJSer); ok {
-			g.Update(1, math32.B2FromRect(rs.curRect), math32.Identity2()) // TODO: opacity, transform?
+			g.Update(1, math32.B2FromRect(rs.curRect), math32.Identity2()) // TODO: opacity?
 			return tj.ToJS(rs.ctx)
 		}
 		// others (as SVG patterns) are not supported yet: their uniform color
@@ -276,12 +300,12 @@ func (rs *Renderer) imageToStyle(clr image.Image) any {
 	u := colors.ToUniform(clr)
 	key := uint32(u.R)<<24 | uint32(u.G)<<16 | uint32(u.B)<<8 | uint32(u.A)
 	if hex, ok := rs.hexes[key]; ok {
-		return hex
+		return hex, math32.Identity2()
 	}
 	if rs.hexes == nil || len(rs.hexes) >= 4096 {
 		rs.hexes = map[uint32]string{}
 	}
 	hex := colors.AsHex(u)
 	rs.hexes[key] = hex
-	return hex
+	return hex, math32.Identity2()
 }

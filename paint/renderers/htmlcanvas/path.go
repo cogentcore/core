@@ -52,20 +52,34 @@ func (rs *Renderer) RenderPath(pt *render.Path) {
 	}
 
 	rs.curRect = p.FastBounds().ToRect() // TODO: more performance optimized approach (such as only computing for gradients)?
+	cum := pt.Context.Cumulative
 	if style.HasFill() {
-		rs.setFill(style.Fill.Color)
-		rs.ctx.Call("fill", style.Fill.Rule.String())
+		fill, xf := rs.imageToStyleXf(style.Fill.Color)
+		rs.setFillStyle(fill)
+		rs.withMatrix(cum, xf, func() { rs.ctx.Call("fill", style.Fill.Rule.String()) })
 	}
 	if style.HasStroke() {
-		scale := math32.Sqrt(math32.Abs(pt.Context.Cumulative.Det()))
+		_, xf := rs.imageToStyleXf(style.Stroke.Color)
+		stk := style.Stroke
+		scale := math32.Sqrt(math32.Abs(cum.Det()))
 		if scale != 1 {
 			// note: this is a hack to get the effect of [ppath.VectorEffectNonScalingStroke]
-			stk := style.Stroke
 			stk.Width.Dots /= scale
-			rs.setStroke(&stk)
-		} else {
-			rs.setStroke(&style.Stroke)
 		}
-		rs.ctx.Call("stroke")
+		rs.setStrokeXf(&stk, xf)
+		rs.withMatrix(cum, xf, func() { rs.ctx.Call("stroke") })
 	}
+}
+
+// withMatrix calls fn with the canvas transform set to cum times xf,
+// which is the transform of the coordinates of a gradient (the path
+// drawn is not affected: it is transformed as it is written).
+func (rs *Renderer) withMatrix(cum, xf math32.Matrix2, fn func()) {
+	if xf.IsIdentity() {
+		fn()
+		return
+	}
+	rs.setMatrix(cum.Mul(xf))
+	fn()
+	rs.setMatrix(cum)
 }
