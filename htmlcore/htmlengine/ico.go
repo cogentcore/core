@@ -17,8 +17,8 @@ import (
 // The ICO format of favicons, the largest image of which is decoded: a
 // PNG (as in most modern icons), or a BMP (a DIB of 32 bits per pixel with
 // alpha, 24 bits, or a palette of 1, 4 or 8 bits, with a mask of the
-// transparent pixels), as the favicons of github.com that duckduckgo.com
-// shows by its results.
+// transparent pixels), as the favicons that search results show by
+// their links.
 
 func init() {
 	image.RegisterFormat("ico", "\x00\x00\x01\x00", decodeICO, decodeICOConfig)

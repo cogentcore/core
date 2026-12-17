@@ -49,8 +49,8 @@ func (c *Context) isInlineLevel(n *xhtml.Node) bool {
 		}
 		if c.absoluteInRun(n) {
 			// out of the flow, in the run where it is, which it does not
-			// break into lines (as the reply info of the postings of
-			// craigslist.org, between the reply button and the actions)
+			// break into lines (as an absolutely positioned popup
+			// between two buttons)
 			return true
 		}
 		switch c.displayOf(n) {
@@ -103,7 +103,7 @@ func (c *Context) isInlineBox(n *xhtml.Node) bool {
 		return false
 	}
 	// in a block, not in an inline element (whose margins would be lost,
-	// as the links of the navigation of w3.org, in inline items)
+	// as navigation links in inline items)
 	switch strings.TrimSpace(c.declaration(n.Parent, "display")) {
 	case "", "inline", "contents":
 		return false
@@ -236,7 +236,7 @@ func (c *Context) readInlineRun(parent core.Widget, first, last *xhtml.Node) {
 		}
 		if str != "" && strings.TrimSpace(str) == "" && !pre && between && container != parent {
 			// White space between inline widgets (as the words in inline
-			// blocks of the heading of github.com) is a space, as in
+			// blocks of a heading) is a space, as in
 			// browsers: a box as wide as one in the font, as a text of
 			// only a no-break space has no width (as trailing space).
 			sp := core.NewFrame(container)
@@ -255,7 +255,7 @@ func (c *Context) readInlineRun(parent core.Widget, first, last *xhtml.Node) {
 		}
 		if !pre && !hasInlineContent(str) {
 			// a run of only empty elements (as a span with a tabindex,
-			// before the payload of reCAPTCHA) makes no line, as in browsers
+			// before the payload of a script) makes no line, as in browsers
 			return
 		}
 		if !pre {
@@ -285,8 +285,8 @@ func (c *Context) readInlineRun(parent core.Widget, first, last *xhtml.Node) {
 		}
 	}
 	// the text of the ::before and ::after of the element that the run is
-	// in, at its start and end (as for elements that are widgets, as the
-	// edit links of Wikipedia, which are inline blocks)
+	// in, at its start and end (as for elements that are widgets, as
+	// links that are inline blocks)
 	if el := first.Parent; el != nil && el.FirstChild == first {
 		buf.WriteString(c.pseudoMarkup(el, "before"))
 	}
@@ -294,8 +294,8 @@ func (c *Context) readInlineRun(parent core.Widget, first, last *xhtml.Node) {
 		if container != parent && n.Type == xhtml.ElementNode && n.Data == "br" {
 			// a line break in a row of widgets ends the row, and the
 			// widgets after it are in another row (each is aligned); one
-			// that ends an empty row (as the second of two after the logo
-			// of google.com) makes an empty line, as in browsers
+			// that ends an empty row (as the second of two after a logo)
+			// makes an empty line, as in browsers
 			if start && buf.Len() == 0 && !container.AsTree().HasChildren() {
 				buf.WriteString("&nbsp;")
 			}
@@ -588,8 +588,7 @@ func (c *Context) textTransform(n *xhtml.Node) string {
 
 // transformText returns the given text of the given text node transformed
 // by its text-transform: uppercase, lowercase, or capitalize, which makes
-// the first letter of each word uppercase (as the headings of the results
-// of google.com, as "Gesponsorde Producten").
+// the first letter of each word uppercase (as "Gesponsorde Producten").
 func (c *Context) transformText(n *xhtml.Node, t string) string {
 	switch c.textTransform(n) {
 	case "uppercase":

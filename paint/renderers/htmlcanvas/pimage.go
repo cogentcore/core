@@ -28,6 +28,11 @@ func (rs *Renderer) RenderImage(pr *pimage.Params) {
 	if pr.Rect == (image.Rectangle{}) {
 		pr.Rect = image.Rectangle{Max: rs.size.ToPoint()}
 	}
+	if pr.Cmd == pimage.Transform {
+		rs.renderTransform(pr)
+		return
+	}
+	rs.setIdentity() // pr.Rect is in device coordinates
 
 	// todo: handle masks!
 
@@ -74,6 +79,27 @@ func (rs *Renderer) RenderImage(pr *pimage.Params) {
 	} else {
 		rs.ctx.Call("putImageData", ji.JS.Data, pr.Rect.Min.X, pr.Rect.Min.Y, pr.SourcePos.X, pr.SourcePos.Y, sw, sh)
 	}
+}
+
+// renderTransform draws a [pimage.Transform]: its source, within its Rect,
+// transformed by its Cumulative, within its Clip, if any.
+func (rs *Renderer) renderTransform(pr *pimage.Params) {
+	ji, ok := pr.Source.(*imagex.JSRGBA)
+	if !ok || ji.JS.Bitmap.IsNull() || ji.JS.Bitmap.IsUndefined() {
+		errors.Log(errors.New("htmlcanvas.pimage: transformed image without a JS bitmap"))
+		return
+	}
+	rs.ctx.Call("save")
+	saved := rs.state
+	if !pr.Clip.Empty() {
+		rs.clipRect(pr.Clip)
+	}
+	rs.setMatrix(pr.Cumulative)
+	r := pr.Rect
+	sbb := pr.Source.Bounds()
+	rs.ctx.Call("drawImage", ji.JS.Bitmap, r.Min.X-sbb.Min.X, r.Min.Y-sbb.Min.Y, r.Dx(), r.Dy(), r.Min.X, r.Min.Y, r.Dx(), r.Dy())
+	rs.ctx.Call("restore")
+	rs.state = saved
 }
 
 // unwrapLocal returns the local image of a wrapped image, except for a

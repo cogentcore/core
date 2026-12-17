@@ -534,6 +534,9 @@ func (pc *Painter) DrawImageAnchored(src, orig image.Image, x, y, ax, ay float32
 	} else {
 		pim = pimage.NewTransformMask(m, cm, src.Bounds(), src, orig, draw.Over, pc.Mask, image.Point{})
 	}
+	if pim != nil {
+		pim.Clip = pc.Context().Bounds.Rect.ToRect() // as paths are
+	}
 	pc.Render.Add(pim)
 	return pim
 }
@@ -554,6 +557,9 @@ func (pc *Painter) DrawImageScaled(src, orig image.Image, x, y, w, h float32) *p
 		pim = pimage.NewTransform(m, cm, src.Bounds(), src, orig, draw.Over)
 	} else {
 		pim = pimage.NewTransformMask(m, cm, src.Bounds(), src, orig, draw.Over, pc.Mask, image.Point{})
+	}
+	if pim != nil {
+		pim.Clip = pc.Context().Bounds.Rect.ToRect() // as paths are
 	}
 	pc.Render.Add(pim)
 	return pim

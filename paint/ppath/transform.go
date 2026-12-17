@@ -82,7 +82,7 @@ func (p Path) Transform(m math32.Matrix2) Path {
 			p[i+1] = rx
 			p[i+2] = ry
 			p[i+3] = phi
-			p[i+4] = fromArcFlags(ArcSize(large), ArcSweep(sweep))
+			p[i+4] = FromArcFlags(ArcSize(large), ArcSweep(sweep))
 			p[i+5] = end.X
 			p[i+6] = end.Y
 		}
@@ -258,7 +258,7 @@ func (p Path) Reverse() Path {
 			q = append(q, CubeTo, cx2, cy2, cx1, cy1, end.X, end.Y, CubeTo)
 		case ArcTo:
 			rx, ry, phi, large, sweep, _ := p.ArcToPoints(i)
-			q = append(q, ArcTo, rx, ry, phi, fromArcFlags(ArcSize(large), ArcSweep(!sweep)), end.X, end.Y, ArcTo)
+			q = append(q, ArcTo, rx, ry, phi, FromArcFlags(ArcSize(large), ArcSweep(!sweep)), end.X, end.Y, ArcTo)
 		}
 		start = end
 	}

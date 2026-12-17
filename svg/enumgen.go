@@ -6,6 +6,47 @@ import (
 	"cogentcore.org/core/enums"
 )
 
+var _ArcTypesValues = []ArcTypes{0, 1, 2}
+
+// ArcTypesN is the highest valid value for type ArcTypes, plus one.
+const ArcTypesN ArcTypes = 3
+
+var _ArcTypesValueMap = map[string]ArcTypes{`open`: 0, `slice`: 1, `chord`: 2}
+
+var _ArcTypesDescMap = map[ArcTypes]string{0: `ArcOpen is an open arc: its ends are not joined.`, 1: `ArcSlice is a slice (a pie): its ends are joined to the center.`, 2: `ArcChord is a chord: its ends are joined by a line.`}
+
+var _ArcTypesMap = map[ArcTypes]string{0: `open`, 1: `slice`, 2: `chord`}
+
+// String returns the string representation of this ArcTypes value.
+func (i ArcTypes) String() string { return enums.String(i, _ArcTypesMap) }
+
+// SetString sets the ArcTypes value from its string representation,
+// and returns an error if the string is invalid.
+func (i *ArcTypes) SetString(s string) error {
+	return enums.SetString(i, s, _ArcTypesValueMap, "ArcTypes")
+}
+
+// Int64 returns the ArcTypes value as an int64.
+func (i ArcTypes) Int64() int64 { return int64(i) }
+
+// SetInt64 sets the ArcTypes value from an int64.
+func (i *ArcTypes) SetInt64(in int64) { *i = ArcTypes(in) }
+
+// Desc returns the description of the ArcTypes value.
+func (i ArcTypes) Desc() string { return enums.Desc(i, _ArcTypesDescMap) }
+
+// ArcTypesValues returns all possible values for the type ArcTypes.
+func ArcTypesValues() []ArcTypes { return _ArcTypesValues }
+
+// Values returns all possible values for the type ArcTypes.
+func (i ArcTypes) Values() []enums.Enum { return enums.Values(_ArcTypesValues) }
+
+// MarshalText implements the [encoding.TextMarshaler] interface.
+func (i ArcTypes) MarshalText() ([]byte, error) { return []byte(i.String()), nil }
+
+// UnmarshalText implements the [encoding.TextUnmarshaler] interface.
+func (i *ArcTypes) UnmarshalText(text []byte) error { return enums.UnmarshalText(i, text, "ArcTypes") }
+
 var _ViewBoxAlignsValues = []ViewBoxAligns{0, 1, 2, 3}
 
 // ViewBoxAlignsN is the highest valid value for type ViewBoxAligns, plus one.

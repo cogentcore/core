@@ -72,6 +72,11 @@ type Params struct {
 	// Cumulative is the cumulative image transform including all prior transforms.
 	Cumulative math32.Matrix2
 
+	// Clip, if not empty, is the rectangle of the destination that a
+	// Transform draws within: the clip bounds of the context it is drawn
+	// in, as for paths (an image in an SVG is not drawn outside of it).
+	Clip image.Rectangle
+
 	// BlurRadius is the Gaussian standard deviation for Blur function
 	BlurRadius float32
 
@@ -188,6 +193,9 @@ func (pr *Params) Render(dest *image.RGBA) {
 		m := pr.Cumulative
 		s2d := f64.Aff3{float64(m.XX), float64(m.XY), float64(m.X0), float64(m.YX), float64(m.YY), float64(m.Y0)}
 		tdraw := draw.BiLinear
+		if !pr.Clip.Empty() { // the same coordinates, within the clip
+			dest = dest.SubImage(pr.Clip).(*image.RGBA)
+		}
 		if pr.Mask != nil {
 			tdraw.Transform(dest, s2d, imagex.Unwrap(pr.Source), pr.Rect, pr.Op, &draw.Options{
 				DstMask:  imagex.Unwrap(pr.Mask),

@@ -13,6 +13,8 @@ import (
 	"sync/atomic"
 	"time"
 
+	"cogentcore.org/core/base/profile"
+
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/base/reflectx"
 	"cogentcore.org/core/colors/matcolor"
@@ -724,6 +726,12 @@ type renderContext struct {
 	// for doing text layout.
 	textShaper shaped.Shaper
 
+	// asyncScene is the scene whose [WidgetBase.AsyncLock] (or
+	// [WidgetBase.AsyncLockIfShown]) holds the mutex, if any, for a test
+	// function that exits while holding it (as on a failed require) to
+	// be unlocked by [RenderImage] (see [unlockAbandoned]).
+	asyncScene atomic.Pointer[Scene]
+
 	// render mutex for locking out rendering and any destructive updates.
 	// It is locked at the [renderWindow] level during rendering and
 	// event processing to provide exclusive blocking of external updates.
@@ -953,7 +961,9 @@ func (w *renderWindow) renderAsync(cp composer.Composer) {
 	}
 	// pr := profile.Start("Compose")
 	// fmt.Println("start compose")
+	cst := time.Now()
 	cp.Compose()
+	profile.Add("core window compose", time.Since(cst))
 	// pr.End()
 	occluded := isOccluded(cp)
 	w.SystemWindow.Unlock()

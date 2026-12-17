@@ -158,9 +158,22 @@ func (rs *Renderer) PushContext(pt *render.ContextPush) {
 	pc := &pt.Context
 	rs.stateStack = append(rs.stateStack, rs.state)
 	rs.ctx.Call("save") // save clip region prior to using
-	br := pc.Bounds.Rect.ToRect()
-	rs.ctx.Call("rect", br.Min.X, br.Min.Y, br.Dx(), br.Dy())
+	rs.clipRect(pc.Bounds.Rect.ToRect())
+}
+
+// clipRect intersects the clip region with the given rectangle, in device
+// coordinates: in a new path (not added to the last one drawn), without
+// the transform of what was drawn last.
+func (rs *Renderer) clipRect(r image.Rectangle) {
+	rs.setIdentity()
+	rs.ctx.Call("beginPath")
+	rs.ctx.Call("rect", r.Min.X, r.Min.Y, r.Dx(), r.Dy())
 	rs.ctx.Call("clip")
+}
+
+// setIdentity sets the identity transform, for drawing in device coordinates.
+func (rs *Renderer) setIdentity() {
+	rs.setMatrix(math32.Identity2())
 }
 
 func (rs *Renderer) PopContext(pt *render.ContextPop) {
@@ -174,7 +187,11 @@ func (rs *Renderer) PopContext(pt *render.ContextPop) {
 }
 
 func (rs *Renderer) setTransform(ctx *render.Context) {
-	m := ctx.Cumulative
+	rs.setMatrix(ctx.Cumulative)
+}
+
+// setMatrix sets the transform of the canvas, unless it is already set.
+func (rs *Renderer) setMatrix(m math32.Matrix2) {
 	if rs.state.hasTransform && rs.state.transform == m {
 		return
 	}

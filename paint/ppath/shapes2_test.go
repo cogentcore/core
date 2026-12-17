@@ -150,7 +150,7 @@ func TestPathAccessors(t *testing.T) {
 	assert.True(t, MustParseSVGPath("M0 0L1 0M2 2L3 3").HasSubpaths())
 
 	for _, fl := range [][2]bool{{false, false}, {false, true}, {true, false}, {true, true}} {
-		l, s := ToArcFlags(fromArcFlags(ArcSize(fl[0]), ArcSweep(fl[1])))
+		l, s := ToArcFlags(FromArcFlags(ArcSize(fl[0]), ArcSweep(fl[1])))
 		assert.Equal(t, fl, [2]bool{bool(l), bool(s)})
 	}
 }

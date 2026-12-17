@@ -132,12 +132,14 @@ type testPackage struct {
 }
 
 // testPackageDirs returns the packages with tests of the given package
-// patterns.
+// patterns, for js with the tags of core build js, as the tests are built:
+// the tests of a package can be only for js, as for a js renderer.
 func testPackageDirs(patterns []string) ([]testPackage, error) {
 	var pkgs []testPackage
 	seen := map[string]bool{}
+	tags := "goscript," + web.JSTags
 	for _, pat := range patterns {
-		out, err := exec.Minor().Output("go", "list", "-e", "-f", "{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}} {{.Dir}}{{end}}", pat)
+		out, err := exec.Minor().SetEnv("GOOS", "js").SetEnv("GOARCH", "wasm").Output("go", "list", "-e", "-tags", tags, "-f", "{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}} {{.Dir}}{{end}}", pat)
 		if err != nil {
 			return nil, err
 		}

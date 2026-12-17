@@ -170,7 +170,7 @@ func TestRestyle(t *testing.T) {
 			})
 		})
 	}
-	// static to relative (as the images of npr.org as they load), with an
+	// static to relative (as lazy images do as they load), with an
 	// absolute child that fills it
 	t.Run("position relative", func(t *testing.T) {
 		testRestyle(t, page, true, func(doc *html.Node) []*html.Node {
@@ -180,7 +180,7 @@ func TestRestyle(t *testing.T) {
 		})
 	})
 	// a change of the ::before of an element in a hidden one (as the icons
-	// of the players in the hidden dialog of npr.org), not rendered
+	// of the players in a hidden dialog), not rendered
 	t.Run("pseudo in hidden", func(t *testing.T) {
 		ctx := NewContext()
 		doc, err := ParseHTML(ctx, strings.NewReader(page))
@@ -286,7 +286,7 @@ func TestHasCompound(t *testing.T) {
 // TestRestyleUnusedCustomProps tests that a change of custom properties of
 // the html element, which has no widget of its own, that no declaration
 // uses is restyled (it changes nothing), as the --vwo-el-* properties that
-// the A/B testing scripts of volkskrant.nl set, for which the page was
+// A/B testing scripts set, for which the page was
 // read whole, while one that is used can not be.
 func TestRestyleUnusedCustomProps(t *testing.T) {
 	const page = `<html><head><style>.v { width: var(--w, 10px); height: 10px }</style></head>` +
@@ -314,7 +314,7 @@ func TestRestyleUnusedCustomProps(t *testing.T) {
 
 // TestRestyleSourceDisplay tests that a change of the display of a source
 // element of a picture, which is never rendered, restyles the page (it
-// changes nothing), as the slideshows of npr.org change it many times a
+// changes nothing), as slideshows change it many times a
 // second, each of which read the page again.
 func TestRestyleSourceDisplay(t *testing.T) {
 	const page = `<html><body><picture><source id="s" srcset="a.png" style="display: none"><img src="a.png"></picture></body></html>`
@@ -336,7 +336,7 @@ func TestRestyleSourceDisplay(t *testing.T) {
 
 // TestRestyleCustomPropsUnchanged tests that a change of an attribute of
 // an element with custom properties in its style that does not change them
-// (as the lang and class of the html element of nytimes.com) restyles only
+// (as the lang and class of the html element, which scripts set) restyles only
 // the elements that the change may select differently, and that a change of
 // its custom properties restyles those in it.
 func TestRestyleCustomPropsUnchanged(t *testing.T) {
@@ -376,7 +376,7 @@ func TestRestyleCustomPropsUnchanged(t *testing.T) {
 // element (or its attributes set to the values that they had) restyles
 // only the elements that the rules of states may select differently, not
 // all of those in it for a rule of the state of another element with
-// custom properties (as on nytimes.com).
+// custom properties.
 func TestRestyleStatesOfOthers(t *testing.T) {
 	const page = `<html lang="en"><head><style>.btn:hover { --c: red }
 .v { color: var(--c, black); height: 10px }</style></head><body><div id="v" class="v">v</div><button class="btn">b</button></body></html>`
@@ -437,7 +437,7 @@ func TestCompoundMaySelect(t *testing.T) {
 }
 
 // TestInvalidationLang tests that a change of the lang of the html element
-// (as nytimes.com sets it) does not select the elements in it again for the
+// (as scripts set it) does not select the elements in it again for the
 // rules of the classes of others (as [class~=x]:hover .y), and that a change
 // of its classes does.
 func TestInvalidationLang(t *testing.T) {

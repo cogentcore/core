@@ -110,7 +110,7 @@ func TestImageMaxPercentInTable(t *testing.T) {
 	})
 }
 
-// TestImageBlockAutoInWideCell tests the cartoon of a substack newsletter:
+// TestImageBlockAutoInWideCell tests an image of a newsletter in a table:
 // a block image of width: auto !important (over its width="550") and
 // max-width: 100%, in a cell of width="1456" in a table of width 100% in a
 // column of 550px. The width of the cell is its preferred width, narrowed

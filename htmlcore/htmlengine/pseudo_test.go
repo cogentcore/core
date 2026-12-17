@@ -18,7 +18,7 @@ import (
 )
 
 // TestPseudoContent tests the text of ::before and ::after pseudo-elements
-// (as the brackets of the edit links of Wikipedia): strings with escapes
+// (as brackets around links): strings with escapes
 // and alternative text, attr(), quotes, display: none, and the cascade.
 func TestPseudoContent(t *testing.T) {
 	n := &html.Node{Type: html.ElementNode, Data: "a", Attr: []html.Attribute{{Key: "title", Val: "T"}}}
@@ -75,7 +75,7 @@ func TestListItemDisplay(t *testing.T) {
 }
 
 // TestInlineBlockInHeading tests an inline block in a heading in an inline
-// element (as the edit links of Wikipedia): it has the font size of the
+// element (as edit links beside headings): it has the font size of the
 // inline element, it is on the baseline of the heading (not at the bottom
 // of the line), and its ::before and ::after have their space and color.
 func TestInlineBlockInHeading(t *testing.T) {
@@ -106,8 +106,8 @@ func TestInlineBlockInHeading(t *testing.T) {
 	}
 }
 
-// TestBoxShadow tests box-shadow (as of the menus of Wikipedia, with a
-// negative spread): its shadows, which take no space in the layout.
+// TestBoxShadow tests box-shadow (as of a dropdown menu, with a negative
+// spread): its shadows, which take no space in the layout.
 func TestBoxShadow(t *testing.T) {
 	env := css.DefaultLengthEnv()
 	sh, ok := boxShadow(env, "0 2px 6px -1px rgba(0,0,0,0.2)")
@@ -141,8 +141,8 @@ func TestBoxShadow(t *testing.T) {
 }
 
 // TestTextIndentHidden tests the hiding of text with a large negative
-// text-indent (as the labels of the icons of the forms of Wikipedia,
-// which showed as "sh" for "show"): the text is not shown.
+// text-indent (as the labels of icon buttons in forms, which showed as
+// "sh" for "show"): the text is not shown.
 func TestTextIndentHidden(t *testing.T) {
 	bd := core.NewBody()
 	ctx := NewContext()
@@ -168,8 +168,8 @@ func TestTextIndentHidden(t *testing.T) {
 
 // TestListMarkerBaseline tests that the marker of a list item is on the
 // baseline of the first line of its content, below its top when the line
-// is taller than the text (as the radio buttons in the items of the
-// history of a page of Wikipedia).
+// is taller than the text (as radio buttons in the items of a list of
+// revisions).
 func TestListMarkerBaseline(t *testing.T) {
 	bd := core.NewBody()
 	ctx := NewContext()

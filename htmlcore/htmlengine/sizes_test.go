@@ -53,10 +53,10 @@ func widgetsByID(t *testing.T, src string, fun func(ws map[string]*core.WidgetBa
 	}))
 }
 
-// TestTableContentWidth tests that a table (with the automatic layout) is
-// at least as wide as its cells need to be, over its width (as the
-// infoboxes of Wikipedia with photos wider than them), and that one with
-// the fixed layout keeps its width.
+// TestTableContentWidth tests that a table (with the automatic layout) is at
+// least as wide as its cells need to be, over its width (as an infobox with
+// a photo wider than it), and that one with the fixed layout keeps its
+// width.
 func TestTableContentWidth(t *testing.T) {
 	widgetsByID(t, `<table id="auto" style="width: 100px"><tr><td><div style="width: 150px; height: 10px"></div></td><td><div style="width: 150px; height: 10px"></div></td></tr></table>`+
 		`<table id="narrow" style="width: 100px"><tr><td>a</td></tr></table>`+
@@ -69,9 +69,8 @@ func TestTableContentWidth(t *testing.T) {
 }
 
 // TestWidthMaxWidth tests a fixed width with a max-width: a percentage
-// max-width (as max-width: 100%) does not make the box fill its parent
-// (as the percentage bars of Wikipedia did), and a smaller fixed one
-// applies.
+// max-width (as max-width: 100%) does not make the box fill its parent (as
+// percentage bars did), and a smaller fixed one applies.
 func TestWidthMaxWidth(t *testing.T) {
 	widgetsByID(t, `<div style="width: 400px"><div id="bar" style="width: 100px; max-width: 100%; height: 10px; background: green"></div>`+
 		`<div id="smaller" style="width: 100px; max-width: 60px; height: 10px; background: green"></div></div>`,
@@ -82,9 +81,9 @@ func TestWidthMaxWidth(t *testing.T) {
 }
 
 // TestVisibilityHidden tests that an element with visibility: hidden (as
-// the closed menus of Wikipedia, which are over the page) and the elements
-// in it are not rendered and get no events (not even a box that scrolls),
-// and keep their space.
+// closed menus, which are over the page) and the elements in it are not
+// rendered and get no events (not even a box that scrolls), and keep their
+// space.
 func TestVisibilityHidden(t *testing.T) {
 	widgetsByID(t, `<div id="menu" style="visibility: hidden; overflow: auto; height: 50px"><p id="item"><a href="/a">Recent changes</a></p></div><p id="after">after</p>`,
 		func(ws map[string]*core.WidgetBase, dp float32) {
@@ -100,9 +99,9 @@ func TestVisibilityHidden(t *testing.T) {
 		})
 }
 
-// TestBoxShadowColor tests that a CSS box shadow has its color (as the
-// line under the toolbar of Wikipedia, a shadow of 1px without blur, which
-// was half as opaque as in core, so very faint).
+// TestBoxShadowColor tests that a CSS box shadow has its color (as a line
+// under a toolbar, a shadow of 1px without blur, which was half as opaque as
+// in core, so very faint).
 func TestBoxShadowColor(t *testing.T) {
 	bd := core.NewBody()
 	require.NoError(t, ReadHTMLString(NewContext(), bd, `<div style="padding: 20px"><div id="bar" style="width: 100px; height: 20px; box-shadow: 0 4px 0 0 rgb(200, 0, 0)"></div></div>`))
@@ -119,10 +118,10 @@ func TestBoxShadowColor(t *testing.T) {
 	assert.Equal(t, [3]uint32{200, 0, 0}, [3]uint32{r >> 8, g >> 8, b >> 8}, "below the box, in its color")
 }
 
-// TestPseudoBox tests ::before and ::after that are boxes without text (as
-// the line under the title of Wikipedia, an absolute ::after of 1px at the
-// bottom of the title bar, and icons with masks): they are rendered with
-// their background, position, size, and mask.
+// TestPseudoBox tests ::before and ::after that are boxes without text (as a
+// line under a title, an absolute ::after of 1px at the bottom of the title
+// bar, and icons with masks): they are rendered with their background,
+// position, size, and mask.
 func TestPseudoBox(t *testing.T) {
 	icon := `url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><rect width="20" height="20" fill="%23000"/></svg>')`
 	bd := core.NewBody()
@@ -156,10 +155,10 @@ func TestPseudoBox(t *testing.T) {
 	assert.Equal(t, 1, texts, "the text of a pseudo-element with text is in the text of its element")
 }
 
-// TestBackgroundImage tests background images (as the browser icons of
-// MDN and the chevrons of go.dev): an image placed at an offset (as in a
-// sprite) and repeated on one axis, and its url() in a linked style sheet,
-// which is relative to the style sheet.
+// TestBackgroundImage tests background images (as icons in a sprite and
+// repeated chevrons): an image placed at an offset (as in a sprite) and
+// repeated on one axis, and its url() in a linked style sheet, which is
+// relative to the style sheet.
 func TestBackgroundImage(t *testing.T) {
 	// a 4x4 image: red on its top half, blue on its bottom half
 	img := `<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="2" fill="red"/><rect y="2" width="4" height="2" fill="blue"/></svg>`
@@ -200,10 +199,10 @@ func TestBackgroundImage(t *testing.T) {
 }
 
 // TestTableFixedLayout tests a table with the fixed layout and col widths
-// (as the diffs of Wikipedia): the cells are in their columns (the
-// colgroup is not a cell), with the widths of the columns, and the long
-// lines in them do not make them wider; the marker text of an empty cell,
-// from its ::before, is shown.
+// (as the diffs of revisions): the cells are in their columns (the colgroup
+// is not a cell), with the widths of the columns, and the long lines in them
+// do not make them wider; the marker text of an empty cell, from its
+// ::before, is shown.
 func TestTableFixedLayout(t *testing.T) {
 	long := strings.Repeat("word ", 200)
 	widgetsByID(t, `<style>.m::before { content: attr(data-marker) }</style><div style="width: 500px"><table id="t" style="table-layout: fixed; width: 100%"><colgroup><col style="width: 2%"> <col style="width: 48%"> <col style="width: 2%"> <col style="width: 48%"></colgroup>`+
@@ -246,9 +245,9 @@ func TestUniqueNames(t *testing.T) {
 }
 
 // TestTableShortRows tests that a row of a table with fewer cells than the
-// table has columns leaves the rest of its row empty (as the header of the
-// parties of the major debates table of Wikipedia), so that the cells of
-// the next row are in the next row, also below cells with row spans.
+// table has columns leaves the rest of its row empty (as a header row with
+// fewer cells than the columns), so that the cells of the next row are in
+// the next row, also below cells with row spans.
 func TestTableShortRows(t *testing.T) {
 	widgetsByID(t, `<table><tr><th rowspan="3" id="date">Date</th><th colspan="3">Participants</th></tr>`+
 		`<tr><th id="p1">A</th><th id="p2">B</th></tr><tr><th id="s1">a</th><th id="s2">b</th></tr>`+
@@ -263,8 +262,8 @@ func TestTableShortRows(t *testing.T) {
 }
 
 // TestWrapRowInBlock tests that a flex row that wraps, in a block in a flex
-// item (as the social icons in the footer of github.com), is as wide as its
-// content on one line when there is room (it was a column of one icon).
+// item (as social icons in a footer), is as wide as its content on one line
+// when there is room (it was a column of one icon).
 func TestWrapRowInBlock(t *testing.T) {
 	icon := `<li><a href="#" style="display: inline-flex; width: 24px; height: 24px"></a></li>`
 	widgetsByID(t, `<div style="display: flex; justify-content: space-between; width: 800px"><nav>legal links</nav>`+
@@ -278,9 +277,9 @@ func TestWrapRowInBlock(t *testing.T) {
 }
 
 // TestTableSpanFixedWidth tests that a cell that spans columns, with a fixed
-// width, in a table narrower than its content (as the party column of a table
-// of donations on Wikipedia) shrinks with its columns, as in Chrome: its row
-// was wider than the others, which made the page wider than its window.
+// width, in a table narrower than its content (as a column of names in a
+// wide table of data) shrinks with its columns, as in Chrome: its row was
+// wider than the others, which made the page wider than its window.
 func TestTableSpanFixedWidth(t *testing.T) {
 	notes := strings.Repeat("Notes about the donations of the party. ", 20)
 	widgetsByID(t, `<div style="width: 500px"><table id="table"><tr><th id="party" colspan="2" style="width:150px">Party</th><th id="amount">Amount</th><th id="notes">Notes</th></tr>`+
@@ -297,9 +296,9 @@ func TestTableSpanFixedWidth(t *testing.T) {
 }
 
 // TestMaxWidthNarrower tests that a block with a max-width that is wider
-// than its parent, and long text in it, is as wide as its parent (as the
-// page container of Wikipedia, which was its max-width, wider than the
-// window, after the window was widened).
+// than its parent, and long text in it, is as wide as its parent (as a page
+// container, which was its max-width, wider than the window, after the
+// window was widened).
 func TestMaxWidthNarrower(t *testing.T) {
 	text := strings.Repeat("The text of the footer of the page. ", 40)
 	widgetsByID(t, `<div id="outer" style="width: 800px"><div id="container" style="max-width: 1000px; margin: 0 auto; padding: 0 24px; box-sizing: border-box">`+
@@ -321,9 +320,9 @@ func TestMaxWidthNarrower(t *testing.T) {
 }
 
 // TestScrollContentWidth tests that a box that scrolls in width, in a flex
-// row, is as wide as its content when there is room (as the scrolling list
-// of the chapters of the video of github.com, which was not shown), and
-// narrower, scrolling its content, when there is not.
+// row, is as wide as its content when there is room (as a scrolling list of
+// the chapters of a video, which was not shown), and narrower, scrolling its
+// content, when there is not.
 func TestScrollContentWidth(t *testing.T) {
 	item := `<li style="flex-shrink: 0; display: flex"><button style="padding: 8px 16px"><span style="display: block">Review changes</span></button></li>`
 	page := func(width string) string {
@@ -341,17 +340,17 @@ func TestScrollContentWidth(t *testing.T) {
 		assert.True(t, core.AsFrame(ws["viewport"].This).HasScroll[math32.X], "its content scrolls")
 	})
 	// a button that hides its overflow, in a flex item, is as wide as its
-	// label (as the chapter buttons of github.com, which were empty pills)
+	// label (as chapter buttons, which were empty pills)
 	widgetsByID(t, `<div style="display: flex; width: 600px"><button id="button" style="padding: 8px 16px; overflow: hidden"><span id="label" style="display: block">Review changes</span></button></div>`,
 		func(ws map[string]*core.WidgetBase, dp float32) {
 			assert.Greater(t, ws["button"].Geom.Size.Actual.Total.X, ws["label"].Geom.Size.Actual.Total.X+30*dp)
 		})
 }
 
-// TestWidthMaxContent tests a width of max-content (as the track of the
-// ticker of activity of github.com, a grid of items in one row in a box
-// that hides its overflow): it is as wide as its content on one line,
-// over the width of its parent, and its items are not wrapped.
+// TestWidthMaxContent tests a width of max-content (as the track of a
+// ticker, a grid of items in one row in a box that hides its overflow): it
+// is as wide as its content on one line, over the width of its parent, and
+// its items are not wrapped.
 func TestWidthMaxContent(t *testing.T) {
 	item := `<li style="display: grid; overflow-wrap: anywhere; border-right: 1px solid gray"><a href="#" style="padding: 24px">repo forked from someone-somewhere</a></li>`
 	widgetsByID(t, `<div style="width: 400px; overflow: hidden"><ul id="track" style="width: max-content; display: grid; grid-auto-flow: column; margin: 0; padding: 0; list-style: none">`+
@@ -365,9 +364,9 @@ func TestWidthMaxContent(t *testing.T) {
 }
 
 // TestTransformZeroScale tests that an element that a transform scales to
-// nothing is not shown (as the progress bar over the label of the current
-// chapter button of github.com, before the video plays), and that a later
-// transform that does not undoes that.
+// nothing is not shown (as a progress bar over the label of the current
+// chapter button of a video, before it plays), and that a later transform
+// that does not undoes that.
 func TestTransformZeroScale(t *testing.T) {
 	widgetsByID(t, `<style>.bar { transform: scaleX(0) } .bar.on { transform: scaleX(1) }</style>`+
 		`<div id="off" class="bar">a</div><div id="on" class="bar on">b</div><div id="both" style="transform: translateY(-50%) scale(0, 1)">c</div>`,
@@ -378,9 +377,9 @@ func TestTransformZeroScale(t *testing.T) {
 		})
 }
 
-// TestGridStack tests a grid whose children are all in its first cell (as
-// the counters of github.com: a hidden copy of the value under it, which
-// keeps its width): they are over each other, not in rows.
+// TestGridStack tests a grid whose children are all in its first cell (as a
+// counter with a hidden copy of its value under it, which keeps its width):
+// they are over each other, not in rows.
 func TestGridStack(t *testing.T) {
 	widgetsByID(t, `<div style="font-size: 40px"><span id="value" style="display: inline-grid">`+
 		`<span style="grid-area: 1 / 1; opacity: 0">225M+</span><span style="grid-area: 1 / 1">225M+</span></span></div>`,
@@ -388,8 +387,8 @@ func TestGridStack(t *testing.T) {
 			assert.Less(t, ws["value"].Geom.Size.Actual.Total.Y, 60*dp, "one line high")
 			assert.Greater(t, ws["value"].Geom.Size.Actual.Total.X, 80*dp, "with its value shown")
 		})
-	// the copy that is not shown is last (as the names of the repositories
-	// of github.com, which were hidden)
+	// the copy that is not shown is last (as names stacked so in cards,
+	// which were hidden)
 	widgetsByID(t, `<p id="name" style="display: grid"><span id="shown" style="grid-area: 1 / 1">hyprwm / Hyprland</span>`+
 		`<span id="copy" style="grid-area: 1 / 1; opacity: 0">hyprwm / Hyprland</span></p>`,
 		func(ws map[string]*core.WidgetBase, dp float32) {
@@ -398,9 +397,8 @@ func TestGridStack(t *testing.T) {
 }
 
 // TestAspectRatio tests the aspect-ratio property: the height of a box
-// follows its width (as the visuals of the platform features of
-// github.com, which were as high as their content), unless its height
-// is set, and its content can make it higher.
+// follows its width (as feature illustrations, which were as high as their
+// content), unless its height is set, and its content can make it higher.
 func TestAspectRatio(t *testing.T) {
 	widgetsByID(t, `<div style="width: 400px"><div id="box" style="aspect-ratio: 16 / 15; position: relative"><div id="child" style="height: 100%"></div></div>`+
 		`<div id="set" style="aspect-ratio: 2; height: 50px"></div><div id="tall" style="aspect-ratio: 4"><div style="height: 300px"></div></div>`+
@@ -417,11 +415,10 @@ func TestAspectRatio(t *testing.T) {
 		})
 }
 
-// TestContainerUnits tests the container query units (cqw, cqh), of the
-// size of the nearest container (container-type: size or inline-size),
-// as the screenshots of the platform features of github.com, whose width
-// is a min() of calc()s of the width and height of their container,
-// which were empty boxes.
+// TestContainerUnits tests the container query units (cqw, cqh), of the size
+// of the nearest container (container-type: size or inline-size), as
+// screenshots whose width is a min() of calc()s of the width and height of
+// their container, which were empty boxes.
 func TestContainerUnits(t *testing.T) {
 	widgetsByID(t, `<div style="width: 400px"><div id="container" style="container-type: size; aspect-ratio: 16 / 15; position: relative">`+
 		`<div style="display: flex; padding: 10px"><div id="half" style="width: 50cqw; height: 10px"></div></div>`+
@@ -440,10 +437,10 @@ func TestContainerUnits(t *testing.T) {
 
 // TestKeepContainerSizes tests that the containers of a page that is read
 // again with the sizes of those of its last reading (see
-// [Context.KeepContainerSizes]) style the elements in them for those
-// sizes before they are laid out, not for the viewport, as the panels of
-// repositories of github.com, of font-size: 1cqw, which were shown much
-// larger each time that the scripts of the page changed it.
+// [Context.KeepContainerSizes]) style the elements in them for those sizes
+// before they are laid out, not for the viewport, as panels of font-size:
+// 1cqw, which were shown much larger each time that the scripts of the page
+// changed it.
 func TestKeepContainerSizes(t *testing.T) {
 	src := `<div style="container-type: inline-size; width: 200px"><div id="text" style="font-size: 10cqw">text</div></div>`
 	ctx := NewContext()
@@ -474,8 +471,8 @@ func TestKeepContainerSizes(t *testing.T) {
 }
 
 // TestSVGHeightAspect tests that an svg with a height and no width is as
-// wide as the aspect ratio of its view box makes it (as the logos of
-// github.com, which were as wide as their container).
+// wide as the aspect ratio of its view box makes it (as logos, which were as
+// wide as their container).
 func TestSVGHeightAspect(t *testing.T) {
 	widgetsByID(t, `<div style="display: flex; width: 800px"><svg id="logo" viewBox="0 0 400 94" style="height: 32px"><rect width="400" height="94"/></svg></div>`,
 		func(ws map[string]*core.WidgetBase, dp float32) {
@@ -486,9 +483,9 @@ func TestSVGHeightAspect(t *testing.T) {
 }
 
 // TestSVGEmHeightAspect tests that an svg in a heading with a height in em
-// and width: auto is as wide as its height and view box make it, before
-// the text (as the quotation marks of the opinion headlines of
-// theguardian.com, which were as wide as the headline, above it).
+// and width: auto is as wide as its height and view box make it, before the
+// text (as quotation marks before headlines, which were as wide as the
+// headline, above it).
 func TestSVGEmHeightAspect(t *testing.T) {
 	widgetsByID(t, `<div style="width: 400px"><h4 id="h" style="font-size: 20px; margin: 0"><svg id="q" viewBox="0 0 22 14" style="height: 0.7em; width: auto; margin-right: 4px"><path d="M0 0h22v14H0z"/></svg><span id="t">Trump is angry</span></h4></div>`,
 		func(ws map[string]*core.WidgetBase, dp float32) {
@@ -499,8 +496,8 @@ func TestSVGEmHeightAspect(t *testing.T) {
 }
 
 // TestVisibilityInherit tests that visibility: inherit overrides a
-// visibility of hidden (as the repository panels of github.com, which a
-// script shows with visibility: inherit, over the hidden of their class).
+// visibility of hidden (as panels that a script shows with visibility:
+// inherit, over the hidden of their class).
 func TestVisibilityInherit(t *testing.T) {
 	widgetsByID(t, `<style>.p { visibility: hidden }</style><div><div id="shown" class="p" style="visibility: inherit">a</div><div id="hidden" class="p">b</div></div>`+
 		`<div style="visibility: hidden"><div id="inh" style="visibility: inherit">c</div></div>`,
@@ -534,9 +531,9 @@ func TestPseudoElementMarked(t *testing.T) {
 }
 
 // TestCalcPercentLength tests a width of a calc() with a percentage and a
-// length (as calc(100% - 256px) of the grids of github.com, which was taken
-// to be 100%), and a max-width of a min() of them, which are computed with
-// the width of the parent in the layout.
+// length (as calc(100% - 256px) of a grid, which was taken to be 100%), and
+// a max-width of a min() of them, which are computed with the width of the
+// parent in the layout.
 func TestCalcPercentLength(t *testing.T) {
 	widgetsByID(t, `<div style="width: 800px"><div id="calc" style="width: calc(100% - 200px); height: 10px"></div></div>`+
 		`<div style="width: 400px"><div id="min" style="max-width: min(100%, 600px)">`+strings.Repeat("text that is long ", 20)+`</div></div>`,
@@ -546,10 +543,10 @@ func TestCalcPercentLength(t *testing.T) {
 		})
 }
 
-// TestGridPercentTrack tests a grid column of a percentage (as the 21.5%
-// navigation of pkg.go.dev), with padding, beside a column of wide content:
-// the column is that percentage of the grid, which the content beside it
-// does not narrow, and the padding is within it (with border-box).
+// TestGridPercentTrack tests a grid column of a percentage (as a navigation
+// column of 21.5%), with padding, beside a column of wide content: the
+// column is that percentage of the grid, which the content beside it does
+// not narrow, and the padding is within it (with border-box).
 func TestGridPercentTrack(t *testing.T) {
 	src := `<div id="grid" style="display: grid; grid-template: min-content / 20% minmax(0, auto); grid-template-areas: 'nav article'; width: 500px">` +
 		`<nav id="nav" style="grid-area: nav; padding-left: 24px; box-sizing: border-box"><a href="#">Index</a></nav>` +
@@ -560,8 +557,8 @@ func TestGridPercentTrack(t *testing.T) {
 }
 
 // TestGridJustifyItemsStacked tests the items of a grid with justify-items:
-// center that are in the same cell (as the logo of Google, and a hidden
-// doodle over it): the one that is shown is as wide as its content, and
+// center that are in the same cell (as a logo, and a hidden alternative
+// image over it): the one that is shown is as wide as its content, and
 // centered in the cell.
 func TestGridJustifyItemsStacked(t *testing.T) {
 	src := `<div id="grid" style="display: grid; justify-items: center; width: 600px">` +
@@ -575,7 +572,7 @@ func TestGridJustifyItemsStacked(t *testing.T) {
 }
 
 // TestFlexOrder tests the order property of flex items (as the images of
-// the stories of npr.org, before their titles by an order of -1).
+// stories, before their titles by an order of -1).
 func TestFlexOrder(t *testing.T) {
 	src := `<div style="display: flex; flex-direction: column; width: 300px"><div id="title" style="height: 20px">Title</div>` +
 		`<div id="image" style="order: -1; height: 50px; background: blue"></div></div>`
@@ -585,11 +582,10 @@ func TestFlexOrder(t *testing.T) {
 }
 
 // TestGridRowSpanLastRow tests a grid of auto rows and a last row of 1fr,
-// with an item that spans all of its rows (1 / -1) beside the others, all
-// of which span columns (as the stories of npr.org, with their image
-// beside their topic and title): the rows of the others stay together,
-// and the extra height of the image is in the last row; the image is in
-// its columns.
+// with an item that spans all of its rows (1 / -1) beside the others, all of
+// which span columns (as stories, with their image beside their topic and
+// title): the rows of the others stay together, and the extra height of the
+// image is in the last row; the image is in its columns.
 func TestGridRowSpanLastRow(t *testing.T) {
 	src := `<div id="card" style="display: grid; grid-template-columns: repeat(12, 1fr); grid-template-rows: repeat(2, auto) 1fr; width: 600px">` +
 		`<div id="topic" style="grid-column: 1 / span 8; height: 20px">Congress</div>` +
@@ -604,9 +600,8 @@ func TestGridRowSpanLastRow(t *testing.T) {
 }
 
 // TestPercentHeightChain tests heights of 100% in a box of a specified
-// height, down to a text field (as the search box of duckduckgo.com): they
-// are of its height, and it is not higher, where the text field was as
-// high as the window.
+// height, down to a text field (as a search box): they are of its height,
+// and it is not higher, where the text field was as high as the window.
 func TestPercentHeightChain(t *testing.T) {
 	src := `<form><div id="box" style="height: 48px; position: relative"><div style="height: 100%; display: flex; align-items: center">` +
 		`<div style="height: 100%; display: flex; align-items: center"><input id="in" style="height: 100%; box-sizing: border-box; display: block" value="cogent core"></div></div></div></form>`
@@ -616,11 +611,11 @@ func TestPercentHeightChain(t *testing.T) {
 	})
 }
 
-// TestBlockFlexFlowFloats tests a block with a flex-flow of column wrap
-// (for a flex display of narrow screens, as the body of the postings of
-// craigslist.org), which only applies to flex containers: its floats are
-// laid out, side by side, below its centered body of 100% up to a
-// max-width (which is not narrowed to its content).
+// TestBlockFlexFlowFloats tests a block with a flex-flow of column wrap (for
+// a flex display of narrow screens, as the body of a listing page), which
+// only applies to flex containers: its floats are laid out, side by side,
+// below its centered body of 100% up to a max-width (which is not narrowed
+// to its content).
 func TestBlockFlexFlowFloats(t *testing.T) {
 	src := `<style>figure, section, div { margin: 0; padding: 0 }
 		.body { width: 100%; max-width: 600px; margin: 0 auto; box-sizing: border-box }
@@ -640,19 +635,19 @@ func TestBlockFlexFlowFloats(t *testing.T) {
 	})
 }
 
-// TestWebkitTransform tests a -webkit-transform, which is the transform
-// (as with which the slider of the photos of craigslist.org moves its
-// slides, which were all on each other).
+// TestWebkitTransform tests a -webkit-transform, which is the transform (as
+// with which a slider of photos moves its slides, which were all on each
+// other).
 func TestWebkitTransform(t *testing.T) {
 	widgetsByID(t, `<div id="d" style="-webkit-transform: translate(50px, 0)">slide</div>`, func(ws map[string]*core.WidgetBase, dp float32) {
 		assert.InDelta(t, 50, ws["d"].Styles.Translate.X.Value, 0.1)
 	})
 }
 
-// TestFloatOfBlockOfFloats tests a float whose content is a block of
-// floats (as the breadcrumbs of the header of craigslist.org, a floating
-// nav of a list of floating crumbs): it is as wide as its floats, side by
-// side, so that the header has one line.
+// TestFloatOfBlockOfFloats tests a float whose content is a block of floats
+// (as breadcrumbs in a header, a floating nav of a list of floating crumbs):
+// it is as wide as its floats, side by side, so that the header has one
+// line.
 func TestFloatOfBlockOfFloats(t *testing.T) {
 	src := `<style>* { margin: 0; padding: 0 } ul { list-style: none }
 .global-header { background: #eee; height: 1.925em; line-height: 1.925em }
@@ -698,9 +693,9 @@ func TestFloatOfBlockOfFloats(t *testing.T) {
 }
 
 // TestImageNaturalSizeDp tests that an image with no size is its size in
-// pixels in CSS px (dp), not in dots, so that it is as large as in
-// browsers on a screen with more dots per dp (as the photos of the postings
-// of craigslist.org, which were half their size on retina screens).
+// pixels in CSS px (dp), not in dots, so that it is as large as in browsers
+// on a screen with more dots per dp (as photos of listings, which were half
+// their size on retina screens).
 func TestImageNaturalSizeDp(t *testing.T) {
 	var buf bytes.Buffer
 	require.NoError(t, png.Encode(&buf, image.NewRGBA(image.Rect(0, 0, 100, 50))))
@@ -817,9 +812,9 @@ func TestZeroAreaClip(t *testing.T) {
 	}
 }
 
-// TestClippedOutHidden tests that an element clipped to nothing (as the
-// visually hidden skip links of go.dev) is not rendered and gets no
-// events, and is shown again when the clip is unset (as on its focus).
+// TestClippedOutHidden tests that an element clipped to nothing (as visually
+// hidden skip links) is not rendered and gets no events, and is shown again
+// when the clip is unset (as on its focus).
 func TestClippedOutHidden(t *testing.T) {
 	src := `<style>.skip { position: absolute; clip: rect(0 0 0 0) } .shown { clip: unset }</style>
 <div><div id="hidden" class="skip">Skip</div></div><div><div id="shown" class="skip shown">Shown</div></div>`
@@ -832,13 +827,12 @@ func TestClippedOutHidden(t *testing.T) {
 	})
 }
 
-// TestGridLonghandsAndColumnStart tests the grid of the articles of
-// nytimes.com/wirecutter: a 12 column grid (of repeat(var(--grid-cols),
-// 1fr)) in the middle column of 1fr 1024px 1fr, whose children span
-// columns by grid-column-end (span var(), span 8), one starting at column
-// 10 by grid-column-start, in the order of their order. Their columns were
-// not read, so they were all in one row, and the space of the empty third
-// column of the outer grid went to the first.
+// TestGridLonghandsAndColumnStart tests the grid of an article layout: a 12
+// column grid (of repeat(var(--grid-cols), 1fr)) in the middle column of 1fr
+// 1024px 1fr, whose children span columns by grid-column-end (span var(),
+// span 8), one starting at column 10 by grid-column-start, in the order of
+// their order. Their columns were not read, so they were all in one row, and
+// the space of the empty third column of the outer grid went to the first.
 func TestGridLonghandsAndColumnStart(t *testing.T) {
 	src := `<div style="width: 1280px"><style>
 .outer { display: grid; grid-template-columns: 1fr 1024px 1fr }
@@ -881,9 +875,9 @@ func TestGridLonghandsAndColumnStart(t *testing.T) {
 
 // TestImageMaxWidthPercentCaps tests that an image with a width attribute
 // and a max-width of 100% (the common responsive images) is no wider than
-// its container, with the height of its aspect at that width, as the
-// photos of the picks of nytimes.com/wirecutter (width="399" in boxes of
-// 200px of aspect-ratio 1/1), which overflowed onto their titles.
+// its container, with the height of its aspect at that width, as product
+// photos (width="399" in boxes of 200px of aspect-ratio 1/1), which
+// overflowed onto their titles.
 func TestImageMaxWidthPercentCaps(t *testing.T) {
 	var buf bytes.Buffer
 	require.NoError(t, png.Encode(&buf, image.NewRGBA(image.Rect(0, 0, 399, 266))))
@@ -900,9 +894,9 @@ func TestImageMaxWidthPercentCaps(t *testing.T) {
 }
 
 // TestNegativeMarginOverlapShown tests that a block that overlaps the one
-// before it by a negative margin does not paint the background of its
-// parent over it, as in the comments of news.ycombinator.com, whose
-// headers (with a margin-bottom of -10px, followed by a br) were cut off.
+// before it by a negative margin does not paint the background of its parent
+// over it, as in comment threads whose headers (with a margin-bottom of
+// -10px, followed by a br) were cut off.
 func TestNegativeMarginOverlapShown(t *testing.T) {
 	src := `<div style="background: #f6f6ef; font-size: 10pt"><div id="head" style="margin-top: 2px; margin-bottom: -10px"><span style="font-size: 8pt">rzk 4 hours ago | next</span></div><br>
 <div style="font-size: 9pt">It seems to be an A/B testing experiment</div></div>`
@@ -935,9 +929,9 @@ func TestNegativeMarginOverlapShown(t *testing.T) {
 }
 
 // TestPseudoPaddingBox tests that a ::before or ::after with only padding
-// (and content "") is a box, as the boxes of the aspect ratios of the
-// images of edition.cnn.com (of padding-bottom: 56.25%), in which the
-// image is absolute, which were of no height, so the images were slits.
+// (and content "") is a box, as boxes that give images their aspect ratio
+// (of padding-bottom: 56.25%), in which the image is absolute, which were of
+// no height, so the images were slits.
 func TestPseudoPaddingBox(t *testing.T) {
 	src := `<style>.media { display: flex; flex-direction: column; position: relative; overflow: hidden; width: 320px }
 .media::after { content: ""; padding-bottom: 56.25%; display: block }
@@ -949,10 +943,10 @@ func TestPseudoPaddingBox(t *testing.T) {
 	})
 }
 
-// TestFlexBasisZero tests flex items of a basis of 0 (as flex: 3 1 0),
-// which overrides their width of 100%, as the columns of edition.cnn.com
-// (in a row that wraps), which were each in a row of its own: they are in
-// one row, as wide as their shares of its grow.
+// TestFlexBasisZero tests flex items of a basis of 0 (as flex: 3 1 0), which
+// overrides their width of 100%, as columns (in a row that wraps), which
+// were each in a row of its own: they are in one row, as wide as their
+// shares of its grow.
 func TestFlexBasisZero(t *testing.T) {
 	src := `<style>.row { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 24px; width: 1024px }
 .row > div { width: 100% } .row > div:first-child { flex: 3 1 0 } .row > div:nth-child(2) { flex: 4 1 0 } .row > div:nth-child(3) { flex: 3 1 0 }</style>
@@ -969,9 +963,9 @@ func TestFlexBasisZero(t *testing.T) {
 	})
 }
 
-// TestPictureSourcesHidden tests that the source elements of a picture
-// have no box, as in browsers: they were a line of text, as high as the
-// pictures of edition.cnn.com (of absolute images), which clipped them.
+// TestPictureSourcesHidden tests that the source elements of a picture have
+// no box, as in browsers: they were a line of text, as high as the pictures
+// (of absolute images), which clipped them.
 func TestPictureSourcesHidden(t *testing.T) {
 	var buf bytes.Buffer
 	require.NoError(t, png.Encode(&buf, image.NewRGBA(image.Rect(0, 0, 160, 90))))
@@ -985,10 +979,9 @@ func TestPictureSourcesHidden(t *testing.T) {
 }
 
 // TestAbsoluteOverInFlow tests that an absolute image (of no z-index) is
-// rendered over the widgets in the flow of its positioned ancestor after
-// the one that it is in, as in CSS: the images of edition.cnn.com, in a
-// picture before the ::after that gives their box its height, were
-// painted over by it.
+// rendered over the widgets in the flow of its positioned ancestor after the
+// one that it is in, as in CSS: images in a picture before the ::after that
+// gives their box its height, were painted over by it.
 func TestAbsoluteOverInFlow(t *testing.T) {
 	var buf bytes.Buffer
 	red := image.NewRGBA(image.Rect(0, 0, 160, 90))
@@ -1015,8 +1008,8 @@ func TestAbsoluteOverInFlow(t *testing.T) {
 }
 
 // TestFlexWrapPercentWidth tests that items of width: 100% in a row that
-// wraps are each on a line of their own, as in CSS, as the containers of
-// the stacks of edition.cnn.com, which were all side by side.
+// wraps are each on a line of their own, as in CSS, as containers of stacks
+// of stories, which were all side by side.
 func TestFlexWrapPercentWidth(t *testing.T) {
 	src := `<div style="display: flex; flex-wrap: wrap; justify-content: space-between; width: 300px">
 <div id="a" style="width: 100%">Nvidia CEO admits affair</div><div id="b" style="width: 100%">US and Iran are negotiating</div></div>`
@@ -1029,9 +1022,9 @@ func TestFlexWrapPercentWidth(t *testing.T) {
 	})
 }
 
-// TestGridAutoFit tests the tracks of repeat(auto-fit, minmax(25%, 1fr)),
-// as many as fit and as there are items, as the 3 cards of a grid of
-// edition.cnn.com, which were in one column.
+// TestGridAutoFit tests the tracks of repeat(auto-fit, minmax(25%, 1fr)), as
+// many as fit and as there are items, as 3 cards in a grid, which were in
+// one column.
 func TestGridAutoFit(t *testing.T) {
 	src := `<div style="width: 561px"><div style="display: grid; gap: 32px 24px; grid-template-columns: repeat(auto-fit, minmax(25%, 1fr))">
 <div id="a">Hegseth impeachment drama</div><div id="b">Blanche: The Constitution</div><div id="c">Congress returns</div></div></div>`
@@ -1043,10 +1036,10 @@ func TestGridAutoFit(t *testing.T) {
 	})
 }
 
-// TestContainerQuery tests the conditions of @container rules, of the
-// width of the named container: as the image boxes of the spotlight cards
-// of edition.cnn.com, of aspect-ratio 3/2 in a container of 537px (width <=
-// 799px), not the 2/3 of a later rule (width <= 382px), which all applied.
+// TestContainerQuery tests the conditions of @container rules, of the width
+// of the named container: as the image boxes of cards, of aspect-ratio 3/2
+// in a container of 537px (width <= 799px), not the 2/3 of a later rule
+// (width <= 382px), which all applied.
 func TestContainerQuery(t *testing.T) {
 	src := `<style>.card { container: spotlight / inline-size; width: 537px }
 @container spotlight (width <= 799px) { .box { aspect-ratio: 3/2 } }
@@ -1059,9 +1052,9 @@ func TestContainerQuery(t *testing.T) {
 }
 
 // TestNestedContainerQueries tests the conditions of @container rules of
-// elements in many nested containers, each with @container rules of its
-// own, whose declarations were found again for each element in them and
-// each of their properties (reading volkskrant.nl took 30s), and that the
+// elements in many nested containers, each with @container rules of its own,
+// whose declarations were found again for each element in them and each of
+// their properties (reading a large news page took 30s), and that the
 // innermost element has those of its nearest container.
 func TestNestedContainerQueries(t *testing.T) {
 	var b strings.Builder
@@ -1086,9 +1079,9 @@ func TestNestedContainerQueries(t *testing.T) {
 
 // TestFloatIntoNextSectionWithUniversalRule tests that a float in a section
 // is beside the content of the next section, also with a rule for all
-// elements that does not change their boxes (as the rule for reduced
-// motion of Wikipedia, of animations and transitions), with which the
-// heading of the next section was below the infobox at the full width.
+// elements that does not change their boxes (as a rule for reduced motion,
+// of animations and transitions), with which the heading of the next section
+// was below the infobox at the full width.
 func TestFloatIntoNextSectionWithUniversalRule(t *testing.T) {
 	src := `<style>*,::before,::after{animation-delay:-0.01ms !important;transition-duration:0ms !important;scroll-behavior:auto !important}</style>
 <div style="width: 737px"><section><div style="float: right; width: 300px; height: 600px">infobox</div><p>Intro text that is beside the box.</p></section>
@@ -1102,9 +1095,9 @@ func TestFloatIntoNextSectionWithUniversalRule(t *testing.T) {
 }
 
 // TestImageWidthAndPercentMaxWidth tests that an image of a width and a
-// percentage max-width is the smaller of the two: the ducky of github.com
-// (width: 2rem, with img { max-width: 100% }), absolute in a track as
-// wide as the page, was as wide as it.
+// percentage max-width is the smaller of the two: an icon (width: 2rem, with
+// img { max-width: 100% }), absolute in a track as wide as the page, was as
+// wide as it.
 func TestImageWidthAndPercentMaxWidth(t *testing.T) {
 	var buf bytes.Buffer
 	require.NoError(t, png.Encode(&buf, image.NewRGBA(image.Rect(0, 0, 100, 96))))
@@ -1120,9 +1113,9 @@ func TestImageWidthAndPercentMaxWidth(t *testing.T) {
 }
 
 // TestSVGPercentWidthHeight tests that an svg of a percentage width and no
-// height is as high as its aspect makes that width, as the illustration of
-// width: 20% of the article footer of MDN, which was as high as the width
-// of the footer.
+// height is as high as its aspect makes that width, as an illustration of
+// width: 20% in an article footer, which was as high as the width of the
+// footer.
 func TestSVGPercentWidthHeight(t *testing.T) {
 	src := `<div style="width: 600px; position: relative"><svg id="s" style="position: absolute; right: 0; top: 0; width: 20%; height: auto" width="162" height="162" viewBox="0 0 162 162"><circle cx="81" cy="81" r="60"/></svg></div>`
 	widgetsByID(t, src, func(ws map[string]*core.WidgetBase, dp float32) {
@@ -1134,11 +1127,11 @@ func TestSVGPercentWidthHeight(t *testing.T) {
 }
 
 // TestFlexBasisWrapRow tests items of a definite flex-basis that grow and
-// shrink in a row that wraps (as the events and calendar of the current
-// events portal of Wikipedia, of flex: 100 1 200px and 1 100 250px): they
-// start from their bases, so they are on one line, and the events grow
-// into the rest of it, beside the calendar at its content width. They
-// were 200px wide, and then each on a line of its own.
+// shrink in a row that wraps (as a list of events beside a calendar, of
+// flex: 100 1 200px and 1 100 250px): they start from their bases, so they
+// are on one line, and the events grow into the rest of it, beside the
+// calendar at its content width. They were 200px wide, and then each on a
+// line of its own.
 func TestFlexBasisWrapRow(t *testing.T) {
 	src := `<style>.m { display: flex; flex-flow: wrap } .e { flex: 100 1 200px } .c { flex: 1 100 250px }</style>
 <div style="width: 960px"><div class="m"><div class="e" id="e"><p>` + strings.Repeat("The man who opened fire in the square dies at a hospital. ", 6) + `</p></div>
@@ -1153,12 +1146,12 @@ func TestFlexBasisWrapRow(t *testing.T) {
 }
 
 // TestGridNamedLines tests the placement of grid items by the names of the
-// lines of the tracks (as the sections of theguardian.com, of a title in
-// grid-area: headline / title and the content in content-toggleable /
-// content), the width of items that span tracks of lengths (whose content
-// widened the tracks), an empty item over the others (a decoration of
-// grid-area: 1 / decoration / -1, which took their cells), and the
-// fallback of @supports not (display: grid), which applied.
+// lines of the tracks (as page sections, of a title in grid-area: headline
+// / title and the content in content-toggleable / content), the width of
+// items that span tracks of lengths (whose content widened the tracks), an
+// empty item over the others (a decoration of grid-area: 1 / decoration /
+// -1, which took their cells), and the fallback of @supports not (display:
+// grid), which applied.
 func TestGridNamedLines(t *testing.T) {
 	src := `<style>.g { display: grid; column-gap: 20px; grid-template-rows: [headline-start content-start] auto [content-toggleable-start] auto [headline-end content-end];
 grid-template-columns: minmax(0px, 1fr) [decoration-start title-start] repeat(2, 60px) [title-end content-start] repeat(4, 60px) [decoration-end content-end] minmax(0px, 1fr) }
@@ -1179,8 +1172,8 @@ grid-template-columns: minmax(0px, 1fr) [decoration-start title-start] repeat(2,
 }
 
 // TestFlexRowReverse tests that the items of a flex container of
-// flex-direction: row-reverse are from the right (as the image of the lead
-// story of theguardian.com, on the right of its text).
+// flex-direction: row-reverse are from the right (as the image of a lead
+// story, on the right of its text).
 func TestFlexRowReverse(t *testing.T) {
 	src := `<div style="display: flex; flex-direction: row-reverse; width: 600px"><div id="img" style="width: 400px; height: 10px"></div><div id="text" style="flex-grow: 1">Text</div></div>`
 	widgetsByID(t, src, func(ws map[string]*core.WidgetBase, dp float32) {
@@ -1191,9 +1184,9 @@ func TestFlexRowReverse(t *testing.T) {
 }
 
 // TestFlexBasisPercentNoGrow tests that a flex item of a percentage
-// flex-basis that does not grow is as wide as its basis, beside an item
-// that grows (as the images of the cards of theguardian.com, of
-// flex-basis: 50%, which were a few px wide beside their text).
+// flex-basis that does not grow is as wide as its basis, beside an item that
+// grows (as the images of cards, of flex-basis: 50%, which were a few px
+// wide beside their text).
 func TestFlexBasisPercentNoGrow(t *testing.T) {
 	src := `<style>.row { display: flex; column-gap: 20px; width: 100% }
 .img { flex-basis: 50%; position: relative; align-self: flex-start }
@@ -1210,9 +1203,9 @@ func TestFlexBasisPercentNoGrow(t *testing.T) {
 }
 
 // TestGridMinmaxFrAfterItem tests that the last track of minmax(0px, 1fr)
-// after an item placed by its column lines takes its share of the width
-// (as the top bar of the masthead of theguardian.com, between margins of
-// minmax(0px, 1fr), which was moved right by the width of the last one).
+// after an item placed by its column lines takes its share of the width (as
+// the top bar of a masthead, between margins of minmax(0px, 1fr), which was
+// moved right by the width of the last one).
 func TestGridMinmaxFrAfterItem(t *testing.T) {
 	src := `<div style="width: 800px"><div id="g" style="display: grid; column-gap: 20px; grid-template-columns: [viewport-start] minmax(0px, 1fr) [content-start] repeat(4, 100px) [content-end] minmax(0px, 1fr) [viewport-end]">
 <div id="bar" style="grid-column: content-start / content-end">bar</div></div></div>`
@@ -1225,10 +1218,10 @@ func TestGridMinmaxFrAfterItem(t *testing.T) {
 	})
 }
 
-// TestGridAutoFlowColumnRows tests that the items of a grid of grid-auto-flow:
-// column with row tracks fill each column before the next (as the two
-// lists of the "Most popular" of theguardian.com, of display: contents
-// sections in 2 columns, which were interleaved).
+// TestGridAutoFlowColumnRows tests that the items of a grid of
+// grid-auto-flow: column with row tracks fill each column before the next
+// (as two lists of the most popular stories, of display: contents sections
+// in 2 columns, which were interleaved).
 func TestGridAutoFlowColumnRows(t *testing.T) {
 	src := `<div style="width: 400px"><div style="display: grid; grid-auto-flow: column; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, auto)">
 <section style="display: contents"><h3 id="h1" style="margin: 0">One</h3><ol style="display: contents"><li id="a1">a1</li><li id="a2">a2</li></ol></section>
@@ -1255,9 +1248,9 @@ func TestGridAutoFlowColumnRows(t *testing.T) {
 // TestIframeBox tests the box of an iframe: 300 by 150 by default with a
 // border, of its width and height attributes, without a border for
 // frameborder="0", and of its styles, and that its children (for browsers
-// without frames) are not shown, and a percentage width with a height in
-// its style (as the captchas of DataDome). It had no box (as an inline element
-// without content), so the captchas of bot checks were not shown.
+// without frames) are not shown, and a percentage width with a height in its
+// style (as captcha frames). It had no box (as an inline element without
+// content), so the captchas of bot checks were not shown.
 func TestIframeBox(t *testing.T) {
 	src := `<div style="width: 800px"><iframe id="a" src="https://example.com/"></iframe><br>` +
 		`<iframe id="b" width="400" height="200" frameborder="0" src="x"></iframe><br>` +
@@ -1275,19 +1268,19 @@ func TestIframeBox(t *testing.T) {
 		assert.InDelta(t, 500*dp, size("c").X, 1)
 		assert.InDelta(t, 100*dp, size("c").Y, 1)
 		assert.Equal(t, 0, ws["c"].NumChildren(), "its children are not shown")
-		// a percentage width (as the captchas of DataDome), and a height
-		// that is not only a minimum
+		// a percentage width (as captcha frames), and a height that is not
+		// only a minimum
 		assert.InDelta(t, 800*dp, size("d").X, 1)
 		assert.InDelta(t, 300*dp, size("d").Y, 1)
 	})
 }
 
-// TestInvalidDeclarationDropped tests that a declaration that is invalid
-// (a keyword of another engine's vendor prefix, or a size of
+// TestInvalidDeclarationDropped tests that a declaration that is invalid (a
+// keyword of another engine's vendor prefix, or a size of
 // -webkit-fill-available, which is not laid out) is dropped, so that the
-// declaration of the same property before it applies, as in browsers (as
-// the height: 100vh of the captcha frames of DataDome for Safari, followed
-// by height: -webkit-fill-available, which were of no height).
+// declaration of the same property before it applies, as in browsers (as the
+// height: 100vh of captcha frames for Safari, followed by height:
+// -webkit-fill-available, which were of no height).
 func TestInvalidDeclarationDropped(t *testing.T) {
 	widgetsByID(t, `<div style="width: 800px"><div id="a" style="height: 300px; height: -webkit-fill-available">x</div>`+
 		`<div id="b" style="width: 300px; width: -moz-available">y</div></div>`,
@@ -1297,14 +1290,14 @@ func TestInvalidDeclarationDropped(t *testing.T) {
 		})
 }
 
-// TestViewportHeight tests that the percentage heights of the viewport
-// (html and body of height: 100%, in a flex column of height: 100%, as on
-// google.com) are of [Context.MediaHeight], not of the scene, which in a
-// browser is higher than the viewport of the page (with its toolbar and
-// tabs), so that its footer was below the viewport, with a scrollbar; and
-// that the context says that the page used the height of the viewport,
-// for it to be read again for another one, and not for a page that does
-// not.
+// TestViewportHeight tests that the percentage heights of the viewport (html
+// and body of height: 100%, in a flex column of height: 100%, as on pages
+// with a footer at the bottom of the window) are of [Context.MediaHeight],
+// not of the scene, which in a browser is higher than the viewport of the
+// page (with its toolbar and tabs), so that its footer was below the
+// viewport, with a scrollbar; and that the context says that the page used
+// the height of the viewport, for it to be read again for another one, and
+// not for a page that does not.
 func TestViewportHeight(t *testing.T) {
 	src := `<html style="height: 100%; margin: 0"><body style="height: 100%; margin: 0"><div id="col" style="display: flex; flex-direction: column; height: 100%">` +
 		`<div style="height: 60px; flex-shrink: 0">head</div><div id="mid" style="height: calc(100% - 560px); min-height: 150px; flex-shrink: 0"></div>` +
@@ -1358,14 +1351,13 @@ func TestGridAutoFillMinmax(t *testing.T) {
 		})
 }
 
-// TestFormControlSizes tests the sizes of form controls that their CSS
-// gives none, as in Chrome: a text input is as wide as its size in average
+// TestFormControlSizes tests the sizes of form controls that their CSS gives
+// none, as in Chrome: a text input is as wide as its size in average
 // characters (20 by default; 153px for its font of 13.333px), and does not
 // grow in a row of controls (it was as wide as 40ch); a textarea is in a
-// monospace font, as wide as its cols; and a color input is a swatch of
-// 50 by 27px (it was a large button with a label). An input that its CSS
-// makes grow (as by flex-grow: 1, as the search field of pkg.go.dev) fills
-// its row.
+// monospace font, as wide as its cols; and a color input is a swatch of 50
+// by 27px (it was a large button with a label). An input that its CSS makes
+// grow (as by flex-grow: 1, as a search field in a header) fills its row.
 func TestFormControlSizes(t *testing.T) {
 	widgetsByID(t, `<div style="display: flex; align-items: center; gap: 8px; width: 800px">`+
 		`<input id="text" type="text"><input id="small" type="text" size="5"><input id="num" type="number" value="42">`+
@@ -1399,13 +1391,13 @@ func pngDataURL(w, h int) string {
 	return "data:image/png;base64," + base64.StdEncoding.EncodeToString(b.Bytes())
 }
 
-// TestImageTilePercentages tests an image in a run of inline content (in
-// the anonymous frame of the run) with a percentage height and top, which
-// are of its containing block (the block that the run is in), not of the
-// frame of the run, and that it is stretched to its box (object-fit: fill,
-// the default of CSS), as the tiles of the challenges of reCAPTCHA, images
-// of 300% by 300% at -100% in wrappers of 126px (of which only the first
-// row showed, with the wrong parts of the image).
+// TestImageTilePercentages tests an image in a run of inline content (in the
+// anonymous frame of the run) with a percentage height and top, which are of
+// its containing block (the block that the run is in), not of the frame of
+// the run, and that it is stretched to its box (object-fit: fill, the
+// default of CSS), as the tiles of image captcha challenges, images of 300%
+// by 300% at -100% in wrappers of 126px (of which only the first row showed,
+// with the wrong parts of the image).
 func TestImageTilePercentages(t *testing.T) {
 	src := pngDataURL(200, 100)
 	widgetsByID(t, `<div id="w" style="width: 126px; height: 126px; overflow: hidden; position: relative">`+
@@ -1423,11 +1415,10 @@ func TestImageTilePercentages(t *testing.T) {
 }
 
 // TestFlexWrapPercentBasis tests the items of a row that wraps with
-// percentage bases that do not grow (as the columns of Bootstrap, flex: 0
-// 0 25% and 75%, with box-sizing: border-box and padding), which are on one
-// line, as wide as their bases, not as their content (the column of 75%,
-// of cards that are wide on one line, wrapped below that of 25%, on
-// stella.nl).
+// percentage bases that do not grow (as the columns of Bootstrap, flex: 0 0
+// 25% and 75%, with box-sizing: border-box and padding), which are on one
+// line, as wide as their bases, not as their content (the column of 75%, of
+// cards that are wide on one line, wrapped below that of 25%).
 func TestFlexWrapPercentBasis(t *testing.T) {
 	cards := strings.Repeat(`<div style="width: 300px; flex: none">card</div>`, 4)
 	widgetsByID(t, `<div style="width: 800px"><div style="display: flex; flex-wrap: wrap">`+
@@ -1443,10 +1434,10 @@ func TestFlexWrapPercentBasis(t *testing.T) {
 }
 
 // TestPercentHeightInInsetAbsolute tests that a percentage height in an
-// absolute box whose height is set by its top and bottom insets is of
-// that height, as in CSS (as the player of youtube.com, of height: 100% in
-// its container of inset 0 over a box of a padding of the aspect of the
-// video, which was of no height, so that its video was not shown).
+// absolute box whose height is set by its top and bottom insets is of that
+// height, as in CSS (as an embedded video player, of height: 100% in its
+// container of inset 0 over a box of a padding of the aspect of the video,
+// which was of no height, so that its video was not shown).
 func TestPercentHeightInInsetAbsolute(t *testing.T) {
 	src := `<div style="width: 400px"><div id="inner" style="position: relative; padding-top: 50%">
 <div id="abs" style="position: absolute; top: 0; right: 0; bottom: 0; left: 0">
@@ -1462,9 +1453,9 @@ func TestPercentHeightInInsetAbsolute(t *testing.T) {
 }
 
 // TestScrollInHiddenBody tests that a fixed box that scrolls in a body of
-// overflow: hidden has scrollbars and scrolls, as the width of scrollbars
-// is not inherited in CSS (as the dialog of pexels.com, whose body is
-// hidden while it is open, and which did not scroll).
+// overflow: hidden has scrollbars and scrolls, as the width of scrollbars is
+// not inherited in CSS (as a dialog whose page body is hidden while it is
+// open, and which did not scroll).
 func TestScrollInHiddenBody(t *testing.T) {
 	src := `<body style="overflow: hidden"><div id="overlay" style="position: fixed; top: 0; right: 0; bottom: 0; left: 0; overflow: auto">
 <div style="height: 3000px">tall</div></div></body>`
@@ -1479,11 +1470,10 @@ func TestScrollInHiddenBody(t *testing.T) {
 }
 
 // TestScrollWrappingRowNoScroll tests that a box that scrolls does not
-// scroll in width for a row of items that wraps them, deeper in it, which
-// is wider than the box before it wraps them, which it only does after the
-// box decides whether to scroll (the content then fits it): the footer of
-// pkg.go.dev (as here) made its page scroll by less than a pixel, at any
-// width.
+// scroll in width for a row of items that wraps them, deeper in it, which is
+// wider than the box before it wraps them, which it only does after the box
+// decides whether to scroll (the content then fits it): a footer of this
+// kind (as here) made its page scroll by less than a pixel, at any width.
 func TestScrollWrappingRowNoScroll(t *testing.T) {
 	items := ""
 	for _, l := range []string{"Copyright", "Terms of Service", "Privacy Policy", "Report an Issue", "Theme Toggle", "Shortcuts Modal"} {
@@ -1512,10 +1502,9 @@ ul{list-style:none;margin:0;padding:0}
 }
 
 // TestFlexFlowColumnNowrap tests that a flex-flow with a direction and a
-// wrap keeps the direction (as the election results of nytimes.com, a
-// column nowrap of sections that are containers, which were laid out in
-// a row with no width, drawn over each other), and that the parts that
-// are omitted are initial.
+// wrap keeps the direction (as election results, a column nowrap of sections
+// that are containers, which were laid out in a row with no width, drawn
+// over each other), and that the parts that are omitted are initial.
 func TestFlexFlowColumnNowrap(t *testing.T) {
 	widgetsByID(t, `<div style="width: 600px"><div id="wrap" style="display: flex; flex-flow: column nowrap">`+
 		`<section id="first" style="container-type: inline-size"><div style="display: flex; flex-flow: row nowrap; gap: 30px">`+
@@ -1534,12 +1523,12 @@ func TestFlexFlowColumnNowrap(t *testing.T) {
 		})
 }
 
-// TestPercentBars tests bars of percentage widths in a flex row (as the
-// bars of the parties of the election results of nytimes.com): a width of
-// 0% is no width, the bars are their percentages of the row, whatever the
-// others can take, and the margin of the line of a marker over them (an
-// absolute element with no background) is not painted with the gray of the
-// row, which is not under it.
+// TestPercentBars tests bars of percentage widths in a flex row (as the bars
+// of the parties of election results): a width of 0% is no width, the bars
+// are their percentages of the row, whatever the others can take, and the
+// margin of the line of a marker over them (an absolute element with no
+// background) is not painted with the gray of the row, which is not under
+// it.
 func TestPercentBars(t *testing.T) {
 	src := `<style>
 .bars { display: flex; position: relative; justify-content: space-between; background: #808080; height: 12px }
@@ -1575,8 +1564,8 @@ func TestPercentBars(t *testing.T) {
 // TestFlexColumnMaxHeightShrink tests that a flex item of a column with a
 // max-height that scrolls its content (whose minimum height is not that of
 // its content) shrinks to fit the column, and scrolls, so that the items
-// after it are in the column (as the buttons of the cookie dialog of
-// reddit.com, below its content, which were below the dialog).
+// after it are in the column (as the buttons of a cookie dialog, below its
+// content, which were below the dialog).
 func TestFlexColumnMaxHeightShrink(t *testing.T) {
 	for _, mh := range []string{"max-height: 300px", "max-height: inherit", "height: 100%; max-height: inherit"} {
 		widgetsByID(t, `<div style="max-height: 300px; width: 200px; display: flex; flex-direction: column"><div id="c" style="display: flex; flex-direction: column; `+mh+`">`+
@@ -1594,8 +1583,8 @@ func TestFlexColumnMaxHeightShrink(t *testing.T) {
 
 // TestButtonContentCentered tests that the content of a button that is a
 // block is centered in its height, whatever its text-align, as in browsers
-// (as the listen buttons of npr.org, of text-align: left, whose labels were
-// at their tops).
+// (as audio play buttons, of text-align: left, whose labels were at their
+// tops).
 func TestButtonContentCentered(t *testing.T) {
 	widgetsByID(t, `<button id="b" style="display: inline-block; text-align: left; min-height: 40px"><b id="t" style="display: inline-block">3:41</b></button>`,
 		func(ws map[string]*core.WidgetBase, dp float32) {
@@ -1606,8 +1595,8 @@ func TestButtonContentCentered(t *testing.T) {
 }
 
 // TestTableAlignCenter tests that a table with align="center" and no width
-// is centered in its container, alone in it, as in the body or in a block
-// of a max-width (as the email of Facebook, whose tables were at the left).
+// is centered in its container, alone in it, as in the body or in a block of
+// a max-width (as emails whose tables were at the left).
 func TestTableAlignCenter(t *testing.T) {
 	widgetsByID(t, `<div style="width: 800px"><div id="d" style="max-width: 420px"><table id="in" align="center"><tr><td>Hello there</td></tr></table></div>`+
 		`<div id="d2"><table id="in2" align="center"><tr><td>Hello there</td></tr></table></div></div>`,
@@ -1621,8 +1610,8 @@ func TestTableAlignCenter(t *testing.T) {
 }
 
 // TestCellAlignCenterTable tests that a table of a fixed width in a cell
-// with align="center" is centered in the cell, as in the emails of
-// LessWrong, whose content was at the right.
+// with align="center" is centered in the cell, as in newsletter emails whose
+// content was at the right.
 func TestCellAlignCenterTable(t *testing.T) {
 	widgetsByID(t, `<div style="width: 1000px"><table width="100%" cellpadding="0" cellspacing="0"><tbody><tr><td id="c" align="center" valign="top"><br><table id="in" width="600" cellpadding="0" cellspacing="0"><tbody><tr><td><div style="text-align: center"><h1>A title</h1></div><div><p>Some text of the post, which is long enough to wrap in the table.</p></div></td></tr></tbody></table></td></tr></tbody></table></div>`,
 		func(ws map[string]*core.WidgetBase, dp float32) {
@@ -1645,9 +1634,9 @@ func TestCellAlignCenterFixedTable(t *testing.T) {
 }
 
 // TestFloatCellInRow tests that a cell of a table row that floats (as the
-// #bodyCell of the emails of DHL, with float:left) stays in the row with
-// all of its content, as in browsers, which make it a block in an
-// anonymous cell, instead of the row being as high as its first child.
+// #bodyCell of templated emails, with float:left) stays in the row with all
+// of its content, as in browsers, which make it a block in an anonymous
+// cell, instead of the row being as high as its first child.
 func TestFloatCellInRow(t *testing.T) {
 	widgetsByID(t, `<style>#c { float: left; height: 100%; width: 100% }</style><div style="width: 800px"><table id="t" width="100%" cellpadding="0" cellspacing="0"><tr><td id="c" align="center"><div style="height: 20px; width: 600px"></div><table width="600"><tr><td><div style="height: 300px">The body</div></td></tr></table></td></tr></table></div>`,
 		func(ws map[string]*core.WidgetBase, dp float32) {
@@ -1656,11 +1645,11 @@ func TestFloatCellInRow(t *testing.T) {
 		})
 }
 
-// TestWrapPercentWidth tests that items of a percentage width in a row
-// that wraps need that much room in their line, as for the hypothetical
-// main size of a flex item in CSS (their Basis): two items of width: 100%,
-// with short content, are each on a line of their own (as the containers
-// of edition.cnn.com, which were all on one line).
+// TestWrapPercentWidth tests that items of a percentage width in a row that
+// wraps need that much room in their line, as for the hypothetical main size
+// of a flex item in CSS (their Basis): two items of width: 100%, with short
+// content, are each on a line of their own (as containers of stories, which
+// were all on one line).
 func TestWrapPercentWidth(t *testing.T) {
 	src := `<div style="display: flex; flex-wrap: wrap; width: 400px">` +
 		`<div id="a" style="width: 100%">A</div><div id="b" style="width: 100%">B</div></div>`

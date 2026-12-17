@@ -7,6 +7,7 @@ package svg
 import (
 	"errors"
 	"image"
+	"image/color"
 	"log"
 
 	"cogentcore.org/core/base/imagex"
@@ -159,4 +160,23 @@ func (g *Image) SaveImage(filename string) error {
 		return errors.New("svg.SaveImage Pixels is nil")
 	}
 	return imagex.Save(g.Pixels.Image, filename)
+}
+
+// ColorAt returns the color of the pixel of the image that is rendered at
+// the given point, in the coordinates of its [NodeBase.BBox], and whether
+// the point is on the image. The image is taken to fill its Size, as it does
+// unless its ViewBox keeps its aspect ratio within a Size of another one.
+func (g *Image) ColorAt(pt math32.Vector2) (color.Color, bool) {
+	if g.Pixels == nil || g.Pixels.Image == nil || g.Size.X <= 0 || g.Size.Y <= 0 {
+		return nil, false
+	}
+	img := g.Pixels.Image
+	lpt := g.ParentTransform(true).Inverse().MulPoint(pt).Sub(g.Pos).Div(g.Size)
+	if lpt.X < 0 || lpt.Y < 0 || lpt.X >= 1 || lpt.Y >= 1 {
+		return nil, false
+	}
+	ib := img.Bounds()
+	x := ib.Min.X + int(lpt.X*float32(ib.Dx()))
+	y := ib.Min.Y + int(lpt.Y*float32(ib.Dy()))
+	return img.At(x, y), true
 }

@@ -47,8 +47,8 @@ func icoBMP(bpp int, palette, pixels, mask []byte) []byte {
 	return ico.Bytes()
 }
 
-// TestICOBMP tests icons of BMP images (as the favicons of github.com that
-// duckduckgo.com shows by its results, which were missing): of 32 bits per
+// TestICOBMP tests icons of BMP images (as favicons that a page of search
+// results shows by its results, which were missing): of 32 bits per
 // pixel with alpha, and of 8 bits with a palette and a mask.
 func TestICOBMP(t *testing.T) {
 	// 32 bits: the bottom row is red and transparent, the top green and blue
@@ -75,7 +75,7 @@ func TestICOBMP(t *testing.T) {
 	assert.Equal(t, uint8(0), at(1, 1).A, "masked")
 }
 
-// TestFaviconImages tests the favicons of the results of duckduckgo.com:
+// TestFaviconImages tests the favicons of the results of a search page:
 // an ICO of a BMP image (which [imagex.Read] decodes with an error, as ICO
 // is not one of its formats), and the default icon, a PNG with a status of
 // 404, which browsers show.

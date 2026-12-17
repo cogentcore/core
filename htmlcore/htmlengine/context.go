@@ -87,7 +87,7 @@ type Context struct {
 
 	// Checked, if set, returns whether the given checkbox or radio input
 	// element is checked, for the :checked selector of CSS, as for a control
-	// that the user or a script has checked (as the CSS menus of Wikipedia,
+	// that the user or a script has checked (as CSS-only menus,
 	// which show when their hidden checkbox is checked). By default, it is
 	// the checked attribute (the initial state).
 	Checked func(n *html.Node) bool
@@ -95,8 +95,8 @@ type Context struct {
 	// Unrendered, if set, returns whether the given element is not rendered
 	// for a reason outside of its styles, as a child of an element with a
 	// shadow root (made by a script) that it is not assigned to a slot of,
-	// as the closed dropdown panels of the menus of MDN, which its shadow
-	// root shows (in a slot) only when they are open.
+	// as the closed dropdown panels of menus in web components, which their
+	// shadow root shows (in a slot) only when they are open.
 	Unrendered func(n *html.Node) bool
 
 	// ShadowScope, if set, returns the host of the shadow root whose tree
@@ -116,7 +116,7 @@ type Context struct {
 	// closed in the document that the page is read from (its open
 	// attribute), on a click of its summary, as for an app that runs
 	// scripts, which reads the page again then: its [open] selectors
-	// apply (as the rotated chevrons of the sidebar of MDN), and it stays
+	// apply (as the rotated chevrons of a sidebar of details), and it stays
 	// open when the page is read again. It returns whether it toggled them:
 	// otherwise (or if it is not set), the details of the page that is read
 	// are shown or hidden in place (as when the scripts were stopped).
@@ -124,7 +124,7 @@ type Context struct {
 
 	// Hovered, if set, returns whether the mouse is over the given element
 	// (in it, or in an element in it), for the :hover selectors of CSS (as
-	// the submenus of pkg.go.dev, shown on the :hover of their menu items),
+	// submenus shown on the :hover of their menu items),
 	// as for an app that reads the page again when that changes for the
 	// elements for which [Context.HoverAffects] is true. Otherwise, :hover
 	// selects nothing.
@@ -208,7 +208,7 @@ type Context struct {
 	// OnTransition, if set, is called with the transitions of the
 	// properties of elements that a restyle (as for a change of a class by
 	// a script) starts, for the app to dispatch their transitionend events
-	// when they end (as Google sign-in waits for, to show its next step).
+	// when they end (as multi-step forms wait for, to show their next step).
 	OnTransition func(ts []css.Transition)
 
 	// WidgetHandlers is a list of handler functions for each Widget,
@@ -723,8 +723,8 @@ func (c *Context) NewPage() *Context {
 // used the height of the viewport ([Context.MediaHeight]): in vh lengths,
 // percentage heights of the viewport (as html and body of height: 100%),
 // or media queries of height, so that it is read again for another
-// height of its viewport (as the footer of google.com, which was below
-// the bottom of the viewport, as it was as high as the window).
+// height of its viewport (as a footer at the bottom of a page as high
+// as the window, which would otherwise be below the bottom of the viewport).
 func (c *Context) ViewportHeightUsed() bool {
 	return c.viewportHeightUsed.Load()
 }
@@ -795,8 +795,7 @@ func acceptLanguage(locale string) string {
 // acceptHeader is the Accept header of requests, as browsers send it for
 // pages (and accepted for their resources), without image/avif, which
 // images cannot be decoded from (and which image servers send to those
-// who accept it, as those of theguardian.com and nytimes.com, whose
-// images were blank).
+// who accept it, whose images would be blank).
 const acceptHeader = "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8"
 
 // SetRequestHeaders sets the headers of the given request that browsers
@@ -810,8 +809,8 @@ func SetRequestHeaders(req *http.Request) {
 
 // acceptFor returns the Accept header of a request of the given URL: that
 // of browsers for an image, style sheet or script (by the extension of its
-// path), as the image servers of reddit.com send pages that show images to
-// requests that accept pages (whose images were not shown), or else that
+// path), as some image servers send pages that show images to requests
+// that accept pages (whose images would not be shown), or else that
 // of pages ([acceptHeader]).
 func acceptFor(u *neturl.URL) string {
 	if u == nil {

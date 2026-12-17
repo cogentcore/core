@@ -303,6 +303,8 @@ func TestResizeImage(t *testing.T) {
 		assert.Equal(t, image.Pt(100, 100), resize(img, box).Bounds().Size(), "cropped to the box")
 		s.ObjectFit = FitFill
 		assert.Equal(t, image.Pt(100, 100), resize(img, box).Bounds().Size())
+		s.ObjectFit = FitContain
+		assert.Same(t, img, resize(img, math32.Vec2(200, 101)), "of the size that it is fit at")
 		s.ObjectFit = FitScaleDown
 		assert.Equal(t, img, resize(img, math32.Vec2(400, 400)), "not scaled up")
 		assert.Equal(t, image.Pt(100, 50), resize(img, box).Bounds().Size())

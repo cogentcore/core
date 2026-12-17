@@ -762,7 +762,7 @@ func offset(p ppath.Path, halfWidth float32, cr Capper, jr Joiner, strokeOpen bo
 	} else if strokeOpen {
 		lhs = lhs.Reverse()
 		cr.Cap(&rhs, halfWidth, states[len(states)-1].p1, states[len(states)-1].n1)
-		rhs = rhs.Join(lhs)
+		rhs = joinNear(rhs, lhs, tolerance)
 		cr.Cap(&rhs, halfWidth, states[0].p0, states[0].n0.Negate())
 		lhs = nil
 
@@ -770,6 +770,24 @@ func offset(p ppath.Path, halfWidth float32, cr Capper, jr Joiner, strokeOpen bo
 		optimizeClose(&rhs)
 	}
 	return rhs, lhs
+}
+
+// joinNear joins path q to p as [ppath.Path.Join] does, as one subpath
+// if q starts within the given tolerance of the end of p, at its end: the
+// cap at the end of one side of a stroke ends where the other side starts,
+// but only within the precision of float32, which is far more than
+// [ppath.Epsilon] away from them, so that they would not be joined, the
+// stroke being two subpaths, the first of which is open, which settling
+// then closes with a line across it.
+func joinNear(p, q ppath.Path, tolerance float32) ppath.Path {
+	if len(p) >= 4 && len(q) >= 4 && p[len(p)-1] != ppath.Close && q[0] == ppath.MoveTo {
+		end := math32.Vec2(p[len(p)-3], p[len(p)-2])
+		if end.Sub(math32.Vec2(q[1], q[2])).Length() <= tolerance {
+			q = q.Clone()
+			q[1], q[2] = end.X, end.Y
+		}
+	}
+	return p.Join(q)
 }
 
 // Offset offsets the path by w and returns a new path.

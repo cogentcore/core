@@ -5,12 +5,14 @@
 package core
 
 import (
-	"cogentcore.org/core/math32"
 	"fmt"
 	"image"
 	"strings"
 	"sync/atomic"
 	"time"
+
+	"cogentcore.org/core/base/profile"
+	"cogentcore.org/core/math32"
 
 	"cogentcore.org/core/base/option"
 	"cogentcore.org/core/paint"
@@ -387,7 +389,11 @@ func (st *Stage) doUpdate() (stageMods, sceneMods bool) {
 	if st.Type.isMain() && st.popups != nil {
 		stageMods, sceneMods = st.popups.updateAll()
 	}
+	ust := time.Now()
 	scMods := st.Scene.doUpdate()
+	if scMods && profile.Profiling {
+		profile.Add("core scene update "+st.Scene.Name, time.Since(ust))
+	}
 	sceneMods = sceneMods || scMods
 	// if stageMods || sceneMods {
 	// 	fmt.Println("scene mod", st.Scene.Name, stageMods, scMods)

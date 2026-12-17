@@ -27,12 +27,20 @@ type Radial struct { //types:add -setters
 	// the radius of the gradient (rx and ry in SVG)
 	Radius math32.Vector2
 
-	// computed current render versions transformed by object matrix
+	// computed current render versions: in the coordinates of the gradient
+	// (where its radii are along the axes), into which invTrans maps the
+	// points rendered, normalized by the radius when the focus is not the
+	// center.
 	rCenter math32.Vector2
 	rFocal  math32.Vector2
 	rRadius math32.Vector2
 
-	rotTrans math32.Matrix2
+	// invTrans maps the points rendered to the coordinates of the gradient.
+	invTrans math32.Matrix2
+
+	// tCenter, tFocal and tRadius are the center, focus and radii
+	// transformed to the points rendered, for [Radial.TransformedCoords].
+	tCenter, tFocal, tRadius math32.Vector2
 }
 
 var _ Gradient = &Radial{}
@@ -64,7 +72,6 @@ func (r *Radial) Update(opacity float32, box math32.Box2, objTransform math32.Ma
 	r.Box = box
 	r.Opacity = opacity
 	r.updateBase()
-	r.rotTrans = math32.Identity2()
 
 	c, f, rs := r.Center, r.Focal, r.Radius
 	sz := r.Box.Size()
@@ -72,13 +79,16 @@ func (r *Radial) Update(opacity float32, box math32.Box2, objTransform math32.Ma
 		c = r.Box.Min.Add(sz.Mul(c))
 		f = r.Box.Min.Add(sz.Mul(f))
 		rs.SetMul(sz)
+		r.invTrans = r.boxTransform
+		r.tCenter, r.tFocal, r.tRadius = c, f, rs
 	} else {
+		// the points rendered are mapped back to the coordinates of the
+		// gradient, where its radii are along the axes, for any transform
+		// (a rotation and scales of the radii do not represent all of them)
 		ct := objTransform.Mul(r.Transform)
-		c = ct.MulPoint(c)
-		f = ct.MulPoint(f)
-		_, _, phi, sx, sy, _ := ct.Decompose()
-		r.rotTrans = math32.Rotate2D(phi)
-		rs.SetMul(math32.Vec2(sx, sy))
+		r.invTrans = ct.Inverse()
+		r.tCenter, r.tFocal = ct.MulPoint(c), ct.MulPoint(f)
+		r.tRadius = math32.Vec2(ct.MulVector(math32.Vec2(rs.X, 0)).Length(), ct.MulVector(math32.Vec2(0, rs.Y)).Length())
 	}
 	if c != f {
 		f.SetDiv(rs)
@@ -99,7 +109,7 @@ func (r *Radial) Update(opacity float32, box math32.Box2, objTransform math32.Ma
 // TransformedCoords returns the coordinate points as transformed
 // by the last Update call.
 func (r *Radial) TransformedCoords() (center, focal, radius math32.Vector2) {
-	return r.rCenter, r.rFocal, r.rRadius
+	return r.tCenter, r.tFocal, r.tRadius
 }
 
 const epsilonF = 1e-5
@@ -116,11 +126,8 @@ func (r *Radial) At(x, y int) color.Color {
 	if r.rCenter == r.rFocal {
 		// When the center and focal are the same things are much simpler;
 		// pos is just distance from center scaled by radius
-		pt := math32.Vec2(float32(x)+0.5, float32(y)+0.5)
-		if r.Units == ObjectBoundingBox {
-			pt = r.boxTransform.MulPoint(pt)
-		}
-		d := r.rotTrans.MulVector(pt.Sub(r.rCenter))
+		pt := r.invTrans.MulPoint(math32.Vec2(float32(x)+0.5, float32(y)+0.5))
+		d := pt.Sub(r.rCenter)
 		pos := math32.Sqrt(d.X*d.X/(r.rRadius.X*r.rRadius.X) + (d.Y*d.Y)/(r.rRadius.Y*r.rRadius.Y))
 		return r.getColor(pos)
 	}
@@ -128,11 +135,7 @@ func (r *Radial) At(x, y int) color.Color {
 		return color.RGBA{} // should not happen
 	}
 
-	pt := math32.Vec2(float32(x)+0.5, float32(y)+0.5)
-	if r.Units == ObjectBoundingBox {
-		pt = r.boxTransform.MulPoint(pt)
-	}
-	pt = r.rotTrans.MulVector(pt)
+	pt := r.invTrans.MulPoint(math32.Vec2(float32(x)+0.5, float32(y)+0.5))
 	e := pt.Div(r.rRadius)
 
 	t1, intersects := rayCircleIntersectionF(e, r.rFocal, r.rCenter, 1)

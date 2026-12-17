@@ -341,3 +341,20 @@ func onlyLines(p ppath.Path) bool {
 	}
 	return true
 }
+
+// TestStrokeOpenOneSubpath tests that the stroke of an open curve is one
+// closed subpath, the end of each side joined to the start of the other
+// by a cap, though they are only the same within the precision of float32,
+// and that settling it keeps it so (it was cut by a line across it).
+func TestStrokeOpenOneSubpath(t *testing.T) {
+	p := ppath.New()
+	p.MoveTo(20, 50)
+	p.CubeTo(60, 0, 100, 100, 180, 50)
+	for _, fast := range []bool{true, false} {
+		FastStroke = fast
+		q := Stroke(*p, 12, RoundCap, RoundJoin, 0.01)
+		assert.Len(t, q.Split(), 1, "fast: %v", fast)
+		assert.True(t, q.Closed(), "fast: %v", fast)
+	}
+	FastStroke = false
+}

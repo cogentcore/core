@@ -18,7 +18,7 @@ import (
 )
 
 // TestBackgroundShorthand tests that the background shorthand without a
-// color (as "0 0", with which github.com resets its buttons) makes the
+// color (as "0 0", with which a page may reset its buttons) makes the
 // background transparent, and that one with a gradient (not supported)
 // keeps the color before it.
 func TestBackgroundShorthand(t *testing.T) {
@@ -75,7 +75,7 @@ func TestComputedValue(t *testing.T) {
 }
 
 // TestBackgroundInherit tests a background-color of inherit over the
-// background of an earlier rule (as the code of the Python docs, pre with
+// background of an earlier rule (as highlighted code blocks, a pre with
 // background-color: inherit of the gray of its highlight block, over a
 // green for pre): it is that of the parent.
 func TestBackgroundInherit(t *testing.T) {

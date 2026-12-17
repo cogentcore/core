@@ -65,7 +65,13 @@ func (ed *Base) updateCursorPosition() {
 	ms.Sprites.Lock()
 	sp, ok := ms.Sprites.SpriteByNameNoLock(cursorSpriteName)
 	if ok {
-		sp.EventBBox.Min = core.TextCursorPoint(ed.charStartPos(ed.CursorPos))
+		// a moved cursor is drawn again at its new position, which
+		// a window that only draws its sprites again periodically
+		// (or when they change) would otherwise not do
+		if p := core.TextCursorPoint(ed.charStartPos(ed.CursorPos)); p != sp.EventBBox.Min {
+			sp.EventBBox.Min = p
+			ms.Sprites.SetModifiedNoLock()
+		}
 	}
 	ms.Sprites.Unlock()
 	// The sprites are removed when the scene is rebuilt or resized,

@@ -191,8 +191,8 @@ func TestReread(t *testing.T) {
 		}, "top", "list", "i1", "para", "after")
 	})
 	// the elements in one that is not displayed, in an element of more than
-	// can be read again (as the video players in the hidden dialogs of
-	// npr.org, in its main element), have no widgets to read again
+	// can be read again (as the video players in hidden dialogs in the
+	// main element of a page), have no widgets to read again
 	inHidden := strings.Replace(page, `<div id="after"`, `<div id="big">`+strings.Repeat(`<span>x</span>`, maxReread)+
 		`<div id="dialog" class="hidden"><div id="d1" class="hidden">one</div><p id="d2">two</p></div></div><div id="after"`, 1)
 	t.Run("in hidden", func(t *testing.T) {
@@ -229,8 +229,8 @@ func TestReread(t *testing.T) {
 	})
 	t.Run("large page", func(t *testing.T) {
 		// on a page of many elements, more of them may be read again than
-		// on a small one (as the diffs that the pull requests of GitHub
-		// load into a page of 35000 elements), which is still far faster
+		// on a small one (as the diffs that a code review page loads into
+		// a page of 35000 elements), which is still far faster
 		// than reading it all again
 		rest := `<div id="rest">` + strings.Repeat(`<div><span>r</span><span>s</span></div>`, 2*maxReread) + `</div>`
 		big := strings.Replace(page, `<div id="after"`, `<div id="big">`+strings.Repeat(`<span>x</span>`, maxReread)+`</div>`+rest+`<div id="after"`, 1)
@@ -242,7 +242,7 @@ func TestReread(t *testing.T) {
 	})
 	t.Run("unshown only", func(t *testing.T) {
 		// changes of elements that are not rendered only (as a script that
-		// a page changes, between the views of GitHub), which crashed
+		// a page changes, between the views of a single-page app), which crashed
 		testReread(t, strings.Replace(page, `<div id="after"`, `<script id="s">1</script><div id="after"`, 1), true, func(doc *html.Node) (self, children []*html.Node) {
 			s := elementByID(doc, "s")
 			setAttr(s, "data-x", "1")
@@ -251,7 +251,7 @@ func TestReread(t *testing.T) {
 	})
 	t.Run("style rule added", func(t *testing.T) {
 		// a rule added to a style sheet, as CSS-in-JS libraries add them
-		// (as emotion on nytimes.com), restyles the elements that it
+		// (as emotion does), restyles the elements that it
 		// selects, keeping all of the widgets
 		styled := strings.Replace(page, `<style>`, `<style id="css">`, 1)
 		testReread(t, styled, true, func(doc *html.Node) (self, children []*html.Node) {
@@ -291,8 +291,9 @@ func TestReread(t *testing.T) {
 
 // TestRereadFallback tests the reasons that a reread and a restyle report
 // when they can not make their changes, for the page to be read whole (as
-// the verbose console of cogent web shows, as nytimes.com was read whole
-// about 20 times as it loads, and its elements resized each time).
+// the verbose console of cogent web shows, as a page whose scripts change
+// it as it loads was read whole about 20 times, and its elements resized
+// each time).
 func TestRereadFallback(t *testing.T) {
 	ctx := NewContext()
 	doc, err := ParseHTML(ctx, strings.NewReader(`<html><head><style>.gone { display: none }</style></head><body>`+
@@ -321,8 +322,8 @@ func TestRereadFallback(t *testing.T) {
 
 // TestRereadBodyClass tests that a class added to the body element styles
 // it again, and the elements that the rules of the class select by it (as
-// .modal-open .dialog), without reading the page again, as the scripts of
-// npr.org do as it loads, which read all of it again each time.
+// .modal-open .dialog), without reading the page again, as scripts do as
+// a page loads, which read all of it again each time.
 func TestRereadBodyClass(t *testing.T) {
 	const page = `<html><head><style>
 .box { width: 100px; height: 20px; background: blue }
@@ -340,7 +341,7 @@ func TestRereadBodyClass(t *testing.T) {
 }
 
 // TestRereadHTMLChildren tests that an element added to the html element
-// after the body, as scripts add to measure things (as on npr.org), and
+// after the body, as scripts add to measure things, and
 // removed, reads only the children of the html element again, with the
 // body kept as it is.
 func TestRereadHTMLChildren(t *testing.T) {
@@ -374,7 +375,7 @@ func TestRereadHTMLChildren(t *testing.T) {
 // TestRereadKeepsUnchanged tests that the elements that have not changed,
 // in an element whose children have changed, are kept as they are without
 // being read again (see [Context.keptElements]), so that elements added to
-// a large body (as the scripts of npr.org add, many times as it loads) do
+// a large body (as scripts add, many times as a page loads) do
 // not read all of it again (here in a div, as the body of a page that
 // scrolls has a scrollbar only once it is laid out again), and that the
 // result is as the page read anew,
@@ -422,7 +423,7 @@ func TestRereadKeepsUnchanged(t *testing.T) {
 }
 
 // TestRereadAddedRules tests that the rules added to a style sheet (as
-// CSS-in-JS libraries add them, as on nytimes.com) restyle the elements
+// CSS-in-JS libraries add them) restyle the elements
 // that they select, found by the keys of their selectors, and the elements
 // in them for the custom properties that they set, as the page read anew.
 func TestRereadAddedRules(t *testing.T) {
@@ -564,8 +565,9 @@ func TestRereadLinkedSheet(t *testing.T) {
 // TestRereadAddsRoots tests that the elements whose changes as they are
 // styled again their widgets can not be styled for (as of their
 // pseudo-elements or display), as for a class added to the body, are read
-// again with the elements that they are in, not the page whole (as on
-// nytimes.com), as the page read anew.
+// again with the elements that they are in, not the page whole (as a
+// page whose scripts add a theme class to its body), as the page read
+// anew.
 func TestRereadAddsRoots(t *testing.T) {
 	const page = `<html><head><style>.dark .icon::before { content: "x" } .dark .menu { display: none }</style></head>` +
 		`<body><div style="width: 400px"><div id="w"><span id="icon" class="icon">i</span></div>` +
@@ -625,8 +627,8 @@ p:nth-last-of-type(2) + div span { color: green }
 // TestRereadImageSource tests that setting the source of a lazy img (as
 // scripts do as it is shown), or of a source of its picture, sets the image
 // in its widget, keeping the widgets of the elements that it is in (it read
-// the nearest one that could be read again alone, as the whole #app of
-// nytimes.com).
+// the nearest one that could be read again alone, as the whole root
+// element of a single-page app).
 func TestRereadImageSource(t *testing.T) {
 	const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
 	const page = `<html><body><div id="wrap" style="display: grid; grid-template-columns: 1fr 1fr; width: 400px">
@@ -649,7 +651,7 @@ func TestRereadImageSource(t *testing.T) {
 		}, "wrap", "a", "b", "i")
 	})
 	t.Run("img seen", func(t *testing.T) {
-		// (with the pinger-seen of the analytics of nytimes.com)
+		// (with a custom attribute that analytics scripts set on images)
 		testReread(t, page, true, func(doc *html.Node) (self, children []*html.Node) {
 			i := elementByID(doc, "i")
 			setAttr(i, "src", png)
@@ -667,7 +669,7 @@ func TestRereadImageSource(t *testing.T) {
 		}, "wrap", "a", "b", "i")
 	})
 	t.Run("srcset with lines", func(t *testing.T) {
-		// (as on nytimes.com: its URLs have =, which were other attributes)
+		// (as URLs with =, which were read as other attributes)
 		testReread(t, page, true, func(doc *html.Node) (self, children []*html.Node) {
 			i := elementByID(doc, "i")
 			setAttr(i, "srcset", "\n  "+png+" 1x\n")
@@ -684,8 +686,7 @@ func TestRereadImageSource(t *testing.T) {
 }
 
 // TestRereadInsertBeforeKept tests that an element inserted before a kept
-// element (as the ad scripts of nytimes.com insert at the start of its
-// body) matches the elements in it again only if a rule with a combinator
+// element (as ad scripts insert at the start of the body) matches the elements in it again only if a rule with a combinator
 // of siblings followed by one of descendants may select it, as the page
 // read anew.
 func TestRereadInsertBeforeKept(t *testing.T) {
@@ -714,8 +715,8 @@ func TestRereadInsertBeforeKept(t *testing.T) {
 }
 
 // TestRereadInertAttrs tests that a change of custom attributes that no
-// style rule selects by (as the pinger-seen that the analytics of
-// nytimes.com add to the images that they have seen) reads nothing again,
+// style rule selects by (as those that analytics scripts add to the
+// images that they have seen) reads nothing again,
 // and that one that a rule selects by is read again, as the page anew.
 func TestRereadInertAttrs(t *testing.T) {
 	for _, style := range []string{"", "[pinger-seen] { color: red }"} {
@@ -752,7 +753,7 @@ func noKeyMatch(f func() bool) bool {
 
 // TestNoscriptImages tests that a lazy img without a source shows the image
 // of the noscript after it (with scripts, whose contents are then text),
-// as nytimes.com has, until its scripts set its source, that it is gotten
+// until its scripts set its source, that it is gotten
 // before the page is read, and that without scripts (whose noscripts are
 // read) it is not.
 func TestNoscriptImages(t *testing.T) {
@@ -824,7 +825,7 @@ func TestNoscriptImages(t *testing.T) {
 
 // TestRereadHTMLChildScripts tests that the scripts and styles that scripts
 // add to the html element (before, between or after its head and body), or
-// to its head as they add an element after its body, as on npr.org, are
+// to its head as they add an element after its body, are
 // not rendered (their text was shown at the top of the page), and that the
 // rules of the styles apply, as for the page read anew.
 func TestRereadHTMLChildScripts(t *testing.T) {
@@ -867,7 +868,7 @@ func TestRereadHTMLChildScripts(t *testing.T) {
 
 // TestNewWidgetName tests that the names of new widgets in rereads are unique
 // among the names of the children of their parent (two new frames of the
-// same name, and one left of an earlier reread, panicked on github.com).
+// same name, and one left of an earlier reread, panicked).
 func TestNewWidgetName(t *testing.T) {
 	names := map[string]bool{"frame-0": true, "frame-0~1": true}
 	assert.Equal(t, "text", newWidgetName(names, "text", 1))

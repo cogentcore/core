@@ -191,6 +191,84 @@ func TestTextFieldInput(t *testing.T) {
 	})
 }
 
+// TestTextFieldNewline tests that Shift+Enter inserts a new line in the
+// text of a text field, which Enter accepts, and that the cursor moves
+// between its lines.
+func TestTextFieldNewline(t *testing.T) {
+	b := NewBody()
+	b.Styler(func(s *styles.Style) {
+		s.Min.Y.Em(6) // room for its lines, in the window
+	})
+	tf := NewTextField(b)
+	text := ""
+	tf.OnChange(func(e events.Event) {
+		text = tf.Text()
+	})
+	AssertRender(t, b, "text-field/newline", func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		for _, r := range "ab" {
+			SendKey(tf, r, 0)
+		}
+		SendKeyFunction(tf, keymap.Newline)
+		for _, r := range "ab" { // as wide, for the column of the cursor
+			SendKey(tf, r, 0)
+		}
+		assert.Equal(t, "", text, "no change before Enter")
+		assert.Equal(t, "ab\nab", tf.Text())
+	}, func() { // laid out on two lines, after it is rendered
+		rw := b.Scene.RenderWindow()
+		for range 3 {
+			rw.waitRenderDone()
+			rw.renderWindow()
+		}
+		rw.waitRenderDone()
+	}, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		SendKey(tf, 0, key.CodeUpArrow)
+		SendKey(tf, 'X', 0)
+		SendKey(tf, 0, key.CodeReturnEnter)
+		assert.Equal(t, "abX\nab", text)
+	})
+}
+
+// TestTextFieldNewlineEnd tests that a new line at the end of a text field
+// shows its empty line, with the cursor on it, before anything is typed on it.
+func TestTextFieldNewlineEnd(t *testing.T) {
+	b := NewBody()
+	b.Styler(func(s *styles.Style) {
+		s.Min.Y.Em(6)
+	})
+	tf := NewTextField(b)
+	AssertRender(t, b, "text-field/newline-end", func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		tf.SetFocus()
+		for _, r := range "ab" {
+			SendKey(tf, r, 0)
+		}
+		SendKeyFunction(tf, keymap.Newline)
+	}, func() {
+		rw := b.Scene.RenderWindow()
+		for range 3 {
+			rw.waitRenderDone()
+			rw.renderWindow()
+		}
+		rw.waitRenderDone()
+		assert.Equal(t, 2, tf.numLines)
+		assert.Equal(t, 1, tf.cursorLine)
+		end, first := tf.charPos(3), tf.charPos(1)
+		assert.Greater(t, end.Y, first.Y+tf.lineHeight/2, "cursor on the new line")
+		assert.Less(t, end.X, first.X, "at its start")
+		ms := b.Scene.Stage.Main
+		sp, ok := ms.Sprites.SpriteByNameNoLock(textFieldSpriteName)
+		if assert.True(t, ok, "cursor drawn") {
+			assert.Equal(t, TextCursorPoint(tf.charRenderPos(3)), sp.EventBBox.Min, "cursor drawn on the new line")
+		}
+	})
+}
+
 // TestTextFieldCursorArrows tests that the cursor stays on the line of a
 // text field while moving back to the start of random texts that are typed
 // in, and forward to the end, including within ligatures such as fi.

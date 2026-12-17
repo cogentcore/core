@@ -18,8 +18,8 @@ import (
 // them as they are shown) are set in their widgets, without reading
 // anything again: the img elements are inline, so they were read again
 // with the nearest elements that they are in that could be, which for the
-// lazy images of nytimes.com, set at once, was its #app (4600 elements,
-// for 0.9s).
+// lazy images of a large page, set at once, can be its whole app (as
+// 4600 elements, for 0.9s).
 
 // imageSwap is the new image of the widget of an img element whose source
 // has changed (see [Context.imageChange]).
@@ -138,8 +138,8 @@ func (c *Context) resnap(n *html.Node) {
 
 // inertAttr returns whether a change of the given attribute changes nothing
 // that is rendered: a custom one, with a hyphen (as data-*, and the
-// pinger-seen that the analytics of nytimes.com add to the images that they
-// have seen, for which they were read again; not those of the context, as
+// attributes that analytics scripts add to the images that they have
+// seen, for which they were read again; not those of the context, as
 // for :hover), that no style rule selects elements by.
 func (c *Context) inertAttr(name string) bool {
 	if !strings.Contains(name, "-") || strings.HasPrefix(name, "data-htmlcore-") || strings.Contains(name, ":") ||

@@ -18,6 +18,7 @@
 | FocusPrev |               |            |              |                 |                   |             |
 | Enter |               |            |              |                 |                   |             |
 | Accept |               |            |              |                 |                   |             |
+| Newline |               |            |              |                 |                   |             |
 | CancelSelect |               |            |              |                 |                   |             |
 | SelectMode |               |            |              |                 |                   |             |
 | SelectAll |               |            |              |                 |                   |             |
@@ -101,6 +102,7 @@
 
 | Key                          | `MacStandard` | `MacEmacs` | `LinuxEmacs` | `LinuxStandard` | `WindowsStandard` | `ChromeStd` |
 | ---------------------------- | ------------- | ---------- | ------------ | --------------- | ----------------- | ----------- |
+| Shift+ReturnEnter | Newline | Newline | Newline | Newline | Newline | Newline |
 | Shift+Tab | FocusPrev | FocusPrev | FocusPrev | FocusPrev | FocusPrev | FocusPrev |
 | Shift+F10 | ContextMenu | ContextMenu | ContextMenu | ContextMenu | ContextMenu | ContextMenu |
 | Shift+RightArrow | NextTab | NextTab | NextTab | NextTab | NextTab | NextTab |

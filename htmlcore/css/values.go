@@ -53,7 +53,7 @@ func SplitColors(v string) []string {
 func ZeroAreaClip(prop, v string) bool {
 	fn := "rect("
 	if prop == "clip-path" {
-		if strings.HasPrefix(v, "rect(") { // as clip (as rect(0 0 0 0) of the .sr-only of GitHub)
+		if strings.HasPrefix(v, "rect(") { // as clip (as rect(0 0 0 0) of .sr-only)
 			return ZeroAreaClip("clip", v)
 		}
 		fn = "inset("

@@ -126,7 +126,7 @@ func (c *Context) arrangeColumns(n *html.Node, fr *core.Frame) {
 		return
 	}
 	// The content of an element with only one child (as a list in a div
-	// with columns, as for the references of Wikipedia) is that of the
+	// with columns, as for a list of references) is that of the
 	// child, which is split into the columns, as in CSS.
 	for fr.NumChildren() == 1 {
 		k := frameOf(fr.Child(0))

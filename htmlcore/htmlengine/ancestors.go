@@ -16,8 +16,8 @@ import (
 // the element that it selects is in (as .menu in .menu .item), have keys
 // (ids, classes, and names of elements) that no element that an element
 // is in has, does not select it, which is found without matching it (most
-// of the time of matching the elements of npr.org again, as its scripts
-// changed them, was of the ancestors of each element).
+// of the time of matching the elements of a large page again, as its
+// scripts change them, is of the ancestors of each element).
 
 // ancestorMask returns the mask of the keys of the elements that the given
 // element is in, from c.ancestorMasks while it is set (for the elements

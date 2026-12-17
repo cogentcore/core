@@ -56,7 +56,7 @@ func (c *Context) addPseudoRule(root *html.Node, sel, kind string, decls []*douc
 // pseudoBox returns whether the given pseudo-element ("before" or "after")
 // of the given element is a box, which has a widget of its own (see
 // [Context.pseudoBoxWidget]): it has content without text (as "", for the
-// decorations of pages, as the line under the title of Wikipedia), is
+// decorations of pages, as a line under a title), is
 // displayed, and has a background, a border, a size, padding, or an
 // absolute or fixed position.
 func (c *Context) pseudoBox(n *html.Node, kind string) bool {
@@ -100,8 +100,8 @@ func (c *Context) pseudoBox(n *html.Node, kind string) bool {
 				return true
 			}
 		case strings.HasPrefix(prop, "padding"):
-			// as the boxes of the aspect ratios of the images of
-			// edition.cnn.com, of padding-bottom: 56.25%
+			// as the boxes that set the aspect ratios of images, of
+			// padding-bottom: 56.25%
 			if strings.Trim(v, "0 .pxem%") != "" || strings.ContainsAny(v, "123456789") {
 				return true
 			}
@@ -119,8 +119,7 @@ const pseudoAttr = ":pseudo"
 // "after") whose box the given element is (an element that is not in the
 // document; see the widgets of [NodeOf]), or "" if it is not one, as for
 // an app that gives the elements of the document events: the clicks on a
-// pseudo-element are those of its element (as the chevrons of the sidebar
-// of MDN).
+// pseudo-element are those of its element (as the chevrons of a sidebar).
 func PseudoElement(n *html.Node) string {
 	if n == nil || n.Type != html.ElementNode || len(n.Attr) != 1 || n.Attr[0].Key != pseudoAttr {
 		return ""
@@ -176,7 +175,7 @@ func (c *Context) pseudoDecls(n *html.Node, kind string) map[string]*cssDecl {
 // pseudoMarkup returns the rich text markup of the given pseudo-element
 // ("before" or "after") of the given element: its text, in its color, with
 // its horizontal margins and padding as spaces of their widths (as the
-// space between the brackets and the edit links of Wikipedia), or "".
+// space between brackets and the links in them), or "".
 func (c *Context) pseudoMarkup(n *html.Node, kind string) string {
 	t := c.pseudoContent(n, kind)
 	if t == "" || c.pseudoBox(n, kind) { // (a box has a widget of its own)

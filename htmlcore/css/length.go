@@ -316,7 +316,7 @@ func (p *linearParser) factor() (Linear, bool, bool) {
 			if !strings.HasPrefix(p.s[p.i:], fn) {
 				continue
 			}
-			// a math function in a calc() (as the gutters of github.com, in
+			// a math function in a calc() (as for gutters, in
 			// calc(100% - 2 * clamp(1.25rem, calc((100vw - 768px) / 4), 8rem))),
 			// of lengths that are not percentages
 			depth, end := 0, -1
@@ -482,8 +482,7 @@ func (e *LengthEnv) math(v string, pct units.Units) (units.Value, bool) {
 // given CSS math function (calc, min, max, or clamp) of the given linear
 // lengths, with percentages of the given unit, which core computes with the
 // size of the parent in the layout: a percentage and a length cannot be
-// one unit (as the width of calc(100% - 256px) of the grids of github.com,
-// which was taken to be 100%).
+// one unit (as a width of calc(100% - 256px), which was taken to be 100%).
 func CustomLength(fn string, vals []Linear, pct units.Units) units.Value {
 	vals = slices.Clone(vals)
 	return units.Custom(func(uc *units.Context) float32 {

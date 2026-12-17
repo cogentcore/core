@@ -2,184 +2,331 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-// Package profile provides basic but effective profiling of targeted
-// functions or code sections, which can often be more informative than
-// generic cpu profiling.
+// Package profile times code: a [Time] accumulates the durations of
+// something (as the time of an epoch of a model), and the named times of
+// the profiler time sections of code across a program, which are reported
+// at the end ([Report]), or logged as they happen ([Log]), as to see what
+// takes the time of something that happens at a rate (as the frames of a
+// video), only while [Profiling].
 //
-// Here's how you use it:
+// Timing a section of code:
 //
-//	// somewhere near start of program (e.g., using flag package)
-//	profileFlag := flag.Bool("profile", false, "turn on targeted profiling")
-//	...
-//	flag.Parse()
-//	profile.Profiling = *profileFlag
-//	...
-//	// surrounding the code of interest:
-//	pr := profile.Start()
+//	pr := profile.Start() // (named by its function)
 //	... code
 //	pr.End()
+//
+// or recording a duration measured otherwise:
+//
+//	profile.Add("decode", d)
+//
+// and reporting the totals of all of them:
+//
+//	profile.Profiling = true // (as from a flag)
 //	...
-//	// at the end or whenever you've got enough data:
-//	profile.Report(time.Millisecond) // or time.Second or whatever
+//	profile.Report(time.Millisecond)
+//
+// Setting the environment variable COGENT_PROFILE (to anything) turns on
+// profiling, with the times logged every second.
 package profile
 
 import (
 	"cmp"
 	"fmt"
+	"log"
+	"os"
 	"runtime"
 	"slices"
 	"strings"
 	"sync"
 	"time"
-
-	"cogentcore.org/core/base/errors"
 )
 
-// Main User API:
+// Time accumulates durations: those between [Time.Start] and [Time.Stop],
+// or given to [Time.Add].
+type Time struct {
+	// Name is the name of the time, for the times of the profiler.
+	Name string
 
-// Start starts profiling and returns a Profile struct that must have [Profile.End]
-// called on it when done timing. It will be nil if not the first to start
-// timing on this function; it assumes nested inner / outer loop structure for
-// calls to the same method. It uses the short, package-qualified name of the
-// calling function as the name of the profile struct. Extra information can be
-// passed to Start, which will be added at the end of the name in a dash-delimited
-// format. See [StartName] for a version that supports a custom name.
-func Start(info ...string) *Profile {
+	// St is the most recent starting time.
+	St time.Time
+
+	// Total is the total accumulated time.
+	Total time.Duration
+
+	// N is the number of durations accumulated.
+	N int
+
+	// Max is the longest duration accumulated.
+	Max time.Duration
+
+	// timing is whether it is being timed by the profiler (see [Start]).
+	timing bool
+}
+
+// Reset resets the accumulated time.
+func (t *Time) Reset() {
+	t.St = time.Time{}
+	t.Total, t.N, t.Max = 0, 0, 0
+}
+
+// Start starts timing.
+func (t *Time) Start() {
+	t.St = time.Now()
+}
+
+// ResetStart resets the accumulated time and starts timing.
+func (t *Time) ResetStart() {
+	t.Reset()
+	t.Start()
+}
+
+// Stop adds the time since [Time.Start] and returns it, or resets the
+// time if it was not started.
+func (t *Time) Stop() time.Duration {
+	if t.St.IsZero() {
+		t.Reset()
+		return 0
+	}
+	d := time.Since(t.St)
+	t.Add(d)
+	return d
+}
+
+// Add adds the given duration.
+func (t *Time) Add(d time.Duration) {
+	t.Total += d
+	t.N++
+	t.Max = max(t.Max, d)
+}
+
+// Avg returns the average of the durations.
+func (t *Time) Avg() time.Duration {
+	if t.N == 0 {
+		return 0
+	}
+	return t.Total / time.Duration(t.N)
+}
+
+// End ends the timing of a time of the profiler returned by [Start], if it
+// is not nil.
+func (t *Time) End() {
+	if t == nil || !Profiling {
+		return
+	}
+	TheProfiler.end(t)
+}
+
+// Profiling is whether the times of the profiler are recorded, which is
+// set by the environment variable COGENT_PROFILE (see [Log]).
+var Profiling = os.Getenv("COGENT_PROFILE") != ""
+
+func init() {
+	if Profiling {
+		Log(time.Second)
+	}
+}
+
+// TheProfiler is the profiler of [Start], [Add], [Report] and [Log].
+var TheProfiler = Profiler{}
+
+// Start starts timing the code until [Time.End] is called on the time that
+// it returns, while [Profiling], named by the package-qualified name of the
+// calling function, with the given information added to it (separated by
+// dashes). It returns nil if the same name is already being timed (as for
+// a function in itself), or if not profiling. See [StartName].
+func Start(info ...string) *Time {
 	if !Profiling {
 		return nil
 	}
-	name := ""
-	pc, _, _, ok := runtime.Caller(1)
-	if ok {
+	name := "?"
+	if pc, _, _, ok := runtime.Caller(1); ok {
 		name = runtime.FuncForPC(pc).Name()
-		// get rid of everything before the package
 		if li := strings.LastIndex(name, "/"); li >= 0 {
-			name = name[li+1:]
+			name = name[li+1:] // (the package and the function)
 		}
-	} else {
-		err := "profile.Start: unexpected error: unable to get caller"
-		errors.Log(errors.New(err))
-		name = "!(" + err + ")"
 	}
-	if len(info) > 0 {
-		name += "-" + strings.Join(info, "-")
-	}
-	return TheProfiler.Start(name)
+	return TheProfiler.start(name, info)
 }
 
-// StartName starts profiling and returns a Profile struct that must have
-// [Profile.End] called on it when done timing. It will be nil if not the first
-// to start timing on this function; it assumes nested inner / outer loop structure
-// for calls to the same method. It uses the given name as the name of the profile
-// struct. Extra information can be passed to StartName, which will be added at
-// the end of the name in a dash-delimited format. See [Start] for a version that
-// automatically determines the name from the name of the calling function.
-func StartName(name string, info ...string) *Profile {
-	if len(info) > 0 {
-		name += "-" + strings.Join(info, "-")
+// StartName is [Start] with the given name.
+func StartName(name string, info ...string) *Time {
+	if !Profiling {
+		return nil
 	}
-	return TheProfiler.Start(name)
+	return TheProfiler.start(name, info)
 }
 
-// Report generates a report of all the profile data collected.
+// Add adds the given duration to the time of the given name, while
+// [Profiling], as a duration measured otherwise than with [Start].
+func Add(name string, d time.Duration) {
+	if Profiling {
+		TheProfiler.add(name, d)
+	}
+}
+
+// Report prints the totals of the times, the longest first, in the given
+// units.
 func Report(units time.Duration) {
 	TheProfiler.Report(units)
 }
 
-// Reset resets all of the profiling data.
+// Reset resets the times.
 func Reset() {
 	TheProfiler.Reset()
 }
 
-// Profiling is whether profiling is currently enabled.
-var Profiling = false
-
-// TheProfiler is the global instance of [Profiler].
-var TheProfiler = Profiler{}
-
-// Profile represents one profiled function.
-type Profile struct {
-	Name   string
-	Total  time.Duration
-	N      int64
-	Avg    float64
-	St     time.Time
-	Timing bool
-}
-
-func (p *Profile) Start() *Profile {
-	if !p.Timing {
-		p.St = time.Now()
-		p.Timing = true
-		return p
-	}
-	return nil
-}
-
-func (p *Profile) End() {
-	if p == nil || !Profiling {
+// Log logs the times of each interval of the given duration, while
+// [Profiling]: the number, average and maximum of each name, and the
+// longest time between two of them (as the frames of a video that are
+// late). It is called with a second for COGENT_PROFILE.
+func Log(interval time.Duration) {
+	TheProfiler.mu.Lock()
+	defer TheProfiler.mu.Unlock()
+	if TheProfiler.logging {
 		return
 	}
-	dur := time.Since(p.St)
-	p.Total += dur
-	p.N++
-	p.Avg = float64(p.Total) / float64(p.N)
-	p.Timing = false
+	TheProfiler.logging = true
+	go TheProfiler.log(interval)
 }
 
-func (p *Profile) Report(tot float64, units time.Duration) {
-	us := strings.TrimPrefix(units.String(), "1")
-	fmt.Printf("%-60sTotal:%8.2f %s\tAvg:%6.2f\tN:%6d\tPct:%6.2f\n",
-		p.Name, float64(p.Total)/float64(units), us, p.Avg/float64(units), p.N, 100.0*float64(p.Total)/tot)
-}
-
-// Profiler manages a map of profiled functions.
+// Profiler has the named times of profiling.
 type Profiler struct {
-	Profiles map[string]*Profile
-	mu       sync.Mutex
+	// Times are the times, by name.
+	Times map[string]*Time
+
+	// interval are the times since they were last logged, by name.
+	interval map[string]*intervalTime
+
+	logging bool
+	mu      sync.Mutex
 }
 
-// Start starts profiling and returns a Profile struct that must have .End()
-// called on it when done timing
-func (p *Profiler) Start(name string) *Profile {
-	if !Profiling {
-		return nil
+// intervalTime is a time of an interval that is logged, with the longest
+// time between two of its durations.
+type intervalTime struct {
+	Time
+	last   time.Time
+	maxGap time.Duration
+}
+
+func (p *Profiler) time(name string) *Time {
+	if p.Times == nil {
+		p.Times = map[string]*Time{}
+	}
+	t := p.Times[name]
+	if t == nil {
+		t = &Time{Name: name}
+		p.Times[name] = t
+	}
+	return t
+}
+
+func (p *Profiler) start(name string, info []string) *Time {
+	if len(info) > 0 {
+		name += "-" + strings.Join(info, "-")
 	}
 	p.mu.Lock()
-	if p.Profiles == nil {
-		p.Profiles = make(map[string]*Profile, 0)
+	defer p.mu.Unlock()
+	t := p.time(name)
+	if t.timing {
+		return nil
 	}
-	pr, ok := p.Profiles[name]
-	if !ok {
-		pr = &Profile{Name: name}
-		p.Profiles[name] = pr
-	}
-	prval := pr.Start()
-	p.mu.Unlock()
-	return prval
+	t.timing = true
+	t.Start()
+	return t
 }
 
-// Report generates a report of all the profile data collected
-func (p *Profiler) Report(units time.Duration) {
-	if !Profiling {
+func (p *Profiler) end(t *Time) {
+	d := time.Since(t.St)
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	t.timing = false
+	t.Add(d)
+	p.addInterval(t.Name, d)
+}
+
+func (p *Profiler) add(name string, d time.Duration) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.time(name).Add(d)
+	p.addInterval(name, d)
+}
+
+// addInterval adds the given duration to the times of the interval, if
+// they are logged.
+func (p *Profiler) addInterval(name string, d time.Duration) {
+	if !p.logging {
 		return
 	}
-	list := make([]*Profile, len(p.Profiles))
-	tot := 0.0
-	idx := 0
-	for _, pr := range p.Profiles {
-		tot += float64(pr.Total)
-		list[idx] = pr
-		idx++
+	if p.interval == nil {
+		p.interval = map[string]*intervalTime{}
 	}
-	slices.SortFunc(list, func(a, b *Profile) int {
-		return cmp.Compare(b.Total, a.Total)
-	})
-	for _, pr := range list {
-		pr.Report(tot, units)
+	it := p.interval[name]
+	if it == nil {
+		it = &intervalTime{Time: Time{Name: name}}
+		p.interval[name] = it
+	}
+	now := time.Now()
+	if !it.last.IsZero() {
+		it.maxGap = max(it.maxGap, now.Sub(it.last))
+	}
+	it.last = now
+	it.Add(d)
+}
+
+// Report prints the totals of the times, the longest first, in the given
+// units.
+func (p *Profiler) Report(units time.Duration) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	list := make([]*Time, 0, len(p.Times))
+	var tot time.Duration
+	for _, t := range p.Times {
+		tot += t.Total
+		list = append(list, t)
+	}
+	slices.SortFunc(list, func(a, b *Time) int { return cmp.Compare(b.Total, a.Total) })
+	us := strings.TrimPrefix(units.String(), "1")
+	for _, t := range list {
+		fmt.Printf("%-60sTotal:%8.2f %s\tAvg:%6.2f\tMax:%6.2f\tN:%6d\tPct:%6.2f\n",
+			t.Name, float64(t.Total)/float64(units), us, float64(t.Avg())/float64(units),
+			float64(t.Max)/float64(units), t.N, 100*float64(t.Total)/float64(max(tot, 1)))
 	}
 }
 
+// Reset resets the times.
 func (p *Profiler) Reset() {
-	p.Profiles = make(map[string]*Profile, 0)
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.Times = map[string]*Time{}
+	p.interval = nil
+}
+
+// log logs the times of each interval (see [Log]).
+func (p *Profiler) log(interval time.Duration) {
+	ms := func(d time.Duration) time.Duration { return d.Round(100 * time.Microsecond) }
+	for range time.Tick(interval) {
+		p.mu.Lock()
+		names := make([]string, 0, len(p.interval))
+		for name, it := range p.interval {
+			if it.N > 0 {
+				names = append(names, name)
+			}
+		}
+		slices.Sort(names)
+		var b strings.Builder
+		for _, name := range names {
+			it := p.interval[name]
+			fmt.Fprintf(&b, "\n  %-34s n=%-4d avg=%-9v max=%-9v", name, it.N, ms(it.Avg()), ms(it.Max))
+			if it.maxGap > 0 {
+				fmt.Fprintf(&b, " maxgap=%v", ms(it.maxGap))
+			}
+			it.Reset()
+			it.maxGap = 0
+		}
+		p.mu.Unlock()
+		if b.Len() > 0 {
+			log.Printf("profile:%s", b.String())
+		}
+	}
 }

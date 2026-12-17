@@ -50,7 +50,7 @@ func RenderImage(b *Body, fun ...func()) *image.RGBA {
 
 	rw := b.Scene.RenderWindow()
 	for i := range fun {
-		fun[i]()
+		runTestFunc(fun[i])
 		b.waitNoEvents(rw)
 	}
 	if len(fun) == 0 {
@@ -85,6 +85,38 @@ func RenderImage(b *Body, fun ...func()) *image.RGBA {
 	b.Close()
 	rc.Unlock()
 	return img
+}
+
+// runTestFunc runs the given function of [RenderImage]. If it does not
+// return normally, as when a failed require ends the test (which ends its
+// goroutine without the deferred AsyncUnlock it might not have), it
+// unlocks any window locked with AsyncLock (see [unlockAbandoned]), so
+// that the windows of other tests (which share one window on the web) are
+// not blocked forever.
+func runTestFunc(fun func()) {
+	returned := false
+	defer func() {
+		if !returned {
+			unlockAbandoned()
+		}
+	}()
+	fun()
+	returned = true
+}
+
+// unlockAbandoned unlocks the render context of each window that is locked
+// with AsyncLock, which is presumed to have been locked by a test function
+// that ended without unlocking it.
+func unlockAbandoned() {
+	for _, w := range AllRenderWindows.windows() {
+		rc := w.renderContext()
+		if rc == nil {
+			continue
+		}
+		if sc := rc.asyncScene.Load(); sc != nil {
+			sc.AsyncUnlock()
+		}
+	}
 }
 
 // runAndShowNewWindow runs a new window and waits for it to be shown,

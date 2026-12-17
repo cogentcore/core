@@ -122,7 +122,7 @@ type gridNames struct {
 
 // gridLineNumbers returns the numbers (from 1) of the lines of the given
 // track list by their names (as [content-start] repeat(12, 60px)
-// [content-end] of the grids of theguardian.com), with the given count of
+// [content-end] of a 12 column page grid), with the given count of
 // the tracks of a repeat(auto-fit or auto-fill). The names in a repeat()
 // are not numbered, but its tracks are counted.
 func gridLineNumbers(v string, autoCount func(track string, fit bool) int) map[string][]int {
@@ -238,8 +238,8 @@ func gridTracksAuto(v string, autoCount func(track string, fit bool) int) []stri
 // laid out (see [Context.availableWidth]: as the cards of
 // repeat(auto-fill, minmax(180px, 1fr)) in a body of max-width: 720px,
 // which were in 4 tracks for a page 800px wide, not 3), and at most as many as the grid has items for auto-fit, whose
-// empty tracks collapse (as the 3 cards of repeat(auto-fit, minmax(25%,
-// 1fr)) of edition.cnn.com, which were in one column).
+// empty tracks collapse (as 3 cards in repeat(auto-fit, minmax(25%,
+// 1fr)), which would otherwise be in one column).
 func (c *Context) autoRepeatCount(n *html.Node, track string, fit bool) int {
 	mn := track
 	if inner, ok := strings.CutPrefix(track, "minmax("); ok {
@@ -274,9 +274,9 @@ func (c *Context) autoRepeatCount(n *html.Node, track string, fit bool) int {
 }
 
 // flexibleTrack returns whether the given track is flexible: of fr, or a
-// minmax() of fr (as minmax(0px, 1fr) of the margins of the grids of
-// theguardian.com, whose last one had no share of the width without its
-// filler, which went to the first one).
+// minmax() of fr (as minmax(0px, 1fr) of the side margins of a
+// page grid, whose last one would otherwise have no share of the width
+// without its filler, which would go to the first one).
 func flexibleTrack(t string) bool {
 	return strings.HasSuffix(t, "fr") || strings.HasSuffix(t, "fr)")
 }
@@ -298,8 +298,8 @@ func (c *Context) gridColumnGap(n *html.Node, env *css.LengthEnv) float32 {
 // spanStyle sets the width of a child of a grid that spans the given
 // tracks, if they are all lengths in px, to them and the given gaps between
 // them, less its horizontal margins, unless it has a width of its own: its
-// content does not size the tracks, as in CSS (as the sections of
-// theguardian.com, whose content spans 12 tracks of 60px, which were as
+// content does not size the tracks, as in CSS (as page sections
+// whose content spans 12 tracks of 60px, which would otherwise be as
 // wide as their content, wider than the page).
 func (c *Context) spanStyle(env *css.LengthEnv, kn *html.Node, s *styles.Style, tracks []string, gap float32) {
 	if kn == nil || strings.TrimSpace(c.declaration(kn, "width")) != "" {
@@ -327,9 +327,9 @@ func (c *Context) spanStyle(env *css.LengthEnv, kn *html.Node, s *styles.Style, 
 // noAutoMin returns whether the given child of a grid has no automatic
 // minimum width, as in CSS: a min-width of 0, or an overflow that makes it
 // a scroll container, so that its content does not widen the flexible
-// tracks that it is in (as the cells of the top stories of nytimes.com,
-// of min-width: 0 in 14 and 6 of 20 tracks of 1fr, whose carousels of
-// stories, as wide as all of them, made the first wider than the page).
+// tracks that it is in (as cells of min-width: 0
+// in 14 and 6 of 20 tracks of 1fr, whose carousels, as wide as all of
+// their items, would otherwise make the first wider than the page).
 func (c *Context) noAutoMin(kn *html.Node) bool {
 	if kn == nil {
 		return false
@@ -366,20 +366,19 @@ func gridTrackStyle(env *css.LengthEnv, s *styles.Style, track string, flexible 
 		if strings.HasSuffix(mx, "fr") || mx == "auto" {
 			if mn = strings.TrimSpace(mn); (mn == "0" || mn == "0px") && !s.SizeAsEmpty.X {
 				// the content of a cell does not size its track, so the
-				// tracks share the width by their fr (as the cells of the
-				// repository grid of github.com, whose hidden panels
-				// widened their columns), or an auto track has the rest of
-				// it (as the documentation of pkg.go.dev, in minmax(0,
-				// auto), whose long lines of code made the page wider than
-				// the window), and it overflows them
+				// tracks share the width by their fr (as cells whose
+				// hidden panels would otherwise widen their columns), or an
+				// auto track has the rest of it (as documentation in
+				// minmax(0, auto), whose long lines of code would otherwise
+				// make the page wider than the window), and it overflows them
 				s.SizeAsEmpty.X = true
 			}
 			if mn != "0" && mn != "0px" && mn != "auto" {
 				if l, ok := env.Length(mn, units.UnitPw); ok {
-					// the track is at least the length (as the first column
-					// of minmax(64px, 1fr) of the results of google.com,
-					// empty, which was narrower, so that the header was to
-					// the left of where it is in browsers)
+					// the track is at least the length (as an empty first
+					// column of minmax(64px, 1fr) of a page of search results,
+					// which would otherwise be narrower, so that the header
+					// would be to the left of where it is in browsers)
 					s.Min.X = l
 					s.BorderBox = true
 				}
@@ -401,8 +400,8 @@ func gridTrackStyle(env *css.LengthEnv, s *styles.Style, track string, flexible 
 	if l, ok := env.Length(track, units.UnitPw); ok {
 		s.BorderBox = true
 		// a length or a percentage of the grid is the width of the track,
-		// which its content does not narrow (as the 21.5% navigation of
-		// pkg.go.dev, beside documentation with wide lines of code)
+		// which its content does not narrow (as a 21.5% navigation
+		// sidebar, beside documentation with wide lines of code)
 		s.Min.X, s.Max.X = l, l
 		s.Grow.X, s.Shrink.X = 0, 0
 		return
@@ -416,8 +415,8 @@ func gridTrackStyle(env *css.LengthEnv, s *styles.Style, track string, flexible 
 
 // stackGrid makes the given grid container widget a stack, showing its
 // last child, if all of its children (two or more) are in the same cell
-// of it by number (as grid-area: 1 / 1), over each other (as the counters
-// of github.com, with a hidden copy of the value under it, for its width),
+// of it by number (as grid-area: 1 / 1), over each other (as a counter
+// with a hidden copy of its value under it, for its width),
 // and returns whether it did. (Core grids do not overlap their cells.)
 func (c *Context) stackGrid(w core.Widget) bool {
 	fr := core.AsFrame(w)
@@ -455,8 +454,8 @@ func (c *Context) stackGrid(w core.Widget) bool {
 		cell = row + "/" + col
 	}
 	// the one on top that is shown: the last that is not transparent or
-	// hidden (as the name of a repository of github.com, before a copy of
-	// it for the accessibility tree, of opacity 0, which hid it)
+	// hidden (as a name before a copy of it for the accessibility
+	// tree, of opacity 0, which would otherwise hide it)
 	top := fr.NumChildren() - 1
 	for i := top; i >= 0; i-- {
 		kn, _ := core.AsWidget(fr.Child(i)).Property("node").(*html.Node)
@@ -492,7 +491,7 @@ func (c *Context) gridFiller(w core.Widget, env *css.LengthEnv, track string, fl
 // gridLines returns the lines of the given element in the given axis of
 // its grid (column or row) as "start / end", from its grid-column (or
 // grid-row) shorthand and its -start and -end longhands, in the order of
-// the cascade (as the 12 column grid of nytimes.com/wirecutter, of
+// the cascade (as an item of a 12 column grid, of
 // grid-column-end: span 8 and grid-column-start: 10), or "" if it has none.
 func (c *Context) gridLines(n *html.Node, axis string, names map[string][]int) string {
 	if n == nil {
@@ -529,8 +528,8 @@ func (c *Context) gridLines(n *html.Node, axis string, names map[string][]int) s
 
 // gridPlacement returns the area of the given child of a grid with the
 // given number of columns from the numbers of its start lines in its
-// grid-row and grid-column (or grid-area), if it has both (as the cells
-// of the repository grid of github.com, as grid-column: 1; grid-row: 1).
+// grid-row and grid-column (or grid-area), if it has both (as cells
+// of grid-column: 1; grid-row: 1).
 func (c *Context) gridPlacement(n *html.Node, ncols, nrows int, names gridNames) (gridArea, bool) {
 	if n == nil {
 		return gridArea{}, false
@@ -568,8 +567,9 @@ func (c *Context) gridPlacement(n *html.Node, ncols, nrows int, names gridNames)
 
 // placeAutoRows places the given grid items that have a column and an auto
 // row (-1) in the first rows where their columns are free of the others,
-// in order, as the auto-placement of CSS (as the middle column of the top
-// stories of bbc.com, which was in a row of its own below the others).
+// in order, as the auto-placement of CSS (as the middle column of a
+// three column layout, which would otherwise be in a row of its own
+// below the others).
 func placeAutoRows[T any](items []T, area func(*T) *gridArea) {
 	covered := map[[2]int]bool{}
 	cover := func(a *gridArea) {
@@ -646,8 +646,8 @@ func gridSpan(v string, ntracks int) int {
 // columnFlowOrder returns the given auto-placed children of a grid of
 // grid-auto-flow: column, with the given numbers of columns and rows, in
 // the row-major order of the core grid: they fill each column before the
-// next (as the two lists of 10 of the "Most popular" of theguardian.com,
-// in 2 columns of 11 rows, which were interleaved), with fillers from the
+// next (as two ranked lists of 10 in 2 columns of 11 rows, which
+// would otherwise be interleaved), with fillers from the
 // given function for the empty cells. They are as they are if any of them
 // spans or is placed, or if they need more columns.
 func (c *Context) columnFlowOrder(auto []tree.Node, ncols, nrows int, names gridNames, filler func(col int) tree.Node) []tree.Node {
@@ -777,9 +777,9 @@ func (c *Context) arrangeGrid(n *html.Node, w core.Widget) {
 	}
 	placeAutoRows(items, func(p *placed) *gridArea { return &p.area })
 	// An empty item whose area has others in it is not shown, as core grids
-	// do not overlap their cells (as the decoration of the sections of
-	// theguardian.com, of grid-area: 1 / decoration / -1, which drew their
-	// side borders, and took the cells of their content).
+	// do not overlap their cells (as an empty decoration element of
+	// grid-area: 1 / decoration / -1, which draws side borders, and would
+	// otherwise take the cells of the content).
 	items = slices.DeleteFunc(items, func(it placed) bool {
 		kn, _ := it.w.AsWidget().Property("node").(*html.Node)
 		if kn == nil || hasContent(kn) {
@@ -797,12 +797,12 @@ func (c *Context) arrangeGrid(n *html.Node, w core.Widget) {
 	w.AsWidget().FinalStyler(func(s *styles.Style) { s.Columns = ncols })
 	if len(items) == 0 {
 		// The children in order, with the columns and rows that they span
-		// (as the 12 columns of the grids of github.com, of which its
-		// features span 6 or 4), and the tracks of the columns that they
+		// (as a 12 column grid, whose items
+		// span 6 or 4), and the tracks of the columns that they
 		// are in.
 		// An item with a column start (and an auto row) is placed at it,
 		// in the next row if the cells before it in this one are taken
-		// (as the sidebar of nytimes.com/wirecutter at column 10, after
+		// (as a sidebar at column 10, after
 		// the text in columns 1 to 8), with empty cells before it.
 		col := 0
 		var kids []tree.Node
@@ -829,8 +829,8 @@ func (c *Context) arrangeGrid(n *html.Node, w core.Widget) {
 			cs, rs := 1, 1
 			if kn, _ := kw.AsWidget().Property("node").(*html.Node); kn != nil {
 				// children out of the flow are in no cell (as a visually
-				// hidden heading, which took the first column of the
-				// testimonials of github.com, so the others were in the
+				// hidden heading, which would otherwise take the first
+				// column of a grid of cards, so the others would be in the
 				// tracks after theirs)
 				pos := strings.TrimSpace(c.declaration(kn, "position"))
 				if pos == "absolute" || pos == "fixed" || c.displayOf(kn) == "none" {
@@ -911,8 +911,8 @@ func (c *Context) arrangeGrid(n *html.Node, w core.Widget) {
 			if r == last.row && col > last.col && !flexibleTrack(trackOf(col)) {
 				// the cells after the last item are empty, but those of
 				// flexible tracks take their share of the width (as the
-				// third column of 1fr 1024px 1fr of nytimes.com/wirecutter,
-				// whose space went to the first)
+				// third column of 1fr 1024px 1fr, whose space would
+				// otherwise go to the first)
 				break
 			}
 			if next < len(items) && items[next].area.row == r && items[next].area.col == col {

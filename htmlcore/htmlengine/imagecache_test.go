@@ -116,7 +116,8 @@ func TestImageCacheLRU(t *testing.T) {
 // over those of the reads before it, and that when they do not all fit
 // the rest are not cached, so that a page read again finds most of its
 // images (a plain LRU, read in the same order each time, found none, as
-// the photos of nytimes.com, decoded again in each read of the page), and
+// the photos of a page with many of them, decoded again in each read of
+// it), and
 // that the URLs of images that failed are kept.
 func TestImageCacheReads(t *testing.T) {
 	newImage := func() image.Image { return image.NewRGBA(image.Rect(0, 0, 10, 10)) } // 400 bytes

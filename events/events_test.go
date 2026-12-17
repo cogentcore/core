@@ -407,8 +407,20 @@ func TestSourceMouse(t *testing.T) {
 	assert.Equal(t, image.Pt(2, 2), up.Start, "the release starts at the press")
 	assert.Equal(t, image.Pt(5, 6), up.Prev)
 
-	es.Scroll(image.Pt(1, 1), math32.Vec2(0, 1))
-	assert.Equal(t, []Types{Scroll}, types(drain(es)))
+	// a scroll has its own modifiers, not those of the last button event:
+	// a Shift wheel scrolls sideways, which a plain one after a
+	// Shift click must not
+	es.MouseButton(MouseDown, Left, image.Pt(2, 2), mods(key.Shift))
+	es.MouseButton(MouseUp, Left, image.Pt(2, 2), mods(key.Shift))
+	drain(es)
+	es.Scroll(image.Pt(1, 1), math32.Vec2(0, 1), 0)
+	evs = drain(es)
+	require.Equal(t, []Types{Scroll}, types(evs))
+	assert.Equal(t, key.Modifiers(0), evs[0].Modifiers(), "not the Shift of the click")
+	es.Scroll(image.Pt(1, 1), math32.Vec2(0, 1), mods(key.Alt))
+	evs = drain(es)
+	require.Equal(t, []Types{Scroll}, types(evs))
+	assert.Equal(t, mods(key.Alt), evs[0].Modifiers())
 }
 
 func TestSourceOther(t *testing.T) {

@@ -17,6 +17,7 @@ import (
 // directory is saved, and restored, or the home directory if the saved
 // one is gone, and that SetWorkingDir does nothing in tests (offscreen).
 func TestWorkingDir(t *testing.T) {
+	skipOnWeb(t, "uses temporary directories of the operating system")
 	t.Chdir(t.TempDir())
 	start, _ := os.Getwd()
 	tmp, err := filepath.EvalSymlinks(t.TempDir()) // macOS /var -> /private/var

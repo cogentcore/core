@@ -173,9 +173,21 @@ func (a *App) OnTouchMove(this js.Value, args []js.Value) any {
 func (a *App) OnWheel(this js.Value, args []js.Value) any {
 	e := args[0]
 	delta := a.EventPosFor(e.Get("deltaX"), e.Get("deltaY"))
-	a.Event.Scroll(a.EventPos(e), math32.FromPoint(delta))
+	a.Event.Scroll(a.EventPos(e), math32.FromPoint(delta), wheelMods(e))
 	e.Call("preventDefault")
 	return nil
+}
+
+// wheelMods returns the modifier keys held during the given wheel event.
+// They are read from the event itself, as no key event is sent for a
+// modifier pressed or released while the page does not have focus.
+func wheelMods(e js.Value) key.Modifiers {
+	var m key.Modifiers
+	m.SetFlag(e.Get("shiftKey").Bool(), key.Shift)
+	m.SetFlag(e.Get("ctrlKey").Bool(), key.Control)
+	m.SetFlag(e.Get("altKey").Bool(), key.Alt)
+	m.SetFlag(e.Get("metaKey").Bool(), key.Meta)
+	return m
 }
 
 func (a *App) OnContextMenu(this js.Value, args []js.Value) any {

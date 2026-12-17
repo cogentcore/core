@@ -18,7 +18,7 @@ import (
 
 // TestTransitions tests that the restyles of changes of the classes of
 // elements report the transitions of their properties (for transitionend,
-// which Google sign-in waits for to show its next step), with their
+// which a multi-step sign-in may wait for to show its next step), with their
 // durations and delays, and not changes of properties without transitions.
 func TestTransitions(t *testing.T) {
 	const page = `<html><head><style>

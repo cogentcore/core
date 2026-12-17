@@ -235,3 +235,42 @@ func TestRendererEmptyBounds(t *testing.T) {
 		}
 	}
 }
+
+// TestRendererStrokeEvenOdd tests that the stroke of a path filled by the
+// evenodd rule is filled by the nonzero rule, as the stroke of any path:
+// its outline overlaps itself at sharp joins, which evenodd left as holes,
+// as in the stock arrow markers of Inkscape.
+func TestRendererStrokeEvenOdd(t *testing.T) {
+	arrow := func(rule ppath.FillRules) *image.RGBA {
+		pc := newPainter(200, 120)
+		pc.Fill.Color = colors.Uniform(colors.Black)
+		pc.Fill.Rule = rule
+		pc.Stroke.Color = colors.Uniform(colors.Black)
+		pc.Stroke.Width.Dot(13)
+		pc.Stroke.Join = ppath.JoinMiter
+		pts := []math32.Vector2{{0, 0}, {50, -50}, {-125, 0}, {50, 50}}
+		for i, p := range pts {
+			p = p.Add(math32.Vec2(140, 60))
+			if i == 0 {
+				pc.MoveTo(p.X, p.Y)
+			} else {
+				pc.LineTo(p.X, p.Y)
+			}
+		}
+		pc.Close()
+		pc.Draw()
+		return renderPainter(t, pc)
+	}
+	nonzero := arrow(ppath.NonZero)
+	evenodd := arrow(ppath.EvenOdd)
+	b := nonzero.Bounds()
+	diffs := 0
+	for y := b.Min.Y; y < b.Max.Y; y++ {
+		for x := b.Min.X; x < b.Max.X; x++ {
+			if rgba(nonzero, x, y) != rgba(evenodd, x, y) {
+				diffs++
+			}
+		}
+	}
+	assert.Equal(t, 0, diffs, "pixels of the evenodd arrow that differ from the nonzero one")
+}

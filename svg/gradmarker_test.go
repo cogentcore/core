@@ -7,8 +7,10 @@ package svg_test
 import (
 	"image"
 	"image/color"
+	"strings"
 	"testing"
 
+	"cogentcore.org/core/colors"
 	"cogentcore.org/core/colors/gradient"
 	"cogentcore.org/core/math32"
 	. "cogentcore.org/core/svg"
@@ -126,6 +128,63 @@ func TestWriteLayers(t *testing.T) {
 	assert.Contains(t, out, `style="display:inline"`, "a visible layer")
 	assert.Contains(t, out, `inkscape:stockid="Arrow"`)
 	assert.Contains(t, out, `overflow:visible`)
+	assert.Contains(t, out, `inkscape:label="One"`)
+	assert.Contains(t, out, `xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"`, "its prefix declared")
+	assert.Contains(t, out, `xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"`)
+	assert.NotContains(t, out, "label:", "not in a style")
+	assert.NotContains(t, out, "groupmode:")
+	l1 := out[strings.Index(out, `id="layer1"`):]
+	l1 = l1[:strings.Index(l1, ">")]
+	assert.Equal(t, 1, strings.Count(l1, "style="), "one style: "+l1)
 	sv2 := openString(t, out)
 	assert.NotNil(t, sv2.FindNamedElement("layer1"))
+}
+
+// TestNoViewBox tests that a drawing without a view box has one of its
+// width and height (a user unit is a px), not that of a drawing read
+// before it, which it writes.
+func TestNoViewBox(t *testing.T) {
+	sv := openString(t, `<svg viewBox="0 0 1280 720"><rect width="1" height="1"/></svg>`)
+	require.NoError(t, sv.ReadXML(strings.NewReader(`<svg width="744" height="1052"><rect width="1" height="1"/></svg>`)))
+	assert.Equal(t, math32.Vec2(744, 1052), sv.Root.ViewBox.Size)
+	assert.Equal(t, math32.Vector2{}, sv.Root.ViewBox.Min)
+	assert.Contains(t, sv.XMLString(), `viewBox="0 0 744 1052"`)
+}
+
+// TestGradientForwardHref tests that a gradient whose stops are in a
+// gradient defined after it, as Inkscape writes them, has those stops,
+// and that its own stops are kept.
+func TestGradientForwardHref(t *testing.T) {
+	sv := openString(t, `<svg viewBox="0 0 100 100" xmlns:xlink="http://www.w3.org/1999/xlink"><defs>
+<radialGradient id="rg" xlink:href="#rg2" gradientUnits="userSpaceOnUse" cx="50" cy="50" r="40"/>
+<radialGradient id="rg2" xlink:href="#lg" cx="50" cy="50" r="40"/>
+<linearGradient id="lg"><stop offset="0" style="stop-color:#ffffff"/><stop offset="1" style="stop-color:#ff7070"/></linearGradient>
+<linearGradient id="own" xlink:href="#lg2"><stop offset="0" style="stop-color:#0000ff"/></linearGradient>
+<linearGradient id="lg2"><stop offset="0" style="stop-color:#00ff00"/><stop offset="1" style="stop-color:#ff0000"/></linearGradient>
+</defs><circle cx="50" cy="50" r="40" style="fill:url(#rg)"/></svg>`)
+	for _, nm := range []string{"rg", "rg2"} {
+		gr := sv.FindDefByName(nm).(*Gradient)
+		if assert.Len(t, gr.Grad.AsBase().Stops, 2, nm) {
+			assert.Equal(t, colors.FromRGB(0xff, 0x70, 0x70), colors.AsRGBA(gr.Grad.AsBase().Stops[1].Color), nm)
+		}
+	}
+	own := sv.FindDefByName("own").(*Gradient)
+	assert.Len(t, own.Grad.AsBase().Stops, 1, "its own stops")
+	img := sv.RenderImage()
+	assert.NotEqual(t, colors.AsRGBA(img.At(50, 50)), colors.AsRGBA(img.At(85, 50)), "a gradient, not one color")
+}
+
+// TestWriteSpanSpaces tests that a text is written with xml:space="preserve",
+// so that the spaces at the ends of its spans are kept by other programs,
+// and that it is not read as a style property, and that a line span has
+// its role as an attribute.
+func TestWriteSpanSpaces(t *testing.T) {
+	sv := openString(t, `<svg viewBox="0 0 200 200" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"><text id="txt" x="10" y="100" xml:space="preserve"><tspan sodipodi:role="line" x="10" y="100">be </tspan><tspan style="font-style:italic">true</tspan></text></svg>`)
+	sv.RenderImage()
+	out := sv.XMLString()
+	assert.Contains(t, out, `xml:space="preserve"`)
+	assert.NotContains(t, out, "space:")
+	assert.Contains(t, out, `sodipodi:role="line"`)
+	assert.NotContains(t, out, "role:")
+	assert.Contains(t, out, ">be </tspan>")
 }

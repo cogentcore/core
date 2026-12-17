@@ -24,9 +24,9 @@ func PropertyName(p string) string {
 }
 
 // legacyAliases are the old names of properties that browsers still
-// support as aliases of the standard ones, by their standard names (as the
-// grid-column-gap of the grids of nytimes.com, without which their columns
-// had no gaps between them).
+// support as aliases of the standard ones, by their standard names (as
+// grid-column-gap, without which the columns of grids that use it have no
+// gaps between them).
 var legacyAliases = map[string]string{
 	"grid-gap": "gap", "grid-row-gap": "row-gap", "grid-column-gap": "column-gap",
 }
@@ -40,8 +40,8 @@ var otherVendorValue = regexp.MustCompile(`(^|[\s,(])-(moz|ms|o)-[a-z]`)
 // and value is valid, as in browsers, which drop the declarations that
 // are not when they are parsed, so that the declarations before them of
 // the same property apply (as height: 100vh before height:
-// -webkit-fill-available, of the captcha frames of DataDome for Safari,
-// which were of the height of no content). A size of
+// -webkit-fill-available, as in frames sized for Safari, which would
+// otherwise be of the height of no content). A size of
 // -webkit-fill-available is invalid here too, as it is not laid out, and
 // the declaration before it is meant as a fallback for it. Custom
 // properties and values with variables are only known when they are used.
@@ -77,9 +77,9 @@ func LegacyDisplay(v string) string {
 		return "inline-flex"
 	case "unset", "initial":
 		// display is not inherited, so these are its initial value (as
-		// display: unset of the widgets of the masthead of nytimes.com, in
-		// a flex row, which had no box of its own, so that its ticker was
-		// as wide as the row, over the logo)
+		// display: unset of widgets in a flex row, which would otherwise
+		// have no box of their own, so that one could be as wide as the
+		// row, over the others)
 		return "inline"
 	}
 	return v

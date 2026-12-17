@@ -22,8 +22,9 @@ import (
 // not removed for others: when they do not all fit, the rest are not
 // cached, so that the next read finds most of them, not none (a plain
 // LRU, read in the same order each time, removes each image before the
-// next read gets to it, as the photos of nytimes.com, which were decoded
-// again in each of the reads of the page that its scripts make, in 4-7s).
+// next read gets to it, as the photos of a large news page, which were
+// decoded again in each of the reads of the page that its scripts make,
+// in 4-7s).
 // The URLs of images that could not be gotten or decoded are kept too,
 // so that they are not tried again.
 //
@@ -188,7 +189,7 @@ func imageBytes(img image.Image) int {
 // cached or being decoded already, as for the images of a page that are
 // gotten before it is read, in parallel (as browsers do), so that reading
 // the page, which decodes its images one at a time, finds them decoded
-// (the large photos of bbc.com took most of the 2s of its first read). A
+// (the large photos of a news page can take most of its first read). A
 // page that reads it meanwhile waits for it (see [ImageCache.waitDecoding]).
 // SVG images are not decoded (they are rendered as they are read).
 func (ic *ImageCache) Decode(url string, data []byte) {

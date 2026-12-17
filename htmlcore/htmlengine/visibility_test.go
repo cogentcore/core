@@ -17,10 +17,10 @@ import (
 
 // TestHiddenOverContent tests that elements with visibility: hidden or
 // opacity: 0 do not paint over the content under them (as the dropdown
-// menus of the header of github.com, which are positioned over it),
+// menus of a page header, which are positioned over it),
 func TestHiddenOverContent(t *testing.T) {
 	// and a positioned element without a background (as the particles of
-	// the mascot of github.com, over its image)
+	// an animated illustration, over its image)
 	for _, hide := range []string{"visibility: hidden", "opacity: 0", "background: none"} {
 		b := core.NewBody()
 		ctx := NewContext()
@@ -36,8 +36,8 @@ func TestHiddenOverContent(t *testing.T) {
 
 // TestTranslate tests the translate functions of the transform property:
 // lengths, and percentages of the size of the element itself (as the
-// drawers of pages that are moved out of view, and the labels of
-// github.com that are centered vertically), which do not change the layout.
+// drawers of pages that are moved out of view, and labels that are
+// centered vertically), which do not change the layout.
 func TestTranslate(t *testing.T) {
 	assert.Equal(t, [2]string{"10px", "0"}, func() [2]string { x, y, _ := css.Translate("transform", "translatex(10px)"); return [2]string{x, y} }())
 	assert.Equal(t, [2]string{"0", "-50%"}, func() [2]string {
@@ -71,8 +71,8 @@ func TestTranslate(t *testing.T) {
 }
 
 // TestGridAutoFlowColumn tests that the items of a grid with
-// grid-auto-flow: column (and no row tracks) are in one row (as the
-// activity marquee of github.com).
+// grid-auto-flow: column (and no row tracks) are in one row (as a
+// scrolling marquee).
 func TestGridAutoFlowColumn(t *testing.T) {
 	b := core.NewBody()
 	ctx := NewContext()

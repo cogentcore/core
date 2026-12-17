@@ -70,6 +70,7 @@ func (wb *WidgetBase) AsyncLock() {
 		select {}
 	}
 	wb.Scene.asyncLocked = rc
+	rc.asyncScene.Store(wb.Scene)
 	wb.Scene.setFlag(true, sceneUpdating)
 }
 
@@ -101,6 +102,7 @@ func (wb *WidgetBase) AsyncLockIfShown() bool {
 		return false
 	}
 	wb.Scene.asyncLocked = rc
+	rc.asyncScene.Store(wb.Scene)
 	wb.Scene.setFlag(true, sceneUpdating)
 	return true
 }
@@ -122,6 +124,7 @@ func (wb *WidgetBase) AsyncUnlock() {
 		return
 	}
 	sc.setFlag(false, sceneUpdating)
+	rc.asyncScene.CompareAndSwap(sc, nil)
 	rc.Unlock()
 }
 
@@ -925,9 +928,10 @@ func (wb *WidgetBase) RenderStandardBox() {
 // hovered), the nearest widget that it is in that paints an opaque
 // background (or the top one), which is rendered again for it. It returns
 // nil for other widgets, and for those in the layer of the scene, which is
-// cleared as it is rendered again (see [sceneLayer]).
+// cleared as it is rendered again (see [sceneLayer]), and for those of no
+// box, which paint nothing (as a scrollbar of no width).
 func (wb *WidgetBase) seeThroughRoot() *WidgetBase {
-	if wb.hasFlag(widgetInLayer) || paintsOpaqueBackground(wb) || !wb.inTransparentOverlap() {
+	if wb.hasFlag(widgetInLayer) || wb.Geom.TotalBBox.Empty() || paintsOpaqueBackground(wb) || !wb.inTransparentOverlap() {
 		return nil
 	}
 	for p := wb.parentWidget(); p != nil; p = p.parentWidget() {

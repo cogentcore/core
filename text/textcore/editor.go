@@ -463,7 +463,7 @@ func (ed *Editor) keyInput(e events.Event) {
 		} else {
 			ed.offerComplete()
 		}
-	case keymap.Enter:
+	case keymap.Enter, keymap.Newline:
 		cancelAll()
 		if !e.HasAnyModifier(key.Control, key.Meta) {
 			e.SetHandled()

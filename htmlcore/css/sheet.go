@@ -132,8 +132,8 @@ func parseCSSText(style string) *douceur.Stylesheet {
 
 // unknownGroupingRule matches the start of the block of a grouping
 // at-rule that the parser does not know has rules in it (and parses as
-// declarations, failing at the end of the first rule in it, as for the
-// @container rules in the @layer of the style sheet of github.com), which
+// declarations, failing at the end of the first rule in it, as for
+// @container rules in an @layer), which
 // are parsed as @supports rules, whose rules apply (see addRuleList).
 var unknownGroupingRule = regexp.MustCompile(`@(?:layer|container|scope|starting-style)\b([^;{}]*)\{`)
 

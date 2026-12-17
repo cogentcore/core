@@ -13,8 +13,11 @@ import (
 	"image"
 	"io"
 	"math"
+	"slices"
 	"sync"
 	"time"
+
+	"cogentcore.org/core/base/profile"
 
 	"github.com/asticode/go-astiav"
 )
@@ -252,6 +255,57 @@ func openSourceDecoder(src Source, start time.Duration, audio bool) (*decoder, e
 // openStreams reads the stream info of the inputs, and opens a decoder for
 // their first video stream, and for their first audio stream, if any and
 // audio, with the packets and frames of the inputs.
+// maxVariantHeight is the largest height of the variant of a video stream
+// of several (as of HLS) that is played, unless there is none smaller.
+const maxVariantHeight = 1080
+
+// chooseStreams returns the indexes of the video stream and the audio stream
+// of the given media to play (each -1 if none). Of the variants of a stream (as the
+// programs of an HLS stream, which lists them from any one, as its lowest),
+// the video is the largest one up to [maxVariantHeight] (or the smallest
+// above it), and the audio is that of its variant; otherwise they are the
+// first video and audio streams.
+func chooseStreams(fc *astiav.FormatContext) (videoIndex, audioIndex int) {
+	var video *astiav.Stream
+	better := func(s, than *astiav.Stream) bool {
+		h, th := s.CodecParameters().Height(), than.CodecParameters().Height()
+		if (h <= maxVariantHeight) != (th <= maxVariantHeight) {
+			return h <= maxVariantHeight
+		}
+		if h <= maxVariantHeight {
+			return h > th
+		}
+		return h < th
+	}
+	for _, s := range fc.Streams() {
+		if s.CodecParameters().MediaType() == astiav.MediaTypeVideo && (video == nil || better(s, video)) {
+			video = s
+		}
+	}
+	// the audio of the program of the video, if it is in one
+	for _, p := range fc.Programs() {
+		ss := p.Streams()
+		if video == nil || !slices.ContainsFunc(ss, func(s *astiav.Stream) bool { return s.Index() == video.Index() }) {
+			continue
+		}
+		for _, s := range ss {
+			if s.CodecParameters().MediaType() == astiav.MediaTypeAudio {
+				return video.Index(), s.Index()
+			}
+		}
+	}
+	videoIndex, audioIndex = -1, -1
+	if video != nil {
+		videoIndex = video.Index()
+	}
+	for _, s := range fc.Streams() {
+		if s.CodecParameters().MediaType() == astiav.MediaTypeAudio {
+			return videoIndex, s.Index()
+		}
+	}
+	return videoIndex, audioIndex
+}
+
 func (d *decoder) openStreams(audio bool) error {
 	for _, in := range d.inputs {
 		if err := in.fc.FindStreamInfo(nil); err != nil {
@@ -259,17 +313,19 @@ func (d *decoder) openStreams(audio bool) error {
 		}
 		in.packet = astiav.AllocPacket()
 		in.frame = astiav.AllocFrame()
+		vi, ai := chooseStreams(in.fc)
 		for _, s := range in.fc.Streams() {
 			var target **decodeStream
-			switch s.CodecParameters().MediaType() {
-			case astiav.MediaTypeVideo:
+			switch {
+			case s.Index() == vi:
 				target = &d.video
-			case astiav.MediaTypeAudio:
-				if audio {
-					target = &d.audio
-				}
+			case s.Index() == ai && audio:
+				target = &d.audio
 			}
 			if target == nil || *target != nil {
+				// (as the other variants of a stream, which the demuxer of
+				// HLS otherwise also gets the segments of)
+				s.SetDiscard(astiav.DiscardAll)
 				continue
 			}
 			ds, err := openDecodeStream(s)
@@ -525,12 +581,16 @@ func (d *decoder) sendVideo(sink decodeSink) (bool, error) {
 	}
 
 	// Convert the frame and copy it into a new image, which the sink keeps.
+	cst := time.Now()
 	if err := d.scaler.ScaleFrame(f, d.scaled); err != nil {
 		return false, fmt.Errorf("video: scaling frame: %w", err)
 	}
 	img := image.NewRGBA(image.Rect(0, 0, w, h))
 	if err := d.scaled.Data().ToImage(img); err != nil {
 		return false, fmt.Errorf("video: copying frame: %w", err)
+	}
+	if profile.Profiling {
+		profile.Add("video convert to rgba", time.Since(cst))
 	}
 	return sink.video(Frame{Image: rotateImage(img, d.rotation), Time: t}), nil
 }

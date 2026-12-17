@@ -27,7 +27,7 @@ import (
 // without a new style sheet, or another width of the viewport for its
 // media queries); otherwise all of the rules are matched. Matching the
 // rules is most of the time of reading a page (as about a second for each
-// of the many times that npr.org was read again as it loaded).
+// of the many times that a large page is read again as it loads).
 func (c *Context) ReuseStyles(prev *Context) {
 	c.reuseFrom = prev
 }
@@ -96,8 +96,8 @@ func otherAttrs(n *html.Node) string {
 		}
 		sb.WriteString(a.Key)
 		sb.WriteByte('=')
-		// (escaped, as the srcsets of nytimes.com have lines, which were
-		// other attributes, as their URLs have =)
+		// (escaped, as srcsets can have lines, which were read as other
+		// attributes, as their URLs have =)
 		sb.WriteString(attrEscaper.Replace(a.Val))
 		sb.WriteByte('\n')
 	}
@@ -246,7 +246,7 @@ type deepPlace struct {
 // after an element whose place changes, and those in them, may have other
 // matches. It refines the deep kinds of [Context.placeUses], with which
 // the change of the place of an element made all of the elements in it
-// match again: on nytimes.com, the scripts that added and removed a div at
+// match again: on one page, the scripts that added and removed a div at
 // the end of the body changed whether its #app was the last of its type,
 // which a rule selected another element by, matching its 6500 elements
 // again, for 1s, each time.
@@ -348,8 +348,8 @@ func (c *Context) placeUses() (uses placeKinds) {
 // by combinators of descendants or children (as .b in .a ~ .b .c, and in
 // .a + .b > .c): the elements in an element that one may select may have
 // other matches as the elements before it change. (An element inserted at
-// the start of the body of nytimes.com, by its ad scripts, matched the 6800
-// elements of its #app again, which no such selector selects, as a rule
+// the start of the body by ad scripts matched the 6800 elements of the
+// #app of a page again, which no such selector selects, as a rule
 // had a combinator of siblings followed by one of descendants.)
 func (c *Context) siblingSubjects() []css.KeyMask {
 	var masks []css.KeyMask

@@ -22,8 +22,7 @@ import (
 // element is styled, as the other lengths of CSS (in [css.LengthEnv]), from the
 // size of its container in its last layout: after a layout in which the
 // size of a container changed, the elements in it are styled again and
-// laid out again (as for the screenshots of the platform features of
-// github.com). Before the first layout of a container, they are of the
+// laid out again (as for images sized by container query units). Before the first layout of a container, they are of the
 // viewport, as in CSS for an element that is in no container, or of the
 // size that it had when the page was last read (see
 // [Context.KeepContainerSizes]).
@@ -55,9 +54,9 @@ type containerSizes struct {
 // reads, which is the document that the given context read, read again
 // (as after its scripts change it), to start with the sizes that they had
 // in its last layout, so that the elements in them are styled for those
-// first, not for the viewport until they are laid out (as the panels of
-// repositories of github.com, of font-size: 1cqw, which were shown at
-// the size of the viewport each time that the page was read again).
+// first, not for the viewport until they are laid out (as panels of
+// font-size: 1cqw, which would otherwise be shown at the size of the
+// viewport each time that the page is read again).
 // It can be called as the given context's page is laid out.
 func (c *Context) KeepContainerSizes(prev *Context) {
 	if prev == nil {
@@ -81,8 +80,7 @@ func (c *Context) KeepContainerSizes(prev *Context) {
 // are those of the containers that it is in, which are found with this
 // for each of the elements that it is in, so that with them, the
 // declarations of each were found again for each element in it, and for
-// each of its own (reading volkskrant.nl, of many @container rules, took
-// 30s).
+// each of its own (reading a page of many @container rules took 30s).
 func (c *Context) isContainer(n *html.Node) (container, inline bool) {
 	ds := c.allDeclarations(n)
 	typ := strings.ToLower(declarationIn(ds, "container-type"))
@@ -219,9 +217,9 @@ func (c *Context) containersChanged() {
 // containerMatches returns whether the given element matches the given
 // @container condition: of the width of its nearest container (of that
 // name) in its last layout, as the container query units (see
-// [containerUnits]), or of the viewport before it is laid out, as the
-// spotlight cards of edition.cnn.com, whose aspect ratios were those of
-// the last of their @container rules, which all applied.
+// [containerUnits]), or of the viewport before it is laid out (as for
+// cards whose aspect ratios are set by a series of @container rules,
+// which would otherwise all apply, the last of them winning).
 func (c *Context) containerMatches(n *html.Node, cc *css.ContainerCond) bool {
 	for ; cc != nil; cc = cc.Outer {
 		width := c.mediaWidth()
