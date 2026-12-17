@@ -1314,7 +1314,13 @@ func (tf *TextField) updateCursorPosition() {
 	ms.Sprites.Lock()
 	sp, ok := ms.Sprites.SpriteByNameNoLock(textFieldSpriteName)
 	if ok {
-		sp.EventBBox.Min = TextCursorPoint(tf.charRenderPos(tf.cursorPos))
+		// a moved cursor is drawn again at its new position, which
+		// a window that only draws its sprites again periodically
+		// (or when they change) would otherwise not do
+		if p := TextCursorPoint(tf.charRenderPos(tf.cursorPos)); p != sp.EventBBox.Min {
+			sp.EventBBox.Min = p
+			ms.Sprites.SetModifiedNoLock()
+		}
 	}
 	ms.Sprites.Unlock()
 	// The sprites are removed when the scene is rebuilt or resized,
