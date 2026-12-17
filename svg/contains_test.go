@@ -5,6 +5,8 @@
 package svg_test
 
 import (
+	"image"
+	"image/color"
 	"strings"
 	"testing"
 
@@ -62,4 +64,74 @@ func TestContainsPoint(t *testing.T) {
 	for _, tt := range tests {
 		assert.Equal(t, tt.hit, ContainsPoint(node(tt.name), math32.Vec2(tt.x, tt.y), tol), "%s at %g,%g", tt.name, tt.x, tt.y)
 	}
+}
+
+// TestStrokeContainsPoint tests that a point is on the stroke of a shape
+// only near its outline, by half its stroke width, in its own scale.
+func TestStrokeContainsPoint(t *testing.T) {
+	src := `<svg width="200" height="200" viewBox="0 0 200 200">
+<rect id="rect" x="20" y="20" width="60" height="60" fill="red" stroke="black" stroke-width="10"/>
+<rect id="nostroke" x="120" y="20" width="60" height="60" fill="red" stroke="none"/>
+<g id="group" transform="translate(100,100) scale(0.5)">
+  <rect id="scaled" x="40" y="40" width="80" height="80" fill="green" stroke="black" stroke-width="20"/>
+</g>
+</svg>`
+	sv := NewSVG(math32.Vec2(200, 200))
+	require.NoError(t, sv.ReadXML(strings.NewReader(src)))
+	sv.RenderImage() // styles and bboxes
+	node := func(name string) Node {
+		n := sv.FindNamedElement(name)
+		require.NotNil(t, n, name)
+		return n
+	}
+	const tol = 1
+	tests := []struct {
+		name string
+		x, y float32
+		hit  bool
+	}{
+		{"rect", 20, 50, true},  // on the outline
+		{"rect", 16, 50, true},  // outside it, within half the width
+		{"rect", 24, 50, true},  // inside it, within half the width
+		{"rect", 50, 50, false}, // in the fill
+		{"rect", 12, 50, false}, // beyond half the width and the tolerance
+		{"nostroke", 120, 50, false},
+		{"scaled", 120, 140, true},  // the left edge, at x 100+40/2
+		{"scaled", 125, 140, true},  // within half of the width 20/2 scaled
+		{"scaled", 140, 140, false}, // in the fill
+		{"group", 120, 140, false},  // a group has no stroke of its own
+	}
+	for _, tt := range tests {
+		assert.Equal(t, tt.hit, StrokeContainsPoint(node(tt.name), math32.Vec2(tt.x, tt.y), tol), "%s at (%g, %g)", tt.name, tt.x, tt.y)
+	}
+}
+
+// TestImageColorAt tests the color of the pixel of an image at a point of
+// the drawing, through the transform of its group.
+func TestImageColorAt(t *testing.T) {
+	sv := NewSVG(math32.Vec2(200, 200))
+	sv.Root.ViewBox.Size.Set(200, 200) // the pixels of the drawing
+	gp := NewGroup(sv.Root)
+	gp.SetProperty("transform", "translate(100,0)")
+	im := NewImage(gp)
+	pix := image.NewRGBA(image.Rect(0, 0, 2, 2))
+	pix.Set(0, 0, color.RGBA{255, 0, 0, 255})
+	pix.Set(1, 0, color.RGBA{0, 255, 0, 255})
+	pix.Set(0, 1, color.RGBA{0, 0, 255, 255})
+	pix.Set(1, 1, color.RGBA{255, 255, 255, 255})
+	im.SetImage(pix, 40, 40)
+	im.Pos.Set(10, 10)
+	sv.RenderImage()
+	at := func(x, y float32) color.Color {
+		c, ok := im.ColorAt(math32.Vec2(x, y))
+		if !ok {
+			return nil
+		}
+		return color.RGBAModel.Convert(c)
+	}
+	assert.Equal(t, color.RGBA{255, 0, 0, 255}, at(115, 15))
+	assert.Equal(t, color.RGBA{0, 255, 0, 255}, at(145, 15))
+	assert.Equal(t, color.RGBA{0, 0, 255, 255}, at(115, 45))
+	assert.Nil(t, at(15, 15), "the group moves the image")
+	assert.Nil(t, at(155, 15), "beyond the image")
 }

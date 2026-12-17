@@ -109,6 +109,46 @@ func ContainsPoint(n Node, pt math32.Vector2, tolerance float32) bool {
 	return intersect.Near(p, lpt.X, lpt.Y, d, max(ltol/4, 0.01))
 }
 
+// StrokeContainsPoint returns whether the stroke of the given node paints
+// the given point, in the coordinates of its [NodeBase.BBox], within the
+// given tolerance, as [ContainsPoint] tests it: whether the point is within
+// half the stroke width (plus tolerance) of the outline of a shape with a
+// visible stroke. It is false for a group and for a node that is not a shape
+// (see [NodePath]). The stroke is painted over the fill, so a point that is
+// on the stroke is where the stroke is seen, whatever the fill.
+func StrokeContainsPoint(n Node, pt math32.Vector2, tolerance float32) bool {
+	nb := n.AsNodeBase()
+	if nb.Paint.Off || !nb.Paint.Display {
+		return false
+	}
+	pc := &nb.Paint
+	if pc.Stroke.Color == nil || pc.Stroke.Opacity <= 0 || pc.Stroke.Width.Dots <= 0 {
+		return false
+	}
+	bb := nb.BBox
+	bb.Min.SetSubScalar(tolerance)
+	bb.Max.SetAddScalar(tolerance)
+	if !bb.ContainsPoint(pt) {
+		return false
+	}
+	if _, isGroup := n.(*Group); isGroup {
+		return false
+	}
+	p := NodePath(n)
+	if p == nil {
+		return false
+	}
+	xf := nb.ParentTransform(true)
+	lpt := xf.Inverse().MulPoint(pt)
+	sx, sy := xf.ExtractScale()
+	scale := max(math32.Abs(sx), math32.Abs(sy))
+	if scale == 0 {
+		return false
+	}
+	ltol := tolerance / scale // tolerance in local coordinates
+	return intersect.Near(p, lpt.X, lpt.Y, ltol+0.5*pc.Stroke.Width.Dots, max(ltol/4, 0.01))
+}
+
 // closeSubpaths returns the path with every open subpath closed, as they
 // are filled; it returns p itself if they all are closed.
 func closeSubpaths(p ppath.Path) ppath.Path {
