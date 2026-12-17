@@ -153,6 +153,10 @@ func (rs *Renderer) Stroke(pt *render.Path) {
 	}
 
 	sw := rs.StrokeWidth(pt)
+	// A stroke is always filled by the nonzero rule: its outline overlaps
+	// itself at sharp joins, where an evenodd fill (as of the path, which
+	// the filler shared with the stroker keeps) would leave holes.
+	rs.Raster.SetWinding(true)
 	rs.Raster.SetStroke(
 		math32.ToFixed(sw),
 		math32.ToFixed(sty.Stroke.MiterLimit),
