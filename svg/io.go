@@ -419,7 +419,12 @@ func (sv *SVG) UnmarshalXML(decoder *xml.Decoder, se xml.StartElement) error {
 						} else {
 							path.SetData(attr.Value)
 						}
+					case "path-effect": // a live path effect, whose original-d is not kept
 					default:
+						if pfx := inkscapePrefix(attr.Name.Space); pfx != "" {
+							path.SetProperty(pfx+":"+attr.Name.Local, attr.Value)
+							break
+						}
 						path.SetProperty(attr.Name.Local, attr.Value)
 					}
 				}
@@ -1047,12 +1052,40 @@ var groupAttributes = map[string]bool{"groupmode": true, "label": true, "insensi
 // styleProperties returns the properties that are written in the style
 // attribute: those that are not attributes of their own.
 func styleProperties(properties map[string]any) map[string]any {
-	if !slices.ContainsFunc(slices.Collect(maps.Keys(properties)), func(k string) bool { return groupAttributes[k] }) {
+	if !slices.ContainsFunc(slices.Collect(maps.Keys(properties)), isAttributeProperty) {
 		return properties
 	}
 	sp := maps.Clone(properties)
-	maps.DeleteFunc(sp, func(k string, v any) bool { return groupAttributes[k] })
+	maps.DeleteFunc(sp, func(k string, v any) bool { return isAttributeProperty(k) })
 	return sp
+}
+
+// isAttributeProperty returns whether the property of the given key is
+// written as an attribute of its own, not in the style: those of
+// [groupAttributes], and those of the Inkscape namespaces, whose keys
+// have their prefix (see [inkscapePrefix]).
+func isAttributeProperty(k string) bool {
+	return groupAttributes[k] || prefixedProperty(k)
+}
+
+// prefixedProperty returns whether the property of the given key is an
+// attribute of an Inkscape namespace, with its prefix (sodipodi: or
+// inkscape:), as those of a path are read.
+func prefixedProperty(k string) bool {
+	return strings.HasPrefix(k, "sodipodi:") || strings.HasPrefix(k, "inkscape:")
+}
+
+// inkscapePrefix returns the prefix of the Inkscape namespace of the given
+// name space of an attribute (its URL, or the prefix itself if it is not
+// declared), sodipodi or inkscape, or "" if it is neither.
+func inkscapePrefix(space string) string {
+	switch {
+	case space == "sodipodi" || strings.HasPrefix(space, "http://sodipodi.sourceforge.net/"):
+		return "sodipodi"
+	case space == "inkscape" || strings.HasPrefix(space, "http://www.inkscape.org/namespaces/inkscape"):
+		return "inkscape"
+	}
+	return ""
 }
 
 // InkscapeProperties are property keys that should be prefixed with "inkscape:"
@@ -1088,6 +1121,12 @@ func MarshalXML(n tree.Node, enc *XMLEncoder, setName string) string {
 		if txp, has := properties["transform"]; has {
 			XMLAddAttr(&se.Attr, "transform", reflectx.ToString(txp))
 		}
+		_, isPath := n.(*Path)
+		for _, k := range slices.Sorted(maps.Keys(properties)) {
+			if prefixedProperty(k) && !(isPath && inkscapeArcProperties[k]) {
+				XMLAddAttr(&se.Attr, k, reflectx.ToString(properties[k]))
+			}
+		}
 	} else {
 		for k, v := range properties {
 			sv := reflectx.ToString(v)
@@ -1107,6 +1146,7 @@ func MarshalXML(n tree.Node, enc *XMLEncoder, setName string) string {
 		nm = "path"
 		nd.DataStr = nd.Data.ToSVG()
 		XMLAddAttr(&se.Attr, "d", nd.DataStr)
+		writeInkscapeArc(&se, nd)
 	case *Group:
 		nm = "g"
 		// if strings.HasPrefix(strings.ToLower(n.AsTree().Name), "layer") {
