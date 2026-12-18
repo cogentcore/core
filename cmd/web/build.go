@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"cogentcore.org/core/base/exec"
+	"cogentcore.org/core/base/fsx"
 	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/cmd/config"
 	"cogentcore.org/core/cmd/rendericon"
@@ -187,7 +188,7 @@ func makeIcons(c *config.Config) error {
 			return err
 		}
 	}
-	err = exec.Run("cp", "icon.svg", filepath.Join(odir, "icons", "svg.svg"))
+	err = fsx.CopyFile(filepath.Join(odir, "icons", "svg.svg"), "icon.svg", 0644)
 	if err != nil {
 		return err
 	}

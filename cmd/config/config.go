@@ -174,6 +174,8 @@ type Build struct { //types:add
 	// Output is the directory to output the built app to.
 	// It defaults to the current directory for desktop executables
 	// and "bin/{platform}" for all other platforms and command "pack".
+	// A desktop executable is named after the directory of the app
+	// (see [Config.Executable]), as with go build.
 	Output string `flag:"o,output"`
 
 	// Debug is whether to build/run the app in debug mode, which sets
@@ -297,6 +299,21 @@ func UserFile() string {
 		dir = filepath.Join(home, "AppData", "Roaming")
 	}
 	return filepath.Join(dir, "Cogent Core", "core.toml")
+}
+
+// Executable returns the path of the desktop executable built for the
+// given OS in [Build.Output]: it is named after the current directory
+// (that of the app, after [Build.Dir] is applied), as with go build,
+// not after the output directory, with .exe on Windows (#1503, #1630).
+func (c *Config) Executable(goos string) string {
+	name := "app"
+	if wd, err := os.Getwd(); err == nil {
+		name = filepath.Base(wd)
+	}
+	if goos == "windows" {
+		name += ".exe"
+	}
+	return filepath.Join(c.Build.Output, name)
 }
 
 func (c *Config) OnConfig(cmd string) error {
