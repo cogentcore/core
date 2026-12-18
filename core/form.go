@@ -82,20 +82,43 @@ type ShouldDisplayer interface {
 
 func (fm *Form) WidgetValue() any { return &fm.Struct }
 
+// formShouldShow returns whether the given field of the given parent struct
+// is shown in a [Form], and whether the parent is a [ShouldDisplayer].
+func formShouldShow(parent reflect.Value, field reflect.StructField) (show, isShouldDisplayer bool) {
+	if field.Tag.Get("display") == "-" {
+		return false, false
+	}
+	if ss, ok := reflect.TypeAssert[ShouldDisplayer](reflectx.UnderlyingPointer(parent)); ok {
+		return ss.ShouldDisplay(field.Name), true
+	}
+	return true, false
+}
+
+// numFormFields returns the number of fields of the given struct
+// that a [Form] shows, which, unlike [reflectx.NumAllFields], does not
+// count the fields that are not shown, as with a display:"-" tag (#669).
+func numFormFields(v reflect.Value) int {
+	n := 0
+	reflectx.WalkFields(v,
+		func(parent reflect.Value, field reflect.StructField, value reflect.Value) bool {
+			show, _ := formShouldShow(parent, field)
+			return show
+		},
+		func(parent reflect.Value, parentField *reflect.StructField, field reflect.StructField, value reflect.Value) {
+			n++
+		})
+	return n
+}
+
 func (fm *Form) getStructFields() {
 	var fields keylist.List[string, *structField]
 
 	shouldShow := func(parent reflect.Value, field reflect.StructField) bool {
-		if field.Tag.Get("display") == "-" {
-			return false
-		}
-		if ss, ok := reflect.TypeAssert[ShouldDisplayer](reflectx.UnderlyingPointer(parent)); ok {
+		show, isShouldDisplayer := formShouldShow(parent, field)
+		if isShouldDisplayer {
 			fm.isShouldDisplayer = true
-			if !ss.ShouldDisplay(field.Name) {
-				return false
-			}
 		}
-		return true
+		return show
 	}
 
 	reflectx.WalkFields(reflectx.Underlying(reflect.ValueOf(fm.Struct)),

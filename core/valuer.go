@@ -133,7 +133,7 @@ func toValue(value any, tags reflect.StructTag) Value {
 	case kind == reflect.Bool:
 		return NewSwitch()
 	case kind == reflect.Struct:
-		num := reflectx.NumAllFields(uv)
+		num := numFormFields(uv)
 		if !noInline && (inline || num <= AppearanceSettings.InlineLengths.Struct) {
 			return NewForm().SetInline(true)
 		}
