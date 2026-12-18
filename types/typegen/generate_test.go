@@ -130,3 +130,15 @@ func newConfigs(kvs []configKV) *keylist.List[string, *Config] {
 	}
 	return kl
 }
+
+// TestGenerateUncheckedType tests that a type that is not type checked,
+// here because it is declared twice, does not crash the generator (#1095).
+func TestGenerateUncheckedType(t *testing.T) {
+	c := &Config{
+		InterfaceConfigs: newConfigs([]configKV{{"fmt.Stringer", &Config{AddTypes: true}}}),
+	}
+	assert.NoError(t, cli.SetFromDefaults(c))
+	c.Dir = "./testdata/redecl"
+	c.Output = filepath.Join(t.TempDir(), "typegen.go")
+	assert.NotPanics(t, func() { Generate(c) })
+}
