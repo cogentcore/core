@@ -316,7 +316,10 @@ func (sc *Scene) standardContextMenu(m *Scene, pos image.Point) { //types:add
 				sc.SetFullscreen(true)
 			})
 		}
-		// Only do fullscreen on web
+		NewButton(m).SetText("Snapshot").SetIcon(icons.Screenshot).SetMenu(func(m *Scene, pos image.Point) {
+			sc.snapshotMenu(m)
+		})
+		// Only do fullscreen and snapshots on web
 		if TheApp.Platform() == system.Web {
 			return
 		}

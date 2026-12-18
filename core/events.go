@@ -11,23 +11,18 @@ import (
 	"image/color"
 	"log"
 	"log/slog"
-	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
 	"time"
 
 	"cogentcore.org/core/base/errors"
-	"cogentcore.org/core/base/imagex"
-	"cogentcore.org/core/base/strcase"
 	"cogentcore.org/core/colors/gradient"
 	"cogentcore.org/core/cursors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/math32"
-	"cogentcore.org/core/paint"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/states"
@@ -1645,35 +1640,15 @@ func (em *Events) managerKeyChordEvents(e events.Event) {
 			e.SetHandled()
 		}
 	case keymap.WinSnapshot:
-		img := sc.Renderer.Image()
-		scnm := strings.ReplaceAll(strings.ReplaceAll(strcase.ToKebab(sc.Name), "/", "-"), "•", "-")
-		dstr := time.Now().Format(time.DateOnly + "-" + "15-04-05")
-		bnm := filepath.Join(TheApp.AppDataDir(), "screenshot-"+scnm+"-"+dstr)
-		var sz string
-		if img != nil {
-			sz = fmt.Sprint(img.Bounds().Size())
-			fnm := bnm + ".png"
-			if errors.Log(imagex.Save(img, fnm)) == nil {
-				MessageSnackbar(sc, "Saved screenshot to: "+strings.ReplaceAll(fnm, " ", `\ `)+sz)
+		var saved []string
+		for _, format := range []string{"png", "svg", "pdf"} {
+			if fnm, err := sc.SaveSnapshot(format); err == nil {
+				saved = append(saved, fnm)
 			}
-		} else {
-			MessageSnackbar(sc, "Save screenshot: no render image")
 		}
-		sc.RenderWidget()
-		rend := sc.Painter.RenderDone()
-		svr := paint.NewSVGRenderer(sc.Painter.Size)
-		sv := svr.Render(rend).Source()
-		fnm := bnm + ".svg"
-		errors.Log(os.WriteFile(fnm, sv, 0666))
-		pdr := paint.NewPDFRenderer(sc.Painter.Size, &sc.Painter.Context().Style.UnitContext)
-		pd := pdr.Render(rend).Source()
-		fnm = bnm + ".pdf"
-		errors.Log(os.WriteFile(fnm, pd, 0666))
-
-		sc.SetScene(sc)
-		sc.Update()
-
-		MessageSnackbar(sc, "Saved SVG, PDF screenshots to: "+strings.ReplaceAll(fnm, " ", `\ `)+sz)
+		if len(saved) > 0 {
+			MessageSnackbar(sc, "Saved screenshots to: "+strings.ReplaceAll(strings.Join(saved, ", "), " ", `\ `))
+		}
 		e.SetHandled()
 	case keymap.ZoomIn:
 		win.stepZoom(1)
