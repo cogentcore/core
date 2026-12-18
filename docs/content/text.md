@@ -53,3 +53,21 @@ The `Type` of text provides predefined size values according to the Material 3 s
 	}
 ```
 
+
+## Dynamic text updating
+
+When you change the text of a text widget often, as in a status display or a counter, you can call `UpdateRender` instead of `Update`, which renders the new text without a new layout of the whole scene, so it is much faster (see [[async]] for updating from another goroutine). However, the text only gets the space that it was given in the last layout: by default, just what its text needed then, even if its parent has more room. So if the new text may be longer, you need to reserve the space for it with a minimum size in a [[style]]r:
+
+```Go
+tx := core.NewText(b).SetText("Count: 0")
+tx.Styler(func(s *styles.Style) {
+    s.Min.X.Ch(20) // room for the longer counts, without a new layout
+})
+n := 0
+core.NewButton(b).SetText("Count").OnClick(func(e events.Event) {
+    n += 1234
+    tx.SetText(fmt.Sprintf("Count: %d", n)).UpdateRender()
+})
+```
+
+If you can't know how much space the text will need, call `Update` instead, which lays it out again.
