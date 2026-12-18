@@ -18,10 +18,13 @@ import (
 	"cogentcore.org/core/system"
 	"cogentcore.org/core/system/composer"
 	"cogentcore.org/core/system/driver/base"
+	"github.com/jeandeaual/go-locale"
 	"github.com/oliverbestmann/webgpu/wgpu"
 )
 
 func Init() {
+	// the locale is read from the JVM on Android (#1635)
+	locale.SetRunOnJVM(RunOnJVM)
 	system.OnSystemWindowCreated = make(chan struct{})
 	TheApp.InitGPU()
 	base.Init(TheApp, &TheApp.App)
