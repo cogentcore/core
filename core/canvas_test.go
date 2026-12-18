@@ -10,6 +10,9 @@ import (
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/paint"
+	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/units"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestCanvas(t *testing.T) {
@@ -27,4 +30,24 @@ func TestCanvas(t *testing.T) {
 		pc.Draw()
 	})
 	AssertRender(t, b, "canvas/basic")
+}
+
+// TestCanvasClear tests that Clear in a canvas only clears the canvas,
+// not the other widgets of the scene (#1601).
+func TestCanvasClear(t *testing.T) {
+	b := NewBody()
+	fr := NewFrame(b)
+	fr.Styler(func(s *styles.Style) {
+		s.Background = colors.Uniform(colors.Red)
+		s.Min.Set(units.Dp(50))
+	})
+	cv := NewCanvas(b).SetDraw(func(pc *paint.Painter) {
+		pc.Fill.Color = colors.Uniform(colors.Blue)
+		pc.Clear()
+	})
+	img := RenderImage(b)
+	cb := cv.Geom.ContentBBox
+	fb := fr.Geom.ContentBBox
+	assert.Equal(t, colors.Blue, colors.AsRGBA(img.At(cb.Min.X+5, cb.Min.Y+5)), "the canvas")
+	assert.Equal(t, colors.Red, colors.AsRGBA(img.At(fb.Min.X+5, fb.Min.Y+5)), "the frame")
 }

@@ -496,10 +496,18 @@ func (pc *Painter) SetMask(mask *image.Alpha) error {
 // 	return mask
 // }
 
-// Clear fills the entire image with the current fill color.
+// Clear fills the bounds of the current context, which are the entire
+// image by default, with the current fill color.
 func (pc *Painter) Clear() {
 	src := pc.Fill.Color
-	pc.Render.Add(pimage.NewClear(src, image.Point{}, draw.Src))
+	// only the bounds of the current context are cleared, as for a
+	// canvas widget, not the whole image of the scene (#1601)
+	r := pc.Context().Bounds.Rect.ToRect()
+	if r.Empty() {
+		pc.Render.Add(pimage.NewClear(src, image.Point{}, draw.Src))
+		return
+	}
+	pc.Render.Add(pimage.NewDraw(r, src, nil, r.Min, draw.Src))
 }
 
 // SetPixel sets the color of the specified pixel using the current stroke color.
