@@ -305,6 +305,7 @@ func (a *App) MainLoop() {
 
 // ShowVirtualKeyboard requests the driver to show a virtual keyboard for text input
 func (a *App) ShowVirtualKeyboard(typ styles.VirtualKeyboards) {
+	textEditing.Store(true)
 	err := mobileinit.RunOnJVM(func(vm, jniEnv, ctx uintptr) error {
 		env := (*C.JNIEnv)(unsafe.Pointer(jniEnv)) // not a Go heap pointer
 		C.showKeyboard(env, C.int(int32(typ)))
@@ -348,6 +349,7 @@ func (w *Window) SetTextInput(ti *system.TextInput) {
 
 // HideVirtualKeyboard requests the driver to hide any visible virtual keyboard
 func (a *App) HideVirtualKeyboard() {
+	textEditing.Store(false)
 	if err := mobileinit.RunOnJVM(hideSoftInput); err != nil {
 		log.Fatalf("app: %v", err)
 	}
