@@ -36,6 +36,29 @@ Here is an interactive demo of all scheme colors. For example, try editing the f
 core.NewForm(b).SetStruct(colors.Scheme)
 ```
 
+## Themes
+
+The color scheme has a light and a dark version, and the theme chooses between them: `Auto` (the default) follows the light or dark mode of the operating system, and `Light` and `Dark` always use one of them. Users can change the theme and the primary color that the scheme is made from in the Appearance [[settings]] (in the [[context menu]] of any app), which are saved, so they are used every time that the app runs.
+
+All of the widgets use the colors of the scheme by default, so they all follow the theme; to make your own styles follow it too, use the scheme colors in them, such as `colors.Scheme.Surface` for a background, as described above.
+
+You can change the theme from your app, as in a dark mode switch. `UpdateSettings` applies the settings, saves them, and updates all of the windows:
+
+```Go
+sw := core.NewSwitch(b).SetText("Dark mode")
+sw.SetChecked(core.AppearanceSettings.Theme == core.ThemeDark)
+sw.OnChange(func(e events.Event) {
+    if sw.IsChecked() {
+        core.AppearanceSettings.Theme = core.ThemeDark
+    } else {
+        core.AppearanceSettings.Theme = core.ThemeLight
+    }
+    core.UpdateSettings(sw, core.AppearanceSettings)
+})
+```
+
+To give your app its own colors, set [[doc:core.AppColor]] at the start of `main`, which the scheme is made from (unless the user chose another primary color in their settings, which [[doc:core.ForceAppColor]] prevents).
+
 ## Named colors
 
 You can also use named colors (see the [[#list of named colors]] below):

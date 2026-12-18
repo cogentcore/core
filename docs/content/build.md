@@ -38,6 +38,24 @@ func main() {
 
 For the setup for building for iOS and Android, and running apps in their simulators, see [Mobile](#mobile) below.
 
+## Config file
+
+The `core` command reads the settings of an app from a `core.toml` file in its directory, in the [TOML](https://toml.io) format. All of the settings are optional. The settings of the commands for building (such as `Ldflags`) go in a `[Build]` section, and those of the web platforms in a `[Web]` section. For example:
+
+```toml
+Name = "My App"
+ID = "com.example.myapp"
+About = "My App is an app that does things."
+
+[Build]
+  Ldflags = "-X main.mode=release"
+
+[Web]
+  Styles = ["https://example.com/myfont.css"]
+```
+
+Each setting is also a flag of the commands that use it, with the same name in kebab-case, which overrides the file: for example, `core build -ldflags "-X main.mode=debug"`, and `-styles` for `Styles` in the `[Web]` section. Run a command with `-h` (as in `core build -h`) to see all of its settings and what they do, which are the fields of [[doc:cmd/config.Config]].
+
 ## Mobile
 
 You can build for Android on all desktop platforms, and for iOS on macOS only. The `ID` in the `core.toml` of the app (such as `com.cogent.lists`) is its bundle ID on iOS and its package name on Android. It must be the same in every build, so that a new build replaces the installed app and keeps its data.

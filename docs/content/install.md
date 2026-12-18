@@ -8,6 +8,8 @@ You can complete the three steps below to **install** Cogent Core on your system
 go install cogentcore.org/core@main
 ```
 
+This installs the `core` command in the directory of the programs that Go installs: `$GOBIN` if it is set, or else the `bin` directory of your Go path (`~/go/bin` by default; run `go env GOPATH` to see it). That directory must be on your `PATH` for you to run `core`; if `core` is not found, add it to your `PATH` in the startup file of your shell (such as `~/.zshrc` or `~/.bashrc`), for example with `export PATH="$PATH:$(go env GOPATH)/bin"`.
+
 3. **After** reading the info for your platform below, run the following command to install platform-specific dependencies. You **must** restart your shell/prompt/terminal after running the command.
 
 ```sh
