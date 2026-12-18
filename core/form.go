@@ -6,8 +6,10 @@ package core
 
 import (
 	"fmt"
+	"hash/fnv"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 
 	"cogentcore.org/core/base/keylist"
@@ -165,7 +167,11 @@ func (fm *Form) Init() {
 			if lt, ok := f.field.Tag.Lookup("label"); ok {
 				label = lt
 			}
-			labnm := fmt.Sprintf("label-%s", fieldPath)
+			// the source key re-makes the widgets for a struct with other tags
+			// or docs (another type) for the same field, as they are only
+			// read when the widgets are made (#1098)
+			srcKey := fieldSourceKey(f)
+			labnm := fmt.Sprintf("label-%s-%s", fieldPath, srcKey)
 			// we must have a different name for different types
 			// so that the widget can be re-made for a new type
 			typnm := reflectx.ShortTypeName(f.field.Type)
@@ -181,7 +187,7 @@ func (fm *Form) Init() {
 			// The variant re-makes the widget as another type when the value
 			// is shown differently now, as a slice that has become too long
 			// to be shown inline.
-			valnm := fmt.Sprintf("value-%s-%s%s", fieldPath, typnm, valueVariant(f.value, f.field.Tag))
+			valnm := fmt.Sprintf("value-%s-%s-%s%s", fieldPath, typnm, srcKey, valueVariant(f.value, f.field.Tag))
 			readOnlyTag := f.field.Tag.Get("edit") == "-"
 			def, hasDef := f.field.Tag.Lookup("default")
 
@@ -193,9 +199,6 @@ func (fm *Form) Init() {
 				w.Styler(func(s *styles.Style) {
 					s.SetTextWrap(false)
 				})
-				// TODO: technically we should recompute doc, readOnlyTag,
-				// def, hasDef, etc every time, as this is not fully robust
-				// (see https://github.com/cogentcore/core/issues/1098).
 				doc, _ := types.GetDoc(f.value, f.parent, f.field, label)
 				w.SetTooltip(doc)
 				if hasDef || fm.Modified != nil {
@@ -302,7 +305,7 @@ func (fm *Form) Init() {
 							labelWidget.Update()
 						}
 						f := fm.structFields.At(fieldPath)
-						if fm.isShouldDisplayer || fmt.Sprintf("value-%s-%s%s", fieldPath, typnm, valueVariant(f.value, f.field.Tag)) != valnm {
+						if fm.isShouldDisplayer || fmt.Sprintf("value-%s-%s-%s%s", fieldPath, typnm, srcKey, valueVariant(f.value, f.field.Tag)) != valnm {
 							fm.Update()
 						}
 					})
@@ -319,4 +322,16 @@ func (fm *Form) Init() {
 			})
 		}
 	})
+}
+
+// fieldSourceKey returns a short key for the struct type that has
+// the given field and the tag of the field, which determine its
+// documentation and default, read-only and other tags.
+func fieldSourceKey(f *structField) string {
+	h := fnv.New32a()
+	if f.parent.IsValid() {
+		h.Write([]byte(reflectx.NonPointerType(f.parent.Type()).String()))
+	}
+	h.Write([]byte(f.field.Tag))
+	return strconv.FormatUint(uint64(h.Sum32()), 36)
 }
