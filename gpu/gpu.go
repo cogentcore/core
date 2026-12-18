@@ -9,6 +9,7 @@ package gpu
 import (
 	"fmt"
 	"log"
+	"math"
 	"os"
 	"runtime"
 	"strconv"
@@ -269,35 +270,7 @@ func (gp *GPU) SelectGraphicsGPU(gpus []*wgpu.Adapter) int {
 		}
 	}
 
-	// scoring system has 1 point for discrete and 1 for non-gl backend
-	hiscore := 0
-	best := 0
-	for gi := range n {
-		score := 0
-		props := gpus[gi].GetInfo()
-		if gpuIsBadBackend(props.BackendType) {
-			continue
-		}
-		if props.AdapterType == wgpu.AdapterTypeDiscreteGPU {
-			vnm := actualVendorName(&props)
-			if (runtime.GOOS == "linux" || runtime.GOOS == "windows") && vnm == "nvidia" {
-				if Debug || DebugAdapter {
-					fmt.Println("not selecting discrete nvidia GPU: tends to crash when resizing windows")
-				}
-				score--
-			} else {
-				score++
-			}
-		}
-		if !gpuIsGLdBackend(props.BackendType) {
-			score++
-		}
-		if score > hiscore {
-			hiscore = score
-			best = gi
-		}
-	}
-	return best
+	return bestAdapter(gpus, false)
 }
 
 func (gp *GPU) SelectComputeGPU(gpus []*wgpu.Adapter) int {
@@ -358,20 +331,18 @@ func (gp *GPU) SelectComputeGPU(gpus []*wgpu.Adapter) int {
 		}
 	}
 
-	// scoring system has 1 point for discrete and 1 for non-gl backend
-	hiscore := 0
-	best := 0
-	for gi := range n {
-		score := 0
-		props := gpus[gi].GetInfo()
-		if gpuIsBadBackend(props.BackendType) {
-			continue
-		}
-		if props.AdapterType == wgpu.AdapterTypeDiscreteGPU {
-			score++
-		}
-		if !gpuIsGLdBackend(props.BackendType) {
-			score++
+	return bestAdapter(gpus, true)
+}
+
+// bestAdapter returns the index of the adapter with the highest
+// [adapterScore], or 0 if none of them is usable.
+func bestAdapter(gpus []*wgpu.Adapter, compute bool) int {
+	best, hiscore := 0, math.MinInt
+	for gi, ad := range gpus {
+		props := ad.GetInfo()
+		score := adapterScore(&props, compute, runtime.GOOS)
+		if Debug || DebugAdapter {
+			fmt.Println("gpu: adapter", gi, adapterName(&props), "score:", score)
 		}
 		if score > hiscore {
 			hiscore = score
@@ -379,6 +350,35 @@ func (gp *GPU) SelectComputeGPU(gpus []*wgpu.Adapter) int {
 		}
 	}
 	return best
+}
+
+// adapterScore returns how good the given adapter is to use by default,
+// for graphics or compute on the given GOOS: higher is better.
+// A software (CPU) adapter is always the last choice, as it may not
+// even support a window surface (#1480). For graphics on linux and
+// windows, a discrete NVIDIA GPU comes after an integrated one,
+// as it has been seen to crash when resizing windows (#1247),
+// but it is still much better than a CPU adapter.
+func adapterScore(props *wgpu.AdapterInfo, compute bool, goos string) int {
+	if gpuIsBadBackend(props.BackendType) {
+		return math.MinInt
+	}
+	score := 0
+	switch props.AdapterType {
+	case wgpu.AdapterTypeDiscreteGPU:
+		score = 4
+		if !compute && (goos == "linux" || goos == "windows") && actualVendorName(props) == "nvidia" {
+			score = 2
+		}
+	case wgpu.AdapterTypeIntegratedGPU:
+		score = 3
+	case wgpu.AdapterTypeCPU:
+		score = -4
+	}
+	if gpuIsGLdBackend(props.BackendType) {
+		score--
+	}
+	return score
 }
 
 func gpuIsGLdBackend(bet wgpu.BackendType) bool {
