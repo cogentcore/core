@@ -1604,6 +1604,44 @@ func (em *Events) setAttendImpl(w Widget, sendEvent bool) bool {
 	return true
 }
 
+// selectionCopier is a widget with a text selection that it can copy
+// to the clipboard, as a text editor, returning whether it did.
+type selectionCopier interface {
+	CopySelection() bool
+}
+
+// copySelection copies the selected text in the scene to the clipboard,
+// for a Copy key chord that the widget with the focus (if any) does not
+// handle, as when it has no selection itself: the text selected in texts,
+// or else the selection of a text field or editor, returning whether
+// there was one (#1489).
+func (em *Events) copySelection() bool {
+	sc := em.scene
+	for _, tx := range sc.selectedText {
+		if tx.hasSelection() {
+			tx.copy()
+			return true
+		}
+	}
+	copied := false
+	sc.WidgetWalkDown(func(w Widget, wb *WidgetBase) bool {
+		switch x := w.(type) {
+		case *TextField:
+			if x.hasSelection() && !x.NoEcho {
+				x.copy()
+				copied = true
+			}
+		case selectionCopier:
+			copied = x.CopySelection()
+		}
+		if copied {
+			return tree.Break
+		}
+		return tree.Continue
+	})
+	return copied
+}
+
 // MangerKeyChordEvents handles lower-priority manager-level key events.
 // Mainly tab, shift-tab, and Inspector and Settings.
 // event will be marked as processed if handled here.
@@ -1622,6 +1660,10 @@ func (em *Events) managerKeyChordEvents(e events.Event) {
 	cs := e.KeyChord()
 	kf := keymap.Of(cs)
 	switch kf {
+	case keymap.Copy:
+		if em.copySelection() {
+			e.SetHandled()
+		}
 	case keymap.FocusNext: // tab
 		if em.focusNext() {
 			e.SetHandled()

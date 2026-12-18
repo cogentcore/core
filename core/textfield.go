@@ -1675,9 +1675,12 @@ func (tf *TextField) handleKeyEvents() {
 			tf.cancelComplete()
 			tf.SelectAll()
 		case keymap.Copy:
-			e.SetHandled()
-			tf.cancelComplete()
-			tf.copy()
+			// with no selection, a selection in another widget is copied (#1489)
+			if tf.hasSelection() && !tf.NoEcho {
+				e.SetHandled()
+				tf.cancelComplete()
+				tf.copy()
+			}
 		}
 		if tf.IsReadOnly() || e.IsHandled() {
 			return
