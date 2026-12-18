@@ -84,3 +84,24 @@ func TestSwitchesChange(t *testing.T) {
 		assert.Equal(t, []SwitchItem{{Value: "Go"}, {Value: "C++"}}, selected)
 	})
 }
+
+// TestSwitchesMutexDeselect tests that clicking the selected item of a
+// Mutex Switches keeps it selected, so that SelectedItem is never nil
+// in OnChange (#1291).
+func TestSwitchesMutexDeselect(t *testing.T) {
+	b := NewBody()
+	sw := NewSwitches(b).SetType(SwitchSegmentedButton).SetStrings("Go", "Python", "C++")
+	sw.Mutex = true
+	sw.SelectValue("Go")
+	var selected *SwitchItem
+	sw.OnChange(func(e events.Event) {
+		selected = sw.SelectedItem()
+	})
+	RenderImage(b, Locked(b, func() {
+		sw.Child(0).(Widget).AsWidget().Send(events.Click)
+		if assert.NotNil(t, selected) {
+			assert.Equal(t, "Go", selected.Value)
+		}
+		assert.True(t, sw.Child(0).(*Switch).IsChecked(), "still shown as selected")
+	}))
+}

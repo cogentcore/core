@@ -40,11 +40,13 @@ type Switches struct {
 	Items []SwitchItem
 
 	// Mutex is whether to make the items mutually exclusive
-	// (checking one turns off all the others).
+	// (checking one turns off all the others). As with radio buttons,
+	// the user cannot deselect the selected item, so that
+	// [Switches.SelectedItem] is never nil after one is selected (#1291).
 	Mutex bool
 
-	// AllowNone is whether to allow the user to deselect all items.
-	// It is on by default.
+	// AllowNone is whether to allow the user to deselect all items,
+	// when [Switches.Mutex] is off. It is on by default.
 	AllowNone bool `default:"true"`
 
 	// selectedIndexes are the indexes in [Switches.Items] of the currently
@@ -154,7 +156,7 @@ func (sw *Switches) Init() {
 						} else {
 							sw.selectedIndexes = append(sw.selectedIndexes, i)
 						}
-					} else if sw.AllowNone || len(sw.selectedIndexes) > 1 {
+					} else if (sw.AllowNone && !sw.Mutex) || len(sw.selectedIndexes) > 1 {
 						sw.selectedIndexes = slices.DeleteFunc(sw.selectedIndexes, func(v int) bool { return v == i })
 					}
 					sw.SendChange(e)
