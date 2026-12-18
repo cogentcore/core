@@ -5,6 +5,7 @@
 package core
 
 import (
+	"math"
 	"reflect"
 	"strconv"
 	"strings"
@@ -461,7 +462,7 @@ func (di *DurationInput) Init() {
 			w.SetReadOnly(di.IsReadOnly())
 		})
 		w.OnChange(func(e events.Event) {
-			di.Duration = time.Duration(w.Value * float32(durationUnitsMap[di.Unit]))
+			di.Duration = durationOf(w.Value, durationUnitsMap[di.Unit])
 			di.SendChange()
 		})
 	})
@@ -529,4 +530,18 @@ var durationUnitsMap = map[string]time.Duration{
 // too narrow.
 func timeText(t time.Time) string {
 	return strings.ReplaceAll(t.Format(SystemSettings.TimeFormat()), " ", "\u00a0")
+}
+
+// durationOf returns the duration of the given value of a spinner in the
+// given unit, exactly as it is shown: the value is rounded to the six
+// significant digits that a float32 holds, and the product is computed in
+// float64, so that 1 minute is 1m0s, not 1m0.000002048s (#1566).
+func durationOf(value float32, unit time.Duration) time.Duration {
+	v := float64(value)
+	if v == 0 {
+		return 0
+	}
+	scale := math.Pow(10, 6-math.Ceil(math.Log10(math.Abs(v))))
+	v = math.Round(v*scale) / scale
+	return time.Duration(math.Round(v * float64(unit)))
 }
