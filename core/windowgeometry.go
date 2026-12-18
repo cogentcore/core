@@ -176,38 +176,51 @@ func (ws *windowGeometrySaver) record(win *renderWindow) {
 	wgr.Pos = pos
 	wgr.Size = wsz
 
-	// first get copy of stored data
-	sgs := ws.geometries.Data[cfg]
-	if sgs == nil {
-		sgs = make(map[string]windowGeometries)
-	}
-	var wgs windowGeometries
-	if swgs, ok := sgs[winName]; ok {
-		wgs.Last = swgs.Last
-		wgs.Screens = maps.Clone(swgs.Screens)
-	} else {
-		wgs.Screens = make(map[string]windowGeometry)
-	}
-
-	// then look for current cache data
-	sgsc := ws.cache[cfg]
-	if sgsc == nil {
-		sgsc = make(map[string]windowGeometries)
-	}
-	wgsc, hasCache := sgsc[winName]
-	if hasCache {
-		wgs.Last = wgsc.Last
-		maps.Copy(wgs.Screens, wgsc.Screens)
-	}
+	wgs := ws.current(cfg, winName)
 	wgs.Screens[sc.Name] = wgr
 	wgs.Last = sc.Name
-	sgsc[winName] = wgs
-	ws.cache[cfg] = sgsc
+	ws.setCache(cfg, winName, wgs)
 
 	if DebugSettings.WindowGeometryTrace {
 		log.Printf("WindowGeometry: Record win: %q screen: %q cfg: %q geom: %s", winName, sc.Name, cfg, wgr.String())
 	}
 
+	ws.saveLater()
+	ws.mu.Unlock()
+}
+
+// current returns a copy of the geometries of the given window in the
+// given screen configuration: the saved ones, updated with the cached
+// ones. Call under mutex.
+func (ws *windowGeometrySaver) current(cfg, winName string) windowGeometries {
+	wgs := windowGeometries{Screens: make(map[string]windowGeometry)}
+	if swgs, ok := ws.geometries.Data[cfg][winName]; ok {
+		wgs.Last = swgs.Last
+		wgs.Dialog = swgs.Dialog
+		maps.Copy(wgs.Screens, swgs.Screens)
+	}
+	if wgsc, ok := ws.cache[cfg][winName]; ok {
+		wgs.Last = wgsc.Last
+		wgs.Dialog = wgsc.Dialog
+		maps.Copy(wgs.Screens, wgsc.Screens)
+	}
+	return wgs
+}
+
+// setCache sets the cached geometries of the given window in the given
+// screen configuration. Call under mutex.
+func (ws *windowGeometrySaver) setCache(cfg, winName string, wgs windowGeometries) {
+	sgsc := ws.cache[cfg]
+	if sgsc == nil {
+		sgsc = make(map[string]windowGeometries)
+	}
+	sgsc[winName] = wgs
+	ws.cache[cfg] = sgsc
+}
+
+// saveLater saves the cached geometries after the save delay.
+// Call under mutex.
+func (ws *windowGeometrySaver) saveLater() {
 	if ws.saveTimer == nil {
 		ws.saveTimer = time.AfterFunc(time.Duration(ws.saveDelay), func() {
 			ws.mu.Lock()
@@ -216,7 +229,52 @@ func (ws *windowGeometrySaver) record(win *renderWindow) {
 			ws.mu.Unlock()
 		})
 	}
-	ws.mu.Unlock()
+}
+
+// savesDialogs returns whether the choice of whether the dialogs of values are opened
+// in new windows is saved: not on mobile, where there are no new windows.
+func (ws *windowGeometrySaver) savesDialogs() bool {
+	return !TheApp.Platform().IsMobile() && !DebugSettings.DisableWindowGeometrySaver
+}
+
+// dialogNewWindow returns whether the dialog of a value with the given
+// name opens in a new window, as last chosen by the user (see
+// [windowGeometrySaver.setDialogNewWindow]), and whether there is such a
+// choice: a dialog that has a window geometry for the current screen
+// configuration opens in a new window, unless its Dialog is set.
+func (ws *windowGeometrySaver) dialogNewWindow(name string) (newWindow, ok bool) {
+	if name == "" || !ws.savesDialogs() {
+		return false, false
+	}
+	ws.mu.Lock()
+	defer ws.mu.Unlock()
+	ws.init()
+	errors.Log(ws.geometries.Reload())
+	cfg := screenConfig()
+	name = ws.windowName(name)
+	_, saved := ws.geometries.Data[cfg][name]
+	_, cached := ws.cache[cfg][name]
+	if !saved && !cached {
+		return false, false
+	}
+	return !ws.current(cfg, name).Dialog, true
+}
+
+// setDialogNewWindow saves whether the dialog of a value with the given
+// name opens in a new window, as chosen by the user with Shift-click.
+func (ws *windowGeometrySaver) setDialogNewWindow(name string, newWindow bool) {
+	if name == "" || !ws.savesDialogs() {
+		return
+	}
+	ws.mu.Lock()
+	defer ws.mu.Unlock()
+	ws.init()
+	cfg := screenConfig()
+	name = ws.windowName(name)
+	wgs := ws.current(cfg, name)
+	wgs.Dialog = !newWindow
+	ws.setCache(cfg, name, wgs)
+	ws.saveLater()
 }
 
 // saveCached saves the cached prefs -- called after timer delay,
@@ -335,6 +393,12 @@ func (ws *windowGeometrySaver) restoreAll() {
 type windowGeometries struct {
 	Last    string                    // Last screen
 	Screens map[string]windowGeometry // Screen map
+
+	// Dialog is whether the dialog of a value with the name of the window
+	// is opened in the window of the value, as the user last chose with
+	// Shift-click, instead of in a new window, as it otherwise is when it
+	// has an entry here (see [InitValueButton]).
+	Dialog bool `json:",omitempty"`
 }
 
 // getForScreen returns saved geometry for an active (connected) Screen,
