@@ -91,19 +91,21 @@ core.NewTable(b).SetSlice(&[]language{{"Go", 10}, {"Python", 5}})
 
 ## Column headers
 
-You can show an icon in the header of a column instead of its label, which is then in its tooltip, as for a narrow column:
+You can set the text, icon, and tooltip of the header of each column with a function, which is called after they are set from the field, as for an icon instead of the label of a narrow column (whose label stays in the tooltip):
 
 ```Go
 type email struct {
     Subject     string
     Attachments int
 }
-tb := core.NewTable(b)
-tb.HeaderIcons = map[string]icons.Icon{"Attachments": icons.AttachFile}
-tb.SetSlice(&[]email{{"Hello", 1}, {"Lunch?", 0}})
+core.NewTable(b).SetHeaderFunc(func(field reflect.StructField, header *core.Button) {
+    if field.Name == "Attachments" {
+        header.SetIcon(icons.AttachFile).SetText("")
+    }
+}).SetSlice(&[]email{{"Hello", 1}, {"Lunch?", 0}})
 ```
 
-You can set the text, icon, and tooltip of the header of each column with a function, which is called after they are set from the field, as for labels in the language of the user. The table calls it again whenever it is updated:
+[[doc:core.Table.HeaderIcons]] sets the icons of columns by field name in the same way. The function is also how to show the labels in the language of the user. The table calls it again whenever it is updated:
 
 ```Go
 type language struct {
