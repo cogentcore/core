@@ -81,6 +81,26 @@ func TestLinesChanged(t *testing.T) {
 	assert.Greater(t, inputs, 0)
 }
 
+// TestLinesEditDone tests that EditDone sends a Change event only
+// if the text was edited since the last EditDone (#1088).
+func TestLinesEditDone(t *testing.T) {
+	lns, vid := newTestLines(t, "abc")
+	changes := 0
+	lns.OnChange(vid, func(e events.Event) { changes++ })
+	lns.EditDone()
+	assert.Equal(t, 0, changes)
+	lns.InsertText(textpos.Pos{}, []rune("x"))
+	lns.EditDone()
+	assert.Equal(t, 1, changes)
+	lns.EditDone()
+	assert.Equal(t, 1, changes)
+	// undoing back to the saved state still counts as an edit
+	lns.InsertText(textpos.Pos{}, []rune("y"))
+	lns.Undo()
+	lns.EditDone()
+	assert.Equal(t, 2, changes)
+}
+
 // TestLinesInsertDelete tests inserting text as bytes and lines, regions,
 // and rectangular regions.
 func TestLinesInsertDelete(t *testing.T) {

@@ -210,11 +210,15 @@ func (ls *Lines) IsChanged() bool {
 	return ls.changed
 }
 
-// SetChanged sets the changed flag to given value (e.g., when file saved)
+// SetChanged sets the changed flag to given value (e.g., when file saved).
+// Setting it to true also makes the next [Lines.EditDone] send a Change event.
 func (ls *Lines) SetChanged(changed bool) {
 	ls.Lock()
 	defer ls.Unlock()
 	ls.changed = changed
+	if changed {
+		ls.editPending = true
+	}
 }
 
 // SendChange sends an [event.Change] to the views of this lines,
