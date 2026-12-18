@@ -40,6 +40,7 @@ func (a *App) AddEventListeners() {
 	a.addCompositionListeners()
 	AddEventListener(g.Get("visualViewport"), "resize", a.OnResize)
 	AddEventListener(g, "blur", a.OnBlur)
+	AddEventListener(g.Get("document"), "fullscreenchange", a.OnFullscreenChange)
 	// See https://stackoverflow.com/a/57795495
 	if g.Get("matchMedia").Truthy() {
 		AddEventListener(g.Call("matchMedia", "(prefers-color-scheme: dark)"), "change", a.OnThemeChange)
@@ -312,6 +313,18 @@ func (a *App) OnResize(this js.Value, args []js.Value) any {
 
 func (a *App) OnBlur(this js.Value, args []js.Value) any {
 	a.KeyMods = 0
+	return nil
+}
+
+// OnFullscreenChange is called when the page enters or exits fullscreen,
+// including by the browser, as with the Escape key, so that the fullscreen
+// state of the window stays current (#1536).
+func (a *App) OnFullscreenChange(this js.Value, args []js.Value) any {
+	if a.Win == nil {
+		return nil
+	}
+	fs := js.Global().Get("document").Get("fullscreenElement").Truthy()
+	a.Win.Flgs.SetFlag(fs, system.Fullscreen)
 	return nil
 }
 
