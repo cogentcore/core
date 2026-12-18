@@ -965,3 +965,41 @@ func TestTableScrollSiblings(t *testing.T) {
 		})
 	}
 }
+
+// TestTableAddRowsSiblings tests that a table with siblings in a frame,
+// as in the report of #1256, scrolls to rows added after it is shown,
+// which it did not then.
+func TestTableAddRowsSiblings(t *testing.T) {
+	b := NewBody()
+	b.Styler(func(s *styles.Style) { s.Max.Y.Dp(300) })
+	fr := NewFrame(b)
+	fr.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Grow.Set(1, 0)
+	})
+	sl := []language{{"Go", 0}, {"Python", 1}}
+	tb := NewTable(fr).SetSlice(&sl)
+	other := []language{{"C", 2}}
+	NewTable(fr).SetSlice(&other)
+	NewTextField(fr).SetPlaceholder("Test")
+	RenderImage(b, Locked(b, func() {
+		for i := range 15 {
+			sl = append(sl, language{"Added", 10 + i})
+		}
+		tb.Update()
+	}), func() {
+		b.AsyncLock()
+		bb := tb.ListGrid.Geom.TotalBBox
+		b.AsyncUnlock()
+		pt := bb.Min.Add(bb.Size().Div(2))
+		ev := b.Scene.RenderWindow().SystemWindow.Events()
+		ev.MouseMove(pt)
+		for range 5 {
+			ev.Scroll(pt, math32.Vec2(0, 40), 0)
+			time.Sleep(100 * time.Millisecond)
+		}
+	}, Locked(b, func() {
+		assert.Equal(t, 17, tb.SliceSize, "the added rows")
+		assert.Greater(t, tb.StartIndex, 0, "scrolls to the added rows")
+	}))
+}
