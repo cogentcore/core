@@ -7,7 +7,7 @@ require (
 	github.com/BurntSushi/toml v1.6.0
 	github.com/Masterminds/semver/v3 v3.2.1
 	github.com/adrg/strutil v0.3.1
-	github.com/alecthomas/chroma/v3 v3.1.0
+	github.com/alecthomas/chroma/v3 v3.1.1
 	github.com/andybalholm/cascadia v1.3.3
 	github.com/anthonynsimon/bild v0.14.0
 	github.com/asticode/go-astiav v0.43.0

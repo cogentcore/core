@@ -170,6 +170,7 @@ func (vl *Value) CreateBuffer() error {
 		return nil
 	}
 	vl.Release()
+	vl.checkBufferSize(sz, false)
 
 	buf, err := vl.device.Device.TryCreateBuffer(&wgpu.BufferDescriptor{
 		Size:             uint64(sz),
@@ -260,6 +261,9 @@ func SetValueFrom[E any](vl *Value, from []E) error {
 // Storage variables, as the alignment will not be correct;
 // See [SetDynamicFromBytes].
 func (vl *Value) SetFromBytes(from []byte) error {
+	if vl == nil {
+		panic("gpu: Value.SetFromBytes on a nil Value, as for a variable or value that does not exist (see Vars.ValueByIndex, whose error says which)")
+	}
 	if vl.isDynamic && vl.alignBytes != 1 {
 		err := fmt.Errorf("gpu.Value SetFromBytes %s: Cannot call this on a DynamicOffset Uniform or Storage variable; use SetDynamicValueFrom instead", vl.Name)
 		return errors.Log(err)
@@ -282,6 +286,7 @@ func (vl *Value) SetFromBytes(from []byte) error {
 		return errors.Log(err)
 	}
 	if vl.buffer == nil || vl.AllocSize != tb {
+		vl.checkBufferSize(tb, false)
 		vl.varGroupDirty() // only if tb is different; buffer created in bindGroupEntry so not nil here
 		vl.Release()
 		buf, err := vl.device.Device.TryCreateBufferInit(&wgpu.BufferInitDescriptor{
@@ -479,6 +484,7 @@ func (vl *Value) CreateReadBuffer() error {
 		return nil
 	}
 	vl.ReleaseRead()
+	vl.checkBufferSize(sz, true)
 
 	buf, err := vl.device.Device.TryCreateBuffer(&wgpu.BufferDescriptor{
 		Size:             uint64(sz),

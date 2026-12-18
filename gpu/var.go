@@ -72,6 +72,12 @@ type Var struct {
 	// These are automatically assigned sequentially within Group.
 	Binding int `edit:"-"`
 
+	// BindingSkip is the number of binding numbers to skip after this
+	// variable, which the shader reserves for others, as for the buffers of
+	// a multi-buffer variable that are not used (see [ExpandNBuffs]): the
+	// next variable of the group has the binding number after those.
+	BindingSkip int
+
 	// size in bytes of one element (exclusive of array size).
 	// Note that arrays in Uniform require 16 byte alignment for each element,
 	// so if using arrays, it is best to work within that constraint.

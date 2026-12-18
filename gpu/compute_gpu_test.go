@@ -236,3 +236,32 @@ func TestNumWorkgroups2D(t *testing.T) {
 	nx, ny = NumWorkgroups2D(65, 8, 8)
 	assert.GreaterOrEqual(t, nx*ny*64, 65)
 }
+
+// TestBufferLimits tests that making a buffer larger than the limits of
+// the device, and a pipeline with more storage buffers than it allows,
+// panic with a message that says which variable or pipeline, and why.
+// The limits are lowered on the test device to trigger them.
+func TestBufferLimits(t *testing.T) {
+	ss := newScaleSystem(t, 1)
+	defer ss.release()
+
+	in := ss.in.Values.CurrentValue()
+	in.device.Limits.MaxStorageBufferBindingSize = 64
+	assert.PanicsWithValue(t, `gpu: the Storage buffer of variable "In" needs 400 B, but this GPU device allows at most 64 B (maxStorageBufferBindingSize): use less data, or split it across more variables (as gosl does with //gosl:nbuffs)`, func() {
+		SetValueFrom(in, make([]float32, 100))
+	})
+	require.NoError(t, SetValueFrom(in, make([]float32, 16))) // 64 bytes is ok
+
+	in.device.Limits.MaxBufferSize = 32
+	assert.Panics(t, func() { SetValueFrom(in, make([]float32, 20)) })
+
+	var nilValue *Value
+	assert.PanicsWithValue(t, "gpu: Value.SetFromBytes on a nil Value, as for a variable or value that does not exist (see Vars.ValueByIndex, whose error says which)", func() {
+		SetValueFrom(nilValue, make([]float32, 1))
+	})
+
+	ss.sy.Device().Limits.MaxStorageBuffersPerShaderStage = 1
+	assert.PanicsWithValue(t, `gpu: compute pipeline "scale" uses 2 storage buffers, but this GPU device allows at most 1 per shader (maxStorageBuffersPerShaderStage): use fewer variables in the shader, or fewer buffers for a variable split across buffers (as by gosl with //gosl:nbuffs)`, func() {
+		ss.pl.Config(true)
+	})
+}

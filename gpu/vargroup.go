@@ -233,7 +233,7 @@ func (vg *VarGroup) Config(dev *Device) error {
 		}
 		if vr.Role != Index { // index doesn't count
 			vr.Binding = bnum
-			bnum++
+			bnum += 1 + vr.BindingSkip
 		}
 		if vr.Role == Vertex && vr.Type == Float32Matrix4 { // special case
 			bnum += 3
