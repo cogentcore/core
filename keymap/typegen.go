@@ -19,3 +19,5 @@ func (t *MapsItem) SetDesc(v string) *MapsItem { t.Desc = v; return t }
 // SetMap sets the [MapsItem.Map]:
 // to edit key sequence click button and type new key combination; to edit function mapped to key sequence choose from menu
 func (t *MapsItem) SetMap(v Map) *MapsItem { t.Map = v; return t }
+
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/keymap.Maps", IDName: "maps", Doc: "Maps is a list of [MapsItem]s; users can edit these in their settings.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Methods: []types.Method{{Name: "MarkdownDoc", Doc: "MarkdownDoc generates a markdown table of all the key mappings", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}}})

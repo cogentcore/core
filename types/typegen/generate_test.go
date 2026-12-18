@@ -142,3 +142,22 @@ func TestGenerateUncheckedType(t *testing.T) {
 	c.Output = filepath.Join(t.TempDir(), "typegen.go")
 	assert.NotPanics(t, func() { Generate(c) })
 }
+
+// TestGenerateTrailingDirective tests that a types:add directive at the
+// end of the line of the declaration of a type adds it, for map and
+// other non-struct types as for structs (#972).
+func TestGenerateTrailingDirective(t *testing.T) {
+	c := &Config{}
+	assert.NoError(t, cli.SetFromDefaults(c))
+	c.Dir = "./testdata/trailing"
+	c.Output = filepath.Join(t.TempDir(), "typegen.go")
+	assert.NoError(t, Generate(c))
+	have, err := os.ReadFile(c.Output)
+	assert.NoError(t, err)
+	out := string(have)
+	for _, name := range []string{"Registers", "Num", "Point"} {
+		assert.Contains(t, out, `Name: "cogentcore.org/core/types/typegen/testdata/trailing.`+name+`"`, name)
+	}
+	assert.Contains(t, out, `{Name: "Save"`, "the method of the map type")
+	assert.NotContains(t, out, "trailing.Skipped")
+}

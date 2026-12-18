@@ -456,6 +456,17 @@ func (g *Generator) LoadFromNodeComments(cfg *Config, n ast.Node) (dirs []ctypes
 		}
 		keep = append(keep, c)
 	}
+	// The comment at the end of the line of a type declaration that is
+	// not in a block is in the comment map of the whole declaration, as
+	// it ends on that line, not in that of the type spec, so it is added
+	// from the type spec itself (#972).
+	if ts, ok := n.(*ast.TypeSpec); ok {
+		for _, c := range []*ast.CommentGroup{ts.Doc, ts.Comment} {
+			if c != nil && !slices.Contains(keep, c) {
+				keep = append(keep, c)
+			}
+		}
+	}
 	return LoadFromComments(cfg, keep...)
 }
 
