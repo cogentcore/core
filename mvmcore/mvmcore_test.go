@@ -117,3 +117,23 @@ func TestCodeSymbols(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+// TestEvalIncomplete tests that code being typed, which can panic in the
+// parser of the interpreter (as a package name and a dot with no name
+// after it), gives an error instead of crashing the app (#1454).
+func TestEvalIncomplete(t *testing.T) {
+	var out bytes.Buffer
+	in, err := NewGo(&out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	*interpreterParent = core.NewFrame(core.NewBody())
+	for _, src := range []string{
+		`core.NewButton(b).SetText("Click me!").SetIcon(icons.)`,
+		`core.NewButton(b).SetText("Click me!").SetIcon(icons)`,
+	} {
+		if err := evalRecover(in, src); err == nil {
+			t.Errorf("no error for %s", src)
+		}
+	}
+}
