@@ -806,3 +806,39 @@ func TestScrollDims(t *testing.T) {
 		assert.False(t, fr.ScrollDimToCenter(x, 10))
 	}))
 }
+
+// TestTableShiftClickValueDialog tests that a Shift-click on a value of a
+// table that opens a dialog opens the dialog in a new window, instead of
+// extending the selection of rows, as for a *table.Table in a table of
+// lab, which opens in the same window without Shift.
+func TestTableShiftClickValueDialog(t *testing.T) {
+	type link struct {
+		Name string
+		Lang *language `display:"no-inline"`
+	}
+	b := NewBody()
+	tb := NewTable(b).SetSlice(&[]link{{"a", &language{"Go", 10}}, {"b", &language{"C", 3}}, {"c", &language{"Python", 5}}})
+	RenderImage(b, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		tb.SelectIndexEvent(0, events.SelectOne)
+	}, func() {
+		src := b.Scene.RenderWindow().SystemWindow.Events()
+		b.AsyncLock()
+		n, idxOff := tb.RowWidgetNs()
+		lang := tb.ListGrid.Child(2*n + idxOff + 1).(Widget).AsWidget()
+		assert.Equal(t, true, lang.Property(valueDialogProperty), "%T", lang.This)
+		assert.False(t, lang.hasFlag(widgetValueNewWindow), "the same window without Shift")
+		pt := lang.Geom.ContentBBox.Min.Add(image.Pt(4, 4))
+		b.AsyncUnlock()
+		var shift key.Modifiers
+		shift.SetFlag(true, key.Shift)
+		src.MouseButton(events.MouseDown, events.Left, pt, shift)
+		src.MouseButton(events.MouseUp, events.Left, pt, shift)
+		time.Sleep(300 * time.Millisecond)
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		assert.Equal(t, []int{0}, tb.SelectedIndexesList(reflectx.Ascending), "the selection is the same")
+		assert.True(t, lang.hasFlag(widgetValueNewWindow), "a new window with Shift")
+	})
+}
