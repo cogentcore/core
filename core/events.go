@@ -282,7 +282,46 @@ func (em *Events) handleFocusEvent(e events.Event) {
 			}
 		}
 	}
+	if !e.IsHandled() && tree.IsNil(em.focus) && e.Type() == events.KeyChord && em.scrollUnfocused(keymap.Of(e.KeyChord())) {
+		e.SetHandled()
+	}
 	em.managerKeyChordEvents(e)
+}
+
+// scrollUnfocused scrolls for the given key function, when nothing is
+// focused, as when reading a page: PageUp, PageDown, Home, and End scroll
+// the innermost scrolling frame under the mouse pointer, as in browsers,
+// or else the first one in the body, returning whether one did (#1046).
+func (em *Events) scrollUnfocused(kf keymap.Functions) bool {
+	switch kf {
+	case keymap.PageUp, keymap.PageDown, keymap.Home, keymap.End, keymap.DocHome, keymap.DocEnd:
+	default:
+		return false
+	}
+	scrolls := func(w Widget) bool {
+		fr := AsFrame(w)
+		return fr != nil && fr.HasScroll[math32.Y] && fr.scrollKey(kf)
+	}
+	for i := len(em.mouseInBBox) - 1; i >= 0; i-- {
+		if scrolls(em.mouseInBBox[i]) {
+			return true
+		}
+	}
+	if em.scene.Body == nil {
+		return false
+	}
+	done := false
+	em.scene.Body.WidgetWalkDown(func(w Widget, wb *WidgetBase) bool {
+		if done || !wb.IsDisplayable() {
+			return tree.Break
+		}
+		if scrolls(w) {
+			done = true
+			return tree.Break
+		}
+		return tree.Continue
+	})
+	return done
 }
 
 // capturesMouse returns whether the mouse events of the scene go to it

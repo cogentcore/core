@@ -170,6 +170,9 @@ func (fr *Frame) Init() {
 				}
 				return
 			case keymap.PageDown:
+				if tree.IsNil(em.focus) { // scrolls instead (see [Events.scrollUnfocused])
+					return
+				}
 				proc := false
 				for st := 0; st < TimingSettings.LayoutPageSteps; st++ {
 					if !fr.focusNextChild(true) {
@@ -182,6 +185,9 @@ func (fr *Frame) Init() {
 				}
 				return
 			case keymap.PageUp:
+				if tree.IsNil(em.focus) { // scrolls instead (see [Events.scrollUnfocused])
+					return
+				}
 				proc := false
 				for st := 0; st < TimingSettings.LayoutPageSteps; st++ {
 					if !fr.focusPreviousChild(true) {
