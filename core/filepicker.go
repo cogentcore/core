@@ -755,6 +755,10 @@ type Filename = fsx.Filename
 
 // FileButton represents a [Filename] value with a button
 // that opens a [FilePicker].
+// fileButtonChars is the most characters of the name of the file of a
+// [FileButton], which is elided in the middle to it.
+const fileButtonChars = 38
+
 type FileButton struct {
 	Button
 	Filename string
@@ -778,7 +782,7 @@ func (fb *FileButton) Init() {
 		if fb.Filename == "" {
 			fb.SetText("Select file")
 		} else {
-			fb.SetText(elide.Middle(fb.Filename, 38))
+			fb.SetText(elide.Middle(fb.Filename, fileButtonChars))
 		}
 	})
 	var fp *FilePicker

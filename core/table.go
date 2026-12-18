@@ -295,11 +295,18 @@ func (tb *Table) UpdateMaxWidths() {
 			tb.colMaxWidths[fli] = 0
 			continue
 		}
+		// the width is of the characters shown: a file name is elided in its
+		// button, of a path that can be much longer (#874)
+		isFile := fval.Type() == reflect.TypeFor[Filename]()
 		mxw := 0
 		for rw := range tb.SliceSize {
 			val := tb.sliceElementValue(rw)
 			str := reflectx.ToString(val.FieldByIndex(field.Index).Interface())
-			mxw = max(mxw, len(str))
+			n := utf8.RuneCountInString(str)
+			if isFile {
+				n = min(n, fileButtonChars)
+			}
+			mxw = max(mxw, n)
 		}
 		if mxw != tb.colMaxWidths[fli] {
 			tb.colMaxWidths[fli] = mxw

@@ -1005,3 +1005,27 @@ func TestTableAddRowsSiblings(t *testing.T) {
 		assert.Greater(t, tb.StartIndex, 0, "scrolls to the added rows")
 	}))
 }
+
+// TestTableColumnCharWidths tests that the widths of the columns of strings
+// are of the characters that they show, not the bytes, and for a file
+// name, of its elided name in its button, not of its whole path (#874).
+func TestTableColumnCharWidths(t *testing.T) {
+	type row struct {
+		Name string
+		File Filename
+	}
+	rows := []row{
+		{"ééééé", Filename("/" + strings.Repeat("directory/", 20) + "file.go")},
+		{"abc", "a.go"},
+	}
+	b := NewBody()
+	tb := NewTable(b).SetSlice(&rows)
+	RenderImage(b, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		require.Len(t, tb.colMaxWidths, 2)
+		tb.UpdateMaxWidths() // as after a value is edited
+		assert.Equal(t, 5, tb.colMaxWidths[0], "characters, not bytes")
+		assert.Equal(t, fileButtonChars, tb.colMaxWidths[1], "the elided file name")
+	})
+}
