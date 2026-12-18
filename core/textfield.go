@@ -324,7 +324,7 @@ func (tf *TextField) Init() {
 		}
 		switch e.MouseButton() {
 		case events.Left:
-			tf.setCursorFromPixel(e.Pos(), e.SelectMode())
+			tf.setCursorFromPixel(e.Pos(), tf.clickSelectMode(e))
 		case events.Middle:
 			if !tf.IsReadOnly() {
 				tf.paste()
@@ -357,8 +357,8 @@ func (tf *TextField) Init() {
 	tf.On(events.SlideStart, func(e events.Event) {
 		e.SetHandled()
 		tf.SetState(true, states.Sliding)
-		if tf.selectMode || e.SelectMode() != events.SelectOne { // extend existing select
-			tf.setCursorFromPixel(e.Pos(), e.SelectMode())
+		if sm := tf.clickSelectMode(e); tf.selectMode || sm != events.SelectOne { // extend existing select
+			tf.setCursorFromPixel(e.Pos(), sm)
 		} else {
 			tf.cursorPos = tf.pixelToCursor(e.Pos())
 			if !tf.selectMode {
@@ -1564,6 +1564,18 @@ func (tf *TextField) pixelToCursor(pt image.Point) int {
 
 // setCursorFromPixel finds cursor location from given scene-relative
 // pixel location, and sets current cursor to it, updating selection too.
+// clickSelectMode returns the select mode of the given mouse event for
+// selecting text, which is always [events.SelectOne] for a read-only text
+// field, so that shift or command clicking to select the rows of a table or
+// list does not select the text of its read-only text fields (#1559);
+// their text can still be selected by dragging.
+func (tf *TextField) clickSelectMode(e events.Event) events.SelectModes {
+	if tf.IsReadOnly() {
+		return events.SelectOne
+	}
+	return e.SelectMode()
+}
+
 func (tf *TextField) setCursorFromPixel(pt image.Point, selMode events.SelectModes) {
 	oldPos := tf.cursorPos
 	tf.cursorPos = tf.pixelToCursor(pt)

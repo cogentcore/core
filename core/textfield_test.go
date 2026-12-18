@@ -1069,3 +1069,40 @@ func TestTextFieldContextMenuError(t *testing.T) {
 		assert.NoError(t, tf.error, "cleared")
 	}))
 }
+
+// TestTextFieldReadOnlyShiftClick tests that shift clicking a read-only
+// text field, as when selecting the rows of a table, does not select
+// its text (#1559), while it does for an editable one.
+func TestTextFieldReadOnlyShiftClick(t *testing.T) {
+	b := NewBody()
+	ro := NewTextField(b).SetText("read only text")
+	ro.SetReadOnly(true)
+	ed := NewTextField(b).SetText("editable text")
+	var shift key.Modifiers
+	shift.SetFlag(true, key.Shift)
+	click := func(tf *TextField) func() {
+		return func() {
+			b.AsyncLock()
+			bb := tf.Geom.ContentBBox
+			b.AsyncUnlock()
+			ev := b.Scene.RenderWindow().SystemWindow.Events()
+			for i, x := range []int{2, 60} {
+				var mods key.Modifiers
+				if i == 1 {
+					mods = shift
+				}
+				p := image.Pt(bb.Min.X+x, (bb.Min.Y+bb.Max.Y)/2)
+				ev.MouseButton(events.MouseDown, events.Left, p, mods)
+				ev.MouseButton(events.MouseUp, events.Left, p, mods)
+				// (past the double click interval)
+				time.Sleep(TimingSettings.DoubleClickInterval + 50*time.Millisecond)
+			}
+		}
+	}
+	RenderImage(b, click(ro), click(ed), func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		assert.False(t, ro.hasSelection(), "read only")
+		assert.True(t, ed.hasSelection(), "editable")
+	})
+}
