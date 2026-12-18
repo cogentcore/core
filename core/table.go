@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"cogentcore.org/core/base/labels"
 	"cogentcore.org/core/base/reflectx"
@@ -42,6 +43,14 @@ type Table struct {
 	// their tooltips, as for narrow columns (such as a paperclip for the
 	// number of attachments).
 	HeaderIcons map[string]icons.Icon `copier:"-" display:"-" json:"-" xml:"-"`
+
+	// HeaderFunc, if set, is called with the header button of the column
+	// of each field after its text (the label tag of the field, or its
+	// name as a sentence), its icon (from [Table.HeaderIcons]), and its
+	// tooltip are set, so that it can set them to something else, as for
+	// the labels in the language of the user (#1431). The width of the
+	// column fits the text that it sets.
+	HeaderFunc func(field reflect.StructField, header *Button) `copier:"-" display:"-" json:"-" xml:"-"`
 
 	// SelectedField is the current selection field; initially select value in this field.
 	SelectedField string `copier:"-" display:"-" json:"-" xml:"-"`
@@ -355,10 +364,15 @@ func (tb *Table) makeHeader(p *tree.Plan) {
 						}
 						if ic := tb.HeaderIcons[field.Name]; ic != "" {
 							w.SetIcon(ic).SetText("") // the label is in the tooltip
-							tb.headerWidths[fli] = 2
 						} else {
-							w.SetText(htxt)
-							tb.headerWidths[fli] = len(htxt)
+							w.SetIcon(icons.None).SetText(htxt)
+						}
+						if tb.HeaderFunc != nil {
+							tb.HeaderFunc(field, w)
+						}
+						tb.headerWidths[fli] = utf8.RuneCountInString(w.Text)
+						if w.Icon.IsSet() {
+							tb.headerWidths[fli] += 2
 						}
 						if fli == tb.sortIndex {
 							if tb.sortDescending {

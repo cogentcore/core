@@ -588,6 +588,56 @@ func TestTableHeaderIcons(t *testing.T) {
 	}))
 }
 
+// TestTableHeaderFunc tests setting the text and tooltip of the headers
+// of the columns with [Table.HeaderFunc], as for labels in another
+// language, which can be changed later, and that the icons of
+// [Table.HeaderIcons] are set before it is called (#1431).
+func TestTableHeaderFunc(t *testing.T) {
+	type row struct {
+		Name        string `label:"lang_name"`
+		Rating      int
+		Attachments int
+	}
+	rows := []row{{"Go", 10, 0}, {"Python", 5, 1}}
+	lang := map[string]string{"lang_name": "Nom", "Rating": "Évaluation"}
+	b := NewBody()
+	tb := NewTable(b)
+	tb.HeaderIcons = map[string]icons.Icon{"Attachments": icons.AttachFile}
+	var icon icons.Icon
+	tb.SetHeaderFunc(func(field reflect.StructField, header *Button) {
+		key := field.Name
+		if lbl, ok := field.Tag.Lookup("label"); ok {
+			key = lbl
+		}
+		if tr, ok := lang[key]; ok {
+			header.SetText(tr)
+			header.Tooltip = tr
+		}
+		if field.Name == "Attachments" {
+			icon = header.Icon
+		}
+	})
+	tb.SetSlice(&rows)
+	headers := func() []string {
+		var texts []string
+		for w := range tb.AllWidgets() {
+			if bt, ok := w.(*Button); ok && strings.HasPrefix(bt.Name, "head-") {
+				texts = append(texts, bt.Text+"|"+bt.Tooltip)
+			}
+		}
+		return texts
+	}
+	RenderImage(b, Locked(b, func() {
+		assert.Equal(t, []string{"Nom|Nom", "Évaluation|Évaluation", "|Attachments (click to sort by)"}, headers())
+		assert.Equal(t, icons.AttachFile, icon, "the icon is set before")
+		assert.Equal(t, []int{3, 10, 2}, tb.headerWidths, "the widths of the texts")
+		lang["lang_name"] = "Name"
+		tb.Update()
+	}), Locked(b, func() {
+		assert.Equal(t, "Name|Name", headers()[0], "changed later")
+	}))
+}
+
 // TestTableTimeOneLine checks that the cells of a time column of a table
 // too narrow for it stay one line high, instead of wrapping the time,
 // which made their rows taller than the others.
