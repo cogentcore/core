@@ -44,6 +44,13 @@ func (sh *Shader) OpenFile(fname string) error {
 
 // OpenFileFS loads given WGSL ".wgl" code from file for the Shader.
 func (sh *Shader) OpenFileFS(fsys fs.FS, fname string) error {
+	return sh.OpenFileFSEdit(fsys, fname, nil)
+}
+
+// OpenFileFSEdit loads given WGSL ".wgl" code from file for the Shader,
+// with the given edit function, if not nil, applied to the code after its
+// #include files are included, as [ExpandNBuffs] is by gosl.
+func (sh *Shader) OpenFileFSEdit(fsys fs.FS, fname string, edit func(code string) string) error {
 	if sh.Name == "" {
 		sh.Name = fname
 	}
@@ -51,7 +58,11 @@ func (sh *Shader) OpenFileFS(fsys fs.FS, fname string) error {
 	if errors.Log(err) != nil {
 		return err
 	}
-	return sh.OpenCode(IncludeFS(fsys, filepath.Dir(fname), string(b)))
+	code := IncludeFS(fsys, filepath.Dir(fname), string(b))
+	if edit != nil {
+		code = edit(code)
+	}
+	return sh.OpenCode(code)
 }
 
 // OpenCode loads given WGSL ".wgl" code for the Shader.

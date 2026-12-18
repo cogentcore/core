@@ -20,6 +20,11 @@ type Device struct {
 
 	// queue for device
 	Queue *wgpu.Queue
+
+	// Limits are the limits of the device, as granted when it was made,
+	// which the buffers and pipelines are checked against, as by
+	// [Value.CreateBuffer] and [ComputePipeline.Config].
+	Limits wgpu.Limits
 }
 
 // NewDevice returns a new device for given GPU.
@@ -31,6 +36,7 @@ func NewDevice(gpu *GPU) (*Device, error) {
 	}
 	dev := &Device{Device: wdev}
 	dev.Queue = wdev.GetQueue()
+	dev.Limits = wdev.GetLimits()
 	return dev, nil
 }
 
@@ -73,6 +79,7 @@ func NewComputeDevice(gpu *GPU) (*Device, error) {
 	}
 	dev := &Device{Device: wdev}
 	dev.Queue = wdev.GetQueue()
+	dev.Limits = wdev.GetLimits()
 	return dev, nil
 }
 

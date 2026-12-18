@@ -47,12 +47,19 @@ func NewComputePipeline(name string, sy System) *ComputePipeline {
 // This is a convenience method for standard case where there is
 // one shader program per pipeline.
 func NewComputePipelineShaderFS(fsys fs.FS, fname string, sy *ComputeSystem) *ComputePipeline {
+	return NewComputePipelineShaderFSEdit(fsys, fname, sy, nil)
+}
+
+// NewComputePipelineShaderFSEdit is [NewComputePipelineShaderFS] with the
+// given edit function, if not nil, applied to the shader code after its
+// #include files are included, as [ExpandNBuffs] is by gosl.
+func NewComputePipelineShaderFSEdit(fsys fs.FS, fname string, sy *ComputeSystem, edit func(code string) string) *ComputePipeline {
 	name, _ := fsx.ExtSplit(path.Base(fname))
 	pl := &ComputePipeline{}
 	pl.Name = name
 	pl.System = sy
 	sh := pl.AddShader(name)
-	errors.Log(sh.OpenFileFS(fsys, fname))
+	errors.Log(sh.OpenFileFSEdit(fsys, fname, edit))
 	pl.AddEntry(sh, ComputeShader, "main")
 	sy.ComputePipelines[pl.Name] = pl
 	return pl
@@ -191,6 +198,7 @@ func (pl *ComputePipeline) Config(rebuild bool) error {
 		}
 		pl.releasePipeline() // starting over: note: requires keeping shaders around
 	}
+	pl.checkStorageBuffers()
 	play, err := pl.bindLayout(pl.VarsUsed...)
 	if errors.Log(err) != nil {
 		return err
