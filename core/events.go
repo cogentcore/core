@@ -254,8 +254,14 @@ func (em *Events) handleFocusEvent(e events.Event) {
 			em.prevFocus = nil
 		}
 	}
-	if !tree.IsNil(em.focus) {
-		for k := range em.focus.AsTree().Ancestors() {
+	// with nothing focused, the event goes to the body of the scene,
+	// so that its handlers, as of key chords, still get it (#1507)
+	target := em.focus
+	if tree.IsNil(target) && em.scene.Body != nil && e.Type() == events.KeyChord {
+		target = em.scene.Body
+	}
+	if !tree.IsNil(target) {
+		for k := range target.AsTree().Ancestors() {
 			wb := AsWidget(k)
 			if !wb.IsDisplayable() {
 				break
@@ -266,10 +272,10 @@ func (em *Events) handleFocusEvent(e events.Event) {
 			}
 		}
 		if !e.IsHandled() {
-			em.focus.AsWidget().HandleEvent(e)
+			target.AsWidget().HandleEvent(e)
 		}
 		if !e.IsHandled() {
-			for k := range em.focus.AsTree().Ancestors() {
+			for k := range target.AsTree().Ancestors() {
 				wb := AsWidget(k)
 				if !wb.IsDisplayable() {
 					break

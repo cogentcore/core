@@ -14,6 +14,7 @@ import (
 
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/keymap"
+	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -113,5 +114,21 @@ func TestRepeatClick(t *testing.T) {
 		time.Sleep(100 * time.Millisecond)
 	}, Locked(b, func() {
 		assert.Equal(t, after, sp.Value, "stopped by the release")
+	}))
+}
+
+// TestKeyChordNoFocus tests that the key chord handlers of the body get
+// key chords when nothing is focused (#1507).
+func TestKeyChordNoFocus(t *testing.T) {
+	b := NewBody()
+	NewText(b).SetText("Hello")
+	first, final := 0, 0
+	b.OnFirst(events.KeyChord, func(e events.Event) { first++ })
+	b.OnKeyChord(func(e events.Event) { final++ })
+	RenderImage(b, Locked(b, func() {
+		require.True(t, tree.IsNil(b.Scene.Events.focus))
+		b.Scene.Events.handleEvent(events.NewKey(events.KeyChord, 'f', 0, 0))
+		assert.Equal(t, 1, first)
+		assert.Equal(t, 1, final)
 	}))
 }
