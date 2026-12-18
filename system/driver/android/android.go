@@ -93,6 +93,7 @@ func callMain(mainPC uintptr) {
 		os.Setenv(name, C.GoString(C.getenv(n)))
 		C.free(unsafe.Pointer(n))
 	}
+	setHomeEnv()
 
 	// Set timezone.
 	//
