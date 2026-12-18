@@ -6,6 +6,7 @@ package core
 
 import (
 	"fmt"
+	"slices"
 	"sync"
 
 	"cogentcore.org/core/base/keylist"
@@ -65,18 +66,21 @@ func (sm *stages) list() []*Stage {
 	return sts
 }
 
-// uniqueName returns unique name for given item
+// uniqueName returns a name for the given item that is not that of
+// another stage: with a number that is not in use, as the length of the
+// stack can be that of another stage after stages are deleted, whose
+// stage would be replaced (as of other snackbars, which are shown at the
+// same time).
 func (sm *stages) uniqueName(nm string) string {
-	ctr := 0
-	for _, key := range sm.stack.Keys {
-		if key == nm {
-			ctr++
+	if _, ok := sm.stack.IndexByKeyTry(nm); !ok {
+		return nm
+	}
+	for i := sm.stack.Len(); ; i++ {
+		unm := fmt.Sprintf("%s-%d", nm, i)
+		if _, ok := sm.stack.IndexByKeyTry(unm); !ok {
+			return unm
 		}
 	}
-	if ctr > 0 {
-		return fmt.Sprintf("%s-%d", nm, sm.stack.Len())
-	}
-	return nm
 }
 
 // push pushes a new Stage to top, under Write lock
@@ -110,6 +114,9 @@ func (sm *stages) deleteStage(st *Stage) bool {
 	}
 	if !got {
 		return false
+	}
+	if st.Type == SnackbarStage {
+		sm.stackSnackbars()
 	}
 	// After closing a full window stage on web, the top stage behind
 	// needs to be rerendered, or else nothing will show up.
@@ -313,4 +320,42 @@ func (sm *stages) runDeferred() {
 			st.popups.runDeferred()
 		}
 	}
+}
+
+// snackbarGap is the space between snackbars, and below the bottom one,
+// in dots.
+const snackbarGap = 10
+
+// stackSnackbars positions the snackbars of the stages, which are shown
+// at the same time: the newest one is at the bottom of its main scene,
+// with the older ones above it, and the oldest ones that do not fit in
+// the scene are deleted. Call under the lock of the stages.
+func (sm *stages) stackSnackbars() {
+	var snacks []*Stage
+	for _, st := range sm.stack.Values {
+		if st.Type == SnackbarStage && st.Scene != nil && st.Main != nil && st.Main.Scene != nil {
+			snacks = append(snacks, st)
+		}
+	}
+	if len(snacks) == 0 {
+		return
+	}
+	b := snacks[0].Main.Scene.SceneGeom.Bounds()
+	y := b.Max.Y
+	for i := len(snacks) - 1; i >= 0; i-- {
+		st := snacks[i]
+		geom := &st.Scene.SceneGeom
+		y -= geom.Size.Y + snackbarGap
+		if y < b.Min.Y && i < len(snacks)-1 { // the oldest ones do not fit
+			for _, old := range snacks[:i+1] {
+				if j := slices.Index(sm.stack.Values, old); j >= 0 {
+					sm.stack.DeleteByIndex(j, j+1)
+				}
+				old.delete()
+			}
+			break
+		}
+		geom.Pos.Y = y
+	}
+	sm.setModified()
 }
