@@ -38,18 +38,13 @@ type Table struct {
 	// TableStyler is an optional styling function for table items.
 	TableStyler TableStyler `copier:"-" json:"-" xml:"-"`
 
-	// HeaderIcons are icons shown in the headers of the columns of the
-	// fields with the given names instead of their labels, which are in
-	// their tooltips, as for narrow columns (such as a paperclip for the
-	// number of attachments).
-	HeaderIcons map[string]icons.Icon `copier:"-" display:"-" json:"-" xml:"-"`
-
 	// HeaderFunc, if set, is called with the header button of the column
 	// of each field after its text (the label tag of the field, or its
-	// name as a sentence), its icon (from [Table.HeaderIcons]), and its
-	// tooltip are set, so that it can set them to something else, as for
-	// the labels in the language of the user (#1431). The width of the
-	// column fits the text that it sets.
+	// name as a sentence) and its tooltip (the label and the docs of the
+	// field) are set, so that it can set them, and an icon, to something
+	// else: as for the labels in the language of the user (#1431), or an
+	// icon instead of the label of a narrow column, whose label is still
+	// in its tooltip. The width of the column fits what it sets.
 	HeaderFunc func(field reflect.StructField, header *Button) `copier:"-" display:"-" json:"-" xml:"-"`
 
 	// SelectedField is the current selection field; initially select value in this field.
@@ -362,11 +357,7 @@ func (tb *Table) makeHeader(p *tree.Plan) {
 						if ok && doc != "" {
 							w.Tooltip += ": " + doc
 						}
-						if ic := tb.HeaderIcons[field.Name]; ic != "" {
-							w.SetIcon(ic).SetText("") // the label is in the tooltip
-						} else {
-							w.SetIcon(icons.None).SetText(htxt)
-						}
+						w.SetIcon(icons.None).SetText(htxt)
 						if tb.HeaderFunc != nil {
 							tb.HeaderFunc(field, w)
 						}

@@ -559,7 +559,8 @@ func TestTableSliceTags(t *testing.T) {
 }
 
 // TestTableHeaderIcons tests showing an icon in the header of a column
-// instead of its label, which is in its tooltip.
+// instead of its label, with [Table.HeaderFunc], whose label is then
+// still in its tooltip.
 func TestTableHeaderIcons(t *testing.T) {
 	type row struct {
 		Name        string
@@ -568,7 +569,11 @@ func TestTableHeaderIcons(t *testing.T) {
 	rows := []row{{"a", 1}, {"b", 0}}
 	b := NewBody()
 	tb := NewTable(b)
-	tb.HeaderIcons = map[string]icons.Icon{"Attachments": icons.AttachFile}
+	tb.SetHeaderFunc(func(field reflect.StructField, header *Button) {
+		if field.Name == "Attachments" {
+			header.SetIcon(icons.AttachFile).SetText("")
+		}
+	})
 	tb.SetSlice(&rows)
 	RenderImage(b, Locked(b, func() {
 		var head, name *Button
@@ -588,10 +593,10 @@ func TestTableHeaderIcons(t *testing.T) {
 	}))
 }
 
-// TestTableHeaderFunc tests setting the text and tooltip of the headers
-// of the columns with [Table.HeaderFunc], as for labels in another
-// language, which can be changed later, and that the icons of
-// [Table.HeaderIcons] are set before it is called (#1431).
+// TestTableHeaderFunc tests setting the text, tooltip, and icon of the
+// headers of the columns with [Table.HeaderFunc], as for labels in
+// another language, which can be changed later, and the widths of the
+// columns for them (#1431).
 func TestTableHeaderFunc(t *testing.T) {
 	type row struct {
 		Name        string `label:"lang_name"`
@@ -602,8 +607,6 @@ func TestTableHeaderFunc(t *testing.T) {
 	lang := map[string]string{"lang_name": "Nom", "Rating": "Évaluation"}
 	b := NewBody()
 	tb := NewTable(b)
-	tb.HeaderIcons = map[string]icons.Icon{"Attachments": icons.AttachFile}
-	var icon icons.Icon
 	tb.SetHeaderFunc(func(field reflect.StructField, header *Button) {
 		key := field.Name
 		if lbl, ok := field.Tag.Lookup("label"); ok {
@@ -614,7 +617,7 @@ func TestTableHeaderFunc(t *testing.T) {
 			header.Tooltip = tr
 		}
 		if field.Name == "Attachments" {
-			icon = header.Icon
+			header.SetIcon(icons.AttachFile).SetText("")
 		}
 	})
 	tb.SetSlice(&rows)
@@ -629,7 +632,6 @@ func TestTableHeaderFunc(t *testing.T) {
 	}
 	RenderImage(b, Locked(b, func() {
 		assert.Equal(t, []string{"Nom|Nom", "Évaluation|Évaluation", "|Attachments (click to sort by)"}, headers())
-		assert.Equal(t, icons.AttachFile, icon, "the icon is set before")
 		assert.Equal(t, []int{3, 10, 2}, tb.headerWidths, "the widths of the texts")
 		lang["lang_name"] = "Name"
 		tb.Update()

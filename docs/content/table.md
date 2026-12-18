@@ -105,7 +105,7 @@ core.NewTable(b).SetHeaderFunc(func(field reflect.StructField, header *core.Butt
 }).SetSlice(&[]email{{"Hello", 1}, {"Lunch?", 0}})
 ```
 
-[[doc:core.Table.HeaderIcons]] sets the icons of columns by field name in the same way. The function is also how to show the labels in the language of the user. The table calls it again whenever it is updated:
+The function is also how to show the labels in the language of the user. The table calls it again whenever it is updated:
 
 ```Go
 type language struct {
