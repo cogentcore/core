@@ -108,6 +108,11 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 
 // Screen gets the screen of the window, computing various window parameters.
 func (w *Window) Screen() *system.Screen {
+	if len(TheApp.Screens) == 0 {
+		// the screens can be gone for a while, as when switching
+		// remote desktop sessions on Windows (#1467)
+		return w.lastScreen()
+	}
 	if w == nil || w.Glw == nil {
 		return TheApp.Screens[0]
 	}
@@ -127,7 +132,7 @@ func (w *Window) Screen() *system.Screen {
 	}
 	sc = w.GetScreenOverlap()
 	if sc == nil {
-		return nil
+		return w.lastScreen()
 	}
 	// if monitorDebug {
 	// 	log.Printf("ScreenDebug: desktop.Window.GetScreenOverlap: %v: got screen: %v\n", w.Nm, sc.Name)
@@ -141,6 +146,30 @@ setScreen:
 	w.DevicePixelRatio = sc.DevicePixelRatio
 	if w.LogDPI == 0 {
 		w.LogDPI = sc.LogicalDPI
+	}
+	w.GeomMu.Unlock()
+	return sc
+}
+
+// lastScreen returns a screen with the parameters of the screen that
+// the window was last on, for when there are no screens.
+func (w *Window) lastScreen() *system.Screen {
+	sc := &system.Screen{Name: "none", DevicePixelRatio: 1, LogicalDPI: 160, PhysicalDPI: 160}
+	if w == nil {
+		return sc
+	}
+	w.Mu.Lock()
+	sc.Name = w.ScreenWindow
+	if w.PhysDPI > 0 {
+		sc.PhysicalDPI = w.PhysDPI
+	}
+	w.Mu.Unlock()
+	w.GeomMu.Lock()
+	if w.DevicePixelRatio > 0 {
+		sc.DevicePixelRatio = w.DevicePixelRatio
+	}
+	if w.LogDPI > 0 {
+		sc.LogicalDPI = w.LogDPI
 	}
 	w.GeomMu.Unlock()
 	return sc
