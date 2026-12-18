@@ -33,6 +33,10 @@ type DiffSelectData struct {
 
 	// undo records for ALineMap
 	LineMapUndo [][]int
+
+	// Applied are the indexes of the diffs applied, in the order they
+	// were applied, which are undone with the edits.
+	Applied []int
 }
 
 // SetStringLines sets the data from given lines of strings
@@ -42,6 +46,7 @@ type DiffSelectData struct {
 func (ds *DiffSelectData) SetStringLines(s []string) {
 	ds.Orig = s
 	ds.Edit = slices.Clone(s)
+	ds.Undos, ds.EditUndo, ds.LineMapUndo, ds.Applied = nil, nil, nil, nil
 	nl := len(s)
 	ds.LineMap = make([]int, nl)
 	for i := range ds.LineMap {
@@ -65,6 +70,9 @@ func (ds *DiffSelectData) Undo() bool {
 	ds.LineMapUndo = ds.LineMapUndo[:n-1]
 	ds.Edit = ds.EditUndo[n-1]
 	ds.EditUndo = ds.EditUndo[:n-1]
+	if na := len(ds.Applied); na > 0 {
+		ds.Applied = ds.Applied[:na-1]
+	}
 	return true
 }
 
@@ -135,16 +143,28 @@ func (ds *DiffSelected) SetStringLines(astr, bstr []string) {
 	ds.Diffs = DiffLines(astr, bstr)
 }
 
-// AtoB applies given diff index from A to B
-func (ds *DiffSelected) AtoB(idx int) {
-	op := DiffOpReverse(ds.Diffs[idx])
-	ds.B.SaveUndo(op)
-	ApplyOneDiff(op, &ds.B.Edit, ds.A.Orig, ds.B.LineMap)
+// AtoB applies given diff index from A to B, returning whether it did:
+// a diff that is already applied, or of equal lines, is not.
+func (ds *DiffSelected) AtoB(idx int) bool {
+	return ds.B.apply(idx, DiffOpReverse(ds.Diffs[idx]), ds.A.Orig)
 }
 
-// BtoA applies given diff index from B to A
-func (ds *DiffSelected) BtoA(idx int) {
-	op := ds.Diffs[idx]
-	ds.A.SaveUndo(op)
-	ApplyOneDiff(op, &ds.A.Edit, ds.B.Orig, ds.A.LineMap)
+// BtoA applies given diff index from B to A, returning whether it did:
+// a diff that is already applied, or of equal lines, is not.
+func (ds *DiffSelected) BtoA(idx int) bool {
+	return ds.A.apply(idx, ds.Diffs[idx], ds.B.Orig)
+}
+
+// apply applies the given diff of the given index to the edits, from
+// the given original lines of the other side, unless it is already
+// applied (which would apply it twice, #1721) or of equal lines,
+// returning whether it did.
+func (ds *DiffSelectData) apply(idx int, op difflib.OpCode, other []string) bool {
+	if op.Tag == 'e' || slices.Contains(ds.Applied, idx) {
+		return false
+	}
+	ds.SaveUndo(op)
+	ds.Applied = append(ds.Applied, idx)
+	ApplyOneDiff(op, &ds.Edit, other, ds.LineMap)
+	return true
 }
