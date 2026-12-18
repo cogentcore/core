@@ -504,9 +504,10 @@ func (ct *Content) SetContent(content fs.FS) *Content {
 // OpenEvent opens the page with the given URL and updates the display.
 // If no pages correspond to the URL, it is opened in the default browser.
 // This version is for widget event cases, where the keyboard modifiers
-// are used to control the way the page is opened: Ctrl/Meta = new tab.
+// are used to control the way the page is opened: Ctrl/Meta = new tab,
+// as is a click with the middle mouse button, as in browsers (#1111).
 func (ct *Content) OpenEvent(url string, e events.Event) *Content {
-	if e == nil || !e.HasAnyModifier(key.Control, key.Meta) {
+	if e == nil || !(e.HasAnyModifier(key.Control, key.Meta) || e.MouseButton() == events.Middle) {
 		return ct.Open(url)
 	}
 	if ct.tabs == nil {

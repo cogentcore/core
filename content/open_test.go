@@ -5,6 +5,7 @@
 package content
 
 import (
+	"image"
 	"io"
 	"testing"
 	"testing/fstest"
@@ -154,6 +155,10 @@ func TestOpen(t *testing.T) {
 		mods.SetFlag(true, key.Control)
 		ct.OpenEvent("alpha", events.NewKey(events.KeyChord, 0, 0, mods))
 		assert.Equal(t, n+1, ct.tabs.NumTabs(), "a new tab")
+		ct.OpenEvent("alpha", events.NewMouse(events.MouseUp, events.Middle, image.Point{}, 0))
+		assert.Equal(t, n+2, ct.tabs.NumTabs(), "a new tab for a middle click (#1111)")
+		ct.OpenEvent("alpha", events.NewMouse(events.MouseUp, events.Left, image.Point{}, 0))
+		assert.Equal(t, n+2, ct.tabs.NumTabs(), "no new tab for a left click")
 		ct.OpenEvent("beta", nil)
 	}), heldOpen(ct, func() {
 		assert.Equal(t, "beta", ct.current.Page.URL)
