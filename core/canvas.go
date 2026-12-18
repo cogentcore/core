@@ -43,9 +43,11 @@ func (c *Canvas) Render() {
 	c.painter = &c.Scene.Painter
 	sty := styles.NewPaint()
 	sty.Transform = math32.Translate2D(c.Geom.Pos.Content.X, c.Geom.Pos.Content.Y).Scale(sz.X, sz.Y)
-	// the canvas is clipped to its content box, so that its drawing,
-	// including Clear, does not affect other widgets (#1601)
-	c.painter.PushContext(sty, render.NewBoundsRect(c.Geom.ContentBBox, sides.Floats{}))
+	// the canvas is clipped to its box, so that its drawing, including
+	// Clear, does not affect other widgets (#1601); its whole box, with
+	// its padding, so that the strokes along the edges of its content
+	// are not cut in half
+	c.painter.PushContext(sty, render.NewBoundsRect(c.Geom.TotalBBox, sides.Floats{}))
 	c.painter.VectorEffect = ppath.VectorEffectNonScalingStroke
 	c.Draw(c.painter)
 	c.painter.PopContext()
