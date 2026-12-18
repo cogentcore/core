@@ -59,6 +59,11 @@ func TestNewFileInfo(t *testing.T) {
 
 	assert.True(t, info(t, filepath.Join(dir, ".hidden")).IsHidden())
 
+	// SQL files are SQL code (#1419)
+	fi, _ = NewFileInfo(filepath.Join(dir, "q.sql"))
+	assert.Equal(t, SQL, fi.Known)
+	assert.Equal(t, Code, fi.Cat)
+
 	// a missing file is an error, but the type is set from the name
 	fi, err := NewFileInfo(filepath.Join(dir, "missing.go"))
 	assert.Error(t, err)
