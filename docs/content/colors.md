@@ -141,6 +141,8 @@ fr.Styler(func(s *styles.Style) {
 })
 ```
 
+A background image fills the box of its widget by default. Set `s.ObjectFit` to fit it otherwise, as by [[doc:styles.FitCover]] or [[doc:styles.FitNone]] for its own size, and `s.ObjectPosition` to move it in the box.
+
 ## List of named colors
 
 ```Go

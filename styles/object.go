@@ -51,6 +51,8 @@ func ObjectSizeFromFit(fit ObjectFits, obj, box math32.Vector2) math32.Vector2 {
 	switch fit {
 	case FitFill:
 		return box
+	case FitNone:
+		return obj
 	case FitContain, FitScaleDown:
 		if oar >= bar {
 			// if we have a higher x:y than them, x is our limiting size
