@@ -6,6 +6,7 @@ package core
 
 import (
 	"image"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -841,4 +842,36 @@ func TestTableShiftClickValueDialog(t *testing.T) {
 		assert.Equal(t, []int{0}, tb.SelectedIndexesList(reflectx.Ascending), "the selection is the same")
 		assert.True(t, lang.hasFlag(widgetValueNewWindow), "a new window with Shift")
 	})
+}
+
+type TableDeep struct {
+	Deep int
+}
+
+type TableMid struct {
+	Mid int
+	TableDeep
+}
+
+type tableNested struct {
+	Name string
+	TableMid
+}
+
+// TestTableNestedEmbed tests a table of structs that embed a struct
+// that embeds another struct (#1338).
+func TestTableNestedEmbed(t *testing.T) {
+	b := NewBody()
+	sl := []tableNested{{Name: "a", TableMid: TableMid{Mid: 2, TableDeep: TableDeep{Deep: 3}}}}
+	tb := NewTable(b).SetSlice(&sl)
+	RenderImage(b, Locked(b, func() {
+		var names []string
+		var values []any
+		for _, f := range tb.visibleFields {
+			names = append(names, f.Name)
+			values = append(values, reflect.ValueOf(sl[0]).FieldByIndex(f.Index).Interface())
+		}
+		assert.Equal(t, []string{"Name", "Mid", "Deep"}, names)
+		assert.Equal(t, []any{"a", 2, 3}, values)
+	}))
 }

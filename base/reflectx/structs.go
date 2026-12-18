@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"log/slog"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -22,6 +23,8 @@ import (
 //
 // It passes the current parent struct, current [reflect.StructField],
 // and current field value to the given should and walk functions.
+// The walk function also gets the embedded struct field that has the field,
+// if any, whose Index is the full index path from the given parent struct.
 //
 // The given should function is called on every struct field (including
 // on embedded structs themselves) to determine whether that field and any fields
@@ -43,6 +46,11 @@ func walkFields(parent reflect.Value, parentField *reflect.StructField, should f
 			continue
 		}
 		if field.Type.Kind() == reflect.Struct && field.Anonymous {
+			// the index of the embedded field is the full index path
+			// from the root struct, for multiply embedded fields (#1338)
+			if parentField != nil {
+				field.Index = slices.Concat(parentField.Index, field.Index)
+			}
 			walkFields(value, &field, should, walk)
 		} else {
 			walk(parent, parentField, field, value)

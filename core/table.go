@@ -9,6 +9,7 @@ import (
 	"image"
 	"log/slog"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -267,7 +268,7 @@ func (tb *Table) cacheVisibleFields() {
 		},
 		func(parent reflect.Value, parentField *reflect.StructField, field reflect.StructField, value reflect.Value) {
 			if parentField != nil {
-				field.Index = append(parentField.Index, field.Index...)
+				field.Index = slices.Concat(parentField.Index, field.Index)
 			}
 			tb.visibleFields = append(tb.visibleFields, field)
 		})
