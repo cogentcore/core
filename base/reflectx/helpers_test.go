@@ -394,3 +394,37 @@ func TestNonDefaultFieldsUnexported(t *testing.T) {
 	v := &withPrivate{A: 2, private: 5}
 	assert.Equal(t, map[string]any{"A": 2}, NonDefaultFields(v))
 }
+
+// FieldsMidExported embeds FieldsMid2, which embeds FieldsDeep2.
+type FieldsMidExported struct {
+	X int
+	FieldsMid2
+}
+
+type FieldsMid2 struct {
+	W int
+	FieldsDeep2
+}
+
+type FieldsDeep2 struct {
+	V int
+	U string
+}
+
+// TestWalkFieldsNestedIndex tests that the parent field of a multiply
+// embedded field has the full index path, so that the field can be
+// found from the root struct (#1338).
+func TestWalkFieldsNestedIndex(t *testing.T) {
+	o := FieldsMidExported{X: 1, FieldsMid2: FieldsMid2{W: 2, FieldsDeep2: FieldsDeep2{V: 3, U: "u"}}}
+	v := reflect.ValueOf(&o).Elem()
+	got := map[string]any{}
+	WalkFields(v, func(parent reflect.Value, field reflect.StructField, value reflect.Value) bool {
+		return true
+	}, func(parent reflect.Value, parentField *reflect.StructField, field reflect.StructField, value reflect.Value) {
+		if parentField != nil {
+			field.Index = append(append([]int{}, parentField.Index...), field.Index...)
+		}
+		got[field.Name] = v.FieldByIndex(field.Index).Interface()
+	})
+	assert.Equal(t, map[string]any{"X": 1, "W": 2, "V": 3, "U": "u"}, got)
+}

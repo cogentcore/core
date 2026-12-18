@@ -71,3 +71,22 @@ func TestAddValueType(t *testing.T) {
 	AddValueType[myType, myValue]()
 	assert.IsType(t, &myValue{}, toValue(myType(0), ""))
 }
+
+// TestNewValueStructHiddenFields tests that a struct is shown inline
+// by the number of fields that are shown, not counting hidden ones (#669).
+func TestNewValueStructHiddenFields(t *testing.T) {
+	type hidden struct {
+		Name string
+		Age  int
+		A    int `display:"-"`
+		B    int `display:"-"`
+		C    int `display:"-"`
+	}
+	assert.Equal(t, 2, numFormFields(reflect.ValueOf(hidden{})))
+	fm, ok := NewValue(&hidden{}, "").(*Form)
+	if assert.True(t, ok, "inline Form") {
+		assert.True(t, fm.Inline)
+	}
+	_, ok = NewValue(&morePerson{}, "").(*FormButton)
+	assert.True(t, ok, "five shown fields")
+}

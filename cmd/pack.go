@@ -12,6 +12,7 @@ import (
 	"text/template"
 
 	"cogentcore.org/core/base/exec"
+	"cogentcore.org/core/base/fsx"
 	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/base/strcase"
 	"cogentcore.org/core/cmd/config"
@@ -69,7 +70,7 @@ func packLinux(c *config.Config) error {
 	if err != nil {
 		return err
 	}
-	err = exec.Run("cp", "-p", filepath.Base(c.Build.Output), filepath.Join(ulbpath, anm))
+	err = fsx.CopyFile(filepath.Join(ulbpath, anm), c.Executable("linux"), 0755)
 	if err != nil {
 		return err
 	}
@@ -94,7 +95,7 @@ func packLinux(c *config.Config) error {
 	if err != nil {
 		return err
 	}
-	err = exec.Run("cp", "icon.svg", filepath.Join(iscpath, anm+".svg"))
+	err = fsx.CopyFile(filepath.Join(iscpath, anm+".svg"), "icon.svg", 0644)
 	if err != nil {
 		return err
 	}
@@ -218,7 +219,7 @@ func packDarwin(c *config.Config) error {
 		return err
 	}
 
-	err = exec.Run("cp", "-p", filepath.Base(c.Build.Output), filepath.Join(mpath, anm))
+	err = fsx.CopyFile(filepath.Join(mpath, anm), c.Executable("darwin"), 0755)
 	if err != nil {
 		return err
 	}
@@ -439,11 +440,11 @@ func packWindows(c *config.Config) error {
 		return err
 	}
 
-	err = exec.Run("cp", filepath.Base(c.Build.Output)+".exe", filepath.Join(ipath, "app.exe"))
+	err = fsx.CopyFile(filepath.Join(ipath, "app.exe"), c.Executable("windows"), 0755)
 	if err != nil {
 		return err
 	}
-	err = exec.Run("cp", "icon.svg", filepath.Join(ipath, "icon.svg"))
+	err = fsx.CopyFile(filepath.Join(ipath, "icon.svg"), "icon.svg", 0644)
 	if err != nil {
 		return err
 	}

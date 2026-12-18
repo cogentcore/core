@@ -168,6 +168,12 @@ func (sr *Slider) Init() {
 	sr.lastValue = -math32.MaxFloat32
 	sr.Styler(func(s *styles.Style) {
 		s.SetAbilities(true, abilities.Activatable, abilities.Focusable, abilities.Hoverable, abilities.Slideable, abilities.SlidePriority)
+		// in the rows of a list or table, the scroll wheel scrolls them,
+		// instead of changing the value of a slider that the pointer is
+		// over, unless it has the focus or was clicked (#1256)
+		if sr.Type != SliderScrollbar && tree.ParentByType[*ListGrid](sr) != nil {
+			s.SetAbilities(false, abilities.ScrollableUnattended)
+		}
 
 		// we use a different color for the thumb and value color
 		// (compared to the background color) so that they get the

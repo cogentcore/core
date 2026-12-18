@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"cogentcore.org/core/events"
+	"cogentcore.org/core/tree"
 )
 
 // NewPopupStage returns a new PopupStage with given type and scene contents.
@@ -245,6 +246,7 @@ func (sm *stages) popupHandleEvent(e events.Event) {
 		}
 		// fmt.Println("pos:", pos, "top geom:", ts.SceneGeom)
 		if pos.In(ts.SceneGeom.Bounds()) || ts.Events.capturesMouse(e) {
+			releaseMainPress(top, e)
 			top.popupHandleEvent(e)
 			e.SetHandled()
 			return
@@ -274,6 +276,23 @@ func (sm *stages) popupHandleEvent(e events.Event) {
 	} else { // typically focus, so handle even if not in bounds
 		top.popupHandleEvent(e) // could be set as Handled or not
 	}
+}
+
+// releaseMainPress sends a mouse up event to the widget pressed in the main
+// scene of the given popup stage, for the given mouse up event, which the
+// popup gets: a popup opened by a press, as a menu by a long press, gets
+// its release, so that the pressed widget would otherwise stay active,
+// styled as pressed (#1514).
+func releaseMainPress(top *Stage, e events.Event) {
+	if e.Type() != events.MouseUp || top.Main == nil || top.Main.Scene == nil {
+		return
+	}
+	em := &top.Main.Scene.Events
+	if tree.IsNil(em.press) {
+		return
+	}
+	em.press.AsWidget().HandleEvent(mouseClone(e, events.MouseUp))
+	em.press = nil
 }
 
 // pressOpenedEvent handles the given event for the given top menu stage,

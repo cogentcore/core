@@ -8,7 +8,9 @@ import (
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/paint"
 	"cogentcore.org/core/paint/ppath"
+	"cogentcore.org/core/paint/render"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/sides"
 	"cogentcore.org/core/styles/units"
 )
 
@@ -41,7 +43,11 @@ func (c *Canvas) Render() {
 	c.painter = &c.Scene.Painter
 	sty := styles.NewPaint()
 	sty.Transform = math32.Translate2D(c.Geom.Pos.Content.X, c.Geom.Pos.Content.Y).Scale(sz.X, sz.Y)
-	c.painter.PushContext(sty, nil)
+	// the canvas is clipped to its box, so that its drawing, including
+	// Clear, does not affect other widgets (#1601); its whole box, with
+	// its padding, so that the strokes along the edges of its content
+	// are not cut in half
+	c.painter.PushContext(sty, render.NewBoundsRect(c.Geom.TotalBBox, sides.Floats{}))
 	c.painter.VectorEffect = ppath.VectorEffectNonScalingStroke
 	c.Draw(c.painter)
 	c.painter.PopContext()

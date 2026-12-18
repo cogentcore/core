@@ -182,11 +182,18 @@ func (ls *Lines) SetFileModOK(ok bool) {
 
 // EditDone is called externally (e.g., by Editor widget) when the user
 // has indicated that editing is done, and the results are to be consumed.
+// It sends a Change event only if the text was edited since the last
+// EditDone, so that, for example, an editor losing focus without any
+// edits does not send one (#1088).
 func (ls *Lines) EditDone() {
 	ls.Lock()
 	ls.changed = false
+	pending := ls.editPending
+	ls.editPending = false
 	ls.Unlock()
-	ls.sendChange()
+	if pending {
+		ls.sendChange()
+	}
 }
 
 // SetReadOnly sets whether the buffer is read-only.
@@ -233,6 +240,7 @@ func (ls *Lines) FileModCheck() bool {
 func (ls *Lines) setChanged() {
 	ls.changed = true
 	ls.notSaved = true
+	ls.editPending = true
 }
 
 // clearNotSaved sets Changed and NotSaved to false,

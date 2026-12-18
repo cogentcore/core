@@ -14,6 +14,7 @@ import (
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/states"
+	"cogentcore.org/core/styles/units"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -202,5 +203,48 @@ func TestLongPressMenuThenClick(t *testing.T) {
 			defer b.AsyncUnlock()
 			return clicks == 1
 		}, 2*time.Second, 10*time.Millisecond, "the click counts")
+	})
+}
+
+// TestLongPressMenuNotActive tests that a button is not left styled as
+// pressed (active) after a long press of it opens a menu, which is then
+// closed by clicking off of it (#1514).
+func TestLongPressMenuNotActive(t *testing.T) {
+	lpt := TimingSettings.LongPressTime
+	TimingSettings.LongPressTime = 50 * time.Millisecond
+	defer func() { TimingSettings.LongPressTime = lpt }()
+	b := NewBody()
+	b.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(300)) })
+	bt := NewButton(b).SetText("Button")
+	var menu *Stage
+	bt.On(events.LongPressStart, func(e events.Event) {
+		menu = NewMenu(func(m *Scene, _ image.Point) {
+			NewButton(m).SetText("Item")
+		}, bt, bt.ContextMenuPos(e))
+		menu.Run()
+	})
+	RenderImage(b, func() {}, func() {
+		b.AsyncLock()
+		bb := bt.Geom.TotalBBox
+		b.AsyncUnlock()
+		pt := bb.Min.Add(bb.Size().Div(2))
+		src := b.Scene.RenderWindow().SystemWindow.Events()
+		src.MouseButton(events.MouseDown, events.Left, pt, 0)
+		require.Eventually(t, func() bool {
+			b.AsyncLock()
+			defer b.AsyncUnlock()
+			return menu != nil
+		}, 2*time.Second, 10*time.Millisecond, "the long press opens the menu")
+		time.Sleep(100 * time.Millisecond)
+		src.MouseButton(events.MouseUp, events.Left, pt, 0) // (to the menu)
+		time.Sleep(100 * time.Millisecond)
+		off := image.Pt(280, 280) // (off of the menu)
+		src.MouseButton(events.MouseDown, events.Left, off, 0)
+		src.MouseButton(events.MouseUp, events.Left, off, 0)
+		time.Sleep(200 * time.Millisecond)
+	}, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		assert.False(t, bt.StateIs(states.Active), "not active")
 	})
 }

@@ -55,6 +55,12 @@ func (kl *KeyedList) Init() {
 		if reflectx.IsNil(mapv) {
 			return
 		}
+		// curMap returns the current map, which is used in the closures below,
+		// instead of mapv, so that they use a new map with the same keys,
+		// which reuses the widgets made for the first one (#1620)
+		curMap := func() reflect.Value {
+			return reflectx.Underlying(reflect.ValueOf(kl.Map))
+		}
 
 		kl.ncols = 2
 		typeAny := false
@@ -93,7 +99,7 @@ func (kl *KeyedList) Init() {
 					})
 				}
 				wb.Updater(func() {
-					bindMapKey(mapv, key, w)
+					bindMapKey(curMap(), key, w)
 					wb.SetReadOnly(kl.IsReadOnly())
 				})
 			})
@@ -116,7 +122,7 @@ func (kl *KeyedList) Init() {
 					})
 				}
 				wb.Updater(func() {
-					bindMapValue(mapv, key, w)
+					bindMapValue(curMap(), key, w)
 					wb.SetReadOnly(kl.IsReadOnly())
 				})
 			})
@@ -129,14 +135,14 @@ func (kl *KeyedList) Init() {
 						typ := reflect.TypeOf(w.CurrentItem.Value.(*types.Type).Instance)
 						newVal := reflect.New(typ)
 						// try our best to convert the existing value to the new type
-						reflectx.SetRobust(newVal.Interface(), mapv.MapIndex(key).Interface())
-						mapv.SetMapIndex(key, newVal.Elem())
+						reflectx.SetRobust(newVal.Interface(), curMap().MapIndex(key).Interface())
+						curMap().SetMapIndex(key, newVal.Elem())
 						kl.DeleteChildByName(valnm) // force it to be updated
 						kl.Update()
 					})
 					w.Updater(func() {
 						w.SetReadOnly(kl.IsReadOnly())
-						vtyp := types.TypeByValue(mapv.MapIndex(key).Interface())
+						vtyp := types.TypeByValue(curMap().MapIndex(key).Interface())
 						if vtyp == nil {
 							vtyp = types.TypeByName("string") // default to string
 						}

@@ -172,8 +172,10 @@ func (g *Generator) InspectGenDecl(gd *ast.GenDecl) (bool, error) {
 		cfg := &Config{}
 		*cfg = *g.Config
 
-		if cfg.InterfaceConfigs.Len() > 0 {
-			typ := g.Pkg.TypesInfo.Defs[ts.Name].Type()
+		// the type has no definition object if it is not type checked,
+		// as for a file excluded by build constraints (#1095)
+		if obj := g.Pkg.TypesInfo.Defs[ts.Name]; obj != nil && cfg.InterfaceConfigs.Len() > 0 {
+			typ := obj.Type()
 			if !types.IsInterface(typ) {
 				for in, ic := range cfg.InterfaceConfigs.All() {
 					iface := g.Interfaces.At(in)

@@ -165,3 +165,21 @@ func TestFrameFocusOnName(t *testing.T) {
 		assert.Nil(t, childByLabelCanFocus(fr, "q", nil))
 	}))
 }
+
+// TestFrameTexts tests that all of the texts in a frame are shown,
+// not only the first one (#1368).
+func TestFrameTexts(t *testing.T) {
+	b := NewBody()
+	header := NewFrame(b)
+	texts := []*Text{NewText(header).SetText("1"), NewText(header).SetText("2"), NewText(header).SetText("3")}
+	NewButton(b).SetText("Hello, World!")
+	RenderImage(b, Locked(b, func() {
+		prev := -1
+		for i, tx := range texts {
+			bb := tx.Geom.TotalBBox
+			assert.False(t, bb.Empty(), "text %d is shown", i+1)
+			assert.Greater(t, bb.Min.X, prev, "text %d is after the one before it", i+1)
+			prev = bb.Min.X
+		}
+	}))
+}

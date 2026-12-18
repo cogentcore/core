@@ -79,3 +79,25 @@ func TestKeyedListChangeKey(t *testing.T) {
 		assert.Equal(t, map[string]int{"Go": 1, "C++": 3, "JavaScript": 5}, m)
 	})
 }
+
+// TestKeyedListNewMap tests that a keyed list set to a new map with the
+// same keys shows and edits the values of the new map (#1620).
+func TestKeyedListNewMap(t *testing.T) {
+	b := NewBody()
+	m1 := map[string]string{"tag": "div"}
+	m2 := map[string]string{"tag": "span"}
+	kl := NewKeyedList(b).SetMap(&m1)
+	value := func() *TextField {
+		return kl.ChildByName("value-tag").(*TextField)
+	}
+	RenderImage(b, Locked(b, func() {
+		assert.Equal(t, "div", value().Text())
+		kl.SetMap(&m2)
+		kl.Update()
+		assert.Equal(t, "span", value().Text())
+		value().SetText("p")
+		value().AsWidget().ValueOnChange()
+		assert.Equal(t, "p", m2["tag"])
+		assert.Equal(t, "div", m1["tag"])
+	}))
+}

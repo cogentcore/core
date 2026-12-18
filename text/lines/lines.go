@@ -123,6 +123,10 @@ type Lines struct {
 	// Use [IsChanged] method to access.
 	changed bool
 
+	// editPending indicates whether any edits have been made since
+	// the last EditDone, which sends a Change event only if so.
+	editPending bool
+
 	// lines are the live lines of text being edited, with the latest modifications.
 	// They are encoded as runes per line, which is necessary for one-to-one rune/glyph
 	// rendering correspondence. All textpos positions are in rune indexes.

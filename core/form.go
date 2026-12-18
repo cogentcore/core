@@ -43,6 +43,12 @@ type Form struct {
 	// isShouldDisplayer is whether the struct implements [ShouldDisplayer], which results
 	// in additional updating being done at certain points.
 	isShouldDisplayer bool
+
+	// madeFor is the type of the struct that the widgets were made for:
+	// they are re-made for a struct of another type, whose fields have
+	// other docs and default, read-only and other tags, which are only
+	// read when the widgets are made (#1098).
+	madeFor reflect.Type
 }
 
 // structField represents the values of one struct field being viewed.
@@ -80,20 +86,43 @@ type ShouldDisplayer interface {
 
 func (fm *Form) WidgetValue() any { return &fm.Struct }
 
+// formShouldShow returns whether the given field of the given parent struct
+// is shown in a [Form], and whether the parent is a [ShouldDisplayer].
+func formShouldShow(parent reflect.Value, field reflect.StructField) (show, isShouldDisplayer bool) {
+	if field.Tag.Get("display") == "-" {
+		return false, false
+	}
+	if ss, ok := reflect.TypeAssert[ShouldDisplayer](reflectx.UnderlyingPointer(parent)); ok {
+		return ss.ShouldDisplay(field.Name), true
+	}
+	return true, false
+}
+
+// numFormFields returns the number of fields of the given struct
+// that a [Form] shows, which, unlike [reflectx.NumAllFields], does not
+// count the fields that are not shown, as with a display:"-" tag (#669).
+func numFormFields(v reflect.Value) int {
+	n := 0
+	reflectx.WalkFields(v,
+		func(parent reflect.Value, field reflect.StructField, value reflect.Value) bool {
+			show, _ := formShouldShow(parent, field)
+			return show
+		},
+		func(parent reflect.Value, parentField *reflect.StructField, field reflect.StructField, value reflect.Value) {
+			n++
+		})
+	return n
+}
+
 func (fm *Form) getStructFields() {
 	var fields keylist.List[string, *structField]
 
 	shouldShow := func(parent reflect.Value, field reflect.StructField) bool {
-		if field.Tag.Get("display") == "-" {
-			return false
-		}
-		if ss, ok := reflect.TypeAssert[ShouldDisplayer](reflectx.UnderlyingPointer(parent)); ok {
+		show, isShouldDisplayer := formShouldShow(parent, field)
+		if isShouldDisplayer {
 			fm.isShouldDisplayer = true
-			if !ss.ShouldDisplay(field.Name) {
-				return false
-			}
 		}
-		return true
+		return show
 	}
 
 	reflectx.WalkFields(reflectx.Underlying(reflect.ValueOf(fm.Struct)),
@@ -149,6 +178,12 @@ func (fm *Form) Init() {
 		}
 
 		fm.getStructFields()
+		if typ := reflectx.NonPointerType(reflect.TypeOf(fm.Struct)); typ != fm.madeFor {
+			if fm.madeFor != nil {
+				fm.DeleteChildren()
+			}
+			fm.madeFor = typ
+		}
 
 		sc := true
 		if len(NoSentenceCaseFor) > 0 {
@@ -193,9 +228,6 @@ func (fm *Form) Init() {
 				w.Styler(func(s *styles.Style) {
 					s.SetTextWrap(false)
 				})
-				// TODO: technically we should recompute doc, readOnlyTag,
-				// def, hasDef, etc every time, as this is not fully robust
-				// (see https://github.com/cogentcore/core/issues/1098).
 				doc, _ := types.GetDoc(f.value, f.parent, f.field, label)
 				w.SetTooltip(doc)
 				if hasDef || fm.Modified != nil {

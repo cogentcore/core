@@ -228,3 +228,36 @@ func TestFormSkipTab(t *testing.T) {
 		assert.Equal(t, "Bcc", focused(), "still focused by clicking")
 	}))
 }
+
+type formDefaultA struct {
+	Size int `default:"1"`
+}
+
+type formDefaultB struct {
+	Size int `default:"2" edit:"-"`
+}
+
+// TestFormNewTags tests that the tags of a struct are used when the form is
+// set to another struct with the same fields but different tags (#1098).
+func TestFormNewTags(t *testing.T) {
+	b := NewBody()
+	fm := NewForm(b).SetStruct(&formDefaultA{Size: 3})
+	value := func() *Spinner {
+		for w := range fm.AllWidgets() {
+			if s, ok := w.(*Spinner); ok {
+				return s
+			}
+		}
+		return nil
+	}
+	RenderImage(b, Locked(b, func() {
+		require.NotNil(t, value())
+		assert.Contains(t, value().Tooltip, "(Default: 1)")
+		assert.False(t, value().IsReadOnly())
+		fm.SetStruct(&formDefaultB{Size: 3})
+		fm.Update()
+		require.NotNil(t, value())
+		assert.Contains(t, value().Tooltip, "(Default: 2)")
+		assert.True(t, value().IsReadOnly())
+	}))
+}

@@ -6,6 +6,7 @@ package core
 
 import (
 	"image"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -841,4 +842,76 @@ func TestTableShiftClickValueDialog(t *testing.T) {
 		assert.Equal(t, []int{0}, tb.SelectedIndexesList(reflectx.Ascending), "the selection is the same")
 		assert.True(t, lang.hasFlag(widgetValueNewWindow), "a new window with Shift")
 	})
+}
+
+type TableDeep struct {
+	Deep int
+}
+
+type TableMid struct {
+	Mid int
+	TableDeep
+}
+
+type tableNested struct {
+	Name string
+	TableMid
+}
+
+// TestTableNestedEmbed tests a table of structs that embed a struct
+// that embeds another struct (#1338).
+func TestTableNestedEmbed(t *testing.T) {
+	b := NewBody()
+	sl := []tableNested{{Name: "a", TableMid: TableMid{Mid: 2, TableDeep: TableDeep{Deep: 3}}}}
+	tb := NewTable(b).SetSlice(&sl)
+	RenderImage(b, Locked(b, func() {
+		var names []string
+		var values []any
+		for _, f := range tb.visibleFields {
+			names = append(names, f.Name)
+			values = append(values, reflect.ValueOf(sl[0]).FieldByIndex(f.Index).Interface())
+		}
+		assert.Equal(t, []string{"Name", "Mid", "Deep"}, names)
+		assert.Equal(t, []any{"a", 2, 3}, values)
+	}))
+}
+
+// TestTableScrollSiblings tests that a table with siblings in its body
+// scrolls with the scroll wheel, as it does without them, instead of the
+// slider of a cell that the pointer is over changing its value (#1256).
+func TestTableScrollSiblings(t *testing.T) {
+	for _, siblings := range []bool{false, true} {
+		b := NewBody()
+		b.Styler(func(s *styles.Style) { s.Max.Y.Dp(250) })
+		if siblings {
+			NewText(b).SetText("A table with siblings")
+		}
+		sl := make([]language, 200)
+		for i := range sl {
+			sl[i] = language{Name: "Go", Rating: i}
+		}
+		tb := NewTable(b).SetSlice(&sl)
+		if siblings {
+			NewButton(b).SetText("After the table")
+		}
+		RenderImage(b, func() {}, func() {
+			b.AsyncLock()
+			bb := tb.ListGrid.Geom.TotalBBox
+			b.AsyncUnlock()
+			pt := bb.Min.Add(bb.Size().Div(2))
+			ev := b.Scene.RenderWindow().SystemWindow.Events()
+			ev.MouseMove(pt)
+			for range 5 {
+				ev.Scroll(pt, math32.Vec2(0, 40), 0)
+				time.Sleep(100 * time.Millisecond)
+			}
+		}, func() {
+			b.AsyncLock()
+			defer b.AsyncUnlock()
+			assert.Greater(t, tb.StartIndex, 0, "the rows scroll, siblings: %v", siblings)
+			for i := range 3 {
+				assert.Equal(t, i, sl[i].Rating, "unchanged, siblings: %v", siblings)
+			}
+		})
+	}
 }

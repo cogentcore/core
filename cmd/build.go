@@ -12,7 +12,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"path/filepath"
 
 	"cogentcore.org/core/base/exec"
 	"cogentcore.org/core/base/logx"
@@ -75,16 +74,14 @@ func buildDesktop(c *config.Config, platform config.Platform) error {
 		args = append(args, "-trimpath")
 	}
 	ldflags := ""
-	output := filepath.Base(c.Build.Output)
 	if platform.OS == "windows" {
-		output += ".exe"
 		// see https://stackoverflow.com/questions/23250505/how-do-i-create-an-executable-from-golang-that-doesnt-open-a-console-window-whe
 		if c.Build.Windowsgui {
 			ldflags += " -H=windowsgui"
 		}
 	}
 	ldflags += " " + config.LinkerFlags(c)
-	args = append(args, "-ldflags", ldflags, "-o", filepath.Join(c.Build.Output, output))
+	args = append(args, "-ldflags", ldflags, "-o", c.Executable(platform.OS))
 
 	err := xc.Run("go", args...)
 	if err != nil {

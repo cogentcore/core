@@ -125,7 +125,11 @@ func (g *Generator) InspectForType(n ast.Node) (bool, error) {
 			return false, fmt.Errorf("expected 0 positional arguments but got %d (list: %v) (from directive %q)", len(leftovers), leftovers, c.Text)
 		}
 
-		typ := g.Pkg.TypesInfo.Defs[ts.Name].Type()
+		obj := g.Pkg.TypesInfo.Defs[ts.Name]
+		if obj == nil { // not type checked, as when declared twice (#1095)
+			return false, fmt.Errorf("enum type %s is not type checked; check the package for errors", ts.Name.Name)
+		}
+		typ := obj.Type()
 		utyp := typ.Underlying()
 
 		tt := &Type{Name: ts.Name.Name, Type: ts, Config: cfg, Underlying: utyp.String(), Bits: AllowedEnumTypes[utyp.String()]}
