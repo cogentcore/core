@@ -173,6 +173,10 @@ type TextField struct { //core:embedder
 	// renderedRange is the dispRange last rendered.
 	renderedRange textpos.Range
 
+	// renderedEllipsis is whether the text last rendered was all of it,
+	// cut with an ellipsis (see [TextField.ellipsis]).
+	renderedEllipsis bool
+
 	// number of lines from last render update, for word-wrap version
 	numLines int
 
@@ -1999,8 +2003,21 @@ func (tf *TextField) setEffPosAndSize() {
 	tf.effPos = pos.Ceil()
 }
 
+// ellipsis returns whether all of the text of the field is rendered, cut
+// to fit with an ellipsis (…), instead of the range of it that is visible
+// as it is edited: when it is read only, does not wrap, and nothing in it
+// is selected (which shows the range of it that is selected), as for the
+// fields of a form or table that are read only (#1568).
+func (tf *TextField) ellipsis() bool {
+	return tf.IsReadOnly() && !tf.hasWordWrap() && !tf.NoEcho && !tf.hasSelection() && !tf.composition.active
+}
+
 func (tf *TextField) layoutCurrent() {
 	cur := tf.editText[tf.dispRange.Start:tf.dispRange.End]
+	el := tf.ellipsis()
+	if el {
+		cur = tf.editText
+	}
 	clr := tf.Styles.Color
 	if len(tf.editText) == 0 && len(tf.Placeholder) > 0 {
 		clr = tf.PlaceholderColor
@@ -2013,12 +2030,14 @@ func (tf *TextField) layoutCurrent() {
 	availSz := sz.Actual.Content.Sub(icsz)
 	sty, tsty := tf.Styles.NewRichText()
 	tsty.Color = colors.ToUniform(clr)
+	tsty.Ellipsis = tsty.Ellipsis || el
 	tx := rich.NewText(sty, shapedRunes(cur))
 	if tf.composition.active && !tf.NoEcho && len(tf.editText) > 0 {
 		tx = tf.compositionText(sty, cur)
 	}
 	tf.renderVisible = tf.Scene.TextShaper().WrapLines(tx, sty, tsty, availSz)
 	tf.renderedRange = tf.dispRange
+	tf.renderedEllipsis = el
 }
 
 func (tf *TextField) Render() {
@@ -2027,7 +2046,7 @@ func (tf *TextField) Render() {
 	if tf.dispRange.Start < 0 || tf.dispRange.End > len(tf.editText) {
 		return
 	}
-	if tf.renderVisible == nil || tf.dispRange != tf.renderedRange {
+	if tf.renderVisible == nil || tf.dispRange != tf.renderedRange || tf.ellipsis() != tf.renderedEllipsis {
 		tf.layoutCurrent()
 	}
 	tf.updateCursorPosition()
