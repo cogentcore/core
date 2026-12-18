@@ -294,7 +294,7 @@ func (w *Window) ConstrainFrame(topOnly bool) sides.Sides[int] {
 	if w.IsClosed() || w.Is(system.Fullscreen) || w.Is(system.Maximized) {
 		return w.FrameSize
 	}
-	if TheApp.Platform() == system.Windows && w.Pos.X == -32000 || w.Pos.Y == -32000 {
+	if TheApp.Platform() == system.Windows && (w.Pos.X == -32000 || w.Pos.Y == -32000) {
 		return w.FrameSize
 	}
 	l, t, r, b := w.Glw.GetFrameSize()
