@@ -103,6 +103,12 @@ func joinValueTitle(a, b string) string {
 
 const shiftNewWindow = "[Shift: new window]"
 
+// valueDialogProperty is the property of a [Value] whose click opens a
+// dialog (see [InitValueButton]): a [List] or [Table] leaves a Shift-click
+// on it to the value, to open the dialog in a new window, instead of
+// extending the selection of rows with it.
+const valueDialogProperty = "value-dialog"
+
 // InitValueButton configures the given [Value] to open a dialog representing
 // its value in accordance with the given dialog construction function when clicked.
 // It also sets the tooltip of the widget appropriately. If allowReadOnly is false,
@@ -110,6 +116,7 @@ const shiftNewWindow = "[Shift: new window]"
 // function to call after the dialog is accepted.
 func InitValueButton(v Value, allowReadOnly bool, mkfun func(d *Body), after ...func()) {
 	wb := v.AsWidget()
+	wb.SetProperty(valueDialogProperty, true)
 	// windows are never new on mobile
 	if !TheApp.Platform().IsMobile() {
 		wb.SetTooltip(shiftNewWindow)

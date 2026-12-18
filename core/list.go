@@ -651,10 +651,15 @@ func (lb *ListBase) MakeValue(w Value, i int) {
 	})
 	wb.OnClick(func(e events.Event) {
 		// a click with Shift or Command (Control), or any click in the
-		// select mode, as on mobile, selects rows, instead of editing a cell
+		// select mode, as on mobile, selects rows, instead of editing a cell,
+		// except a Shift-click on a value that opens a dialog, which opens
+		// it in a new window (see [InitValueButton])
 		mode := e.SelectMode()
 		if lb.SelectMode && mode == events.SelectOne {
 			mode = events.ExtendOne
+		}
+		if mode == events.ExtendContinuous && wb.Property(valueDialogProperty) != nil {
+			return // Shift opens the dialog of the value in a new window
 		}
 		if mode != events.ExtendOne && mode != events.ExtendContinuous {
 			return
