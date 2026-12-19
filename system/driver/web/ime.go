@@ -21,6 +21,19 @@ import (
 // is moved to the caret of the text widget, so that the browser shows
 // the candidate window of the input method there.
 
+// passwordManagerIgnore are the attributes of the app-text-field input (as
+// in the HTML of the app) by which password managers (Bitwarden,
+// 1Password, LastPass, Dashlane) and the browser do not offer to fill it,
+// as its value is not used: they showed their popups for it in the corner
+// of the page (#1422).
+var passwordManagerIgnore = [][2]string{
+	{"autocomplete", "off"},
+	{"data-bwignore", "true"},
+	{"data-1p-ignore", "true"},
+	{"data-lpignore", "true"},
+	{"data-form-type", "other"},
+}
+
 // textField returns the hidden app-text-field input, which is in the HTML
 // of the app, making it if there is none, as in a page of the tests.
 func textField() js.Value {
@@ -32,6 +45,9 @@ func textField() js.Value {
 	tf = document.Call("createElement", "input")
 	tf.Set("id", "app-text-field")
 	tf.Set("type", "text")
+	for _, at := range passwordManagerIgnore {
+		tf.Call("setAttribute", at[0], at[1])
+	}
 	style := tf.Get("style") // (as in app.css)
 	style.Set("position", "absolute")
 	style.Set("opacity", "0")

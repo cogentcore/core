@@ -68,7 +68,8 @@
 
 <body{{if .Wasm}} role="application"{{end}}>
     {{- if .Wasm}}
-    <input id="app-text-field" type="text">
+    <!-- the input of the text widgets, which password managers ignore (#1422) -->
+    <input id="app-text-field" type="text" autocomplete="off" data-bwignore="true" data-1p-ignore="true" data-lpignore="true" data-form-type="other">
     {{- end}}
     <!-- When loading the wasm app, this is the preview that is removed once the app renders. -->
     <div class="cc-site"{{if .Wasm}} id="app-wasm-loader"{{end}}>

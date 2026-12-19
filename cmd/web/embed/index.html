@@ -54,7 +54,8 @@
 </head>
 
 <body role="application">
-    <input id="app-text-field" type="text">
+    <!-- the input of the text widgets, which password managers ignore (#1422) -->
+    <input id="app-text-field" type="text" autocomplete="off" data-bwignore="true" data-1p-ignore="true" data-lpignore="true" data-form-type="other">
     <div id="app-wasm-loader"{{if ne .IndexPage ""}} class="has-index"{{end}}>
         <header id="app-wasm-loader-header">
             <img id="app-wasm-loader-icon" src="{{.BasePath}}icons/svg.svg">
