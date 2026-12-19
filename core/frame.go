@@ -335,6 +335,7 @@ func (fr *Frame) RenderWidget() {
 		fr.This.(Widget).Render()
 		fr.RenderChildren()
 		fr.renderParts()
+		fr.renderSwipe()
 		fr.RenderScrolls()
 		fr.EndRender()
 		fr.renderOutOfFlowChildren()

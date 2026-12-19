@@ -184,3 +184,110 @@ func TestSwipeTabsSlide(t *testing.T) {
 		b.AsyncUnlock()
 	})
 }
+
+// refreshTestFrame returns a frame with OnRefresh that scrolls vertically
+// if tall, counting its refreshes in the given count.
+func refreshTestFrame(tall bool, count *int) (*Body, *Frame) {
+	b := NewBody()
+	b.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(300), units.Dp(300))
+		s.Max.Set(units.Dp(300), units.Dp(300))
+	})
+	fr := NewFrame(b).OnRefresh(func() { *count++ })
+	fr.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Overflow.Y = styles.OverflowAuto
+		s.Grow.Set(1, 1)
+	})
+	h := float32(100)
+	if tall {
+		h = 1000
+	}
+	NewFrame(fr).Styler(func(s *styles.Style) { s.Min.Set(units.Dp(100), units.Dp(h)) })
+	return b, fr
+}
+
+// TestRefreshScroll tests that a frame with OnRefresh is refreshed by a
+// pull down of scroll events (as of two fingers on a trackpad) at its top
+// (#1522), even without scrollbars, with its content moving down with the
+// pull and back up after it, and that a short pull, or one of a frame not
+// at its top, does not refresh it.
+func TestRefreshScroll(t *testing.T) {
+	for _, tall := range []bool{false, true} {
+		count := 0
+		b, fr := refreshTestFrame(tall, &count)
+		RenderImage(b, func() {}, func() {
+			src := b.Scene.RenderWindow().SystemWindow.Events()
+			b.AsyncLock()
+			bb := fr.Geom.TotalBBox
+			b.AsyncUnlock()
+			pt := bb.Min.Add(image.Pt(20, 20))
+			wait := func() { time.Sleep(TimingSettings.ScrollFocusTime + 100*time.Millisecond) }
+			offset := func() float32 {
+				b.AsyncLock()
+				defer b.AsyncUnlock()
+				return fr.Geom.swipe.Y
+			}
+
+			sendScrolls(src, pt, math32.Vec2(0, -5), 3)
+			wait()
+			assert.Equal(t, 0, count, "a short pull does not refresh it")
+
+			sendScrolls(src, pt, math32.Vec2(0, -30), 6)
+			assert.Greater(t, offset(), float32(10), "the content moves down")
+			wait()
+			assert.Equal(t, 1, count, "a pull refreshes it")
+			assert.Zero(t, offset(), "the content is back in place")
+			if !tall {
+				return
+			}
+			sendScrolls(src, pt, math32.Vec2(0, 30), 4)
+			wait()
+			sendScrolls(src, pt, math32.Vec2(0, -20), 2)
+			wait()
+			assert.Equal(t, 1, count, "not at its top: it scrolls up")
+			b.AsyncLock()
+			assert.Greater(t, fr.Scrolls[math32.Y].Value, float32(0), "only partly")
+			b.AsyncUnlock()
+		})
+	}
+}
+
+// TestRefreshSlide tests that a frame with OnRefresh is refreshed by a
+// pull down of a slide of a touch on mobile at its top (#1522), even
+// without scrollbars, and that a pull up of it scrolls it as before.
+func TestRefreshSlide(t *testing.T) {
+	withTouchScrolls(t)
+	for _, tall := range []bool{false, true} {
+		count := 0
+		b, fr := refreshTestFrame(tall, &count)
+		RenderImage(b, func() {}, func() {
+			src := b.Scene.RenderWindow().SystemWindow.Events()
+			b.AsyncLock()
+			bb := fr.Geom.TotalBBox
+			b.AsyncUnlock()
+			pt := bb.Min.Add(image.Pt(20, 20))
+			wait := func() { time.Sleep(500 * time.Millisecond) }
+
+			sendSlide(src, pt, image.Pt(0, 20), 3)
+			wait()
+			assert.Equal(t, 0, count, "a short pull does not refresh it")
+
+			sendSlide(src, pt, image.Pt(2, 250), 8)
+			wait()
+			assert.Equal(t, 1, count, "a pull refreshes it")
+			b.AsyncLock()
+			assert.Zero(t, fr.Geom.swipe.Y, "the content is back in place")
+			b.AsyncUnlock()
+			if !tall {
+				return
+			}
+			sendSlide(src, image.Pt(pt.X, bb.Max.Y-20), image.Pt(0, -150), 6)
+			wait()
+			assert.Equal(t, 1, count)
+			b.AsyncLock()
+			assert.Greater(t, fr.Scrolls[math32.Y].Value, float32(0), "a pull up scrolls it")
+			b.AsyncUnlock()
+		})
+	}
+}

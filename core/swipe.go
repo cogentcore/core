@@ -7,6 +7,7 @@ package core
 import (
 	"time"
 
+	"cogentcore.org/core/colors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/math32"
@@ -16,7 +17,8 @@ import (
 
 // Swipe is a gesture of a [Frame] (see [Frame.SetSwipe]): a swipe of its
 // content along one dimension, as a horizontal swipe to go back or forward
-// in a history, or to the next or previous tab ([Tabs.SwipeTabs]).
+// in a history, or to the next or previous tab ([Tabs.SwipeTabs]), or a
+// pull down at the top of the frame to refresh it ([Frame.OnRefresh]).
 // It is done by a slide of a touch on mobile, and by scroll events that
 // nothing in the frame takes, as those of a swipe of two fingers on a
 // trackpad. The content of the frame moves with the gesture, and when the
@@ -28,11 +30,19 @@ type Swipe struct {
 	// swipe and [math32.Y] for a vertical one.
 	Dim math32.Dims
 
+	// Pull is whether the swipe is a pull, as to refresh: the content
+	// moves less and less as it is pulled further, with an indicator in
+	// the space that it leaves, and goes back to its place after the
+	// swipe. Otherwise, the content moves with the gesture, and after the
+	// swipe, it moves out of the frame and the new content of the frame
+	// moves in from the other side.
+	Pull bool
+
 	// Can returns whether a swipe in the given direction can be done:
 	// 1 for a swipe toward the end, whose content moves toward the start
 	// (as a swipe to the left, to go forward or to the next tab), and
 	// -1 for a swipe toward the start (as a swipe to the right, to go
-	// back).
+	// back, or a pull down).
 	Can func(dir int) bool
 
 	// Swiped is called when a swipe in the given direction is done.
@@ -119,6 +129,28 @@ func (fr *Frame) SetSwipe(sw *Swipe) *Frame {
 	return fr
 }
 
+// OnRefresh sets the frame to be refreshed by the given function when it
+// is pulled down at its top (with a [Swipe] that is a pull): by a slide of
+// a touch on mobile, or by scrolling up past its top on a trackpad, as is
+// common on mobile. The content of the frame moves down with the pull,
+// with an indicator above it, and moves back up after it.
+func (fr *Frame) OnRefresh(refresh func()) *Frame {
+	return fr.SetSwipe(&Swipe{
+		Dim:  math32.Y,
+		Pull: true,
+		Can: func(dir int) bool {
+			return dir < 0 && fr.atScrollStart(math32.Y)
+		},
+		Swiped: func(dir int) { refresh() },
+	})
+}
+
+// atScrollStart returns whether the frame is scrolled to its start in the
+// given dimension (within a dot), which it is if it does not scroll.
+func (fr *Frame) atScrollStart(d math32.Dims) bool {
+	return !fr.HasScroll[d] || fr.Geom.Scroll.Dim(d) > -1
+}
+
 // hasSwipes returns whether the frame has any swipe gesture.
 func (fr *Frame) hasSwipes() bool {
 	return fr.swipes[math32.X] != nil || fr.swipes[math32.Y] != nil
@@ -183,13 +215,23 @@ func (sw *Swipe) size() float32 {
 	return max(1, sw.frame.Geom.Size.Actual.Content.Dim(sw.Dim))
 }
 
+// pullMax returns how far the content can be pulled, in dots.
+func (sw *Swipe) pullMax() float32 {
+	return sw.frame.Styles.UnitContext.Dp(128)
+}
+
 // offset returns the offset of the content for the movement of the gesture.
 func (sw *Swipe) offset() float32 {
 	p := sw.pos * float32(-sw.dir) // along the swipe
 	if p <= 0 {
 		return 0
 	}
-	p = min(p, sw.size())
+	if sw.Pull {
+		mx := sw.pullMax()
+		p = mx * p / (p + mx) // less and less, up to mx
+	} else {
+		p = min(p, sw.size())
+	}
 	return p * float32(-sw.dir)
 }
 
@@ -249,6 +291,15 @@ func (sw *Swipe) end() {
 	off := math32.Abs(sw.offset())
 	if time.Since(sw.lastMove) > 100*time.Millisecond {
 		sw.vel = 0 // it stopped before it ended
+	}
+	if sw.Pull {
+		if off < 0.5*sw.pullMax() {
+			sw.animateTo(0, nil)
+			return
+		}
+		sw.Swiped(sw.dir)
+		sw.animateTo(0, nil)
+		return
 	}
 	fast := sw.vel*float32(-sw.dir) > 0.5 && off > sw.frame.Styles.UnitContext.Dp(16)
 	if off < 0.3*sw.size() && !fast {
@@ -381,8 +432,9 @@ func (fr *Frame) handleSwipeScroll(e events.Event) {
 }
 
 // slideSwipeStart starts a swipe of the frame for the given start of a
-// slide, if it has one along it that can start, returning whether it did,
-// and it does not scroll along it.
+// slide, if it has one along it that can start, returning whether it did.
+// A swipe along a dimension in which the frame scrolls only starts if it
+// is a pull, which can only start at the start of the scrolling.
 func (fr *Frame) slideSwipeStart(e events.Event) bool {
 	fr.slideSwipe = nil
 	for _, sw := range fr.swipes {
@@ -393,9 +445,40 @@ func (fr *Frame) slideSwipeStart(e events.Event) bool {
 	del := math32.FromPoint(e.StartDelta())
 	d := slideDim(del)
 	sw := fr.swipes[d]
-	if sw == nil || fr.HasScroll[d] || !sw.start(del.Dim(d)) {
+	if sw == nil || (fr.HasScroll[d] && !sw.Pull) || !sw.start(del.Dim(d)) {
 		return false
 	}
 	fr.slideSwipe = sw
 	return true
+}
+
+// renderSwipe renders the indicator of a pull of the frame, as to refresh,
+// in the space that its content left: a circle with an arc that grows with
+// the pull, and is full when the pull is far enough to refresh.
+func (fr *Frame) renderSwipe() {
+	sw := fr.swipes[math32.Y]
+	if sw == nil || !sw.Pull {
+		return
+	}
+	off := fr.Geom.swipe.Y
+	if off <= 0 {
+		return
+	}
+	uc := &fr.Styles.UnitContext
+	r := uc.Dp(12)
+	c := fr.Geom.Pos.Content.Add(math32.Vec2(0.5*fr.Geom.Size.Actual.Content.X, 0.5*off))
+	c.Y = max(c.Y, fr.Geom.Pos.Content.Y+off-r-uc.Dp(4)) // (up to the content)
+	prop := min(off/(0.5*sw.pullMax()), 1)
+	pc := &fr.Scene.Painter
+	pc.Stroke.Color = nil
+	pc.Fill.Color = colors.Scheme.SurfaceContainerHighest
+	pc.Circle(c.X, c.Y, r+uc.Dp(6))
+	pc.Draw()
+	pc.Fill.Color = nil
+	pc.Stroke.Color = colors.Scheme.Primary.Base
+	pc.Stroke.Width.Dp(2.5)
+	pc.Stroke.Width.ToDots(uc)
+	start := float32(-math32.Pi / 2)
+	pc.EllipticalArc(c.X, c.Y, r, r, 0, start, start+prop*1.8*math32.Pi)
+	pc.Draw()
 }
