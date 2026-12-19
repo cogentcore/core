@@ -201,3 +201,27 @@ func Transform(dr image.Rectangle, sr image.Rectangle, rotDeg float32) math32.Ma
 	mat := math32.Matrix3FromMatrix2(mat2)
 	*/
 }
+
+// Resize returns the given matrix, configured by [Config] for a destination
+// of size from, for a destination of size to, drawing at the same pixels:
+// the vertex projection is scaled from the top left, and the texture
+// projection is unchanged. It is used to redraw the last draw after the
+// destination is resized, without stretching it.
+func Resize(m *Matrix, from, to image.Point) Matrix {
+	r := *m
+	if from == to || from.X == 0 || from.Y == 0 || to.X == 0 || to.Y == 0 {
+		return r
+	}
+	sx := float32(from.X) / float32(to.X)
+	sy := float32(from.Y) / float32(to.Y)
+	// x is -1 at the left and y is 1 at the top in the vertex coordinates
+	s3 := math32.Matrix3{
+		sx, 0, 0,
+		0, sy, 0,
+		sx - 1, 1 - sy, 1,
+	}
+	var s math32.Matrix4
+	s.SetFromMatrix3(&s3)
+	r.MVP = *s.Mul(&m.MVP)
+	return r
+}
