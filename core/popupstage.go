@@ -64,6 +64,10 @@ func (st *Stage) runPopup() *Stage {
 	ms := ctx.Scene.Stage.Main
 	msc := ms.Scene
 
+	if st.Type == SnackbarStage && st.source != "" {
+		// an update of a snackbar from the same place replaces it
+		ms.popups.deleteSnackbars(st.source)
+	}
 	ms.popups.push(st)
 	st.setPopups(ms) // sets all pointers
 

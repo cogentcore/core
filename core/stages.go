@@ -322,6 +322,21 @@ func (sm *stages) runDeferred() {
 	}
 }
 
+// deleteSnackbars deletes the snackbars made at the given source
+// location, which a new snackbar from there replaces.
+func (sm *stages) deleteSnackbars(source string) {
+	sm.Lock()
+	defer sm.Unlock()
+	for i := sm.stack.Len() - 1; i >= 0; i-- {
+		st := sm.stack.Values[i]
+		if st.Type == SnackbarStage && st.source == source {
+			sm.stack.DeleteByIndex(i, i+1)
+			st.delete()
+			sm.setModified()
+		}
+	}
+}
+
 // snackbarGap is the space between snackbars, and below the bottom one,
 // in dots.
 const snackbarGap = 10
