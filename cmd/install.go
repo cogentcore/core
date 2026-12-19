@@ -55,6 +55,11 @@ func Install(c *config.Config) error { //types:add
 			if err != nil {
 				return fmt.Errorf("install: %w", err)
 			}
+		case "linux":
+			if runtime.GOOS != "linux" {
+				return fmt.Errorf("install: can only install for linux on linux, not %s", runtime.GOOS)
+			}
+			return installLinux(c, p)
 		case "wasm", "js":
 			return fmt.Errorf("can not install on platform %s; use build or run instead", p.OS)
 		case "darwin":

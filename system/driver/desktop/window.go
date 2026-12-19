@@ -72,6 +72,13 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 		glfw.WindowHint(glfw.Decorated, glfw.True)
 	}
 	glfw.WindowHint(glfw.ScaleFramebuffer, glfw.True) // (GLFW 3.4 name of CocoaRetinaFramebuffer, #1470)
+	if system.AppID != "" {
+		// the desktop of Linux matches the windows of the app to its desktop
+		// entry, as installed by core install, by these (#1841)
+		glfw.WindowHintString(glfw.WaylandAppID, system.AppID)
+		glfw.WindowHintString(glfw.X11ClassName, system.AppID)
+		glfw.WindowHintString(glfw.X11InstanceName, system.AppID)
+	}
 	// glfw.WindowHint(glfw.TransparentFramebuffer, glfw.True)
 	// todo: glfw.Floating for always-on-top -- could set for modal
 	sz := opts.Size
