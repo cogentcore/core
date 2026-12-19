@@ -66,8 +66,10 @@ func (fb *Browser) SelectFont() { //types:add
 	fl := fb.Scene.TextShaper().FontList()
 	fi := fonts.Families(fl)
 	tb := core.NewTable(d)
-	tb.SetSlice(&fi).SetSelectedField("Family").
-		SetSelectedValue(fb.Font.Describe().Family).BindSelect(&si)
+	tb.SetSlice(&fi).BindSelect(&si)
+	if fb.Font != nil { // (none before a font is opened)
+		tb.SetSelectedField("Family").SetSelectedValue(fb.Font.Describe().Family)
+	}
 	tb.SetTableStyler(func(w core.Widget, s *styles.Style, row, col int) {
 		if col != 1 {
 			return
