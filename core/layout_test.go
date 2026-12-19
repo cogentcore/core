@@ -637,6 +637,56 @@ func TestLayoutGridGrowShrinkable(t *testing.T) {
 	})
 }
 
+// TestLayoutGridColumnsAligned is for a grid with two kinds of cells
+// that have the same Min and Max: one kind has a border, which makes it
+// wider, and the other has a child (a button or an empty frame), which
+// clamps its allocation to its Max. The cells of each column must still
+// be at the same position in every row, instead of the narrower cells
+// shifting the rest of their row (#1510).
+func TestLayoutGridColumnsAligned(t *testing.T) {
+	for _, child := range []string{"button", "frame"} {
+		t.Run(child, func(t *testing.T) {
+			const nx, ny = 4, 4
+			b := NewBody()
+			grid := NewFrame(b)
+			grid.Styler(func(s *styles.Style) {
+				s.Display = styles.Grid
+				s.Columns = nx
+			})
+			var cells []*Frame
+			for y := range ny {
+				for x := range nx {
+					w := float32(100)
+					if x%2 == 1 {
+						w = 75
+					}
+					fr := fixedFrame(grid, w, 75)
+					cells = append(cells, fr)
+					if y%2 == 0 || x%2 == 1 {
+						fr.Styler(func(s *styles.Style) {
+							s.Border.Width.Set(units.Dp(2))
+						})
+						continue
+					}
+					if child == "button" {
+						NewButton(fr).SetText("F")
+					} else {
+						NewFrame(fr)
+					}
+				}
+			}
+			layoutAtWidth(b, 800, 800, func(dp float32) {
+				for x := range nx {
+					x0 := cells[x].Geom.Pos.Total.X
+					for y := 1; y < ny; y++ {
+						assert.Equal(t, x0, cells[y*nx+x].Geom.Pos.Total.X, "column %d, row %d", x, y)
+					}
+				}
+			})
+		})
+	}
+}
+
 // TestLayoutContentSizingMeasure is for a window sized to its content
 // with a long text: it is limited to a readable measure, within which the
 // text wraps, instead of being as wide as the text on one line.
