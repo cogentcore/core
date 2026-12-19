@@ -149,3 +149,21 @@ func TestToStringPointers(t *testing.T) {
 	assert.Equal(t, "{1 []}", ToString(MoreInner{A: 1}))
 	assert.Equal(t, "2s", ToString(2*time.Second), "a Stringer")
 }
+
+// TestSetRobustSharedImage tests that setting a color to an image that
+// holds a uniform image, which can be shared (as the colors of the color
+// scheme), sets a new uniform image, rather than changing the shared one,
+// as the color picker of a color field does (#1394).
+func TestSetRobustSharedImage(t *testing.T) {
+	shared := colors.Uniform(colors.Red)
+	img := image.Image(shared)
+	require.NoError(t, SetRobust(&img, colors.Blue))
+	assert.Equal(t, color.Color(colors.Red), shared.(*image.Uniform).C, "the shared image is not changed")
+	assert.Equal(t, colors.Blue, colors.ToUniform(img))
+
+	type withColor struct{ Color image.Image }
+	s := withColor{Color: shared}
+	require.NoError(t, SetRobust(&s.Color, "green"))
+	assert.Equal(t, color.Color(colors.Red), shared.(*image.Uniform).C, "the shared image is not changed")
+	assert.Equal(t, colors.Green, colors.ToUniform(s.Color))
+}

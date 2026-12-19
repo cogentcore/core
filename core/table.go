@@ -583,8 +583,7 @@ func (tb *Table) makeFieldValue(p *tree.Plan, i, fli int) {
 		wb.Updater(func() {
 			si, vi, invis := svi.SliceIndex(i)
 			val := tb.sliceElementValue(vi)
-			upv := reflectx.UnderlyingPointer(val.FieldByIndex(field.Index))
-			Bind(upv.Interface(), w)
+			Bind(bindPointer(val.FieldByIndex(field.Index)).Interface(), w)
 
 			vc := tb.ValueTitle + "[" + strconv.Itoa(si) + "]"
 			if !invis {
