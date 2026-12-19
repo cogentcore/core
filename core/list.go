@@ -2361,6 +2361,37 @@ func (lg *ListGrid) fixColumnWidths() {
 	})
 }
 
+// layoutCells lays out the widgets in the cells of the grid again for the
+// new values that the rows show after scrolling, without a layout of the
+// scene, which takes much longer: each in its cell, whose allocation is
+// kept, and then they are positioned in their cells again. The columns
+// keep their widths, but the widgets in them get the sizes of their new
+// values, as the icon and text of a file button that shows a longer file
+// name than the one before it in its row (#1491).
+func (lg *ListGrid) layoutCells() {
+	// the passes of the layout of the grid, for its cells (see
+	// [ListGrid.SizeFromChildren]), with their allocations kept
+	lg.forVisibleChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
+		alloc := cwb.Geom.Size.Alloc
+		cw.SizeUp()
+		cwb.Geom.Size.Alloc = alloc
+		return tree.Continue
+	})
+	lg.fixColumnWidths()
+	lg.forVisibleChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
+		for iter := range layoutIters {
+			if !cw.SizeDown(iter) {
+				break
+			}
+		}
+		cw.SizeFinal()
+		return tree.Continue
+	})
+	lg.fixColumnWidths()
+	lg.Position()
+	lg.list().ApplyScenePos()
+}
+
 func (lg *ListGrid) list() *ListBase {
 	ls := tree.ParentByType[Lister](lg)
 	return ls.AsListBase()
@@ -2393,8 +2424,8 @@ func (lg *ListGrid) ScrollChanged(d math32.Dims, sb *Slider) {
 		ls.Update()
 	} else {
 		ls.UpdateTree()
+		lg.layoutCells()
 		ls.NeedsRender()
-		// ls.NeedsLayout() // needed to recompute size after resize
 	}
 	if foc != nil {
 		ls.keepFocusedItem(idx, pos, ed, foc, false)
