@@ -73,6 +73,12 @@ func drawEmojis(data []byte, name string, cell float32, cols int) (*paint.Painte
 // drawEmojisScaled draws colrEmojis as drawEmojis, with a
 // transform that scales them by the given factor.
 func drawEmojisScaled(data []byte, name string, cell float32, cols int, scale float32) (*paint.Painter, []*shaped.Lines) {
+	return drawEmojisTransform(data, name, cell, cols, scale, math32.Scale2D(scale, scale))
+}
+
+// drawEmojisTransform draws colrEmojis as drawEmojis, with the given
+// transform, in an image whose size is scaled by the given factor.
+func drawEmojisTransform(data []byte, name string, cell float32, cols int, scale float32, xf math32.Matrix2) (*paint.Painter, []*shaped.Lines) {
 	sh := shapedgt.NewShaperWithFonts([]fs.FS{fstest.MapFS{name: {Data: data}}})
 	uc := units.Context{}
 	uc.Defaults()
@@ -82,7 +88,7 @@ func drawEmojisScaled(data []byte, name string, cell float32, cols int, scale fl
 	sty := rich.NewStyle()
 	rows := (len(colrEmojis) + cols - 1) / cols
 	pc := newPainter(scale*cell*float32(cols), scale*cell*float32(rows))
-	pc.Paint.Transform = math32.Scale2D(scale, scale)
+	pc.Paint.Transform = xf
 	var all []*shaped.Lines
 	for i, e := range colrEmojis {
 		tx := rich.NewText(sty, []rune(e))
@@ -248,5 +254,65 @@ func BenchmarkEmojis(b *testing.B) {
 				b.ReportMetric(float64(b.Elapsed().Microseconds())/float64(b.N*len(colrEmojis)), "µs/emoji")
 			})
 		}
+	}
+}
+
+// TestGlyphImagesTransformed tests drawing bitmap (sbix) and SVG emoji
+// glyphs with transforms: scaled by 2, which draws them at the scaled size,
+// and rotated by 180 degrees.
+func TestGlyphImagesTransformed(t *testing.T) {
+	const cell, cols = 64, 6
+	noto := notoColorEmoji(t)
+	apple, _ := os.ReadFile("/System/Library/Fonts/Apple Color Emoji.ttc")
+	fonts := []struct {
+		name, file string
+		data       []byte
+		svg        bool
+	}{
+		{"svg", "NotoColorEmoji.ttf", noto, true},
+		{"bitmap", "AppleColorEmoji.ttc", apple, false},
+	}
+	for _, f := range fonts {
+		t.Run(f.name, func(t *testing.T) {
+			if f.data == nil {
+				t.Skip("Apple Color Emoji is not installed")
+			}
+			SetNoColrGlyphs(f.svg)
+			defer SetNoColrGlyphs(false)
+			pc, _ := drawEmojis(f.data, f.file, cell, cols)
+			img := renderPainter(t, pc)
+			imagex.Assert(t, img, "glyph-images-"+f.name)
+
+			pc, _ = drawEmojisScaled(f.data, f.file, cell/2, cols, 2)
+			simg := renderPainter(t, pc)
+			imagex.Assert(t, simg, "glyph-images-"+f.name+"-scaled")
+
+			sz := img.Bounds().Size()
+			rot := math32.Rotate2DAround(math32.Pi, math32.Vec2(float32(sz.X)/2, float32(sz.Y)/2))
+			pc, _ = drawEmojisTransform(f.data, f.file, cell, cols, 1, rot)
+			rimg := renderPainter(t, pc)
+			imagex.Assert(t, rimg, "glyph-images-"+f.name+"-rotated")
+			// the rotated image, rotated back
+			back := image.NewRGBA(rimg.Bounds())
+			for y := range sz.Y {
+				for x := range sz.X {
+					back.SetRGBA(x, y, rimg.RGBAAt(sz.X-1-x, sz.Y-1-y))
+				}
+			}
+			for i, e := range colrEmojis {
+				cr := image.Rect(0, 0, cell, cell).Add(image.Pt((i%cols)*cell, (i/cols)*cell))
+				best, rbest := math.Inf(1), math.Inf(1)
+				for dy := -2; dy <= 2; dy++ {
+					for dx := -2; dx <= 2; dx++ {
+						best = min(best, cellDiff(img, simg, cr, dx, dy))
+						rbest = min(rbest, cellDiff(img, back, cr, dx, dy))
+					}
+				}
+				// rotated images are resampled bilinearly, which blurs
+				// fine detail (flag stripes) a little
+				assert.Less(t, best, 10.0, "scaled "+e)
+				assert.Less(t, rbest, 14.0, "rotated "+e)
+			}
+		})
 	}
 }
