@@ -105,6 +105,9 @@ func (q *Deque) Send(ev Event) {
 	defer q.Mu.Unlock()
 
 	n := len(q.Back)
+	if mev, ok := ev.(*TouchMagnify); ok && !ev.IsUnique() && q.compressMagnify(mev) {
+		return
+	}
 	if !ev.IsUnique() && n > 0 {
 		lev := q.Back[n-1]
 		if ev.IsSame(lev) {
@@ -129,6 +132,30 @@ func (q *Deque) Send(ev Event) {
 	}
 	q.Back = append(q.Back, ev)
 	q.Cond.Signal()
+}
+
+// compressMagnify merges the given magnify event with a magnify event
+// that has not been handled yet, if there is one, even if other events
+// (such as the mouse drags of the touches of a pinch) came after it, so
+// that pinch zooming goes in steps as big as the handling of the events
+// allows: the merged event has the product of their scale factors, at the
+// end of the deque. It returns whether it merged. Call under the lock.
+func (q *Deque) compressMagnify(ev *TouchMagnify) bool {
+	for i := len(q.Back) - 1; i >= 0; i-- {
+		lev, ok := q.Back[i].(*TouchMagnify)
+		if !ok || lev.IsUnique() {
+			continue
+		}
+		ev.ScaleFactor *= lev.ScaleFactor
+		q.Back = append(q.Back[:i], q.Back[i+1:]...)
+		q.Back = append(q.Back, ev)
+		q.Cond.Signal()
+		if TraceEventCompression {
+			fmt.Println("compressed magnify:", ev)
+		}
+		return true
+	}
+	return false
 }
 
 // SendFirst adds an event to the start of the deque.
