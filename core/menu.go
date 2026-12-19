@@ -94,7 +94,35 @@ func newMenuScene(menu func(m *Scene, pos image.Point), pos image.Point, name ..
 		// fmt.Println("start focus first:", msc.Child(0).(Widget))
 		msc.Events.SetStartFocus(msc.Child(0).(Widget))
 	}
+	if menuHeader != "" {
+		addMenuHeader(msc, menuHeader)
+		menuHeader = ""
+	}
 	return msc
+}
+
+// menuHeader is the header of the next menu that [newMenuScene] makes,
+// which is the tooltip of a widget whose context menu is opened by a long
+// press on mobile, where the tooltip is shown as the header of the menu
+// (see [WidgetBase.handleLongHoverTooltip]). It is only set while the
+// context menu event is sent, on the event loop.
+var menuHeader string
+
+// addMenuHeader adds the given header text, a tooltip, at the top of the
+// given menu scene, with a separator after it, which is not an item of
+// the menu: it is not clickable or focused.
+func addMenuHeader(msc *Scene, header string) {
+	sep := NewSeparator()
+	msc.InsertChild(sep, 0)
+	tx := NewText().SetType(TextBodyMedium).SetText(header)
+	tx.SetName("menu-header")
+	tx.Styler(func(s *styles.Style) {
+		s.SetTextWrap(true)
+		s.Max.X.Em(20)
+		s.Padding.Set(units.Dp(8), units.Dp(12))
+		s.Color = colors.Scheme.OnSurfaceVariant
+	})
+	msc.InsertChild(tx, 0)
 }
 
 // NewMenuStage returns a new Menu stage with given scene contents,

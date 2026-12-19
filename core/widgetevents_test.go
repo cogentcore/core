@@ -248,3 +248,37 @@ func TestLongPressMenuNotActive(t *testing.T) {
 		assert.False(t, bt.StateIs(states.Active), "not active")
 	})
 }
+
+// TestLongPressMenuHeader tests that the context menu that a long press
+// opens on mobile has the tooltip of the widget as its header, at its top
+// and not focused, and that no tooltip is shown as well (#1386).
+func TestLongPressMenuHeader(t *testing.T) {
+	b := NewBody()
+	bt := NewButton(b).SetText("Button").SetTooltip("The tooltip of the button")
+	bt.AddContextMenu(func(m *Scene, _ image.Point) {
+		NewButton(m).SetText("Item")
+	})
+	RenderImage(b, Locked(b, func() {
+		e := events.NewMouse(events.LongPressStart, 0, bt.Geom.TotalBBox.Min.Add(image.Pt(2, 2)), 0)
+		bt.longPressContextMenu(e)
+		pops := b.Scene.Stage.popups
+		top := pops.top()
+		require.NotNil(t, top)
+		require.Equal(t, MenuStage, top.Type, "the context menu is open, not a tooltip")
+		hd, ok := top.Scene.Child(0).(*Text)
+		require.True(t, ok, "the header is the first child")
+		assert.Equal(t, "The tooltip of the button", hd.Text)
+		assert.IsType(t, &Separator{}, top.Scene.Child(1))
+		assert.NotEqual(t, Widget(hd), top.Scene.Events.startFocus, "the header is not focused")
+		assert.Equal(t, "", menuHeader)
+
+		// without a tooltip, there is no header
+		top.ClosePopup()
+		bt.SetTooltip("")
+		bt.longPressContextMenu(e)
+		top = pops.top()
+		require.NotNil(t, top)
+		_, ok = top.Scene.Child(0).(*Text)
+		assert.False(t, ok, "no header")
+	}))
+}

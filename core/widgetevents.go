@@ -403,30 +403,7 @@ func (wb *WidgetBase) handleLongHoverTooltip() {
 		if !TheApp.SystemPlatform().IsMobile() {
 			return
 		}
-
-		var pops *stages
-		var before *Stage
-		if st := wb.Scene.Stage; st != nil && st.popups != nil {
-			pops = st.popups
-			before = pops.top()
-		}
-		wb.Send(events.ContextMenu, e)
-		// the finger is still down: the menu is opened by the press (see
-		// [Stage.pressOpened]), so its release does not close it (as a
-		// click off it) and is that of the press, and a drag to an item
-		// and a release there clicks it
-		if pops != nil {
-			if top := pops.top(); top != nil && top != before && top.Type == MenuStage {
-				top.pressOpened = true
-			}
-		}
-		wi := wb.This.(Widget)
-		tt, pos := wi.WidgetTooltip(e.Pos())
-		if tt == "" {
-			return
-		}
-		e.SetHandled()
-		newTooltip(wi, tt, pos).Run()
+		wb.longPressContextMenu(e)
 	})
 	wb.On(events.LongPressEnd, func(e events.Event) {
 		if !TheApp.SystemPlatform().IsMobile() {
@@ -437,6 +414,45 @@ func (wb *WidgetBase) handleLongHoverTooltip() {
 			wb.Scene.Stage.popups.popDeleteType(TooltipStage)
 		}
 	})
+}
+
+// longPressContextMenu opens the context menu of the widget for the given
+// long press event, on mobile, with the tooltip of the widget as its
+// header, or else shows the tooltip if there is no context menu.
+func (wb *WidgetBase) longPressContextMenu(e events.Event) {
+	var pops *stages
+	var before *Stage
+	if st := wb.Scene.Stage; st != nil && st.popups != nil {
+		pops = st.popups
+		before = pops.top()
+	}
+	// the tooltip is the header of the context menu (see
+	// [newMenuScene]), which stays open to be read after the finger is
+	// lifted, rather than a tooltip under the finger as well (#1386)
+	wi := wb.This.(Widget)
+	tt, pos := wi.WidgetTooltip(e.Pos())
+	menuHeader = tt
+	wb.Send(events.ContextMenu, e)
+	menuHeader = ""
+	// the finger is still down: the menu is opened by the press (see
+	// [Stage.pressOpened]), so its release does not close it (as a
+	// click off it) and is that of the press, and a drag to an item
+	// and a release there clicks it
+	if pops != nil {
+		if top := pops.top(); top != nil && top != before && top.Type == MenuStage {
+			top.pressOpened = true
+			if tt != "" {
+				e.SetHandled()
+			}
+			return
+		}
+	}
+	// without a context menu, the tooltip is shown
+	if tt == "" {
+		return
+	}
+	e.SetHandled()
+	newTooltip(wi, tt, pos).Run()
 }
 
 // handleWidgetStateFromFocus updates standard State flags based on Focus events
