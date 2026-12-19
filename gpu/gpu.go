@@ -115,11 +115,22 @@ type GPU struct {
 // is recommended but not essential. Returns nil and logs an error
 // if the current platform is not supported by WebGPU.
 func NewGPU(sf *wgpu.Surface) *GPU {
-	gp := &GPU{}
-	if errors.Log(gp.init(sf)) == nil {
-		return gp
+	gp, err := TryNewGPU(sf)
+	if errors.Log(err) != nil {
+		return nil
 	}
-	return nil
+	return gp
+}
+
+// TryNewGPU is like [NewGPU], but it returns the error,
+// instead of logging it, if the current platform is not
+// supported by WebGPU (for example, it has no adapters).
+func TryNewGPU(sf *wgpu.Surface) (*GPU, error) {
+	gp := &GPU{}
+	if err := gp.init(sf); err != nil {
+		return nil, err
+	}
+	return gp, nil
 }
 
 // NewComputeGPU returns a new GPU, configured and ready to use,
