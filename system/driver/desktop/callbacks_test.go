@@ -233,3 +233,35 @@ func TestPollScreenChanges(t *testing.T) {
 		}
 	}
 }
+
+// TestKeyChordOnce tests that a key typed with Control makes one key chord,
+// with the key and char callbacks called as GLFW calls them on Linux, where
+// it sends a char for it too, which made two (#1363); and that a plain key
+// and the char of AltGr (Control+Alt on Windows) still make their chords.
+func TestKeyChordOnce(t *testing.T) {
+	w := newTestWindow(t)
+	drainEvents(w, 100*time.Millisecond)
+	gw := w.Glw
+	chords := func(f func()) []string {
+		TheApp.RunOnMain(f)
+		var cs []string
+		for _, e := range drainEvents(w, 100*time.Millisecond) {
+			if e.Type() == events.KeyChord {
+				cs = append(cs, string(e.KeyChord()))
+			}
+		}
+		return cs
+	}
+	assert.Len(t, chords(func() {
+		w.KeyEvent(gw, glfw.KeyEqual, 0, glfw.Press, glfw.ModControl)
+		w.CharEvent(gw, '=', glfw.ModControl)
+	}), 1, "Control+=")
+	assert.Len(t, chords(func() {
+		w.KeyEvent(gw, glfw.KeyA, 0, glfw.Press, 0)
+		w.CharEvent(gw, 'a', 0)
+	}), 1, "a")
+	assert.Contains(t, chords(func() {
+		w.KeyEvent(gw, glfw.KeyQ, 0, glfw.Press, glfw.ModControl|glfw.ModAlt)
+		w.CharEvent(gw, '@', glfw.ModControl|glfw.ModAlt)
+	}), "Control+Alt+@", "AltGr+q")
+}
