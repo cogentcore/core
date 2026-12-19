@@ -146,9 +146,11 @@ func (fr *Frame) OnRefresh(refresh func()) *Frame {
 }
 
 // atScrollStart returns whether the frame is scrolled to its start in the
-// given dimension (within a dot), which it is if it does not scroll.
+// given dimension (within a dot), which it is if it does not scroll. It is
+// that of its scrollbar, as the scroll offset of a [ListGrid] is only that
+// within its first row shown.
 func (fr *Frame) atScrollStart(d math32.Dims) bool {
-	return !fr.HasScroll[d] || fr.Geom.Scroll.Dim(d) > -1
+	return !fr.HasScroll[d] || fr.Scrolls[d] == nil || fr.Scrolls[d].Value < 1
 }
 
 // hasSwipes returns whether the frame has any swipe gesture.

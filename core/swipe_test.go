@@ -291,3 +291,50 @@ func TestRefreshSlide(t *testing.T) {
 		})
 	}
 }
+
+// TestRefreshList tests that a list with OnRefresh (a read-only table,
+// whose rows scroll by item) is refreshed by a pull down of a touch at the top of its
+// rows, and that a slide down after its rows are scrolled down by whole
+// rows scrolls them up, as their scroll offset is then that of the top of
+// a row.
+func TestRefreshList(t *testing.T) {
+	withTouchScrolls(t)
+	type item struct{ Name string }
+	items := make([]item, 100)
+	for i := range items {
+		items[i].Name = fmt.Sprintf("Item %d", i)
+	}
+	b := NewBody()
+	b.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(300), units.Dp(300))
+		s.Max.Set(units.Dp(300), units.Dp(300))
+	})
+	count := 0
+	tb := NewTable(b).SetSlice(&items)
+	tb.SetReadOnly(true) // (whose rows are not dragged)
+	tb.OnRefresh(func() { count++ })
+	RenderImage(b, func() {}, func() {
+		src := b.Scene.RenderWindow().SystemWindow.Events()
+		b.AsyncLock()
+		bb := tb.ListGrid.Geom.TotalBBox
+		b.AsyncUnlock()
+		pt := bb.Min.Add(image.Pt(20, 40))
+		wait := func() { time.Sleep(500 * time.Millisecond) }
+
+		sendSlide(src, pt, image.Pt(0, 250), 8)
+		wait()
+		assert.Equal(t, 1, count, "a pull refreshes it")
+
+		b.AsyncLock()
+		tb.ListGrid.scrollActionDelta(math32.Y, 5*tb.ListGrid.rowHeight)
+		require.Equal(t, 5, tb.StartIndex)
+		require.InDelta(t, 0, tb.ListGrid.Geom.Scroll.Y, 1, "at the top of a row")
+		b.AsyncUnlock()
+		sendSlide(src, pt, image.Pt(0, 250), 8)
+		wait()
+		assert.Equal(t, 1, count, "not at its top")
+		b.AsyncLock()
+		assert.Less(t, tb.StartIndex, 5, "it scrolls up")
+		b.AsyncUnlock()
+	})
+}

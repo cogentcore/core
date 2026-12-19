@@ -254,6 +254,9 @@ type ListBase struct { //core:no-new
 
 	// ListGrid is the [ListGrid] widget.
 	ListGrid *ListGrid `set:"-" edit:"-" copier:"-" json:"-" xml:"-"`
+
+	// refresh is the function of [ListBase.OnRefresh], if any.
+	refresh func()
 }
 
 func (lb *ListBase) WidgetValue() any { return &lb.Slice }
@@ -550,9 +553,23 @@ func (lb *ListBase) sliceElementValue(si int) reflect.Value {
 	return val
 }
 
+// OnRefresh sets the list to be refreshed by the given function when its
+// rows are pulled down at their top, as for [Frame.OnRefresh]: by a slide
+// of a touch on mobile, or by scrolling up past the top on a trackpad.
+func (lb *ListBase) OnRefresh(refresh func()) *ListBase {
+	lb.refresh = refresh
+	if lb.ListGrid != nil {
+		lb.ListGrid.OnRefresh(refresh)
+	}
+	return lb
+}
+
 func (lb *ListBase) MakeGrid(p *tree.Plan, maker func(p *tree.Plan)) {
 	tree.AddAt(p, "grid", func(w *ListGrid) {
 		lb.ListGrid = w
+		if lb.refresh != nil {
+			w.OnRefresh(lb.refresh)
+		}
 		w.Styler(func(s *styles.Style) {
 			nWidgPerRow, _ := lb.This.(Lister).RowWidgetNs()
 			w.minRows = lb.MinRows
@@ -2264,7 +2281,7 @@ func (lg *ListGrid) Init() {
 		}
 	})
 	lg.On(events.SlideStart, func(e events.Event) {
-		if TheApp.SystemPlatform().IsMobile() { // (a scroll on mobile)
+		if touchScrolls() { // (a scroll on mobile)
 			lg.endEdit()
 		}
 	})
