@@ -260,6 +260,17 @@ func (ed *Base) deleteSelection() *textpos.Edit {
 	return tbe
 }
 
+// CopySelection copies the selected text, if any, to the clipboard, and
+// returns whether it did, for a Copy key chord that the widget with the
+// focus does not handle, when the selection is in this editor (#1489).
+func (ed *Base) CopySelection() bool {
+	if !ed.HasSelection() {
+		return false
+	}
+	ed.Copy(core.SelectReset)
+	return true
+}
+
 // Copy copies any selected text to the clipboard, and returns that text,
 // optionally resetting the current selection
 func (ed *Base) Copy(reset core.SelectionReset) *textpos.Edit {

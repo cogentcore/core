@@ -559,7 +559,8 @@ func TestTableSliceTags(t *testing.T) {
 }
 
 // TestTableHeaderIcons tests showing an icon in the header of a column
-// instead of its label, which is in its tooltip.
+// instead of its label, with [Table.HeaderFunc], whose label is then
+// still in its tooltip.
 func TestTableHeaderIcons(t *testing.T) {
 	type row struct {
 		Name        string
@@ -568,7 +569,11 @@ func TestTableHeaderIcons(t *testing.T) {
 	rows := []row{{"a", 1}, {"b", 0}}
 	b := NewBody()
 	tb := NewTable(b)
-	tb.HeaderIcons = map[string]icons.Icon{"Attachments": icons.AttachFile}
+	tb.SetHeaderFunc(func(field reflect.StructField, header *Button) {
+		if field.Name == "Attachments" {
+			header.SetIcon(icons.AttachFile).SetText("")
+		}
+	})
 	tb.SetSlice(&rows)
 	RenderImage(b, Locked(b, func() {
 		var head, name *Button
@@ -585,6 +590,53 @@ func TestTableHeaderIcons(t *testing.T) {
 		assert.Empty(t, head.Text)
 		assert.Contains(t, head.Tooltip, "Attachments", "the label in the tooltip")
 		assert.NotNil(t, name, "the other columns have their labels")
+	}))
+}
+
+// TestTableHeaderFunc tests setting the text, tooltip, and icon of the
+// headers of the columns with [Table.HeaderFunc], as for labels in
+// another language, which can be changed later, and the widths of the
+// columns for them (#1431).
+func TestTableHeaderFunc(t *testing.T) {
+	type row struct {
+		Name        string `label:"lang_name"`
+		Rating      int
+		Attachments int
+	}
+	rows := []row{{"Go", 10, 0}, {"Python", 5, 1}}
+	lang := map[string]string{"lang_name": "Nom", "Rating": "Évaluation"}
+	b := NewBody()
+	tb := NewTable(b)
+	tb.SetHeaderFunc(func(field reflect.StructField, header *Button) {
+		key := field.Name
+		if lbl, ok := field.Tag.Lookup("label"); ok {
+			key = lbl
+		}
+		if tr, ok := lang[key]; ok {
+			header.SetText(tr)
+			header.Tooltip = tr
+		}
+		if field.Name == "Attachments" {
+			header.SetIcon(icons.AttachFile).SetText("")
+		}
+	})
+	tb.SetSlice(&rows)
+	headers := func() []string {
+		var texts []string
+		for w := range tb.AllWidgets() {
+			if bt, ok := w.(*Button); ok && strings.HasPrefix(bt.Name, "head-") {
+				texts = append(texts, bt.Text+"|"+bt.Tooltip)
+			}
+		}
+		return texts
+	}
+	RenderImage(b, Locked(b, func() {
+		assert.Equal(t, []string{"Nom|Nom", "Évaluation|Évaluation", "|Attachments (click to sort by)"}, headers())
+		assert.Equal(t, []int{3, 10, 2}, tb.headerWidths, "the widths of the texts")
+		lang["lang_name"] = "Name"
+		tb.Update()
+	}), Locked(b, func() {
+		assert.Equal(t, "Name|Name", headers()[0], "changed later")
 	}))
 }
 
@@ -914,4 +966,66 @@ func TestTableScrollSiblings(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestTableAddRowsSiblings tests that a table with siblings in a frame,
+// as in the report of #1256, scrolls to rows added after it is shown,
+// which it did not then.
+func TestTableAddRowsSiblings(t *testing.T) {
+	b := NewBody()
+	b.Styler(func(s *styles.Style) { s.Max.Y.Dp(300) })
+	fr := NewFrame(b)
+	fr.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Grow.Set(1, 0)
+	})
+	sl := []language{{"Go", 0}, {"Python", 1}}
+	tb := NewTable(fr).SetSlice(&sl)
+	other := []language{{"C", 2}}
+	NewTable(fr).SetSlice(&other)
+	NewTextField(fr).SetPlaceholder("Test")
+	RenderImage(b, Locked(b, func() {
+		for i := range 15 {
+			sl = append(sl, language{"Added", 10 + i})
+		}
+		tb.Update()
+	}), func() {
+		b.AsyncLock()
+		bb := tb.ListGrid.Geom.TotalBBox
+		b.AsyncUnlock()
+		pt := bb.Min.Add(bb.Size().Div(2))
+		ev := b.Scene.RenderWindow().SystemWindow.Events()
+		ev.MouseMove(pt)
+		for range 5 {
+			ev.Scroll(pt, math32.Vec2(0, 40), 0)
+			time.Sleep(100 * time.Millisecond)
+		}
+	}, Locked(b, func() {
+		assert.Equal(t, 17, tb.SliceSize, "the added rows")
+		assert.Greater(t, tb.StartIndex, 0, "scrolls to the added rows")
+	}))
+}
+
+// TestTableColumnCharWidths tests that the widths of the columns of strings
+// are of the characters that they show, not the bytes, and for a file
+// name, of its elided name in its button, not of its whole path (#874).
+func TestTableColumnCharWidths(t *testing.T) {
+	type row struct {
+		Name string
+		File Filename
+	}
+	rows := []row{
+		{"ééééé", Filename("/" + strings.Repeat("directory/", 20) + "file.go")},
+		{"abc", "a.go"},
+	}
+	b := NewBody()
+	tb := NewTable(b).SetSlice(&rows)
+	RenderImage(b, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		require.Len(t, tb.colMaxWidths, 2)
+		tb.UpdateMaxWidths() // as after a value is edited
+		assert.Equal(t, 5, tb.colMaxWidths[0], "characters, not bytes")
+		assert.Equal(t, fileButtonChars, tb.colMaxWidths[1], "the elided file name")
+	})
 }

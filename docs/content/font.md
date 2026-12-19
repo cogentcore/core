@@ -56,6 +56,8 @@ Otherwise, if your font is not on Google Fonts, you can make a CSS file with [fo
   Styles = ["the_url_that_you_copied_in_step_one"]
 ```
 
+On web, the browser draws the text, so the name of a custom font (`s.Font.CustomFont`) must be its `font-family` name in that CSS file, which may differ from the name of its `.ttf` files: for example, the CSS of [mononoki](https://fontlibrary.org/en/face/mononoki) names its regular face `mononokiRegular`.
+
 ### Web metrics
 
 To get more accurate text layout on web for your custom font, you can embed the font metrics. This is not always necessary, and you only need to do this if your text is getting positioned strangely.

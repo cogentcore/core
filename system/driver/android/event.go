@@ -138,6 +138,9 @@ func ProcessKey(env *C.JNIEnv, e *C.AInputEvent) {
 
 	r := rune(C.getKeyRune(env, e))
 	code := ConvAndroidKeyCode(int32(C.AKeyEvent_getKeyCode(e)))
+	if skipKey(code) {
+		return
+	}
 
 	if r >= '0' && r <= '9' { // GBoard generates key events for numbers, but we see them in textChanged
 		return

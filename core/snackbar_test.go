@@ -6,6 +6,7 @@ package core
 
 import (
 	"errors"
+	"fmt"
 	"image"
 	"path/filepath"
 	"testing"
@@ -14,6 +15,8 @@ import (
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/units"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func newBodyForSnackbar() *Body {
@@ -161,4 +164,63 @@ func TestSnackbarClosedMenu(t *testing.T) {
 			t.Fatal("snackbar not shown in the window")
 		}
 	})
+}
+
+// snackbarStages returns the snackbar stages of the window of the given
+// body, oldest first. Call with the async lock.
+func snackbarStages(b *Body) []*Stage {
+	var snacks []*Stage
+	for _, st := range b.Scene.Stage.Main.popups.stack.Values {
+		if st.Type == SnackbarStage {
+			snacks = append(snacks, st)
+		}
+	}
+	return snacks
+}
+
+// TestSnackbarStack tests that snackbars are shown at the same time,
+// stacked with the newest at the bottom, that they move down when one
+// goes away, and that the oldest ones go away when they do not fit (#1508).
+func TestSnackbarStack(t *testing.T) {
+	ptimeout := TimingSettings.SnackbarTimeout
+	defer func() { TimingSettings.SnackbarTimeout = ptimeout }()
+	TimingSettings.SnackbarTimeout = 0
+	b := newBodyForSnackbar()
+	NewText(b).SetText("stack")
+	RenderImage(b, func() {}, Locked(b, func() {
+		for i := range 3 {
+			MessageSnackbar(b, fmt.Sprintf("Message %d", i))
+		}
+	}), Locked(b, func() {
+		snacks := snackbarStages(b)
+		require.Len(t, snacks, 3)
+		bottom := b.Scene.SceneGeom.Bounds().Max.Y
+		for i, st := range snacks {
+			g := st.Scene.SceneGeom
+			assert.LessOrEqual(t, g.Pos.Y+g.Size.Y, bottom, "in the scene")
+			if i > 0 {
+				prev := snacks[i-1].Scene.SceneGeom
+				assert.LessOrEqual(t, prev.Pos.Y+prev.Size.Y, g.Pos.Y, "older above, not overlapping")
+			}
+		}
+		newest := snacks[2].Scene.SceneGeom.Pos.Y
+		middle := snacks[1].Scene.SceneGeom.Pos.Y
+		snacks[2].ClosePopup()
+		snacks = snackbarStages(b)
+		require.Len(t, snacks, 2)
+		assert.Equal(t, newest, snacks[1].Scene.SceneGeom.Pos.Y, "moved down")
+		assert.Greater(t, snacks[0].Scene.SceneGeom.Pos.Y, middle-1-snacks[0].Scene.SceneGeom.Size.Y, "moved down")
+
+		for i := range 40 {
+			MessageSnackbar(b, fmt.Sprintf("More %d", i))
+		}
+		snacks = snackbarStages(b)
+		assert.Less(t, len(snacks), 40, "the oldest are gone")
+		assert.Greater(t, len(snacks), 1)
+		top := b.Scene.SceneGeom.Bounds().Min.Y
+		for _, st := range snacks {
+			assert.GreaterOrEqual(t, st.Scene.SceneGeom.Pos.Y, top, "in the scene")
+		}
+		assert.Equal(t, "More 39", snacks[len(snacks)-1].Scene.Body.Child(0).(*Text).Text, "the newest is kept")
+	}))
 }

@@ -89,6 +89,41 @@ type language struct {
 core.NewTable(b).SetSlice(&[]language{{"Go", 10}, {"Python", 5}})
 ```
 
+## Column headers
+
+You can set the text, icon, and tooltip of the header of each column with a function, which is called after they are set from the field, as for an icon instead of the label of a narrow column (whose label stays in the tooltip):
+
+```Go
+type email struct {
+    Subject     string
+    Attachments int
+}
+core.NewTable(b).SetHeaderFunc(func(field reflect.StructField, header *core.Button) {
+    if field.Name == "Attachments" {
+        header.SetIcon(icons.AttachFile).SetText("")
+    }
+}).SetSlice(&[]email{{"Hello", 1}, {"Lunch?", 0}})
+```
+
+The function is also how to show the labels in the language of the user. The table calls it again whenever it is updated:
+
+```Go
+type language struct {
+    Name   string `label:"lang_name"`
+    Rating int
+}
+labels := map[string]string{"lang_name": "Nom", "Rating": "Note"}
+core.NewTable(b).SetHeaderFunc(func(field reflect.StructField, header *core.Button) {
+    key := field.Name
+    if lbl, ok := field.Tag.Lookup("label"); ok {
+        key = lbl
+    }
+    if tr, ok := labels[key]; ok {
+        header.SetText(tr)
+    }
+}).SetSlice(&[]language{{"Go", 10}, {"Python", 5}})
+```
+
 ## List button
 
 You can make a [[button]] that opens a [[dialog]] with a table:

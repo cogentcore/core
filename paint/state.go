@@ -81,6 +81,11 @@ type State struct {
 	// pushes are the indexes in Render of the [render.ContextPush] items
 	// of the contexts of the Stack after the base one.
 	pushes []int
+
+	// backgrounds are the background images placed in the boxes of the
+	// elements that have them, by their source image (see
+	// [Painter.placeBackground]).
+	backgrounds map[image.Image]*placedBackground
 }
 
 // Init initializes the rendering state, creating a new Stack

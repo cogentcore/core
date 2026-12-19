@@ -230,7 +230,7 @@ func BindTextEditor(ed *textcore.Editor, parent *core.Frame, language string) {
 		parent.DeleteChildren()
 
 		interpOutput.Reset()
-		_, err = in.Eval(ed.Lines.String())
+		err = evalRecover(in, ed.Lines.String())
 		if ostr := interpOutput.String(); len(ostr) > 0 {
 			out := textcore.NewEditor(parent)
 			out.SetReadOnly(true)
@@ -242,6 +242,19 @@ func BindTextEditor(ed *textcore.Editor, parent *core.Frame, language string) {
 	}
 	ed.OnChange(func(e events.Event) { oc() })
 	oc()
+}
+
+// evalRecover runs the given code with the given interpreter, returning a
+// panic of the interpreter as an error, as of its parser on code that is
+// being typed (as `icons.`), instead of crashing the app (#1454).
+func evalRecover(in Interpreter, src string) (err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("%v", r)
+		}
+	}()
+	_, err = in.Eval(src)
+	return err
 }
 
 // SetParent sets the parent widget of the code that runs next, b, in which

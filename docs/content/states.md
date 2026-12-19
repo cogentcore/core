@@ -14,3 +14,24 @@ bt.Styler(func(s *styles.Style) {
     }
 })
 ```
+
+## Setting states
+
+Most states are set by the [[event]]s that a widget receives, but you can also set them yourself, with `SetState`. Stylers only run when a widget is styled, so after you change a state outside of a styler, you need to call `Restyle` to apply the styles for it (`SetSelected` does both):
+
+```Go
+fr := core.NewFrame(b)
+fr.Styler(func(s *styles.Style) {
+    s.Min.Set(units.Em(5))
+    s.Background = colors.Scheme.SurfaceContainerHigh
+    if s.Is(states.Selected) {
+        s.Background = colors.Scheme.Select.Container
+    }
+})
+core.NewButton(b).SetText("Select").OnClick(func(e events.Event) {
+    fr.SetState(!fr.StateIs(states.Selected), states.Selected)
+    fr.Restyle()
+})
+```
+
+You can also set a state in a styler, from a value of your own, with `s.SetState`, as in `s.SetState(!show, states.Invisible)`. Then you need to call `Restyle` after you change that value. `Restyle` does not lay out the widget again, so for a state that changes its size, such as `Invisible` (which hides it, and takes away its space), call `Update` instead (see [[update]]).

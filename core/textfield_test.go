@@ -24,6 +24,7 @@ import (
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/units"
+	"cogentcore.org/core/text/text"
 	"cogentcore.org/core/text/textpos"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -1104,5 +1105,34 @@ func TestTextFieldReadOnlyShiftClick(t *testing.T) {
 		defer b.AsyncUnlock()
 		assert.False(t, ro.hasSelection(), "read only")
 		assert.True(t, ed.hasSelection(), "editable")
+	})
+}
+
+// TestTextFieldEllipsis tests that a read-only text field that does not
+// wrap shows as much of its text as fits, ending with an ellipsis, and
+// the range of it that is visible, as it is edited, when it is selected (#1568).
+func TestTextFieldEllipsis(t *testing.T) {
+	b := NewBody()
+	long := strings.Repeat("a long value that does not fit ", 5)
+	ro := NewTextField(b).SetText(long)
+	ro.SetReadOnly(true)
+	ed := NewTextField(b).SetText(long)
+	short := NewTextField(b).SetText("short")
+	short.SetReadOnly(true)
+	for _, tf := range []*TextField{ro, ed, short} {
+		tf.Styler(func(s *styles.Style) {
+			s.Max.X.Dp(150)
+			s.Text.WhiteSpace = text.WrapNever
+		})
+	}
+	RenderImage(b, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		assert.True(t, ro.renderVisible.Truncated, "read only: cut with an ellipsis")
+		assert.False(t, ed.renderVisible.Truncated, "editable: the visible range")
+		assert.False(t, short.renderVisible.Truncated, "short: all of it fits")
+		ro.SelectAll()
+		ro.Render()
+		assert.False(t, ro.renderVisible.Truncated, "selected: the visible range")
 	})
 }

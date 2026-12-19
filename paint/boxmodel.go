@@ -6,6 +6,8 @@ package paint
 
 import (
 	"image"
+	"image/draw"
+	"reflect"
 
 	"cogentcore.org/core/colors/gradient"
 	"cogentcore.org/core/math32"
@@ -39,6 +41,11 @@ func (pc *Painter) StandardBox(st *styles.Style, pos math32.Vector2, size math32
 		// (see https://github.com/cogentcore/core/issues/565)
 		st.ActualBackground = pabg
 	}
+
+	// a background image is fit and positioned in the box of the element
+	// that has it, and the elements in it draw it at the same place
+	abg := pc.placeBackground(st, mpos, msize)
+	pabg = pc.placedBackground(pabg)
 
 	// note that we always set the fill opacity to 1 because we are already applying
 	// the opacity of the background color in ComputeActualBackground above
@@ -103,9 +110,9 @@ func (pc *Painter) StandardBox(st *styles.Style, pos math32.Vector2, size math32
 	// the whole area with the background color first so the border
 	// doesn't render weirdly
 	if sides.AreZero(radius.Sides) {
-		pc.FillBox(mpos, msize, st.ActualBackground)
+		pc.FillBox(mpos, msize, abg)
 	} else {
-		pc.Fill.Color = st.ActualBackground
+		pc.Fill.Color = abg
 		// no border; fill on
 		pc.RoundedRectangleSides(mpos.X, mpos.Y, msize.X, msize.Y, radius)
 		pc.Draw()
@@ -200,4 +207,94 @@ func (pc *Painter) borderSides(pos, size math32.Vector2, radius sides.Floats, bs
 	side(w.Left, bs.Style.Left, bs.Color.Left, ox0, oy1, ox0, oy0, ix0, iy0, ix0, iy1)
 	pc.Fill.Color = nil
 	return true
+}
+
+// placedBackground is a background image placed in the box of the element
+// that has it.
+type placedBackground struct {
+	// size is the size of the box that the image is fit in, and fit is
+	// how it is, for which resized is the image.
+	size    image.Point
+	fit     styles.ObjectFits
+	resized image.Image
+
+	// placed is the resized image at its position in the box.
+	placed image.Image
+}
+
+// isImageBackground returns whether the given background is an image to
+// fit and place in a box: not a color or a gradient, which are placed by
+// [gradient.Gradient.Update], nor one whose type is not a pointer, which
+// cannot be keyed.
+func isImageBackground(bg image.Image) bool {
+	if bg == nil {
+		return false
+	}
+	switch bg.(type) {
+	case *image.Uniform, gradient.Gradient:
+		return false
+	}
+	return reflect.TypeOf(bg).Kind() == reflect.Pointer
+}
+
+// placeBackground returns the actual background of the given style to
+// render in the box of the given position and size. If the element has a
+// background image, it is fit into the box by [styles.Style.ObjectFit],
+// at [styles.Style.ObjectPosition] in it, instead of drawn at its own size
+// at the origin of the scene (#1623), and that placement is recorded for
+// the elements in it, which draw it as their background
+// (see [Painter.placedBackground]).
+func (pc *Painter) placeBackground(st *styles.Style, pos, size math32.Vector2) image.Image {
+	bg := st.ActualBackground
+	if !isImageBackground(bg) || !isImageBackground(st.Background) {
+		return pc.placedBackground(bg)
+	}
+	if pc.backgrounds == nil || len(pc.backgrounds) > 64 { // (as images recomputed by opacity)
+		pc.backgrounds = map[image.Image]*placedBackground{}
+	}
+	pb := pc.backgrounds[bg]
+	if pb == nil {
+		pb = &placedBackground{}
+		pc.backgrounds[bg] = pb
+	}
+	szi := size.ToPointCeil()
+	if pb.resized == nil || pb.size != szi || pb.fit != st.ObjectFit {
+		pb.size, pb.fit = szi, st.ObjectFit
+		pb.resized = st.ResizeImageLocal(bg, size)
+	}
+	op := st.ObjectPosition
+	op.ToDots(&st.UnitContext)
+	at := pc.Cumulative().MulPoint(pos.Add(op.Dots())).ToPoint()
+	pb.placed = offsetImage(pb.resized, at)
+	return pb.placed
+}
+
+// placedBackground returns the given background, placed where the element
+// that has it placed it, if it is a background image
+// (see [Painter.placeBackground]).
+func (pc *Painter) placedBackground(bg image.Image) image.Image {
+	if !isImageBackground(bg) {
+		return bg
+	}
+	if pb := pc.backgrounds[bg]; pb != nil && pb.placed != nil {
+		return pb.placed
+	}
+	return bg
+}
+
+// offsetImage returns the given image with its bounds starting at the
+// given point.
+func offsetImage(img image.Image, at image.Point) image.Image {
+	b := img.Bounds()
+	if b.Min == at {
+		return img
+	}
+	if rgba, ok := img.(*image.RGBA); ok {
+		c := *rgba
+		c.Rect = b.Add(at.Sub(b.Min))
+		return &c
+	}
+	dst := image.NewRGBA(b.Add(at.Sub(b.Min)))
+	draw.Draw(dst, dst.Rect, img, b.Min, draw.Src)
+	return dst
 }

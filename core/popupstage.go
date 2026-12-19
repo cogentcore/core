@@ -64,11 +64,6 @@ func (st *Stage) runPopup() *Stage {
 	ms := ctx.Scene.Stage.Main
 	msc := ms.Scene
 
-	if st.Type == SnackbarStage {
-		// only one snackbar can exist
-		ms.popups.popDeleteType(SnackbarStage)
-	}
-
 	ms.popups.push(st)
 	st.setPopups(ms) // sets all pointers
 
@@ -153,6 +148,12 @@ func (st *Stage) runPopup() *Stage {
 		sc.fitInWindow(msc.SceneGeom)
 	}
 	sc.showIter = 0
+	if st.Type == SnackbarStage {
+		// the new snackbar is at the bottom, with the others above it (#1508)
+		ms.popups.Lock()
+		ms.popups.stackSnackbars()
+		ms.popups.Unlock()
+	}
 
 	if st.Timeout > 0 {
 		// The timer runs outside of the event loop, so the popup is deleted

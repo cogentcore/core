@@ -495,7 +495,7 @@ var StandardMimes = []MimeType{
 	{"application/vnd.google-earth.kml+xml", []string{".kml"}, Data, Unknown},
 	{"application/vnd.google-earth.kmz", []string{".kmz"}, Data, Unknown},
 	{"application/vnd.google-earth.kmz", nil, Data, Unknown},
-	{"application/x-sql", []string{".sql"}, Data, Unknown},
+	{"application/x-sql", []string{".sql"}, Code, SQL},
 
 	// Text
 	{"text/plain", []string{".asc", ".txt", ".text", ".pot", ".brf", ".srt"}, Text, PlainText},

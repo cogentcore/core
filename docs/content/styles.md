@@ -165,6 +165,26 @@ core.NewButton(fr).SetText("Second")
 core.NewButton(fr).SetText("Third")
 ```
 
+#### Basis
+
+Widgets that grow share the extra space on top of the size that their content needs, so a widget with more content ends up larger, and it changes size when its content changes, as when a widget in it becomes visible. To make widgets share the space equally whatever their content, give them the same `Basis`, which is the size that they start from (as `flex-basis` in CSS): with a large basis, they shrink to fit the space, down to the size of their content.
+
+```Go
+row := core.NewFrame(b)
+row.Styler(func(s *styles.Style) {
+    s.Grow.Set(1, 0)
+})
+for _, txt := range []string{"A lot of content in this one", "Less"} {
+    fr := core.NewFrame(row)
+    fr.Styler(func(s *styles.Style) {
+        s.Grow.Set(1, 0)
+        s.Basis.X.Dp(1000) // equal widths
+        s.Border.Width.Set(units.Dp(1))
+    })
+    core.NewText(fr).SetText(txt)
+}
+```
+
 ### Position
 
 You can control the positioning of the elements of a [[frame]] or other container widget in several ways.

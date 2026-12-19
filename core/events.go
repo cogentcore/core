@@ -11,23 +11,18 @@ import (
 	"image/color"
 	"log"
 	"log/slog"
-	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
 	"time"
 
 	"cogentcore.org/core/base/errors"
-	"cogentcore.org/core/base/imagex"
-	"cogentcore.org/core/base/strcase"
 	"cogentcore.org/core/colors/gradient"
 	"cogentcore.org/core/cursors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/math32"
-	"cogentcore.org/core/paint"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/states"
@@ -287,7 +282,46 @@ func (em *Events) handleFocusEvent(e events.Event) {
 			}
 		}
 	}
+	if !e.IsHandled() && tree.IsNil(em.focus) && e.Type() == events.KeyChord && em.scrollUnfocused(keymap.Of(e.KeyChord())) {
+		e.SetHandled()
+	}
 	em.managerKeyChordEvents(e)
+}
+
+// scrollUnfocused scrolls for the given key function, when nothing is
+// focused, as when reading a page: PageUp, PageDown, Home, and End scroll
+// the innermost scrolling frame under the mouse pointer, as in browsers,
+// or else the first one in the body, returning whether one did (#1046).
+func (em *Events) scrollUnfocused(kf keymap.Functions) bool {
+	switch kf {
+	case keymap.PageUp, keymap.PageDown, keymap.Home, keymap.End, keymap.DocHome, keymap.DocEnd:
+	default:
+		return false
+	}
+	scrolls := func(w Widget) bool {
+		fr := AsFrame(w)
+		return fr != nil && fr.HasScroll[math32.Y] && fr.scrollKey(kf)
+	}
+	for i := len(em.mouseInBBox) - 1; i >= 0; i-- {
+		if scrolls(em.mouseInBBox[i]) {
+			return true
+		}
+	}
+	if em.scene.Body == nil {
+		return false
+	}
+	done := false
+	em.scene.Body.WidgetWalkDown(func(w Widget, wb *WidgetBase) bool {
+		if done || !wb.IsDisplayable() {
+			return tree.Break
+		}
+		if scrolls(w) {
+			done = true
+			return tree.Break
+		}
+		return tree.Continue
+	})
+	return done
 }
 
 // capturesMouse returns whether the mouse events of the scene go to it
@@ -1609,6 +1643,44 @@ func (em *Events) setAttendImpl(w Widget, sendEvent bool) bool {
 	return true
 }
 
+// selectionCopier is a widget with a text selection that it can copy
+// to the clipboard, as a text editor, returning whether it did.
+type selectionCopier interface {
+	CopySelection() bool
+}
+
+// copySelection copies the selected text in the scene to the clipboard,
+// for a Copy key chord that the widget with the focus (if any) does not
+// handle, as when it has no selection itself: the text selected in texts,
+// or else the selection of a text field or editor, returning whether
+// there was one (#1489).
+func (em *Events) copySelection() bool {
+	sc := em.scene
+	for _, tx := range sc.selectedText {
+		if tx.hasSelection() {
+			tx.copy()
+			return true
+		}
+	}
+	copied := false
+	sc.WidgetWalkDown(func(w Widget, wb *WidgetBase) bool {
+		switch x := w.(type) {
+		case *TextField:
+			if x.hasSelection() && !x.NoEcho {
+				x.copy()
+				copied = true
+			}
+		case selectionCopier:
+			copied = x.CopySelection()
+		}
+		if copied {
+			return tree.Break
+		}
+		return tree.Continue
+	})
+	return copied
+}
+
 // MangerKeyChordEvents handles lower-priority manager-level key events.
 // Mainly tab, shift-tab, and Inspector and Settings.
 // event will be marked as processed if handled here.
@@ -1627,6 +1699,10 @@ func (em *Events) managerKeyChordEvents(e events.Event) {
 	cs := e.KeyChord()
 	kf := keymap.Of(cs)
 	switch kf {
+	case keymap.Copy:
+		if em.copySelection() {
+			e.SetHandled()
+		}
 	case keymap.FocusNext: // tab
 		if em.focusNext() {
 			e.SetHandled()
@@ -1645,35 +1721,15 @@ func (em *Events) managerKeyChordEvents(e events.Event) {
 			e.SetHandled()
 		}
 	case keymap.WinSnapshot:
-		img := sc.Renderer.Image()
-		scnm := strings.ReplaceAll(strings.ReplaceAll(strcase.ToKebab(sc.Name), "/", "-"), "•", "-")
-		dstr := time.Now().Format(time.DateOnly + "-" + "15-04-05")
-		bnm := filepath.Join(TheApp.AppDataDir(), "screenshot-"+scnm+"-"+dstr)
-		var sz string
-		if img != nil {
-			sz = fmt.Sprint(img.Bounds().Size())
-			fnm := bnm + ".png"
-			if errors.Log(imagex.Save(img, fnm)) == nil {
-				MessageSnackbar(sc, "Saved screenshot to: "+strings.ReplaceAll(fnm, " ", `\ `)+sz)
+		var saved []string
+		for _, format := range []string{"png", "svg", "pdf"} {
+			if fnm, err := sc.SaveSnapshot(format); err == nil {
+				saved = append(saved, fnm)
 			}
-		} else {
-			MessageSnackbar(sc, "Save screenshot: no render image")
 		}
-		sc.RenderWidget()
-		rend := sc.Painter.RenderDone()
-		svr := paint.NewSVGRenderer(sc.Painter.Size)
-		sv := svr.Render(rend).Source()
-		fnm := bnm + ".svg"
-		errors.Log(os.WriteFile(fnm, sv, 0666))
-		pdr := paint.NewPDFRenderer(sc.Painter.Size, &sc.Painter.Context().Style.UnitContext)
-		pd := pdr.Render(rend).Source()
-		fnm = bnm + ".pdf"
-		errors.Log(os.WriteFile(fnm, pd, 0666))
-
-		sc.SetScene(sc)
-		sc.Update()
-
-		MessageSnackbar(sc, "Saved SVG, PDF screenshots to: "+strings.ReplaceAll(fnm, " ", `\ `)+sz)
+		if len(saved) > 0 {
+			MessageSnackbar(sc, "Saved screenshots to: "+strings.ReplaceAll(strings.Join(saved, ", "), " ", `\ `))
+		}
 		e.SetHandled()
 	case keymap.ZoomIn:
 		win.stepZoom(1)

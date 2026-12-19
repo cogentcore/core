@@ -211,3 +211,34 @@ func TestValueButtons(t *testing.T) {
 	NewForm(b).SetStruct(v)
 	AssertRender(t, b, "form/value-buttons")
 }
+
+// TestDurationInputValue tests that the duration of the value of a duration
+// input in a unit is exactly what it shows, without the rounding error of
+// a float32, as 1 minute being 1m0.000002048s (#1566).
+func TestDurationInputValue(t *testing.T) {
+	tests := []struct {
+		value float32
+		unit  string
+		want  time.Duration
+	}{
+		{1, "minutes", time.Minute},
+		{1, "hours", time.Hour},
+		{0.1, "hours", 6 * time.Minute},
+		{2.5, "seconds", 2500 * time.Millisecond},
+		{1.5, "days", 36 * time.Hour},
+		{0, "minutes", 0},
+	}
+	for _, tt := range tests {
+		b := NewBody()
+		di := NewDurationInput(b).SetDuration(time.Second)
+		di.Unit = tt.unit
+		RenderImage(b, func() {
+			b.AsyncLock()
+			defer b.AsyncUnlock()
+			sp := di.Child(0).(*Spinner)
+			sp.SetValue(tt.value)
+			sp.SendChange()
+			assert.Equal(t, tt.want, di.Duration, "%v %s", tt.value, tt.unit)
+		})
+	}
+}

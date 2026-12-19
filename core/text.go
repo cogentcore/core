@@ -407,9 +407,23 @@ func (tx *Text) findLink(pos image.Point) (*rich.Hyperlink, image.Rectangle) {
 }
 
 // HandleTextClick handles click events such that the given function will be called
-// on any links that are clicked on.
+// on any links that are clicked on. It is also called for a link that is
+// clicked on with the middle mouse button, which only sends a mouse up
+// event, whose [events.Event.MouseButton] is [events.Middle], for the
+// link to be opened in a new tab where there are tabs (#1111).
 func (tx *Text) HandleTextClick(openLink func(tl *rich.Hyperlink, e events.Event)) {
 	tx.OnClick(func(e events.Event) {
+		tl, _ := tx.findLink(e.Pos())
+		if tl == nil {
+			return
+		}
+		openLink(tl, e)
+		e.SetHandled()
+	})
+	tx.On(events.MouseUp, func(e events.Event) {
+		if e.MouseButton() != events.Middle {
+			return
+		}
 		tl, _ := tx.findLink(e.Pos())
 		if tl == nil {
 			return

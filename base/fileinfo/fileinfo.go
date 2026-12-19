@@ -38,7 +38,6 @@ import (
 	"cogentcore.org/core/base/fsx"
 	"cogentcore.org/core/base/vcs"
 	"cogentcore.org/core/icons"
-	"github.com/Bios-Marcel/wastebasket/v2"
 )
 
 // FileInfo represents the information about a given file / directory,
@@ -291,11 +290,7 @@ func (fi *FileInfo) Delete() error { //types:add
 	if testing.Testing() { // not filling the trash with test files
 		return os.RemoveAll(fi.Path)
 	}
-	err := wastebasket.Trash(fi.Path)
-	if errors.Is(err, wastebasket.ErrPlatformNotSupported) {
-		return os.RemoveAll(fi.Path)
-	}
-	return err
+	return trash(fi.Path)
 }
 
 // Filenames recursively adds fullpath filenames within the starting directory to the "names" slice.

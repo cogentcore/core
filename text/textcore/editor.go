@@ -327,9 +327,12 @@ func (ed *Editor) keyInput(e events.Event) {
 		e.SetHandled()
 		ed.selectAll()
 	case keymap.Copy:
-		cancelAll()
-		e.SetHandled()
-		ed.Copy(core.SelectReset)
+		// with no selection, a selection in another widget is copied (#1489)
+		if ed.HasSelection() {
+			cancelAll()
+			e.SetHandled()
+			ed.Copy(core.SelectReset)
+		}
 	case keymap.Search:
 		e.SetHandled()
 		ed.qReplaceCancel()

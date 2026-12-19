@@ -123,8 +123,15 @@ func InitValueButton(v Value, allowReadOnly bool, mkfun func(d *Body), after ...
 	}
 	wb.OnClick(func(e events.Event) {
 		if allowReadOnly || !wb.IsReadOnly() {
+			// the dialog opens where the user last chose to open it, with
+			// Shift-click, which is saved with the window geometries by its
+			// title (#1554), or else as set for the value
+			if newWindow, ok := theWindowGeometrySaver.dialogNewWindow(wb.ValueTitle); ok {
+				wb.setFlag(newWindow, widgetValueNewWindow)
+			}
 			if e.HasAnyModifier(key.Shift) {
 				wb.setFlag(!wb.hasFlag(widgetValueNewWindow), widgetValueNewWindow)
+				theWindowGeometrySaver.setDialogNewWindow(wb.ValueTitle, wb.hasFlag(widgetValueNewWindow))
 			}
 			openValueDialog(v, mkfun, after...)
 		}

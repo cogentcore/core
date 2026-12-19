@@ -479,7 +479,8 @@ func (dv *DiffEditor) tagWordDiffs() {
 }
 
 // applyDiff applies change from the other lines to the lines for given file
-// name, from diff that includes given line.
+// name, from diff that includes given line, returning whether it did:
+// a region of equal lines, or one that is already applied, is not.
 func (dv *DiffEditor) applyDiff(ab int, line int) bool {
 	tva, tvb := dv.textEditors()
 	tv := tva
@@ -493,25 +494,34 @@ func (dv *DiffEditor) applyDiff(ab int, line int) bool {
 	if di < 0 || df.Tag == 'e' {
 		return false
 	}
-
+	// the lines to apply, of the original texts (#1721)
+	dst, src := dv.linesA, dv.linesB
 	if ab == 0 {
-		dv.linesA.SetUndoOn(true)
-		// srcLen := len(dv.BufB.Lines[df.J2])
-		spos := textpos.Pos{Line: df.I1, Char: 0}
-		epos := textpos.Pos{Line: df.I2, Char: 0}
-		src := dv.linesB.Region(spos, epos)
-		dv.linesA.DeleteText(spos, epos)
-		dv.linesA.InsertTextLines(spos, src.Text) // we always just copy, is blank for delete..
-		dv.diffs.BtoA(di)
+		if !dv.diffs.BtoA(di) {
+			return false
+		}
 	} else {
-		dv.linesB.SetUndoOn(true)
-		spos := textpos.Pos{Line: df.J1, Char: 0}
-		epos := textpos.Pos{Line: df.J2, Char: 0}
-		src := dv.linesA.Region(spos, epos)
-		dv.linesB.DeleteText(spos, epos)
-		dv.linesB.InsertTextLines(spos, src.Text)
-		dv.diffs.AtoB(di)
+		if !dv.diffs.AtoB(di) {
+			return false
+		}
+		dst, src = dv.linesB, dv.linesA
 	}
+	// the aligned region has the lines of the side with the most of them,
+	// and the padding lines of the other, which are all copied, so that
+	// the two sides stay aligned (#1721)
+	spos := textpos.Pos{Line: df.I1}
+	epos := textpos.Pos{Line: max(df.I2, df.J2)}
+	text := src.Region(spos, epos).Text
+	if epos.Line >= dst.NumLines() { // the region is at the end, which has no newline
+		epos = dst.EndPos()
+		text = src.Region(spos, src.EndPos()).Text
+	}
+	// one undo group for each apply, which is undone with the edits
+	dst.SetUndoOn(true)
+	dst.NewUndoGroup()
+	dst.DeleteText(spos, epos)
+	dst.InsertTextLines(spos, text)
+	dst.NewUndoGroup()
 	dv.updateToolbar()
 	return true
 }

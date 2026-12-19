@@ -94,6 +94,7 @@ var StandardLanguageProperties = map[fileinfo.Known]*LanguageProperties{
 	fileinfo.Ruby:       {fileinfo.Ruby, "# ", "", "", nil, nil, nil},
 	fileinfo.Rust:       {fileinfo.Rust, "// ", "/* ", " */", nil, nil, nil},
 	fileinfo.Scala:      {fileinfo.Scala, "// ", "/* ", " */", nil, nil, nil},
+	fileinfo.SQL:        {fileinfo.SQL, "-- ", "/* ", " */", nil, nil, nil},
 	fileinfo.HTML:       {fileinfo.HTML, "", "<!-- ", " -->", nil, nil, nil},
 	fileinfo.TeX:        {fileinfo.TeX, "% ", "", "", nil, nil, nil},
 	fileinfo.Markdown:   {fileinfo.Markdown, "", "<!--- ", " -->", []LanguageFlags{IndentSpace}, nil, nil},

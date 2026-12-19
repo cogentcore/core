@@ -5,8 +5,10 @@
 package core
 
 import (
+	"fmt"
 	"image"
 	"testing"
+	"time"
 
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
@@ -252,5 +254,56 @@ func TestScrollHorizontalInVertical(t *testing.T) {
 		row.scrollDelta(down)
 		assert.True(t, down.IsHandled())
 		assert.Greater(t, row.Scrolls[math32.X].Value, r0, "the row scrolls sideways")
+	})
+}
+
+// TestScrollKeysUnfocused tests that with nothing focused, as when reading
+// a page, PageUp, PageDown, Home, and End scroll the scrolling frame under
+// the mouse pointer, or else the first one in the body (#1046), and that
+// the frame of a focused widget still moves its focus with them.
+func TestScrollKeysUnfocused(t *testing.T) {
+	b := NewBody()
+	b.Styler(func(s *styles.Style) { s.Max.Y.Dp(300) })
+	NewText(b).SetText("A header")
+	page := NewFrame(b)
+	page.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Overflow.Y = styles.OverflowAuto
+		s.Grow.Set(1, 1)
+	})
+	for i := range 60 {
+		NewText(page).SetText(fmt.Sprintf("Line %d of the text of the page", i))
+	}
+	NewButton(page).SetText("A button")
+	var ev *events.Source
+	press := func(code key.Codes) {
+		ev.Key(events.KeyDown, 0, code, 0)
+		ev.Key(events.KeyUp, 0, code, 0)
+		time.Sleep(100 * time.Millisecond)
+	}
+	value := func() float32 {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		require.NotNil(t, page.Scrolls[math32.Y], "the page scrolls")
+		return page.Scrolls[math32.Y].Value
+	}
+	RenderImage(b, func() {
+		ev = b.Scene.RenderWindow().SystemWindow.Events()
+		press(key.CodePageDown) // with the pointer outside: the first one
+		first := value()
+		assert.Greater(t, first, float32(100), "a page")
+		b.AsyncLock()
+		pt := page.Geom.TotalBBox.Min.Add(image.Pt(20, 20))
+		b.AsyncUnlock()
+		ev.MouseMove(pt)
+		time.Sleep(100 * time.Millisecond)
+		press(key.CodePageDown)
+		assert.Greater(t, value(), first+100, "another page, under the pointer")
+		press(key.CodeEnd)
+		end := value()
+		press(key.CodePageUp)
+		assert.Less(t, value(), end, "a page up")
+		press(key.CodeHome)
+		assert.Zero(t, value(), "the start")
 	})
 }

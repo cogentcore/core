@@ -5,6 +5,7 @@
 package core
 
 import (
+	"fmt"
 	"image"
 	"testing"
 	"time"
@@ -12,6 +13,7 @@ import (
 	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/keymap"
+	"cogentcore.org/core/text/rich"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -156,4 +158,34 @@ func TestTextLinkContextMenu(t *testing.T) {
 		assert.NotNil(t, ButtonByText(m, "Copy link"))
 		m.Close()
 	}))
+}
+
+// TestTextLinkMiddleClick tests that a click with the middle mouse button
+// on a link opens it, with the middle button, as for a new tab, and that
+// middle clicks elsewhere and left clicks are as before (#1111).
+func TestTextLinkMiddleClick(t *testing.T) {
+	b := NewBody()
+	tx := NewText(b).SetText(`Go to <a href="https://example.com">the site</a> now`)
+	var opened []string
+	tx.HandleTextClick(func(tl *rich.Hyperlink, e events.Event) {
+		opened = append(opened, fmt.Sprintf("%s %v", tl.URL, e.MouseButton()))
+	})
+	click := func(but events.Buttons, rn int) {
+		var p image.Point
+		b.AsyncLock()
+		p = runePoint(tx, rn)
+		b.AsyncUnlock()
+		src := b.Scene.RenderWindow().SystemWindow.Events()
+		src.MouseButton(events.MouseDown, but, p, 0)
+		src.MouseButton(events.MouseUp, but, p, 0)
+		time.Sleep(100 * time.Millisecond)
+	}
+	RenderImage(b, func() {
+		click(events.Middle, 7)
+		click(events.Middle, 1)
+		click(events.Left, 8)
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		assert.Equal(t, []string{"https://example.com Middle", "https://example.com Left"}, opened)
+	})
 }
