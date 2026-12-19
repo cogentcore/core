@@ -101,3 +101,32 @@ func TestOccludedRetry(t *testing.T) {
 	time.Sleep(3 * occludedRetry)
 	assert.Equal(t, n, oc.checks.Load(), "no more checks")
 }
+
+// TestRenderStillWorkingIdle checks that a render pass skipped as the last
+// render is still being drawn does not mark the window to render again,
+// so that a window that takes longer to draw than a frame does not draw
+// over and over without a change (#1590), and that it is idle after.
+func TestRenderStillWorkingIdle(t *testing.T) {
+	b := NewBody()
+	NewText(b).SetText("Slow")
+	b.runAndShowNewWindow()
+	defer func() {
+		rc := b.Scene.renderContext()
+		rc.Lock()
+		b.Close()
+		rc.Unlock()
+	}()
+	rw := b.Scene.RenderWindow()
+	sw, ok := rw.SystemWindow.(interface{ PaintIsIdle() bool })
+	if !ok {
+		t.Skip("the window does not report whether it is idle")
+	}
+	assert.Eventually(t, sw.PaintIsIdle, 2*time.Second, time.Millisecond, "idle")
+	time.Sleep(50 * time.Millisecond) // (for the last paint event, sent as it goes idle)
+
+	rw.winRenderCounter.Add(1) // (a render still being drawn)
+	rw.renderWindow()
+	rw.winRenderCounter.Add(-1)
+	assert.False(t, rw.flags.HasFlag(winRenderSkipped), "not marked to render again")
+	assert.True(t, sw.PaintIsIdle(), "still idle")
+}
