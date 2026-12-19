@@ -1,5 +1,5 @@
 +++
-Categories = ["Concepts"]
+Categories = ["Widgets"]
 +++
 
 You can customize the existing [[widget]]s, and make **custom widgets** of your own, which work like the standard ones.
