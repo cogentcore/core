@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"image"
 	"log/slog"
+	"slices"
 
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
@@ -298,6 +299,17 @@ func (wb *WidgetBase) finalHandleEvent(e events.Event) {
 // this node's scene bbox
 func (wb *WidgetBase) posInScBBox(pos image.Point) bool {
 	return pos.In(wb.Geom.TotalBBox)
+}
+
+// UnderMouse returns whether the mouse pointer is over the widget (in it
+// or in a widget in it), as of the last mouse event of its scene. It is
+// for the keys that apply to the part of a window under the pointer, as
+// zooming it, which have no position of their own.
+func (wb *WidgetBase) UnderMouse() bool {
+	if wb.Scene == nil {
+		return false
+	}
+	return slices.Contains(wb.Scene.Events.mouseInBBox, wb.This.(Widget))
 }
 
 // handleWidgetClick handles the Click event for basic Widget behavior.

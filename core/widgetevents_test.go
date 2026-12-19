@@ -282,3 +282,34 @@ func TestLongPressMenuHeader(t *testing.T) {
 		assert.False(t, ok, "no header")
 	}))
 }
+
+// TestUnderMouse tests that a widget is under the mouse when the last mouse
+// event of its scene is over it or a widget in it, and not otherwise.
+func TestUnderMouse(t *testing.T) {
+	b := NewBody()
+	b.Styler(func(s *styles.Style) { s.Direction = styles.Row })
+	left := NewFrame(b)
+	right := NewFrame(b)
+	inner := NewFrame(left)
+	for _, fr := range []*Frame{right, inner} {
+		fr.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(50)) })
+	}
+	RenderImage(b, func() {}, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		assert.False(t, left.UnderMouse(), "before any mouse event")
+		move := func(w Widget) {
+			bb := w.AsWidget().Geom.TotalBBox
+			e := events.NewMouse(events.MouseMove, events.NoButton, bb.Min.Add(bb.Size().Div(2)), 0)
+			e.SetLocalOff(image.Point{})
+			b.Scene.Events.handleEvent(e)
+		}
+		move(inner)
+		assert.True(t, inner.UnderMouse())
+		assert.True(t, left.UnderMouse(), "the widget that it is in")
+		assert.False(t, right.UnderMouse())
+		move(right)
+		assert.False(t, left.UnderMouse())
+		assert.True(t, right.UnderMouse())
+	})
+}
