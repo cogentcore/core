@@ -337,6 +337,12 @@ func (fr *Frame) scrollDelta(e events.Event) {
 			e.SetHandled()
 		}
 	} else if fr.HasScroll[math32.Y] {
+		if math32.Abs(fdel.X) > 2*math32.Abs(fdel.Y) {
+			// a mostly horizontal scroll goes on to the frames around it,
+			// as for a swipe to go back or to the next tab (see [Swipe]),
+			// without scrolling this one by its small vertical part
+			return
+		}
 		if fr.scrollActionDelta(math32.Y, fdel.Y) {
 			e.SetHandled()
 		}

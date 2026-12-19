@@ -250,6 +250,7 @@ func (ct *Content) Init() {
 							}
 						}
 						fr, _ := w.NewTab("Content")
+						ct.setSwipe(fr)
 						h := &History{}
 						h.Save(ct.current.Clone())
 						ct.history = []*History{h}
@@ -541,6 +542,7 @@ func (ct *Content) newTab(fr *core.Frame, tb *core.Tab) {
 	h := &History{}
 	h.Save(ct.current.Clone())
 	ct.history = append(ct.history, h)
+	ct.setSwipe(fr)
 	fr.Maker(func(p *tree.Plan) {
 		ct.pageMaker(p, nt-1)
 	})

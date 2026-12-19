@@ -487,7 +487,7 @@ func (em *Events) handlePosEvent(e events.Event) {
 			if tree.IsNil(slidePress) && wb.AbilityIs(abilities.Slideable) {
 				// On mobile, sliding results in scrolling, so we must have the appropriate
 				// scrolling attention to allow sliding.
-				if TheApp.SystemPlatform().IsMobile() && !wb.AbilityIs(abilities.ScrollableUnattended) && !wb.StateIs(states.Focused) && !wb.StateIs(states.Attended) {
+				if touchScrolls() && !wb.AbilityIs(abilities.ScrollableUnattended) && !wb.StateIs(states.Focused) && !wb.StateIs(states.Attended) {
 					continue
 				}
 				slidePress = w
@@ -595,7 +595,7 @@ func (em *Events) handlePosEvent(e events.Event) {
 				if em.slide != nil { // it continues (see above)
 					em.slide.AsWidget().Send(events.SlideMove, e)
 				} else {
-					em.slide = em.slidePress
+					em.slide = em.slideTarget(e)
 					em.slide.AsWidget().Send(events.SlideStart, e)
 				}
 				e.SetHandled()

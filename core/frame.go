@@ -16,7 +16,6 @@ import (
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/abilities"
-	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/text/parse/complete"
 	"cogentcore.org/core/tree"
 )
@@ -88,6 +87,13 @@ type Frame struct {
 	// before the frame had its scrollbars, applied once it is laid out.
 	pendingScroll *math32.Vector2
 
+	// swipes are the swipe gestures of the frame along each dimension,
+	// if any (see [Frame.SetSwipe]).
+	swipes [2]*Swipe
+
+	// slideSwipe is the swipe done by the slide in progress, if any.
+	slideSwipe *Swipe
+
 	// handleKeyNav indicates whether this frame should handle keyboard
 	// navigation events using the default handlers. Set to false to allow
 	// custom event handling.
@@ -113,9 +119,12 @@ func (fr *Frame) Init() {
 		// we only enable, not disable, since some other widget like Slider may want to enable
 		if s.Overflow.X == styles.OverflowAuto || s.Overflow.Y == styles.OverflowAuto {
 			s.SetAbilities(true, abilities.Scrollable)
-			if TheApp.SystemPlatform().IsMobile() {
+			if touchScrolls() {
 				s.SetAbilities(true, abilities.Slideable)
 			}
+		}
+		if fr.hasSwipes() && touchScrolls() {
+			s.SetAbilities(true, abilities.Slideable)
 		}
 	})
 	fr.OnFinal(events.KeyChord, func(e events.Event) {
@@ -203,15 +212,14 @@ func (fr *Frame) Init() {
 		}
 		fr.focusOnName(e)
 	})
-	fr.On(events.Scroll, func(e events.Event) {
-		if fr.AbilityIs(abilities.ScrollableUnattended) || (fr.StateIs(states.Focused) || fr.StateIs(states.Attended)) {
-			fr.scrollDelta(e)
-		}
-	})
+	fr.On(events.Scroll, fr.handleSwipeScroll)
 	// We treat slide events on frames as scroll events on mobile.
 	prevVels := []math32.Vector2{}
 	fr.On(events.SlideStart, func(e events.Event) {
-		if !TheApp.SystemPlatform().IsMobile() {
+		if !touchScrolls() {
+			return
+		}
+		if fr.slideSwipeStart(e) {
 			return
 		}
 
@@ -223,7 +231,11 @@ func (fr *Frame) Init() {
 		}
 	})
 	fr.On(events.SlideMove, func(e events.Event) {
-		if !TheApp.SystemPlatform().IsMobile() {
+		if !touchScrolls() {
+			return
+		}
+		if sw := fr.slideSwipe; sw != nil {
+			sw.move(math32.FromPoint(e.PrevDelta()).Dim(sw.Dim))
 			return
 		}
 
@@ -240,7 +252,12 @@ func (fr *Frame) Init() {
 		}
 	})
 	fr.On(events.SlideStop, func(e events.Event) {
-		if !TheApp.SystemPlatform().IsMobile() {
+		if !touchScrolls() {
+			return
+		}
+		if sw := fr.slideSwipe; sw != nil {
+			fr.slideSwipe = nil
+			sw.end()
 			return
 		}
 
@@ -318,6 +335,7 @@ func (fr *Frame) RenderWidget() {
 		fr.This.(Widget).Render()
 		fr.RenderChildren()
 		fr.renderParts()
+		fr.renderSwipe()
 		fr.RenderScrolls()
 		fr.EndRender()
 		fr.renderOutOfFlowChildren()

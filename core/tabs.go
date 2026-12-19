@@ -18,6 +18,7 @@ import (
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/keymap"
+	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/states"
@@ -43,6 +44,14 @@ type Tabs struct {
 
 	// NewTabButton is whether to show a new tab button at the end of the list of tabs.
 	NewTabButton bool
+
+	// SwipeTabs is whether a horizontal swipe in the content of the tabs
+	// selects the next or previous tab: a slide of a touch on mobile, or
+	// a swipe of two fingers on a trackpad (see [Swipe]). Scrolling in
+	// the tabs keeps working, as the direction of the gesture is that of
+	// its start, and frames in them that scroll horizontally keep their
+	// horizontal gestures.
+	SwipeTabs bool
 
 	// NewTabFunc is a function that will be called when the NewTabButton
 	// is clicked to create a new tab, with the index of this new tab.
@@ -223,6 +232,27 @@ func (ts *Tabs) Init() {
 		tree.AddAt(p, "frame", func(w *Frame) {
 			ts.frame = w
 			w.LayoutStackTopOnly = true // key for allowing each tab to have its own size
+			w.Updater(func() {
+				if has := w.swipes[math32.X] != nil; has == ts.SwipeTabs {
+					return
+				}
+				if !ts.SwipeTabs {
+					w.SetSwipe(&Swipe{Dim: math32.X}) // (none)
+					return
+				}
+				w.SetSwipe(&Swipe{
+					Dim: math32.X,
+					Can: func(dir int) bool {
+						_, idx := ts.CurrentTab()
+						next := idx + dir
+						return idx >= 0 && next >= 0 && next < ts.NumTabs()
+					},
+					Swiped: func(dir int) {
+						_, idx := ts.CurrentTab()
+						ts.SelectTabIndex(idx + dir)
+					},
+				})
+			})
 			w.Styler(func(s *styles.Style) {
 				s.Display = styles.Stacked
 				s.Min.Set(units.Dp(160), units.Dp(96))
