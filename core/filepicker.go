@@ -458,7 +458,7 @@ func (fp *FilePicker) makeSelectedRow(selected *tree.Plan) {
 	tree.AddAt(selected, "file", func(w *TextField) {
 		fp.selectField = w
 		w.SetText(fp.selectedFilename)
-		w.SetTooltip(fmt.Sprintf("Enter the file name. Special keys: up/down to move selection; %s or %s to go up to parent folder; %s or %s or %s or %s to select current file (if directory, goes into it, if file, selects and closes); %s or %s for prev / next history item; %s return to this field", keymap.WordLeft.Label(), keymap.Jump.Label(), keymap.SelectMode.Label(), keymap.Insert.Label(), keymap.InsertAfter.Label(), keymap.Open.Label(), keymap.HistPrev.Label(), keymap.HistNext.Label(), keymap.Search.Label()))
+		w.SetTooltip(fmt.Sprintf("Enter the file name. Special keys: up/down to move selection; %s or %s to go up to parent folder; %s or %s or %s or %s to select current file (if directory, goes into it, if file, selects and closes); %s or %s for prev / next history item; %s return to this field", keymap.WordLeft.ChordLabel(), keymap.Jump.ChordLabel(), keymap.SelectMode.ChordLabel(), keymap.Insert.ChordLabel(), keymap.InsertAfter.ChordLabel(), keymap.Open.ChordLabel(), keymap.HistPrev.ChordLabel(), keymap.HistNext.ChordLabel(), keymap.Search.ChordLabel()))
 		w.SetCompleter(fp, fp.fileComplete, fp.fileCompleteEdit)
 		w.Styler(func(s *styles.Style) {
 			s.Min.X.Ch(60)
