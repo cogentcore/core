@@ -75,7 +75,7 @@ jobs:
 
     # the linters of .golangci.yml: bugs and dead code, no style (#1400)
     - name: Lint
-      uses: golangci/golangci-lint-action@v10
+      uses: golangci/golangci-lint-action@v10.0.0
       with:
         version: v2.16.0
 
