@@ -116,21 +116,41 @@ func (w *Window) Screen() *system.Screen {
 	if w == nil || w.Glw == nil {
 		return TheApp.Screens[0]
 	}
+	// GLFW is called on the main thread: its errors are passed to the
+	// calls through one channel, so that an error of one call made on
+	// another goroutine at the same time, as the "window position
+	// unavailable" of each GetPos on Wayland, could be taken by this one,
+	// which panicked with it (#1770).
 	var sc *system.Screen
-	mon := w.Glw.GetMonitor() // this returns nil for windowed windows -- i.e., most windows
-	// that is super useless it seems. only works for fullscreen
-	if mon != nil {
-		if ScreenDebug {
-			log.Printf("ScreenDebug: desktop.Window.Screen: %v: got screen: %v\n", w.Nm, mon.GetName())
+	monName := ""
+	getScreen := func() {
+		if w.Glw == nil { // closed by the time it runs on main
+			return
 		}
-		sc = TheApp.ScreenByName(mon.GetName())
+		// this returns nil for windowed windows (most of them); it only
+		// works for fullscreen ones
+		if mon := w.Glw.GetMonitor(); mon != nil {
+			monName = mon.GetName()
+			return
+		}
+		sc = w.GetScreenOverlap()
+	}
+	if onMainThread() {
+		getScreen()
+	} else {
+		w.App.RunOnMain(getScreen)
+	}
+	if monName != "" {
+		if ScreenDebug {
+			log.Printf("ScreenDebug: desktop.Window.Screen: %v: got screen: %v\n", w.Nm, monName)
+		}
+		sc = TheApp.ScreenByName(monName)
 		if sc == nil {
-			log.Printf("ScreenDebug: desktop.Window.Screen: could not find screen of name: %v\n", mon.GetName())
+			log.Printf("ScreenDebug: desktop.Window.Screen: could not find screen of name: %v\n", monName)
 			sc = TheApp.Screens[0]
 		}
 		goto setScreen
 	}
-	sc = w.GetScreenOverlap()
 	if sc == nil {
 		return w.lastScreen()
 	}
@@ -185,7 +205,12 @@ func (w *Window) GetScreenOverlap() *system.Screen {
 	defer w.App.Mu.Unlock()
 
 	var wgeom image.Rectangle
-	wgeom.Min.X, wgeom.Min.Y = w.Glw.GetPos()
+	// On Wayland, a window does not know its position: GetPos only gives
+	// an error, which could be taken by a call on another thread at the
+	// same time, as PostEmptyEvent, which panicked with it (#1770).
+	if glfw.GetPlatform() != glfw.PlatformWayland {
+		wgeom.Min.X, wgeom.Min.Y = w.Glw.GetPos()
+	}
 	var sz image.Point
 	sz.X, sz.Y = w.Glw.GetSize()
 	wgeom.Max = wgeom.Min.Add(sz)
