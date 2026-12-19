@@ -598,8 +598,10 @@ type SystemSettingsData struct { //types:add
 	KeyMap keymap.MapName
 
 	// The keyboard shortcut maps available as options for Key map.
-	// If you do not want to have custom key maps, you should leave
-	// this unset so that you always have the latest standard key maps.
+	// To modify the standard default maps, click Set on, and then
+	// you can edit the maps -- any changes will be saved. To use
+	// the standard maps, including automatic updates from updated
+	// versions of the software, leave Set off.
 	KeyMaps option.Option[keymap.Maps]
 
 	// text editor settings
