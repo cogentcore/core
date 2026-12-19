@@ -97,87 +97,56 @@ func (q *Deque) PollEvent() (Event, bool) {
 }
 
 // Send adds an event to the end of the deque,
-// replacing the last of the same type unless marked
-// as Unique.
+// merged with a pending event of the same kind (see [Deque.compress]).
 // They are returned by NextEvent in FIFO order.
 func (q *Deque) Send(ev Event) {
 	q.LockAndInit()
 	defer q.Mu.Unlock()
-
-	n := len(q.Back)
-	if mev, ok := ev.(*TouchMagnify); ok && !ev.IsUnique() && q.compressMagnify(mev) {
-		return
-	}
-	if !ev.IsUnique() && n > 0 {
-		lev := q.Back[n-1]
-		if ev.IsSame(lev) {
-			q.Back[n-1] = ev // replace
-			switch ev.Type() {
-			case MouseMove, MouseDrag:
-				me := ev.(*Mouse)
-				le := lev.(*Mouse)
-				me.Prev = le.Prev
-				me.PrvTime = le.PrvTime
-			case Scroll:
-				me := ev.(*MouseScroll)
-				le := lev.(*MouseScroll)
-				me.Delta = me.Delta.Add(le.Delta)
-			}
-			q.Cond.Signal()
-			if TraceEventCompression {
-				fmt.Println("compressed back:", ev)
-			}
-			return
-		}
-	}
-	q.Back = append(q.Back, ev)
+	q.Back = q.compress(q.Back, ev, "back")
 	q.Cond.Signal()
 }
 
-// compressMagnify merges the given magnify event with a magnify event
-// that has not been handled yet, if there is one, even if other events
-// (such as the mouse drags of the touches of a pinch) came after it, so
-// that pinch zooming goes in steps as big as the handling of the events
-// allows: the merged event has the product of their scale factors, at the
-// end of the deque. It returns whether it merged. Call under the lock.
-func (q *Deque) compressMagnify(ev *TouchMagnify) bool {
-	for i := len(q.Back) - 1; i >= 0; i-- {
-		lev, ok := q.Back[i].(*TouchMagnify)
-		if !ok || lev.IsUnique() {
-			continue
-		}
-		ev.ScaleFactor *= lev.ScaleFactor
-		q.Back = append(q.Back[:i], q.Back[i+1:]...)
-		q.Back = append(q.Back, ev)
-		q.Cond.Signal()
-		if TraceEventCompression {
-			fmt.Println("compressed magnify:", ev)
-		}
-		return true
-	}
-	return false
-}
-
-// SendFirst adds an event to the start of the deque.
+// SendFirst adds an event to the start of the deque,
+// merged with a pending event of the same kind (see [Deque.compress]).
 // They are returned by NextEvent in LIFO order,
 // and have priority over events sent via Send.
 // This is typically reserved for window events.
 func (q *Deque) SendFirst(ev Event) {
 	q.LockAndInit()
 	defer q.Mu.Unlock()
-
-	n := len(q.Front)
-	if !ev.IsUnique() && n > 0 {
-		lev := q.Front[n-1]
-		if ev.IsSame(lev) {
-			if TraceEventCompression {
-				fmt.Println("compressed front:", ev)
-			}
-			q.Front[n-1] = ev // replace
-			q.Cond.Signal()
-			return
-		}
-	}
-	q.Front = append(q.Front, ev)
+	q.Front = q.compress(q.Front, ev, "front")
 	q.Cond.Signal()
+}
+
+// compress adds the given event to the end of the given events, and
+// returns them. Unless the event is unique, it is merged with the last
+// pending event that is the same (see [Event.IsSame]), which is removed:
+// the event gets the state of that older one that it accumulates through
+// [Event.Compress], as the sum of scroll deltas or the product of magnify
+// scale factors. The pending event can be before other events that are
+// not unique, as the mouse drags of a pinch between its magnify events,
+// but not before a unique one, such as a mouse button or key event, which
+// the events of the same kind must stay on the same side of. This makes
+// a stream of events go in steps as big as the handling of them allows.
+// Call under the lock.
+func (q *Deque) compress(evs []Event, ev Event, which string) []Event {
+	if ev.IsUnique() {
+		return append(evs, ev)
+	}
+	for i := len(evs) - 1; i >= 0; i-- {
+		lev := evs[i]
+		if lev.IsUnique() {
+			break
+		}
+		if !ev.IsSame(lev) {
+			continue
+		}
+		ev.Compress(lev)
+		evs = append(evs[:i], evs[i+1:]...)
+		if TraceEventCompression {
+			fmt.Println("compressed "+which+":", ev)
+		}
+		break
+	}
+	return append(evs, ev)
 }

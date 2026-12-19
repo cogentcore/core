@@ -158,6 +158,13 @@ type Event interface {
 	// Checks Type and, where relevant, Action.
 	IsSame(oth Event) bool
 
+	// Compress is called on a new event that replaces the given older
+	// pending event that is the same (see [Event.IsSame]), to accumulate
+	// the state of the older one: the start position of a mouse move,
+	// the sum of scroll deltas, the product of magnify scale factors.
+	// Unique events are never compressed (see [Event.IsUnique]).
+	Compress(older Event)
+
 	// MouseButton is the mouse button being pressed or released, for relevant events.
 	MouseButton() Buttons
 

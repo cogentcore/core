@@ -258,6 +258,7 @@ func (es *Source) WindowResize() {
 func (es *Source) OSOpenFiles(files []string) {
 	ev := NewOSFiles(OSOpenFiles, files)
 	ev.Init()
+	ev.SetUnique() // each one opens files
 	es.Deque.Send(ev)
 }
 
@@ -266,5 +267,6 @@ func (es *Source) Custom(data any) {
 	ce.Typ = Custom
 	ce.Data = data
 	ce.Init()
+	ce.SetUnique() // each one is a different function or message
 	es.Deque.Send(ce)
 }
