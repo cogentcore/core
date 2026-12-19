@@ -10,7 +10,6 @@ package textcore
 
 import (
 	"image"
-	"sync"
 
 	"cogentcore.org/core/base/reflectx"
 	"cogentcore.org/core/colors"
@@ -129,12 +128,6 @@ type Base struct { //core:embedder
 
 	// CursorPos is the current cursor position.
 	CursorPos textpos.Pos `set:"-" edit:"-" json:"-" xml:"-"`
-
-	// blinkOn oscillates between on and off for blinking.
-	blinkOn bool
-
-	// cursorMu is a mutex protecting cursor rendering, shared between blink and main code.
-	cursorMu sync.Mutex
 
 	// isScrolling is true when scrolling: prevents keeping current cursor position
 	// in view.

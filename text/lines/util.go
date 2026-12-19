@@ -280,7 +280,6 @@ func (ls *Lines) commentRegion(start, end int) {
 	comst, comed := ls.Settings.CommentStrings()
 	if comst == "" {
 		// log.Printf("text.Lines: attempt to comment region without any comment syntax defined")
-		comst = "// "
 		return
 	}
 

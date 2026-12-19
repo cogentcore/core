@@ -538,7 +538,7 @@ func (ed *Editor) keyInput(e events.Event) {
 // (paren, brace, bracket)
 func (ed *Editor) keyInputInsertBracket(kt events.Event) {
 	pos := ed.CursorPos
-	match := true
+	var match bool
 	newLine := false
 	curLn := ed.Lines.Line(pos.Line)
 	lnLen := len(curLn)

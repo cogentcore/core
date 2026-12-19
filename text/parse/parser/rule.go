@@ -300,7 +300,6 @@ func (pr *Rule) Compile(ps *State) bool {
 			break
 		}
 		if rn == "!" { // exclusionary rule
-			nr = ri
 			pr.Rules = pr.Rules[:ri]
 			if !pr.CompileExcl(ps, rs, ri+1) {
 				valid = false

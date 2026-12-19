@@ -110,7 +110,6 @@ type goalBlock struct {
 	key    string // CodeKey of src
 	gocode string // transpiled Go statements
 	err    string // why it is not compiled
-	start  int    // first line of the block's statements in the output file
 }
 
 var goalFenceStart = regexp.MustCompile("^(\\s*)```Goal\\s*$")

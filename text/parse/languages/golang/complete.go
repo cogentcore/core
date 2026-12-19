@@ -381,7 +381,6 @@ func (gl *GoLang) CompleteASTStart(ast *parser.AST, scope token.Tokens) (start, 
 	}
 	cur := curi.(*parser.AST)
 	last = cur
-	start = cur
 	prv := cur
 	for {
 		var parent *parser.AST

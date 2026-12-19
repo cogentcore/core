@@ -215,8 +215,7 @@ func BisectToLimit(y, targetHue float32) math32.Vector3 {
 	right := segment[1]
 	for axis := range 3 {
 		if GetAxis(left, axis) != GetAxis(right, axis) {
-			lPlane := -1
-			rPlane := 255
+			var lPlane, rPlane int
 			if GetAxis(left, axis) < GetAxis(right, axis) {
 				lPlane = CriticalPlaneBelow(TrueDelinearized(GetAxis(left, axis)))
 				rPlane = CriticalPlaneAbove(TrueDelinearized(GetAxis(right, axis)))

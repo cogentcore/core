@@ -683,7 +683,6 @@ func (d *Differ) FancyReplace(a []string, alo int, ahi int, b []string, blo int,
 		// no close pair, but an identical pair -- synch up on that
 		bestI = eqi
 		bestJ = eqj
-		bestRatio = 1.0
 	} else {
 		// there's a close pair, so forget the identical pair (if any)
 		eqi = -1

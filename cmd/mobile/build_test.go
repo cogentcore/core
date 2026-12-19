@@ -241,11 +241,6 @@ func TestBuildWithGoModules(t *testing.T) {
 	if err := exec.Run("go", "build", "-o="+dir, "cogentcore.org/core/system/examples/drawtri"); err != nil {
 		t.Fatal(err)
 	}
-	path := dir
-	if p := os.Getenv("PATH"); p != "" {
-		path += string(filepath.ListSeparator) + p
-	}
-
 	for _, target := range []string{"android", "ios"} {
 		t.Run(target, func(t *testing.T) {
 			switch target {

@@ -73,6 +73,12 @@ jobs:
     - name: Build
       run: go build -v ./...
 
+    # the linters of .golangci.yml: bugs and dead code, no style (#1400)
+    - name: Lint
+      uses: golangci/golangci-lint-action@v10
+      with:
+        version: v2.16.0
+
     - name: Build Docs (to verify it works on PRs)
       run: core build js -dir docs -o static
 

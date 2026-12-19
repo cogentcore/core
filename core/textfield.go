@@ -10,7 +10,6 @@ import (
 	"log/slog"
 	"reflect"
 	"slices"
-	"sync"
 	"time"
 	"unicode"
 	"unicode/utf8"
@@ -191,9 +190,6 @@ type TextField struct { //core:embedder
 	// cached width of its longest word (see [TextField.minContentWidth]).
 	minWordKey string
 	minWord    float32
-
-	// cursorMu is the mutex for updating the cursor between blinker and field.
-	cursorMu sync.Mutex
 
 	// undos is the undo manager for the text field.
 	undos textFieldUndos

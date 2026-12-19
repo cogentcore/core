@@ -188,7 +188,6 @@ func (gl *GoLang) RvalsFromAST(fs *parse.FileState, pkg *syms.Symbol, rvals *par
 	if nrvals == 1 { // single rval, unnamed, has type directly..
 		rval := rvals.ChildAST(0)
 		if rval.Name != "ParName" {
-			nrvals = 1
 			rtyp, ok := gl.SubTypeFromAST(fs, pkg, rvals, 0)
 			if ok {
 				fty.Els.Add("rval", rtyp.Name)

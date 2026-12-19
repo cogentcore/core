@@ -86,14 +86,6 @@ func (fn *Node) Init() {
 			fmt.Printf("Tree KeyInput: %v\n", fn.Path())
 		}
 		kf := keymap.Of(e.KeyChord())
-		selMode := events.SelectModeBits(e.Modifiers())
-
-		if selMode == events.SelectOne {
-			if fn.SelectMode {
-				selMode = events.ExtendContinuous
-			}
-		}
-
 		// first all the keys that work for ReadOnly and active
 		if !fn.IsReadOnly() && !e.IsHandled() {
 			switch kf {

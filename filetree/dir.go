@@ -24,11 +24,11 @@ const (
 
 	// dirSortByName is no longer used: the sort order of a directory is
 	// that of [dirsort.For]. It is kept for the flags that were saved.
-	dirSortByName
+	dirSortByName //nolint:unused
 
 	// dirSortByModTime is no longer used: the sort order of a directory is
 	// that of [dirsort.For]. It is kept for the flags that were saved.
-	dirSortByModTime
+	dirSortByModTime //nolint:unused
 )
 
 // DirFlagMap is a map for encoding open directories.

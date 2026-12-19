@@ -66,10 +66,8 @@ func FullPath(fname string) (string, error) {
 // and BibTex is already loaded, then nothing happens (already have it), but
 // otherwise it parses the file and puts contents in BibTex field.
 func (fl *File) Open(fname string) error {
-	path := fname
-	var err error
 	if fl.File == "" {
-		path, err = FullPath(fname)
+		path, err := FullPath(fname)
 		if err != nil {
 			return err
 		}

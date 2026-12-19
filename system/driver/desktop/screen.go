@@ -38,7 +38,7 @@ var (
 // disconnected from the system.
 func (a *App) MonitorChange(monitor *glfw.Monitor, event glfw.PeripheralEvent) {
 	if ScreenDebug {
-		enm := "Unknown"
+		var enm string
 		if event == glfw.Connected {
 			enm = "Connected"
 		} else {
