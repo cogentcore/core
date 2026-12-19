@@ -139,7 +139,13 @@ func (gi *Glyph) drawShaped(pc *paint.Painter) {
 			off = math32.Vec2(o, o)
 		}
 	}
+	// the text is laid out in pixels, so it is drawn without the scaling
+	// of the canvas to its unit box
+	psty := styles.NewPaint()
+	psty.Transform = pc.Context().Cumulative.Inverse()
+	pc.PushContext(psty, nil)
 	pc.DrawText(lns, gi.Geom.Pos.Content.Add(off))
+	pc.PopContext()
 }
 
 func (gi *Glyph) draw(pc *paint.Painter) {
