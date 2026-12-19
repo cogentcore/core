@@ -101,6 +101,32 @@ func (ct *Content) historyForward() {
 	ct.open(lc.URL, false) // no add more history
 }
 
+// setSwipe sets the given frame of a tab to go back and forward in the
+// history of the tab with a horizontal swipe (see [core.Swipe]), as in a
+// browser: by a slide of a touch to the right or left on mobile, or a
+// swipe of two fingers on a trackpad.
+func (ct *Content) setSwipe(fr *core.Frame) {
+	fr.SetSwipe(&core.Swipe{
+		Dim: math32.X,
+		Can: func(dir int) bool {
+			if dir < 0 {
+				return ct.historyHasBack()
+			}
+			return ct.historyHasForward()
+		},
+		Swiped: func(dir int) {
+			if dir < 0 {
+				ct.historyBack()
+			} else {
+				ct.historyForward()
+			}
+			if ct.toolbar != nil {
+				ct.toolbar.Update()
+			}
+		},
+	})
+}
+
 ///////// History
 
 // Location holds one location of browsing history.
