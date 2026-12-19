@@ -170,7 +170,11 @@ func (rs *Renderer) TextRun(ctx *render.Context, run *shapedgt.Run, ln *shaped.L
 		pos := off.Add(math32.Vec2(math32.FromFixed(g.XOffset), -math32.FromFixed(g.YOffset)))
 		bb := run.GlyphBoundsBox(g).Translate(off)
 		// rs.StrokeBounds(ctx, bb, colors.Yellow)
-		if data, ok := run.Face.GlyphDataSVG(g.GlyphID); ok {
+		// color glyphs first: COLR is vector data (like SVG) that is
+		// faster to draw, and fonts like Noto Color Emoji have both
+		if data, ok := run.Face.GlyphDataColor(g.GlyphID); ok && len(run.Face.CPAL) > 0 && !noColrGlyphs {
+			rs.GlyphColor(ctx, run, g.GlyphID, data.Paint, fill, pos)
+		} else if data, ok := run.Face.GlyphDataSVG(g.GlyphID); ok {
 			rs.GlyphSVG(ctx, run, g, data.Source, bb, pos, identity)
 		} else if data, ok := run.Face.GlyphDataBitmap(g.GlyphID); ok {
 			rs.GlyphBitmap(ctx, run, g, data, fill, stroke, bb, pos, identity)
