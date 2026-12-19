@@ -87,6 +87,12 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 		sz = sc.WindowSizeFromPixels(opts.Size)
 	}
 	fullscreen := opts.Flags.HasFlag(system.Fullscreen)
+	// on macOS, the window goes into the fullscreen of the system once it
+	// is made (see [Window.setNativeFullscreen])
+	nativeFullscreen := fullscreen && TheApp.Platform() == system.MacOS
+	if nativeFullscreen {
+		fullscreen = false
+	}
 	var mon *glfw.Monitor
 	if fullscreen && sc.ScreenNumber < len(TheApp.Monitors) {
 		mon = TheApp.Monitors[sc.ScreenNumber]
@@ -110,6 +116,9 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 	w.Glw = glw
 	w.initDrag()
 	w.initIME()
+	if nativeFullscreen {
+		w.setNativeFullscreen(true)
+	}
 	return nil
 }
 
@@ -331,6 +340,9 @@ func (w *Window) SetGeometry(fullscreen bool, pos, size image.Point, screen *sys
 	// note: anything run on main only doesn't need lock -- implicit lock
 	w.App.RunOnMain(func() {
 		if w.Glw == nil { // by time we got to main, could be diff
+			return
+		}
+		if w.Is(system.Fullscreen) != fullscreen && w.setNativeFullscreen(fullscreen) {
 			return
 		}
 		switch {
@@ -579,8 +591,13 @@ func (w *Window) updateGeometry() {
 }
 
 func (w *Window) FbResized(gw *glfw.Window, width, height int) {
+	// the user can go into and out of the fullscreen of macOS themself,
+	// which resizes the window (and its framebuffer is then that of the
+	// screen less the bar of the camera, not the whole screen)
+	w.syncNativeFullscreen()
+	native := TheApp.Platform() == system.MacOS
 	go func() {
-		if w.Is(system.Fullscreen) {
+		if w.Is(system.Fullscreen) && !native {
 			sc := w.Screen()
 			width = sc.PixelSize.X
 			height = sc.PixelSize.Y
