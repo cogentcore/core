@@ -268,6 +268,10 @@ type GeomState struct {
 	// Scroll is additional scrolling offset within our parent layout
 	Scroll math32.Vector2
 
+	// swipe is the offset of the content of a frame while it is swiped
+	// (see [Swipe]), added to Scroll in positioning its children.
+	swipe math32.Vector2
+
 	// 2D bounding box for Actual.Total size occupied within parent Scene
 	// that we render onto, starting at Pos.Total and ending at Pos.Total + Size.Total.
 	// These are the pixels we can draw into, intersected with parent bounding boxes
@@ -3379,7 +3383,7 @@ func (wb *WidgetBase) setPosFromParent() {
 		// offset is in whole dots, so that the content is always at the
 		// same position relative to the pixels (otherwise lines thinner
 		// than a pixel come and go while scrolling)
-		parPos = pwb.Geom.Pos.Content.Add(pwb.Geom.Scroll.Round())
+		parPos = pwb.Geom.Pos.Content.Add(pwb.Geom.Scroll.Add(pwb.Geom.swipe).Round())
 	}
 	switch {
 	case pwb != nil && wb.outOfFlow():
