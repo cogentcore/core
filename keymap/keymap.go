@@ -306,7 +306,7 @@ type MapsItem struct { //types:add -setters
 	Name string `width:"20"`
 
 	// description of keymap; good idea to include source it was derived from
-	Desc string
+	Doc string
 
 	// to edit key sequence click button and type new key combination; to edit function mapped to key sequence choose from menu
 	Map Map

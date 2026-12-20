@@ -42,7 +42,7 @@ import (
 // fidOrigin is an element where a difference of the layout starts.
 type fidOrigin struct {
 	Fid          int
-	Desc         string
+	Doc          string
 	Kind         string // width, height, or position
 	Delta        float32
 	Chrome, Core *fidBox
@@ -51,7 +51,7 @@ type fidOrigin struct {
 // fidStyleDiff is a difference of a computed style of an element.
 type fidStyleDiff struct {
 	Fid          int
-	Desc         string
+	Doc          string
 	Prop         string
 	Chrome, Core float32
 }
@@ -170,7 +170,7 @@ func analyzeFidelity(res *fidResult, fd *fidDoc) {
 			continue
 		}
 		add := func(kind string, delta float32) {
-			res.Origins = append(res.Origins, &fidOrigin{Fid: f, Desc: fd.Desc[f], Kind: kind, Delta: delta, Chrome: el.Chrome, Core: el.Core})
+			res.Origins = append(res.Origins, &fidOrigin{Fid: f, Doc: fd.Doc[f], Kind: kind, Delta: delta, Chrome: el.Chrome, Core: el.Core})
 		}
 		if dw := el.Core.W - el.Chrome.W; off(el.Chrome.W, el.Core.W) {
 			if p := parent(f); p == 0 || !off(els[p].Chrome.W, els[p].Core.W) {
@@ -221,7 +221,7 @@ func styleDiffs(res *fidResult, el *fidElem, fd *fidDoc) {
 	for _, p := range fidStyleProps {
 		cv, kv := el.Chrome.Style[p], el.Core.Style[p]
 		if math32.Abs(cv-kv) > 0.5 {
-			res.StyleDiffs = append(res.StyleDiffs, &fidStyleDiff{Fid: el.Fid, Desc: fd.Desc[el.Fid], Prop: p, Chrome: cv, Core: kv})
+			res.StyleDiffs = append(res.StyleDiffs, &fidStyleDiff{Fid: el.Fid, Doc: fd.Doc[el.Fid], Prop: p, Chrome: cv, Core: kv})
 		}
 	}
 }
@@ -275,7 +275,7 @@ func (r *fidResult) change(prev map[string]*fidSummary) string {
 func logFidelity(r *fidResult, logf func(format string, args ...any)) {
 	n := min(len(r.Origins), 5)
 	for _, o := range r.Origins[:n] {
-		logf("    %-8s %+5.0f  %s (fid %d)", o.Kind, o.Delta, o.Desc, o.Fid)
+		logf("    %-8s %+5.0f  %s (fid %d)", o.Kind, o.Delta, o.Doc, o.Fid)
 	}
 	if len(r.PropCounts) > 0 {
 		var ps []string

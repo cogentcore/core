@@ -504,13 +504,13 @@ func childByLabelCanFocus(fr *Frame, name string, after tree.Node) tree.Node {
 		}
 		completions = append(completions, complete.Completion{
 			Text: labels.ToLabel(n),
-			Desc: n.AsTree().PathFrom(fr),
+			Doc:  n.AsTree().PathFrom(fr),
 		})
 		return tree.Continue
 	})
 	matches := complete.MatchSeedCompletion(completions, name)
 	if len(matches) > 0 {
-		return fr.FindPath(matches[0].Desc)
+		return fr.FindPath(matches[0].Doc)
 	}
 	return nil
 }

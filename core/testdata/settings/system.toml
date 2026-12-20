@@ -39,7 +39,7 @@ KeyMap = 'MacEmacs'
 
   [[KeyMaps.Value]]
     Name = 'MacStandard'
-    Desc = 'Standard Mac KeyMap'
+    Doc = 'Standard Mac KeyMap'
 
     [KeyMaps.Value.Map]
       'Alt+Backspace' = 'BackspaceWord'
@@ -171,7 +171,7 @@ KeyMap = 'MacEmacs'
 
   [[KeyMaps.Value]]
     Name = 'MacEmacs'
-    Desc = 'Mac with emacs-style navigation -- emacs wins in conflicts'
+    Doc = 'Mac with emacs-style navigation -- emacs wins in conflicts'
 
     [KeyMaps.Value.Map]
       'Alt+B' = 'WordLeft'

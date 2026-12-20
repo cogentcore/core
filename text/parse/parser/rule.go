@@ -84,7 +84,7 @@ type Rule struct {
 	Off bool `json:",omitempty"`
 
 	// description / comments about this rule
-	Desc string `json:",omitempty"`
+	Doc string `json:",omitempty"`
 
 	// the rule as a space-separated list of rule names and token(s) -- use single quotes around 'tokens' (using token.Tokens names or symbols). For keywords use 'key:keyword'.  All tokens are matched at the same nesting depth as the start of the scope of this rule, unless they have a +D relative depth value differential before the token.  Use @ prefix for a sub-rule to require that rule to match -- by default explicit tokens are used if available, and then only the first sub-rule failing that.  Use ! by itself to define start of an exclusionary rule -- doesn't match when those rule elements DO match.  Use : prefix for a special group node that matches a single token at start of scope, and then defers to the child rules to perform full match -- this is used for FirstTokenMap when there are multiple versions of a given keyword rule.  Use - prefix for tokens anchored by the end (next token) instead of the previous one -- typically just for token prior to 'EOS' but also a block of tokens that need to go backward in the middle of a sequence to avoid ambiguity can be marked with -
 	Rule string
@@ -1736,8 +1736,8 @@ func (pr *Rule) WriteGrammar(writer io.Writer, depth int) {
 		if pr.Off {
 			nmstr = "// OFF: " + nmstr
 		}
-		if pr.Desc != "" {
-			fmt.Fprintf(writer, "%v// %v %v \n", ind, nmstr, pr.Desc)
+		if pr.Doc != "" {
+			fmt.Fprintf(writer, "%v// %v %v \n", ind, nmstr, pr.Doc)
 		}
 		if pr.IsGroup() {
 			fmt.Fprintf(writer, "%v%v {\n", ind, nmstr)

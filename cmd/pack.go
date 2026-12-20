@@ -116,7 +116,7 @@ func packLinux(c *config.Config) error {
 	defer fapp.Close()
 	dfd := &desktopFileData{
 		Name:    c.Name,
-		Desc:    c.About,
+		Doc:     c.About,
 		Exec:    anm,
 		Icon:    anm,
 		WMClass: c.ID,
@@ -143,7 +143,7 @@ func packLinux(c *config.Config) error {
 	dcd := &debianControlData{
 		Name:    anm,
 		Version: vnm,
-		Desc:    c.About,
+		Doc:     c.About,
 	}
 	err = debianControlTmpl.Execute(fctrl, dcd)
 	if err != nil {
@@ -155,7 +155,7 @@ func packLinux(c *config.Config) error {
 // desktopFileData is the data passed to [desktopFileTmpl]
 type desktopFileData struct {
 	Name string
-	Desc string
+	Doc  string
 
 	// Exec is the executable that the entry runs: its name in the PATH,
 	// or its path (quoted if needed, as by [desktopExec]).
@@ -182,7 +182,7 @@ var desktopFileTmpl = template.Must(template.New("desktopFileTmpl").Parse(
 Type=Application
 Version=1.0
 Name={{.Name}}
-Comment={{.Desc}}
+Comment={{.Doc}}
 Exec={{.Exec}}{{if .MimeTypes}} %F{{end}}
 Icon={{.Icon}}
 Terminal=false
@@ -198,7 +198,7 @@ MimeType={{.MimeTypes}}
 type debianControlData struct {
 	Name    string
 	Version string
-	Desc    string
+	Doc     string
 }
 
 // TODO(kai): architecture, maintainer, dependencies
@@ -211,7 +211,7 @@ Section: base
 Priority: optional
 Architecture: all
 Maintainer: Your Name <you@email.com>
-Description: {{.Desc}}
+Description: {{.Doc}}
 `))
 
 // packDarwin packages the app for macOS by generating a .app and .dmg file.
@@ -429,7 +429,7 @@ func packWindows(c *config.Config) error {
 	}
 	wmd := &windowsInstallerData{
 		Name: c.Name,
-		Desc: c.About,
+		Doc:  c.About,
 	}
 	if len(ffiles) > 0 {
 		if err := os.MkdirAll(filepath.Join(ipath, "files"), 0777); err != nil {
@@ -476,7 +476,7 @@ func packWindows(c *config.Config) error {
 // windowsInstallerData is the data passed to [windowsInstallerTmpl]
 type windowsInstallerData struct {
 	Name string
-	Desc string
+	Doc  string
 
 	// Files are the names of the files that are installed next to the
 	// executable of the app (the DLLs of FFmpeg, and its license), which

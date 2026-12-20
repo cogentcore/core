@@ -92,7 +92,7 @@ Package enums defines standard interfaces that enums satisfy.
 
 ## Documenting enums
 
-Enumgen captures any *doc* comments (**not** line comments) you place on enum values and exposes them through the `Desc` method. For example, if you have:
+Enumgen captures any *doc* comments (**not** line comments) you place on enum values and exposes them through the `Doc` method. For example, if you have:
 
 ```go
 package mypackage

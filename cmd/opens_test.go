@@ -91,12 +91,12 @@ func TestDesktopFileMimeTypes(t *testing.T) {
 	mts, err := openTypes([]string{"Markdown", "PlainText"})
 	require.NoError(t, err)
 	var b strings.Builder
-	require.NoError(t, desktopFileTmpl.Execute(&b, &desktopFileData{Name: "Test", Desc: "A test", Exec: "test", MimeTypes: mimeTypeList(mts)}))
+	require.NoError(t, desktopFileTmpl.Execute(&b, &desktopFileData{Name: "Test", Doc: "A test", Exec: "test", MimeTypes: mimeTypeList(mts)}))
 	assert.Contains(t, b.String(), "\nExec=test %F\n")
 	assert.Contains(t, b.String(), "\nMimeType=text/markdown;text/plain;\n")
 
 	b.Reset()
-	require.NoError(t, desktopFileTmpl.Execute(&b, &desktopFileData{Name: "Test", Desc: "A test", Exec: "test"}))
+	require.NoError(t, desktopFileTmpl.Execute(&b, &desktopFileData{Name: "Test", Doc: "A test", Exec: "test"}))
 	assert.Contains(t, b.String(), "\nExec=test\n")
 	assert.NotContains(t, b.String(), "MimeType")
 }

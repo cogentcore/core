@@ -675,7 +675,7 @@ func (ch *Chooser) completeMatch(data any, text string, posLine, posChar int) (m
 	for i, item := range ch.Items {
 		comps[i] = complete.Completion{
 			Text: item.GetText(),
-			Desc: item.Tooltip,
+			Doc:  item.Tooltip,
 			Icon: item.Icon,
 		}
 	}
@@ -687,7 +687,7 @@ func (ch *Chooser) completeMatch(data any, text string, posLine, posChar int) (m
 			Text:  text,
 			Label: "Add " + text,
 			Icon:  icons.Add,
-			Desc:  fmt.Sprintf("Add %q to the chooser", text),
+			Doc:   fmt.Sprintf("Add %q to the chooser", text),
 		})
 	}
 	return md

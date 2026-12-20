@@ -321,8 +321,8 @@ type fidDoc struct {
 	// Tag is the tag of each element.
 	Tag map[int]string
 
-	// Desc describes each element: its tag, id, and classes, as in CSS.
-	Desc map[int]string
+	// Doc describes each element: its tag, id, and classes, as in CSS.
+	Doc map[int]string
 
 	// Parent is the fid of the parent element of each element (0 for body).
 	Parent map[int]int
@@ -341,7 +341,7 @@ func tagFidelityHTML(src []byte) (string, *fidDoc, error) {
 		return "", nil, err
 	}
 	unwrapNoscript(doc)
-	fd := &fidDoc{Tag: map[int]string{}, Desc: map[int]string{}, Parent: map[int]int{}}
+	fd := &fidDoc{Tag: map[int]string{}, Doc: map[int]string{}, Parent: map[int]int{}}
 	n := 0
 	inBody := false
 	var walk func(nd *html.Node, parent int)
@@ -353,7 +353,7 @@ func tagFidelityHTML(src []byte) (string, *fidDoc, error) {
 			if inBody {
 				n++
 				fd.Tag[n] = nd.Data
-				fd.Desc[n] = elementDesc(nd)
+				fd.Doc[n] = elementDesc(nd)
 				fd.Parent[n] = parent
 				parent = n
 				nd.Attr = append(nd.Attr, html.Attribute{Key: "data-fid", Val: strconv.Itoa(n)})
@@ -761,11 +761,11 @@ h2 { margin-top: 32px; }
 <img src="{{.Image}}">
 {{if .Origins}}<details open><summary>origins ({{len .Origins}})</summary>
 <table><tr><th>fid</th><th>element</th><th>kind</th><th>Δ</th><th>chrome</th><th>core</th></tr>
-{{range .Origins}}<tr><td>{{.Fid}}</td><td>{{.Desc}}</td><td>{{.Kind}}</td><td>{{round .Delta}}</td><td>{{box .Chrome}}</td><td>{{box .Core}}</td></tr>
+{{range .Origins}}<tr><td>{{.Fid}}</td><td>{{.Doc}}</td><td>{{.Kind}}</td><td>{{round .Delta}}</td><td>{{box .Chrome}}</td><td>{{box .Core}}</td></tr>
 {{end}}</table></details>{{end}}
 {{if .StyleDiffs}}<details><summary>style differences: {{range .PropCounts}}{{.Prop}} {{.Count}}; {{end}}</summary>
 <table><tr><th>fid</th><th>element</th><th>property</th><th>chrome</th><th>core</th></tr>
-{{range .StyleDiffs}}<tr><td>{{.Fid}}</td><td>{{.Desc}}</td><td>{{.Prop}}</td><td>{{.Chrome}}</td><td>{{.Core}}</td></tr>
+{{range .StyleDiffs}}<tr><td>{{.Fid}}</td><td>{{.Doc}}</td><td>{{.Prop}}</td><td>{{.Chrome}}</td><td>{{.Core}}</td></tr>
 {{end}}</table></details>{{end}}
 <details><summary>boxes</summary>
 <table><tr><th>fid</th><th>tag</th><th>status</th><th>chrome</th><th>core</th><th>Δ</th><th>display / widget</th></tr>

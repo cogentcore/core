@@ -123,14 +123,14 @@ AnyValue = "any string"
 
   [[Option.Value]]
     Name = "MacStandard"
-    Desc = "Standard Mac"
+    Doc = "Standard Mac"
     [Option.Value.Map]
       "Command+S" = "Apple"
       "Control+X" = "Banana"
 
   [[Option.Value]]
     Name = "Empty"
-    Desc = "no map"
+    Doc = "no map"
 
 [List]
   Keys = ["srv1"]
