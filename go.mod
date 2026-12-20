@@ -12,6 +12,7 @@ require (
 	github.com/anthonynsimon/bild v0.14.0
 	github.com/asticode/go-astiav v0.43.0
 	github.com/aymerick/douceur v0.2.0
+	github.com/benoitkugler/textlayout v0.3.1
 	github.com/charmbracelet/x/ansi v0.11.9
 	github.com/charmbracelet/x/xpty v0.1.4
 	github.com/chewxy/math32 v1.11.2
@@ -61,6 +62,7 @@ require (
 	git.sr.ht/~sbinet/overlayfs v0.1.1 // indirect
 	github.com/asticode/go-astikit v0.42.0 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
+	github.com/benoitkugler/pstokenizer v1.0.0 // indirect
 	github.com/charmbracelet/x/conpty v0.2.0 // indirect
 	github.com/charmbracelet/x/term v0.2.2 // indirect
 	github.com/charmbracelet/x/termios v0.1.1 // indirect
