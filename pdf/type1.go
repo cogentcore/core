@@ -197,7 +197,7 @@ func (f *t1Font) parseClear(data []byte) {
 		case "":
 			return
 		case "/FontMatrix":
-			if s.token() != "[" && s.token() != "[" {
+			if s.token() != "[" {
 				continue
 			}
 			for i := range 6 {

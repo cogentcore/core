@@ -6,7 +6,6 @@ package pdf
 
 import (
 	"encoding/binary"
-	"math"
 	"strconv"
 )
 
@@ -139,7 +138,7 @@ func parseCFFInfo(b []byte) *cffInfo {
 	if !ok {
 		return ci
 	}
-	tops, off, ok := cffIndex(b, off)
+	tops, _, ok := cffIndex(b, off)
 	if !ok || len(tops) == 0 {
 		return ci
 	}
@@ -266,9 +265,4 @@ func parseCFFEncoding(b []byte, off int, charset []int) map[int]int {
 		}
 	}
 	return enc
-}
-
-// matrixScale returns the scale of a font matrix, for units per em.
-func matrixScale(m [6]float64) float64 {
-	return math.Abs(m[3])
 }

@@ -100,11 +100,9 @@ type glyph struct {
 
 // loadFont loads the font of the given font dictionary object.
 func (r *renderer) loadFont(o Object) *font {
-	key := any(o)
+	var key any // fonts are cached by reference
 	if ref, ok := o.(Ref); ok {
 		key = ref
-	} else {
-		key = nil
 	}
 	if key != nil {
 		if f, ok := r.doc.fonts[key]; ok {
