@@ -50,10 +50,18 @@ func (ed *Base) SetCursorShow(pos textpos.Pos) {
 // SetCursorTarget sets a new cursor target position, ensures that it is visible.
 // Setting the textpos.PosErr value causes it to go the end of doc, the position
 // of which may not be known at the time the target is set.
+// The scroll to the target is deferred until the editor has been laid
+// out with its current lines (see [core.WidgetBase.Defer]).
 func (ed *Base) SetCursorTarget(pos textpos.Pos) {
 	ed.isScrolling = false
-	ed.targetSet = true
 	ed.cursorTarget = pos
+	ed.targetTries = 0
+	if !ed.targetSet {
+		// (once only, unless it might never run: an editor not in a
+		// scene yet does not mark the scene to run it)
+		ed.targetSet = ed.Scene != nil
+		ed.Defer(ed.scrollCursorToTarget)
+	}
 	if pos == textpos.PosErr {
 		ed.cursorEndDoc()
 		return
