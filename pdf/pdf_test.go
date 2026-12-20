@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"image/jpeg"
 	"strings"
 	"testing"
 
@@ -260,4 +261,34 @@ func TestRoundTrip(t *testing.T) {
 	assertColor(t, img2, 50, 50, red, "the rectangle, rendered twice")
 	assertColor(t, img2, 150, 50, blue, "the circle, rendered twice")
 	assert.True(t, strings.HasPrefix(string(pdf2), "%PDF"))
+}
+
+// TestFormXObject tests that a form XObject is drawn with its matrix
+// and clipped to its bounding box.
+func TestFormXObject(t *testing.T) {
+	form := "1 0 0 rg 0 0 100 100 re f"
+	img := renderPDF(t, makePDF(100, 100, `q 1 0 0 1 20 20 cm /Fm1 Do Q`, "<< /XObject << /Fm1 4 0 R >> >>",
+		fmt.Sprintf("<< /Type /XObject /Subtype /Form /BBox [10 10 50 50] /Matrix [1 0 0 1 0 0] /Length %d >>\nstream\n%s\nendstream", len(form), form)))
+	assertColor(t, img, 50, 50, red, "inside the bounding box")
+	assertColor(t, img, 25, 75, white, "left of the bounding box")
+	assertColor(t, img, 80, 20, white, "right of and above the bounding box")
+}
+
+// TestSeparationJPEG tests that the samples of a JPEG image in a
+// Separation color space are the tints of the colorant, not gray levels:
+// 0 is no ink (white).
+func TestSeparationJPEG(t *testing.T) {
+	gray := image.NewGray(image.Rect(0, 0, 16, 16))
+	for y := range 16 {
+		for x := 8; x < 16; x++ {
+			gray.Pix[y*16+x] = 255
+		}
+	}
+	var jb bytes.Buffer
+	require.NoError(t, jpeg.Encode(&jb, gray, &jpeg.Options{Quality: 100}))
+	cs := "[/Separation /Black /DeviceCMYK << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [0 0 0 1] /N 1 >>]"
+	img := renderPDF(t, makePDF(100, 100, `q 100 0 0 100 0 0 cm /Im1 Do Q`, "<< /XObject << /Im1 4 0 R >> >>",
+		fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width 16 /Height 16 /BitsPerComponent 8 /ColorSpace %s /Filter /DCTDecode /Length %d >>\nstream\n%s\nendstream", cs, jb.Len(), jb.String())))
+	assertColor(t, img, 20, 50, white, "no ink")
+	assertColor(t, img, 80, 50, black, "full ink")
 }

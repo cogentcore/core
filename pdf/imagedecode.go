@@ -11,12 +11,23 @@ import (
 	"image/jpeg"
 )
 
-// decodeJPEG decodes JPEG data, inverting its components for a Decode
-// of [1 0 ...].
-func decodeJPEG(data []byte, decode []float64) *image.NRGBA {
+// decodeJPEG decodes JPEG data in the given color space, inverting its
+// components for a Decode of [1 0 ...].
+func decodeJPEG(data []byte, cs colorSpace, decode []float64) *image.NRGBA {
 	src, err := jpeg.Decode(bytes.NewReader(data))
 	if err != nil {
 		return nil
+	}
+	// the samples of other color spaces, such as the ink tints of a
+	// Separation, are converted by the color space, not shown as gray
+	// or RGB colors
+	switch cs.(type) {
+	case nil, deviceGray, deviceRGB, deviceCMYK:
+	default:
+		if samples := jpegSamples(src, cs.ncomp()); samples != nil {
+			b := src.Bounds()
+			return samplesImage(samples, b.Dx(), b.Dy(), 8, cs, decode)
+		}
 	}
 	invert := len(decode) >= 2 && decode[0] > decode[1]
 	b := src.Bounds()
@@ -46,6 +57,43 @@ func decodeJPEG(data []byte, decode []float64) *image.NRGBA {
 		}
 	}
 	return img
+}
+
+// jpegSamples returns the 8 bit samples of a decoded JPEG image with the
+// given number of components, or nil if it has another number of them.
+func jpegSamples(src image.Image, n int) []byte {
+	b := src.Bounds()
+	w, h := b.Dx(), b.Dy()
+	out := make([]byte, 0, w*h*n)
+	switch s := src.(type) {
+	case *image.Gray:
+		if n != 1 {
+			return nil
+		}
+		for y := range h {
+			i := s.PixOffset(b.Min.X, b.Min.Y+y)
+			out = append(out, s.Pix[i:i+w]...)
+		}
+	case *image.CMYK:
+		if n != 4 {
+			return nil
+		}
+		for y := range h {
+			i := s.PixOffset(b.Min.X, b.Min.Y+y)
+			out = append(out, s.Pix[i:i+4*w]...)
+		}
+	default:
+		if n != 3 {
+			return nil
+		}
+		for y := range h {
+			for x := range w {
+				r, g, bb, _ := src.At(b.Min.X+x, b.Min.Y+y).RGBA()
+				out = append(out, uint8(r>>8), uint8(g>>8), uint8(bb>>8))
+			}
+		}
+	}
+	return out
 }
 
 func nrgba(c color.RGBA) color.NRGBA {
@@ -215,7 +263,7 @@ func (r *renderer) decodeAlpha(st *Stream, stencil bool) *image.Gray {
 	alpha := image.NewGray(image.Rect(0, 0, w, h))
 	switch filter {
 	case "DCTDecode", "DCT":
-		img := decodeJPEG(data, decode)
+		img := decodeJPEG(data, deviceGray{}, decode) // soft masks are gray
 		if img == nil {
 			return nil
 		}

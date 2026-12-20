@@ -48,7 +48,8 @@ func (r *renderer) form(st *Stream) {
 	}
 	if bb := f.floats(st.Dict["BBox"]); len(bb) == 4 {
 		r.endPath()
-		x0, y0, x1, y1 := float32(bb[0]), float32(bb[1]), float32(bb[2]), float32(bb[3])
+		// the arguments are float64, as numbers parsed from content are
+		x0, y0, x1, y1 := bb[0], bb[1], bb[2], bb[3]
 		r.do(&op{name: "re", args: Array{x0, y0, x1 - x0, y1 - y0}})
 		r.clipRule = 1
 		r.paintPath(false, false, false)
@@ -132,7 +133,7 @@ func (r *renderer) decodeImage(st *Stream, inline bool) image.Image {
 	var img *image.NRGBA
 	switch filter {
 	case "DCTDecode", "DCT":
-		img = decodeJPEG(data, decode)
+		img = decodeJPEG(data, cs, decode)
 	case "CCITTFaxDecode", "CCF":
 		data = decodeCCITT(data, parms, w, h)
 		bpc = 1
