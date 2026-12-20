@@ -304,12 +304,24 @@ type Style struct { //types:add
 	BorderBox bool
 
 	// Columns is, for a [Grid], the number of columns: the elements are
-	// placed in rows of this many cells. If it is 0, the grid is about
+	// placed in rows of this many cells. If it is 0, the number of columns
+	// is automatic with [Style.ColumnMin], or else the grid is about
 	// square: the square root of the number of elements.
 	//
 	// CSS: grid-template-columns (the number of its tracks, whose widths
 	// follow from the elements in them and their Min, Grow and Basis).
 	Columns int
+
+	// ColumnMin is, for a [Grid] whose [Style.Columns] is 0, the minimum
+	// width of its columns, which makes the number of its columns automatic:
+	// as many as fit in its width (with the [Style.Gap] between them), as
+	// the window is resized, which share its width equally (the elements in
+	// them grow to fill them if they grow, and are aligned in them by
+	// [Style.Justify] otherwise). This is for elements of about the same
+	// width, as a gallery of images or colors.
+	//
+	// CSS: grid-template-columns: repeat(auto-fill, minmax(ColumnMin, 1fr)).
+	ColumnMin units.Value
 
 	// ColSpan is the number of sequential columns that this element
 	// occupies within a grid layout.
@@ -499,7 +511,7 @@ func (s *Style) ShouldDisplay(field string) bool {
 		return s.Display == Flex
 	case "Justify", "Align", "Gap":
 		return s.Display == Flex || s.Display == Grid
-	case "Columns":
+	case "Columns", "ColumnMin":
 		return s.Display == Grid
 	case "Inset":
 		return s.Position != PositionInParent

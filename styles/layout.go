@@ -42,6 +42,7 @@ func (s *Style) LayoutToDots(uc *units.Context) {
 	s.Padding.ToDots(uc)
 	s.Margin.ToDots(uc)
 	s.Gap.ToDots(uc)
+	s.ColumnMin.ToDots(uc)
 	s.ScrollbarWidth.ToDots(uc)
 	s.Inset.ToDots(uc)
 	s.Basis.ToDots(uc)
@@ -292,3 +293,9 @@ const (
 	// ClearBoth moves the widget below all of the floats.
 	ClearBoth
 )
+
+// AutoColumns returns whether the number of columns of a [Grid] is
+// automatic, from its width and [Style.ColumnMin].
+func (s *Style) AutoColumns() bool {
+	return s.Display == Grid && s.Columns == 0 && s.ColumnMin.Value > 0
+}

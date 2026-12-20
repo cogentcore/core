@@ -219,6 +219,20 @@ core.NewButton(fr).SetText("Third")
 core.NewButton(fr).SetText("Fourth")
 ```
 
+You can have as many columns as fit in the width of a grid, with a minimum width for them, which changes as the window is resized (see the [[colors#list of named colors]] for an example):
+
+```Go
+fr := core.NewFrame(b)
+fr.Styler(func(s *styles.Style) {
+    s.Display = styles.Grid
+    s.ColumnMin.Em(8)
+    s.Grow.Set(1, 0)
+})
+for i := range 10 {
+    core.NewButton(fr).SetText(fmt.Sprintf("Button %d", i+1))
+}
+```
+
 #### Gap
 
 You can change the space between widgets:
