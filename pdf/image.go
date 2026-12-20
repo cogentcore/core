@@ -140,7 +140,13 @@ func (r *renderer) decodeImage(st *Stream, inline bool) image.Image {
 		if data == nil {
 			return nil
 		}
-	case "JPXDecode", "JBIG2Decode":
+	case "JBIG2Decode":
+		data = decodeJBIG2(data, r.jbig2Globals(parms), w, h)
+		bpc = 1
+		if data == nil {
+			return nil
+		}
+	case "JPXDecode":
 		return nil // not supported
 	}
 	if img == nil {
@@ -168,6 +174,17 @@ func (r *renderer) decodeImage(st *Stream, inline bool) image.Image {
 		applyColorKey(img, data, w, h, bpc, cs.ncomp(), ck)
 	}
 	return img
+}
+
+// jbig2Globals returns the decoded global segments of JBIG2Decode
+// parameters, if any.
+func (r *renderer) jbig2Globals(parms Dict) []byte {
+	f := r.doc.File
+	if st, ok := f.Resolve(parms["JBIG2Globals"]).(*Stream); ok {
+		data, _ := f.Decode(st)
+		return data
+	}
+	return nil
 }
 
 // decodeCCITT decodes CCITT fax data to 1 bit samples, where 0 is

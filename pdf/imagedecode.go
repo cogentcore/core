@@ -276,7 +276,10 @@ func (r *renderer) decodeAlpha(st *Stream, stencil bool) *image.Gray {
 	case "CCITTFaxDecode", "CCF":
 		data = decodeCCITT(data, parms, w, h)
 		bpc = 1
-	case "JPXDecode", "JBIG2Decode":
+	case "JBIG2Decode":
+		data = decodeJBIG2(data, r.jbig2Globals(parms), w, h)
+		bpc = 1
+	case "JPXDecode":
 		return nil
 	}
 	if bpc == 0 {
