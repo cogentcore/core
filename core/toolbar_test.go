@@ -425,3 +425,57 @@ func TestToolbarStretchOverflow(t *testing.T) {
 		})
 	}
 }
+
+// assertOverflowShown asserts that the overflow button of the given toolbar
+// is visible exactly when it has overflow items, and then fits in the toolbar.
+func assertOverflowShown(t *testing.T, tb *Toolbar, msgs ...any) {
+	ob := tb.overflowButton
+	assert.Equal(t, len(tb.overflowItems) > 0, ob.IsVisible(), msgs...)
+	if ob.IsVisible() {
+		end := tb.Geom.Pos.Content.X + tb.Geom.Size.Actual.Content.X
+		assert.LessOrEqual(t, ob.Geom.Pos.Total.X+ob.Geom.Size.Actual.Total.X, end+1, msgs...)
+	}
+}
+
+// TestToolbarOverflowEveryWidth tests that the overflow button of an
+// overflowing toolbar is shown and fits at every width of the window,
+// including those at which one more item just fits without it (#1091).
+func TestToolbarOverflowEveryWidth(t *testing.T) {
+	b, tb, _ := newOverflowToolbarBody(300, 30)
+	b.Styler(func(s *styles.Style) {
+		s.Min.X.Dp(100)
+		s.Max.X.Zero()
+	})
+	RenderImage(b, func() {
+		rw := b.Scene.RenderWindow()
+		ht := b.Scene.SceneGeom.Size.Y
+		for wd := 150; wd <= 1300; wd++ {
+			b.AsyncLock()
+			b.Scene.Resize(math32.Geom2DInt{Size: image.Pt(wd, ht)})
+			b.AsyncUnlock()
+			for range 6 {
+				rw.waitRenderDone() // or the render is skipped
+				rw.renderWindow()
+			}
+			b.AsyncLock()
+			assertOverflowShown(t, tb, "width", wd)
+			b.AsyncUnlock()
+		}
+	})
+}
+
+// TestToolbarOverflowMax tests that a toolbar whose width is limited by its
+// Max size moves the items that do not fit in that size to the overflow
+// menu, and shows the overflow button (#1091).
+func TestToolbarOverflowMax(t *testing.T) {
+	for _, em := range []float32{4, 10, 25} {
+		b, tb, _ := newOverflowToolbarBody(1300, 30)
+		tb.Styler(func(s *styles.Style) {
+			s.Max.X.Em(em)
+		})
+		RenderImage(b, func() {
+			assert.NotEmpty(t, tb.overflowItems, em)
+			assertOverflowShown(t, tb, em)
+		})
+	}
+}

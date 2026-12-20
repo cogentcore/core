@@ -200,10 +200,16 @@ func (tb *Toolbar) allItemsToChildren() {
 	}
 }
 
+// parentSize returns the size available for the content of the toolbar
+// along its direction: that of the content of its parent, limited by the
+// Max size of the toolbar, if it has one (s.Max.X.Em(10)).
 func (tb *Toolbar) parentSize() float32 {
 	ma := tb.Styles.Direction.Dim()
 	psz := tb.parentWidget().Geom.Size.Alloc.Content.Sub(tb.Geom.Size.Space)
 	avail := psz.Dim(ma)
+	if mx := tb.Geom.Size.Max.Dim(ma); mx > 0 {
+		avail = min(avail, mx)
+	}
 	return avail
 }
 
