@@ -13,7 +13,7 @@ const CmdsN Cmds = 4
 
 var _CmdsValueMap = map[string]Cmds{`Draw`: 0, `Transform`: 1, `Blur`: 2, `SetPixel`: 3}
 
-var _CmdsDescMap = map[Cmds]string{0: `Draw Source image using draw.Draw equivalent function, without any transformation. If Mask is non-nil it is used.`, 1: `Draw Source image with transform. If Mask is non-nil, it is used.`, 2: `blurs the Rect region with the given blur radius. The blur radius passed to this function is the actual Gaussian standard deviation (σ).`, 3: `Sets pixel from Source image at Pos`}
+var _CmdsDocMap = map[Cmds]string{0: `Draw Source image using draw.Draw equivalent function, without any transformation. If Mask is non-nil it is used.`, 1: `Draw Source image with transform. If Mask is non-nil, it is used.`, 2: `blurs the Rect region with the given blur radius. The blur radius passed to this function is the actual Gaussian standard deviation (σ).`, 3: `Sets pixel from Source image at Pos`}
 
 var _CmdsMap = map[Cmds]string{0: `Draw`, 1: `Transform`, 2: `Blur`, 3: `SetPixel`}
 
@@ -30,8 +30,8 @@ func (i Cmds) Int64() int64 { return int64(i) }
 // SetInt64 sets the Cmds value from an int64.
 func (i *Cmds) SetInt64(in int64) { *i = Cmds(in) }
 
-// Desc returns the description of the Cmds value.
-func (i Cmds) Desc() string { return enums.Desc(i, _CmdsDescMap) }
+// Doc returns the description of the Cmds value.
+func (i Cmds) Doc() string { return enums.Doc(i, _CmdsDocMap) }
 
 // CmdsValues returns all possible values for the type Cmds.
 func CmdsValues() []Cmds { return _CmdsValues }

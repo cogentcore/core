@@ -96,10 +96,10 @@ func TestFoodsIsValid(t *testing.T) {
 	assert.True(t, testdata.Meat.IsValid())
 }
 
-func TestMoreLanguagesDesc(t *testing.T) {
+func TestMoreLanguagesDoc(t *testing.T) {
 	val := testdata.MoreLanguages(testdata.JavaScript)
 	want := "JavaScript is the worst programming language"
-	have := val.Desc()
+	have := val.Doc()
 	assert.Equal(t, want, have)
 }
 

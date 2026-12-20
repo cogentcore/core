@@ -13,7 +13,7 @@ const BorderStylesN BorderStyles = 9
 
 var _BorderStylesValueMap = map[string]BorderStyles{`solid`: 0, `dotted`: 1, `dashed`: 2, `double`: 3, `groove`: 4, `ridge`: 5, `inset`: 6, `outset`: 7, `none`: 8}
 
-var _BorderStylesDescMap = map[BorderStyles]string{0: `BorderSolid indicates to render a solid border.`, 1: `BorderDotted indicates to render a dotted border.`, 2: `BorderDashed indicates to render a dashed border.`, 3: `BorderDouble is not currently supported.`, 4: `BorderGroove is not currently supported.`, 5: `BorderRidge is not currently supported.`, 6: `BorderInset is not currently supported.`, 7: `BorderOutset is not currently supported.`, 8: `BorderNone indicates to render no border.`}
+var _BorderStylesDocMap = map[BorderStyles]string{0: `BorderSolid indicates to render a solid border.`, 1: `BorderDotted indicates to render a dotted border.`, 2: `BorderDashed indicates to render a dashed border.`, 3: `BorderDouble is not currently supported.`, 4: `BorderGroove is not currently supported.`, 5: `BorderRidge is not currently supported.`, 6: `BorderInset is not currently supported.`, 7: `BorderOutset is not currently supported.`, 8: `BorderNone indicates to render no border.`}
 
 var _BorderStylesMap = map[BorderStyles]string{0: `solid`, 1: `dotted`, 2: `dashed`, 3: `double`, 4: `groove`, 5: `ridge`, 6: `inset`, 7: `outset`, 8: `none`}
 
@@ -32,8 +32,8 @@ func (i BorderStyles) Int64() int64 { return int64(i) }
 // SetInt64 sets the BorderStyles value from an int64.
 func (i *BorderStyles) SetInt64(in int64) { *i = BorderStyles(in) }
 
-// Desc returns the description of the BorderStyles value.
-func (i BorderStyles) Desc() string { return enums.Desc(i, _BorderStylesDescMap) }
+// Doc returns the description of the BorderStyles value.
+func (i BorderStyles) Doc() string { return enums.Doc(i, _BorderStylesDocMap) }
 
 // BorderStylesValues returns all possible values for the type BorderStyles.
 func BorderStylesValues() []BorderStyles { return _BorderStylesValues }
@@ -56,7 +56,7 @@ const DirectionsN Directions = 2
 
 var _DirectionsValueMap = map[string]Directions{`row`: 0, `column`: 1}
 
-var _DirectionsDescMap = map[Directions]string{0: `Row indicates that elements are laid out in a row or that an element is longer / travels in the x dimension.`, 1: `Column indicates that elements are laid out in a column or that an element is longer / travels in the y dimension.`}
+var _DirectionsDocMap = map[Directions]string{0: `Row indicates that elements are laid out in a row or that an element is longer / travels in the x dimension.`, 1: `Column indicates that elements are laid out in a column or that an element is longer / travels in the y dimension.`}
 
 var _DirectionsMap = map[Directions]string{0: `row`, 1: `column`}
 
@@ -75,8 +75,8 @@ func (i Directions) Int64() int64 { return int64(i) }
 // SetInt64 sets the Directions value from an int64.
 func (i *Directions) SetInt64(in int64) { *i = Directions(in) }
 
-// Desc returns the description of the Directions value.
-func (i Directions) Desc() string { return enums.Desc(i, _DirectionsDescMap) }
+// Doc returns the description of the Directions value.
+func (i Directions) Doc() string { return enums.Doc(i, _DirectionsDocMap) }
 
 // DirectionsValues returns all possible values for the type Directions.
 func DirectionsValues() []Directions { return _DirectionsValues }
@@ -99,7 +99,7 @@ const DisplaysN Displays = 4
 
 var _DisplaysValueMap = map[string]Displays{`flex`: 0, `stacked`: 1, `grid`: 2, `none`: 3}
 
-var _DisplaysDescMap = map[Displays]string{0: `Flex is the default layout model, based on a simplified version of the CSS flex layout: uses MainAxis to specify the direction, Wrap for wrapping of elements, and Min, Max, and Grow values on elements to determine sizing.`, 1: `Stacked is a stack of elements, with one on top that is visible`, 2: `Grid is the X, Y grid layout, with Columns specifying the number of elements in the X axis.`, 3: `None means the item is not displayed: sets the Invisible state`}
+var _DisplaysDocMap = map[Displays]string{0: `Flex is the default layout model, based on a simplified version of the CSS flex layout: uses MainAxis to specify the direction, Wrap for wrapping of elements, and Min, Max, and Grow values on elements to determine sizing.`, 1: `Stacked is a stack of elements, with one on top that is visible`, 2: `Grid is the X, Y grid layout, with Columns specifying the number of elements in the X axis.`, 3: `None means the item is not displayed: sets the Invisible state`}
 
 var _DisplaysMap = map[Displays]string{0: `flex`, 1: `stacked`, 2: `grid`, 3: `none`}
 
@@ -118,8 +118,8 @@ func (i Displays) Int64() int64 { return int64(i) }
 // SetInt64 sets the Displays value from an int64.
 func (i *Displays) SetInt64(in int64) { *i = Displays(in) }
 
-// Desc returns the description of the Displays value.
-func (i Displays) Desc() string { return enums.Desc(i, _DisplaysDescMap) }
+// Doc returns the description of the Displays value.
+func (i Displays) Doc() string { return enums.Doc(i, _DisplaysDocMap) }
 
 // DisplaysValues returns all possible values for the type Displays.
 func DisplaysValues() []Displays { return _DisplaysValues }
@@ -140,7 +140,7 @@ const AlignsN Aligns = 8
 
 var _AlignsValueMap = map[string]Aligns{`auto`: 0, `start`: 1, `end`: 2, `center`: 3, `baseline`: 4, `space-between`: 5, `space-around`: 6, `space-evenly`: 7}
 
-var _AlignsDescMap = map[Aligns]string{0: `Auto means the item uses the container&#39;s AlignItems value`, 1: `Align items to the start (top, left) of layout`, 2: `Align items to the end (bottom, right) of layout`, 3: `Align items centered`, 4: `Align to text baselines`, 5: `First and last are flush, equal space between remaining items`, 6: `First and last have 1/2 space at edges, full space between remaining items`, 7: `Equal space at start, end, and between all items`}
+var _AlignsDocMap = map[Aligns]string{0: `Auto means the item uses the container&#39;s AlignItems value`, 1: `Align items to the start (top, left) of layout`, 2: `Align items to the end (bottom, right) of layout`, 3: `Align items centered`, 4: `Align to text baselines`, 5: `First and last are flush, equal space between remaining items`, 6: `First and last have 1/2 space at edges, full space between remaining items`, 7: `Equal space at start, end, and between all items`}
 
 var _AlignsMap = map[Aligns]string{0: `auto`, 1: `start`, 2: `end`, 3: `center`, 4: `baseline`, 5: `space-between`, 6: `space-around`, 7: `space-evenly`}
 
@@ -157,8 +157,8 @@ func (i Aligns) Int64() int64 { return int64(i) }
 // SetInt64 sets the Aligns value from an int64.
 func (i *Aligns) SetInt64(in int64) { *i = Aligns(in) }
 
-// Desc returns the description of the Aligns value.
-func (i Aligns) Desc() string { return enums.Desc(i, _AlignsDescMap) }
+// Doc returns the description of the Aligns value.
+func (i Aligns) Doc() string { return enums.Doc(i, _AlignsDocMap) }
 
 // AlignsValues returns all possible values for the type Aligns.
 func AlignsValues() []Aligns { return _AlignsValues }
@@ -179,7 +179,7 @@ const OverflowsN Overflows = 4
 
 var _OverflowsValueMap = map[string]Overflows{`visible`: 0, `hidden`: 1, `auto`: 2, `scroll`: 3}
 
-var _OverflowsDescMap = map[Overflows]string{0: `OverflowVisible makes the overflow visible, meaning that the size of the container is always at least the Min size of its contents. No scrollbars are shown.`, 1: `OverflowHidden hides the overflow and doesn&#39;t present scrollbars.`, 2: `OverflowAuto automatically determines if scrollbars should be added to show the overflow. Scrollbars are added only if the actual content size is greater than the currently available size.`, 3: `OverflowScroll means that scrollbars are always visible, and is otherwise identical to Auto. However, only during Viewport PrefSize call, the actual content size is used -- otherwise it behaves just like Auto.`}
+var _OverflowsDocMap = map[Overflows]string{0: `OverflowVisible makes the overflow visible, meaning that the size of the container is always at least the Min size of its contents. No scrollbars are shown.`, 1: `OverflowHidden hides the overflow and doesn&#39;t present scrollbars.`, 2: `OverflowAuto automatically determines if scrollbars should be added to show the overflow. Scrollbars are added only if the actual content size is greater than the currently available size.`, 3: `OverflowScroll means that scrollbars are always visible, and is otherwise identical to Auto. However, only during Viewport PrefSize call, the actual content size is used -- otherwise it behaves just like Auto.`}
 
 var _OverflowsMap = map[Overflows]string{0: `visible`, 1: `hidden`, 2: `auto`, 3: `scroll`}
 
@@ -198,8 +198,8 @@ func (i Overflows) Int64() int64 { return int64(i) }
 // SetInt64 sets the Overflows value from an int64.
 func (i *Overflows) SetInt64(in int64) { *i = Overflows(in) }
 
-// Desc returns the description of the Overflows value.
-func (i Overflows) Desc() string { return enums.Desc(i, _OverflowsDescMap) }
+// Doc returns the description of the Overflows value.
+func (i Overflows) Doc() string { return enums.Doc(i, _OverflowsDocMap) }
 
 // OverflowsValues returns all possible values for the type Overflows.
 func OverflowsValues() []Overflows { return _OverflowsValues }
@@ -222,7 +222,7 @@ const PositionsN Positions = 5
 
 var _PositionsValueMap = map[string]Positions{`in-parent`: 0, `relative`: 1, `container`: 2, `scene`: 3, `sticky`: 4}
 
-var _PositionsDescMap = map[Positions]string{0: `PositionInParent is the default: the widget is in the layout of its parent. CSS: position: static.`, 1: `PositionRelative is in the layout of its parent, and then offset from its position in the layout by [Style.Inset], without changing the layout. It is also the containing block of the widgets in it that are [PositionContainer]. CSS: position: relative.`, 2: `PositionContainer is not in the layout of its parent: it is positioned by [Style.Inset] relative to its containing block, which is the nearest widget that it is in that is not [PositionInParent], or the scene. Its size is that of its content, unless both of the opposite sides of an inset are set, in which case it fills the space between them (or is centered between them with auto margins). CSS: position: absolute.`, 3: `PositionScene is like [PositionContainer], but positioned relative to the scene, so that it does not scroll. CSS: position: fixed.`, 4: `PositionSticky is in the layout of its parent, like [PositionInParent], but when its parent frame that scrolls is scrolled past it, it stays at the [Style.Inset] (top, bottom, left, right) from the edges of the visible part of that frame, within its parent (as a table of contents beside a long page). CSS: position: sticky.`}
+var _PositionsDocMap = map[Positions]string{0: `PositionInParent is the default: the widget is in the layout of its parent. CSS: position: static.`, 1: `PositionRelative is in the layout of its parent, and then offset from its position in the layout by [Style.Inset], without changing the layout. It is also the containing block of the widgets in it that are [PositionContainer]. CSS: position: relative.`, 2: `PositionContainer is not in the layout of its parent: it is positioned by [Style.Inset] relative to its containing block, which is the nearest widget that it is in that is not [PositionInParent], or the scene. Its size is that of its content, unless both of the opposite sides of an inset are set, in which case it fills the space between them (or is centered between them with auto margins). CSS: position: absolute.`, 3: `PositionScene is like [PositionContainer], but positioned relative to the scene, so that it does not scroll. CSS: position: fixed.`, 4: `PositionSticky is in the layout of its parent, like [PositionInParent], but when its parent frame that scrolls is scrolled past it, it stays at the [Style.Inset] (top, bottom, left, right) from the edges of the visible part of that frame, within its parent (as a table of contents beside a long page). CSS: position: sticky.`}
 
 var _PositionsMap = map[Positions]string{0: `in-parent`, 1: `relative`, 2: `container`, 3: `scene`, 4: `sticky`}
 
@@ -241,8 +241,8 @@ func (i Positions) Int64() int64 { return int64(i) }
 // SetInt64 sets the Positions value from an int64.
 func (i *Positions) SetInt64(in int64) { *i = Positions(in) }
 
-// Desc returns the description of the Positions value.
-func (i Positions) Desc() string { return enums.Desc(i, _PositionsDescMap) }
+// Doc returns the description of the Positions value.
+func (i Positions) Doc() string { return enums.Doc(i, _PositionsDocMap) }
 
 // PositionsValues returns all possible values for the type Positions.
 func PositionsValues() []Positions { return _PositionsValues }
@@ -265,7 +265,7 @@ const FloatsN Floats = 3
 
 var _FloatsValueMap = map[string]Floats{`none`: 0, `left`: 1, `right`: 2}
 
-var _FloatsDescMap = map[Floats]string{0: `FloatNone is the default: the widget does not float.`, 1: `FloatLeft floats the widget to the left of its parent.`, 2: `FloatRight floats the widget to the right of its parent.`}
+var _FloatsDocMap = map[Floats]string{0: `FloatNone is the default: the widget does not float.`, 1: `FloatLeft floats the widget to the left of its parent.`, 2: `FloatRight floats the widget to the right of its parent.`}
 
 var _FloatsMap = map[Floats]string{0: `none`, 1: `left`, 2: `right`}
 
@@ -282,8 +282,8 @@ func (i Floats) Int64() int64 { return int64(i) }
 // SetInt64 sets the Floats value from an int64.
 func (i *Floats) SetInt64(in int64) { *i = Floats(in) }
 
-// Desc returns the description of the Floats value.
-func (i Floats) Desc() string { return enums.Desc(i, _FloatsDescMap) }
+// Doc returns the description of the Floats value.
+func (i Floats) Doc() string { return enums.Doc(i, _FloatsDocMap) }
 
 // FloatsValues returns all possible values for the type Floats.
 func FloatsValues() []Floats { return _FloatsValues }
@@ -304,7 +304,7 @@ const ClearsN Clears = 4
 
 var _ClearsValueMap = map[string]Clears{`none`: 0, `left`: 1, `right`: 2, `both`: 3}
 
-var _ClearsDescMap = map[Clears]string{0: `ClearNone is the default: the widget is not moved below floats.`, 1: `ClearLeft moves the widget below the floats on the left.`, 2: `ClearRight moves the widget below the floats on the right.`, 3: `ClearBoth moves the widget below all of the floats.`}
+var _ClearsDocMap = map[Clears]string{0: `ClearNone is the default: the widget is not moved below floats.`, 1: `ClearLeft moves the widget below the floats on the left.`, 2: `ClearRight moves the widget below the floats on the right.`, 3: `ClearBoth moves the widget below all of the floats.`}
 
 var _ClearsMap = map[Clears]string{0: `none`, 1: `left`, 2: `right`, 3: `both`}
 
@@ -321,8 +321,8 @@ func (i Clears) Int64() int64 { return int64(i) }
 // SetInt64 sets the Clears value from an int64.
 func (i *Clears) SetInt64(in int64) { *i = Clears(in) }
 
-// Desc returns the description of the Clears value.
-func (i Clears) Desc() string { return enums.Desc(i, _ClearsDescMap) }
+// Doc returns the description of the Clears value.
+func (i Clears) Doc() string { return enums.Doc(i, _ClearsDocMap) }
 
 // ClearsValues returns all possible values for the type Clears.
 func ClearsValues() []Clears { return _ClearsValues }
@@ -343,7 +343,7 @@ const ObjectFitsN ObjectFits = 5
 
 var _ObjectFitsValueMap = map[string]ObjectFits{`fill`: 0, `contain`: 1, `cover`: 2, `none`: 3, `scale-down`: 4}
 
-var _ObjectFitsDescMap = map[ObjectFits]string{0: `FitFill indicates that the replaced object will fill the element&#39;s entire content box, stretching if necessary.`, 1: `FitContain indicates that the replaced object will resize as large as possible while fully fitting within the element&#39;s content box and maintaining its aspect ratio. Therefore, it may not fill the entire element.`, 2: `FitCover indicates that the replaced object will fill the element&#39;s entire content box, clipping if necessary.`, 3: `FitNone indicates that the replaced object will not resize.`, 4: `FitScaleDown indicates that the replaced object will size as if [FitNone] or [FitContain] was specified, using whichever will result in a smaller final size.`}
+var _ObjectFitsDocMap = map[ObjectFits]string{0: `FitFill indicates that the replaced object will fill the element&#39;s entire content box, stretching if necessary.`, 1: `FitContain indicates that the replaced object will resize as large as possible while fully fitting within the element&#39;s content box and maintaining its aspect ratio. Therefore, it may not fill the entire element.`, 2: `FitCover indicates that the replaced object will fill the element&#39;s entire content box, clipping if necessary.`, 3: `FitNone indicates that the replaced object will not resize.`, 4: `FitScaleDown indicates that the replaced object will size as if [FitNone] or [FitContain] was specified, using whichever will result in a smaller final size.`}
 
 var _ObjectFitsMap = map[ObjectFits]string{0: `fill`, 1: `contain`, 2: `cover`, 3: `none`, 4: `scale-down`}
 
@@ -362,8 +362,8 @@ func (i ObjectFits) Int64() int64 { return int64(i) }
 // SetInt64 sets the ObjectFits value from an int64.
 func (i *ObjectFits) SetInt64(in int64) { *i = ObjectFits(in) }
 
-// Desc returns the description of the ObjectFits value.
-func (i ObjectFits) Desc() string { return enums.Desc(i, _ObjectFitsDescMap) }
+// Doc returns the description of the ObjectFits value.
+func (i ObjectFits) Doc() string { return enums.Doc(i, _ObjectFitsDocMap) }
 
 // ObjectFitsValues returns all possible values for the type ObjectFits.
 func ObjectFitsValues() []ObjectFits { return _ObjectFitsValues }
@@ -386,7 +386,7 @@ const VirtualKeyboardsN VirtualKeyboards = 8
 
 var _VirtualKeyboardsValueMap = map[string]VirtualKeyboards{`none`: 0, `single-line`: 1, `multi-line`: 2, `number`: 3, `password`: 4, `email`: 5, `phone`: 6, `url`: 7}
 
-var _VirtualKeyboardsDescMap = map[VirtualKeyboards]string{0: `KeyboardNone indicates to display no virtual keyboard.`, 1: `KeyboardSingleLine indicates to display a virtual keyboard with a default input style and a &#34;Done&#34; return key.`, 2: `KeyboardMultiLine indicates to display a virtual keyboard with a default input style and a &#34;Return&#34; return key.`, 3: `KeyboardNumber indicates to display a virtual keyboard for inputting a number.`, 4: `KeyboardPassword indicates to display a virtual keyboard for inputting a password.`, 5: `KeyboardEmail indicates to display a virtual keyboard for inputting an email address.`, 6: `KeyboardPhone indicates to display a virtual keyboard for inputting a phone number.`, 7: `KeyboardURL indicates to display a virtual keyboard for inputting a URL / URI / web address.`}
+var _VirtualKeyboardsDocMap = map[VirtualKeyboards]string{0: `KeyboardNone indicates to display no virtual keyboard.`, 1: `KeyboardSingleLine indicates to display a virtual keyboard with a default input style and a &#34;Done&#34; return key.`, 2: `KeyboardMultiLine indicates to display a virtual keyboard with a default input style and a &#34;Return&#34; return key.`, 3: `KeyboardNumber indicates to display a virtual keyboard for inputting a number.`, 4: `KeyboardPassword indicates to display a virtual keyboard for inputting a password.`, 5: `KeyboardEmail indicates to display a virtual keyboard for inputting an email address.`, 6: `KeyboardPhone indicates to display a virtual keyboard for inputting a phone number.`, 7: `KeyboardURL indicates to display a virtual keyboard for inputting a URL / URI / web address.`}
 
 var _VirtualKeyboardsMap = map[VirtualKeyboards]string{0: `none`, 1: `single-line`, 2: `multi-line`, 3: `number`, 4: `password`, 5: `email`, 6: `phone`, 7: `url`}
 
@@ -405,8 +405,8 @@ func (i VirtualKeyboards) Int64() int64 { return int64(i) }
 // SetInt64 sets the VirtualKeyboards value from an int64.
 func (i *VirtualKeyboards) SetInt64(in int64) { *i = VirtualKeyboards(in) }
 
-// Desc returns the description of the VirtualKeyboards value.
-func (i VirtualKeyboards) Desc() string { return enums.Desc(i, _VirtualKeyboardsDescMap) }
+// Doc returns the description of the VirtualKeyboards value.
+func (i VirtualKeyboards) Doc() string { return enums.Doc(i, _VirtualKeyboardsDocMap) }
 
 // VirtualKeyboardsValues returns all possible values for the type VirtualKeyboards.
 func VirtualKeyboardsValues() []VirtualKeyboards { return _VirtualKeyboardsValues }

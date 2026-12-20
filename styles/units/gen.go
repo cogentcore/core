@@ -41,7 +41,7 @@ package units
 			Camel: strcase.ToCamel(s),
 		}
 		// actual desc after "represents"
-		_, d.Desc, _ = strings.Cut(v.Desc(), " represents ")
+		_, d.Desc, _ = strings.Cut(v.Doc(), " represents ")
 		d.Desc = html.UnescapeString(d.Desc)
 		errors.Must(funcs.Execute(buf, d))
 	}

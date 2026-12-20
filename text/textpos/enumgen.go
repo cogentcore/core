@@ -13,7 +13,7 @@ const AdjustPosDelN AdjustPosDel = 3
 
 var _AdjustPosDelValueMap = map[string]AdjustPosDel{`AdjustPosDelErr`: 0, `AdjustPosDelStart`: 1, `AdjustPosDelEnd`: 2}
 
-var _AdjustPosDelDescMap = map[AdjustPosDel]string{0: `AdjustPosDelErr means return a PosErr when in deleted region.`, 1: `AdjustPosDelStart means return start of deleted region.`, 2: `AdjustPosDelEnd means return end of deleted region.`}
+var _AdjustPosDelDocMap = map[AdjustPosDel]string{0: `AdjustPosDelErr means return a PosErr when in deleted region.`, 1: `AdjustPosDelStart means return start of deleted region.`, 2: `AdjustPosDelEnd means return end of deleted region.`}
 
 var _AdjustPosDelMap = map[AdjustPosDel]string{0: `AdjustPosDelErr`, 1: `AdjustPosDelStart`, 2: `AdjustPosDelEnd`}
 
@@ -32,8 +32,8 @@ func (i AdjustPosDel) Int64() int64 { return int64(i) }
 // SetInt64 sets the AdjustPosDel value from an int64.
 func (i *AdjustPosDel) SetInt64(in int64) { *i = AdjustPosDel(in) }
 
-// Desc returns the description of the AdjustPosDel value.
-func (i AdjustPosDel) Desc() string { return enums.Desc(i, _AdjustPosDelDescMap) }
+// Doc returns the description of the AdjustPosDel value.
+func (i AdjustPosDel) Doc() string { return enums.Doc(i, _AdjustPosDelDocMap) }
 
 // AdjustPosDelValues returns all possible values for the type AdjustPosDel.
 func AdjustPosDelValues() []AdjustPosDel { return _AdjustPosDelValues }

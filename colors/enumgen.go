@@ -13,7 +13,7 @@ const BlendTypesN BlendTypes = 3
 
 var _BlendTypesValueMap = map[string]BlendTypes{`HCT`: 0, `RGB`: 1, `CAM16`: 2}
 
-var _BlendTypesDescMap = map[BlendTypes]string{0: `HCT uses the hue, chroma, and tone space and generally produces the best results, but at a slight performance cost.`, 1: `RGB uses raw RGB space, which is the standard space that most other programs use. It produces decent results with maximum performance.`, 2: `CAM16 is an alternative colorspace, similar to HCT, but not quite as good.`}
+var _BlendTypesDocMap = map[BlendTypes]string{0: `HCT uses the hue, chroma, and tone space and generally produces the best results, but at a slight performance cost.`, 1: `RGB uses raw RGB space, which is the standard space that most other programs use. It produces decent results with maximum performance.`, 2: `CAM16 is an alternative colorspace, similar to HCT, but not quite as good.`}
 
 var _BlendTypesMap = map[BlendTypes]string{0: `HCT`, 1: `RGB`, 2: `CAM16`}
 
@@ -32,8 +32,8 @@ func (i BlendTypes) Int64() int64 { return int64(i) }
 // SetInt64 sets the BlendTypes value from an int64.
 func (i *BlendTypes) SetInt64(in int64) { *i = BlendTypes(in) }
 
-// Desc returns the description of the BlendTypes value.
-func (i BlendTypes) Desc() string { return enums.Desc(i, _BlendTypesDescMap) }
+// Doc returns the description of the BlendTypes value.
+func (i BlendTypes) Doc() string { return enums.Doc(i, _BlendTypesDocMap) }
 
 // BlendTypesValues returns all possible values for the type BlendTypes.
 func BlendTypesValues() []BlendTypes { return _BlendTypesValues }

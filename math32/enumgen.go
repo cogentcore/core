@@ -13,7 +13,7 @@ const DimsN Dims = 4
 
 var _DimsValueMap = map[string]Dims{`X`: 0, `Y`: 1, `Z`: 2, `W`: 3}
 
-var _DimsDescMap = map[Dims]string{0: ``, 1: ``, 2: ``, 3: ``}
+var _DimsDocMap = map[Dims]string{0: ``, 1: ``, 2: ``, 3: ``}
 
 var _DimsMap = map[Dims]string{0: `X`, 1: `Y`, 2: `Z`, 3: `W`}
 
@@ -30,8 +30,8 @@ func (i Dims) Int64() int64 { return int64(i) }
 // SetInt64 sets the Dims value from an int64.
 func (i *Dims) SetInt64(in int64) { *i = Dims(in) }
 
-// Desc returns the description of the Dims value.
-func (i Dims) Desc() string { return enums.Desc(i, _DimsDescMap) }
+// Doc returns the description of the Dims value.
+func (i Dims) Doc() string { return enums.Doc(i, _DimsDocMap) }
 
 // DimsValues returns all possible values for the type Dims.
 func DimsValues() []Dims { return _DimsValues }

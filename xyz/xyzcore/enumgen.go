@@ -13,7 +13,7 @@ const SelectionModesN SelectionModes = 4
 
 var _SelectionModesValueMap = map[string]SelectionModes{`NotSelectable`: 0, `Selectable`: 1, `SelectionBox`: 2, `Manipulable`: 3}
 
-var _SelectionModesDescMap = map[SelectionModes]string{0: `NotSelectable means that selection events are ignored entirely`, 1: `Selectable means that nodes can be selected but no visible consequence occurs`, 2: `SelectionBox means that a selection bounding box is drawn around selected nodes`, 3: `Manipulable means that a manipulation box will be created for selected nodes, which can update the Pose parameters dynamically.`}
+var _SelectionModesDocMap = map[SelectionModes]string{0: `NotSelectable means that selection events are ignored entirely`, 1: `Selectable means that nodes can be selected but no visible consequence occurs`, 2: `SelectionBox means that a selection bounding box is drawn around selected nodes`, 3: `Manipulable means that a manipulation box will be created for selected nodes, which can update the Pose parameters dynamically.`}
 
 var _SelectionModesMap = map[SelectionModes]string{0: `NotSelectable`, 1: `Selectable`, 2: `SelectionBox`, 3: `Manipulable`}
 
@@ -32,8 +32,8 @@ func (i SelectionModes) Int64() int64 { return int64(i) }
 // SetInt64 sets the SelectionModes value from an int64.
 func (i *SelectionModes) SetInt64(in int64) { *i = SelectionModes(in) }
 
-// Desc returns the description of the SelectionModes value.
-func (i SelectionModes) Desc() string { return enums.Desc(i, _SelectionModesDescMap) }
+// Doc returns the description of the SelectionModes value.
+func (i SelectionModes) Doc() string { return enums.Doc(i, _SelectionModesDocMap) }
 
 // SelectionModesValues returns all possible values for the type SelectionModes.
 func SelectionModesValues() []SelectionModes { return _SelectionModesValues }
