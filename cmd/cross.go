@@ -168,5 +168,5 @@ func crossHint(p config.Platform) string {
 		return ""
 	}
 	return "; cross compiling for Linux needs the development headers and libraries of the target (X11, Wayland, xkbcommon, GL); " +
-		"pass their directories with CGO_CFLAGS=-I... and CGO_LDFLAGS=-L..., or build on Linux (see https://cogentcore.org/core/build)"
+		"pass their directories with CGO_CFLAGS=-I... and CGO_LDFLAGS=-L..., or build on Linux (see https://cogentcore.org/core/desktop#cross-compiling)"
 }
