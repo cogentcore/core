@@ -111,7 +111,7 @@ const (
 )
 ```
 
-Then `Sunday.Desc()` will be `Sunday is the first day of the week`.
+Then `Sunday.Doc()` will be `Sunday is the first day of the week`.
 
 ## Bit flag enums
 
