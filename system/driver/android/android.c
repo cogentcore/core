@@ -235,6 +235,15 @@ void Java_org_golang_app_GoNativeActivity_setDarkMode(JNIEnv *env, jclass clazz,
 	setDarkMode((bool)dark);
 }
 
+void Java_org_golang_app_GoNativeActivity_setLocaleFormats(JNIEnv *env, jclass clazz, jstring date, jstring time)
+{
+	const char *d = (*env)->GetStringUTFChars(env, date, JNI_FALSE);
+	const char *t = (*env)->GetStringUTFChars(env, time, JNI_FALSE);
+	setLocaleFormats((char *)d, (char *)t);
+	(*env)->ReleaseStringUTFChars(env, date, d);
+	(*env)->ReleaseStringUTFChars(env, time, t);
+}
+
 void Java_org_golang_app_GoNativeActivity_scaled(JNIEnv *env, jclass clazz, jfloat scaleFactor, jfloat posX, jfloat posY)
 {
 	scaled((float)scaleFactor, (float)posX, (float)posY);

@@ -48,7 +48,7 @@ func (tp *TimePicker) Init() {
 		spinnerInit(w)
 		w.SetStep(1).SetEnforceStep(true)
 		w.Updater(func() {
-			if SystemSettings.Clock24 {
+			if SystemSettings.Clock24() {
 				tp.hour = tp.Time.Hour()
 				w.SetMax(24).SetMin(0)
 			} else {
@@ -62,7 +62,7 @@ func (tp *TimePicker) Init() {
 		})
 		w.OnChange(func(e events.Event) {
 			hr := int(w.Value)
-			if hr == 12 && !SystemSettings.Clock24 {
+			if hr == 12 && !SystemSettings.Clock24() {
 				hr = 0
 			}
 			tp.hour = hr
@@ -98,7 +98,7 @@ func (tp *TimePicker) Init() {
 		})
 	})
 	tp.Maker(func(p *tree.Plan) {
-		if !SystemSettings.Clock24 {
+		if !SystemSettings.Clock24() {
 			tree.Add(p, func(w *Switches) {
 				w.SetMutex(true).SetAllowNone(false).SetType(SwitchSegmentedButton).SetItems(SwitchItem{Value: "AM"}, SwitchItem{Value: "PM"})
 				tp.pm = tp.Time.Hour() >= 12
@@ -345,7 +345,6 @@ func (ti *TimeInput) Init() {
 	ti.Maker(func(p *tree.Plan) {
 		if ti.DisplayDate {
 			tree.Add(p, func(w *TextField) {
-				w.SetTooltip("The date")
 				w.SetLeadingIcon(icons.CalendarToday, func(e events.Event) {
 					d := NewBody("Select date")
 					dp := NewDatePicker(d).SetTime(pickTime())
@@ -361,10 +360,11 @@ func (ti *TimeInput) Init() {
 				w.Styler(style)
 				w.Updater(func() {
 					w.SetReadOnly(ti.IsReadOnly())
+					w.SetTooltip("The date, as " + layoutText(SystemSettings.DateLayout()))
 					if ti.Time.IsZero() {
 						w.SetText("")
 					} else {
-						w.SetText(ti.Time.Format("1/2/2006"))
+						w.SetText(ti.Time.Format(SystemSettings.DateLayout()))
 					}
 				})
 				w.SetValidator(func() error {
@@ -373,7 +373,7 @@ func (ti *TimeInput) Init() {
 						ti.SendChange()
 						return nil
 					}
-					d, err := time.Parse("1/2/2006", w.Text())
+					d, err := time.Parse(parseLayout(SystemSettings.DateLayout()), strings.TrimSpace(w.Text()))
 					if err != nil {
 						return err
 					}
@@ -391,7 +391,6 @@ func (ti *TimeInput) Init() {
 
 		if ti.DisplayTime {
 			tree.Add(p, func(w *TextField) {
-				w.SetTooltip("The time")
 				w.SetLeadingIcon(icons.Schedule, func(e events.Event) {
 					d := NewBody("Edit time")
 					tp := NewTimePicker(d).SetTime(pickTime())
@@ -407,6 +406,7 @@ func (ti *TimeInput) Init() {
 				w.Styler(style)
 				w.Updater(func() {
 					w.SetReadOnly(ti.IsReadOnly())
+					w.SetTooltip("The time, as " + layoutText(SystemSettings.TimeLayout()))
 					if ti.Time.IsZero() {
 						w.SetText("")
 					} else {
@@ -422,7 +422,7 @@ func (ti *TimeInput) Init() {
 						ti.SendChange()
 						return nil
 					}
-					t, err := time.Parse(SystemSettings.TimeFormat(), strings.ReplaceAll(w.Text(), "\u00a0", " "))
+					t, err := time.Parse(parseLayout(SystemSettings.TimeLayout()), strings.TrimSpace(strings.ReplaceAll(w.Text(), "\u00a0", " ")))
 					if err != nil {
 						return err
 					}
@@ -529,7 +529,7 @@ var durationUnitsMap = map[string]time.Duration{
 // than it prefers, down to the width of the time, as when a table is just
 // too narrow.
 func timeText(t time.Time) string {
-	return strings.ReplaceAll(t.Format(SystemSettings.TimeFormat()), " ", "\u00a0")
+	return strings.ReplaceAll(t.Format(SystemSettings.TimeLayout()), " ", "\u00a0")
 }
 
 // durationOf returns the duration of the given value of a spinner in the

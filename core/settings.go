@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"slices"
+	"strings"
 	"time"
 
 	"cogentcore.org/core/base/errors"
@@ -621,8 +622,18 @@ type SystemSettingsData struct { //types:add
 	// text editor settings
 	Editor text.EditorSettings
 
-	// whether to use a 24-hour clock (instead of AM and PM)
-	Clock24 bool `label:"24-hour clock"`
+	// DateFormat is the format of dates of the system, as set in its
+	// settings for language and region, which is used by date inputs.
+	DateFormat string `edit:"-" save:"-"`
+
+	// TimeFormat is the format of times of the system, as set in its
+	// settings for language and region (as a 24-hour clock), which is used
+	// by time inputs.
+	TimeFormat string `edit:"-" save:"-"`
+
+	// formats are the formats of dates and times of the system,
+	// as Go layouts (see [SystemSettingsData.Formats]).
+	formats system.LocaleFormats
 
 	// user info, which is partially filled-out automatically if empty
 	// when settings are first created.
@@ -644,6 +655,7 @@ func (ss *SystemSettingsData) Defaults() {
 	ss.KeyMaps.Value = keymap.AvailableMaps
 	ss.FavPaths.setToDefaults()
 	ss.updateUser()
+	ss.updateFormats()
 }
 
 // Apply detailed settings to all the relevant settings.
@@ -654,6 +666,7 @@ func (ss *SystemSettingsData) Apply() { //types:add
 	if ss.KeyMap != "" {
 		keymap.SetActiveMapName(ss.KeyMap)
 	}
+	ss.updateFormats()
 	np := len(ss.FavPaths)
 	for i := range np {
 		if ss.FavPaths[i].Icon == "" || ss.FavPaths[i].Icon == "folder" {
@@ -671,14 +684,80 @@ func (ss *SystemSettingsData) Open() error {
 	return err
 }
 
-// TimeFormat returns the Go time format layout string that should
-// be used for displaying times to the user, based on the value of
-// [SystemSettingsData.Clock24].
-func (ss *SystemSettingsData) TimeFormat() string {
-	if ss.Clock24 {
-		return "15:04"
+// updateFormats updates the formats of dates and times from the system,
+// which can change while the app runs, and their display.
+func (ss *SystemSettingsData) updateFormats() {
+	if TheApp == nil || TheApp.App == nil {
+		return
 	}
-	return "3:04 PM"
+	ss.formats = TheApp.LocaleFormats()
+	ss.DateFormat = layoutText(ss.formats.Date)
+	ss.TimeFormat = layoutText(ss.formats.Time)
+}
+
+// Formats returns the formats of dates and times of the system, as Go
+// [time] layouts, as set by the user in its settings for language and
+// region (#1138).
+func (ss *SystemSettingsData) Formats() system.LocaleFormats {
+	if ss.formats.Date == "" {
+		ss.updateFormats()
+	}
+	if ss.formats.Date == "" { // (no app yet)
+		return system.DefaultLocaleFormats("en-US")
+	}
+	return ss.formats
+}
+
+// DateLayout returns the Go [time] layout for displaying dates
+// to the user, and parsing them, from the system settings.
+func (ss *SystemSettingsData) DateLayout() string {
+	return ss.Formats().Date
+}
+
+// TimeLayout returns the Go [time] layout for displaying times of day
+// to the user, and parsing them, from the system settings.
+func (ss *SystemSettingsData) TimeLayout() string {
+	return ss.Formats().Time
+}
+
+// Clock24 returns whether times are shown with a 24-hour clock
+// (instead of AM and PM), from the system settings.
+func (ss *SystemSettingsData) Clock24() bool {
+	return ss.Formats().Clock24()
+}
+
+// layoutTokens are the parts of Go time layouts and their text for
+// users, for [layoutText], longest first where one is a prefix of another.
+var layoutTokens = []struct{ layout, text string }{
+	{"January", "MMMM"}, {"Jan", "MMM"}, {"Monday", "dddd"}, {"Mon", "ddd"},
+	{"2006", "YYYY"}, {"15", "HH"}, {"01", "MM"}, {"02", "DD"}, {"03", "hh"},
+	{"04", "mm"}, {"05", "ss"}, {"PM", "AM/PM"},
+	{"1", "M"}, {"2", "D"}, {"3", "h"}, {"4", "m"}, {"5", "s"},
+}
+
+// layoutText returns the text for users of the given Go time layout,
+// such as MM/DD/YYYY for 01/02/2006.
+func layoutText(layout string) string {
+	var b strings.Builder
+outer:
+	for len(layout) > 0 {
+		for _, t := range layoutTokens {
+			if strings.HasPrefix(layout, t.layout) {
+				b.WriteString(t.text)
+				layout = layout[len(t.layout):]
+				continue outer
+			}
+		}
+		b.WriteByte(layout[0])
+		layout = layout[1:]
+	}
+	return b.String()
+}
+
+// parseLayout returns the given Go time layout for parsing what users type,
+// which accepts numbers with or without leading zeros (1 or 01).
+func parseLayout(layout string) string {
+	return strings.NewReplacer("01", "1", "02", "2", "03", "3").Replace(layout)
 }
 
 // updateUser gets the user info from the OS

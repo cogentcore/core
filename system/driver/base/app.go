@@ -171,6 +171,12 @@ func (a *App) SystemLocale() system.Locale {
 	return system.Locale(errors.Log1(locale.GetLocale()))
 }
 
+// LocaleFormats returns the default formats for the region of the
+// [App.SystemLocale], by default (see [system.DefaultLocaleFormats]).
+func (a *App) LocaleFormats() system.LocaleFormats {
+	return system.DefaultLocaleFormats(a.This.SystemLocale())
+}
+
 func (a *App) Name() string {
 	return a.Nm
 }

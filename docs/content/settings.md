@@ -16,7 +16,7 @@ The standard settings are in [[doc:core.AllSettings]], each of which is shown as
 
 * **Appearance** ([[doc:core.AppearanceSettings]]): the color theme (light, dark, or automatic) and primary color, the zoom (overall, and for each screen), the spacing, and the font sizes, along with the highlighting style of code and the fonts of text.
 
-* **System** ([[doc:core.SystemSettings]]): the keyboard shortcut map ([[keymaps]]), the settings of text editors, the clock, information about the user, and the favorite paths of the [[file picker]].
+* **System** ([[doc:core.SystemSettings]]): the keyboard shortcut map ([[keymaps]]), the settings of text editors, the date and time formats of the system (display only: they are set in the settings of the system for language and region), information about the user, and the favorite paths of the [[file picker]].
 
 * **Printer** ([[doc:text/printer.Settings]]): the page size, margins, fonts, and line height used for printing and generating PDFs, as for [[content]] pages.
 

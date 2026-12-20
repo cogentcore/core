@@ -13,6 +13,7 @@ import (
 	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/styles/states"
+	"cogentcore.org/core/system"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -62,7 +63,7 @@ func TestTimeInputZero(t *testing.T) {
 
 		date.SetText("3/4/2026").SendChange()
 		assert.Equal(t, time.Date(2026, 3, 4, 0, 0, 0, 0, time.Local), ti.Time)
-		tm.SetText(time.Date(1, 1, 1, 14, 30, 0, 0, time.UTC).Format(SystemSettings.TimeFormat())).SendChange()
+		tm.SetText(time.Date(1, 1, 1, 14, 30, 0, 0, time.UTC).Format(SystemSettings.TimeLayout())).SendChange()
 		assert.Equal(t, time.Date(2026, 3, 4, 14, 30, 0, 0, time.Local), ti.Time)
 
 		date.SetText("").SendChange()
@@ -70,6 +71,42 @@ func TestTimeInputZero(t *testing.T) {
 		ti.Update()
 		assert.Equal(t, "", tm.Text())
 	})
+}
+
+// TestTimeInputFormats tests that a time input shows and parses dates and
+// times in the formats of the system (#1138), here those of the UK, with
+// numbers with or without leading zeros.
+func TestTimeInputFormats(t *testing.T) {
+	formats := SystemSettings.Formats()
+	SystemSettings.formats = system.DefaultLocaleFormats("en-GB")
+	defer func() { SystemSettings.formats = formats }()
+	assert.True(t, SystemSettings.Clock24())
+
+	b := NewBody()
+	ti := NewTimeInput(b).SetTime(time.Date(2026, 3, 4, 14, 30, 0, 0, time.Local))
+	RenderImage(b, Locked(b, func() {
+		date, tm := ti.Child(0).(*TextField), ti.Child(1).(*TextField)
+		assert.Equal(t, "04/03/2026", date.Text())
+		assert.Equal(t, "14:30", tm.Text())
+		assert.Equal(t, "The date, as DD/MM/YYYY", date.Tooltip)
+		assert.Equal(t, "The time, as HH:mm", tm.Tooltip)
+
+		date.SetText("5/6/2027").SendChange()
+		assert.Equal(t, time.Date(2027, 6, 5, 14, 30, 0, 0, time.Local), ti.Time)
+		date.SetText("07/08/2027").SendChange()
+		assert.Equal(t, time.Date(2027, 8, 7, 14, 30, 0, 0, time.Local), ti.Time)
+		tm.SetText("9:05").SendChange()
+		assert.Equal(t, time.Date(2027, 8, 7, 9, 5, 0, 0, time.Local), ti.Time)
+	}))
+}
+
+func TestLayoutText(t *testing.T) {
+	assert.Equal(t, "M/D/YYYY", layoutText("1/2/2006"))
+	assert.Equal(t, "DD.MM.YYYY", layoutText("02.01.2006"))
+	assert.Equal(t, "YYYY-MM-DD", layoutText("2006-01-02"))
+	assert.Equal(t, "h:mm AM/PM", layoutText("3:04 PM"))
+	assert.Equal(t, "HH:mm", layoutText("15:04"))
+	assert.Equal(t, "ddd, MMM D", layoutText("Mon, Jan 2"))
 }
 
 // datePickerDays returns the day buttons of the given date picker.
@@ -140,9 +177,9 @@ func TestDatePickerNavigate(t *testing.T) {
 // TestTimePicker tests changing the hour, minute, and AM/PM of a time
 // picker, with a 12 hour clock.
 func TestTimePicker(t *testing.T) {
-	clock24 := SystemSettings.Clock24
-	SystemSettings.Clock24 = false
-	defer func() { SystemSettings.Clock24 = clock24 }()
+	formats := SystemSettings.Formats()
+	SystemSettings.formats = system.DefaultLocaleFormats("en-US") // (12-hour clock)
+	defer func() { SystemSettings.formats = formats }()
 
 	b := NewBody()
 	tp := NewTimePicker(b).SetTime(time.Date(2021, 1, 4, 11, 16, 0, 0, time.UTC))

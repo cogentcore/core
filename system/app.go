@@ -71,6 +71,10 @@ type App interface {
 	// language tag, consisting of language and region, e.g., "en-US", "fr-FR", "ja-JP".
 	SystemLocale() Locale
 
+	// LocaleFormats returns the formats of dates and times of the system,
+	// as set by the user in its settings for language and region (#1138).
+	LocaleFormats() LocaleFormats
+
 	// SystemInfo returns any additional information about the underlying system
 	// that is not otherwise given. It is used in crash logs.
 	SystemInfo() string

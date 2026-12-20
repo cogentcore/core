@@ -106,3 +106,9 @@ func (a *App) DataDir() string {
 func (a *App) Platform() system.Platforms {
 	return system.Offscreen
 }
+
+// LocaleFormats returns the formats of the US, so that the images of the
+// tests do not depend on the locale of the machine.
+func (a *App) LocaleFormats() system.LocaleFormats {
+	return system.DefaultLocaleFormats("en-US")
+}
