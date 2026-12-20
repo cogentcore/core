@@ -14,6 +14,8 @@
 | DocEnd |               |            |              |                 |                   |             |
 | WordRight |               |            |              |                 |                   |             |
 | WordLeft |               |            |              |                 |                   |             |
+| WordPartRight |               |            |              |                 |                   |             |
+| WordPartLeft |               |            |              |                 |                   |             |
 | FocusNext |               |            |              |                 |                   |             |
 | FocusPrev |               |            |              |                 |                   |             |
 | Enter |               |            |              |                 |                   |             |
@@ -29,9 +31,11 @@
 | PasteHist |               |            |              |                 |                   |             |
 | Backspace |               |            |              |                 |                   |             |
 | BackspaceWord |               |            |              |                 |                   |             |
+| BackspaceWordPart |               |            |              |                 |                   |             |
 | BackspaceLine |               |            |              |                 |                   |             |
 | Delete |               |            |              |                 |                   |             |
 | DeleteWord |               |            |              |                 |                   |             |
+| DeleteWordPart |               |            |              |                 |                   |             |
 | Kill |               |            |              |                 |                   |             |
 | Duplicate |               |            |              |                 |                   |             |
 | Transpose |               |            |              |                 |                   |             |
@@ -267,6 +271,10 @@
 | Control+Alt+U |               |            | PageUp |                 |                   |             |
 | Control+Alt+V |               |            | PageDown |                 |                   |             |
 | Control+Alt+W |               |            | CloseAlt2 | CloseAlt2 | CloseAlt2 | CloseAlt2 |
+| Control+Alt+Backspace | BackspaceWordPart | BackspaceWordPart | BackspaceWordPart | BackspaceWordPart | BackspaceWordPart | BackspaceWordPart |
+| Control+Alt+Delete | DeleteWordPart | DeleteWordPart |              |                 |                   |             |
+| Control+Alt+RightArrow | WordPartRight | WordPartRight | WordPartRight | WordPartRight | WordPartRight | WordPartRight |
+| Control+Alt+LeftArrow | WordPartLeft | WordPartLeft | WordPartLeft | WordPartLeft | WordPartLeft | WordPartLeft |
 
 
 ### Meta+Alt

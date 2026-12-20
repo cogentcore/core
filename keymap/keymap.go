@@ -43,7 +43,11 @@ const (
 	DocEnd  // end-of-doc Control / Alt / Shift +End
 	WordRight
 	WordLeft
-	// WordLeft is the final navigation function -- all above also allow Shift+ for selection.
+	// WordPartRight and WordPartLeft move by parts of camelCase and
+	// snake_case words, as well as other words.
+	WordPartRight
+	WordPartLeft
+	// WordPartLeft is the final navigation function -- all above also allow Shift+ for selection.
 
 	FocusNext // Tab
 	FocusPrev // Shift-Tab
@@ -61,9 +65,11 @@ const (
 	PasteHist // from history
 	Backspace
 	BackspaceWord
-	BackspaceLine // delete to the start of the line
+	BackspaceWordPart // delete the camelCase or snake_case word part before the cursor
+	BackspaceLine     // delete to the start of the line
 	Delete
 	DeleteWord
+	DeleteWordPart // delete the camelCase or snake_case word part after the cursor
 	Kill
 	Duplicate
 	Transpose
@@ -177,7 +183,7 @@ func Of(chord key.Chord) Functions {
 	}
 	if strings.Contains(string(chord), "Shift+") {
 		nsc := key.Chord(strings.ReplaceAll(string(chord), "Shift+", ""))
-		if nf, nok := (*ActiveMap)[nsc]; nok && nf <= WordLeft { // automatically allow +Shift for nav
+		if nf, nok := (*ActiveMap)[nsc]; nok && nf <= WordPartLeft { // automatically allow +Shift for nav
 			return nf
 		}
 	}

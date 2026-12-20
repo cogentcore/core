@@ -125,12 +125,12 @@ The "n" newline is used to mark the end of a paragraph, and in general text will
 		{textpos.Pos{Line: 0, Char: 0}, 2, textpos.Pos{Line: 0, Char: 9}},
 		{textpos.Pos{Line: 0, Char: 382}, 1, textpos.Pos{Line: 0, Char: 389}},
 		{textpos.Pos{Line: 0, Char: 438}, 1, textpos.Pos{Line: 0, Char: 439}},
-		{textpos.Pos{Line: 0, Char: 439}, 1, textpos.Pos{Line: 0, Char: 439}},
+		{textpos.Pos{Line: 0, Char: 439}, 1, textpos.Pos{Line: 0, Char: 440}},
 		{textpos.Pos{Line: 0, Char: 440}, 1, textpos.Pos{Line: 1, Char: 2}},
 		{textpos.Pos{Line: 0, Char: 440}, 2, textpos.Pos{Line: 1, Char: 11}},
 		{textpos.Pos{Line: 2, Char: 390}, 1, textpos.Pos{Line: 2, Char: 394}},
-		{textpos.Pos{Line: 2, Char: 395}, 1, textpos.Pos{Line: 2, Char: 394}},
-		{textpos.Pos{Line: 2, Char: 395}, 5, textpos.Pos{Line: 2, Char: 394}},
+		{textpos.Pos{Line: 2, Char: 395}, 1, textpos.Pos{Line: 2, Char: 395}},
+		{textpos.Pos{Line: 2, Char: 395}, 5, textpos.Pos{Line: 2, Char: 395}},
 	}
 	for _, test := range fwdWordTests {
 		tp := lns.moveForwardWord(test.pos, test.steps)
@@ -149,10 +149,10 @@ The "n" newline is used to mark the end of a paragraph, and in general text will
 		{textpos.Pos{Line: 0, Char: 3}, 1, textpos.Pos{Line: 0, Char: 0}},
 		{textpos.Pos{Line: 0, Char: 3}, 5, textpos.Pos{Line: 0, Char: 0}},
 		{textpos.Pos{Line: 0, Char: 9}, 2, textpos.Pos{Line: 0, Char: 0}},
-		{textpos.Pos{Line: 0, Char: 382}, 1, textpos.Pos{Line: 0, Char: 377}},
-		{textpos.Pos{Line: 1, Char: 0}, 1, textpos.Pos{Line: 0, Char: 435}},
-		{textpos.Pos{Line: 1, Char: 0}, 2, textpos.Pos{Line: 0, Char: 424}},
-		{textpos.Pos{Line: 2, Char: 395}, 1, textpos.Pos{Line: 2, Char: 389}},
+		{textpos.Pos{Line: 0, Char: 382}, 1, textpos.Pos{Line: 0, Char: 378}},
+		{textpos.Pos{Line: 1, Char: 0}, 1, textpos.Pos{Line: 0, Char: 436}},
+		{textpos.Pos{Line: 1, Char: 0}, 2, textpos.Pos{Line: 0, Char: 425}},
+		{textpos.Pos{Line: 2, Char: 395}, 1, textpos.Pos{Line: 2, Char: 390}},
 	}
 	for _, test := range bkwdWordTests {
 		tp := lns.moveBackwardWord(test.pos, test.steps)

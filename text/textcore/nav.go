@@ -178,6 +178,24 @@ func (ed *Base) cursorForwardWord(steps int) {
 	ed.cursorSelectShow()
 }
 
+// cursorForwardWordPart moves the cursor forward by word parts: parts of
+// camelCase and snake_case words, and other words.
+func (ed *Base) cursorForwardWordPart(steps int) {
+	org := ed.validateCursor()
+	ed.CursorPos = ed.Lines.MoveForwardWordPart(org, steps)
+	ed.setCursorColumn(ed.CursorPos)
+	ed.cursorSelectShow()
+}
+
+// cursorBackwardWordPart moves the cursor backward by word parts: parts
+// of camelCase and snake_case words, and other words.
+func (ed *Base) cursorBackwardWordPart(steps int) {
+	org := ed.validateCursor()
+	ed.CursorPos = ed.Lines.MoveBackwardWordPart(org, steps)
+	ed.setCursorColumn(ed.CursorPos)
+	ed.cursorSelectShow()
+}
+
 // cursorBackward moves the cursor backward
 func (ed *Base) cursorBackward(steps int) {
 	org := ed.validateCursor()
@@ -337,13 +355,26 @@ func (ed *Base) cursorDelete(steps int) {
 
 // cursorBackspaceWord deletes words(s) immediately before cursor
 func (ed *Base) cursorBackspaceWord(steps int) {
+	ed.cursorBackspaceBy(steps, ed.cursorBackwardWord)
+}
+
+// cursorBackspaceWordPart deletes word part(s) immediately before cursor
+// (see [Base.cursorBackwardWordPart]).
+func (ed *Base) cursorBackspaceWordPart(steps int) {
+	ed.cursorBackspaceBy(steps, ed.cursorBackwardWordPart)
+}
+
+// cursorBackspaceBy deletes the text from where the given function moves
+// the cursor back to, given steps, up to the cursor, or the selection if
+// there is one.
+func (ed *Base) cursorBackspaceBy(steps int, move func(steps int)) {
 	org := ed.validateCursor()
 	if ed.HasSelection() {
 		ed.deleteSelection()
 		ed.SetCursorShow(org)
 		return
 	}
-	ed.cursorBackwardWord(steps)
+	move(steps)
 	ed.scrollCursorToCenterIfHidden()
 	ed.Lines.DeleteText(ed.CursorPos, org)
 	ed.NeedsRender()
@@ -351,12 +382,24 @@ func (ed *Base) cursorBackspaceWord(steps int) {
 
 // cursorDeleteWord deletes word(s) immediately after the cursor
 func (ed *Base) cursorDeleteWord(steps int) {
+	ed.cursorDeleteBy(steps, ed.cursorForwardWord)
+}
+
+// cursorDeleteWordPart deletes word part(s) immediately after the cursor
+// (see [Base.cursorForwardWordPart]).
+func (ed *Base) cursorDeleteWordPart(steps int) {
+	ed.cursorDeleteBy(steps, ed.cursorForwardWordPart)
+}
+
+// cursorDeleteBy deletes the text from the cursor to where the given
+// function moves it forward, given steps, or the selection if there is one.
+func (ed *Base) cursorDeleteBy(steps int, move func(steps int)) {
 	org := ed.validateCursor()
 	if ed.HasSelection() {
 		ed.deleteSelection()
 		return
 	}
-	ed.cursorForwardWord(steps)
+	move(steps)
 	ed.Lines.DeleteText(org, ed.CursorPos)
 	ed.SetCursorShow(org)
 	ed.NeedsRender()

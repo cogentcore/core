@@ -688,7 +688,19 @@ func (tf *TextField) cursorForward(steps int) {
 
 // cursorForwardWord moves the cursor forward by words
 func (tf *TextField) cursorForwardWord(steps int) {
-	tf.cursorPos, _ = textpos.ForwardWord(tf.editText, tf.cursorPos, steps)
+	tf.cursorForwardBy(steps, textpos.ForwardWord)
+}
+
+// cursorForwardWordPart moves the cursor forward by word parts: parts of
+// camelCase and snake_case words, and other words.
+func (tf *TextField) cursorForwardWordPart(steps int) {
+	tf.cursorForwardBy(steps, textpos.ForwardWordPart)
+}
+
+// cursorForwardBy moves the cursor forward by given steps of the given
+// function, such as [textpos.ForwardWord].
+func (tf *TextField) cursorForwardBy(steps int, move func(txt []rune, pos, steps int) (int, int)) {
+	tf.cursorPos, _ = move(tf.editText, tf.cursorPos, steps)
 	if tf.cursorPos > tf.dispRange.End {
 		inc := tf.cursorPos - tf.dispRange.End
 		tf.dispRange.End += inc
@@ -719,7 +731,19 @@ func (tf *TextField) cursorBackward(steps int) {
 
 // cursorBackwardWord moves the cursor backward by words
 func (tf *TextField) cursorBackwardWord(steps int) {
-	tf.cursorPos, _ = textpos.BackwardWord(tf.editText, tf.cursorPos, steps)
+	tf.cursorBackwardBy(steps, textpos.BackwardWord)
+}
+
+// cursorBackwardWordPart moves the cursor backward by word parts: parts of
+// camelCase and snake_case words, and other words.
+func (tf *TextField) cursorBackwardWordPart(steps int) {
+	tf.cursorBackwardBy(steps, textpos.BackwardWordPart)
+}
+
+// cursorBackwardBy moves the cursor backward by given steps of the given
+// function, such as [textpos.BackwardWord].
+func (tf *TextField) cursorBackwardBy(steps int, move func(txt []rune, pos, steps int) (int, int)) {
+	tf.cursorPos, _ = move(tf.editText, tf.cursorPos, steps)
 	if tf.cursorPos <= tf.dispRange.Start {
 		dec := min(tf.dispRange.Start, 8)
 		tf.dispRange.Start -= dec
@@ -854,12 +878,25 @@ func (tf *TextField) cursorDelete(steps int) {
 
 // cursorBackspaceWord deletes words(s) immediately before cursor
 func (tf *TextField) cursorBackspaceWord(steps int) {
+	tf.cursorBackspaceBy(steps, textpos.BackwardWord)
+}
+
+// cursorBackspaceWordPart deletes word part(s) immediately before cursor
+// (see [TextField.cursorBackwardWordPart]).
+func (tf *TextField) cursorBackspaceWordPart(steps int) {
+	tf.cursorBackspaceBy(steps, textpos.BackwardWordPart)
+}
+
+// cursorBackspaceBy deletes the text from where the given function moves
+// the cursor back to, given steps, up to the cursor, or the selection if
+// there is one.
+func (tf *TextField) cursorBackspaceBy(steps int, move func(txt []rune, pos, steps int) (int, int)) {
 	if tf.hasSelection() {
 		tf.deleteSelection()
 		return
 	}
 	org := tf.cursorPos
-	tf.cursorBackwardWord(steps)
+	tf.cursorBackwardBy(steps, move)
 	tf.editText = append(tf.editText[:tf.cursorPos], tf.editText[org:]...)
 	tf.textEdited()
 }
@@ -872,13 +909,25 @@ func (tf *TextField) cursorBackspaceLine() {
 
 // cursorDeleteWord deletes word(s) immediately after the cursor
 func (tf *TextField) cursorDeleteWord(steps int) {
+	tf.cursorDeleteBy(steps, textpos.ForwardWord)
+}
+
+// cursorDeleteWordPart deletes word part(s) immediately after the cursor
+// (see [TextField.cursorForwardWordPart]).
+func (tf *TextField) cursorDeleteWordPart(steps int) {
+	tf.cursorDeleteBy(steps, textpos.ForwardWordPart)
+}
+
+// cursorDeleteBy deletes the text from the cursor to where the given
+// function moves it forward, given steps, or the selection if there is one.
+func (tf *TextField) cursorDeleteBy(steps int, move func(txt []rune, pos, steps int) (int, int)) {
 	if tf.hasSelection() {
 		tf.deleteSelection()
 		return
 	}
 	// the text from the cursor to the end of the word(s) is deleted,
 	// and the cursor stays where it is.
-	end, _ := textpos.ForwardWord(tf.editText, tf.cursorPos, steps)
+	end, _ := move(tf.editText, tf.cursorPos, steps)
 	if end <= tf.cursorPos {
 		return
 	}
@@ -1667,6 +1716,16 @@ func (tf *TextField) handleKeyEvents() {
 			tf.shiftSelect(e)
 			tf.cursorBackwardWord(1)
 			tf.offerComplete()
+		case keymap.WordPartRight:
+			e.SetHandled()
+			tf.shiftSelect(e)
+			tf.cursorForwardWordPart(1)
+			tf.offerComplete()
+		case keymap.WordPartLeft:
+			e.SetHandled()
+			tf.shiftSelect(e)
+			tf.cursorBackwardWordPart(1)
+			tf.offerComplete()
 		case keymap.MoveDown:
 			if tf.numLines > 1 {
 				e.SetHandled()
@@ -1762,6 +1821,12 @@ func (tf *TextField) handleKeyEvents() {
 			tf.cursorBackspaceWord(1)
 			tf.offerComplete()
 			tf.Send(events.Input, e)
+		case keymap.BackspaceWordPart:
+			e.SetHandled()
+			tf.saveUndo()
+			tf.cursorBackspaceWordPart(1)
+			tf.offerComplete()
+			tf.Send(events.Input, e)
 		case keymap.BackspaceLine:
 			e.SetHandled()
 			tf.saveUndo()
@@ -1772,6 +1837,12 @@ func (tf *TextField) handleKeyEvents() {
 			e.SetHandled()
 			tf.saveUndo()
 			tf.cursorDeleteWord(1)
+			tf.offerComplete()
+			tf.Send(events.Input, e)
+		case keymap.DeleteWordPart:
+			e.SetHandled()
+			tf.saveUndo()
+			tf.cursorDeleteWordPart(1)
 			tf.offerComplete()
 			tf.Send(events.Input, e)
 		case keymap.Cut:

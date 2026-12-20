@@ -752,6 +752,31 @@ func newEditTextField(text string) (*Body, *TextField) {
 	return b, tf
 }
 
+// TestTextFieldWordPartMoves tests moving the cursor and deleting by the
+// parts of camelCase and snake_case words (#667).
+func TestTextFieldWordPartMoves(t *testing.T) {
+	b, tf := newEditTextField("tf.layoutCurrent(HTTPServer)")
+	AssertRender(t, b, "text-field/word-part-moves", Locked(b, func() {
+		tf.SetFocus()
+		SendKeyFunction(tf, keymap.Home)
+		var stops []int
+		for range 6 {
+			SendKeyFunction(tf, keymap.WordPartRight)
+			stops = append(stops, tf.CursorPos())
+		}
+		assert.Equal(t, []int{2, 9, 16, 21, 27, 28}, stops)
+		SendKeyFunction(tf, keymap.WordPartLeft)
+		assert.Equal(t, 21, tf.CursorPos())
+		tf.cursorDeleteWordPart(1) // not bound to a key on all platforms
+		assert.Equal(t, "tf.layoutCurrent(HTTP)", string(tf.editText))
+		SendKeyFunction(tf, keymap.WordPartLeft)
+		SendKeyFunction(tf, keymap.WordPartLeft)
+		SendKeyFunction(tf, keymap.BackspaceWordPart)
+		assert.Equal(t, "tf.Current(HTTP)", string(tf.editText))
+		assert.Equal(t, 3, tf.CursorPos())
+	}))
+}
+
 // TestTextFieldWordMoves tests moving the cursor by words, and to the
 // start and end, with the keyboard.
 func TestTextFieldWordMoves(t *testing.T) {
@@ -765,13 +790,14 @@ func TestTextFieldWordMoves(t *testing.T) {
 		SendKeyFunction(tf, keymap.WordRight)
 		assert.Equal(t, 7, tf.CursorPos())
 		SendKeyFunction(tf, keymap.WordLeft)
-		assert.Equal(t, 3, tf.CursorPos(), "word left stops at the space before the word")
-		SendKeyFunction(tf, keymap.End)
-		assert.Equal(t, 13, tf.CursorPos())
+		assert.Equal(t, 4, tf.CursorPos(), "word left goes to the start of the word")
+		SendKeyFunction(tf, keymap.WordRight)
+		SendKeyFunction(tf, keymap.WordRight)
+		assert.Equal(t, 13, tf.CursorPos(), "word right reaches the end of the text")
 		SendKeyFunction(tf, keymap.WordLeft)
-		assert.Equal(t, 7, tf.CursorPos())
+		assert.Equal(t, 8, tf.CursorPos())
 		SendKeyFunction(tf, keymap.MoveLeft)
-		assert.Equal(t, 6, tf.CursorPos())
+		assert.Equal(t, 7, tf.CursorPos())
 		tf.SetCursorPos(100)
 		assert.Equal(t, 13, tf.CursorPos(), "clamped to the end")
 		tf.SetCursorPos(2).SetCursorEnd()
@@ -787,11 +813,11 @@ func TestTextFieldDeleteWords(t *testing.T) {
 		tf.SetFocus()
 		SendKeyFunction(tf, keymap.End)
 		SendKeyFunction(tf, keymap.BackspaceWord)
-		assert.Equal(t, "one two", string(tf.editText))
-		assert.Equal(t, 7, tf.CursorPos())
+		assert.Equal(t, "one two ", string(tf.editText), "deletes the word back to its start")
+		assert.Equal(t, 8, tf.CursorPos())
 		SendKeyFunction(tf, keymap.Home)
 		SendKeyFunction(tf, keymap.DeleteWord)
-		assert.Equal(t, " two", string(tf.editText))
+		assert.Equal(t, " two ", string(tf.editText))
 		assert.Equal(t, 0, tf.CursorPos(), "the cursor stays")
 		SendKeyFunction(tf, keymap.MoveRight)
 		SendKeyFunction(tf, keymap.Kill)

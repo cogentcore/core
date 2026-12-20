@@ -53,44 +53,64 @@ func (ls *Lines) moveBackward(pos textpos.Pos, steps int) textpos.Pos {
 
 // moveForwardWord moves given source position forward given number of word steps.
 func (ls *Lines) moveForwardWord(pos textpos.Pos, steps int) textpos.Pos {
-	if !ls.isValidPos(pos) {
-		return pos
-	}
-	nstep := 0
-	for nstep < steps {
-		op := pos.Char
-		np, ns := textpos.ForwardWord(ls.lines[pos.Line], op, steps)
-		nstep += ns
-		pos.Char = np
-		if np == op || pos.Line >= len(ls.lines)-1 {
-			break
-		}
-		if nstep < steps {
-			pos.Line++
-			pos.Char = 0
-		}
-	}
-	return pos
+	return ls.moveForwardBy(pos, steps, textpos.ForwardWord)
 }
 
 // moveBackwardWord moves given source position backward given number of word steps.
 func (ls *Lines) moveBackwardWord(pos textpos.Pos, steps int) textpos.Pos {
+	return ls.moveBackwardBy(pos, steps, textpos.BackwardWord)
+}
+
+// moveForwardWordPart moves given source position forward given number
+// of word part steps (see [textpos.ForwardWordPart]).
+func (ls *Lines) moveForwardWordPart(pos textpos.Pos, steps int) textpos.Pos {
+	return ls.moveForwardBy(pos, steps, textpos.ForwardWordPart)
+}
+
+// moveBackwardWordPart moves given source position backward given number
+// of word part steps (see [textpos.BackwardWordPart]).
+func (ls *Lines) moveBackwardWordPart(pos textpos.Pos, steps int) textpos.Pos {
+	return ls.moveBackwardBy(pos, steps, textpos.BackwardWordPart)
+}
+
+// moveForwardBy moves given source position forward given number of steps
+// of the given function within a line, such as [textpos.ForwardWord],
+// going on to the start of the next line at the end of a line.
+func (ls *Lines) moveForwardBy(pos textpos.Pos, steps int, move func(txt []rune, pos, steps int) (int, int)) textpos.Pos {
 	if !ls.isValidPos(pos) {
 		return pos
 	}
 	nstep := 0
 	for nstep < steps {
-		op := pos.Char
-		np, ns := textpos.BackwardWord(ls.lines[pos.Line], op, steps)
+		np, ns := move(ls.lines[pos.Line], pos.Char, steps-nstep)
 		nstep += ns
 		pos.Char = np
-		if pos.Line == 0 {
+		if nstep >= steps || pos.Line >= len(ls.lines)-1 {
 			break
 		}
-		if nstep < steps {
-			pos.Line--
-			pos.Char = len(ls.lines[pos.Line])
+		pos.Line++
+		pos.Char = 0
+	}
+	return pos
+}
+
+// moveBackwardBy moves given source position backward given number of
+// steps of the given function within a line, such as [textpos.BackwardWord],
+// going on to the end of the previous line at the start of a line.
+func (ls *Lines) moveBackwardBy(pos textpos.Pos, steps int, move func(txt []rune, pos, steps int) (int, int)) textpos.Pos {
+	if !ls.isValidPos(pos) {
+		return pos
+	}
+	nstep := 0
+	for nstep < steps {
+		np, ns := move(ls.lines[pos.Line], pos.Char, steps-nstep)
+		nstep += ns
+		pos.Char = np
+		if nstep >= steps || pos.Line == 0 {
+			break
 		}
+		pos.Line--
+		pos.Char = len(ls.lines[pos.Line])
 	}
 	return pos
 }

@@ -259,6 +259,18 @@ func (ed *Editor) keyInput(e events.Event) {
 		ed.shiftSelect(e)
 		ed.cursorBackwardWord(1)
 		ed.shiftSelectExtend(e)
+	case keymap.WordPartRight:
+		cancelAll()
+		e.SetHandled()
+		ed.shiftSelect(e)
+		ed.cursorForwardWordPart(1)
+		ed.shiftSelectExtend(e)
+	case keymap.WordPartLeft:
+		cancelAll()
+		e.SetHandled()
+		ed.shiftSelect(e)
+		ed.cursorBackwardWordPart(1)
+		ed.shiftSelectExtend(e)
 	case keymap.MoveUp:
 		cancelAll()
 		e.SetHandled()
@@ -421,6 +433,10 @@ func (ed *Editor) keyInput(e events.Event) {
 		cancelAll()
 		e.SetHandled()
 		ed.cursorBackspaceWord(1)
+	case keymap.BackspaceWordPart:
+		cancelAll()
+		e.SetHandled()
+		ed.cursorBackspaceWordPart(1)
 	case keymap.BackspaceLine:
 		cancelAll()
 		e.SetHandled()
@@ -429,6 +445,10 @@ func (ed *Editor) keyInput(e events.Event) {
 		cancelAll()
 		e.SetHandled()
 		ed.cursorDeleteWord(1)
+	case keymap.DeleteWordPart:
+		cancelAll()
+		e.SetHandled()
+		ed.cursorDeleteWordPart(1)
 	case keymap.Cut:
 		cancelAll()
 		e.SetHandled()

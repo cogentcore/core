@@ -151,7 +151,11 @@ func TestLinesMoves(t *testing.T) {
 	assert.Equal(t, textpos.Pos{Line: 1, Char: 0}, lns.MoveForward(textpos.Pos{Char: 7}, 1), "wraps to the next line")
 	assert.Equal(t, textpos.Pos{Char: 7}, lns.MoveBackward(textpos.Pos{Line: 1}, 1))
 	assert.Equal(t, textpos.Pos{Char: 3}, lns.MoveForwardWord(p, 1))
-	assert.Equal(t, textpos.Pos{Char: 3}, lns.MoveBackwardWord(textpos.Pos{Char: 7}, 1), "to the space before the word")
+	assert.Equal(t, textpos.Pos{Char: 4}, lns.MoveBackwardWord(textpos.Pos{Char: 7}, 1), "to the start of the word")
+	assert.Equal(t, textpos.Pos{Char: 7}, lns.MoveForwardWord(textpos.Pos{Char: 4}, 1), "to the end of the line")
+	assert.Equal(t, textpos.Pos{Line: 1, Char: 5}, lns.MoveForwardWord(textpos.Pos{Char: 7}, 1), "to the end of the word on the next line")
+	assert.Equal(t, textpos.Pos{Char: 4}, lns.MoveBackwardWord(textpos.Pos{Line: 1}, 1), "to the start of the word on the previous line")
+	assert.Equal(t, textpos.Pos{Line: 1, Char: 5}, lns.MoveForwardWordPart(textpos.Pos{Line: 1}, 1))
 	assert.Equal(t, textpos.Pos{Line: 0, Char: 0}, lns.MoveLineStart(vid, textpos.Pos{Char: 5}))
 	assert.Equal(t, textpos.Pos{Line: 0, Char: 7}, lns.MoveLineEnd(vid, textpos.Pos{Char: 2}))
 
