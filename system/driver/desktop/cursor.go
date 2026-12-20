@@ -49,9 +49,13 @@ func (cu *Cursor) SetSize(size units.Value) {
 	cu.Size = size
 }
 
+// Set sets the cursor of the current window. The glfw cursors are made and
+// set on the main thread: on Windows, a cursor that is set on another
+// thread only shows when the system next asks the window for its cursor,
+// which it does not while the mouse is captured, as when a slider is
+// dragged (#699).
 func (cu *Cursor) Set(cursor enums.Enum) error {
 	cu.mu.Lock()
-	defer cu.mu.Unlock()
 	if cu.unitContext == nil {
 		cu.unitContext = &units.Context{}
 		cu.unitContext.Defaults()
@@ -75,6 +79,7 @@ func (cu *Cursor) Set(cursor enums.Enum) error {
 
 	size := int(math32.Round(cu.Size.ToDots(cu.unitContext)))
 	if cursor == cu.Cur && size == cu.prevSize { // we already have, so we don't need to set again
+		cu.mu.Unlock()
 		return nil
 	}
 	sm := cu.cursors[cursor]
@@ -83,28 +88,44 @@ func (cu *Cursor) Set(cursor enums.Enum) error {
 		cu.cursors[cursor] = sm
 	}
 	gcs, ok := sm[size]
+	var ci *cursorimg.Cursor
 	if !ok {
-		ci, err := cursorimg.Get(cursor, size)
+		var err error
+		ci, err = cursorimg.Get(cursor, size)
 		if err != nil {
+			cu.mu.Unlock()
 			return err
 		}
-		h := ci.Hotspot
-		if ci.Frames == nil {
-			gcs = []*glfw.Cursor{glfw.CreateCursorScaled(ci.Image, h.X, h.Y, scale)}
-		} else {
-			for _, f := range ci.Frames {
-				gcs = append(gcs, glfw.CreateCursorScaled(f, h.X, h.Y, scale))
-			}
-		}
-		sm[size] = gcs
 	}
 	w := TheApp.CtxWindow
-	w.Glw.SetCursor(gcs[0])
 	cu.prevSize = size
 	cu.Cur = cursor
 	cu.animation++
+	animation := cu.animation
+	// RunOnMain waits for the function, which locks the mutex
+	cu.mu.Unlock()
+
+	TheApp.RunOnMain(func() {
+		cu.mu.Lock()
+		defer cu.mu.Unlock()
+		if ci != nil {
+			h := ci.Hotspot
+			gcs = nil
+			if ci.Frames == nil {
+				gcs = []*glfw.Cursor{glfw.CreateCursorScaled(ci.Image, h.X, h.Y, scale)}
+			} else {
+				for _, f := range ci.Frames {
+					gcs = append(gcs, glfw.CreateCursorScaled(f, h.X, h.Y, scale))
+				}
+			}
+			sm[size] = gcs
+		}
+		if cu.animation == animation && !w.IsClosed() {
+			w.Glw.SetCursor(gcs[0])
+		}
+	})
 	if len(gcs) > 1 {
-		go cu.animate(w, gcs, cu.animation)
+		go cu.animate(w, gcs, animation)
 	}
 	return nil
 }
