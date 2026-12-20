@@ -206,6 +206,7 @@ func (w *Window) lastScreen() *system.Screen {
 	if w.DevicePixelRatio > 0 {
 		sc.DevicePixelRatio = w.DevicePixelRatio
 	}
+	sc.WindowScale = windowScale(sc.DevicePixelRatio)
 	if w.LogDPI > 0 {
 		sc.LogicalDPI = w.LogDPI
 	}

@@ -250,6 +250,7 @@ func (a *App) GetScreens() {
 		sc.ScreenNumber = scNo
 		sc.Geometry = image.Rectangle{Min: image.Point{x, y}, Max: image.Point{x + vm.Width, y + vm.Height}}
 		sc.DevicePixelRatio = cscx
+		sc.WindowScale = windowScale(cscx)
 		sc.PixelSize = sc.WindowSizeToPixels(image.Point{vm.Width, vm.Height})
 		depth := vm.RedBits + vm.GreenBits + vm.BlueBits
 		sc.Depth = depth
@@ -291,6 +292,16 @@ func (a *App) GetScreens() {
 	if system.UpdateLogicalDPIScaleFunc != nil {
 		system.UpdateLogicalDPIScaleFunc()
 	}
+}
+
+// windowScale returns the [system.Screen.WindowScale] for the given
+// content scale of a monitor: glfw sizes and positions are in points on
+// macOS and Wayland, and in pixels on Windows and X11 (#1458).
+func windowScale(contentScale float32) float32 {
+	if TheApp.Platform() == system.MacOS || glfw.GetPlatform() == glfw.PlatformWayland {
+		return contentScale
+	}
+	return 1
 }
 
 // monitor returns the glfw monitor of the given screen number, or nil.

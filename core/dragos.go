@@ -297,11 +297,11 @@ func screenPos(w system.Window, pos image.Point) image.Point {
 	return w.Position(nil).Add(scalePoint(pos, 1/screenPixelRatio(w)))
 }
 
-// screenPixelRatio returns the device pixel ratio of the screen of the given
-// window: the number of its pixels in a unit of the window manager.
+// screenPixelRatio returns the number of pixels of the screen of the given
+// window in a unit of the window manager.
 func screenPixelRatio(w system.Window) float32 {
-	if sc := w.Screen(); sc != nil && sc.DevicePixelRatio > 0 {
-		return sc.DevicePixelRatio
+	if sc := w.Screen(); sc != nil {
+		return sc.WindowPixelRatio()
 	}
 	return 1
 }
