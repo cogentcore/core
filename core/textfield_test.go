@@ -1156,3 +1156,41 @@ func TestTextFieldEllipsis(t *testing.T) {
 		assert.False(t, ro.renderVisible.Truncated, "selected: the visible range")
 	})
 }
+
+// TestTextFieldAlign tests that the text of a text field is aligned at the
+// end and center, as it is typed, with the cursor and clicks at the same
+// positions as the text (#876).
+func TestTextFieldAlign(t *testing.T) {
+	for _, al := range []text.Aligns{text.Start, text.Center, text.End} {
+		b := NewBody()
+		tf := NewTextField(b).SetText("hello")
+		tf.Styler(func(s *styles.Style) {
+			s.Min.X.Dp(300)
+			s.Text.Align = al
+		})
+		RenderImage(b, Locked(b, func() {
+			tf.SetFocus()
+			tf.cursorEnd()
+			TypeText(tf, " world")
+		}), Locked(b, func() {
+			assert.Equal(t, "hello world", string(tf.editText))
+			right := tf.Geom.Pos.Content.X + tf.Geom.Size.Actual.Content.X
+			end := tf.charRenderPos(len(tf.editText)).X
+			start := tf.charRenderPos(0).X
+			left := tf.Geom.Pos.Content.X
+			switch al {
+			case text.Start:
+				assert.InDelta(t, left, start, 1, "at the start")
+			case text.End:
+				assert.InDelta(t, right, end+tf.CursorWidth.Dots, 2, "at the end")
+			default:
+				assert.InDelta(t, start-left, right-end-tf.CursorWidth.Dots, 2, "centered")
+			}
+			// a click in the middle of the text puts the cursor there
+			mid := tf.charRenderPos(6)
+			mid.X += 0.25 * (tf.charRenderPos(7).X - mid.X)
+			mid.Y += tf.lineHeight / 2
+			assert.Equal(t, 6, tf.pixelToCursor(mid.ToPoint()))
+		}))
+	}
+}

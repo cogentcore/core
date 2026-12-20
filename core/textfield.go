@@ -138,6 +138,10 @@ type TextField struct { //core:embedder
 	// effPos is the effective position with any leading icon space added.
 	effPos math32.Vector2
 
+	// effStartX is the X of [TextField.effPos] before the offset of the
+	// alignment of the text (see [TextField.alignOffset]).
+	effStartX float32
+
 	// effSize is the effective size, subtracting any leading and trailing icon space.
 	effSize math32.Vector2
 
@@ -1436,6 +1440,9 @@ func (tf *TextField) autoScroll() {
 	tf.configTextSize(availSz)
 	n := len(tf.editText)
 	tf.cursorPos = math32.Clamp(tf.cursorPos, 0, n)
+	if tf.Styles.Text.Align != text.Start && tf.numLines <= 1 && len(tf.renderAll.Lines) <= 1 {
+		tf.alignEffPos() // the width of the text changes as it is edited
+	}
 
 	if tf.hasWordWrap() { // does not scroll
 		tf.dispRange.Start = 0
@@ -2023,6 +2030,37 @@ func (tf *TextField) setEffPosAndSize() {
 	}
 	tf.effSize = sz.Ceil()
 	tf.effPos = pos.Ceil()
+	tf.effStartX = tf.effPos.X
+	if tf.numLines <= 1 {
+		tf.alignEffPos()
+	}
+}
+
+// alignEffPos sets the X of [TextField.effPos] for the alignment of the
+// text (see [TextField.alignOffset]).
+func (tf *TextField) alignEffPos() {
+	tf.effPos.X = tf.effStartX + tf.alignOffset(tf.effSize.X)
+}
+
+// alignOffset returns the offset of the start of the text of one line
+// for the [text.Style.Align] of the text field (center or end), within
+// the given available width, when it fits in it; the text is laid out
+// from the start, so that the cursor, selection and clicks use the same
+// positions (#876). Wrapped text is aligned to the start.
+func (tf *TextField) alignOffset(avail float32) float32 {
+	fact := tf.Styles.Text.Align.Factor()
+	if fact == 0 || tf.renderAll == nil {
+		return 0
+	}
+	// the cursor at the end is drawn after the text
+	wd := tf.renderAll.Bounds.Size().X + tf.CursorWidth.Dots
+	if len(tf.editText) == 0 && len(tf.Placeholder) == 0 {
+		wd = tf.CursorWidth.Dots
+	}
+	if wd >= avail {
+		return 0 // scrolled from the start as it is edited
+	}
+	return math32.Floor(fact * (avail - wd))
 }
 
 // ellipsis returns whether all of the text of the field is rendered, cut
@@ -2051,6 +2089,7 @@ func (tf *TextField) layoutCurrent() {
 	icsz := tf.iconsSize()
 	availSz := sz.Actual.Content.Sub(icsz)
 	sty, tsty := tf.Styles.NewRichText()
+	tsty.Align = text.Start // aligned with [TextField.alignOffset]
 	tsty.Color = colors.ToUniform(clr)
 	tsty.Ellipsis = tsty.Ellipsis || el
 	tx := rich.NewText(sty, shapedRunes(cur))
