@@ -9,10 +9,10 @@ package main
 import (
 	"bytes"
 	"fmt"
-	"math"
 	"os"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/base/keylist"
@@ -52,9 +52,6 @@ func (fb *Browser) OpenFileIndex(fname core.Filename, index int) error { //types
 	}
 	fb.Filename = fname
 	fb.IsEmoji = strings.Contains(strings.ToLower(string(fb.Filename)), "emoji")
-	if fb.IsEmoji {
-		core.MessageSnackbar(fb, "Opening emoji font: "+string(fb.Filename)+" will take a while to render..")
-	}
 	return fb.OpenFontData(b, index)
 }
 
@@ -66,8 +63,10 @@ func (fb *Browser) SelectFont() { //types:add
 	fl := fb.Scene.TextShaper().FontList()
 	fi := fonts.Families(fl)
 	tb := core.NewTable(d)
-	tb.SetSlice(&fi).SetSelectedField("Family").
-		SetSelectedValue(fb.Font.Describe().Family).BindSelect(&si)
+	tb.SetSlice(&fi).BindSelect(&si)
+	if fb.Font != nil { // (none before a font is opened)
+		tb.SetSelectedField("Family").SetSelectedValue(fb.Font.Describe().Family)
+	}
 	tb.SetTableStyler(func(w core.Widget, s *styles.Style, row, col int) {
 		if col != 1 {
 			return
@@ -130,23 +129,13 @@ func (fb *Browser) UpdateRuneMap() {
 	// 		}
 	// 	}
 	// }
-	if fb.IsEmoji {
-		// for r := rune(0); r < math.MaxInt16; r++ {
-		for r := range rune(math.MaxInt32) { // takes a LONG time..
-			gid, has := fb.Font.NominalGlyph(r)
-			if !has {
-				continue
-			}
-			fb.RuneMap.Add(r, gid)
+	// all of Unicode, which takes about 10ms
+	for r := range rune(unicode.MaxRune + 1) {
+		gid, has := fb.Font.NominalGlyph(r)
+		if !has {
+			continue
 		}
-	} else {
-		for r := range rune(math.MaxInt16) {
-			gid, has := fb.Font.NominalGlyph(r)
-			if !has {
-				continue
-			}
-			fb.RuneMap.Add(r, gid)
-		}
+		fb.RuneMap.Add(r, gid)
 	}
 }
 

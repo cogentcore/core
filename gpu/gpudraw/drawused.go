@@ -123,4 +123,5 @@ func (dw *Drawer) addOp(op draw.Op, mtx *drawmatrix.Matrix) {
 	}
 	gpu.SetDynamicValueFrom(mvl, oi, []drawmatrix.Matrix{*mtx})
 	dw.opList = append(dw.opList, op)
+	dw.opMatrices = append(dw.opMatrices, *mtx)
 }

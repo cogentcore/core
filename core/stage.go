@@ -217,6 +217,11 @@ type Stage struct { //types:add -setters
 	// main stage managing it.
 	popups *stages
 
+	// source is where in the code a snackbar was made, as
+	// [tree.AutoPlanName] gives it: a new snackbar replaces those
+	// shown with the same source.
+	source string
+
 	// For all stages, this is the main [Stages] that lives in a [renderWindow]
 	// and manages the main stages.
 	Mains *stages `set:"-"`

@@ -72,19 +72,6 @@ func (ls *Lines) viewLineLen(vw *view, vl int) int {
 	return sl + 1 - vs.Char
 }
 
-// viewLinesRange returns the start and end view lines for given
-// source line number, using only lineToVline. ed is inclusive.
-func (ls *Lines) viewLinesRange(vw *view, ln int) (st, ed int) {
-	n := len(vw.lineToVline)
-	st = vw.lineToVline[ln]
-	if ln+1 < n {
-		ed = vw.lineToVline[ln+1] - 1
-	} else {
-		ed = vw.viewLines - 1
-	}
-	return
-}
-
 // validViewLine returns a view line that is in range based on given
 // source line.
 func (ls *Lines) validViewLine(vw *view, ln int) int {

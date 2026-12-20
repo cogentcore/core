@@ -1068,6 +1068,13 @@ func SetRobust(to, from any) error {
 	}
 
 	if fc, err := colors.FromAny(from); err == nil {
+		// an image variable gets a new uniform image, rather than a change to
+		// the one that it has (which the underlying pointer is), which can be
+		// shared, as the colors of the color scheme are (#1394)
+		if img, ok := to.(*image.Image); ok {
+			*img = colors.Uniform(fc)
+			return nil
+		}
 		switch c := pito.(type) {
 		case *color.RGBA:
 			*c = fc

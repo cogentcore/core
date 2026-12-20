@@ -115,9 +115,11 @@ func packLinux(c *config.Config) error {
 	}
 	defer fapp.Close()
 	dfd := &desktopFileData{
-		Name: c.Name,
-		Desc: c.About,
-		Exec: anm,
+		Name:    c.Name,
+		Desc:    c.About,
+		Exec:    anm,
+		Icon:    anm,
+		WMClass: c.ID,
 	}
 	mts, err := openTypes(c.Opens)
 	if err != nil {
@@ -154,7 +156,18 @@ func packLinux(c *config.Config) error {
 type desktopFileData struct {
 	Name string
 	Desc string
+
+	// Exec is the executable that the entry runs: its name in the PATH,
+	// or its path (quoted if needed, as by [desktopExec]).
 	Exec string
+
+	// Icon is the name of the icon of the app, in the icon themes.
+	Icon string
+
+	// WMClass is the ID of the app, which its windows have as their
+	// Wayland app_id and X11 WM_CLASS, by which the desktop matches them
+	// to the entry.
+	WMClass string
 
 	// MimeTypes are the MIME types of the files that the app opens
 	// (see [config.Config.Opens]), as a MimeType value.
@@ -171,8 +184,11 @@ Version=1.0
 Name={{.Name}}
 Comment={{.Desc}}
 Exec={{.Exec}}{{if .MimeTypes}} %F{{end}}
-Icon={{.Exec}}
+Icon={{.Icon}}
 Terminal=false
+{{- if .WMClass}}
+StartupWMClass={{.WMClass}}
+{{- end}}
 {{- if .MimeTypes}}
 MimeType={{.MimeTypes}}
 {{- end}}

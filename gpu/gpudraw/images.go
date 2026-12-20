@@ -74,7 +74,7 @@ func (im *images) use(img any) (int, bool) {
 		im.used = append(im.used, ir)
 		return ir.index, true
 	}
-	ni := -1
+	var ni int
 	nf := len(im.free)
 	if nf == 0 {
 		ni = im.capacity

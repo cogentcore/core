@@ -58,10 +58,8 @@ type File struct {
 // and is already loaded, then nothing happens (already have it), but
 // otherwise it parses the file and puts contents in Items.
 func (fl *File) Open(fname string) error {
-	path := fname
-	var err error
 	if fl.File == "" {
-		path, err = bibtex.FullPath(fname)
+		path, err := bibtex.FullPath(fname)
 		if err != nil {
 			return err
 		}

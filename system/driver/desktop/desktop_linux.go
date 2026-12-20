@@ -61,10 +61,11 @@ var TheClipboard = &Clipboard{}
 type Clipboard struct{}
 
 func (cl *Clipboard) IsEmpty() bool {
-	return false // todo: GetClipboardString hangs with some
-	// non-zero probability and this call spams the thing
-	// so we just bail here with a permissive not-empty.
-	return len(glfw.GetClipboardString()) == 0
+	// todo: GetClipboardString hangs with some non-zero probability
+	// and this call spams the thing, so we just bail here with a
+	// permissive not-empty, instead of:
+	// return len(glfw.GetClipboardString()) == 0
+	return false
 }
 
 // The clipboard is used on the main thread, as glfw requires.
@@ -89,9 +90,8 @@ func (cl *Clipboard) Read(types []string) mimedata.Mimes {
 		}
 		// we can't really figure out type, so just assume..
 		return mimedata.NewMime(types[0], bstr)
-	} else {
-		// todo: deal with image formats etc
 	}
+	// todo: deal with image formats etc
 	return nil
 }
 

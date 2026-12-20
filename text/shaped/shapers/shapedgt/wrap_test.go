@@ -260,3 +260,25 @@ func BenchmarkSegmenterMemory(b *testing.B) {
 	runtime.ReadMemStats(&ms1)
 	b.ReportMetric(float64(ms1.TotalAlloc-ms0.TotalAlloc)/1000/float64(len(txt)), "B/rune")
 }
+
+// TestLineStrut tests that a line with only text in other fonts than the
+// primary font of the text, as Chinese and emoji in fallback fonts, has the
+// same baseline and vertical bounds as one that also has text in the
+// primary font, as every line has the strut of the primary font (#1540).
+func TestLineStrut(t *testing.T) {
+	sh := NewShaper().(*Shaper)
+	tsty := testStyle()
+	defSty := rich.NewStyle()
+	line := func(s string) (float32, float32, float32) {
+		lns := sh.WrapLines(rich.NewText(defSty, []rune(s)), defSty, tsty, math32.Vec2(500, 500))
+		ln := lns.Lines[0]
+		return ln.Offset.Y, ln.Bounds.Min.Y, ln.Bounds.Max.Y
+	}
+	for _, s := range []string{"世界", "😀"} {
+		off, miny, maxy := line(s)
+		moff, mminy, mmaxy := line("Hello" + s)
+		if off != moff || miny != mminy || maxy != mmaxy {
+			t.Errorf("%q: baseline %v, bounds %v..%v; with Hello: %v, %v..%v", s, off, miny, maxy, moff, mminy, mmaxy)
+		}
+	}
+}

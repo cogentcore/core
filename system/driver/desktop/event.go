@@ -76,9 +76,23 @@ func (w *Window) CharEvent(gw *glfw.Window, char rune, mod glfw.ModifierKey) {
 		return
 	}
 	mods := GlfwMods(mod)
+	if charOfChord(mods) {
+		return
+	}
 	fw := w.FocusWindow()
 	fw.Event.KeyChord(char, key.CodeUnknown, mods)
 	glfw.PostEmptyEvent() // todo: why?
+}
+
+// charOfChord returns whether a char event with the given modifiers is
+// for a key chord that [events.Source.Key] has already sent for its key
+// down event, as it does for keys with Control or Meta. GLFW sends char
+// events for those on Linux, which made every chord with Control twice,
+// as two zoom steps for Control+= (#1363). With Alt too, the char is
+// sent, as for AltGr, which is Control+Alt on Windows, and the char is
+// the only event of the character it types (as @ on a German keyboard).
+func charOfChord(mods key.Modifiers) bool {
+	return key.HasAnyModifier(mods, key.Control, key.Meta) && !mods.HasFlag(key.Alt)
 }
 
 func (w *Window) CurMousePosPoint(gw *glfw.Window) image.Point {

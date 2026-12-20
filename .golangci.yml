@@ -1,0 +1,34 @@
+# The linters of golangci-lint that the CI runs (#1400): only those that
+# find bugs and dead code, without style checks.
+version: "2"
+linters:
+  default: none
+  enable:
+    - govet # go vet
+    - staticcheck # its checks of bugs (SA), not its style ones
+    - ineffassign # assignments that are never used
+    - unused # unused code
+  settings:
+    staticcheck:
+      checks:
+        - "SA*"
+        - "-SA1019" # uses of deprecated names, some of which are needed
+    govet:
+      disable:
+        - composites # unkeyed fields of struct literals, as of math32.Vector2
+        - unsafeptr # the conversions of pointers of cgo
+        - inline # (it fails on type parameters)
+  exclusions:
+    generated: lax
+    paths:
+      - ".*\\.y\\.go$" # made by goyacc
+    rules:
+      # the types of tests can have fields that are not used
+      - linters: [unused]
+        path: "_test\\.go$"
+      # the padding of the structs of the GPU, for its alignment
+      - linters: [unused]
+        text: "field pad[0-9]* is unused"
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

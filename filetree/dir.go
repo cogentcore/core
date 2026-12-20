@@ -21,14 +21,6 @@ type dirFlags int32 //enums:bitflag -trim-prefix dir
 const (
 	// dirIsOpen means directory is open -- else closed
 	dirIsOpen dirFlags = iota
-
-	// dirSortByName is no longer used: the sort order of a directory is
-	// that of [dirsort.For]. It is kept for the flags that were saved.
-	dirSortByName
-
-	// dirSortByModTime is no longer used: the sort order of a directory is
-	// that of [dirsort.For]. It is kept for the flags that were saved.
-	dirSortByModTime
 )
 
 // DirFlagMap is a map for encoding open directories.

@@ -72,6 +72,13 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 		glfw.WindowHint(glfw.Decorated, glfw.True)
 	}
 	glfw.WindowHint(glfw.ScaleFramebuffer, glfw.True) // (GLFW 3.4 name of CocoaRetinaFramebuffer, #1470)
+	if system.AppID != "" {
+		// the desktop of Linux matches the windows of the app to its desktop
+		// entry, as installed by core install, by these (#1841)
+		glfw.WindowHintString(glfw.WaylandAppID, system.AppID)
+		glfw.WindowHintString(glfw.X11ClassName, system.AppID)
+		glfw.WindowHintString(glfw.X11InstanceName, system.AppID)
+	}
 	// glfw.WindowHint(glfw.TransparentFramebuffer, glfw.True)
 	// todo: glfw.Floating for always-on-top -- could set for modal
 	sz := opts.Size
@@ -80,6 +87,12 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 		sz = sc.WindowSizeFromPixels(opts.Size)
 	}
 	fullscreen := opts.Flags.HasFlag(system.Fullscreen)
+	// on macOS, the window goes into the fullscreen of the system once it
+	// is made (see [Window.setNativeFullscreen])
+	nativeFullscreen := fullscreen && TheApp.Platform() == system.MacOS
+	if nativeFullscreen {
+		fullscreen = false
+	}
 	var mon *glfw.Monitor
 	if fullscreen && sc.ScreenNumber < len(TheApp.Monitors) {
 		mon = TheApp.Monitors[sc.ScreenNumber]
@@ -103,6 +116,9 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 	w.Glw = glw
 	w.initDrag()
 	w.initIME()
+	if nativeFullscreen {
+		w.setNativeFullscreen(true)
+	}
 	return nil
 }
 
@@ -116,21 +132,41 @@ func (w *Window) Screen() *system.Screen {
 	if w == nil || w.Glw == nil {
 		return TheApp.Screens[0]
 	}
+	// GLFW is called on the main thread: its errors are passed to the
+	// calls through one channel, so that an error of one call made on
+	// another goroutine at the same time, as the "window position
+	// unavailable" of each GetPos on Wayland, could be taken by this one,
+	// which panicked with it (#1770).
 	var sc *system.Screen
-	mon := w.Glw.GetMonitor() // this returns nil for windowed windows -- i.e., most windows
-	// that is super useless it seems. only works for fullscreen
-	if mon != nil {
-		if ScreenDebug {
-			log.Printf("ScreenDebug: desktop.Window.Screen: %v: got screen: %v\n", w.Nm, mon.GetName())
+	monName := ""
+	getScreen := func() {
+		if w.Glw == nil { // closed by the time it runs on main
+			return
 		}
-		sc = TheApp.ScreenByName(mon.GetName())
+		// this returns nil for windowed windows (most of them); it only
+		// works for fullscreen ones
+		if mon := w.Glw.GetMonitor(); mon != nil {
+			monName = mon.GetName()
+			return
+		}
+		sc = w.GetScreenOverlap()
+	}
+	if onMainThread() {
+		getScreen()
+	} else {
+		w.App.RunOnMain(getScreen)
+	}
+	if monName != "" {
+		if ScreenDebug {
+			log.Printf("ScreenDebug: desktop.Window.Screen: %v: got screen: %v\n", w.Nm, monName)
+		}
+		sc = TheApp.ScreenByName(monName)
 		if sc == nil {
-			log.Printf("ScreenDebug: desktop.Window.Screen: could not find screen of name: %v\n", mon.GetName())
+			log.Printf("ScreenDebug: desktop.Window.Screen: could not find screen of name: %v\n", monName)
 			sc = TheApp.Screens[0]
 		}
 		goto setScreen
 	}
-	sc = w.GetScreenOverlap()
 	if sc == nil {
 		return w.lastScreen()
 	}
@@ -185,7 +221,12 @@ func (w *Window) GetScreenOverlap() *system.Screen {
 	defer w.App.Mu.Unlock()
 
 	var wgeom image.Rectangle
-	wgeom.Min.X, wgeom.Min.Y = w.Glw.GetPos()
+	// On Wayland, a window does not know its position: GetPos only gives
+	// an error, which could be taken by a call on another thread at the
+	// same time, as PostEmptyEvent, which panicked with it (#1770).
+	if glfw.GetPlatform() != glfw.PlatformWayland {
+		wgeom.Min.X, wgeom.Min.Y = w.Glw.GetPos()
+	}
 	var sz image.Point
 	sz.X, sz.Y = w.Glw.GetSize()
 	wgeom.Max = wgeom.Min.Add(sz)
@@ -299,6 +340,9 @@ func (w *Window) SetGeometry(fullscreen bool, pos, size image.Point, screen *sys
 	// note: anything run on main only doesn't need lock -- implicit lock
 	w.App.RunOnMain(func() {
 		if w.Glw == nil { // by time we got to main, could be diff
+			return
+		}
+		if w.Is(system.Fullscreen) != fullscreen && w.setNativeFullscreen(fullscreen) {
 			return
 		}
 		switch {
@@ -547,8 +591,13 @@ func (w *Window) updateGeometry() {
 }
 
 func (w *Window) FbResized(gw *glfw.Window, width, height int) {
+	// the user can go into and out of the fullscreen of macOS themself,
+	// which resizes the window (and its framebuffer is then that of the
+	// screen less the bar of the camera, not the whole screen)
+	w.syncNativeFullscreen()
+	native := TheApp.Platform() == system.MacOS
 	go func() {
-		if w.Is(system.Fullscreen) {
+		if w.Is(system.Fullscreen) && !native {
 			sc := w.Screen()
 			width = sc.PixelSize.X
 			height = sc.PixelSize.Y

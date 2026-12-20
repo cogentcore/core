@@ -66,7 +66,22 @@ func buildDesktop(c *config.Config, platform config.Platform) error {
 	xc.Env["GOOS"] = platform.OS
 	xc.Env["GOARCH"] = platform.Arch
 
-	args := []string{"build"}
+	args := append([]string{"build"}, desktopBuildFlags(c, platform)...)
+	args = append(args, "-o", c.Executable(platform.OS))
+
+	err := xc.Run("go", args...)
+	if err != nil {
+		return fmt.Errorf("error building for platform %s/%s: %w", platform.OS, platform.Arch, err)
+	}
+
+	return nil
+}
+
+// desktopBuildFlags returns the flags of go build (or go install) for the
+// config package for the given desktop platform: its build tags and
+// linker flags (see [config.LinkerFlags]).
+func desktopBuildFlags(c *config.Config, platform config.Platform) []string {
+	var args []string
 	if c.Build.Debug {
 		args = append(args, "-tags", "debug")
 	}
@@ -81,12 +96,5 @@ func buildDesktop(c *config.Config, platform config.Platform) error {
 		}
 	}
 	ldflags += " " + config.LinkerFlags(c)
-	args = append(args, "-ldflags", ldflags, "-o", c.Executable(platform.OS))
-
-	err := xc.Run("go", args...)
-	if err != nil {
-		return fmt.Errorf("error building for platform %s/%s: %w", platform.OS, platform.Arch, err)
-	}
-
-	return nil
+	return append(args, "-ldflags", ldflags)
 }

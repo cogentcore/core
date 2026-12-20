@@ -67,8 +67,14 @@ func NewMagnify(scaleFactor float32, where image.Point) *TouchMagnify {
 	return ev
 }
 
-// // check for interface implementation
-// var _ Event = &MagnifyEvent{}
+// Compress multiplies the scale factor by that of the older event,
+// so that a pinch zooms as much as it did in all of them
+// (see [Event.Compress]).
+func (ev *TouchMagnify) Compress(older Event) {
+	if om, ok := older.(*TouchMagnify); ok {
+		ev.ScaleFactor *= om.ScaleFactor
+	}
+}
 
 // ////////////////////////////////////////////
 

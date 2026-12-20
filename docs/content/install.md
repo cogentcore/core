@@ -72,8 +72,8 @@ You can also see the [web version of the demo](https://cogentcore.org/core/demo)
 
 If you run into any issues while installing Cogent Core or trying to run the demo, please re-read all of the install instructions above and make sure that you have followed them.
 
-If the problem still happens, it is probably related to WebGPU and/or Vulkan. If you are on Linux, please follow these [instructions](https://linuxconfig.org/install-and-test-vulkan-on-linux) (or other ones for your distro) to make sure you have your device-specific Vulkan drivers installed.
+If the problem still happens, it is probably related to the GPU drivers that WebGPU uses (Metal, Vulkan, or DirectX 12). See [[desktop]] for what each platform needs and how to check it, including the Vulkan drivers on [[desktop#linux|Linux]] and running in a [[desktop#vm|virtual machine]].
 
-If you still have problems, please file an [issue](https://github.com/cogentcore/core/issues). Please include the output of [webgpuinfo](https://github.com/cogentcore/core/tree/main/gpu/cmd/webgpuinfo) in your bug report. If you are on Linux, please also include the output of `vulkaninfo`.
+If you still have problems, please file an [issue](https://github.com/cogentcore/core/issues). Please include the output of [webgpuinfo](https://github.com/cogentcore/core/tree/main/gpu/cmd/webgpuinfo) in your bug report. If you are on Linux, please also include the output of `vulkaninfo --summary`.
 
 After the demo is working, you can explore the [[basics]], [[tutorials]], and [[widgets]]. You can also see how to [[build]] apps.

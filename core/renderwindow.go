@@ -779,8 +779,12 @@ func (w *renderWindow) renderWindow() {
 	// if it goes idle in this pass (see idle.go)
 	w.paintWanted.Store(false)
 
+	// While the last render is still being drawn, this pass is skipped,
+	// without marking it to render again: the updates stay pending in the
+	// scenes, for the next pass. Rendering again when there are none made
+	// a window that takes longer to draw than a frame (a big one, on a
+	// slow or software GPU) draw over and over without a change (#1590).
 	if w.winRenderCounter.Load() > 0 { // still working
-		w.flags.SetFlag(true, winRenderSkipped)
 		if DebugSettings.WindowRenderTrace {
 			log.Printf("RenderWindow: still rendering, skipped: %v\n", w.name)
 		}

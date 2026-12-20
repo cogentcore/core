@@ -103,9 +103,6 @@ type Var struct {
 	// and this is what will be used for Binding.
 	Values Values
 
-	// offset: for push constants, not currently used.
-	offset int `edit:"-"`
-
 	// the alignment requirement in bytes for DynamicOffset variables.
 	// This is 1 for Vertex buffer variables.
 	alignBytes int

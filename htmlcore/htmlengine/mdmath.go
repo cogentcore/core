@@ -180,7 +180,7 @@ func escapeLineMath(line []byte) []byte {
 				delim = 2
 			}
 			start := i + delim
-			e := -1
+			var e int
 			if delim == 2 {
 				e = bytes.Index(line[start:], []byte("$$"))
 			} else {

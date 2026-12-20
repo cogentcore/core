@@ -250,6 +250,8 @@ func (sh *Shaper) LinesBounds(lines []shaping.Line, truncated int, tx rich.Text,
 	dir := shaped.GoTextDirection(rich.Default, tsty)
 	// fmt.Println(fsz, lht, lht/fsz, tsty.LineHeight)
 
+	strutAsc, strutDesc := sh.strut(defSty, tsty)
+
 	cspi := 0
 	cspSt, cspEd := tx.Range(cspi)
 	var off math32.Vector2
@@ -261,6 +263,14 @@ func (sh *Shaper) LinesBounds(lines []shaping.Line, truncated int, tx rich.Text,
 		setFirst := false
 		var maxAsc fixed.Int26_6
 		maxLHt := lht
+		if !dir.IsVertical() {
+			// the strut of the primary font of the text, which every line has,
+			// as in CSS, so that a line with only text in other fonts, as
+			// Chinese in a fallback font, has the same baseline and box as
+			// one that also has text in the primary font (#1540)
+			maxAsc = strutAsc
+			ln.Bounds.ExpandByBox(math32.B2(0, -math32.FromFixed(strutAsc), 0, -math32.FromFixed(strutDesc)))
+		}
 		for oi := range lno {
 			out := &lno[oi]
 			FixOutputZeros(out)
@@ -394,4 +404,24 @@ func (sh *Shaper) LinesBounds(lines []shaping.Line, truncated int, tx rich.Text,
 	// fmt.Println(lns.Bounds)
 	lns.AlignX(tsty)
 	return lns
+}
+
+// strut returns the ascent and (negative) descent of the primary font of
+// the given default style of a text, the font of its family for Latin
+// text, which every line of the text has in its bounds, as the strut of
+// CSS (see [Shaper.LinesBounds]), or zeros if it has no font. The mutex
+// should already be locked.
+func (sh *Shaper) strut(defSty *rich.Style, tsty *text.Style) (asc, desc fixed.Int26_6) {
+	sh.fontMap.SetQuery(StyleToQuery(defSty, tsty))
+	face := sh.fontMap.ResolveFace('x')
+	if face == nil {
+		return 0, 0
+	}
+	ext, ok := face.FontHExtents()
+	if !ok || face.Upem() == 0 {
+		return 0, 0
+	}
+	// as the shaper scales them for the line bounds of its outputs
+	scale := float32(math32.ToFixed(tsty.FontHeight(defSty)).Ceil()<<6) / float32(face.Upem())
+	return fixed.Int26_6(math32.Round(ext.Ascender * scale)), fixed.Int26_6(math32.Round(ext.Descender * scale))
 }

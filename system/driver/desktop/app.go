@@ -11,8 +11,10 @@ package desktop
 
 import (
 	"errors"
+	"fmt"
 	"image"
 	"log"
+	"os"
 	"runtime"
 	"slices"
 	"sync"
@@ -206,7 +208,12 @@ func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 			fbsz = opts.Size
 		}
 		if a.GPU == nil {
-			a.GPU = gpu.NewGPU(surf)
+			gp, err := gpu.TryNewGPU(surf)
+			if err != nil {
+				fmt.Fprintln(os.Stderr, noGPUMessage(err))
+				os.Exit(1)
+			}
+			a.GPU = gp
 		}
 		// no multisample and no depth
 		sf := gpu.NewSurface(a.GPU, surf, fbsz, 1, gpu.UndefinedType)
@@ -291,4 +298,15 @@ func (a *App) ShowHidden() {
 	for _, w := range hidden {
 		w.Raise()
 	}
+}
+
+// noGPUMessage returns the message shown when the app exits because
+// it cannot get a GPU to render its windows, with the given error (#1622).
+func noGPUMessage(err error) string {
+	return fmt.Sprintf(`This app cannot open a window: %v
+It needs a graphics adapter supported by WebGPU: Vulkan, Metal, DirectX 12, or OpenGL.
+In a virtual machine without access to a GPU, install a software Vulkan driver,
+such as Mesa lavapipe (llvmpipe) on Linux.
+To list the adapters that WebGPU finds, run:
+  go run cogentcore.org/core/gpu/cmd/webgpuinfo@main`, err)
 }

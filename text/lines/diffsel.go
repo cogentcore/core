@@ -107,7 +107,7 @@ func ApplyOneDiff(op difflib.OpCode, bedit *[]string, aorig []string, blmap []in
 		}
 	case 'i':
 		na := op.J2 - op.J1
-		b1 := op.I1
+		var b1 int
 		if op.I1 < len(blmap) {
 			b1 = blmap[op.I1]
 		} else {

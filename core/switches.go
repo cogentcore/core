@@ -132,6 +132,13 @@ func (sw *Switches) Init() {
 			s.Gap.Zero()
 		} else {
 			s.Wrap = true
+			// as wide as its items on one line, and wrapped to fit the
+			// width that it has if they do not fit, as a shrink-to-fit box
+			// in CSS, rather than one item per line (#1383), up to a width
+			// that keeps a window or dialog sized to its content from being
+			// made as wide as a long list of items on one line
+			s.Shrink.X = 1
+			s.Max.X.Em(40)
 		}
 		if sw.Type == SwitchSwitch {
 			s.IconSize.Set(units.Em(2), units.Em(1.5))

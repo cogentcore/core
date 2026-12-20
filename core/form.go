@@ -6,6 +6,7 @@ package core
 
 import (
 	"fmt"
+	"image"
 	"reflect"
 	"slices"
 	"strings"
@@ -342,7 +343,7 @@ func (fm *Form) Init() {
 				wb.Updater(func() {
 					wb.SetReadOnly(fm.IsReadOnly() || readOnlyTag)
 					f := fm.structFields.At(fieldPath)
-					Bind(reflectx.UnderlyingPointer(f.value).Interface(), w)
+					Bind(bindPointer(f.value).Interface(), w)
 					vc := joinValueTitle(fm.ValueTitle, label)
 					if vc != wb.ValueTitle {
 						wb.ValueTitle = vc + " (" + wb.ValueTitle + ")"
@@ -351,4 +352,20 @@ func (fm *Form) Init() {
 			})
 		}
 	})
+}
+
+// imageType is the type of [image.Image].
+var imageType = reflect.TypeFor[image.Image]()
+
+// bindPointer returns the pointer to the given value of a field that its
+// value widget is bound to: the underlying pointer of the value (as to a
+// struct that an interface has, which is edited in place), except for an
+// image, which is a color: the address of the field itself, so that a new
+// image is set in the field, rather than the image that it has, which can
+// be shared, as the colors of the color scheme are, being changed (#1394).
+func bindPointer(v reflect.Value) reflect.Value {
+	if v.Type() == imageType && v.CanAddr() {
+		return v.Addr()
+	}
+	return reflectx.UnderlyingPointer(v)
 }

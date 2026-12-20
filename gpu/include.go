@@ -24,8 +24,9 @@ func IncludeFS(fsys fs.FS, fpath, code string) string {
 
 func includeFS(fsys fs.FS, fpath, code string, included map[string]struct{}) string {
 	fl := stringsx.SplitLines(code)
-	nl := len(fl)
-	for li := range nl {
+	// the lines of an included file are inserted after its #include, and
+	// skipped, so the loop is over the lines as they are then
+	for li := 0; li < len(fl); li++ {
 		ln := fl[li]
 		if !strings.HasPrefix(ln, `#include "`) {
 			continue
@@ -59,7 +60,6 @@ func includeFS(fsys fs.FS, fpath, code string, included map[string]struct{}) str
 		ins := includeFS(fsys, fpath, string(b), included)
 		ol := stringsx.SplitLines(ins)
 		fl[li] = "// " + ln
-		nl += len(ol)
 		fl = slices.Insert(fl, li+1, ol...)
 		li += len(ol)
 		included[inc] = struct{}{}

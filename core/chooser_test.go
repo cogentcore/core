@@ -10,6 +10,7 @@ import (
 
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
+	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/units"
 	"github.com/stretchr/testify/assert"
@@ -166,4 +167,13 @@ func TestChooserChange(t *testing.T) {
 		assert.Equal(t, 1, index)
 		assert.Equal(t, ChooserItem{Value: "Oldest"}, item)
 	})
+}
+
+// TestChooserKeyFunctions tests that a chooser of key functions, as in the
+// key map editor, shows the names of the functions, not their key chords
+// (#1840).
+func TestChooserKeyFunctions(t *testing.T) {
+	ch := NewChooser(NewBody()).SetEnum(keymap.MoveUp)
+	assert.Equal(t, "Move up", ch.Items[keymap.MoveUp].Text)
+	assert.Equal(t, "Copy", ch.Items[keymap.Copy].Text)
 }

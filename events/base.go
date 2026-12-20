@@ -103,6 +103,10 @@ func (ev Base) IsSame(oth Event) bool {
 	return ev.Typ == oth.Type() // basic check.  redefine in subtypes
 }
 
+// Compress does nothing for most events, which are simply replaced
+// by the newer one (see [Event.Compress]).
+func (ev *Base) Compress(older Event) {}
+
 func (ev Base) IsUnique() bool {
 	return ev.Flags.HasFlag(Unique)
 }

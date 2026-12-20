@@ -103,6 +103,14 @@ func NewMouseDrag(but Buttons, where, prev, start image.Point, mods key.Modifier
 	return ev
 }
 
+// Compress keeps the previous position and time of the older event,
+// so that the movement covers both (see [Event.Compress]).
+func (ev *Mouse) Compress(older Event) {
+	ob := older.AsBase()
+	ev.Prev = ob.Prev
+	ev.PrvTime = ob.PrvTime
+}
+
 // MouseScroll is for mouse scrolling, recording the delta of the scroll
 type MouseScroll struct {
 	Mouse
@@ -110,6 +118,13 @@ type MouseScroll struct {
 	// Delta is the amount of scrolling in each axis, which is always in pixel/dot
 	// units (see [Scroll]).
 	Delta math32.Vector2
+}
+
+// Compress adds the scroll delta of the older event (see [Event.Compress]).
+func (ev *MouseScroll) Compress(older Event) {
+	if os, ok := older.(*MouseScroll); ok {
+		ev.Delta = ev.Delta.Add(os.Delta)
+	}
 }
 
 // Clone returns a copy of the scroll event, not handled.

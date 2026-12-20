@@ -14,36 +14,68 @@ import (
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/styles/units"
+	"cogentcore.org/core/tree"
 )
 
 // RunSnackbar returns and runs a new [SnackbarStage] in the context
 // of the given widget. See [Body.NewSnackbar] to make a snackbar without running it.
+// A snackbar replaces any snackbar shown from the same place in the code
+// (see [Body.NewSnackbar]).
+//
+//goscript:callsite
 func (bd *Body) RunSnackbar(ctx Widget) *Stage {
-	return bd.NewSnackbar(ctx).Run()
+	return bd.newSnackbar(ctx, tree.AutoPlanName(2)).Run()
 }
 
 // NewSnackbar returns a new [SnackbarStage] in the context
 // of the given widget. You must call [Stage.Run] to run the
 // snackbar; see [Body.RunSnackbar] for a version that
 // automatically runs it.
+//
+// The snackbar is an update of any snackbar still shown that was made
+// at the same place in the code (file and line of the call), which it
+// replaces, as a zoom level snackbar does when zooming repeatedly.
+// Snackbars made at different places are stacked, with the newest at
+// the bottom.
+//
+//goscript:callsite
 func (bd *Body) NewSnackbar(ctx Widget) *Stage {
+	return bd.newSnackbar(ctx, tree.AutoPlanName(2))
+}
+
+// newSnackbar returns a new [SnackbarStage] made at the given source
+// location, as [tree.AutoPlanName] gives it.
+func (bd *Body) newSnackbar(ctx Widget, source string) *Stage {
 	ctx = nonNilContext(ctx)
 	bd.snackbarStyles()
 	bd.Scene.Stage = NewPopupStage(SnackbarStage, bd.Scene, ctx).
 		SetTimeout(TimingSettings.SnackbarTimeout)
+	bd.Scene.Stage.source = source
 	return bd.Scene.Stage
 }
 
 // MessageSnackbar opens a [SnackbarStage] displaying the given message
-// in the context of the given widget.
+// in the context of the given widget. It replaces any snackbar shown
+// from the same place in the code (see [Body.NewSnackbar]).
+//
+//goscript:callsite
 func MessageSnackbar(ctx Widget, message string) {
-	NewBody().AddSnackbarText(message).RunSnackbar(ctx)
+	messageSnackbar(ctx, message, tree.AutoPlanName(2))
+}
+
+// messageSnackbar runs a message snackbar made at the given source location.
+func messageSnackbar(ctx Widget, message, source string) {
+	NewBody().AddSnackbarText(message).newSnackbar(ctx, source).Run()
 }
 
 // ErrorSnackbar opens a [SnackbarStage] displaying the given error
 // in the context of the given widget. Optional label text can be
 // provided; if it is not, the label text will default to "Error".
 // If the given error is nil, no snackbar is created.
+// It replaces any snackbar shown from the same place in the code
+// (see [Body.NewSnackbar]).
+//
+//goscript:callsite
 func ErrorSnackbar(ctx Widget, err error, label ...string) {
 	if err == nil {
 		return
@@ -55,7 +87,7 @@ func ErrorSnackbar(ctx Widget, err error, label ...string) {
 	text := lbl + ": " + err.Error()
 	// we need to get [errors.CallerInfo] at this level
 	slog.Error(text + " | " + errors.CallerInfo())
-	MessageSnackbar(ctx, text)
+	messageSnackbar(ctx, text, tree.AutoPlanName(2))
 }
 
 // snackbarStyles sets default stylers for snackbar bodies.

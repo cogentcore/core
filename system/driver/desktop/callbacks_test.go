@@ -6,6 +6,7 @@ package desktop
 
 import (
 	"image"
+	"sync"
 	"testing"
 	"time"
 
@@ -231,5 +232,65 @@ func TestPollScreenChanges(t *testing.T) {
 		if we, ok := e.(*events.WindowEvent); ok {
 			assert.NotEqual(t, events.ScreenUpdate, we.Action)
 		}
+	}
+}
+
+// TestKeyChordOnce tests that a key typed with Control makes one key chord,
+// with the key and char callbacks called as GLFW calls them on Linux, where
+// it sends a char for it too, which made two (#1363); and that a plain key
+// and the char of AltGr (Control+Alt on Windows) still make their chords.
+func TestKeyChordOnce(t *testing.T) {
+	w := newTestWindow(t)
+	drainEvents(w, 100*time.Millisecond)
+	gw := w.Glw
+	chords := func(f func()) []string {
+		TheApp.RunOnMain(f)
+		var cs []string
+		for _, e := range drainEvents(w, 100*time.Millisecond) {
+			if e.Type() == events.KeyChord {
+				cs = append(cs, string(e.KeyChord()))
+			}
+		}
+		return cs
+	}
+	assert.Len(t, chords(func() {
+		w.KeyEvent(gw, glfw.KeyEqual, 0, glfw.Press, glfw.ModControl)
+		w.CharEvent(gw, '=', glfw.ModControl)
+	}), 1, "Control+=")
+	assert.Len(t, chords(func() {
+		w.KeyEvent(gw, glfw.KeyA, 0, glfw.Press, 0)
+		w.CharEvent(gw, 'a', 0)
+	}), 1, "a")
+	assert.Contains(t, chords(func() {
+		w.KeyEvent(gw, glfw.KeyQ, 0, glfw.Press, glfw.ModControl|glfw.ModAlt)
+		w.CharEvent(gw, '@', glfw.ModControl|glfw.ModAlt)
+	}), "Control+Alt+@", "AltGr+q")
+}
+
+// TestScreenConcurrent tests that the screen of a window can be gotten
+// from several goroutines at once, which run its GLFW calls on the main
+// thread: on Wayland, the error of the GetPos of one could be taken by
+// another, which panicked with it (#1770).
+func TestScreenConcurrent(t *testing.T) {
+	w := newTestWindow(t)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		var wg sync.WaitGroup
+		for range 4 {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for range 200 {
+					assert.NotNil(t, w.Screen())
+				}
+			}()
+		}
+		wg.Wait()
+	}()
+	select {
+	case <-done:
+	case <-time.After(20 * time.Second):
+		t.Fatal("the screen calls did not finish")
 	}
 }

@@ -5,6 +5,7 @@
 package core
 
 import (
+	"fmt"
 	"image"
 	"reflect"
 	"strings"
@@ -20,6 +21,7 @@ import (
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/styles/units"
+	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -1028,4 +1030,63 @@ func TestTableColumnCharWidths(t *testing.T) {
 		assert.Equal(t, 5, tb.colMaxWidths[0], "characters, not bytes")
 		assert.Equal(t, fileButtonChars, tb.colMaxWidths[1], "the elided file name")
 	})
+}
+
+// TestTableScrollCellLayout tests that the widgets in the cells of the rows
+// shown after scrolling, which are updated without a layout of the scene,
+// are laid out for their new values within their cells, as a layout would
+// do, as a file button that shows a longer file name than the one before
+// it in its row (#1491).
+func TestTableScrollCellLayout(t *testing.T) {
+	for _, width := range []float32{0, 250} {
+		t.Run(fmt.Sprint("width ", width), func(t *testing.T) { testTableScrollCellLayout(t, width) })
+	}
+}
+
+func testTableScrollCellLayout(t *testing.T, width float32) {
+	type item struct {
+		Name string
+		File Filename
+	}
+	items := make([]item, 40)
+	for i := range items {
+		items[i].Name = "item"
+	}
+	// a long file name is shown before and after scrolling, as the column
+	// is as wide as the widest of the cells shown in it
+	items[1].File = "/a/long/directory/name/with/a/file.go"
+	items[12].File = items[1].File
+	b := NewBody()
+	b.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(600), units.Dp(400))
+		s.Max.Set(units.Dp(600), units.Dp(400))
+	})
+	tb := NewTable(b).SetSlice(&items)
+	if width > 0 { // a width of the column set by the user
+		tb.ColumnWidths = map[string]float32{"File": width}
+	}
+	type geom struct{ size, pos math32.Vector2 }
+	geoms := func() map[Widget]geom {
+		g := map[Widget]geom{}
+		tb.ListGrid.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {
+			g[cw] = geom{cwb.Geom.Size.Actual.Content, cwb.Geom.Pos.Content}
+			return tree.Continue
+		})
+		return g
+	}
+	RenderImage(b, Locked(b, func() {
+		lg := tb.ListGrid
+		sb := lg.Scrolls[math32.Y]
+		require.NotNil(t, sb)
+		b.Scene.LayoutScene() // (the first one is different)
+		sb.SetValue(8 * lg.rowHeight)
+		lg.ScrollChanged(math32.Y, sb)
+		require.Equal(t, 8, tb.StartIndex)
+		scrolled := geoms()
+		b.Scene.LayoutScene()
+		laid := geoms()
+		for w, g := range laid {
+			assert.Equal(t, g, scrolled[w], "%s", w.AsTree().Path())
+		}
+	}))
 }

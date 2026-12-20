@@ -178,6 +178,41 @@ func snackbarStages(b *Body) []*Stage {
 	return snacks
 }
 
+// sourcedSnackbar runs a message snackbar whose source is its text, as
+// if each one were made at a different place in the code.
+func sourcedSnackbar(b *Body, text string) {
+	NewBody().AddSnackbarText(text).newSnackbar(b, text).Run()
+}
+
+// TestSnackbarUpdate tests that a snackbar made at the same place in the
+// code as one that is shown replaces it, as an update of it, as when
+// zooming repeatedly, while one made at another place is stacked.
+func TestSnackbarUpdate(t *testing.T) {
+	ptimeout := TimingSettings.SnackbarTimeout
+	defer func() { TimingSettings.SnackbarTimeout = ptimeout }()
+	TimingSettings.SnackbarTimeout = 0
+	b := newBodyForSnackbar()
+	NewText(b).SetText("update")
+	text := func(st *Stage) string { return st.Scene.Body.Child(0).(*Text).Text }
+	RenderImage(b, func() {}, Locked(b, func() {
+		MessageSnackbar(b, "Other")
+		for i := range 5 {
+			MessageSnackbar(b, fmt.Sprintf("Zoom %d", i))
+		}
+	}), Locked(b, func() {
+		snacks := snackbarStages(b)
+		require.Len(t, snacks, 2)
+		assert.Equal(t, "Other", text(snacks[0]))
+		assert.Equal(t, "Zoom 4", text(snacks[1]))
+		for i := range 3 {
+			NewBody().AddSnackbarText(fmt.Sprintf("Run %d", i)).RunSnackbar(b)
+		}
+		snacks = snackbarStages(b)
+		require.Len(t, snacks, 3)
+		assert.Equal(t, "Run 2", text(snacks[2]))
+	}))
+}
+
 // TestSnackbarStack tests that snackbars are shown at the same time,
 // stacked with the newest at the bottom, that they move down when one
 // goes away, and that the oldest ones go away when they do not fit (#1508).
@@ -189,7 +224,7 @@ func TestSnackbarStack(t *testing.T) {
 	NewText(b).SetText("stack")
 	RenderImage(b, func() {}, Locked(b, func() {
 		for i := range 3 {
-			MessageSnackbar(b, fmt.Sprintf("Message %d", i))
+			sourcedSnackbar(b, fmt.Sprintf("Message %d", i))
 		}
 	}), Locked(b, func() {
 		snacks := snackbarStages(b)
@@ -212,7 +247,7 @@ func TestSnackbarStack(t *testing.T) {
 		assert.Greater(t, snacks[0].Scene.SceneGeom.Pos.Y, middle-1-snacks[0].Scene.SceneGeom.Size.Y, "moved down")
 
 		for i := range 40 {
-			MessageSnackbar(b, fmt.Sprintf("More %d", i))
+			sourcedSnackbar(b, fmt.Sprintf("More %d", i))
 		}
 		snacks = snackbarStages(b)
 		assert.Less(t, len(snacks), 40, "the oldest are gone")

@@ -172,9 +172,8 @@ func config[T any](opts *Options, cfg T, cmds ...*Cmd[T]) (string, error) {
 		if err != nil {
 			return "", fmt.Errorf("error getting current directory: %w", err)
 		}
-		pwd := wd
 		for {
-			pwd = wd
+			pwd := wd
 			wd = filepath.Dir(pwd)
 			if wd == pwd { // if there is no change, we have reached the root of the filesystem
 				break

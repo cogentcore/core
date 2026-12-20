@@ -223,3 +223,25 @@ func TestDrawerManyImages(t *testing.T) {
 		assertPixel(t, out, (i%10)*10+2, (i/10)*10+2, imgs[i].RGBAAt(0, 0), "image")
 	}
 }
+
+// TestDrawerRedrawResized tests that a Redraw after the destination is
+// resized draws the last draw at the same pixels, not stretched over the
+// new size, as it is while a window is resized (#1319).
+func TestDrawerRedrawResized(t *testing.T) {
+	dt := newDrawTest(t, image.Pt(100, 80))
+	defer dt.release()
+	dw := dt.dw
+	dw.Start()
+	dw.Fill(red, image.Rect(0, 0, 100, 80), draw.Src)
+	dw.Fill(blue, image.Rect(10, 10, 40, 40), draw.Src)
+	dw.End()
+
+	dt.rt.SetSize(image.Pt(200, 160))
+	dw.Redraw()
+	img := dt.image(t)
+	assert.Equal(t, image.Pt(200, 160), img.Bounds().Size())
+	assertPixel(t, img, 25, 25, blue, "blue at the same pixels")
+	assertPixel(t, img, 60, 60, red, "red at the same pixels (blue if stretched)")
+	got := color.RGBAModel.Convert(img.At(150, 120)).(color.RGBA)
+	assert.NotEqual(t, red, got, "the new area is not drawn (red if stretched)")
+}

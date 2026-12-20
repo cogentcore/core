@@ -6,8 +6,14 @@ package content
 
 import (
 	"testing"
+	"time"
 
+	"cogentcore.org/core/core"
+	"cogentcore.org/core/math32"
+	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/units"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // TestHistorySaveRepeat tests that saving the current location again,
@@ -32,4 +38,48 @@ func TestHistorySaveRepeat(t *testing.T) {
 	hs.Save(c)
 	assert.Equal(t, 1, hs.Index)
 	assert.Equal(t, []*Location{a, c}, hs.Records)
+}
+
+// TestSwipeHistory tests that a horizontal swipe of scroll events (as of
+// two fingers on a trackpad) in the page goes back and forward in the
+// history (#1532), only where there is one.
+func TestSwipeHistory(t *testing.T) {
+	b := core.NewBody()
+	b.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(500), units.Dp(400))
+		s.Max.Set(units.Dp(500), units.Dp(400))
+	})
+	ct := NewContent(b).SetSource(openFS)
+	url := func() string {
+		ct.AsyncLock()
+		defer ct.AsyncUnlock()
+		return ct.current.Page.URL
+	}
+	swipe := func(dx float32) {
+		ct.AsyncLock()
+		bb := ct.pageFrame().Geom.TotalBBox
+		ct.AsyncUnlock()
+		pt := bb.Min.Add(bb.Size().Div(2))
+		src := b.Scene.RenderWindow().SystemWindow.Events()
+		for range 8 {
+			src.Scroll(pt, math32.Vec2(dx, 0), 0)
+			time.Sleep(15 * time.Millisecond)
+		}
+		time.Sleep(core.TimingSettings.ScrollFocusTime + 200*time.Millisecond)
+	}
+	core.RenderImage(b, func() {}, func() {
+		swipe(-30)
+		assert.Equal(t, "", url(), "no history: the home page")
+		ct.AsyncLock()
+		ct.Open("alpha")
+		ct.AsyncUnlock()
+		time.Sleep(200 * time.Millisecond)
+		require.Equal(t, "alpha", url())
+		swipe(-30)
+		assert.Equal(t, "", url(), "back")
+		swipe(-30)
+		assert.Equal(t, "", url(), "nothing before it")
+		swipe(30)
+		assert.Equal(t, "alpha", url(), "forward")
+	})
 }

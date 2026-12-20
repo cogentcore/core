@@ -198,9 +198,8 @@ func RuneFields(src []rune) Line {
 	var ln Line
 	cur := Lex{}
 	pspc := unicode.IsSpace(src[0])
-	cspc := pspc
 	for i, r := range src {
-		cspc = unicode.IsSpace(r)
+		cspc := unicode.IsSpace(r)
 		if pspc {
 			if !cspc {
 				cur.Start = i

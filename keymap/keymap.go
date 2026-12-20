@@ -245,9 +245,11 @@ func (kf Functions) Chord() key.Chord {
 	return ActiveMap.ChordFor(kf)
 }
 
-// Label transforms the key function into a string representing
+// ChordLabel transforms the key function into a string representing
 // its underlying key chord(s) in a form suitable for display to users.
-func (kf Functions) Label() string {
+// It is not named Label, as a [labels.Labeler] label would replace the name
+// of the function in a chooser of functions, as in the key map editor.
+func (kf Functions) ChordLabel() string {
 	return kf.Chord().Label()
 }
 

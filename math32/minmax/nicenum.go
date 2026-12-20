@@ -19,7 +19,7 @@ import "math"
 // if below == true then returned number is strictly less than given number
 // otherwise it is strictly larger.
 func NiceRoundNumber(x float64, below bool) float64 {
-	rn := x
+	var rn float64
 	neg := false
 	if x < 0 {
 		neg = true
