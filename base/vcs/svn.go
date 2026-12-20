@@ -307,12 +307,12 @@ func (gr *SvnRepo) Log(fname string, since string) (Log, error) {
 	return lg, nil
 }
 
-// CommitDesc returns the full textual description of the given commit,
+// CommitDoc returns the full textual description of the given commit,
 // if rev is empty, defaults to current HEAD, -1, -2 etc also work as universal
 // ways of specifying prior revisions.
 // Optionally includes diffs for the changes (otherwise just a list of files
 // with modification status).
-func (gr *SvnRepo) CommitDesc(rev string, diffs bool) ([]byte, error) {
+func (gr *SvnRepo) CommitDoc(rev string, diffs bool) ([]byte, error) {
 	if rev == "" {
 		rev = "HEAD"
 	} else if rev[0] == '-' {
