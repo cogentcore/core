@@ -86,13 +86,13 @@ func newMenuScene(menu func(m *Scene, pos image.Point), pos image.Point, name ..
 		}
 		if !hasSelected && cwb.StateIs(states.Selected) {
 			// fmt.Println("start focus sel:", cwb)
-			msc.Events.SetStartFocus(cwb)
+			msc.Events.SetStartFocusQuiet(cwb)
 			hasSelected = true
 		}
 	}
 	if !hasSelected && msc.HasChildren() {
 		// fmt.Println("start focus first:", msc.Child(0).(Widget))
-		msc.Events.SetStartFocus(msc.Child(0).(Widget))
+		msc.Events.SetStartFocusQuiet(msc.Child(0).(Widget))
 	}
 	if menuHeader != "" {
 		addMenuHeader(msc, menuHeader)

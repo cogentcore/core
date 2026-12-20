@@ -142,6 +142,14 @@ type Events struct {
 	// if StartFocus not set, activate starting focus on first element
 	startFocusFirst bool
 
+	// startFocusQuiet is whether the start focus is set quietly, without
+	// showing it, until the first key chord (see [Events.SetStartFocusQuiet]).
+	startFocusQuiet bool
+
+	// revealFocus is the widget whose focus was set quietly as the start
+	// focus, which the first key chord reveals (see [Events.SetStartFocusQuiet]).
+	revealFocus Widget
+
 	// previously focused widget.  Was in Focus when FocusClear is called.
 	prevFocus Widget
 
@@ -233,6 +241,9 @@ func (em *Events) handleEvent(e events.Event) {
 }
 
 func (em *Events) handleFocusEvent(e events.Event) {
+	if em.revealQuietFocus(e) {
+		return
+	}
 	// key down and key up can not give active focus, only key chord
 	if tree.IsNil(em.focus) && e.Type() != events.KeyDown && e.Type() != events.KeyUp {
 		switch {
@@ -1578,6 +1589,40 @@ func (em *Events) focusLastFrom(from Widget) bool {
 // SetStartFocus sets the given item to be the first focus when the window opens.
 func (em *Events) SetStartFocus(k Widget) {
 	em.startFocus = k
+	em.startFocusQuiet = false
+}
+
+// SetStartFocusQuiet sets the given item to be the first focus when the
+// window opens, quietly, without showing it as focused (see
+// [WidgetBase.SetFocusQuiet]), until the first key chord, which shows it:
+// a key that moves the focus (as up and down) or presses the item (enter)
+// then only shows it, so that it is the first item that is moved from or
+// pressed by the keyboard. This is for menus opened by the mouse, whose
+// first item is otherwise shown as focused, as if it were selected (#936).
+func (em *Events) SetStartFocusQuiet(k Widget) {
+	em.startFocus = k
+	em.startFocusQuiet = true
+}
+
+// revealQuietFocus shows the focus that was set quietly as the start focus
+// (see [Events.SetStartFocusQuiet]) for the first key chord, returning
+// whether the event is only for that (it is then handled).
+func (em *Events) revealQuietFocus(e events.Event) bool {
+	if tree.IsNil(em.revealFocus) || e.Type() != events.KeyChord {
+		return false
+	}
+	rf := em.revealFocus
+	em.revealFocus = nil
+	if tree.IsNil(em.focus) || em.focus != rf || !rf.AsWidget().IsDisplayable() {
+		return false
+	}
+	rf.AsWidget().Send(events.Focus)
+	switch keymap.Of(e.KeyChord()) {
+	case keymap.MoveUp, keymap.MoveDown, keymap.FocusNext, keymap.FocusPrev, keymap.Enter, keymap.Accept:
+		e.SetHandled()
+		return true
+	}
+	return false
 }
 
 // activateStartFocus activates start focus if there is no current focus
@@ -1589,10 +1634,13 @@ func (em *Events) activateStartFocus() bool {
 	}
 	sf := em.startFocus
 	em.startFocus = nil
-	if tree.IsNil(sf) {
+	switch {
+	case tree.IsNil(sf):
 		em.focusFirst()
-	} else {
-		// fmt.Println("start focus on:", sf)
+	case em.startFocusQuiet:
+		em.setFocusQuiet(sf)
+		em.revealFocus = sf
+	default:
 		em.setFocus(sf)
 	}
 	return true
