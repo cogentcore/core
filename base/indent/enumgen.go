@@ -13,7 +13,7 @@ const CharacterN Character = 2
 
 var _CharacterValueMap = map[string]Character{`Tab`: 0, `Space`: 1}
 
-var _CharacterDescMap = map[Character]string{0: `Tab indicates to use tabs for indentation.`, 1: `Space indicates to use spaces for indentation.`}
+var _CharacterDocMap = map[Character]string{0: `Tab indicates to use tabs for indentation.`, 1: `Space indicates to use spaces for indentation.`}
 
 var _CharacterMap = map[Character]string{0: `Tab`, 1: `Space`}
 
@@ -32,8 +32,8 @@ func (i Character) Int64() int64 { return int64(i) }
 // SetInt64 sets the Character value from an int64.
 func (i *Character) SetInt64(in int64) { *i = Character(in) }
 
-// Desc returns the description of the Character value.
-func (i Character) Desc() string { return enums.Desc(i, _CharacterDescMap) }
+// Doc returns the description of the Character value.
+func (i Character) Doc() string { return enums.Doc(i, _CharacterDocMap) }
 
 // CharacterValues returns all possible values for the type Character.
 func CharacterValues() []Character { return _CharacterValues }

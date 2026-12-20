@@ -7,6 +7,7 @@ package core
 import (
 	"image"
 	"slices"
+	"strconv"
 	"testing"
 	"time"
 
@@ -58,6 +59,37 @@ func TestDialogMinSize(t *testing.T) {
 	big := sizeOf(math32.Vec2(700, 500))
 	assert.GreaterOrEqual(t, float32(big.X), 700*dp)
 	assert.GreaterOrEqual(t, float32(big.Y), 500*dp)
+}
+
+// TestDialogNoMinSize tests that a dialog without [Stage.UseMinSize] is
+// the size of its content, so that a text field that grows is only as wide
+// as the other content, a grid of buttons (#1326).
+func TestDialogNoMinSize(t *testing.T) {
+	b := NewBody()
+	b.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(1000), units.Dp(800)) })
+	b.runAndShowNewWindow()
+	rw := b.Scene.RenderWindow()
+	d := NewBody()
+	tf := NewTextField(d)
+	tf.Styler(func(s *styles.Style) { s.Min.X.Zero() })
+	grid := NewFrame(d)
+	grid.Styler(func(s *styles.Style) {
+		s.Display = styles.Grid
+		s.Columns = 3
+	})
+	for i := range 9 {
+		NewButton(grid).SetText(strconv.Itoa(i))
+	}
+	b.AsyncLock()
+	st := d.NewDialog(b).SetUseMinSize(false).Run()
+	b.AsyncUnlock()
+	b.waitNoEvents(rw)
+	b.AsyncLock()
+	defer b.AsyncUnlock()
+	gw := grid.Geom.Size.Actual.Total.X
+	assert.InDelta(t, gw, tf.Geom.Size.Actual.Total.X, 2, "the text field is as wide as the grid")
+	st.ClosePopup()
+	d.Close()
 }
 
 // TestDialogWindowCloseFromOwnLoop tests that a dialog in a new window that

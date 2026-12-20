@@ -301,7 +301,11 @@ func InspectorWindow(n tree.Node) {
 	}
 	d := NewBody("Inspector")
 	makeInspector(d, n)
-	d.RunWindow()
+	st := d.NewWindow()
+	if w := AsWidget(n); w != nil && w.Scene != nil {
+		st.shareLockOf = w.Scene
+	}
+	st.Run()
 }
 
 // makeInspector configures the given body to have an interactive inspector

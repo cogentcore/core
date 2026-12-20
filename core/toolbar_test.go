@@ -16,6 +16,7 @@ import (
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/abilities"
+	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
@@ -326,4 +327,155 @@ func TestToolbarMoveFunc(t *testing.T) {
 		defer b.AsyncUnlock()
 		assert.False(t, AsWidget(tb.Child(0)).AbilityIs(abilities.Draggable), "not without a MoveFunc")
 	})
+}
+
+// newStretchToolbarBody returns a body of the given width in dp with a
+// toolbar that has two buttons on the left and, after a [Stretch] (with
+// no minimum size if zeroMin), a text on the right (#1334).
+func newStretchToolbarBody(width float32, zeroMin bool) (*Body, *Toolbar) {
+	b := NewBody()
+	b.Styler(func(s *styles.Style) {
+		s.Min.X.Dp(width)
+		s.Max.X.Dp(width)
+	})
+	tb := NewToolbar(b)
+	tb.Maker(func(p *tree.Plan) {
+		tree.AddAt(p, "left", func(w *Button) { w.SetText("Left") })
+		tree.AddAt(p, "another-left", func(w *Button) { w.SetText("Another left") })
+		tree.AddAt(p, "stretch", func(w *Stretch) {
+			if zeroMin {
+				w.Styler(func(s *styles.Style) { s.Min.X.Zero() })
+			}
+		})
+		tree.AddAt(p, "right", func(w *Text) { w.SetText("Right text") })
+	})
+	return b, tb
+}
+
+// shownToolbarItems returns the items of the toolbar that are shown, by
+// name, with the end of the content of the toolbar, after asserting that
+// they and the toolbar are within the body.
+func shownToolbarItems(t *testing.T, b *Body, tb *Toolbar) (map[string]*WidgetBase, float32) {
+	end := tb.Geom.Pos.Content.X + tb.Geom.Size.Actual.Content.X
+	assert.LessOrEqual(t, tb.Geom.Pos.Total.X+tb.Geom.Size.Actual.Total.X, b.Geom.Pos.Content.X+b.Geom.Size.Actual.Content.X+1)
+	items := map[string]*WidgetBase{}
+	for _, k := range tb.Children {
+		kb := AsWidget(k)
+		if !kb.StateIs(states.Displayable) {
+			continue
+		}
+		items[kb.Name] = kb
+		assert.LessOrEqual(t, kb.Geom.Pos.Total.X+kb.Geom.Size.Actual.Total.X, end+1, kb.Name)
+	}
+	return items, end
+}
+
+// TestToolbarStretch tests that a [Stretch] in a toolbar takes only the
+// free space, so that the items after it are at the right end of the
+// toolbar (#1334), also with no minimum size.
+func TestToolbarStretch(t *testing.T) {
+	for _, zeroMin := range []bool{false, true} {
+		b, tb := newStretchToolbarBody(700, zeroMin)
+		name := "toolbar/stretch"
+		if zeroMin {
+			name += "-zero-min"
+		}
+		AssertRender(t, b, name, func() {
+			b.AsyncLock()
+			defer b.AsyncUnlock()
+			assert.Len(t, tb.overflowItems, 0)
+			items, end := shownToolbarItems(t, b, tb)
+			assert.NotContains(t, items, "overflow-menu")
+			st, rt := items["stretch"], items["right"]
+			if assert.NotNil(t, st) && assert.NotNil(t, rt) {
+				used := float32(0)
+				for _, kb := range items {
+					used += kb.Geom.Size.Actual.Total.X
+				}
+				free := end - tb.Geom.Pos.Content.X - used
+				assert.InDelta(t, 0, free, 1, "the stretch takes the free space")
+				assert.InDelta(t, end, rt.Geom.Pos.Total.X+rt.Geom.Size.Actual.Total.X, 1, "right end of text")
+			}
+		})
+	}
+}
+
+// TestToolbarStretchOverflow tests that the items of a toolbar with a
+// [Stretch] that do not fit go to the overflow menu, that those that stay
+// fit in the toolbar, and that the stretch then takes the space that is
+// left before the overflow button, when it is not moved itself.
+func TestToolbarStretchOverflow(t *testing.T) {
+	for _, width := range []float32{200, 300} {
+		b, tb := newStretchToolbarBody(width, false)
+		AssertRender(t, b, "toolbar/stretch-overflow-"+strconv.Itoa(int(width)), func() {
+			b.AsyncLock()
+			defer b.AsyncUnlock()
+			ov := overflowNames(tb)
+			assert.Contains(t, ov, "right")
+			ch := childNames(tb)
+			all := append(ch[:len(ch)-1:len(ch)-1], ov...)
+			assert.Equal(t, []string{"left", "another-left", "stretch", "right"}, all)
+			assert.True(t, tb.overflowButton.IsVisible())
+			items, end := shownToolbarItems(t, b, tb)
+			ob := items["overflow-menu"]
+			assert.NotNil(t, ob)
+			if _, ok := items["stretch"]; ok && ob != nil {
+				assert.InDelta(t, end, ob.Geom.Pos.Total.X+ob.Geom.Size.Actual.Total.X, 1, "right end of the overflow button")
+			}
+		})
+	}
+}
+
+// assertOverflowShown asserts that the overflow button of the given toolbar
+// is visible exactly when it has overflow items, and then fits in the toolbar.
+func assertOverflowShown(t *testing.T, tb *Toolbar, msgs ...any) {
+	ob := tb.overflowButton
+	assert.Equal(t, len(tb.overflowItems) > 0, ob.IsVisible(), msgs...)
+	if ob.IsVisible() {
+		end := tb.Geom.Pos.Content.X + tb.Geom.Size.Actual.Content.X
+		assert.LessOrEqual(t, ob.Geom.Pos.Total.X+ob.Geom.Size.Actual.Total.X, end+1, msgs...)
+	}
+}
+
+// TestToolbarOverflowEveryWidth tests that the overflow button of an
+// overflowing toolbar is shown and fits at every width of the window,
+// including those at which one more item just fits without it (#1091).
+func TestToolbarOverflowEveryWidth(t *testing.T) {
+	b, tb, _ := newOverflowToolbarBody(300, 30)
+	b.Styler(func(s *styles.Style) {
+		s.Min.X.Dp(100)
+		s.Max.X.Zero()
+	})
+	RenderImage(b, func() {
+		rw := b.Scene.RenderWindow()
+		ht := b.Scene.SceneGeom.Size.Y
+		for wd := 150; wd <= 1300; wd++ {
+			b.AsyncLock()
+			b.Scene.Resize(math32.Geom2DInt{Size: image.Pt(wd, ht)})
+			b.AsyncUnlock()
+			for range 6 {
+				rw.waitRenderDone() // or the render is skipped
+				rw.renderWindow()
+			}
+			b.AsyncLock()
+			assertOverflowShown(t, tb, "width", wd)
+			b.AsyncUnlock()
+		}
+	})
+}
+
+// TestToolbarOverflowMax tests that a toolbar whose width is limited by its
+// Max size moves the items that do not fit in that size to the overflow
+// menu, and shows the overflow button (#1091).
+func TestToolbarOverflowMax(t *testing.T) {
+	for _, em := range []float32{4, 10, 25} {
+		b, tb, _ := newOverflowToolbarBody(1300, 30)
+		tb.Styler(func(s *styles.Style) {
+			s.Max.X.Em(em)
+		})
+		RenderImage(b, func() {
+			assert.NotEmpty(t, tb.overflowItems, em)
+			assertOverflowShown(t, tb, em)
+		})
+	}
 }

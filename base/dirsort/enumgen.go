@@ -13,7 +13,7 @@ const FieldsN Fields = 4
 
 var _FieldsValueMap = map[string]Fields{`Name`: 0, `Size`: 1, `Kind`: 2, `ModTime`: 3}
 
-var _FieldsDescMap = map[Fields]string{0: `Name sorts the files by their names.`, 1: `Size sorts the files by their sizes.`, 2: `Kind sorts the files by their kinds (as Folder, or Code: Go).`, 3: `ModTime sorts the files by the time that they were last modified.`}
+var _FieldsDocMap = map[Fields]string{0: `Name sorts the files by their names.`, 1: `Size sorts the files by their sizes.`, 2: `Kind sorts the files by their kinds (as Folder, or Code: Go).`, 3: `ModTime sorts the files by the time that they were last modified.`}
 
 var _FieldsMap = map[Fields]string{0: `Name`, 1: `Size`, 2: `Kind`, 3: `ModTime`}
 
@@ -30,8 +30,8 @@ func (i Fields) Int64() int64 { return int64(i) }
 // SetInt64 sets the Fields value from an int64.
 func (i *Fields) SetInt64(in int64) { *i = Fields(in) }
 
-// Desc returns the description of the Fields value.
-func (i Fields) Desc() string { return enums.Desc(i, _FieldsDescMap) }
+// Doc returns the description of the Fields value.
+func (i Fields) Doc() string { return enums.Doc(i, _FieldsDocMap) }
 
 // FieldsValues returns all possible values for the type Fields.
 func FieldsValues() []Fields { return _FieldsValues }

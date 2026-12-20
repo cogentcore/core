@@ -13,6 +13,7 @@ import (
 	"cogentcore.org/core/base/reflectx"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/text/rich"
 	"cogentcore.org/core/tree"
@@ -56,10 +57,10 @@ func (wb *WidgetBase) Style() {
 		// Invisible is only un-set here if it was set here, for Display
 		// none, as other things can set it too (as the stacks of a Frame).
 		if wb.Styles.Display == styles.DisplayNone {
-			wb.SetState(true, states.Invisible)
+			wb.SetState(false, states.Displayable)
 			wb.displayNone = true
 		} else if wb.displayNone {
-			wb.SetState(false, states.Invisible)
+			wb.SetState(true, states.Displayable)
 			wb.displayNone = false
 			if pw != nil { // its parent is laid out again, with it
 				pw.NeedsLayout()
@@ -91,16 +92,21 @@ func (wb *WidgetBase) Style() {
 func (wb *WidgetBase) resetStyleWidget() {
 	s := &wb.Styles
 
-	// need to persist state
+	// need to persist the state, and the abilities that are kept
+	// (abilities.Defaults: Enabled and Editable), as set by code
 	state := s.State
+	kept := s.Abilities & abilities.Defaults
 	*s = styles.Style{}
 	s.Defaults()
 	s.State = state
+	s.Abilities = s.Abilities&^abilities.Defaults | kept
 
 	// default to state layer associated with the state,
 	// which the developer can override in their stylers
 	// wb.Transition(&s.StateLayer, s.State.StateLayer(), 200*time.Millisecond, LinearTransition)
-	s.StateLayer = s.State.StateLayer()
+	if s.IsEnabled() {
+		s.StateLayer = s.State.StateLayer()
+	}
 	s.Font.Family = rich.SansSerif
 }
 

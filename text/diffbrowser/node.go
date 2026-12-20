@@ -17,7 +17,6 @@ import (
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/styles"
-	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/tree"
 )
@@ -79,7 +78,7 @@ func (tn *Node) Browser() *Browser {
 func (tn *Node) ContextMenu(m *core.Scene, pos image.Point) {
 	vd := core.NewButton(m).SetText("View Diffs").SetIcon(icons.Add)
 	vd.Styler(func(s *styles.Style) {
-		s.SetState(!tn.HasSelection(), states.Disabled)
+		s.SetEnabled(tn.HasSelection())
 	})
 	vd.OnClick(func(e events.Event) {
 		br := tn.Browser()

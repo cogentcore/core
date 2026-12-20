@@ -173,6 +173,8 @@ var styleLayoutFuncs = map[string]styleprops.Func{
 		func(obj *Style) enums.EnumSetter { return &obj.Overflow.Y }),
 	"columns": styleprops.Int(int(0),
 		func(obj *Style) *int { return &obj.Columns }),
+	"column-min": styleprops.Units(units.Value{},
+		func(obj *Style) *units.Value { return &obj.ColumnMin }),
 	// TODO:
 	// "row": styleprops.Int(int(0),
 	// 	func(obj *Style) *int { return &obj.Row }),

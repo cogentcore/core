@@ -105,8 +105,10 @@ func (tb *Toolbar) SizeDown(iter int) bool {
 	// The items that do not fit are moved to the overflow menu in the
 	// iterations of the layout that redo (not in those after them, in
 	// which it only settles), as they are only moved and not moved back.
-	if tb.Scene.showIter > 0 && iter < layoutIters {
-		tb.moveToOverflow()
+	// When items are moved, the others are laid out again without them,
+	// as those that grow then grow into their space.
+	if tb.Scene.showIter > 0 && iter < layoutIters && tb.moveToOverflow() {
+		redo = true
 	}
 	return redo
 }
@@ -123,6 +125,56 @@ func (tb *Toolbar) SizeFromChildren(iter int, pass LayoutPasses) math32.Vector2 
 		return csz
 	}
 	return csz
+}
+
+// SizeDownSetAllocs grows the items that grow from the size of the items
+// before they grow, when they fit at that size, not from the size of the
+// overflow button that [Toolbar.SizeFromChildren] presents at first, nor
+// from the sizes that they grew to in an earlier iteration (with items
+// that have since been moved to the overflow menu), so that they take only
+// the space that is left, as a [Stretch] before items at the right end.
+func (tb *Toolbar) SizeDownSetAllocs(iter int) {
+	if tb.Styles.Wrap {
+		tb.Frame.SizeDownSetAllocs(iter)
+		return
+	}
+	sz := &tb.Geom.Size
+	ma := tb.Styles.Direction.Dim()
+
+	// the items that grow are put back to their sizes before growing,
+	// for the cells of the layout to have the sizes of the items
+	type growing struct {
+		ksz    *GeomSize
+		actual geomCT
+	}
+	var grows []growing
+	tb.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
+		ksz := &cwb.Geom.Size
+		if cwb.Styles.Grow.Dim(ma) == 0 || ksz.Actual.Total.Dim(ma) <= ksz.preferred.Dim(ma) {
+			return tree.Continue
+		}
+		grows = append(grows, growing{ksz, ksz.Actual})
+		ksz.Actual.Total.SetDim(ma, ksz.preferred.Dim(ma))
+		ksz.SetContentFromTotal(&ksz.Actual)
+		return tree.Continue
+	})
+	isz := sz.Internal
+	its := tb.Frame.SizeFromChildren(iter, SizeDownPass)
+
+	// when the items do not fit, they are left as they are, for the
+	// items that do not fit to be moved to the overflow menu
+	if its.Dim(ma) > sz.Alloc.Content.Dim(ma) {
+		for _, g := range grows {
+			g.ksz.Actual = g.actual
+		}
+		if len(grows) > 0 {
+			tb.Frame.SizeFromChildren(iter, SizeDownPass)
+		}
+	} else {
+		sz.Internal.SetDim(ma, its.Dim(ma))
+	}
+	tb.Frame.SizeDownSetAllocs(iter)
+	sz.Internal = isz
 }
 
 // allItemsToChildren moves the overflow items back to the children,
@@ -148,10 +200,16 @@ func (tb *Toolbar) allItemsToChildren() {
 	}
 }
 
+// parentSize returns the size available for the content of the toolbar
+// along its direction: that of the content of its parent, limited by the
+// Max size of the toolbar, if it has one (s.Max.X.Em(10)).
 func (tb *Toolbar) parentSize() float32 {
 	ma := tb.Styles.Direction.Dim()
 	psz := tb.parentWidget().Geom.Size.Alloc.Content.Sub(tb.Geom.Size.Space)
 	avail := psz.Dim(ma)
+	if mx := tb.Geom.Size.Max.Dim(ma); mx > 0 {
+		avail = min(avail, mx)
+	}
 	return avail
 }
 
@@ -166,16 +224,17 @@ func (tb *Toolbar) getOverflowButton() {
 	}
 }
 
-// moveToOverflow moves overflow out of children to the OverflowItems list
-func (tb *Toolbar) moveToOverflow() {
+// moveToOverflow moves overflow out of children to the OverflowItems list,
+// returning whether it moved any.
+func (tb *Toolbar) moveToOverflow() bool {
 	if !tb.HasChildren() {
-		return
+		return false
 	}
 	ma := tb.Styles.Direction.Dim()
 	avail := tb.parentSize()
 	tb.getOverflowButton()
 	if tb.overflowButton == nil {
-		return
+		return false
 	}
 	ovsz := tb.overflowButton.Geom.Size.Actual.Total.Dim(ma)
 	avsz := avail - ovsz
@@ -192,8 +251,9 @@ func (tb *Toolbar) moveToOverflow() {
 			return tree.Break
 		}
 		ksz := cwb.Geom.Size.Alloc.Total.Dim(ma)
-		if cwb.Styles.Grow.Dim(ma) > 0 && cwb.Geom.Size.preferred.Dim(ma) > 0 {
-			// one that grows takes only its size before growing
+		if cwb.Styles.Grow.Dim(ma) > 0 {
+			// one that grows takes only its size before growing, which is
+			// nothing for a [Stretch] with no minimum size
 			ksz = min(ksz, cwb.Geom.Size.preferred.Dim(ma))
 		}
 		szsum += ksz
@@ -214,12 +274,13 @@ func (tb *Toolbar) moveToOverflow() {
 		p.Update(tb)
 	}
 	if len(tb.overflowItems) == 0 && len(tb.OverflowMenus) == 0 {
-		tb.overflowButton.SetState(true, states.Invisible)
+		tb.overflowButton.SetState(false, states.Displayable)
 	} else {
-		tb.overflowButton.SetState(false, states.Invisible)
+		tb.overflowButton.SetState(true, states.Displayable)
 		tb.overflowButton.Update()
 	}
 	tb.setOverflowMenuVisibility()
+	return hasOv
 }
 
 func (tb *Toolbar) setOverflowMenuVisibility() {
@@ -227,9 +288,9 @@ func (tb *Toolbar) setOverflowMenuVisibility() {
 		return
 	}
 	if len(tb.overflowItems) == 0 && len(tb.OverflowMenus) == 0 {
-		tb.overflowButton.SetState(true, states.Invisible)
+		tb.overflowButton.SetState(false, states.Displayable)
 	} else {
-		tb.overflowButton.SetState(false, states.Invisible)
+		tb.overflowButton.SetState(true, states.Displayable)
 		tb.overflowButton.UpdateRender()
 	}
 }

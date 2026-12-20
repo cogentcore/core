@@ -463,7 +463,7 @@ func (tr *Tree) Init() {
 			} else {
 				// no abilities and state layer for indeterminate because
 				// they are not interactive
-				s.Abilities = 0
+				s.Abilities &= abilities.Defaults // (still enabled)
 				s.StateLayer = 0
 			}
 		})
@@ -1181,7 +1181,7 @@ func (tr *Tree) setChildrenVisibility(parentClosed bool) {
 	for _, c := range tr.Children {
 		tvn := AsTree(c)
 		if tvn != nil {
-			tvn.SetState(parentClosed, states.Invisible)
+			tvn.SetState(!parentClosed, states.Displayable)
 		}
 	}
 }
@@ -1332,7 +1332,7 @@ func (tr *Tree) contextMenu(m *Scene, pos image.Point) {
 	paste := NewFuncButton(m).SetFunc(tri.Paste).SetIcon(icons.Paste).SetKey(keymap.Paste)
 	cb := tr.Scene.Events.Clipboard()
 	if cb != nil {
-		paste.SetState(cb.IsEmpty(), states.Disabled)
+		paste.SetEnabled(!cb.IsEmpty())
 	}
 	NewSeparator(m)
 	NewFuncButton(m).SetFunc(tr.EditNode).SetText("Edit").SetIcon(icons.Edit).

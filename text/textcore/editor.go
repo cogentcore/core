@@ -259,6 +259,18 @@ func (ed *Editor) keyInput(e events.Event) {
 		ed.shiftSelect(e)
 		ed.cursorBackwardWord(1)
 		ed.shiftSelectExtend(e)
+	case keymap.WordPartRight:
+		cancelAll()
+		e.SetHandled()
+		ed.shiftSelect(e)
+		ed.cursorForwardWordPart(1)
+		ed.shiftSelectExtend(e)
+	case keymap.WordPartLeft:
+		cancelAll()
+		e.SetHandled()
+		ed.shiftSelect(e)
+		ed.cursorBackwardWordPart(1)
+		ed.shiftSelectExtend(e)
 	case keymap.MoveUp:
 		cancelAll()
 		e.SetHandled()
@@ -421,10 +433,22 @@ func (ed *Editor) keyInput(e events.Event) {
 		cancelAll()
 		e.SetHandled()
 		ed.cursorBackspaceWord(1)
+	case keymap.BackspaceWordPart:
+		cancelAll()
+		e.SetHandled()
+		ed.cursorBackspaceWordPart(1)
+	case keymap.BackspaceLine:
+		cancelAll()
+		e.SetHandled()
+		ed.cursorBackspaceLine()
 	case keymap.DeleteWord:
 		cancelAll()
 		e.SetHandled()
 		ed.cursorDeleteWord(1)
+	case keymap.DeleteWordPart:
+		cancelAll()
+		e.SetHandled()
+		ed.cursorDeleteWordPart(1)
 	case keymap.Cut:
 		cancelAll()
 		e.SetHandled()
@@ -787,18 +811,18 @@ func (ed *Editor) ShowContextMenu(e events.Event) {
 // contextMenu builds the text editor context menu
 func (ed *Editor) contextMenu(m *core.Scene, pos image.Point) {
 	core.NewButton(m).SetText("Copy").SetIcon(icons.ContentCopy).
-		SetKey(keymap.Copy).SetState(!ed.HasSelection(), states.Disabled).
+		SetKey(keymap.Copy).SetEnabled(ed.HasSelection()).
 		OnClick(func(e events.Event) {
 			ed.Copy(core.SelectReset)
 		})
 	if !ed.IsReadOnly() {
 		core.NewButton(m).SetText("Cut").SetIcon(icons.ContentCopy).
-			SetKey(keymap.Cut).SetState(!ed.HasSelection(), states.Disabled).
+			SetKey(keymap.Cut).SetEnabled(ed.HasSelection()).
 			OnClick(func(e events.Event) {
 				ed.Cut()
 			})
 		core.NewButton(m).SetText("Paste").SetIcon(icons.ContentPaste).
-			SetKey(keymap.Paste).SetState(!ed.pasteAvailable(), states.Disabled).
+			SetKey(keymap.Paste).SetEnabled(ed.pasteAvailable()).
 			OnClick(func(e events.Event) {
 				ed.Paste()
 			})

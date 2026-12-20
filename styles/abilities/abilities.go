@@ -99,7 +99,27 @@ const (
 	// clicking them (or by code), as for the less used fields of a form
 	// (see the tab:"-" tag of [core.Form]).
 	SkipTab
+
+	// Enabled means that the user can interact with it at all: a widget that
+	// is not Enabled (disabled) displays (grayed out), but does not get
+	// events and cannot be focused or selected. It is set by default
+	// (see [Defaults]), and kept as the widget is styled again, so it can be
+	// set by code (as with core.WidgetBase.SetEnabled) or in a styler.
+	Enabled
+
+	// Editable means that the user can change the value or the content of
+	// it, as typing in a text field. A widget that is not Editable
+	// (read-only) can still be selected, and a button that is not Editable
+	// can still be pressed. It is set by default (see [Defaults]), and kept
+	// as the widget is styled again, so it can be set by code (as with
+	// core.WidgetBase.SetReadOnly) or in a styler.
+	Editable
 )
+
+// Defaults are the abilities that all widgets have unless they are turned
+// off, and that are kept as a widget is styled again: [Enabled] and
+// [Editable].
+const Defaults Abilities = 1<<Enabled | 1<<Editable
 
 var (
 	// Pressable is the list of abilities that makes something Pressable

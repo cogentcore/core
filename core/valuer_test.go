@@ -14,6 +14,7 @@ import (
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/styles/states"
+	"cogentcore.org/core/text/rich"
 	"cogentcore.org/core/types"
 	"github.com/stretchr/testify/assert"
 )
@@ -37,7 +38,7 @@ func TestNewValue(t *testing.T) {
 		{"rune-slice", []rune("hello"), ""},
 		{"nil", (*int)(nil), ""},
 		{"icon", icons.Add, ""},
-		{"font", AppearanceSettings.Text.SansSerif, ""},
+		{"font", rich.FontName("Noto Sans"), ""}, // not a setting, which may not have its default yet
 		{"file", Filename("README.md"), ""},
 		{"func", SettingsWindow, ""},
 		{"option", option.New("an option"), ""},

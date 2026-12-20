@@ -37,6 +37,7 @@ func Init() {
 	setMainThread()
 
 	base.Init(TheApp, &TheApp.App)
+	TheApp.OnMainThread = onMainThread
 }
 
 // hideNewWindows is whether new windows are not shown, which the tests set,
@@ -130,7 +131,8 @@ func (a *App) SendEmptyEvent() {
 // from the main thread).
 func (a *App) MainLoop() {
 	a.initGUI()
-	a.MainQueue = make(chan base.FuncRun)
+	a.InitMainQueue()
+	a.MainRunning.Store(true)
 	a.InitMainDone()
 	for {
 		select {
@@ -164,6 +166,9 @@ func (a *App) InitGPU() {
 
 func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 	a.initGUI()
+	if len(a.Windows) == 0 {
+		setAppUserModelID()
+	}
 	if len(a.Windows) == 0 && system.UpdateLogicalDPIScaleFunc != nil {
 		if ScreenDebug {
 			log.Println("app first new window calling UpdateLogicalDPIScaleFunc")
@@ -172,18 +177,19 @@ func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 	}
 
 	// glfw can find no monitors, as with an X display without RandR outputs
-	if len(a.Screens) == 0 {
+	scs := a.ScreenList()
+	if len(scs) == 0 {
 		return nil, errors.New("system/driver/desktop: no screens to open a window on")
 	}
-	sc := a.Screens[0]
+	sc := scs[0]
 
 	if opts == nil {
 		opts = &system.NewWindowOptions{}
 	}
 	opts.Fixup()
 	// can also apply further tuning here..
-	if opts.Screen > 0 && opts.Screen < len(a.Screens) {
-		sc = a.Screens[opts.Screen]
+	if opts.Screen > 0 && opts.Screen < len(scs) {
+		sc = scs[opts.Screen]
 	}
 
 	w := &Window{

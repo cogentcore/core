@@ -736,8 +736,10 @@ type renderContext struct {
 	// It is locked at the [renderWindow] level during rendering and
 	// event processing to provide exclusive blocking of external updates.
 	// Use [WidgetBase.AsyncLock] from any outside routine to grab the lock before
-	// doing modifications.
-	sync.Mutex
+	// doing modifications. It is a pointer, as the window of an inspector
+	// shares the mutex of the window that it inspects (see
+	// [Stage.shareLockOf]).
+	*sync.Mutex
 }
 
 // newRenderContext returns a new [renderContext] initialized according to
@@ -745,7 +747,7 @@ type renderContext struct {
 // The actual window size is set during Resized method, which is typically
 // called after the window is created by the OS.
 func newRenderContext() *renderContext {
-	rc := &renderContext{}
+	rc := &renderContext{Mutex: &sync.Mutex{}}
 	scr := system.TheApp.Screen(0)
 	if scr != nil {
 		rc.geom.SetRect(image.Rectangle{Max: scr.PixelSize})

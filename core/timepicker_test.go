@@ -13,7 +13,9 @@ import (
 	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/styles/states"
+	"cogentcore.org/core/system"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 var testTime = time.Date(2021, 1, 4, 11, 16, 0, 0, time.UTC)
@@ -62,7 +64,7 @@ func TestTimeInputZero(t *testing.T) {
 
 		date.SetText("3/4/2026").SendChange()
 		assert.Equal(t, time.Date(2026, 3, 4, 0, 0, 0, 0, time.Local), ti.Time)
-		tm.SetText(time.Date(1, 1, 1, 14, 30, 0, 0, time.UTC).Format(SystemSettings.TimeFormat())).SendChange()
+		tm.SetText(time.Date(1, 1, 1, 14, 30, 0, 0, time.UTC).Format(SystemSettings.TimeLayout())).SendChange()
 		assert.Equal(t, time.Date(2026, 3, 4, 14, 30, 0, 0, time.Local), ti.Time)
 
 		date.SetText("").SendChange()
@@ -70,6 +72,42 @@ func TestTimeInputZero(t *testing.T) {
 		ti.Update()
 		assert.Equal(t, "", tm.Text())
 	})
+}
+
+// TestTimeInputFormats tests that a time input shows and parses dates and
+// times in the formats of the system (#1138), here those of the UK, with
+// numbers with or without leading zeros.
+func TestTimeInputFormats(t *testing.T) {
+	formats := SystemSettings.Formats()
+	SystemSettings.formats = system.DefaultLocaleFormats("en-GB")
+	defer func() { SystemSettings.formats = formats }()
+	assert.True(t, SystemSettings.Clock24())
+
+	b := NewBody()
+	ti := NewTimeInput(b).SetTime(time.Date(2026, 3, 4, 14, 30, 0, 0, time.Local))
+	RenderImage(b, Locked(b, func() {
+		date, tm := ti.Child(0).(*TextField), ti.Child(1).(*TextField)
+		assert.Equal(t, "04/03/2026", date.Text())
+		assert.Equal(t, "14:30", tm.Text())
+		assert.Equal(t, "The date, as DD/MM/YYYY", date.Tooltip)
+		assert.Equal(t, "The time, as HH:mm", tm.Tooltip)
+
+		date.SetText("5/6/2027").SendChange()
+		assert.Equal(t, time.Date(2027, 6, 5, 14, 30, 0, 0, time.Local), ti.Time)
+		date.SetText("07/08/2027").SendChange()
+		assert.Equal(t, time.Date(2027, 8, 7, 14, 30, 0, 0, time.Local), ti.Time)
+		tm.SetText("9:05").SendChange()
+		assert.Equal(t, time.Date(2027, 8, 7, 9, 5, 0, 0, time.Local), ti.Time)
+	}))
+}
+
+func TestLayoutText(t *testing.T) {
+	assert.Equal(t, "M/D/YYYY", layoutText("1/2/2006"))
+	assert.Equal(t, "DD.MM.YYYY", layoutText("02.01.2006"))
+	assert.Equal(t, "YYYY-MM-DD", layoutText("2006-01-02"))
+	assert.Equal(t, "h:mm AM/PM", layoutText("3:04 PM"))
+	assert.Equal(t, "HH:mm", layoutText("15:04"))
+	assert.Equal(t, "ddd, MMM D", layoutText("Mon, Jan 2"))
 }
 
 // datePickerDays returns the day buttons of the given date picker.
@@ -140,9 +178,9 @@ func TestDatePickerNavigate(t *testing.T) {
 // TestTimePicker tests changing the hour, minute, and AM/PM of a time
 // picker, with a 12 hour clock.
 func TestTimePicker(t *testing.T) {
-	clock24 := SystemSettings.Clock24
-	SystemSettings.Clock24 = false
-	defer func() { SystemSettings.Clock24 = clock24 }()
+	formats := SystemSettings.Formats()
+	SystemSettings.formats = system.DefaultLocaleFormats("en-US") // (12-hour clock)
+	defer func() { SystemSettings.formats = formats }()
 
 	b := NewBody()
 	tp := NewTimePicker(b).SetTime(time.Date(2021, 1, 4, 11, 16, 0, 0, time.UTC))
@@ -241,4 +279,73 @@ func TestDurationInputValue(t *testing.T) {
 			assert.Equal(t, tt.want, di.Duration, "%v %s", tt.value, tt.unit)
 		})
 	}
+}
+
+// TestDurationInputLimits tests the min, max and step tags of durations (#816).
+func TestDurationInputLimits(t *testing.T) {
+	type settings struct {
+		Delay time.Duration `min:"1s" max:"1m" step:"5s"`
+		Any   time.Duration `min:"0"`
+	}
+	st := &settings{Delay: 10 * time.Second}
+	b := NewBody()
+	fm := NewForm(b).SetStruct(st)
+	RenderImage(b, Locked(b, func() {
+		var dis []*DurationInput
+		fm.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {
+			if di, ok := cw.(*DurationInput); ok {
+				dis = append(dis, di)
+			}
+			return true
+		})
+		require.Len(t, dis, 2)
+		di := dis[0]
+		assert.Equal(t, time.Second, di.Min)
+		assert.Equal(t, time.Minute, di.Max)
+		assert.Equal(t, 5*time.Second, di.Step)
+		assert.True(t, dis[1].hasMin)
+		assert.Equal(t, time.Duration(0), dis[1].Max)
+
+		sp := di.Child(0).(*Spinner)
+		assert.Equal(t, "seconds", di.Unit)
+		assert.Equal(t, float32(5), sp.Step)
+		assert.Equal(t, float32(60), sp.Max)
+		sp.SetValue(100)
+		sp.SendChange()
+		assert.Equal(t, time.Minute, st.Delay)
+
+		di.Unit = "minutes"
+		di.Update()
+		assert.InDelta(t, 1.0/60, sp.Min, 1e-6)
+		assert.Equal(t, float32(1), sp.Max)
+	}))
+	_, err := parseDurationTag("1.5")
+	assert.NoError(t, err)
+	_, err = parseDurationTag("abc")
+	assert.Error(t, err)
+}
+
+// TestTimeInputLimits tests the min and max tags of times (#816).
+func TestTimeInputLimits(t *testing.T) {
+	ti := NewTimeInput(NewBody())
+	ti.OnBind(nil, `min:"2020-01-01" max:"2030-12-31 23:59:59"`)
+	assert.Equal(t, time.Date(2020, 1, 1, 0, 0, 0, 0, time.Local), ti.Min)
+	assert.NoError(t, ti.inRange(time.Date(2025, 6, 1, 12, 0, 0, 0, time.Local)))
+	assert.Error(t, ti.inRange(time.Date(2019, 12, 31, 23, 0, 0, 0, time.Local)))
+	assert.Error(t, ti.inRange(time.Date(2031, 1, 1, 0, 0, 0, 0, time.Local)))
+	assert.Equal(t, ti.Min, ti.clamp(time.Date(2000, 1, 1, 0, 0, 0, 0, time.Local)))
+	assert.NoError(t, ti.inRange(time.Time{}), "the zero time is blank")
+
+	// times of day
+	tt := NewTimeInput(NewBody())
+	tt.OnBind(nil, `display:"time" min:"09:00" max:"17:30"`)
+	assert.Equal(t, 0, tt.Min.Year())
+	day := func(h, m int) time.Time { return time.Date(2026, 3, 4, h, m, 0, 0, time.Local) }
+	assert.NoError(t, tt.inRange(day(12, 0)))
+	assert.Error(t, tt.inRange(day(8, 59)))
+	assert.Error(t, tt.inRange(day(17, 31)))
+	assert.Equal(t, day(17, 30), tt.clamp(day(20, 0)))
+
+	_, err := parseTimeTag("tomorrow")
+	assert.Error(t, err)
 }

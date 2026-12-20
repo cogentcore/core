@@ -237,14 +237,14 @@ func sliders(tab *core.Frame) {
 	core.NewText(tab).SetText("Cogent Core provides interactive sliders and customizable meters, allowing you to edit and display bounded numbers.")
 
 	core.NewSlider(tab)
-	core.NewSlider(tab).SetValue(0.7).SetState(true, states.Disabled)
+	core.NewSlider(tab).SetValue(0.7).SetEnabled(false)
 
 	csliders := core.NewFrame(tab)
 
 	core.NewSlider(csliders).SetValue(0.3).Styler(func(s *styles.Style) {
 		s.Direction = styles.Column
 	})
-	core.NewSlider(csliders).SetValue(0.2).SetState(true, states.Disabled).Styler(func(s *styles.Style) {
+	core.NewSlider(csliders).SetValue(0.2).SetEnabled(false).Styler(func(s *styles.Style) {
 		s.Direction = styles.Column
 	})
 

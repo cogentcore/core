@@ -29,7 +29,7 @@ type Type struct {
 	Kind Kinds
 
 	// documentation about this type, extracted from code
-	Desc string
+	Doc string
 
 	// set to true after type has been initialized during post-parse processing
 	Initialized bool `edit:"-"`
@@ -85,7 +85,7 @@ func (ty *Type) CopyFromSrc(cp *Type) {
 // except the AST and Initialized
 func (ty *Type) Clone() *Type {
 	// note: not copying Initialized
-	nty := &Type{Name: ty.Name, Kind: ty.Kind, Desc: ty.Desc, Filename: ty.Filename, Region: ty.Region, AST: ty.AST}
+	nty := &Type{Name: ty.Name, Kind: ty.Kind, Doc: ty.Doc, Filename: ty.Filename, Region: ty.Region, AST: ty.AST}
 	nty.Els.CopyFrom(ty.Els)
 	nty.Meths = ty.Meths.Clone()
 	nty.Size = slices.Clone(ty.Size)

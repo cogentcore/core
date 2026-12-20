@@ -298,7 +298,7 @@ func (g *Generator) GenDecl(node ast.Node, file *ast.File, typ *Type) ([]Value, 
 			v := Value{
 				OriginalName: n.Name,
 				Name:         n.Name,
-				Desc:         html.EscapeString(strings.Join(strings.Fields(vspec.Doc.Text()), " ")), // need to collapse whitespace and escape
+				Doc:          html.EscapeString(strings.Join(strings.Fields(vspec.Doc.Text()), " ")), // need to collapse whitespace and escape
 				Value:        i64,
 				Signed:       info&types.IsUnsigned == 0,
 				Str:          value.String(),

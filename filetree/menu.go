@@ -13,7 +13,6 @@ import (
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/styles"
-	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/system"
 )
 
@@ -32,33 +31,33 @@ func (fn *Node) VCSContextMenu(m *core.Scene, pos image.Point) {
 	}
 	core.NewFuncButton(m).SetFunc(fn.addToVCSSelected).SetText(vcsLabelFunc(fn, "Add to VCS")).SetIcon(icons.Add).
 		Styler(func(s *styles.Style) {
-			s.SetState(!fn.HasSelection() || fn.Info.VCS != vcs.Untracked, states.Disabled)
+			s.SetEnabled(fn.HasSelection() && fn.Info.VCS == vcs.Untracked)
 		})
 	core.NewFuncButton(m).SetFunc(fn.deleteFromVCSSelected).SetText(vcsLabelFunc(fn, "Delete from VCS")).SetIcon(icons.Delete).
 		Styler(func(s *styles.Style) {
-			s.SetState(!fn.HasSelection() || fn.Info.VCS == vcs.Untracked, states.Disabled)
+			s.SetEnabled(fn.HasSelection() && fn.Info.VCS != vcs.Untracked)
 		})
 	core.NewFuncButton(m).SetFunc(fn.commitToVCSSelected).SetText(vcsLabelFunc(fn, "Commit to VCS")).SetIcon(icons.Star).
 		Styler(func(s *styles.Style) {
-			s.SetState(!fn.HasSelection() || fn.Info.VCS == vcs.Untracked, states.Disabled)
+			s.SetEnabled(fn.HasSelection() && fn.Info.VCS != vcs.Untracked)
 		})
 	core.NewFuncButton(m).SetFunc(fn.revertVCSSelected).SetText(vcsLabelFunc(fn, "Revert from VCS")).SetIcon(icons.Undo).
 		Styler(func(s *styles.Style) {
-			s.SetState(!fn.HasSelection() || fn.Info.VCS == vcs.Untracked, states.Disabled)
+			s.SetEnabled(fn.HasSelection() && fn.Info.VCS != vcs.Untracked)
 		})
 	core.NewSeparator(m)
 
 	core.NewFuncButton(m).SetFunc(fn.diffVCSSelected).SetText(vcsLabelFunc(fn, "Diff VCS")).SetIcon(icons.Add).
 		Styler(func(s *styles.Style) {
-			s.SetState(!fn.HasSelection() || fn.Info.VCS == vcs.Untracked, states.Disabled)
+			s.SetEnabled(fn.HasSelection() && fn.Info.VCS != vcs.Untracked)
 		})
 	core.NewFuncButton(m).SetFunc(fn.logVCSSelected).SetText(vcsLabelFunc(fn, "Log VCS")).SetIcon(icons.List).
 		Styler(func(s *styles.Style) {
-			s.SetState(!fn.HasSelection() || fn.Info.VCS == vcs.Untracked, states.Disabled)
+			s.SetEnabled(fn.HasSelection() && fn.Info.VCS != vcs.Untracked)
 		})
 	core.NewFuncButton(m).SetFunc(fn.blameVCSSelected).SetText(vcsLabelFunc(fn, "Blame VCS")).SetIcon(icons.CreditScore).
 		Styler(func(s *styles.Style) {
-			s.SetState(!fn.HasSelection() || fn.Info.VCS == vcs.Untracked, states.Disabled)
+			s.SetEnabled(fn.HasSelection() && fn.Info.VCS != vcs.Untracked)
 		})
 }
 
@@ -136,6 +135,6 @@ func (fn *Node) contextMenu(m *core.Scene, pos image.Point) {
 
 	cb := fn.Events().Clipboard()
 	if cb != nil && sel && fn.canCopy() {
-		paste.SetState(cb.IsEmpty(), states.Disabled)
+		paste.SetEnabled(!cb.IsEmpty())
 	}
 }

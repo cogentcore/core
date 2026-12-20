@@ -45,10 +45,11 @@ func NewDevice(gpu *GPU) (*Device, error) {
 // It gets the Queue for this device.
 func NewComputeDevice(gpu *GPU) (*Device, error) {
 	// we only request max buffer sizes so compute can go as big as it needs to
-	limits := wgpu.DefaultLimits()
-	// Per https://github.com/cogentcore/core/issues/1362 -- this may cause issues on "downlevel"
-	// hardware, so we may need to detect that. OTOH it probably won't be useful for compute anyway,
-	// but we can just sort that out later
+	// the limits of the adapter, which it always supports, whereas the
+	// default limits (wgpu.DefaultLimits, which are those of the WebGPU
+	// spec) are not supported by downlevel adapters, such as in virtual
+	// machines (https://github.com/cogentcore/core/issues/1362)
+	limits := gpu.Limits
 	// note: on web / chromium / dawn, limited to 10: https://issues.chromium.org/issues/366151398?pli=1
 	limits.MaxStorageBuffersPerShaderStage = gpu.Limits.MaxStorageBuffersPerShaderStage
 	// fmt.Println("MaxStorageBuffersPerShaderStage:", gpu.Limits.MaxStorageBuffersPerShaderStage)

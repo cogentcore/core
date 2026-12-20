@@ -13,7 +13,7 @@ const FillRulesN FillRules = 4
 
 var _FillRulesValueMap = map[string]FillRules{`nonzero`: 0, `evenodd`: 1, `positive`: 2, `negative`: 3}
 
-var _FillRulesDescMap = map[FillRules]string{0: ``, 1: ``, 2: ``, 3: ``}
+var _FillRulesDocMap = map[FillRules]string{0: ``, 1: ``, 2: ``, 3: ``}
 
 var _FillRulesMap = map[FillRules]string{0: `nonzero`, 1: `evenodd`, 2: `positive`, 3: `negative`}
 
@@ -32,8 +32,8 @@ func (i FillRules) Int64() int64 { return int64(i) }
 // SetInt64 sets the FillRules value from an int64.
 func (i *FillRules) SetInt64(in int64) { *i = FillRules(in) }
 
-// Desc returns the description of the FillRules value.
-func (i FillRules) Desc() string { return enums.Desc(i, _FillRulesDescMap) }
+// Doc returns the description of the FillRules value.
+func (i FillRules) Doc() string { return enums.Doc(i, _FillRulesDocMap) }
 
 // FillRulesValues returns all possible values for the type FillRules.
 func FillRulesValues() []FillRules { return _FillRulesValues }
@@ -56,7 +56,7 @@ const VectorEffectsN VectorEffects = 2
 
 var _VectorEffectsValueMap = map[string]VectorEffects{`none`: 0, `non-scaling-stroke`: 1}
 
-var _VectorEffectsDescMap = map[VectorEffects]string{0: ``, 1: `VectorEffectNonScalingStroke means that the stroke width is not affected by transform properties`}
+var _VectorEffectsDocMap = map[VectorEffects]string{0: ``, 1: `VectorEffectNonScalingStroke means that the stroke width is not affected by transform properties`}
 
 var _VectorEffectsMap = map[VectorEffects]string{0: `none`, 1: `non-scaling-stroke`}
 
@@ -75,8 +75,8 @@ func (i VectorEffects) Int64() int64 { return int64(i) }
 // SetInt64 sets the VectorEffects value from an int64.
 func (i *VectorEffects) SetInt64(in int64) { *i = VectorEffects(in) }
 
-// Desc returns the description of the VectorEffects value.
-func (i VectorEffects) Desc() string { return enums.Desc(i, _VectorEffectsDescMap) }
+// Doc returns the description of the VectorEffects value.
+func (i VectorEffects) Doc() string { return enums.Doc(i, _VectorEffectsDocMap) }
 
 // VectorEffectsValues returns all possible values for the type VectorEffects.
 func VectorEffectsValues() []VectorEffects { return _VectorEffectsValues }
@@ -99,7 +99,7 @@ const CapsN Caps = 3
 
 var _CapsValueMap = map[string]Caps{`butt`: 0, `round`: 1, `square`: 2}
 
-var _CapsDescMap = map[Caps]string{0: `CapButt indicates to draw no line caps; it draws a line with the length of the specified length.`, 1: `CapRound indicates to draw a semicircle on each line end with a diameter of the stroke width.`, 2: `CapSquare indicates to draw a rectangle on each line end with a height of the stroke width and a width of half of the stroke width.`}
+var _CapsDocMap = map[Caps]string{0: `CapButt indicates to draw no line caps; it draws a line with the length of the specified length.`, 1: `CapRound indicates to draw a semicircle on each line end with a diameter of the stroke width.`, 2: `CapSquare indicates to draw a rectangle on each line end with a height of the stroke width and a width of half of the stroke width.`}
 
 var _CapsMap = map[Caps]string{0: `butt`, 1: `round`, 2: `square`}
 
@@ -116,8 +116,8 @@ func (i Caps) Int64() int64 { return int64(i) }
 // SetInt64 sets the Caps value from an int64.
 func (i *Caps) SetInt64(in int64) { *i = Caps(in) }
 
-// Desc returns the description of the Caps value.
-func (i Caps) Desc() string { return enums.Desc(i, _CapsDescMap) }
+// Doc returns the description of the Caps value.
+func (i Caps) Doc() string { return enums.Doc(i, _CapsDocMap) }
 
 // CapsValues returns all possible values for the type Caps.
 func CapsValues() []Caps { return _CapsValues }
@@ -138,7 +138,7 @@ const JoinsN Joins = 6
 
 var _JoinsValueMap = map[string]Joins{`miter`: 0, `miter-clip`: 1, `round`: 2, `bevel`: 3, `arcs`: 4, `arcs-clip`: 5}
 
-var _JoinsDescMap = map[Joins]string{0: ``, 1: ``, 2: ``, 3: ``, 4: ``, 5: ``}
+var _JoinsDocMap = map[Joins]string{0: ``, 1: ``, 2: ``, 3: ``, 4: ``, 5: ``}
 
 var _JoinsMap = map[Joins]string{0: `miter`, 1: `miter-clip`, 2: `round`, 3: `bevel`, 4: `arcs`, 5: `arcs-clip`}
 
@@ -155,8 +155,8 @@ func (i Joins) Int64() int64 { return int64(i) }
 // SetInt64 sets the Joins value from an int64.
 func (i *Joins) SetInt64(in int64) { *i = Joins(in) }
 
-// Desc returns the description of the Joins value.
-func (i Joins) Desc() string { return enums.Desc(i, _JoinsDescMap) }
+// Doc returns the description of the Joins value.
+func (i Joins) Doc() string { return enums.Doc(i, _JoinsDocMap) }
 
 // JoinsValues returns all possible values for the type Joins.
 func JoinsValues() []Joins { return _JoinsValues }

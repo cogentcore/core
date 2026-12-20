@@ -63,6 +63,8 @@ public class GoNativeActivity extends NativeActivity {
 
 	private native void setDarkMode(boolean dark);
 
+	private native void setLocaleFormats(String date, String time);
+
 	private native void scaled(float scaleFactor, float posX, float posY);
 
 	// notifyPermission sends whether notifications are allowed to Go,
@@ -457,6 +459,7 @@ public class GoNativeActivity extends NativeActivity {
 		// when the window has its views
 		boolean dark = isDark(getResources().getConfiguration());
 		setDarkMode(dark);
+		updateLocaleFormats();
 		super.onCreate(savedInstanceState);
 		setupEntry();
 		updateSystemBars(dark);
@@ -565,6 +568,23 @@ public class GoNativeActivity extends NativeActivity {
 		boolean dark = isDark(config);
 		setDarkMode(dark);
 		updateSystemBars(dark);
+		updateLocaleFormats();
+	}
+
+	// updateLocaleFormats sends the patterns of the date and time formats
+	// of the user to Go, which include the 24-hour clock setting.
+	protected void updateLocaleFormats() {
+		String date = "";
+		String time = "";
+		java.text.DateFormat df = android.text.format.DateFormat.getDateFormat(this);
+		if (df instanceof java.text.SimpleDateFormat) {
+			date = ((java.text.SimpleDateFormat) df).toPattern();
+		}
+		java.text.DateFormat tf = android.text.format.DateFormat.getTimeFormat(this);
+		if (tf instanceof java.text.SimpleDateFormat) {
+			time = ((java.text.SimpleDateFormat) tf).toPattern();
+		}
+		setLocaleFormats(date, time);
 	}
 
 	// isDark returns whether the given configuration is in dark mode.

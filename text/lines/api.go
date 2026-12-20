@@ -790,6 +790,24 @@ func (ls *Lines) MoveBackwardWord(pos textpos.Pos, steps int) textpos.Pos {
 	return ls.moveBackwardWord(pos, steps)
 }
 
+// MoveForwardWordPart moves given source position forward given number of
+// word part steps: parts of camelCase and snake_case words, and other
+// words (see [textpos.ForwardWordPart]).
+func (ls *Lines) MoveForwardWordPart(pos textpos.Pos, steps int) textpos.Pos {
+	ls.Lock()
+	defer ls.Unlock()
+	return ls.moveForwardWordPart(pos, steps)
+}
+
+// MoveBackwardWordPart moves given source position backward given number of
+// word part steps: parts of camelCase and snake_case words, and other
+// words (see [textpos.BackwardWordPart]).
+func (ls *Lines) MoveBackwardWordPart(pos textpos.Pos, steps int) textpos.Pos {
+	ls.Lock()
+	defer ls.Unlock()
+	return ls.moveBackwardWordPart(pos, steps)
+}
+
 // MoveDown moves given source position down given number of display line steps,
 // always attempting to use the given column position if the line is long enough.
 // The column is in cells (see [Lines.ViewCell]).

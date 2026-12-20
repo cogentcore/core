@@ -456,7 +456,7 @@ func (c *Controls) SetShown(shown bool) {
 	if c.audio && !shown {
 		return // (always shown)
 	}
-	if c.This == nil || c.StateIs(states.Invisible) == !shown {
+	if c.This == nil || c.StateIs(states.Displayable) == shown {
 		return
 	}
 	if !shown && c.ContainsFocus() {
@@ -464,7 +464,7 @@ func (c *Controls) SetShown(shown bool) {
 		// clicked), which keys do not reach once it is hidden
 		c.target.AsWidget().SetFocusQuiet()
 	}
-	c.SetState(!shown, states.Invisible)
+	c.SetState(shown, states.Displayable)
 	c.NeedsRender()
 	if c.target != nil {
 		c.target.AsWidget().NeedsRender()
@@ -473,5 +473,5 @@ func (c *Controls) SetShown(shown bool) {
 
 // IsShown returns whether the controls are shown.
 func (c *Controls) IsShown() bool {
-	return !c.StateIs(states.Invisible)
+	return c.StateIs(states.Displayable)
 }

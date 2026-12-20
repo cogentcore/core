@@ -31,8 +31,8 @@ type Completion struct {
 	// Icon is the icon to render in core for the completion item.
 	Icon icons.Icon
 
-	// Desc is extra description information used in tooltips in core.
-	Desc string
+	// Doc is extra description information used in tooltips in core.
+	Doc string
 }
 
 // Completions is a full list (slice) of completion options

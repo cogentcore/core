@@ -52,6 +52,14 @@ type Screen struct {
 	// On OS-X, it is backingScaleFactor = 2.0 on "retina"
 	DevicePixelRatio float32
 
+	// WindowScale is the number of pixels in a unit of the window manager,
+	// in which the [Screen.Geometry] and the sizes and positions of windows
+	// are: the DevicePixelRatio on macOS, where these are in points, but 1
+	// on Windows, where they are in pixels, and the DevicePixelRatio only
+	// scales the content (as a display scaling of 150%). If it is 0, it is
+	// taken to be the DevicePixelRatio (see [Screen.WindowPixelRatio]).
+	WindowScale float32
+
 	// PixelSize is the number of actual pixels in the screen
 	// (raw display dots), computed as Size * DevicePixelRatio
 	PixelSize image.Point
@@ -164,19 +172,33 @@ func (sc *Screen) UpdatePhysicalDPI() {
 // (where DevicePixelRatio is ignored) converted to pixel units --
 // i.e., multiply by DevicePixelRatio
 func (sc *Screen) WindowSizeToPixels(sz image.Point) image.Point {
+	r := sc.WindowPixelRatio()
 	var psz image.Point
-	psz.X = int(float32(sz.X) * sc.DevicePixelRatio)
-	psz.Y = int(float32(sz.Y) * sc.DevicePixelRatio)
+	psz.X = int(float32(sz.X) * r)
+	psz.Y = int(float32(sz.Y) * r)
 	return psz
+}
+
+// WindowPixelRatio returns the number of pixels in a unit of the window
+// manager: [Screen.WindowScale], or the DevicePixelRatio if it is 0, or 1.
+func (sc *Screen) WindowPixelRatio() float32 {
+	if sc.WindowScale > 0 {
+		return sc.WindowScale
+	}
+	if sc.DevicePixelRatio > 0 {
+		return sc.DevicePixelRatio
+	}
+	return 1
 }
 
 // WindowSizeFromPixels returns window manager size units
 // (where DevicePixelRatio is ignored) converted from pixel units --
 // i.e., divide by DevicePixelRatio
 func (sc *Screen) WindowSizeFromPixels(sz image.Point) image.Point {
+	r := sc.WindowPixelRatio()
 	var wsz image.Point
-	wsz.X = int(float32(sz.X) / sc.DevicePixelRatio)
-	wsz.Y = int(float32(sz.Y) / sc.DevicePixelRatio)
+	wsz.X = int(float32(sz.X) / r)
+	wsz.Y = int(float32(sz.Y) / r)
 	return wsz
 }
 

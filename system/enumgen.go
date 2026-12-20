@@ -15,7 +15,7 @@ const PlatformsN Platforms = 7
 
 var _PlatformsValueMap = map[string]Platforms{`MacOS`: 0, `Linux`: 1, `Windows`: 2, `IOS`: 3, `Android`: 4, `Web`: 5, `Offscreen`: 6}
 
-var _PlatformsDescMap = map[Platforms]string{0: `MacOS is a macOS computer (aka Darwin). It is a multi-window desktop platform.`, 1: `Linux is a Linux computer. It is a multi-window desktop platform.`, 2: `Windows is a Microsoft Windows computer. It is a multi-window desktop platform.`, 3: `IOS is an Apple iOS or iPadOS mobile phone or iPad. It is a single-window mobile platform.`, 4: `Android is an Android mobile phone or tablet. It is a single-window mobile platform.`, 5: `Web is a web browser running the app through WASM. It is a single-window &#34;mobile&#34; platform.`, 6: `Offscreen is an offscreen driver typically used for testing, specified using the &#34;offscreen&#34; build tag. It is automatically enabled when testing. It is a multi-window but single-screen platform.`}
+var _PlatformsDocMap = map[Platforms]string{0: `MacOS is a macOS computer (aka Darwin). It is a multi-window desktop platform.`, 1: `Linux is a Linux computer. It is a multi-window desktop platform.`, 2: `Windows is a Microsoft Windows computer. It is a multi-window desktop platform.`, 3: `IOS is an Apple iOS or iPadOS mobile phone or iPad. It is a single-window mobile platform.`, 4: `Android is an Android mobile phone or tablet. It is a single-window mobile platform.`, 5: `Web is a web browser running the app through WASM. It is a single-window &#34;mobile&#34; platform.`, 6: `Offscreen is an offscreen driver typically used for testing, specified using the &#34;offscreen&#34; build tag. It is automatically enabled when testing. It is a multi-window but single-screen platform.`}
 
 var _PlatformsMap = map[Platforms]string{0: `MacOS`, 1: `Linux`, 2: `Windows`, 3: `IOS`, 4: `Android`, 5: `Web`, 6: `Offscreen`}
 
@@ -34,8 +34,8 @@ func (i Platforms) Int64() int64 { return int64(i) }
 // SetInt64 sets the Platforms value from an int64.
 func (i *Platforms) SetInt64(in int64) { *i = Platforms(in) }
 
-// Desc returns the description of the Platforms value.
-func (i Platforms) Desc() string { return enums.Desc(i, _PlatformsDescMap) }
+// Doc returns the description of the Platforms value.
+func (i Platforms) Doc() string { return enums.Doc(i, _PlatformsDocMap) }
 
 // PlatformsValues returns all possible values for the type Platforms.
 func PlatformsValues() []Platforms { return _PlatformsValues }
@@ -58,7 +58,7 @@ const ScreenOrientationN ScreenOrientation = 3
 
 var _ScreenOrientationValueMap = map[string]ScreenOrientation{`OrientationUnknown`: 0, `Portrait`: 1, `Landscape`: 2}
 
-var _ScreenOrientationDescMap = map[ScreenOrientation]string{0: `OrientationUnknown means device orientation cannot be determined. Equivalent on Android to Configuration.ORIENTATION_UNKNOWN and on iOS to: UIDeviceOrientationUnknown UIDeviceOrientationFaceUp UIDeviceOrientationFaceDown`, 1: `Portrait is a device oriented so it is tall and thin. Equivalent on Android to Configuration.ORIENTATION_PORTRAIT and on iOS to: UIDeviceOrientationPortrait UIDeviceOrientationPortraitUpsideDown`, 2: `Landscape is a device oriented so it is short and wide. Equivalent on Android to Configuration.ORIENTATION_LANDSCAPE and on iOS to: UIDeviceOrientationLandscapeLeft UIDeviceOrientationLandscapeRight`}
+var _ScreenOrientationDocMap = map[ScreenOrientation]string{0: `OrientationUnknown means device orientation cannot be determined. Equivalent on Android to Configuration.ORIENTATION_UNKNOWN and on iOS to: UIDeviceOrientationUnknown UIDeviceOrientationFaceUp UIDeviceOrientationFaceDown`, 1: `Portrait is a device oriented so it is tall and thin. Equivalent on Android to Configuration.ORIENTATION_PORTRAIT and on iOS to: UIDeviceOrientationPortrait UIDeviceOrientationPortraitUpsideDown`, 2: `Landscape is a device oriented so it is short and wide. Equivalent on Android to Configuration.ORIENTATION_LANDSCAPE and on iOS to: UIDeviceOrientationLandscapeLeft UIDeviceOrientationLandscapeRight`}
 
 var _ScreenOrientationMap = map[ScreenOrientation]string{0: `OrientationUnknown`, 1: `Portrait`, 2: `Landscape`}
 
@@ -77,8 +77,8 @@ func (i ScreenOrientation) Int64() int64 { return int64(i) }
 // SetInt64 sets the ScreenOrientation value from an int64.
 func (i *ScreenOrientation) SetInt64(in int64) { *i = ScreenOrientation(in) }
 
-// Desc returns the description of the ScreenOrientation value.
-func (i ScreenOrientation) Desc() string { return enums.Desc(i, _ScreenOrientationDescMap) }
+// Doc returns the description of the ScreenOrientation value.
+func (i ScreenOrientation) Doc() string { return enums.Doc(i, _ScreenOrientationDocMap) }
 
 // ScreenOrientationValues returns all possible values for the type ScreenOrientation.
 func ScreenOrientationValues() []ScreenOrientation { return _ScreenOrientationValues }
@@ -101,7 +101,7 @@ const WindowFlagsN WindowFlags = 8
 
 var _WindowFlagsValueMap = map[string]WindowFlags{`Dialog`: 0, `Modal`: 1, `Tool`: 2, `Maximized`: 3, `Fullscreen`: 4, `FixedSize`: 5, `Minimized`: 6, `Focused`: 7}
 
-var _WindowFlagsDescMap = map[WindowFlags]string{0: `Dialog indicates that this is a temporary, pop-up window.`, 1: `Modal indicates that this dialog window blocks events going to other windows until it is closed.`, 2: `Tool indicates that this is a floating tool window that has minimized window decoration.`, 3: `Maximized indicates a window that occupies the entire screen, but still has window decorations.`, 4: `Fullscreen indicates a fullscreen window attached to a monitor. This results in no window decorations.`, 5: `FixedSize indicates a window that cannot be resized.`, 6: `Minimized indicates a window reduced to an icon, or otherwise no longer visible or active. Otherwise, the window should be assumed to be visible.`, 7: `Focused indicates that the window has the focus.`}
+var _WindowFlagsDocMap = map[WindowFlags]string{0: `Dialog indicates that this is a temporary, pop-up window.`, 1: `Modal indicates that this dialog window blocks events going to other windows until it is closed.`, 2: `Tool indicates that this is a floating tool window that has minimized window decoration.`, 3: `Maximized indicates a window that occupies the entire screen, but still has window decorations.`, 4: `Fullscreen indicates a fullscreen window attached to a monitor. This results in no window decorations.`, 5: `FixedSize indicates a window that cannot be resized.`, 6: `Minimized indicates a window reduced to an icon, or otherwise no longer visible or active. Otherwise, the window should be assumed to be visible.`, 7: `Focused indicates that the window has the focus.`}
 
 var _WindowFlagsMap = map[WindowFlags]string{0: `Dialog`, 1: `Modal`, 2: `Tool`, 3: `Maximized`, 4: `Fullscreen`, 5: `FixedSize`, 6: `Minimized`, 7: `Focused`}
 
@@ -130,8 +130,8 @@ func (i WindowFlags) Int64() int64 { return int64(i) }
 // SetInt64 sets the WindowFlags value from an int64.
 func (i *WindowFlags) SetInt64(in int64) { *i = WindowFlags(in) }
 
-// Desc returns the description of the WindowFlags value.
-func (i WindowFlags) Desc() string { return enums.Desc(i, _WindowFlagsDescMap) }
+// Doc returns the description of the WindowFlags value.
+func (i WindowFlags) Doc() string { return enums.Doc(i, _WindowFlagsDocMap) }
 
 // WindowFlagsValues returns all possible values for the type WindowFlags.
 func WindowFlagsValues() []WindowFlags { return _WindowFlagsValues }

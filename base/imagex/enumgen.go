@@ -13,7 +13,7 @@ const FormatsN Formats = 7
 
 var _FormatsValueMap = map[string]Formats{`None`: 0, `PNG`: 1, `JPEG`: 2, `GIF`: 3, `TIFF`: 4, `BMP`: 5, `WebP`: 6}
 
-var _FormatsDescMap = map[Formats]string{0: ``, 1: ``, 2: ``, 3: ``, 4: ``, 5: ``, 6: ``}
+var _FormatsDocMap = map[Formats]string{0: ``, 1: ``, 2: ``, 3: ``, 4: ``, 5: ``, 6: ``}
 
 var _FormatsMap = map[Formats]string{0: `None`, 1: `PNG`, 2: `JPEG`, 3: `GIF`, 4: `TIFF`, 5: `BMP`, 6: `WebP`}
 
@@ -32,8 +32,8 @@ func (i Formats) Int64() int64 { return int64(i) }
 // SetInt64 sets the Formats value from an int64.
 func (i *Formats) SetInt64(in int64) { *i = Formats(in) }
 
-// Desc returns the description of the Formats value.
-func (i Formats) Desc() string { return enums.Desc(i, _FormatsDescMap) }
+// Doc returns the description of the Formats value.
+func (i Formats) Doc() string { return enums.Doc(i, _FormatsDocMap) }
 
 // FormatsValues returns all possible values for the type Formats.
 func FormatsValues() []Formats { return _FormatsValues }

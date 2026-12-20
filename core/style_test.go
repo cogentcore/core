@@ -106,24 +106,24 @@ func TestDisplayNoneToggled(t *testing.T) {
 	other.Styler(func(s *styles.Style) {
 		s.Min.Set(units.Dp(100), units.Dp(50))
 	})
-	other.SetState(true, states.Invisible)
+	other.SetState(false, states.Displayable)
 	RenderImage(b, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		assert.True(t, fr.StateIs(states.Invisible))
+		assert.False(t, fr.StateIs(states.Displayable))
 		hidden = false
 		b.Update()
 	}, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		assert.False(t, fr.StateIs(states.Invisible), "shown again")
+		assert.True(t, fr.StateIs(states.Displayable), "shown again")
 		assert.Greater(t, fr.Geom.Size.Actual.Total.Y, float32(0), "laid out")
-		assert.True(t, other.StateIs(states.Invisible), "invisible otherwise")
+		assert.False(t, other.StateIs(states.Displayable), "invisible otherwise")
 		hidden = true
 		b.Update()
 	}, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		assert.True(t, fr.StateIs(states.Invisible), "hidden again")
+		assert.False(t, fr.StateIs(states.Displayable), "hidden again")
 	})
 }

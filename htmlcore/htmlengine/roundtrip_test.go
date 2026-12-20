@@ -182,7 +182,7 @@ func roundTripPage1(file, name, outDir, css string) *rtResult {
 	for _, d := range diffs[:min(len(diffs), 5)] {
 		cb, rb := coreBoxes[d.fid], rtBoxes[d.fid]
 		res.Worst = append(res.Worst, fmt.Sprintf("%d %s %s: core %.0f,%.0f %.0fx%.0f round trip %.0f,%.0f %.0fx%.0f",
-			d.fid, fd.Tag[d.fid], fd.Desc[d.fid], cb.X, cb.Y, cb.W, cb.H, rb.X, rb.Y, rb.W, rb.H))
+			d.fid, fd.Tag[d.fid], fd.Doc[d.fid], cb.X, cb.Y, cb.W, cb.H, rb.X, rb.Y, rb.W, rb.H))
 	}
 	return res
 }

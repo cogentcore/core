@@ -70,13 +70,20 @@ type Base struct { //types:add -setters
 
 	// boxTransform is the Transform applied to the bounding Box,
 	// only for [Units] == [ObjectBoundingBox].
-	boxTransform math32.Matrix2 `set:"-"`
+	boxTransform math32.Matrix2
 
 	// stopsRGB are the computed RGB stops for blend types other than RGB
-	stopsRGB []Stop `set:"-"`
+	stopsRGB []Stop
 
 	// stopsRGBSrc are the source Stops when StopsRGB were last computed
-	stopsRGBSrc []Stop `set:"-"`
+	stopsRGBSrc []Stop
+
+	// placed is whether the gradient is placed in [Base.Box] with
+	// [Base.placedTransform] (see [Place]), which its Update keeps.
+	placed bool
+
+	// placedTransform is the object transform of a placed gradient.
+	placedTransform math32.Matrix2
 }
 
 // Stop represents a single stop in a gradient
@@ -198,6 +205,43 @@ func CopyOf(g Gradient) Gradient {
 		res = g.CopyGradient()
 	}
 	return res
+}
+
+// Place returns a copy of the given gradient that is placed in the given
+// box with the given object transform, as given to Update, which all of its
+// later Update calls keep, setting only its opacity. This is used for the
+// background of an element, which the elements in it draw where it is
+// (instead of the whole gradient in their own boxes), and which several
+// draws of the element at different places (rendered later) do not change.
+// A gradient that cannot be copied is returned as it is.
+func Place(g Gradient, box math32.Box2, objTransform math32.Matrix2) Gradient {
+	cp := CopyOf(g)
+	if cp == nil {
+		return g
+	}
+	cb := cp.AsBase()
+	cb.placed = false
+	cp.Update(cb.Opacity, box, objTransform)
+	cb.placed = true
+	cb.placedTransform = objTransform
+	return cp
+}
+
+// PlaceLike returns a copy of the given gradient that is placed where the
+// given placed gradient is (see [Place]), as for a variant of the background
+// of an element (with a state layer or opacity applied) in an element in it.
+// If like is not placed, g is returned as it is.
+func PlaceLike(g, like Gradient) Gradient {
+	lb := like.AsBase()
+	if !lb.placed {
+		return g
+	}
+	return Place(g, lb.Box, lb.placedTransform)
+}
+
+// IsPlaced returns whether the given gradient is placed (see [Place]).
+func IsPlaced(g Gradient) bool {
+	return g.AsBase().placed
 }
 
 // Copier is a [Gradient] of another type than [Linear] and [Radial] (as

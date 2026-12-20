@@ -74,6 +74,14 @@ func (fr *Frame) childrenIntrinsicWidths() (minw, prefw float32) {
 			return kwb.Geom.Size.minWidth, kwb.Geom.Size.prefWidth
 		}
 		return 0, 0
+	case s.AutoColumns(): // one column at its narrowest
+		_, prefw = fr.gridIntrinsicWidths()
+		minw = s.ColumnMin.Dots
+		fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
+			minw = max(minw, cwb.Geom.Size.minWidth)
+			return tree.Continue
+		})
+		return minw, prefw
 	case s.Display == styles.Grid:
 		return fr.gridIntrinsicWidths()
 	case s.Display != styles.Flex:

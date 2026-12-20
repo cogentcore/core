@@ -13,7 +13,7 @@ const dirFlagsN dirFlags = 1
 
 var _dirFlagsValueMap = map[string]dirFlags{`IsOpen`: 0}
 
-var _dirFlagsDescMap = map[dirFlags]string{0: `dirIsOpen means directory is open -- else closed`}
+var _dirFlagsDocMap = map[dirFlags]string{0: `dirIsOpen means directory is open -- else closed`}
 
 var _dirFlagsMap = map[dirFlags]string{0: `IsOpen`}
 
@@ -42,8 +42,8 @@ func (i dirFlags) Int64() int64 { return int64(i) }
 // SetInt64 sets the dirFlags value from an int64.
 func (i *dirFlags) SetInt64(in int64) { *i = dirFlags(in) }
 
-// Desc returns the description of the dirFlags value.
-func (i dirFlags) Desc() string { return enums.Desc(i, _dirFlagsDescMap) }
+// Doc returns the description of the dirFlags value.
+func (i dirFlags) Doc() string { return enums.Doc(i, _dirFlagsDocMap) }
 
 // dirFlagsValues returns all possible values for the type dirFlags.
 func dirFlagsValues() []dirFlags { return _dirFlagsValues }

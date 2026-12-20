@@ -1090,3 +1090,32 @@ func testTableScrollCellLayout(t *testing.T, width float32) {
 		}
 	}))
 }
+
+// TestTableMaxWidthsFilled tests that the string columns of a table whose
+// slice is filled after it is set (as the files of a file picker) are as
+// wide as their longest strings (#954).
+func TestTableMaxWidthsFilled(t *testing.T) {
+	type file struct {
+		Name string `width:"10"`
+		Size int
+	}
+	var files []file
+	b := NewBody()
+	tb := NewTable(b).SetSlice(&files)
+	RenderImage(b, Locked(b, func() {
+		files = append(files, file{Name: "a_file_name_that_is_much_longer_than_ten_chars.txt", Size: 1})
+		tb.Update()
+		assert.Equal(t, 50, tb.colMaxWidths[0])
+	}), Locked(b, func() {
+		var name *TextField
+		tb.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {
+			if tx, ok := cw.(*TextField); ok && tx.Text() == files[0].Name {
+				name = tx
+			}
+			return name == nil
+		})
+		if assert.NotNil(t, name) {
+			assert.Greater(t, name.Geom.Size.Actual.Content.X, 30*name.Styles.Font.Size.Dots/2, "wider than 10 chars")
+		}
+	}))
+}

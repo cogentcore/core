@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
-	"runtime/debug"
 	"slices"
 	"strconv"
 	"strings"
@@ -54,19 +53,8 @@ func usage[T any](opts *Options, cfg T, cmd string, cmds ...*Cmd[T]) string {
 		}
 	}
 
-	if bi, ok := debug.ReadBuildInfo(); ok {
-		revision, time := "dev", "unknown"
-		for _, set := range bi.Settings {
-			if set.Key == "vcs.revision" {
-				revision = set.Value
-			}
-			if set.Key == "vcs.time" {
-				time = set.Value
-			}
-		}
-		b.WriteString(logx.TitleColor("Version: "))
-		fmt.Fprintf(&b, "%s (%s)\n\n", revision, time)
-	}
+	b.WriteString(logx.TitleColor("Version: "))
+	b.WriteString(Version() + "\n\n")
 
 	fs := &fields{}
 	addFields(cfg, fs, cmd)
@@ -202,6 +190,14 @@ outer:
 		b.WriteString(indent)
 		b.WriteString(indent)
 		b.WriteString("Help shows usage information for a command\n")
+		if !slices.ContainsFunc(cmds, func(c *Cmd[T]) bool { return c.Name == "version" }) {
+			b.WriteString(indent)
+			b.WriteString(logx.CmdColor("version"))
+			b.WriteString("\n")
+			b.WriteString(indent)
+			b.WriteString(indent)
+			b.WriteString("Version shows the version of this program\n")
+		}
 	}
 
 	for _, c := range acmds {

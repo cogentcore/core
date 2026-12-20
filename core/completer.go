@@ -170,7 +170,7 @@ func (c *Complete) showMatches(ctx Widget, pos image.Point, md complete.Matches)
 		// the text of a completion is plain text, not markup (as the <...>
 		// of an email address, or of a Go channel type)
 		mi := NewButton(sc).SetText(html.EscapeString(text)).SetIcon(icons.Icon(icon))
-		mi.SetTooltip(cmp.Desc)
+		mi.SetTooltip(cmp.Doc)
 		mi.OnClick(func(e events.Event) {
 			c.complete(cmp.Text)
 		})

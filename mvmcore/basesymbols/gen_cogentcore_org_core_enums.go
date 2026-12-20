@@ -71,18 +71,18 @@ func BitIndexStringExtended[T, E BitFlagConstraint](i T, m map[T]string) string 
 	return E(i).BitIndexString()
 }
 
-func Desc[T EnumConstraint](i T, descMap map[T]string) string {
-	if str, ok := descMap[i]; ok {
+func Doc[T EnumConstraint](i T, docMap map[T]string) string {
+	if str, ok := docMap[i]; ok {
 		return str
 	}
 	return i.String()
 }
 
-func DescExtended[T, E EnumConstraint](i T, descMap map[T]string) string {
-	if str, ok := descMap[i]; ok {
+func DocExtended[T, E EnumConstraint](i T, docMap map[T]string) string {
+	if str, ok := docMap[i]; ok {
 		return str
 	}
-	return E(i).Desc()
+	return E(i).Doc()
 }
 
 type EnumConstraint interface {

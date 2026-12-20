@@ -12,6 +12,10 @@ The `js` platform installs GoScript and [bun](https://bun.sh) automatically if t
 
 Note: `core run wasm` and `core run js` are mainly used for serving an app locally for testing; to deploy an app on the web, you can use `core build wasm` or `core build js` and a static site host (here is an [example](https://github.com/cogentcore/cogentcore.github.io/blob/main/.github/workflows/core.yml) using GitHub Pages).
 
+## Getting data from a server
+
+An app on the web is a set of static files, but it can get data from any server, with `net/http` as on other platforms: you host the app on a static site host and run your own server for the data, which keeps private data on that server. The server must allow requests from the origin of the app with [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS). The [backend example](https://github.com/cogentcore/core/tree/main/examples/backend) has a server that serves the public columns of a CSV file and an app that shows them in a [[table]], updated when the file changes.
+
 ## Web index preview page
 
 When building for web, the `core` tool generates an `index.html` file that loads the app. While the app is loading, it shows a preview of the app, which is automatically pre-rendered as HTML at build time. This preview is also what search engines and social media sites see.

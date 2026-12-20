@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+	"sync/atomic"
 
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/events/key"
@@ -33,8 +34,21 @@ type App struct {
 	Mu sync.Mutex `display:"-"`
 
 	// MainQueue is the queue of functions to call on the main loop.
-	// To add to it, use [App.RunOnMain].
+	// To add to it, use [App.RunOnMain]. It is made once, by
+	// [App.InitMainQueue], before it is first used, as the windows can
+	// run functions on the main thread before the main loop starts.
 	MainQueue chan FuncRun `display:"-"`
+
+	// mainQueueOnce makes MainQueue once (see [App.InitMainQueue]).
+	mainQueueOnce sync.Once
+
+	// MainRunning is whether the main loop is running.
+	MainRunning atomic.Bool `display:"-"`
+
+	// OnMainThread, if set, returns whether the calling goroutine is on
+	// the main thread, on which [App.RunOnMain] runs a function directly.
+	// Otherwise, it runs a function directly only before the main loop runs.
+	OnMainThread func() bool `display:"-"`
 
 	// MainDone is a channel on which is a signal is sent when the main
 	// loop of the app should be terminated.
@@ -85,8 +99,16 @@ func (a *App) InitMainDone() {
 	})
 }
 
+// InitMainQueue makes [App.MainQueue] if it has not been made yet.
+func (a *App) InitMainQueue() {
+	a.mainQueueOnce.Do(func() {
+		a.MainQueue = make(chan FuncRun)
+	})
+}
+
 func (a *App) MainLoop() {
-	a.MainQueue = make(chan FuncRun)
+	a.InitMainQueue()
+	a.MainRunning.Store(true)
 	a.InitMainDone()
 	for {
 		select {
@@ -102,8 +124,17 @@ func (a *App) MainLoop() {
 }
 
 // RunOnMain runs the given function on the main thread
+// A function called from another goroutine before the main loop runs
+// waits for it, so that it never runs off the main thread, if
+// [App.OnMainThread] is set (#1467).
 func (a *App) RunOnMain(f func()) {
-	if a.MainQueue == nil {
+	a.InitMainQueue()
+	if a.OnMainThread != nil {
+		if a.OnMainThread() {
+			f()
+			return
+		}
+	} else if !a.MainRunning.Load() {
 		f()
 		return
 	}
@@ -138,6 +169,12 @@ func (a *App) SystemInfo() string {
 
 func (a *App) SystemLocale() system.Locale {
 	return system.Locale(errors.Log1(locale.GetLocale()))
+}
+
+// LocaleFormats returns the default formats for the region of the
+// [App.SystemLocale], by default (see [system.DefaultLocaleFormats]).
+func (a *App) LocaleFormats() system.LocaleFormats {
+	return system.DefaultLocaleFormats(a.This.SystemLocale())
 }
 
 func (a *App) Name() string {

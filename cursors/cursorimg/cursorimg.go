@@ -12,6 +12,7 @@ import (
 	"image/draw"
 	_ "image/png"
 	"sync"
+	"time"
 
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/colors/gradient"
@@ -25,13 +26,43 @@ import (
 // Cursor represents a cached rendered cursor, with the [image.Image]
 // of the cursor and its hotspot.
 type Cursor struct {
-	// The cached image of the cursor.
+	// The cached image of the cursor, which is the first of its Frames
+	// for an animated cursor.
 	Image image.Image
+
+	// Frames are the images of an animated cursor (see [Animations]),
+	// which are shown in turn, each for [FrameDuration], or nil.
+	Frames []image.Image
+
 	// The size of the cursor.
 	Size int
 	// The hotspot is expressed in terms of raw cursor pixels.
 	Hotspot image.Point
 }
+
+// animation is the animation of a cursor, in which a group of its SVG
+// rotates around a center by a full turn over its frames.
+type animation struct {
+	// transform is the transform of the SVG group that rotates, which is
+	// preceded by the rotation.
+	transform string
+
+	// cx, cy are the center of the rotation, in the coordinates of the group.
+	cx, cy float32
+}
+
+// Animations are the cursors that are animated, which spin.
+var Animations = map[enums.Enum]animation{
+	cursors.Wait:     {transform: `translate(6 6)`, cx: 16.5, cy: 16.5},
+	cursors.Progress: {transform: `translate(1 14)`, cx: 10, cy: 23},
+}
+
+// NumFrames is the number of frames of an animated cursor.
+const NumFrames = 12
+
+// FrameDuration is the duration of each frame of an animated cursor,
+// for a full turn in a second.
+const FrameDuration = time.Second / NumFrames
 
 // Cursors contains all of the cached rendered cursors, specified first
 // by cursor enum and then by size.
@@ -85,14 +116,41 @@ func Get(cursor enums.Enum, size int) (*Cursor, error) {
 		hot = image.Pt(128, 128)
 	}
 
-	sv := svg.NewSVG(math32.Vec2(float32(size), float32(size)))
 	b, err := cursors.SVG(name)
 	if err != nil {
 		return nil, err
 	}
-	err = sv.ReadXML(bytes.NewReader(b))
-	if err != nil {
-		return nil, fmt.Errorf("error opening SVG file for cursor %q: %w", name, err)
+	c := &Cursor{
+		Size:    size,
+		Hotspot: hot.Mul(size).Div(256),
+	}
+	an, animated := Animations[cursor]
+	if !animated {
+		if c.Image, err = render(b, size); err != nil {
+			return nil, fmt.Errorf("error opening SVG file for cursor %q: %w", name, err)
+		}
+		sm[size] = c
+		return c, nil
+	}
+	for i := range NumFrames {
+		rot := fmt.Sprintf("rotate(%g %g %g) ", float32(i)*360/NumFrames, an.cx, an.cy)
+		fb := bytes.Replace(b, []byte(an.transform), []byte(rot+an.transform), 1)
+		img, err := render(fb, size)
+		if err != nil {
+			return nil, fmt.Errorf("error opening SVG file for cursor %q: %w", name, err)
+		}
+		c.Frames = append(c.Frames, img)
+	}
+	c.Image = c.Frames[0]
+	sm[size] = c
+	return c, nil
+}
+
+// render renders the given SVG of a cursor at the given size, with a shadow.
+func render(b []byte, size int) (image.Image, error) {
+	sv := svg.NewSVG(math32.Vec2(float32(size), float32(size)))
+	if err := sv.ReadXML(bytes.NewReader(b)); err != nil {
+		return nil, err
 	}
 	img := sv.RenderImage()
 
@@ -104,12 +162,5 @@ func Get(cursor enums.Enum, size int) (*Cursor, error) {
 	draw.DrawMask(shadow, shadow.Bounds(), gradient.ApplyOpacity(colors.Scheme.Shadow, 0.25), image.Point{}, img, image.Point{}, draw.Src)
 	shadow = pimage.GaussianBlur(shadow, float64(blurRadius))
 	draw.Draw(shadow, shadow.Bounds(), img, image.Point{}, draw.Over)
-
-	c := &Cursor{
-		Image:   shadow,
-		Size:    size,
-		Hotspot: hot.Mul(size).Div(256),
-	}
-	sm[size] = c
-	return c, nil
+	return shadow, nil
 }

@@ -752,6 +752,31 @@ func newEditTextField(text string) (*Body, *TextField) {
 	return b, tf
 }
 
+// TestTextFieldWordPartMoves tests moving the cursor and deleting by the
+// parts of camelCase and snake_case words (#667).
+func TestTextFieldWordPartMoves(t *testing.T) {
+	b, tf := newEditTextField("tf.layoutCurrent(HTTPServer)")
+	AssertRender(t, b, "text-field/word-part-moves", Locked(b, func() {
+		tf.SetFocus()
+		SendKeyFunction(tf, keymap.Home)
+		var stops []int
+		for range 6 {
+			SendKeyFunction(tf, keymap.WordPartRight)
+			stops = append(stops, tf.CursorPos())
+		}
+		assert.Equal(t, []int{2, 9, 16, 21, 27, 28}, stops)
+		SendKeyFunction(tf, keymap.WordPartLeft)
+		assert.Equal(t, 21, tf.CursorPos())
+		tf.cursorDeleteWordPart(1) // not bound to a key on all platforms
+		assert.Equal(t, "tf.layoutCurrent(HTTP)", string(tf.editText))
+		SendKeyFunction(tf, keymap.WordPartLeft)
+		SendKeyFunction(tf, keymap.WordPartLeft)
+		SendKeyFunction(tf, keymap.BackspaceWordPart)
+		assert.Equal(t, "tf.Current(HTTP)", string(tf.editText))
+		assert.Equal(t, 3, tf.CursorPos())
+	}))
+}
+
 // TestTextFieldWordMoves tests moving the cursor by words, and to the
 // start and end, with the keyboard.
 func TestTextFieldWordMoves(t *testing.T) {
@@ -765,13 +790,14 @@ func TestTextFieldWordMoves(t *testing.T) {
 		SendKeyFunction(tf, keymap.WordRight)
 		assert.Equal(t, 7, tf.CursorPos())
 		SendKeyFunction(tf, keymap.WordLeft)
-		assert.Equal(t, 3, tf.CursorPos(), "word left stops at the space before the word")
-		SendKeyFunction(tf, keymap.End)
-		assert.Equal(t, 13, tf.CursorPos())
+		assert.Equal(t, 4, tf.CursorPos(), "word left goes to the start of the word")
+		SendKeyFunction(tf, keymap.WordRight)
+		SendKeyFunction(tf, keymap.WordRight)
+		assert.Equal(t, 13, tf.CursorPos(), "word right reaches the end of the text")
 		SendKeyFunction(tf, keymap.WordLeft)
-		assert.Equal(t, 7, tf.CursorPos())
+		assert.Equal(t, 8, tf.CursorPos())
 		SendKeyFunction(tf, keymap.MoveLeft)
-		assert.Equal(t, 6, tf.CursorPos())
+		assert.Equal(t, 7, tf.CursorPos())
 		tf.SetCursorPos(100)
 		assert.Equal(t, 13, tf.CursorPos(), "clamped to the end")
 		tf.SetCursorPos(2).SetCursorEnd()
@@ -787,17 +813,37 @@ func TestTextFieldDeleteWords(t *testing.T) {
 		tf.SetFocus()
 		SendKeyFunction(tf, keymap.End)
 		SendKeyFunction(tf, keymap.BackspaceWord)
-		assert.Equal(t, "one two", string(tf.editText))
-		assert.Equal(t, 7, tf.CursorPos())
+		assert.Equal(t, "one two ", string(tf.editText), "deletes the word back to its start")
+		assert.Equal(t, 8, tf.CursorPos())
 		SendKeyFunction(tf, keymap.Home)
 		SendKeyFunction(tf, keymap.DeleteWord)
-		assert.Equal(t, " two", string(tf.editText))
+		assert.Equal(t, " two ", string(tf.editText))
 		assert.Equal(t, 0, tf.CursorPos(), "the cursor stays")
 		SendKeyFunction(tf, keymap.MoveRight)
 		SendKeyFunction(tf, keymap.Kill)
 		assert.Equal(t, " ", string(tf.editText))
 		assert.Equal(t, 1, tf.CursorPos())
 	}))
+}
+
+// TestTextFieldBackspaceLine tests deleting to the start of the text, as
+// with Command+Backspace on macOS (#1301).
+func TestTextFieldBackspaceLine(t *testing.T) {
+	b, tf := newEditTextField("one two three")
+	RenderImage(b, Locked(b, func() {
+		tf.SetFocus()
+		SendKeyFunction(tf, keymap.End)
+		SendKeyFunction(tf, keymap.MoveLeft)
+		SendKeyFunction(tf, keymap.BackspaceLine)
+		assert.Equal(t, "e", string(tf.editText))
+		assert.Equal(t, 0, tf.CursorPos())
+		SendKeyFunction(tf, keymap.BackspaceLine)
+		assert.Equal(t, "e", string(tf.editText), "nothing before the cursor")
+	}))
+	mac, _, ok := keymap.StandardMaps.MapByName("MacStandard")
+	require.True(t, ok)
+	assert.Equal(t, keymap.BackspaceLine, (*mac)["Meta+Backspace"], "Command+Backspace on macOS")
+	assert.Equal(t, keymap.Kill, (*mac)["Meta+Delete"], "Command+Delete on macOS")
 }
 
 // TestTextFieldCutPaste tests cutting, copying, and pasting the selected
@@ -1135,4 +1181,42 @@ func TestTextFieldEllipsis(t *testing.T) {
 		ro.Render()
 		assert.False(t, ro.renderVisible.Truncated, "selected: the visible range")
 	})
+}
+
+// TestTextFieldAlign tests that the text of a text field is aligned at the
+// end and center, as it is typed, with the cursor and clicks at the same
+// positions as the text (#876).
+func TestTextFieldAlign(t *testing.T) {
+	for _, al := range []text.Aligns{text.Start, text.Center, text.End} {
+		b := NewBody()
+		tf := NewTextField(b).SetText("hello")
+		tf.Styler(func(s *styles.Style) {
+			s.Min.X.Dp(300)
+			s.Text.Align = al
+		})
+		RenderImage(b, Locked(b, func() {
+			tf.SetFocus()
+			tf.cursorEnd()
+			TypeText(tf, " world")
+		}), Locked(b, func() {
+			assert.Equal(t, "hello world", string(tf.editText))
+			right := tf.Geom.Pos.Content.X + tf.Geom.Size.Actual.Content.X
+			end := tf.charRenderPos(len(tf.editText)).X
+			start := tf.charRenderPos(0).X
+			left := tf.Geom.Pos.Content.X
+			switch al {
+			case text.Start:
+				assert.InDelta(t, left, start, 1, "at the start")
+			case text.End:
+				assert.InDelta(t, right, end+tf.CursorWidth.Dots, 2, "at the end")
+			default:
+				assert.InDelta(t, start-left, right-end-tf.CursorWidth.Dots, 2, "centered")
+			}
+			// a click in the middle of the text puts the cursor there
+			mid := tf.charRenderPos(6)
+			mid.X += 0.25 * (tf.charRenderPos(7).X - mid.X)
+			mid.Y += tf.lineHeight / 2
+			assert.Equal(t, 6, tf.pixelToCursor(mid.ToPoint()))
+		}))
+	}
 }

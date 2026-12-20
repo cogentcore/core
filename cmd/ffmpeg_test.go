@@ -125,7 +125,7 @@ func TestWindowsInstallerTemplate(t *testing.T) {
 	// The installer is valid Go, with and without files of FFmpeg.
 	for _, files := range [][]string{nil, {"avutil-61.dll", "FFmpeg-LICENSE.txt"}} {
 		var b strings.Builder
-		require.NoError(t, windowsInstallerTmpl.Execute(&b, &windowsInstallerData{Name: "My App", Desc: "an app", Files: files}))
+		require.NoError(t, windowsInstallerTmpl.Execute(&b, &windowsInstallerData{Name: "My App", Doc: "an app", Files: files}))
 		src := b.String()
 		_, err := parser.ParseFile(token.NewFileSet(), "installer.go", src, 0)
 		require.NoError(t, err, src)

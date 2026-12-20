@@ -34,4 +34,6 @@ core.NewButton(b).SetText("Select").OnClick(func(e events.Event) {
 })
 ```
 
-You can also set a state in a styler, from a value of your own, with `s.SetState`, as in `s.SetState(!show, states.Invisible)`. Then you need to call `Restyle` after you change that value. `Restyle` does not lay out the widget again, so for a state that changes its size, such as `Invisible` (which hides it, and takes away its space), call `Update` instead (see [[update]]).
+You can also set a state in a styler, from a value of your own, with `s.SetState`, as in `s.SetState(show, states.Displayable)`. Then you need to call `Restyle` after you change that value. `Restyle` does not lay out the widget again, so for a state that changes its size, such as `Displayable` (which all widgets have by default; without it, a widget is hidden, and takes no space), call `Update` instead (see [[update]]).
+
+Whether the user can interact with a widget at all, or edit it, are not states but the [[abilities#enabled]] and [[abilities#editable]] abilities.

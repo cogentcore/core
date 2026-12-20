@@ -128,11 +128,17 @@ type getImager interface {
 func windowImage(rw *renderWindow) *image.RGBA {
 	// The image is copied under the window lock, which is held while it is
 	// composed, as paint events can still make the event loop render.
-	dw := rw.SystemWindow.Composer().(*composer.ComposerDrawer).Drawer
+	var gi getImager
+	if cd, ok := rw.SystemWindow.Composer().(*composer.ComposerDrawer); ok {
+		gi, _ = cd.Drawer.(getImager)
+	}
+	if gi == nil { // a real window, in the inspect mode of tests (see [RunTests])
+		return image.NewRGBA(image.Rectangle{Max: rw.SystemWindow.Size()})
+	}
 	if !rw.SystemWindow.Lock() {
 		return nil
 	}
-	img := imagex.CloneAsRGBA(dw.(getImager).GetImage())
+	img := imagex.CloneAsRGBA(gi.GetImage())
 	rw.SystemWindow.Unlock()
 	return img
 }

@@ -127,7 +127,7 @@ func (lv *VCSLog) Init() {
 				}
 				lv.toggleRevision()
 			}
-			cinfo, err := lv.Repo.CommitDesc(cmt.Rev, false)
+			cinfo, err := lv.Repo.CommitDoc(cmt.Rev, false)
 			if err != nil {
 				core.ErrorSnackbar(lv, err, "Error getting commit info")
 				return

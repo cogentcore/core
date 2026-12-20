@@ -13,7 +13,7 @@ const GroupsN Groups = 4
 
 var _GroupsValueMap = map[string]Groups{`CameraGroup`: 0, `ObjectGroup`: 1, `LightGroup`: 2, `TextureGroup`: 3}
 
-var _GroupsDescMap = map[Groups]string{0: ``, 1: ``, 2: ``, 3: ``}
+var _GroupsDocMap = map[Groups]string{0: ``, 1: ``, 2: ``, 3: ``}
 
 var _GroupsMap = map[Groups]string{0: `CameraGroup`, 1: `ObjectGroup`, 2: `LightGroup`, 3: `TextureGroup`}
 
@@ -30,8 +30,8 @@ func (i Groups) Int64() int64 { return int64(i) }
 // SetInt64 sets the Groups value from an int64.
 func (i *Groups) SetInt64(in int64) { *i = Groups(in) }
 
-// Desc returns the description of the Groups value.
-func (i Groups) Desc() string { return enums.Desc(i, _GroupsDescMap) }
+// Doc returns the description of the Groups value.
+func (i Groups) Doc() string { return enums.Doc(i, _GroupsDocMap) }
 
 // GroupsValues returns all possible values for the type Groups.
 func GroupsValues() []Groups { return _GroupsValues }

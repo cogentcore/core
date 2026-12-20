@@ -6,6 +6,7 @@ package desktop
 
 import (
 	"sync"
+	"time"
 
 	"cogentcore.org/core/cursors/cursorimg"
 	"cogentcore.org/core/enums"
@@ -16,14 +17,19 @@ import (
 )
 
 // TheCursor is the single [system.Cursor] for the desktop platform
-var TheCursor = &Cursor{Vis: true, Size: units.Dp(32), cursors: map[enums.Enum]map[int]*glfw.Cursor{}}
+var TheCursor = &Cursor{Vis: true, Size: units.Dp(32), cursors: map[enums.Enum]map[int][]*glfw.Cursor{}}
 
 // Cursor is the [cursor.Cursor] implementation for the desktop platform
 type Cursor struct {
 	system.CursorBase
 
-	// cursors are the cached glfw cursors
-	cursors map[enums.Enum]map[int]*glfw.Cursor
+	// cursors are the cached glfw cursors, by cursor and size, with the
+	// frames of an animated cursor (see [cursorimg.Animations]).
+	cursors map[enums.Enum]map[int][]*glfw.Cursor
+
+	// animation is incremented for each cursor that is set, which stops
+	// the animation of the previous one.
+	animation int
 
 	// mu is a mutex protecting access to the cursors
 	mu sync.Mutex
@@ -35,18 +41,33 @@ type Cursor struct {
 	unitContext *units.Context
 }
 
-func (cu *Cursor) Set(cursor enums.Enum) error {
+// SetSize sets the size that cursors are rendered at, which is used
+// by the next [Cursor.Set].
+func (cu *Cursor) SetSize(size units.Value) {
 	cu.mu.Lock()
 	defer cu.mu.Unlock()
+	cu.Size = size
+}
+
+// Set sets the cursor of the current window. The glfw cursors are made and
+// set on the main thread: on Windows, a cursor that is set on another
+// thread only shows when the system next asks the window for its cursor,
+// which it does not while the mouse is captured, as when a slider is
+// dragged (#699).
+func (cu *Cursor) Set(cursor enums.Enum) error {
+	cu.mu.Lock()
 	if cu.unitContext == nil {
 		cu.unitContext = &units.Context{}
 		cu.unitContext.Defaults()
 	}
 	dpi, dpr := TheApp.CtxWindow.ScaleDPI()
 	cu.unitContext.DPI = dpi
+	// On macOS, cursors are in points, so the image is rendered at the
+	// pixels of the screen and given to glfw with that scale, which is
+	// sharp on Retina displays (#1373).
+	scale := float32(1)
 	if TheApp.Platform() == system.MacOS {
-		// The DPR is automatically applied to cursors on macOS already, so we cannot apply it here.
-		cu.unitContext.DPI /= dpr
+		scale = dpr
 	}
 
 	// If the cursorimg cache got cleared (probably due to a theme change),
@@ -56,35 +77,79 @@ func (cu *Cursor) Set(cursor enums.Enum) error {
 		cu.prevSize = 0
 	}
 
-	sizef := cu.Size.ToDots(cu.unitContext)
-	// Multiples of 2 are less blurry on macOS Retina displays
-	// (TODO: make cursors less blurry on macOS Retina displays:
-	// https://github.com/cogentcore/core/issues/1373).
-	size := int(math32.Round(sizef/2) * 2)
+	size := int(math32.Round(cu.Size.ToDots(cu.unitContext)))
 	if cursor == cu.Cur && size == cu.prevSize { // we already have, so we don't need to set again
+		cu.mu.Unlock()
 		return nil
 	}
 	sm := cu.cursors[cursor]
 	if sm == nil {
-		sm = map[int]*glfw.Cursor{}
+		sm = map[int][]*glfw.Cursor{}
 		cu.cursors[cursor] = sm
 	}
-	if cur, ok := sm[size]; ok {
-		TheApp.CtxWindow.Glw.SetCursor(cur)
-		cu.prevSize = size
-		cu.Cur = cursor
-		return nil
+	gcs, ok := sm[size]
+	var ci *cursorimg.Cursor
+	if !ok {
+		var err error
+		ci, err = cursorimg.Get(cursor, size)
+		if err != nil {
+			cu.mu.Unlock()
+			return err
+		}
 	}
-
-	ci, err := cursorimg.Get(cursor, size)
-	if err != nil {
-		return err
-	}
-	h := ci.Hotspot
-	gc := glfw.CreateCursor(ci.Image, h.X, h.Y)
-	sm[size] = gc
-	TheApp.CtxWindow.Glw.SetCursor(gc)
+	w := TheApp.CtxWindow
 	cu.prevSize = size
 	cu.Cur = cursor
+	cu.animation++
+	animation := cu.animation
+	// RunOnMain waits for the function, which locks the mutex
+	cu.mu.Unlock()
+
+	TheApp.RunOnMain(func() {
+		cu.mu.Lock()
+		defer cu.mu.Unlock()
+		if ci != nil {
+			h := ci.Hotspot
+			gcs = nil
+			if ci.Frames == nil {
+				gcs = []*glfw.Cursor{glfw.CreateCursorScaled(ci.Image, h.X, h.Y, scale)}
+			} else {
+				for _, f := range ci.Frames {
+					gcs = append(gcs, glfw.CreateCursorScaled(f, h.X, h.Y, scale))
+				}
+			}
+			sm[size] = gcs
+		}
+		if cu.animation == animation && !w.IsClosed() {
+			w.Glw.SetCursor(gcs[0])
+		}
+	})
+	if len(gcs) > 1 {
+		go cu.animate(w, gcs, animation)
+	}
 	return nil
+}
+
+// animate shows the frames of an animated cursor in the given window in
+// turn, until another cursor is set or the window is closed.
+func (cu *Cursor) animate(w *Window, gcs []*glfw.Cursor, animation int) {
+	tick := time.NewTicker(cursorimg.FrameDuration)
+	defer tick.Stop()
+	for i := 1; ; i++ {
+		<-tick.C
+		cu.mu.Lock()
+		done := cu.animation != animation
+		cu.mu.Unlock()
+		if done || w.IsClosed() {
+			return
+		}
+		gc := gcs[i%len(gcs)]
+		TheApp.RunOnMain(func() {
+			cu.mu.Lock()
+			defer cu.mu.Unlock()
+			if cu.animation == animation && !w.IsClosed() {
+				w.Glw.SetCursor(gc)
+			}
+		})
+	}
 }

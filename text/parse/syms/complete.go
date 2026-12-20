@@ -31,7 +31,7 @@ func AddCompleteSyms(sym SymMap, scope string, md *complete.Matches) {
 		if scope != "" {
 			lbl = lbl + " (" + scope + ".)"
 		}
-		c := complete.Completion{Text: nm, Label: lbl, Icon: sy.Kind.Icon(), Desc: sy.Detail}
+		c := complete.Completion{Text: nm, Label: lbl, Icon: sy.Kind.Icon(), Doc: sy.Detail}
 		// fmt.Printf("nm: %v  kind: %v  icon: %v\n", nm, sy.Kind, c.Icon)
 		md.Matches = append(md.Matches, c)
 	}

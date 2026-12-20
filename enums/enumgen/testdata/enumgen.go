@@ -18,7 +18,7 @@ const FruitsN Fruits = 7
 
 var _FruitsValueMap = map[string]Fruits{`Apple`: 0, `apple`: 0, `Orange`: 1, `orange`: 1, `Peach`: 2, `peach`: 2, `Strawberry`: 3, `strawberry`: 3, `Blackberry`: 4, `blackberry`: 4, `Blueberry`: 5, `blueberry`: 5, `Apricot`: 6, `apricot`: 6}
 
-var _FruitsDescMap = map[Fruits]string{0: ``, 1: ``, 2: ``, 3: ``, 4: ``, 5: ``, 6: ``}
+var _FruitsDocMap = map[Fruits]string{0: ``, 1: ``, 2: ``, 3: ``, 4: ``, 5: ``, 6: ``}
 
 var _FruitsMap = map[Fruits]string{0: `Apple`, 1: `Orange`, 2: `Peach`, 3: `Strawberry`, 4: `Blackberry`, 5: `Blueberry`, 6: `Apricot`}
 
@@ -37,8 +37,8 @@ func (i Fruits) Int64() int64 { return int64(i) }
 // SetInt64 sets the Fruits value from an int64.
 func (i *Fruits) SetInt64(in int64) { *i = Fruits(in) }
 
-// Desc returns the description of the Fruits value.
-func (i Fruits) Desc() string { return enums.Desc(i, _FruitsDescMap) }
+// Doc returns the description of the Fruits value.
+func (i Fruits) Doc() string { return enums.Doc(i, _FruitsDocMap) }
 
 // FruitsValues returns all possible values for the type Fruits.
 func FruitsValues() []Fruits { return _FruitsValues }
@@ -62,7 +62,7 @@ const FoodsN Foods = 11
 
 var _FoodsValueMap = map[string]Foods{`Bread`: 7, `Lettuce`: 8, `Cheese`: 9, `Meat`: 10}
 
-var _FoodsDescMap = map[Foods]string{7: ``, 8: ``, 9: ``, 10: ``}
+var _FoodsDocMap = map[Foods]string{7: ``, 8: ``, 9: ``, 10: ``}
 
 var _FoodsMap = map[Foods]string{7: `Bread`, 8: `Lettuce`, 9: `Cheese`, 10: `Meat`}
 
@@ -81,8 +81,8 @@ func (i Foods) Int64() int64 { return int64(i) }
 // SetInt64 sets the Foods value from an int64.
 func (i *Foods) SetInt64(in int64) { *i = Foods(in) }
 
-// Desc returns the description of the Foods value.
-func (i Foods) Desc() string { return enums.DescExtended[Foods, Fruits](i, _FoodsDescMap) }
+// Doc returns the description of the Foods value.
+func (i Foods) Doc() string { return enums.DocExtended[Foods, Fruits](i, _FoodsDocMap) }
 
 // FoodsValues returns all possible values for the type Foods.
 func FoodsValues() []Foods { return enums.ValuesGlobalExtended(_FoodsValues, FruitsValues()) }
@@ -106,7 +106,7 @@ const DaysN Days = 2
 
 var _DaysValueMap = map[string]Days{`DAY_SATURDAY`: -11, `DAY_FRIDAY`: -9, `DAY_THURSDAY`: -7, `DAY_WEDNESDAY`: -5, `DAY_TUESDAY`: -3, `DAY_MONDAY`: -1, `DAY_SUNDAY`: 1}
 
-var _DaysDescMap = map[Days]string{-11: `Saturday is the seventh day of the week`, -9: `Friday is the sixth day of the week`, -7: `Thursday is the fifth day of the week`, -5: `Wednesday is the fourth day of the week`, -3: `Tuesday is the third day of the week`, -1: `Monday is the second day of the week`, 1: `Sunday is the first day of the week`}
+var _DaysDocMap = map[Days]string{-11: `Saturday is the seventh day of the week`, -9: `Friday is the sixth day of the week`, -7: `Thursday is the fifth day of the week`, -5: `Wednesday is the fourth day of the week`, -3: `Tuesday is the third day of the week`, -1: `Monday is the second day of the week`, 1: `Sunday is the first day of the week`}
 
 var _DaysMap = map[Days]string{-11: `DAY_SATURDAY`, -9: `DAY_FRIDAY`, -7: `DAY_THURSDAY`, -5: `DAY_WEDNESDAY`, -3: `DAY_TUESDAY`, -1: `DAY_MONDAY`, 1: `DAY_SUNDAY`}
 
@@ -123,8 +123,8 @@ func (i Days) Int64() int64 { return int64(i) }
 // SetInt64 sets the Days value from an int64.
 func (i *Days) SetInt64(in int64) { *i = Days(in) }
 
-// Desc returns the description of the Days value.
-func (i Days) Desc() string { return enums.Desc(i, _DaysDescMap) }
+// Doc returns the description of the Days value.
+func (i Days) Doc() string { return enums.Doc(i, _DaysDocMap) }
 
 // DaysValues returns all possible values for the type Days.
 func DaysValues() []Days { return _DaysValues }
@@ -151,7 +151,7 @@ const StatesN States = 14
 
 var _StatesValueMap = map[string]States{`enabled`: 1, `not-enabled`: 3, `focused`: 5, `vered`: 7, `currently-being-pressed-by-user`: 9, `actively-focused`: 11, `selected`: 13}
 
-var _StatesDescMap = map[States]string{1: `Enabled indicates the widget is enabled`, 3: `Disabled indicates the widget is disabled`, 5: `Focused indicates the widget has keyboard focus`, 7: `Hovered indicates the widget is being hovered over`, 9: `Active indicates the widget is being interacted with`, 11: `ActivelyFocused indicates the widget has active keyboard focus`, 13: `Selected indicates the widget is selected`}
+var _StatesDocMap = map[States]string{1: `Enabled indicates the widget is enabled`, 3: `Disabled indicates the widget is disabled`, 5: `Focused indicates the widget has keyboard focus`, 7: `Hovered indicates the widget is being hovered over`, 9: `Active indicates the widget is being interacted with`, 11: `ActivelyFocused indicates the widget has active keyboard focus`, 13: `Selected indicates the widget is selected`}
 
 var _StatesMap = map[States]string{1: `enabled`, 3: `not-enabled`, 5: `focused`, 7: `vered`, 9: `currently-being-pressed-by-user`, 11: `actively-focused`, 13: `selected`}
 
@@ -180,8 +180,8 @@ func (i States) Int64() int64 { return int64(i) }
 // SetInt64 sets the States value from an int64.
 func (i *States) SetInt64(in int64) { *i = States(in) }
 
-// Desc returns the description of the States value.
-func (i States) Desc() string { return enums.Desc(i, _StatesDescMap) }
+// Doc returns the description of the States value.
+func (i States) Doc() string { return enums.Doc(i, _StatesDocMap) }
 
 // StatesValues returns all possible values for the type States.
 func StatesValues() []States { return _StatesValues }
@@ -231,7 +231,7 @@ const LanguagesN Languages = 55
 
 var _LanguagesValueMap = map[string]Languages{`Go`: 6, `Python`: 10, `JavaScript`: 14, `Dart`: 18, `Rust`: 22, `Ruby`: 26, `C`: 30, `CPP`: 34, `ObjectiveC`: 38, `Java`: 42, `TypeScript`: 46, `Kotlin`: 50, `Swift`: 54}
 
-var _LanguagesDescMap = map[Languages]string{6: `Go is the best programming language`, 10: ``, 14: `JavaScript is the worst programming language`, 18: ``, 22: ``, 26: ``, 30: ``, 34: ``, 38: ``, 42: ``, 46: ``, 50: ``, 54: ``}
+var _LanguagesDocMap = map[Languages]string{6: `Go is the best programming language`, 10: ``, 14: `JavaScript is the worst programming language`, 18: ``, 22: ``, 26: ``, 30: ``, 34: ``, 38: ``, 42: ``, 46: ``, 50: ``, 54: ``}
 
 var _LanguagesMap = map[Languages]string{6: `Go`, 10: `Python`, 14: `JavaScript`, 18: `Dart`, 22: `Rust`, 26: `Ruby`, 30: `C`, 34: `CPP`, 38: `ObjectiveC`, 42: `Java`, 46: `TypeScript`, 50: `Kotlin`, 54: `Swift`}
 
@@ -260,8 +260,8 @@ func (i Languages) Int64() int64 { return int64(i) }
 // SetInt64 sets the Languages value from an int64.
 func (i *Languages) SetInt64(in int64) { *i = Languages(in) }
 
-// Desc returns the description of the Languages value.
-func (i Languages) Desc() string { return enums.Desc(i, _LanguagesDescMap) }
+// Doc returns the description of the Languages value.
+func (i Languages) Doc() string { return enums.Doc(i, _LanguagesDocMap) }
 
 // LanguagesValues returns all possible values for the type Languages.
 func LanguagesValues() []Languages { return _LanguagesValues }
@@ -313,7 +313,7 @@ const MoreLanguagesN MoreLanguages = 56
 
 var _MoreLanguagesValueMap = map[string]MoreLanguages{`Perl`: 55}
 
-var _MoreLanguagesDescMap = map[MoreLanguages]string{55: ``}
+var _MoreLanguagesDocMap = map[MoreLanguages]string{55: ``}
 
 var _MoreLanguagesMap = map[MoreLanguages]string{55: `Perl`}
 
@@ -346,9 +346,9 @@ func (i MoreLanguages) Int64() int64 { return int64(i) }
 // SetInt64 sets the MoreLanguages value from an int64.
 func (i *MoreLanguages) SetInt64(in int64) { *i = MoreLanguages(in) }
 
-// Desc returns the description of the MoreLanguages value.
-func (i MoreLanguages) Desc() string {
-	return enums.DescExtended[MoreLanguages, Languages](i, _MoreLanguagesDescMap)
+// Doc returns the description of the MoreLanguages value.
+func (i MoreLanguages) Doc() string {
+	return enums.DocExtended[MoreLanguages, Languages](i, _MoreLanguagesDocMap)
 }
 
 // MoreLanguagesValues returns all possible values for the type MoreLanguages.
@@ -405,7 +405,7 @@ const ToppingsN Toppings = 8
 
 var _ToppingsValueMap = map[string]Toppings{`Mozzarella`: 0, `Mushrooms`: 1, `Olives`: 2, `Peppers`: 3, `Pineapple`: 4, `Sausage`: 5, `Onions`: 6, `Basil`: 7}
 
-var _ToppingsDescMap = map[Toppings]string{0: ``, 1: ``, 2: ``, 3: ``, 4: ``, 5: ``, 6: ``, 7: ``}
+var _ToppingsDocMap = map[Toppings]string{0: ``, 1: ``, 2: ``, 3: ``, 4: ``, 5: ``, 6: ``, 7: ``}
 
 var _ToppingsMap = map[Toppings]string{0: `Mozzarella`, 1: `Mushrooms`, 2: `Olives`, 3: `Peppers`, 4: `Pineapple`, 5: `Sausage`, 6: `Onions`, 7: `Basil`}
 
@@ -434,8 +434,8 @@ func (i Toppings) Int64() int64 { return int64(i) }
 // SetInt64 sets the Toppings value from an int64.
 func (i *Toppings) SetInt64(in int64) { *i = Toppings(in) }
 
-// Desc returns the description of the Toppings value.
-func (i Toppings) Desc() string { return enums.Desc(i, _ToppingsDescMap) }
+// Doc returns the description of the Toppings value.
+func (i Toppings) Doc() string { return enums.Doc(i, _ToppingsDocMap) }
 
 // ToppingsValues returns all possible values for the type Toppings.
 func ToppingsValues() []Toppings { return _ToppingsValues }

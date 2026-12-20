@@ -37,7 +37,7 @@ type Rule struct {
 	Off bool `json:",omitempty"`
 
 	// description / comments about this rule
-	Desc string `json:",omitempty"`
+	Doc string `json:",omitempty"`
 
 	// the token value that this rule generates -- use None for non-terminals
 	Token token.Tokens
@@ -264,7 +264,7 @@ func (lr *Rule) Lex(ls *State) *Rule {
 		}
 		ls.Add(tok, st, ed)
 		if Trace {
-			ls.addTrace("Lex: " + lr.Desc + " Added token: " + tok.String() + " at: " + strconv.Itoa(st) + " " + strconv.Itoa(ed))
+			ls.addTrace("Lex: " + lr.Doc + " Added token: " + tok.String() + " at: " + strconv.Itoa(st) + " " + strconv.Itoa(ed))
 		}
 	}
 	if !lr.HasChildren() {
@@ -293,7 +293,7 @@ func (lr *Rule) Lex(ls *State) *Rule {
 	// and thus we depend entirely on kids matching
 	if len(lr.Acts) == 0 {
 		if Trace {
-			ls.addTrace("Lex: " + lr.Desc + " fallthrough")
+			ls.addTrace("Lex: " + lr.Doc + " fallthrough")
 		}
 		return nil
 	}
@@ -506,8 +506,8 @@ func (lr *Rule) WriteGrammar(writer io.Writer, depth int) {
 				actstr += "; "
 			}
 		}
-		if lr.Desc != "" {
-			fmt.Fprintf(writer, "%v// %v %v \n", ind, lr.Name, lr.Desc)
+		if lr.Doc != "" {
+			fmt.Fprintf(writer, "%v// %v %v \n", ind, lr.Name, lr.Doc)
 		}
 		if (lr.Match >= Letter && lr.Match <= WhiteSpace) || lr.Match == AnyRune {
 			fmt.Fprintf(writer, "%v%v:\t\t %v\t\t if %v%v%v%v\n", ind, lr.Name, lr.Token, offstr, lr.Match, actstr, gpstr)

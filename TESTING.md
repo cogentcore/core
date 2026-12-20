@@ -36,6 +36,14 @@ core.AssertRender(t, b, "text-field/typed", core.Locked(b, func() {
 - `core.DragMouse(b, from, to)` drags the mouse through the events of the window, as a real mouse does, for drag and drop and sliding (called without the lock held).
 - The offscreen driver has an in-memory clipboard, so copy and paste can be tested.
 
+To see the widgets of a test in a real window with the inspector, as for debugging a layout, set `CORE_TEST_INSPECT` and choose the test with `-run`: the test continues when the window is closed, and images are not compared. The packages with widget tests have `func TestMain(m *testing.M) { core.RunTests(m) }` (in `main_test.go`), which runs the main loop that the windows need.
+
+```sh
+CORE_TEST_INSPECT=1 go test -run TestName ./core/
+```
+
+See also the [tests page](https://cogentcore.org/core/tests) of the docs.
+
 ## Test images
 
 The images of the tests are in the `testdata` directories of the packages, and are not in the repository, except for some that are (as the snapshots of htmlcore). The CI keeps its images as an artifact. A test with a new image saves it on its first run.

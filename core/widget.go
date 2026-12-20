@@ -191,7 +191,7 @@ type WidgetBase struct {
 	// the inspector.
 	OverrideStyle bool `copier:"-" json:"-" xml:"-" set:"-"`
 
-	// displayNone is whether the widget is [states.Invisible] because its
+	// displayNone is whether the widget is not [states.Displayable] because its
 	// [styles.Style.Display] is [styles.DisplayNone], so that it is shown
 	// again when its Display is no longer none (see [WidgetBase.Style]).
 	displayNone bool
@@ -301,6 +301,9 @@ func (wb *WidgetBase) setFlag(on bool, f ...enums.BitFlag) {
 // Init if it has one to establish all the default styling
 // and event handling that applies to all widgets.
 func (wb *WidgetBase) Init() {
+	// widgets are displayable, enabled and editable unless turned off
+	wb.Styles.State.SetFlag(true, states.Displayable)
+	wb.Styles.Abilities |= abilities.Defaults
 	wb.Styler(func(s *styles.Style) {
 		s.MaxBorder.Style.Set(styles.BorderSolid)
 		s.MaxBorder.Color.Set(colors.Scheme.Primary.Base)
@@ -308,7 +311,7 @@ func (wb *WidgetBase) Init() {
 
 		// if we are disabled, we do not react to any state changes,
 		// and instead always have the same gray colors
-		if s.Is(states.Disabled) {
+		if !s.IsEnabled() {
 			s.Cursor = cursors.NotAllowed
 			s.Opacity = 0.38
 			return
@@ -498,7 +501,7 @@ func (wb *WidgetBase) parentWidget() *WidgetBase {
 }
 
 // IsDisplayable returns whether the widget has the potential of being displayed.
-// If it or any of its parents are deleted or [states.Invisible], it is not
+// If it or any of its parents are deleted or not [states.Displayable], it is not
 // displayable. Otherwise, it is displayable.
 //
 // This does *not* check if the widget is actually currently visible, for which you
@@ -512,7 +515,7 @@ func (wb *WidgetBase) parentWidget() *WidgetBase {
 // [styles.DisplayNone] can be set for [styles.Style.Display] to make a widget
 // not displayable.
 func (wb *WidgetBase) IsDisplayable() bool {
-	if wb == nil || wb.This == nil || wb.StateIs(states.Invisible) || wb.Scene == nil {
+	if wb == nil || wb.This == nil || !wb.StateIs(states.Displayable) || wb.Scene == nil {
 		return false
 	}
 	if wb.Parent == nil {
@@ -567,7 +570,7 @@ func (wb *WidgetBase) ForWidgetChildren(fun func(i int, cw Widget, cwb *WidgetBa
 }
 
 // forVisibleChildren iterates through the children,as widgets, calling the given function,
-// excluding any with the *local* states.Invisible flag set (does not check parents).
+// excluding any without the *local* [states.Displayable] flag (does not check parents).
 // This is used e.g., for layout functions to exclude non-visible direct children.
 // Return [tree.Continue] (true) to continue, and [tree.Break] (false) to terminate.
 func (wb *WidgetBase) forVisibleChildren(fun func(i int, cw Widget, cwb *WidgetBase) bool) {
@@ -577,7 +580,7 @@ func (wb *WidgetBase) forVisibleChildren(fun func(i int, cw Widget, cwb *WidgetB
 		}
 		w := c.(Widget)
 		cwb := w.AsWidget()
-		if cwb.StateIs(states.Invisible) {
+		if !cwb.StateIs(states.Displayable) {
 			continue
 		}
 		cont := fun(i, w, cwb)

@@ -66,8 +66,8 @@ func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 }
 
 func (a *App) GetScreens() {
-	if len(a.Screens) != 1 {
-		a.Screens = []*system.Screen{{}}
+	if a.NScreens() != 1 {
+		a.SetScreens([]*system.Screen{{}})
 	}
 	sc := a.Screen(0)
 	if sc.PixelSize.X == 0 {
@@ -105,4 +105,10 @@ func (a *App) DataDir() string {
 
 func (a *App) Platform() system.Platforms {
 	return system.Offscreen
+}
+
+// LocaleFormats returns the formats of the US, so that the images of the
+// tests do not depend on the locale of the machine.
+func (a *App) LocaleFormats() system.LocaleFormats {
+	return system.DefaultLocaleFormats("en-US")
 }

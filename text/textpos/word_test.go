@@ -56,9 +56,10 @@ func TestForwardWord(t *testing.T) {
 		{7, 1, 12, 1},
 		{0, 2, 12, 2},
 		{40, 1, 41, 1},
-		{40, 2, 43, 2},
-		{42, 1, 43, 1},
-		{43, 1, 43, 0},
+		{40, 2, 44, 2},
+		{42, 1, 44, 1},
+		{43, 1, 44, 1},
+		{44, 1, 44, 0},
 	}
 	for _, test := range tests {
 		wp, ns := ForwardWord(txt, test.pos, test.steps)
@@ -82,10 +83,11 @@ func TestBackwardWord(t *testing.T) {
 		{5, 1, 0, 1},
 		{6, 1, 0, 1},
 		{6, 2, 0, 1},
-		{7, 1, 6, 1},
-		{8, 1, 6, 1},
-		{9, 1, 6, 1},
+		{7, 1, 0, 1},
+		{8, 1, 7, 1},
+		{9, 1, 7, 1},
 		{9, 2, 0, 2},
+		{44, 1, 32, 1},
 	}
 	for _, test := range tests {
 		wp, ns := BackwardWord(txt, test.pos, test.steps)
@@ -93,4 +95,55 @@ func TestBackwardWord(t *testing.T) {
 		assert.Equal(t, test.wpos, wp)
 		assert.Equal(t, test.nstep, ns)
 	}
+}
+
+// TestWordEndOfText tests that moving by words reaches the end and start
+// of text that has no word break there, and that underscores are part of
+// words.
+func TestWordEndOfText(t *testing.T) {
+	txt := []rune("x := some_value + 2")
+	var stops []int
+	for p, n := 0, 1; n > 0; {
+		p, n = ForwardWord(txt, p, 1)
+		if n > 0 {
+			stops = append(stops, p)
+		}
+	}
+	assert.Equal(t, []int{1, 15, 19}, stops)
+	stops = nil
+	for p, n := len(txt), 1; n > 0; {
+		p, n = BackwardWord(txt, p, 1)
+		if n > 0 {
+			stops = append(stops, p)
+		}
+	}
+	assert.Equal(t, []int{18, 5, 0}, stops)
+}
+
+func TestWordPart(t *testing.T) {
+	txt := []rune("tf.layoutCurrent(HTTPServer, snake_case2X)")
+	var stops []int
+	for p, n := 0, 1; n > 0; {
+		p, n = ForwardWordPart(txt, p, 1)
+		if n > 0 {
+			stops = append(stops, p)
+		}
+	}
+	// tf| .layout| Current| (HTTP| Server| , snake| _case2| X| )|
+	assert.Equal(t, []int{2, 9, 16, 21, 27, 34, 40, 41, 42}, stops)
+	stops = nil
+	for p, n := len(txt), 1; n > 0; {
+		p, n = BackwardWordPart(txt, p, 1)
+		if n > 0 {
+			stops = append(stops, p)
+		}
+	}
+	assert.Equal(t, []int{40, 35, 29, 21, 17, 9, 3, 0}, stops)
+
+	wp, ns := ForwardWordPart(txt, 3, 2)
+	assert.Equal(t, 16, wp)
+	assert.Equal(t, 2, ns)
+	wp, ns = BackwardWordPart(txt, 0, 1)
+	assert.Equal(t, 0, wp)
+	assert.Equal(t, 0, ns)
 }

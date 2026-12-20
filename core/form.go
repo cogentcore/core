@@ -362,9 +362,14 @@ var imageType = reflect.TypeFor[image.Image]()
 // struct that an interface has, which is edited in place), except for an
 // image, which is a color: the address of the field itself, so that a new
 // image is set in the field, rather than the image that it has, which can
-// be shared, as the colors of the color scheme are, being changed (#1394).
+// be shared, as the colors of the color scheme are, being changed (#1394),
+// and for a nil pointer or interface, which its [NilValue] sets.
 func bindPointer(v reflect.Value) reflect.Value {
 	if v.Type() == imageType && v.CanAddr() {
+		return v.Addr()
+	}
+	// a nil pointer or interface is set by its [NilValue]
+	if v.CanAddr() && isNilValue(reflectx.Underlying(v)) {
 		return v.Addr()
 	}
 	return reflectx.UnderlyingPointer(v)

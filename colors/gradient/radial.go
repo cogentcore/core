@@ -69,6 +69,9 @@ func (r *Radial) AddStop(color color.RGBA, pos float32, opacity ...float32) *Rad
 // which is applied in addition to the gradient's own Transform.
 // This must be called before rendering the gradient, and it should only be called then.
 func (r *Radial) Update(opacity float32, box math32.Box2, objTransform math32.Matrix2) {
+	if r.placed { // (see [Place])
+		box, objTransform = r.Box, r.placedTransform
+	}
 	r.Box = box
 	r.Opacity = opacity
 	r.updateBase()

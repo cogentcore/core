@@ -13,7 +13,7 @@ const PathCommandN PathCommand = 5
 
 var _PathCommandValueMap = map[string]PathCommand{`PathMoveTo`: 0, `PathLineTo`: 1, `PathQuadTo`: 2, `PathCubicTo`: 3, `PathClose`: 4}
 
-var _PathCommandDescMap = map[PathCommand]string{0: ``, 1: ``, 2: ``, 3: ``, 4: ``}
+var _PathCommandDocMap = map[PathCommand]string{0: ``, 1: ``, 2: ``, 3: ``, 4: ``}
 
 var _PathCommandMap = map[PathCommand]string{0: `PathMoveTo`, 1: `PathLineTo`, 2: `PathQuadTo`, 3: `PathCubicTo`, 4: `PathClose`}
 
@@ -32,8 +32,8 @@ func (i PathCommand) Int64() int64 { return int64(i) }
 // SetInt64 sets the PathCommand value from an int64.
 func (i *PathCommand) SetInt64(in int64) { *i = PathCommand(in) }
 
-// Desc returns the description of the PathCommand value.
-func (i PathCommand) Desc() string { return enums.Desc(i, _PathCommandDescMap) }
+// Doc returns the description of the PathCommand value.
+func (i PathCommand) Doc() string { return enums.Doc(i, _PathCommandDocMap) }
 
 // PathCommandValues returns all possible values for the type PathCommand.
 func PathCommandValues() []PathCommand { return _PathCommandValues }
@@ -56,7 +56,7 @@ const JoinModeN JoinMode = 6
 
 var _JoinModeValueMap = map[string]JoinMode{`Arc`: 0, `ArcClip`: 1, `Miter`: 2, `MiterClip`: 3, `Bevel`: 4, `Round`: 5}
 
-var _JoinModeDescMap = map[JoinMode]string{0: ``, 1: ``, 2: ``, 3: ``, 4: ``, 5: ``}
+var _JoinModeDocMap = map[JoinMode]string{0: ``, 1: ``, 2: ``, 3: ``, 4: ``, 5: ``}
 
 var _JoinModeMap = map[JoinMode]string{0: `Arc`, 1: `ArcClip`, 2: `Miter`, 3: `MiterClip`, 4: `Bevel`, 5: `Round`}
 
@@ -75,8 +75,8 @@ func (i JoinMode) Int64() int64 { return int64(i) }
 // SetInt64 sets the JoinMode value from an int64.
 func (i *JoinMode) SetInt64(in int64) { *i = JoinMode(in) }
 
-// Desc returns the description of the JoinMode value.
-func (i JoinMode) Desc() string { return enums.Desc(i, _JoinModeDescMap) }
+// Doc returns the description of the JoinMode value.
+func (i JoinMode) Doc() string { return enums.Doc(i, _JoinModeDocMap) }
 
 // JoinModeValues returns all possible values for the type JoinMode.
 func JoinModeValues() []JoinMode { return _JoinModeValues }

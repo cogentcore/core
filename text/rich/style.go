@@ -71,7 +71,7 @@ type Style struct { //types:add -setters
 	// background is the color to use for the background region.
 	// Must use SetBackground to set the Decoration background flag.
 	// This will be encoded in a uint32 following the style rune, in rich.Text spans.
-	background color.Color `set:"-"`
+	background color.Color
 
 	// URL is the URL for a link element. It is encoded in runes after the style runes.
 	URL string

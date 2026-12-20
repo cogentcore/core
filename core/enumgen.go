@@ -15,7 +15,7 @@ const ButtonTypesN ButtonTypes = 7
 
 var _ButtonTypesValueMap = map[string]ButtonTypes{`Filled`: 0, `Tonal`: 1, `Elevated`: 2, `Outlined`: 3, `Text`: 4, `Action`: 5, `Menu`: 6}
 
-var _ButtonTypesDescMap = map[ButtonTypes]string{0: `ButtonFilled is a filled button with a contrasting background color. It should be used for prominent actions, typically those that are the final in a sequence. It is equivalent to Material Design&#39;s filled button.`, 1: `ButtonTonal is a filled button, similar to [ButtonFilled]. It is used for the same purposes, but it has a lighter background color and less emphasis. It is equivalent to Material Design&#39;s filled tonal button.`, 2: `ButtonElevated is an elevated button with a light background color and a shadow. It is equivalent to Material Design&#39;s elevated button.`, 3: `ButtonOutlined is an outlined button that is used for secondary actions that are still important. It is equivalent to Material Design&#39;s outlined button.`, 4: `ButtonText is a low-importance button with no border, background color, or shadow when not being interacted with. It renders primary-colored text, and it renders a background color and shadow when hovered/focused/active. It should only be used for low emphasis actions, and you must ensure it stands out from the surrounding context sufficiently. It is equivalent to Material Design&#39;s text button, but it can also contain icons and other things.`, 5: `ButtonAction is a simple button that typically serves as a simple action among a series of other buttons (eg: in a toolbar), or as a part of another widget, like a spinner or snackbar. It has no border, background color, or shadow when not being interacted with. It inherits the text color of its parent, and it renders a background when hovered/focused/active. You must ensure it stands out from the surrounding context sufficiently. It is equivalent to Material Design&#39;s icon button, but it can also contain text and other things (and frequently does).`, 6: `ButtonMenu is similar to [ButtonAction], but it is designed for buttons located in popup menus.`}
+var _ButtonTypesDocMap = map[ButtonTypes]string{0: `ButtonFilled is a filled button with a contrasting background color. It should be used for prominent actions, typically those that are the final in a sequence. It is equivalent to Material Design&#39;s filled button.`, 1: `ButtonTonal is a filled button, similar to [ButtonFilled]. It is used for the same purposes, but it has a lighter background color and less emphasis. It is equivalent to Material Design&#39;s filled tonal button.`, 2: `ButtonElevated is an elevated button with a light background color and a shadow. It is equivalent to Material Design&#39;s elevated button.`, 3: `ButtonOutlined is an outlined button that is used for secondary actions that are still important. It is equivalent to Material Design&#39;s outlined button.`, 4: `ButtonText is a low-importance button with no border, background color, or shadow when not being interacted with. It renders primary-colored text, and it renders a background color and shadow when hovered/focused/active. It should only be used for low emphasis actions, and you must ensure it stands out from the surrounding context sufficiently. It is equivalent to Material Design&#39;s text button, but it can also contain icons and other things.`, 5: `ButtonAction is a simple button that typically serves as a simple action among a series of other buttons (eg: in a toolbar), or as a part of another widget, like a spinner or snackbar. It has no border, background color, or shadow when not being interacted with. It inherits the text color of its parent, and it renders a background when hovered/focused/active. You must ensure it stands out from the surrounding context sufficiently. It is equivalent to Material Design&#39;s icon button, but it can also contain text and other things (and frequently does).`, 6: `ButtonMenu is similar to [ButtonAction], but it is designed for buttons located in popup menus.`}
 
 var _ButtonTypesMap = map[ButtonTypes]string{0: `Filled`, 1: `Tonal`, 2: `Elevated`, 3: `Outlined`, 4: `Text`, 5: `Action`, 6: `Menu`}
 
@@ -34,8 +34,8 @@ func (i ButtonTypes) Int64() int64 { return int64(i) }
 // SetInt64 sets the ButtonTypes value from an int64.
 func (i *ButtonTypes) SetInt64(in int64) { *i = ButtonTypes(in) }
 
-// Desc returns the description of the ButtonTypes value.
-func (i ButtonTypes) Desc() string { return enums.Desc(i, _ButtonTypesDescMap) }
+// Doc returns the description of the ButtonTypes value.
+func (i ButtonTypes) Doc() string { return enums.Doc(i, _ButtonTypesDocMap) }
 
 // ButtonTypesValues returns all possible values for the type ButtonTypes.
 func ButtonTypesValues() []ButtonTypes { return _ButtonTypesValues }
@@ -58,7 +58,7 @@ const ChooserTypesN ChooserTypes = 2
 
 var _ChooserTypesValueMap = map[string]ChooserTypes{`Filled`: 0, `Outlined`: 1}
 
-var _ChooserTypesDescMap = map[ChooserTypes]string{0: `ChooserFilled represents a filled Chooser with a background color and a bottom border`, 1: `ChooserOutlined represents an outlined Chooser with a border on all sides and no background color`}
+var _ChooserTypesDocMap = map[ChooserTypes]string{0: `ChooserFilled represents a filled Chooser with a background color and a bottom border`, 1: `ChooserOutlined represents an outlined Chooser with a border on all sides and no background color`}
 
 var _ChooserTypesMap = map[ChooserTypes]string{0: `Filled`, 1: `Outlined`}
 
@@ -77,8 +77,8 @@ func (i ChooserTypes) Int64() int64 { return int64(i) }
 // SetInt64 sets the ChooserTypes value from an int64.
 func (i *ChooserTypes) SetInt64(in int64) { *i = ChooserTypes(in) }
 
-// Desc returns the description of the ChooserTypes value.
-func (i ChooserTypes) Desc() string { return enums.Desc(i, _ChooserTypesDescMap) }
+// Doc returns the description of the ChooserTypes value.
+func (i ChooserTypes) Doc() string { return enums.Doc(i, _ChooserTypesDocMap) }
 
 // ChooserTypesValues returns all possible values for the type ChooserTypes.
 func ChooserTypesValues() []ChooserTypes { return _ChooserTypesValues }
@@ -101,7 +101,7 @@ const LayoutPassesN LayoutPasses = 3
 
 var _LayoutPassesValueMap = map[string]LayoutPasses{`SizeUpPass`: 0, `SizeDownPass`: 1, `SizeFinalPass`: 2}
 
-var _LayoutPassesDescMap = map[LayoutPasses]string{0: ``, 1: ``, 2: ``}
+var _LayoutPassesDocMap = map[LayoutPasses]string{0: ``, 1: ``, 2: ``}
 
 var _LayoutPassesMap = map[LayoutPasses]string{0: `SizeUpPass`, 1: `SizeDownPass`, 2: `SizeFinalPass`}
 
@@ -120,8 +120,8 @@ func (i LayoutPasses) Int64() int64 { return int64(i) }
 // SetInt64 sets the LayoutPasses value from an int64.
 func (i *LayoutPasses) SetInt64(in int64) { *i = LayoutPasses(in) }
 
-// Desc returns the description of the LayoutPasses value.
-func (i LayoutPasses) Desc() string { return enums.Desc(i, _LayoutPassesDescMap) }
+// Doc returns the description of the LayoutPasses value.
+func (i LayoutPasses) Doc() string { return enums.Doc(i, _LayoutPassesDocMap) }
 
 // LayoutPassesValues returns all possible values for the type LayoutPasses.
 func LayoutPassesValues() []LayoutPasses { return _LayoutPassesValues }
@@ -144,7 +144,7 @@ const MeterTypesN MeterTypes = 3
 
 var _MeterTypesValueMap = map[string]MeterTypes{`Linear`: 0, `Circle`: 1, `Semicircle`: 2}
 
-var _MeterTypesDescMap = map[MeterTypes]string{0: `MeterLinear indicates to render a meter that goes in a straight, linear direction, either horizontal or vertical, as specified by [styles.Style.Direction].`, 1: `MeterCircle indicates to render the meter as a circle.`, 2: `MeterSemicircle indicates to render the meter as a semicircle.`}
+var _MeterTypesDocMap = map[MeterTypes]string{0: `MeterLinear indicates to render a meter that goes in a straight, linear direction, either horizontal or vertical, as specified by [styles.Style.Direction].`, 1: `MeterCircle indicates to render the meter as a circle.`, 2: `MeterSemicircle indicates to render the meter as a semicircle.`}
 
 var _MeterTypesMap = map[MeterTypes]string{0: `Linear`, 1: `Circle`, 2: `Semicircle`}
 
@@ -163,8 +163,8 @@ func (i MeterTypes) Int64() int64 { return int64(i) }
 // SetInt64 sets the MeterTypes value from an int64.
 func (i *MeterTypes) SetInt64(in int64) { *i = MeterTypes(in) }
 
-// Desc returns the description of the MeterTypes value.
-func (i MeterTypes) Desc() string { return enums.Desc(i, _MeterTypesDescMap) }
+// Doc returns the description of the MeterTypes value.
+func (i MeterTypes) Doc() string { return enums.Doc(i, _MeterTypesDocMap) }
 
 // MeterTypesValues returns all possible values for the type MeterTypes.
 func MeterTypesValues() []MeterTypes { return _MeterTypesValues }
@@ -187,7 +187,7 @@ const renderWindowFlagsN renderWindowFlags = 5
 
 var _renderWindowFlagsValueMap = map[string]renderWindowFlags{`Resize`: 0, `StopEventLoop`: 1, `Closing`: 2, `GotFocus`: 3, `RenderSkipped`: 4}
 
-var _renderWindowFlagsDescMap = map[renderWindowFlags]string{0: `winResize indicates that the window was just resized.`, 1: `winStopEventLoop indicates that the event loop should be stopped.`, 2: `winClosing is whether the window is closing.`, 3: `winGotFocus indicates that have we received focus.`, 4: `winRenderSkipped indicates that a render update was skipped, so another update will be run to ensure full updating.`}
+var _renderWindowFlagsDocMap = map[renderWindowFlags]string{0: `winResize indicates that the window was just resized.`, 1: `winStopEventLoop indicates that the event loop should be stopped.`, 2: `winClosing is whether the window is closing.`, 3: `winGotFocus indicates that have we received focus.`, 4: `winRenderSkipped indicates that a render update was skipped, so another update will be run to ensure full updating.`}
 
 var _renderWindowFlagsMap = map[renderWindowFlags]string{0: `Resize`, 1: `StopEventLoop`, 2: `Closing`, 3: `GotFocus`, 4: `RenderSkipped`}
 
@@ -216,8 +216,8 @@ func (i renderWindowFlags) Int64() int64 { return int64(i) }
 // SetInt64 sets the renderWindowFlags value from an int64.
 func (i *renderWindowFlags) SetInt64(in int64) { *i = renderWindowFlags(in) }
 
-// Desc returns the description of the renderWindowFlags value.
-func (i renderWindowFlags) Desc() string { return enums.Desc(i, _renderWindowFlagsDescMap) }
+// Doc returns the description of the renderWindowFlags value.
+func (i renderWindowFlags) Doc() string { return enums.Doc(i, _renderWindowFlagsDocMap) }
 
 // renderWindowFlagsValues returns all possible values for the type renderWindowFlags.
 func renderWindowFlagsValues() []renderWindowFlags { return _renderWindowFlagsValues }
@@ -269,7 +269,7 @@ const sceneFlagsN sceneFlags = 6
 
 var _sceneFlagsValueMap = map[string]sceneFlags{`Updating`: 0, `NeedsRender`: 1, `NeedsLayout`: 2, `HasDeferred`: 3, `ImageUpdated`: 4, `ContentSizing`: 5}
 
-var _sceneFlagsDescMap = map[sceneFlags]string{0: `sceneUpdating means the Scene is in the process of sceneUpdating. It is set for any kind of tree-level update. Skip any further update passes until it goes off.`, 1: `sceneNeedsRender is whether anything in the Scene needs to be re-rendered (but not necessarily the whole scene itself).`, 2: `sceneNeedsLayout is whether the Scene needs a new layout pass.`, 3: `sceneHasDeferred is whether the Scene has elements with Deferred functions.`, 4: `sceneImageUpdated indicates that the Scene&#39;s image has been updated e.g., due to a render or a resize. This is reset by the global [RenderWindow] rendering pass, so it knows whether it needs to copy the image up to the GPU or not.`, 5: `sceneContentSizing means that this scene is currently doing a contentSize computation to compute the size of the scene (for sizing window for example). Affects layout size computation.`}
+var _sceneFlagsDocMap = map[sceneFlags]string{0: `sceneUpdating means the Scene is in the process of sceneUpdating. It is set for any kind of tree-level update. Skip any further update passes until it goes off.`, 1: `sceneNeedsRender is whether anything in the Scene needs to be re-rendered (but not necessarily the whole scene itself).`, 2: `sceneNeedsLayout is whether the Scene needs a new layout pass.`, 3: `sceneHasDeferred is whether the Scene has elements with Deferred functions.`, 4: `sceneImageUpdated indicates that the Scene&#39;s image has been updated e.g., due to a render or a resize. This is reset by the global [RenderWindow] rendering pass, so it knows whether it needs to copy the image up to the GPU or not.`, 5: `sceneContentSizing means that this scene is currently doing a contentSize computation to compute the size of the scene (for sizing window for example). Affects layout size computation.`}
 
 var _sceneFlagsMap = map[sceneFlags]string{0: `Updating`, 1: `NeedsRender`, 2: `NeedsLayout`, 3: `HasDeferred`, 4: `ImageUpdated`, 5: `ContentSizing`}
 
@@ -298,8 +298,8 @@ func (i sceneFlags) Int64() int64 { return int64(i) }
 // SetInt64 sets the sceneFlags value from an int64.
 func (i *sceneFlags) SetInt64(in int64) { *i = sceneFlags(in) }
 
-// Desc returns the description of the sceneFlags value.
-func (i sceneFlags) Desc() string { return enums.Desc(i, _sceneFlagsDescMap) }
+// Doc returns the description of the sceneFlags value.
+func (i sceneFlags) Doc() string { return enums.Doc(i, _sceneFlagsDocMap) }
 
 // sceneFlagsValues returns all possible values for the type sceneFlags.
 func sceneFlagsValues() []sceneFlags { return _sceneFlagsValues }
@@ -351,7 +351,7 @@ const ThemesN Themes = 3
 
 var _ThemesValueMap = map[string]Themes{`Auto`: 0, `Light`: 1, `Dark`: 2}
 
-var _ThemesDescMap = map[Themes]string{0: `ThemeAuto indicates to use the theme specified by the operating system`, 1: `ThemeLight indicates to use a light theme`, 2: `ThemeDark indicates to use a dark theme`}
+var _ThemesDocMap = map[Themes]string{0: `ThemeAuto indicates to use the theme specified by the operating system`, 1: `ThemeLight indicates to use a light theme`, 2: `ThemeDark indicates to use a dark theme`}
 
 var _ThemesMap = map[Themes]string{0: `Auto`, 1: `Light`, 2: `Dark`}
 
@@ -368,8 +368,8 @@ func (i Themes) Int64() int64 { return int64(i) }
 // SetInt64 sets the Themes value from an int64.
 func (i *Themes) SetInt64(in int64) { *i = Themes(in) }
 
-// Desc returns the description of the Themes value.
-func (i Themes) Desc() string { return enums.Desc(i, _ThemesDescMap) }
+// Doc returns the description of the Themes value.
+func (i Themes) Doc() string { return enums.Doc(i, _ThemesDocMap) }
 
 // ThemesValues returns all possible values for the type Themes.
 func ThemesValues() []Themes { return _ThemesValues }
@@ -390,7 +390,7 @@ const SizeClassesN SizeClasses = 3
 
 var _SizeClassesValueMap = map[string]SizeClasses{`Compact`: 0, `Medium`: 1, `Expanded`: 2}
 
-var _SizeClassesDescMap = map[SizeClasses]string{0: `SizeCompact is the size class for windows with a width less than 600dp, which typically happens on phones.`, 1: `SizeMedium is the size class for windows with a width between 600dp and 840dp inclusive, which typically happens on tablets.`, 2: `SizeExpanded is the size class for windows with a width greater than 840dp, which typically happens on desktop and laptop computers.`}
+var _SizeClassesDocMap = map[SizeClasses]string{0: `SizeCompact is the size class for windows with a width less than 600dp, which typically happens on phones.`, 1: `SizeMedium is the size class for windows with a width between 600dp and 840dp inclusive, which typically happens on tablets.`, 2: `SizeExpanded is the size class for windows with a width greater than 840dp, which typically happens on desktop and laptop computers.`}
 
 var _SizeClassesMap = map[SizeClasses]string{0: `Compact`, 1: `Medium`, 2: `Expanded`}
 
@@ -409,8 +409,8 @@ func (i SizeClasses) Int64() int64 { return int64(i) }
 // SetInt64 sets the SizeClasses value from an int64.
 func (i *SizeClasses) SetInt64(in int64) { *i = SizeClasses(in) }
 
-// Desc returns the description of the SizeClasses value.
-func (i SizeClasses) Desc() string { return enums.Desc(i, _SizeClassesDescMap) }
+// Doc returns the description of the SizeClasses value.
+func (i SizeClasses) Doc() string { return enums.Doc(i, _SizeClassesDocMap) }
 
 // SizeClassesValues returns all possible values for the type SizeClasses.
 func SizeClassesValues() []SizeClasses { return _SizeClassesValues }
@@ -433,7 +433,7 @@ const SliderTypesN SliderTypes = 2
 
 var _SliderTypesValueMap = map[string]SliderTypes{`Slider`: 0, `Scrollbar`: 1}
 
-var _SliderTypesDescMap = map[SliderTypes]string{0: `SliderSlider indicates a standard, user-controllable slider for setting a numeric value.`, 1: `SliderScrollbar indicates a slider acting as a scrollbar for content. It has a [Slider.visiblePercent] factor that specifies the percent of the content currently visible, which determines the size of the thumb, and thus the range of motion remaining for the thumb Value ([Slider.visiblePercent] = 1 means thumb is full size, and no remaining range of motion). The content size (inside the margin and padding) determines the outer bounds of the rendered area.`}
+var _SliderTypesDocMap = map[SliderTypes]string{0: `SliderSlider indicates a standard, user-controllable slider for setting a numeric value.`, 1: `SliderScrollbar indicates a slider acting as a scrollbar for content. It has a [Slider.visiblePercent] factor that specifies the percent of the content currently visible, which determines the size of the thumb, and thus the range of motion remaining for the thumb Value ([Slider.visiblePercent] = 1 means thumb is full size, and no remaining range of motion). The content size (inside the margin and padding) determines the outer bounds of the rendered area.`}
 
 var _SliderTypesMap = map[SliderTypes]string{0: `Slider`, 1: `Scrollbar`}
 
@@ -452,8 +452,8 @@ func (i SliderTypes) Int64() int64 { return int64(i) }
 // SetInt64 sets the SliderTypes value from an int64.
 func (i *SliderTypes) SetInt64(in int64) { *i = SliderTypes(in) }
 
-// Desc returns the description of the SliderTypes value.
-func (i SliderTypes) Desc() string { return enums.Desc(i, _SliderTypesDescMap) }
+// Doc returns the description of the SliderTypes value.
+func (i SliderTypes) Doc() string { return enums.Doc(i, _SliderTypesDocMap) }
 
 // SliderTypesValues returns all possible values for the type SliderTypes.
 func SliderTypesValues() []SliderTypes { return _SliderTypesValues }
@@ -476,7 +476,7 @@ const SplitsTilesN SplitsTiles = 5
 
 var _SplitsTilesValueMap = map[string]SplitsTiles{`Span`: 0, `Split`: 1, `FirstLong`: 2, `SecondLong`: 3, `Plus`: 4}
 
-var _SplitsTilesDescMap = map[SplitsTiles]string{0: `Span has a single element spanning the cross dimension, i.e., a vertical span for a horizontal main axis, or a horizontal span for a vertical main axis. It is the only valid value for 1D Splits, where it specifies a single element per split. If all tiles are Span, then a 1D line is generated.`, 1: `Split has a split between elements along the cross dimension, with the first of 2 elements in the first main axis line and the second in the second line.`, 2: `FirstLong has a long span of first element along the first main axis line and a split between the next two elements along the second line, with a split between the two lines. Visually, the splits form a T shape for a horizontal main axis.`, 3: `SecondLong has the first two elements split along the first line, and the third with a long span along the second main axis line, with a split between the two lines. Visually, the splits form an inverted T shape for a horizontal main axis.`, 4: `Plus is arranged like a plus sign + with the main split along the main axis line, and then individual cross-axis splits between the first two and next two elements.`}
+var _SplitsTilesDocMap = map[SplitsTiles]string{0: `Span has a single element spanning the cross dimension, i.e., a vertical span for a horizontal main axis, or a horizontal span for a vertical main axis. It is the only valid value for 1D Splits, where it specifies a single element per split. If all tiles are Span, then a 1D line is generated.`, 1: `Split has a split between elements along the cross dimension, with the first of 2 elements in the first main axis line and the second in the second line.`, 2: `FirstLong has a long span of first element along the first main axis line and a split between the next two elements along the second line, with a split between the two lines. Visually, the splits form a T shape for a horizontal main axis.`, 3: `SecondLong has the first two elements split along the first line, and the third with a long span along the second main axis line, with a split between the two lines. Visually, the splits form an inverted T shape for a horizontal main axis.`, 4: `Plus is arranged like a plus sign + with the main split along the main axis line, and then individual cross-axis splits between the first two and next two elements.`}
 
 var _SplitsTilesMap = map[SplitsTiles]string{0: `Span`, 1: `Split`, 2: `FirstLong`, 3: `SecondLong`, 4: `Plus`}
 
@@ -495,8 +495,8 @@ func (i SplitsTiles) Int64() int64 { return int64(i) }
 // SetInt64 sets the SplitsTiles value from an int64.
 func (i *SplitsTiles) SetInt64(in int64) { *i = SplitsTiles(in) }
 
-// Desc returns the description of the SplitsTiles value.
-func (i SplitsTiles) Desc() string { return enums.Desc(i, _SplitsTilesDescMap) }
+// Doc returns the description of the SplitsTiles value.
+func (i SplitsTiles) Doc() string { return enums.Doc(i, _SplitsTilesDocMap) }
 
 // SplitsTilesValues returns all possible values for the type SplitsTiles.
 func SplitsTilesValues() []SplitsTiles { return _SplitsTilesValues }
@@ -519,7 +519,7 @@ const StageTypesN StageTypes = 6
 
 var _StageTypesValueMap = map[string]StageTypes{`WindowStage`: 0, `DialogStage`: 1, `MenuStage`: 2, `TooltipStage`: 3, `SnackbarStage`: 4, `CompleterStage`: 5}
 
-var _StageTypesDescMap = map[StageTypes]string{0: `WindowStage is a MainStage that displays a [Scene] in a full window. One of these must be created first, as the primary app content, and it typically persists throughout. It fills the [renderWindow]. Additional windows can be created either within the same [renderWindow] on all platforms or in separate [renderWindow]s on desktop platforms.`, 1: `DialogStage is a MainStage that displays a [Scene] in a smaller dialog window on top of a [WindowStage], or in a full or separate window. It can be [Stage.Modal] or not.`, 2: `MenuStage is a PopupStage that displays a [Scene] typically containing [Button]s overlaid on a MainStage. It is typically [Stage.Modal] and [Stage.ClickOff], and closes when an button is clicked.`, 3: `TooltipStage is a PopupStage that displays a [Scene] with extra text info for a widget overlaid on a MainStage. It is typically [Stage.ClickOff] and not [Stage.Modal].`, 4: `SnackbarStage is a PopupStage that displays a [Scene] with text info and an optional additional button. It is displayed at the bottom of the screen. It is typically not [Stage.ClickOff] or [Stage.Modal], but has a [Stage.Timeout].`, 5: `CompleterStage is a PopupStage that displays a [Scene] with text completion options, spelling corrections, or other such dynamic info. It is typically [Stage.ClickOff], not [Stage.Modal], dynamically updating, and closes when something is selected or typing renders it no longer relevant.`}
+var _StageTypesDocMap = map[StageTypes]string{0: `WindowStage is a MainStage that displays a [Scene] in a full window. One of these must be created first, as the primary app content, and it typically persists throughout. It fills the [renderWindow]. Additional windows can be created either within the same [renderWindow] on all platforms or in separate [renderWindow]s on desktop platforms.`, 1: `DialogStage is a MainStage that displays a [Scene] in a smaller dialog window on top of a [WindowStage], or in a full or separate window. It can be [Stage.Modal] or not.`, 2: `MenuStage is a PopupStage that displays a [Scene] typically containing [Button]s overlaid on a MainStage. It is typically [Stage.Modal] and [Stage.ClickOff], and closes when an button is clicked.`, 3: `TooltipStage is a PopupStage that displays a [Scene] with extra text info for a widget overlaid on a MainStage. It is typically [Stage.ClickOff] and not [Stage.Modal].`, 4: `SnackbarStage is a PopupStage that displays a [Scene] with text info and an optional additional button. It is displayed at the bottom of the screen. It is typically not [Stage.ClickOff] or [Stage.Modal], but has a [Stage.Timeout].`, 5: `CompleterStage is a PopupStage that displays a [Scene] with text completion options, spelling corrections, or other such dynamic info. It is typically [Stage.ClickOff], not [Stage.Modal], dynamically updating, and closes when something is selected or typing renders it no longer relevant.`}
 
 var _StageTypesMap = map[StageTypes]string{0: `WindowStage`, 1: `DialogStage`, 2: `MenuStage`, 3: `TooltipStage`, 4: `SnackbarStage`, 5: `CompleterStage`}
 
@@ -538,8 +538,8 @@ func (i StageTypes) Int64() int64 { return int64(i) }
 // SetInt64 sets the StageTypes value from an int64.
 func (i *StageTypes) SetInt64(in int64) { *i = StageTypes(in) }
 
-// Desc returns the description of the StageTypes value.
-func (i StageTypes) Desc() string { return enums.Desc(i, _StageTypesDescMap) }
+// Doc returns the description of the StageTypes value.
+func (i StageTypes) Doc() string { return enums.Doc(i, _StageTypesDocMap) }
 
 // StageTypesValues returns all possible values for the type StageTypes.
 func StageTypesValues() []StageTypes { return _StageTypesValues }
@@ -562,7 +562,7 @@ const SwitchTypesN SwitchTypes = 5
 
 var _SwitchTypesValueMap = map[string]SwitchTypes{`switch`: 0, `chip`: 1, `checkbox`: 2, `radio-button`: 3, `segmented-button`: 4}
 
-var _SwitchTypesDescMap = map[SwitchTypes]string{0: `SwitchSwitch indicates to display a switch as a switch (toggle slider).`, 1: `SwitchChip indicates to display a switch as chip (like Material Design&#39;s filter chip), which is typically only used in the context of [Switches].`, 2: `SwitchCheckbox indicates to display a switch as a checkbox.`, 3: `SwitchRadioButton indicates to display a switch as a radio button.`, 4: `SwitchSegmentedButton indicates to display a segmented button, which is typically only used in the context of [Switches].`}
+var _SwitchTypesDocMap = map[SwitchTypes]string{0: `SwitchSwitch indicates to display a switch as a switch (toggle slider).`, 1: `SwitchChip indicates to display a switch as chip (like Material Design&#39;s filter chip), which is typically only used in the context of [Switches].`, 2: `SwitchCheckbox indicates to display a switch as a checkbox.`, 3: `SwitchRadioButton indicates to display a switch as a radio button.`, 4: `SwitchSegmentedButton indicates to display a segmented button, which is typically only used in the context of [Switches].`}
 
 var _SwitchTypesMap = map[SwitchTypes]string{0: `switch`, 1: `chip`, 2: `checkbox`, 3: `radio-button`, 4: `segmented-button`}
 
@@ -581,8 +581,8 @@ func (i SwitchTypes) Int64() int64 { return int64(i) }
 // SetInt64 sets the SwitchTypes value from an int64.
 func (i *SwitchTypes) SetInt64(in int64) { *i = SwitchTypes(in) }
 
-// Desc returns the description of the SwitchTypes value.
-func (i SwitchTypes) Desc() string { return enums.Desc(i, _SwitchTypesDescMap) }
+// Doc returns the description of the SwitchTypes value.
+func (i SwitchTypes) Doc() string { return enums.Doc(i, _SwitchTypesDocMap) }
 
 // SwitchTypesValues returns all possible values for the type SwitchTypes.
 func SwitchTypesValues() []SwitchTypes { return _SwitchTypesValues }
@@ -605,7 +605,7 @@ const TabTypesN TabTypes = 5
 
 var _TabTypesValueMap = map[string]TabTypes{`StandardTabs`: 0, `FunctionalTabs`: 1, `NavigationAuto`: 2, `NavigationBar`: 3, `NavigationDrawer`: 4}
 
-var _TabTypesDescMap = map[TabTypes]string{0: `StandardTabs indicates to render the standard type of Material Design style tabs.`, 1: `FunctionalTabs indicates to render functional tabs like those in Google Chrome. These tabs take up less space and are the only kind that can be closed, and they can be dragged to new positions (see also [Tabs.DragToWindow]).`, 2: `NavigationAuto indicates to render the tabs as either [NavigationBar] or [NavigationDrawer] if [WidgetBase.SizeClass] is [SizeCompact] or not, respectively. NavigationAuto should typically be used instead of one of the specific navigation types for better cross-platform compatability.`, 3: `NavigationBar indicates to render the tabs as a bottom navigation bar with text and icons.`, 4: `NavigationDrawer indicates to render the tabs as a side navigation drawer with text and icons.`}
+var _TabTypesDocMap = map[TabTypes]string{0: `StandardTabs indicates to render the standard type of Material Design style tabs.`, 1: `FunctionalTabs indicates to render functional tabs like those in Google Chrome. These tabs take up less space and are the only kind that can be closed, and they can be dragged to new positions (see also [Tabs.DragToWindow]).`, 2: `NavigationAuto indicates to render the tabs as either [NavigationBar] or [NavigationDrawer] if [WidgetBase.SizeClass] is [SizeCompact] or not, respectively. NavigationAuto should typically be used instead of one of the specific navigation types for better cross-platform compatability.`, 3: `NavigationBar indicates to render the tabs as a bottom navigation bar with text and icons.`, 4: `NavigationDrawer indicates to render the tabs as a side navigation drawer with text and icons.`}
 
 var _TabTypesMap = map[TabTypes]string{0: `StandardTabs`, 1: `FunctionalTabs`, 2: `NavigationAuto`, 3: `NavigationBar`, 4: `NavigationDrawer`}
 
@@ -624,8 +624,8 @@ func (i TabTypes) Int64() int64 { return int64(i) }
 // SetInt64 sets the TabTypes value from an int64.
 func (i *TabTypes) SetInt64(in int64) { *i = TabTypes(in) }
 
-// Desc returns the description of the TabTypes value.
-func (i TabTypes) Desc() string { return enums.Desc(i, _TabTypesDescMap) }
+// Doc returns the description of the TabTypes value.
+func (i TabTypes) Doc() string { return enums.Doc(i, _TabTypesDocMap) }
 
 // TabTypesValues returns all possible values for the type TabTypes.
 func TabTypesValues() []TabTypes { return _TabTypesValues }
@@ -646,7 +646,7 @@ const TextTypesN TextTypes = 16
 
 var _TextTypesValueMap = map[string]TextTypes{`DisplayLarge`: 0, `DisplayMedium`: 1, `DisplaySmall`: 2, `HeadlineLarge`: 3, `HeadlineMedium`: 4, `HeadlineSmall`: 5, `TitleLarge`: 6, `TitleMedium`: 7, `TitleSmall`: 8, `BodyLarge`: 9, `BodyMedium`: 10, `BodySmall`: 11, `LabelLarge`: 12, `LabelMedium`: 13, `LabelSmall`: 14, `Supporting`: 15}
 
-var _TextTypesDescMap = map[TextTypes]string{0: `TextDisplayLarge is large, short, and important display text with a default font size of 57dp.`, 1: `TextDisplayMedium is medium-sized, short, and important display text with a default font size of 45dp.`, 2: `TextDisplaySmall is small, short, and important display text with a default font size of 36dp.`, 3: `TextHeadlineLarge is large, high-emphasis headline text with a default font size of 32dp.`, 4: `TextHeadlineMedium is medium-sized, high-emphasis headline text with a default font size of 28dp.`, 5: `TextHeadlineSmall is small, high-emphasis headline text with a default font size of 24dp.`, 6: `TextTitleLarge is large, medium-emphasis title text with a default font size of 22dp.`, 7: `TextTitleMedium is medium-sized, medium-emphasis title text with a default font size of 16dp.`, 8: `TextTitleSmall is small, medium-emphasis title text with a default font size of 14dp.`, 9: `TextBodyLarge is large body text used for longer passages of text with a default font size of 16dp.`, 10: `TextBodyMedium is medium-sized body text used for longer passages of text with a default font size of 14dp.`, 11: `TextBodySmall is small body text used for longer passages of text with a default font size of 12dp.`, 12: `TextLabelLarge is large text used for label text (like a caption or the text inside a button) with a default font size of 14dp.`, 13: `TextLabelMedium is medium-sized text used for label text (like a caption or the text inside a button) with a default font size of 12dp.`, 14: `TextLabelSmall is small text used for label text (like a caption or the text inside a button) with a default font size of 11dp.`, 15: `TextSupporting is medium-sized supporting text typically used for secondary dialog information below the title. It has a default font size of 14dp and color of [colors.Scheme.OnSurfaceVariant].`}
+var _TextTypesDocMap = map[TextTypes]string{0: `TextDisplayLarge is large, short, and important display text with a default font size of 57dp.`, 1: `TextDisplayMedium is medium-sized, short, and important display text with a default font size of 45dp.`, 2: `TextDisplaySmall is small, short, and important display text with a default font size of 36dp.`, 3: `TextHeadlineLarge is large, high-emphasis headline text with a default font size of 32dp.`, 4: `TextHeadlineMedium is medium-sized, high-emphasis headline text with a default font size of 28dp.`, 5: `TextHeadlineSmall is small, high-emphasis headline text with a default font size of 24dp.`, 6: `TextTitleLarge is large, medium-emphasis title text with a default font size of 22dp.`, 7: `TextTitleMedium is medium-sized, medium-emphasis title text with a default font size of 16dp.`, 8: `TextTitleSmall is small, medium-emphasis title text with a default font size of 14dp.`, 9: `TextBodyLarge is large body text used for longer passages of text with a default font size of 16dp.`, 10: `TextBodyMedium is medium-sized body text used for longer passages of text with a default font size of 14dp.`, 11: `TextBodySmall is small body text used for longer passages of text with a default font size of 12dp.`, 12: `TextLabelLarge is large text used for label text (like a caption or the text inside a button) with a default font size of 14dp.`, 13: `TextLabelMedium is medium-sized text used for label text (like a caption or the text inside a button) with a default font size of 12dp.`, 14: `TextLabelSmall is small text used for label text (like a caption or the text inside a button) with a default font size of 11dp.`, 15: `TextSupporting is medium-sized supporting text typically used for secondary dialog information below the title. It has a default font size of 14dp and color of [colors.Scheme.OnSurfaceVariant].`}
 
 var _TextTypesMap = map[TextTypes]string{0: `DisplayLarge`, 1: `DisplayMedium`, 2: `DisplaySmall`, 3: `HeadlineLarge`, 4: `HeadlineMedium`, 5: `HeadlineSmall`, 6: `TitleLarge`, 7: `TitleMedium`, 8: `TitleSmall`, 9: `BodyLarge`, 10: `BodyMedium`, 11: `BodySmall`, 12: `LabelLarge`, 13: `LabelMedium`, 14: `LabelSmall`, 15: `Supporting`}
 
@@ -665,8 +665,8 @@ func (i TextTypes) Int64() int64 { return int64(i) }
 // SetInt64 sets the TextTypes value from an int64.
 func (i *TextTypes) SetInt64(in int64) { *i = TextTypes(in) }
 
-// Desc returns the description of the TextTypes value.
-func (i TextTypes) Desc() string { return enums.Desc(i, _TextTypesDescMap) }
+// Doc returns the description of the TextTypes value.
+func (i TextTypes) Doc() string { return enums.Doc(i, _TextTypesDocMap) }
 
 // TextTypesValues returns all possible values for the type TextTypes.
 func TextTypesValues() []TextTypes { return _TextTypesValues }
@@ -689,7 +689,7 @@ const TextFieldTypesN TextFieldTypes = 2
 
 var _TextFieldTypesValueMap = map[string]TextFieldTypes{`Filled`: 0, `Outlined`: 1}
 
-var _TextFieldTypesDescMap = map[TextFieldTypes]string{0: `TextFieldFilled represents a filled [TextField] with a background color and a bottom border.`, 1: `TextFieldOutlined represents an outlined [TextField] with a border on all sides and no background color.`}
+var _TextFieldTypesDocMap = map[TextFieldTypes]string{0: `TextFieldFilled represents a filled [TextField] with a background color and a bottom border.`, 1: `TextFieldOutlined represents an outlined [TextField] with a border on all sides and no background color.`}
 
 var _TextFieldTypesMap = map[TextFieldTypes]string{0: `Filled`, 1: `Outlined`}
 
@@ -708,8 +708,8 @@ func (i TextFieldTypes) Int64() int64 { return int64(i) }
 // SetInt64 sets the TextFieldTypes value from an int64.
 func (i *TextFieldTypes) SetInt64(in int64) { *i = TextFieldTypes(in) }
 
-// Desc returns the description of the TextFieldTypes value.
-func (i TextFieldTypes) Desc() string { return enums.Desc(i, _TextFieldTypesDescMap) }
+// Doc returns the description of the TextFieldTypes value.
+func (i TextFieldTypes) Doc() string { return enums.Doc(i, _TextFieldTypesDocMap) }
 
 // TextFieldTypesValues returns all possible values for the type TextFieldTypes.
 func TextFieldTypesValues() []TextFieldTypes { return _TextFieldTypesValues }
@@ -732,7 +732,7 @@ const widgetFlagsN widgetFlags = 5
 
 var _widgetFlagsValueMap = map[string]widgetFlags{`ValueNewWindow`: 0, `NeedsRender`: 1, `ChildNeedsRender`: 2, `InLayer`: 3, `HasLayer`: 4}
 
-var _widgetFlagsDescMap = map[widgetFlags]string{0: `widgetValueNewWindow indicates that the dialog of a [Value] should be opened as a new window, instead of a typical full window in the same current window. This is set by [InitValueButton] and handled by [openValueDialog]. This is triggered by holding down the Shift key while clicking on a [Value] button. Certain values such as [FileButton] may set this to true in their [InitValueButton] function.`, 1: `widgetNeedsRender is whether the widget needs to be rendered on the next render iteration.`, 2: `widgetChildNeedsRender is whether any widget inside of the widget, such as a child or a scrollbar, needs to be rendered on the next render iteration, so that the render iteration only goes into the parts of the tree that do.`, 3: `widgetInLayer is whether the widget was rendered into the layer of its scene (see [sceneLayer]) by the last render of the whole scene.`, 4: `widgetHasLayer is whether a widget inside of the widget was rendered into the layer of its scene (see [sceneLayer]) by the last render of the whole scene, while the widget itself was not.`}
+var _widgetFlagsDocMap = map[widgetFlags]string{0: `widgetValueNewWindow indicates that the dialog of a [Value] should be opened as a new window, instead of a typical full window in the same current window. This is set by [InitValueButton] and handled by [openValueDialog]. This is triggered by holding down the Shift key while clicking on a [Value] button. Certain values such as [FileButton] may set this to true in their [InitValueButton] function.`, 1: `widgetNeedsRender is whether the widget needs to be rendered on the next render iteration.`, 2: `widgetChildNeedsRender is whether any widget inside of the widget, such as a child or a scrollbar, needs to be rendered on the next render iteration, so that the render iteration only goes into the parts of the tree that do.`, 3: `widgetInLayer is whether the widget was rendered into the layer of its scene (see [sceneLayer]) by the last render of the whole scene.`, 4: `widgetHasLayer is whether a widget inside of the widget was rendered into the layer of its scene (see [sceneLayer]) by the last render of the whole scene, while the widget itself was not.`}
 
 var _widgetFlagsMap = map[widgetFlags]string{0: `ValueNewWindow`, 1: `NeedsRender`, 2: `ChildNeedsRender`, 3: `InLayer`, 4: `HasLayer`}
 
@@ -761,8 +761,8 @@ func (i widgetFlags) Int64() int64 { return int64(i) }
 // SetInt64 sets the widgetFlags value from an int64.
 func (i *widgetFlags) SetInt64(in int64) { *i = widgetFlags(in) }
 
-// Desc returns the description of the widgetFlags value.
-func (i widgetFlags) Desc() string { return enums.Desc(i, _widgetFlagsDescMap) }
+// Doc returns the description of the widgetFlags value.
+func (i widgetFlags) Doc() string { return enums.Doc(i, _widgetFlagsDocMap) }
 
 // widgetFlagsValues returns all possible values for the type widgetFlags.
 func widgetFlagsValues() []widgetFlags { return _widgetFlagsValues }

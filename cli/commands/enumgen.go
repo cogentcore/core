@@ -13,7 +13,7 @@ const ArgKindsN ArgKinds = 3
 
 var _ArgKindsValueMap = map[string]ArgKinds{`String`: 0, `Switch`: 1, `File`: 2}
 
-var _ArgKindsDescMap = map[ArgKinds]string{0: `ArgString is text, such as a name or a message.`, 1: `ArgSwitch is a switch that is on or off (see [ScriptArg.On]).`, 2: `ArgFile is the path of a file or directory, which can be chosen.`}
+var _ArgKindsDocMap = map[ArgKinds]string{0: `ArgString is text, such as a name or a message.`, 1: `ArgSwitch is a switch that is on or off (see [ScriptArg.On]).`, 2: `ArgFile is the path of a file or directory, which can be chosen.`}
 
 var _ArgKindsMap = map[ArgKinds]string{0: `String`, 1: `Switch`, 2: `File`}
 
@@ -32,8 +32,8 @@ func (i ArgKinds) Int64() int64 { return int64(i) }
 // SetInt64 sets the ArgKinds value from an int64.
 func (i *ArgKinds) SetInt64(in int64) { *i = ArgKinds(in) }
 
-// Desc returns the description of the ArgKinds value.
-func (i ArgKinds) Desc() string { return enums.Desc(i, _ArgKindsDescMap) }
+// Doc returns the description of the ArgKinds value.
+func (i ArgKinds) Doc() string { return enums.Doc(i, _ArgKindsDocMap) }
 
 // ArgKindsValues returns all possible values for the type ArgKinds.
 func ArgKindsValues() []ArgKinds { return _ArgKindsValues }

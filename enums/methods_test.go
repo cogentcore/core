@@ -21,7 +21,7 @@ var bitIndexString = map[enum]string{5: "Apple", 3: "bitIndexString", 1: "one"}
 
 func (e enum) String() string                 { return "extended" }
 func (e enum) Int64() int64                   { return int64(e) }
-func (e enum) Desc() string                   { return "extendedDesc" }
+func (e enum) Doc() string                    { return "extendedDesc" }
 func (e enum) Values() []Enum                 { return nil }
 func (e enum) BitIndexString() string         { return bitIndexString[e] }
 func (e *enum) HasFlag(f BitFlag) bool        { return hasFlag[f.(enum)] }
@@ -210,14 +210,14 @@ func TestSetStringOr(t *testing.T) {
 	assert.Error(t, SetStringOrLowerExtended(&i, &i, "apple|Orange|Peach", valueMap))
 }
 
-func TestDesc(t *testing.T) {
-	descMap := map[enum]string{5: "A red fruit"}
+func TestDoc(t *testing.T) {
+	docMap := map[enum]string{5: "A red fruit"}
 
-	assert.Equal(t, "A red fruit", Desc(enum(5), descMap))
-	assert.Equal(t, "extended", Desc(enum(3), descMap))
+	assert.Equal(t, "A red fruit", Doc(enum(5), docMap))
+	assert.Equal(t, "extended", Doc(enum(3), docMap))
 
-	assert.Equal(t, "A red fruit", DescExtended[enum, enum](enum(5), descMap))
-	assert.Equal(t, "extendedDesc", DescExtended[enum, enum](enum(3), descMap))
+	assert.Equal(t, "A red fruit", DocExtended[enum, enum](enum(5), docMap))
+	assert.Equal(t, "extendedDesc", DocExtended[enum, enum](enum(3), docMap))
 }
 
 func TestValues(t *testing.T) {

@@ -8,7 +8,7 @@ It adds the following methods on top of what is available in `Masterminds/vcs`:
 
 * `Add`, `Move`, `Delete`, `CommitFile`, `RevertFile`: manipulate files in the repository.
 
-* `Log`, `CommitDesc`, `Blame`: details on prior commits
+* `Log`, `CommitDoc`, `Blame`: details on prior commits
 
 The total interface is now sufficient for complete management of a VCS.
 

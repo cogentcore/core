@@ -40,7 +40,7 @@ func TestIsInvisibleCovered(t *testing.T) {
 			s.ZIndex = z
 		})
 		if hidden {
-			overlay.SetState(true, states.Invisible)
+			overlay.SetState(false, states.Displayable)
 		}
 		RenderImage(b, func() {}, func() {
 			b.AsyncLock()
@@ -98,7 +98,7 @@ func TestRenderGroupCovered(t *testing.T) {
 		child.NeedsRender()
 		b.Scene.doNeedsRender()
 		assert.Equal(t, n, tg.renders, "not rendered while covered")
-		overlay.SetState(true, states.Invisible)
+		overlay.SetState(false, states.Displayable)
 		child.NeedsRender()
 		b.Scene.doNeedsRender()
 		assert.Equal(t, n+1, tg.renders, "rendered once not covered")

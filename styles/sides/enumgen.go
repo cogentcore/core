@@ -13,7 +13,7 @@ const IndexesN Indexes = 4
 
 var _IndexesValueMap = map[string]Indexes{`Top`: 0, `Right`: 1, `Bottom`: 2, `Left`: 3}
 
-var _IndexesDescMap = map[Indexes]string{0: ``, 1: ``, 2: ``, 3: ``}
+var _IndexesDocMap = map[Indexes]string{0: ``, 1: ``, 2: ``, 3: ``}
 
 var _IndexesMap = map[Indexes]string{0: `Top`, 1: `Right`, 2: `Bottom`, 3: `Left`}
 
@@ -32,8 +32,8 @@ func (i Indexes) Int64() int64 { return int64(i) }
 // SetInt64 sets the Indexes value from an int64.
 func (i *Indexes) SetInt64(in int64) { *i = Indexes(in) }
 
-// Desc returns the description of the Indexes value.
-func (i Indexes) Desc() string { return enums.Desc(i, _IndexesDescMap) }
+// Doc returns the description of the Indexes value.
+func (i Indexes) Doc() string { return enums.Doc(i, _IndexesDocMap) }
 
 // IndexesValues returns all possible values for the type Indexes.
 func IndexesValues() []Indexes { return _IndexesValues }
