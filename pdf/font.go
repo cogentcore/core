@@ -12,10 +12,8 @@ import (
 
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/paint/ppath"
-	tlfonts "github.com/benoitkugler/textlayout/fonts"
 	"github.com/benoitkugler/textlayout/fonts/glyphsnames"
 	"github.com/benoitkugler/textlayout/fonts/simpleencodings"
-	"github.com/benoitkugler/textlayout/fonts/type1"
 	tsfont "github.com/cogentcore/typesetting/font"
 	"github.com/cogentcore/typesetting/font/cff"
 	ot "github.com/cogentcore/typesetting/font/opentype"
@@ -220,9 +218,7 @@ func (d *Document) newFont(o Object) *font {
 	if builtin {
 		switch p := f.prog.(type) {
 		case *t1Prog:
-			if p.f.Encoding != nil {
-				base = *p.f.Encoding
-			}
+			base = p.f.encoding
 		case *cffProg, *ttProg:
 			if !f.fallback {
 				base = simpleencodings.Encoding{} // by code
@@ -589,15 +585,25 @@ func (p *cffProg) advance(gid int) float64 {
 
 // t1Prog is a Type1 font program.
 type t1Prog struct {
-	f      *type1.Font
+	f      *t1Font
 	sx, sy float32
-	names  map[string]int
+	runes  map[rune]int
 }
 
 // newT1Prog parses a Type1 font program, with the given lengths of
 // its clear text and encrypted parts.
 func newT1Prog(data []byte, l1, l2 int) *t1Prog {
-	if l1 <= 0 || l1 > len(data) {
+	// a PFB file has segment headers: 0x80, the type, and the length
+	if len(data) > 6 && data[0] == 0x80 && data[1] == 1 {
+		n := int(binary.LittleEndian.Uint32(data[2:6]))
+		if 6+n+6 <= len(data) && data[6+n] == 0x80 && data[6+n+1] == 2 {
+			m := int(binary.LittleEndian.Uint32(data[6+n+2 : 6+n+6]))
+			clear := data[6 : 6+n]
+			enc := data[6+n+6 : min(len(data), 6+n+6+m)]
+			return t1ProgFor(parseType1(clear, enc))
+		}
+	}
+	if l1 <= 0 || l1 > len(data) || !bytes.Contains(data[:l1], []byte("eexec")) {
 		i := bytes.Index(data, []byte("eexec"))
 		if i < 0 {
 			return nil
@@ -610,73 +616,54 @@ func newT1Prog(data []byte, l1, l2 int) *t1Prog {
 	if l2 <= 0 || l1+l2 > len(data) {
 		l2 = len(data) - l1
 	}
-	// as a PFB file
-	var pfb []byte
-	seg := func(kind byte, b []byte) {
-		pfb = append(pfb, 0x80, kind, 0, 0, 0, 0)
-		binary.LittleEndian.PutUint32(pfb[len(pfb)-4:], uint32(len(b)))
-		pfb = append(pfb, b...)
-	}
-	seg(1, data[:l1])
-	seg(2, data[l1:l1+l2])
-	pfb = append(pfb, 0x80, 3)
-	f, err := type1.Parse(bytes.NewReader(pfb))
-	if err != nil {
+	return t1ProgFor(parseType1(data[:l1], data[l1:l1+l2]))
+}
+
+// t1ProgFor returns the program of a parsed Type1 font, or nil.
+func t1ProgFor(f *t1Font) *t1Prog {
+	if f == nil {
 		return nil
 	}
-	p := &t1Prog{f: f, sx: 0.001, sy: 0.001}
-	if len(f.FontMatrix) >= 4 {
-		p.sx, p.sy = float32(f.FontMatrix[0]), float32(f.FontMatrix[3])
-	}
-	return p
+	return &t1Prog{f: f, sx: float32(f.matrix[0]), sy: float32(f.matrix[3])}
 }
 
 func (p *t1Prog) outline(gid int) ppath.Path {
-	o, ok := p.f.GlyphData(tlfonts.GID(gid), 0, 0).(tlfonts.GlyphOutline)
-	if !ok {
+	g := p.f.glyph(gid)
+	if g.path.Empty() {
 		return nil
 	}
-	segs := make([]ot.Segment, len(o.Segments))
-	for i, s := range o.Segments {
-		segs[i].Op = ot.SegmentOp(s.Op)
-		for k := range 3 {
-			segs[i].Args[k] = ot.SegmentPoint{X: s.Args[k].X, Y: s.Args[k].Y}
-		}
-	}
-	return segmentsPath(segs, p.sx, p.sy)
+	return g.path.Transform(math32.Scale2D(p.sx, p.sy))
 }
 
 func (p *t1Prog) byName(name string) (int, bool) {
-	if p.names == nil {
-		p.names = map[string]int{}
-		for gid := 0; ; gid++ {
-			n := p.f.GlyphName(tlfonts.GID(gid))
-			if n == "" {
-				break
-			}
-			p.names[n] = gid
-		}
-	}
-	g, ok := p.names[name]
+	g, ok := p.f.index[name]
 	return g, ok
 }
 
 func (p *t1Prog) byRune(r rune) (int, bool) {
-	g, ok := p.f.NominalGlyph(r)
-	return int(g), ok
+	if p.runes == nil {
+		p.runes = map[rune]int{}
+		for gid, n := range p.f.names {
+			if r, ok := glyphRune(n); ok {
+				if _, has := p.runes[r]; !has {
+					p.runes[r] = gid
+				}
+			}
+		}
+	}
+	g, ok := p.runes[r]
+	return g, ok
 }
 
 func (p *t1Prog) byCode(c int) (int, bool) {
-	if p.f.Encoding != nil {
-		if n := p.f.Encoding[c&255]; n != "" {
-			return p.byName(n)
-		}
+	if n := p.f.encoding[c&255]; n != "" {
+		return p.byName(n)
 	}
 	return 0, false
 }
 
 func (p *t1Prog) advance(gid int) float64 {
-	return float64(p.f.HorizontalAdvance(tlfonts.GID(gid)) * p.sx)
+	return p.f.glyph(gid).width * float64(p.sx)
 }
 
 //////// glyph lookup

@@ -62,7 +62,6 @@ require (
 	git.sr.ht/~sbinet/overlayfs v0.1.1 // indirect
 	github.com/asticode/go-astikit v0.42.0 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
-	github.com/benoitkugler/pstokenizer v1.0.0 // indirect
 	github.com/charmbracelet/x/conpty v0.2.0 // indirect
 	github.com/charmbracelet/x/term v0.2.2 // indirect
 	github.com/charmbracelet/x/termios v0.1.1 // indirect
