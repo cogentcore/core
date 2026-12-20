@@ -4,7 +4,7 @@
 
 //go:build darwin && cgo && !ios
 
-package fileinfo
+package mactrash
 
 import (
 	"path/filepath"
@@ -17,6 +17,6 @@ import (
 // trash with NSFileManager returns its error (without putting test files
 // in the trash of the user).
 func TestTrashMissing(t *testing.T) {
-	err := trash(filepath.Join(t.TempDir(), "missing.txt"))
+	err := Trash(filepath.Join(t.TempDir(), "missing.txt"))
 	assert.ErrorContains(t, err, "missing.txt")
 }
