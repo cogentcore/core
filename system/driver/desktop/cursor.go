@@ -58,9 +58,12 @@ func (cu *Cursor) Set(cursor enums.Enum) error {
 	}
 	dpi, dpr := TheApp.CtxWindow.ScaleDPI()
 	cu.unitContext.DPI = dpi
+	// On macOS, cursors are in points, so the image is rendered at the
+	// pixels of the screen and given to glfw with that scale, which is
+	// sharp on Retina displays (#1373).
+	scale := float32(1)
 	if TheApp.Platform() == system.MacOS {
-		// The DPR is automatically applied to cursors on macOS already, so we cannot apply it here.
-		cu.unitContext.DPI /= dpr
+		scale = dpr
 	}
 
 	// If the cursorimg cache got cleared (probably due to a theme change),
@@ -70,11 +73,7 @@ func (cu *Cursor) Set(cursor enums.Enum) error {
 		cu.prevSize = 0
 	}
 
-	sizef := cu.Size.ToDots(cu.unitContext)
-	// Multiples of 2 are less blurry on macOS Retina displays
-	// (TODO: make cursors less blurry on macOS Retina displays:
-	// https://github.com/cogentcore/core/issues/1373).
-	size := int(math32.Round(sizef/2) * 2)
+	size := int(math32.Round(cu.Size.ToDots(cu.unitContext)))
 	if cursor == cu.Cur && size == cu.prevSize { // we already have, so we don't need to set again
 		return nil
 	}
@@ -91,10 +90,10 @@ func (cu *Cursor) Set(cursor enums.Enum) error {
 		}
 		h := ci.Hotspot
 		if ci.Frames == nil {
-			gcs = []*glfw.Cursor{glfw.CreateCursor(ci.Image, h.X, h.Y)}
+			gcs = []*glfw.Cursor{glfw.CreateCursorScaled(ci.Image, h.X, h.Y, scale)}
 		} else {
 			for _, f := range ci.Frames {
-				gcs = append(gcs, glfw.CreateCursor(f, h.X, h.Y))
+				gcs = append(gcs, glfw.CreateCursorScaled(f, h.X, h.Y, scale))
 			}
 		}
 		sm[size] = gcs
