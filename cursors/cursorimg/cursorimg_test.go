@@ -56,3 +56,26 @@ func TestHotspot(t *testing.T) {
 		imagex.Assert(t, cur.Image, "hotspot/"+c.String())
 	}
 }
+
+// TestAnimation tests the frames of the animated cursors, which turn
+// a part of the cursor: each frame differs from the first, and the
+// cursors that are not animated have no frames.
+func TestAnimation(t *testing.T) {
+	const size = 64
+	for c := range Animations {
+		cur, err := Get(c, size)
+		require.NoError(t, err)
+		require.Len(t, cur.Frames, NumFrames)
+		row := image.NewRGBA(image.Rect(0, 0, size*NumFrames, size+size/16))
+		for i, f := range cur.Frames {
+			if i > 0 {
+				require.NotEqual(t, cur.Frames[0].(*image.RGBA).Pix, f.(*image.RGBA).Pix, "frame %d", i)
+			}
+			draw.Draw(row, f.Bounds().Add(image.Pt(i*size, 0)), f, image.Point{}, draw.Over)
+		}
+		imagex.Assert(t, row, "animation/"+c.String())
+	}
+	cur, err := Get(cursors.Arrow, size)
+	require.NoError(t, err)
+	require.Nil(t, cur.Frames)
+}

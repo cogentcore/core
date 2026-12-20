@@ -28,6 +28,7 @@ import (
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/keymap"
+	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/system"
 	"cogentcore.org/core/text/printer"
 	"cogentcore.org/core/text/rich"
@@ -294,6 +295,10 @@ type AppearanceSettingsData struct { //types:add
 	// lead to larger text).
 	DocsFontSize float32 `default:"100" min:"10" max:"500" step:"10" format:"%g%%"`
 
+	// the size of the mouse cursor, as a percentage of its default size
+	// (32 dp), which can be larger for accessibility.
+	CursorSize float32 `default:"100" min:"50" max:"400" step:"25" format:"%g%%"`
+
 	// the amount that alternating rows are highlighted when showing
 	// tabular data (set to 0 to disable zebra striping).
 	ZebraStripes float32 `default:"0" min:"0" max:"100" step:"10" format:"%g%%"`
@@ -426,7 +431,16 @@ func (as *AppearanceSettingsData) Apply() { //types:add
 	// 	TheViewInterface.SetHiStyleDefault(as.HiStyle)
 	// }
 
+	as.applyCursorSize()
 	as.applyDPI()
+}
+
+// applyCursorSize sets the size of the mouse cursor from [AppearanceSettingsData.CursorSize].
+func (as *AppearanceSettingsData) applyCursorSize() {
+	if as.CursorSize <= 0 {
+		as.CursorSize = 100
+	}
+	system.TheApp.Cursor(nil).SetSize(units.Dp(32 * as.CursorSize / 100))
 }
 
 // updateLogicalDPI updates the screen LogicalDPI values according to current
