@@ -94,9 +94,10 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 		fullscreen = false
 	}
 	var mon *glfw.Monitor
-	if fullscreen && sc.ScreenNumber < len(TheApp.Monitors) {
-		mon = TheApp.Monitors[sc.ScreenNumber]
-		sz = sc.PixelSize // use screen size for fullscreen video mode resolution
+	if fullscreen {
+		if mon = TheApp.monitor(sc.ScreenNumber); mon != nil {
+			sz = sc.PixelSize // use screen size for fullscreen video mode resolution
+		}
 	}
 	glw, err := glfw.CreateWindow(sz.X, sz.Y, opts.GetTitle(), mon, nil)
 	if err != nil {
@@ -124,13 +125,14 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 
 // Screen gets the screen of the window, computing various window parameters.
 func (w *Window) Screen() *system.Screen {
-	if len(TheApp.Screens) == 0 {
+	scs := TheApp.ScreenList()
+	if len(scs) == 0 {
 		// the screens can be gone for a while, as when switching
 		// remote desktop sessions on Windows (#1467)
 		return w.lastScreen()
 	}
 	if w == nil || w.Glw == nil {
-		return TheApp.Screens[0]
+		return scs[0]
 	}
 	// GLFW is called on the main thread: its errors are passed to the
 	// calls through one channel, so that an error of one call made on
@@ -163,7 +165,7 @@ func (w *Window) Screen() *system.Screen {
 		sc = TheApp.ScreenByName(monName)
 		if sc == nil {
 			log.Printf("ScreenDebug: desktop.Window.Screen: could not find screen of name: %v\n", monName)
-			sc = TheApp.Screens[0]
+			sc = scs[0]
 		}
 		goto setScreen
 	}
@@ -233,7 +235,7 @@ func (w *Window) GetScreenOverlap() *system.Screen {
 
 	var csc *system.Screen
 	var ovlp int
-	for _, sc := range TheApp.Screens {
+	for _, sc := range TheApp.ScreenList() {
 		isect := sc.Geometry.Intersect(wgeom).Size()
 		ov := isect.X * isect.Y
 		if ov > ovlp || ovlp == 0 {
@@ -354,7 +356,10 @@ func (w *Window) SetGeometry(fullscreen bool, pos, size image.Point, screen *sys
 			if screen != nil {
 				sc = screen
 			}
-			mon := w.App.Monitors[sc.ScreenNumber]
+			mon := w.App.monitor(sc.ScreenNumber)
+			if mon == nil {
+				break
+			}
 			w.Glw.SetMonitor(mon, 0, 0, sc.PixelSize.X, sc.PixelSize.Y, glfw.DontCare)
 		default:
 			w.Glw.SetSize(size.X, size.Y)

@@ -11,6 +11,7 @@ package base
 
 import (
 	"slices"
+	"sync"
 
 	"cogentcore.org/core/system"
 )
@@ -26,8 +27,13 @@ type AppMulti[W system.Window] struct {
 	// Windows are the windows associated with the app
 	Windows []W
 
-	// Screens are the screens associated with the app
+	// Screens are the screens associated with the app. They are replaced
+	// (not changed) on the main thread when the screens change, under
+	// ScreensMu: read them from other goroutines with [AppMulti.ScreenList].
 	Screens []*system.Screen
+
+	// ScreensMu protects the Screens slice (not the screens).
+	ScreensMu sync.Mutex `display:"-"`
 
 	// AllScreens is a unique list of all screens ever seen, from which
 	// information can be got if something is missing in [AppMulti.Screens]
@@ -42,19 +48,41 @@ func NewAppMulti[W system.Window]() AppMulti[W] {
 	return AppMulti[W]{}
 }
 
-func (a *AppMulti[W]) NScreens() int {
-	return len(a.Screens)
+// ScreenList returns the current screens, which are safe to read from
+// any goroutine, as the list is replaced, not changed, when the screens
+// change.
+func (a *AppMulti[W]) ScreenList() []*system.Screen {
+	a.ScreensMu.Lock()
+	defer a.ScreensMu.Unlock()
+	return a.Screens
 }
 
+// SetScreens sets the current screens to the given new list.
+func (a *AppMulti[W]) SetScreens(screens []*system.Screen) {
+	a.ScreensMu.Lock()
+	defer a.ScreensMu.Unlock()
+	a.Screens = screens
+}
+
+func (a *AppMulti[W]) NScreens() int {
+	return len(a.ScreenList())
+}
+
+// Screen returns the given screen, or the first one if there is no such
+// screen, or nil if there are no screens.
 func (a *AppMulti[W]) Screen(n int) *system.Screen {
-	if n >= 0 && n < len(a.Screens) {
-		return a.Screens[n]
+	scs := a.ScreenList()
+	if n >= 0 && n < len(scs) {
+		return scs[n]
 	}
-	return a.Screens[0]
+	if len(scs) == 0 {
+		return nil
+	}
+	return scs[0]
 }
 
 func (a *AppMulti[W]) ScreenByName(name string) *system.Screen {
-	for _, sc := range a.Screens {
+	for _, sc := range a.ScreenList() {
 		if sc.Name == name {
 			return sc
 		}

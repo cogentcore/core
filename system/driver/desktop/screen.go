@@ -111,19 +111,18 @@ func (a *App) PollScreenChanges() {
 	if len(glfw.GetMonitors()) == 0 {
 		return
 	}
-	a.Mu.Lock()
-	old := make([]system.Screen, len(a.Screens))
-	for i, sc := range a.Screens {
+	scs := a.ScreenList()
+	old := make([]system.Screen, len(scs))
+	for i, sc := range scs {
 		old[i] = *sc
 	}
-	a.Mu.Unlock()
 	// the screens are always read again, so that they are current after a
 	// change of their number (they were not, so the windows kept the DPI
 	// of a monitor that was unplugged, with a screen update every second)
 	a.GetScreens()
 	if !a.screensEqual(old) {
 		if ScreenDebug {
-			log.Printf("ScreenDebug: PollScreenChanges: screens changed: %d screens (was %d)\n", len(a.Screens), len(old))
+			log.Printf("ScreenDebug: PollScreenChanges: screens changed: %d screens (was %d)\n", a.NScreens(), len(old))
 		}
 		a.screensChanged("PollScreenChanges")
 	}
@@ -132,12 +131,11 @@ func (a *App) PollScreenChanges() {
 // screensEqual returns whether the current screens are the same as the
 // given ones.
 func (a *App) screensEqual(old []system.Screen) bool {
-	a.Mu.Lock()
-	defer a.Mu.Unlock()
-	if len(old) != len(a.Screens) {
+	scs := a.ScreenList()
+	if len(old) != len(scs) {
 		return false
 	}
-	for i, sc := range a.Screens {
+	for i, sc := range scs {
 		if old[i] != *sc {
 			return false
 		}
@@ -145,35 +143,40 @@ func (a *App) screensEqual(old []system.Screen) bool {
 	return true
 }
 
+// GetScreens gets the current screens from glfw, on the main thread.
 func (a *App) GetScreens() {
 	a.Mu.Lock()
 	defer a.Mu.Unlock()
 
 	mons := glfw.GetMonitors()
-	a.Monitors = mons
 	sz := len(mons)
 	if sz == 0 {
-		a.Screens = []*system.Screen{}
+		// The screens can be gone for a while, as when switching remote
+		// desktop sessions on Windows, so the last ones are kept (#1467).
 		if ScreenDebug {
-			log.Printf("ScreenDebug: getScreens: no screens found!\n")
+			log.Printf("ScreenDebug: getScreens: no screens found, keeping the last ones\n")
 		}
 		return
 	}
+	// The new screens are made in a new list, set at the end, as the
+	// list is read from other goroutines.
+	monitors := slices.Clone(mons)
+	var screens []*system.Screen
 	if ScreenDebug {
 		pm := glfw.GetPrimaryMonitor()
 		log.Printf("ScreenDebug: Primary monitor: %s   first monitor: %s\n", pm.GetName(), mons[0].GetName())
 	}
-	a.Screens = make([]*system.Screen, 0, sz)
+	screens = make([]*system.Screen, 0, sz)
 	scNo := 0
 	for i := range sz {
 		mon := mons[i]
 		if ScreenDebug {
 			log.Printf("ScreenDebug: getScreens: mon number: %v name: %v\n", i, mon.GetName())
 		}
-		for len(a.Screens) <= scNo {
-			a.Screens = append(a.Screens, &system.Screen{})
+		for len(screens) <= scNo {
+			screens = append(screens, &system.Screen{})
 		}
-		sc := a.Screens[scNo]
+		sc := screens[scNo]
 		vm := mon.GetVideoMode()
 		if vm == nil || vm.Width == 0 || vm.Height == 0 {
 			if ScreenDebug {
@@ -208,8 +211,8 @@ func (a *App) GetScreens() {
 				scNo++
 				continue
 			}
-			a.Screens = slices.Delete(a.Screens, scNo, scNo+1)
-			a.Monitors = slices.Delete(a.Monitors, scNo, scNo+1)
+			screens = slices.Delete(screens, scNo, scNo+1)
+			monitors = slices.Delete(monitors, scNo, scNo+1)
 			continue
 		}
 		pw, ph := mon.GetPhysicalSize()
@@ -217,8 +220,8 @@ func (a *App) GetScreens() {
 			if ScreenDebug {
 				log.Printf("ScreenDebug: physical size %s returned 0 -- bailing\n", mon.GetName())
 			}
-			a.Screens = slices.Delete(a.Screens, scNo, scNo+1)
-			a.Monitors = slices.Delete(a.Monitors, scNo, scNo+1)
+			screens = slices.Delete(screens, scNo, scNo+1)
+			monitors = slices.Delete(monitors, scNo, scNo+1)
 			continue
 		}
 		x, y := mon.GetPos()
@@ -263,21 +266,41 @@ func (a *App) GetScreens() {
 
 	// if originally a non-builtin monitor was primary, and now builtin is primary,
 	// then switch builtin and non-builtin.  see https://github.com/glfw/glfw/issues/2160
-	if sz > 1 && a.Platform() == system.MacOS && a.Screens[0].Name == MacOsBuiltinMonitor {
+	if len(screens) > 1 && a.Platform() == system.MacOS && screens[0].Name == MacOsBuiltinMonitor {
 		fss := a.AllScreens[0]
 		if fss.Name != MacOsBuiltinMonitor {
 			if ScreenDebug {
-				log.Printf("ScreenDebug: getScreens: MacOs, builtin is currently primary, but was not originally -- restoring primary monitor as: %s\n", a.Screens[1].Name)
+				log.Printf("ScreenDebug: getScreens: MacOs, builtin is currently primary, but was not originally -- restoring primary monitor as: %s\n", screens[1].Name)
 			}
 			// assume 2nd one is good..
-			a.Screens[0], a.Screens[1] = a.Screens[1], a.Screens[0] // swap
-			a.Screens[0].ScreenNumber = 0
-			a.Screens[1].ScreenNumber = 1
+			screens[0], screens[1] = screens[1], screens[0] // swap
+			screens[0].ScreenNumber = 0
+			screens[1].ScreenNumber = 1
 		}
 	}
+	if len(screens) == 0 { // (no monitor had a size: kept, as above)
+		if ScreenDebug {
+			log.Printf("ScreenDebug: getScreens: no screens with a size, keeping the last ones\n")
+		}
+		return
+	}
+	a.ScreensMu.Lock()
+	a.Screens = screens
+	a.Monitors = monitors
+	a.ScreensMu.Unlock()
 	if system.UpdateLogicalDPIScaleFunc != nil {
 		system.UpdateLogicalDPIScaleFunc()
 	}
+}
+
+// monitor returns the glfw monitor of the given screen number, or nil.
+func (a *App) monitor(n int) *glfw.Monitor {
+	a.ScreensMu.Lock()
+	defer a.ScreensMu.Unlock()
+	if n >= 0 && n < len(a.Monitors) {
+		return a.Monitors[n]
+	}
+	return nil
 }
 
 // SaveScreenInfo saves a copy of given screen info to screensAll list if unique

@@ -66,8 +66,8 @@ func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 }
 
 func (a *App) GetScreens() {
-	if len(a.Screens) != 1 {
-		a.Screens = []*system.Screen{{}}
+	if a.NScreens() != 1 {
+		a.SetScreens([]*system.Screen{{}})
 	}
 	sc := a.Screen(0)
 	if sc.PixelSize.X == 0 {
