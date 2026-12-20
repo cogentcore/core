@@ -14,7 +14,7 @@ doc.Pages[0].RenderFit(pc, box)
 img := doc.Pages[0].RenderImage(2)
 ```
 
-See `examples/pdf` for a widget showing the pages of a document.
+The `pdfcore.Viewer` widget shows the pages of a document, with `MakeToolbar` for a toolbar to open a file and go through its pages; see `examples/pdf`.
 
 ## pdf cli
 
