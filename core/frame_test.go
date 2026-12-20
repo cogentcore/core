@@ -12,6 +12,7 @@ import (
 	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/styles/units"
 	"github.com/stretchr/testify/assert"
 )
@@ -182,4 +183,50 @@ func TestFrameTexts(t *testing.T) {
 			prev = bb.Min.X
 		}
 	}))
+}
+
+// TestFrameGradientChildren tests that the children of a frame with a
+// gradient background draw the part of it that is behind them, instead of
+// the whole gradient in their own boxes, and that the frame draws all of it
+// in its box (#1034).
+func TestFrameGradientChildren(t *testing.T) {
+	b := NewBody()
+	fr := NewFrame(b)
+	fr.Styler(func(s *styles.Style) {
+		s.Background = gradient.NewLinear().AddStop(colors.Yellow, 0).AddStop(colors.Orange, 0.5).AddStop(colors.Red, 1)
+		s.Min.Set(units.Em(20), units.Em(6))
+		s.Gap.Set(units.Em(1))
+	})
+	NewText(fr).SetText("Some text")
+	bts := []*Button{
+		NewButton(fr).SetText("Action").SetType(ButtonAction),
+		NewButton(fr).SetText("Hovered").SetType(ButtonAction),
+	}
+	bts[1].Styler(func(s *styles.Style) {
+		s.State.SetFlag(true, states.Hovered)
+	})
+	NewSwitch(fr)
+	img := RenderImage(b)
+	{
+		above := fr.Geom.ContentBBox.Min.Y + 1 // the frame, above the children
+		for i, bt := range bts {
+			bb := bt.Geom.TotalBBox
+			y := (bb.Min.Y + bb.Max.Y) / 2
+			for _, x := range []int{bb.Min.X + 3, bb.Max.X - 3} {
+				fc := colors.AsRGBA(img.At(x, above))
+				bc := colors.AsRGBA(img.At(x, y))
+				if i == 1 { // the state layer darkens it
+					assert.Less(t, bc.G, fc.G, x)
+					assert.InDelta(t, float64(fc.G), float64(bc.G), 40, x)
+				} else {
+					assert.Equal(t, fc, bc, x)
+				}
+			}
+		}
+		// the frame has the whole gradient: yellow at its left, red at its right
+		fb := fr.Geom.ContentBBox
+		assert.Equal(t, colors.AsRGBA(colors.Yellow), colors.AsRGBA(img.At(fb.Min.X+1, fb.Max.Y-2)))
+		assert.InDelta(t, 255, float64(colors.AsRGBA(img.At(fb.Max.X-2, fb.Max.Y-2)).R), 2)
+		assert.InDelta(t, 0, float64(colors.AsRGBA(img.At(fb.Max.X-2, fb.Max.Y-2)).G), 8)
+	}
 }

@@ -44,7 +44,7 @@ func (pc *Painter) StandardBox(st *styles.Style, pos math32.Vector2, size math32
 
 	// a background image is fit and positioned in the box of the element
 	// that has it, and the elements in it draw it at the same place
-	abg := pc.placeBackground(st, mpos, msize)
+	abg := pc.placeBackground(st, pabg, mpos, msize)
 	pabg = pc.placedBackground(pabg)
 
 	// note that we always set the fill opacity to 1 because we are already applying
@@ -243,9 +243,13 @@ func isImageBackground(bg image.Image) bool {
 // at [styles.Style.ObjectPosition] in it, instead of drawn at its own size
 // at the origin of the scene (#1623), and that placement is recorded for
 // the elements in it, which draw it as their background
-// (see [Painter.placedBackground]).
-func (pc *Painter) placeBackground(st *styles.Style, pos, size math32.Vector2) image.Image {
+// (see [Painter.placedBackground]). A gradient background is placed in
+// the box in the same way (see [Painter.placeGradient]).
+func (pc *Painter) placeBackground(st *styles.Style, pabg image.Image, pos, size math32.Vector2) image.Image {
 	bg := st.ActualBackground
+	if g, ok := bg.(gradient.Gradient); ok {
+		return pc.placeGradient(st, g, pabg, pos, size)
+	}
 	if !isImageBackground(bg) || !isImageBackground(st.Background) {
 		return pc.placedBackground(bg)
 	}
@@ -273,13 +277,48 @@ func (pc *Painter) placeBackground(st *styles.Style, pos, size math32.Vector2) i
 // that has it placed it, if it is a background image
 // (see [Painter.placeBackground]).
 func (pc *Painter) placedBackground(bg image.Image) image.Image {
-	if !isImageBackground(bg) {
+	if _, ok := bg.(gradient.Gradient); !ok && !isImageBackground(bg) {
 		return bg
 	}
 	if pb := pc.backgrounds[bg]; pb != nil && pb.placed != nil {
 		return pb.placed
 	}
 	return bg
+}
+
+// placeGradient returns the given gradient actual background of the given
+// style placed for the box of the given position and size: in that box if
+// the element has a gradient background of its own, or where the
+// background of its parent (given) is placed if it is that background or a
+// variant of it (with a state layer or opacity applied), so that the
+// element draws the part of it that is behind it, instead of the whole
+// gradient in its own box (#1034). The placement is recorded for the
+// elements in it (see [Painter.placedBackground]); the gradient is copied
+// to be placed, so that its draws, which are rendered later, are not
+// changed by later placements of it.
+func (pc *Painter) placeGradient(st *styles.Style, g gradient.Gradient, pabg image.Image, pos, size math32.Vector2) image.Image {
+	var placed gradient.Gradient
+	if _, own := st.Background.(gradient.Gradient); own {
+		cum := pc.Cumulative()
+		box := math32.Box2{Min: cum.MulPoint(pos)}
+		box.Max = box.Min.Add(cum.MulVector(size))
+		placed = gradient.Place(g, box, cum)
+	} else {
+		pg, ok := pc.placedBackground(pabg).(gradient.Gradient)
+		if !ok || !gradient.IsPlaced(pg) {
+			return g
+		}
+		if image.Image(g) == pabg {
+			placed = pg
+		} else {
+			placed = gradient.PlaceLike(g, pg)
+		}
+	}
+	if pc.backgrounds == nil || len(pc.backgrounds) > 64 {
+		pc.backgrounds = map[image.Image]*placedBackground{}
+	}
+	pc.backgrounds[g] = &placedBackground{placed: placed}
+	return placed
 }
 
 // offsetImage returns the given image with its bounds starting at the
