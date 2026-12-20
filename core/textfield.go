@@ -87,6 +87,16 @@ type TextField struct { //core:embedder
 	// see [TextField.SetTypePassword].
 	NoEcho bool
 
+	// SpellCheck is whether to check the spelling of the words of the text,
+	// with the same spell checker as text editors (the native one of the
+	// platform where there is one): misspelled words are underlined, other
+	// than the one being typed, and the context menu of one has corrections
+	// for it, and options to learn or ignore it. Only words of letters are
+	// checked, not those with digits or other symbols, such as names of
+	// files. It is off by default, as text fields often have names
+	// and identifiers (#711).
+	SpellCheck bool
+
 	// CursorWidth is the width of the text field cursor.
 	// It should be set in a Styler like all other style properties.
 	// By default, it is 1dp.
@@ -139,6 +149,9 @@ type TextField struct { //core:embedder
 
 	// composition is the state of text being composed with an input method.
 	composition textFieldComposition
+
+	// spelling has the misspelled words of the text, for [TextField.SpellCheck].
+	spelling textFieldSpelling
 
 	// cursorLine is the current cursor line position, for word wrap case.
 	cursorLine int
@@ -1086,6 +1099,7 @@ func (tf *TextField) insertAtCursor(str string) {
 }
 
 func (tf *TextField) contextMenu(m *Scene, pos image.Point) {
+	tf.spellMenu(m, pos)
 	NewFuncButton(m).SetFunc(tf.copy).SetIcon(icons.Copy).SetKey(keymap.Copy).SetEnabled(!tf.NoEcho && tf.hasSelection())
 	if !tf.IsReadOnly() {
 		NewFuncButton(m).SetFunc(tf.cut).SetIcon(icons.Cut).SetKey(keymap.Cut).SetEnabled(!tf.NoEcho && tf.hasSelection())
@@ -2042,6 +2056,8 @@ func (tf *TextField) layoutCurrent() {
 	tx := rich.NewText(sty, shapedRunes(cur))
 	if tf.composition.active && !tf.NoEcho && len(tf.editText) > 0 {
 		tx = tf.compositionText(sty, cur)
+	} else if tf.SpellCheck && !tf.NoEcho && len(tf.editText) > 0 && !el {
+		tx = tf.spellText(sty, cur, tx)
 	}
 	tf.renderVisible = tf.Scene.TextShaper().WrapLines(tx, sty, tsty, availSz)
 	tf.renderedRange = tf.dispRange

@@ -10,7 +10,6 @@ package textcore
 import (
 	"image"
 	"log/slog"
-	"path/filepath"
 	"strings"
 	"sync"
 
@@ -19,17 +18,10 @@ import (
 	"cogentcore.org/core/text/spell"
 )
 
-// initSpell ensures that the [spell.Spell] spell checker is set up.
+// initSpell ensures that the [spell.Spell] spell checker is set up
+// (see [core.InitSpell]).
 func initSpell() error {
-	if spell.Spell != nil {
-		return nil
-	}
-	pdir := core.TheApp.CogentCoreDataDir()
-	openpath := filepath.Join(pdir, "user_dict_en_us")
-	if !spell.HasNative() && core.TheApp.Platform().IsMobile() {
-		return nil // the built-in checker is too slow on mobile
-	}
-	spell.Spell = spell.NewSpell(openpath)
+	core.InitSpell()
 	return nil
 }
 
