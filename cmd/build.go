@@ -11,7 +11,9 @@ package cmd
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"os"
+	"runtime"
 
 	"cogentcore.org/core/base/exec"
 	"cogentcore.org/core/base/logx"
@@ -66,12 +68,34 @@ func buildDesktop(c *config.Config, platform config.Platform) error {
 	xc.Env["GOOS"] = platform.OS
 	xc.Env["GOARCH"] = platform.Arch
 
+	// Cross compiling needs cgo and a C compiler for the target (see crossEnv).
+	cross := crossCompiling(platform)
+	if cross {
+		stubs := ""
+		if platform.OS == "windows" {
+			var err error
+			stubs, err = crossStubs()
+			if err != nil {
+				return err
+			}
+		}
+		env, err := crossEnv(platform, runtime.GOOS, os.Getenv, exec.LookPath, stubs)
+		if err != nil {
+			return err
+		}
+		maps.Copy(xc.Env, env)
+	}
+
 	args := append([]string{"build"}, desktopBuildFlags(c, platform)...)
 	args = append(args, "-o", c.Executable(platform.OS))
 
 	err := xc.Run("go", args...)
 	if err != nil {
-		return fmt.Errorf("error building for platform %s/%s: %w", platform.OS, platform.Arch, err)
+		hint := ""
+		if cross {
+			hint = crossHint(platform)
+		}
+		return fmt.Errorf("error building for platform %s/%s: %w%s", platform.OS, platform.Arch, err, hint)
 	}
 
 	return nil
