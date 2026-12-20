@@ -195,3 +195,36 @@ func TestAsyncLockBeforeShown(t *testing.T) {
 		}
 	})
 }
+
+// TestInspectorWindowSharesLock tests that the window of an inspector
+// shares the lock of the window that it inspects, as it reads and edits
+// its widgets in its own goroutine (#1327).
+func TestInspectorWindowSharesLock(t *testing.T) {
+	skipOnWeb(t, "it opens an inspector window")
+	defer TrackWindows()()
+	b := NewBody("shared-lock")
+	NewText(b).SetText("Inspect me")
+	b.runAndShowNewWindow()
+	defer func() {
+		b.AsyncLock()
+		b.Close()
+		b.AsyncUnlock()
+	}()
+	b.AsyncLock()
+	InspectorWindow(b)
+	b.AsyncUnlock()
+	var iw *renderWindow
+	require.Eventually(t, func() bool {
+		for _, w := range AllRenderWindows.windows() {
+			if w.title == "Inspector: shared-lock" {
+				iw = w
+				return true
+			}
+		}
+		return false
+	}, 5*time.Second, 10*time.Millisecond)
+	assert.Same(t, b.Scene.renderContext().Mutex, iw.renderContext().Mutex)
+	b.AsyncLock()
+	iw.mains.top().Scene.Close()
+	b.AsyncUnlock()
+}

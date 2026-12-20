@@ -289,6 +289,11 @@ func (st *Stage) runWindow() *Stage {
 
 	if st.NewWindow || cw == nil {
 		sc.Resize(math32.Geom2DInt{Pos: st.renderContext.geom.Pos, Size: sz})
+		if st.shareLockOf != nil && newWindow {
+			if rc := st.shareLockOf.renderContext(); rc != nil {
+				st.renderContext.Mutex = rc.Mutex
+			}
+		}
 		win := st.newRenderWindow(st.renderContext)
 		mainRenderWindows.add(win)
 		setCurrentRenderWindow(win)
