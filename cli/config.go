@@ -101,6 +101,11 @@ var metaCmds = []*Cmd[*metaConfig]{
 		Doc:  "show usage information for a command",
 		Root: true,
 	},
+	{
+		Func: func(mc *metaConfig) error { return nil }, // handled in [config]
+		Name: "version",
+		Doc:  "show the version of this program",
+	},
 }
 
 // OnConfigurer represents a configuration object that specifies a method to
@@ -158,6 +163,12 @@ func config[T any](opts *Options, cfg T, cmds ...*Cmd[T]) (string, error) {
 			mc.HelpCmd = ""
 		}
 		fmt.Println(usage(opts, cfg, mc.HelpCmd, cmds...))
+		os.Exit(0)
+	}
+
+	// the version command, unless the program has its own
+	if cmd == "version" && !slices.ContainsFunc(cmds, func(c *Cmd[T]) bool { return c.Name == "version" }) {
+		fmt.Println(cmdName() + " " + Version())
 		os.Exit(0)
 	}
 
