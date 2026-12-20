@@ -164,6 +164,9 @@ func (a *App) InitGPU() {
 
 func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 	a.initGUI()
+	if len(a.Windows) == 0 {
+		setAppUserModelID()
+	}
 	if len(a.Windows) == 0 && system.UpdateLogicalDPIScaleFunc != nil {
 		if ScreenDebug {
 			log.Println("app first new window calling UpdateLogicalDPIScaleFunc")
