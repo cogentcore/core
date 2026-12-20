@@ -8,7 +8,9 @@ import (
 	"reflect"
 	"slices"
 	"strconv"
+	"sync"
 	"sync/atomic"
+	"unsafe"
 
 	"cogentcore.org/core/base/slicesx"
 	"cogentcore.org/core/types"
@@ -164,6 +166,24 @@ func SetUniqueName(n Node) {
 	setUniqueName(n, true)
 }
 
+// lifetimeChildrenMu protects the numLifetimeChildren counters that are
+// not 64-bit aligned, which happens on 32-bit platforms, where a 64-bit
+// atomic operation panics on them (#1276).
+var lifetimeChildrenMu sync.Mutex
+
+// addLifetimeChild adds 1 to the given numLifetimeChildren counter and
+// returns the new value, atomically if it is 64-bit aligned, and under
+// [lifetimeChildrenMu] otherwise. A counter is always aligned or not.
+func addLifetimeChild(c *uint64) uint64 {
+	if uintptr(unsafe.Pointer(c))%8 == 0 {
+		return atomic.AddUint64(c, 1)
+	}
+	lifetimeChildrenMu.Lock()
+	defer lifetimeChildrenMu.Unlock()
+	*c++
+	return *c
+}
+
 // setUniqueName is the implementation of [SetUniqueName] that takes whether
 // to add the unique id to the name even if it is already set.
 func setUniqueName(n Node, addIfSet bool) {
@@ -172,7 +192,7 @@ func setUniqueName(n Node, addIfSet bool) {
 	if pn == nil {
 		return
 	}
-	c := atomic.AddUint64(&pn.AsTree().numLifetimeChildren, 1)
+	c := addLifetimeChild(&pn.AsTree().numLifetimeChildren)
 	id := "-" + strconv.FormatUint(c-1, 10) // must subtract 1 so we start at 0
 	if nb.Name == "" {
 		nb.SetName(nb.NodeType().IDName + id)
