@@ -104,6 +104,17 @@ type Scene struct { //core:no-new
 	// to its content (see [WidgetBase.SceneSize]).
 	sizingSize image.Point
 
+	// updatedSizeClass is the size class of the scene when its widgets
+	// were last all updated (by [Scene.updateScene]), with which the
+	// makers of the widgets that depend on it made their children. When
+	// the scene has another size class, as when it gets its size when it
+	// is first shown, or when its window is resized, its widgets are all
+	// updated again (see [Scene.doUpdate]).
+	updatedSizeClass SizeClasses
+
+	// sizeClassUpdated is whether [Scene.updatedSizeClass] is set.
+	sizeClassUpdated bool
+
 	// lastRender captures key params from last render.
 	// If different then a new ApplyStyleScene is needed.
 	lastRender renderParams

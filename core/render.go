@@ -456,6 +456,16 @@ func (sc *Scene) doUpdate() bool {
 		sc.showIter++
 	}
 
+	// When the size class of the scene has changed since its widgets were
+	// last all updated, they are updated again, so that the makers of those
+	// that depend on it make their children for it, and then styled again.
+	restyle := false
+	if !rc.rebuild && sc.sizeClassChanged() {
+		sc.updateScene()
+		sc.setFlag(true, sceneUpdating) // (updateScene clears it)
+		restyle = true
+	}
+
 	switch {
 	case rc.rebuild:
 		// pr := profile.Start("rebuild")
@@ -463,7 +473,7 @@ func (sc *Scene) doUpdate() bool {
 		sc.setFlag(false, sceneNeedsLayout, sceneNeedsRender)
 		sc.setFlag(true, sceneImageUpdated)
 		// pr.End()
-	case rc.restyle || sc.lastRender.needsRestyle(rc):
+	case restyle || rc.restyle || sc.lastRender.needsRestyle(rc):
 		// pr := profile.Start("restyle")
 		sc.applyStyleScene()
 		sc.LayoutRenderScene()
@@ -504,6 +514,15 @@ func (sc *Scene) updateScene() {
 	defer func() { sc.setFlag(false, sceneUpdating) }()
 
 	sc.UpdateTree()
+	sc.updatedSizeClass = sc.SizeClass()
+	sc.sizeClassUpdated = true
+}
+
+// sizeClassChanged returns whether the size class of the scene is not the
+// one with which its widgets were last all updated, so that the makers of
+// those that depend on it need to make their children again (#1037).
+func (sc *Scene) sizeClassChanged() bool {
+	return sc.sizeClassUpdated && sc.SizeClass() != sc.updatedSizeClass
 }
 
 // applyStyleScene calls ApplyStyle on all widgets in the Scene,
