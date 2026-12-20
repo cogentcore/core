@@ -847,6 +847,12 @@ func (tf *TextField) cursorBackspaceWord(steps int) {
 	tf.textEdited()
 }
 
+// cursorBackspaceLine deletes the text from the start of the text to the
+// cursor, or the selection if there is one (#1301).
+func (tf *TextField) cursorBackspaceLine() {
+	tf.cursorBackspace(tf.cursorPos)
+}
+
 // cursorDeleteWord deletes word(s) immediately after the cursor
 func (tf *TextField) cursorDeleteWord(steps int) {
 	if tf.hasSelection() {
@@ -1733,6 +1739,12 @@ func (tf *TextField) handleKeyEvents() {
 			e.SetHandled()
 			tf.saveUndo()
 			tf.cursorBackspaceWord(1)
+			tf.offerComplete()
+			tf.Send(events.Input, e)
+		case keymap.BackspaceLine:
+			e.SetHandled()
+			tf.saveUndo()
+			tf.cursorBackspaceLine()
 			tf.offerComplete()
 			tf.Send(events.Input, e)
 		case keymap.DeleteWord:

@@ -345,6 +345,7 @@ func RecycleTabWidget[T tree.NodeValue](ts *Tabs, name string) *T {
 			"Stretch":                       reflect.ValueOf((*p_cogentcore_org_core_core.Stretch)(nil)),
 			"StyleLockProperty":             reflect.ValueOf(p_cogentcore_org_core_core.StyleLockProperty),
 			"StyleMenuScene":                reflect.ValueOf(p_cogentcore_org_core_core.StyleMenuScene),
+			"Swipe":                         reflect.ValueOf((*p_cogentcore_org_core_core.Swipe)(nil)),
 			"Switch":                        reflect.ValueOf((*p_cogentcore_org_core_core.Switch)(nil)),
 			"SwitchCheckbox":                reflect.ValueOf(p_cogentcore_org_core_core.SwitchCheckbox),
 			"SwitchChip":                    reflect.ValueOf(p_cogentcore_org_core_core.SwitchChip),

@@ -61,6 +61,7 @@ const (
 	PasteHist // from history
 	Backspace
 	BackspaceWord
+	BackspaceLine // delete to the start of the line
 	Delete
 	DeleteWord
 	Kill

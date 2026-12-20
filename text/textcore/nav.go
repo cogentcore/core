@@ -362,6 +362,27 @@ func (ed *Base) cursorDeleteWord(steps int) {
 	ed.NeedsRender()
 }
 
+// cursorBackspaceLine deletes the text from the start of the line to the
+// cursor, or the selection if there is one, or the line break before the
+// cursor at the start of a line (#1301).
+func (ed *Base) cursorBackspaceLine() {
+	org := ed.validateCursor()
+	if ed.HasSelection() {
+		ed.deleteSelection()
+		ed.SetCursorShow(org)
+		return
+	}
+	if org.Char == 0 {
+		ed.cursorBackspace(1)
+		return
+	}
+	st := org
+	st.Char = 0
+	ed.Lines.DeleteText(st, org)
+	ed.SetCursorShow(st)
+	ed.NeedsRender()
+}
+
 // cursorKill deletes text from cursor to end of text.
 // if line is empty, deletes the line.
 func (ed *Base) cursorKill() {

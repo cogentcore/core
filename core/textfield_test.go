@@ -800,6 +800,26 @@ func TestTextFieldDeleteWords(t *testing.T) {
 	}))
 }
 
+// TestTextFieldBackspaceLine tests deleting to the start of the text, as
+// with Command+Backspace on macOS (#1301).
+func TestTextFieldBackspaceLine(t *testing.T) {
+	b, tf := newEditTextField("one two three")
+	RenderImage(b, Locked(b, func() {
+		tf.SetFocus()
+		SendKeyFunction(tf, keymap.End)
+		SendKeyFunction(tf, keymap.MoveLeft)
+		SendKeyFunction(tf, keymap.BackspaceLine)
+		assert.Equal(t, "e", string(tf.editText))
+		assert.Equal(t, 0, tf.CursorPos())
+		SendKeyFunction(tf, keymap.BackspaceLine)
+		assert.Equal(t, "e", string(tf.editText), "nothing before the cursor")
+	}))
+	mac, _, ok := keymap.StandardMaps.MapByName("MacStandard")
+	require.True(t, ok)
+	assert.Equal(t, keymap.BackspaceLine, (*mac)["Meta+Backspace"], "Command+Backspace on macOS")
+	assert.Equal(t, keymap.Kill, (*mac)["Meta+Delete"], "Command+Delete on macOS")
+}
+
 // TestTextFieldCutPaste tests cutting, copying, and pasting the selected
 // text through the clipboard.
 func TestTextFieldCutPaste(t *testing.T) {

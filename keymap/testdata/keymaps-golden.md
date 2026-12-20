@@ -29,6 +29,7 @@
 | PasteHist |               |            |              |                 |                   |             |
 | Backspace |               |            |              |                 |                   |             |
 | BackspaceWord |               |            |              |                 |                   |             |
+| BackspaceLine |               |            |              |                 |                   |             |
 | Delete |               |            |              |                 |                   |             |
 | DeleteWord |               |            |              |                 |                   |             |
 | Kill |               |            |              |                 |                   |             |
@@ -163,6 +164,7 @@
 | Control+Shift+W |               |            | WinClose | CloseAlt1 | CloseAlt1 | CloseAlt1 |
 | Control+Shift+Y |               | PasteHist | PasteHist |                 |                   |             |
 | Control+Shift+Z | Redo | Redo | Redo | Redo | Redo | Redo |
+| Control+Shift+Backspace |               |            | BackspaceLine | BackspaceLine | BackspaceLine | BackspaceLine |
 
 
 ### Meta
@@ -184,8 +186,9 @@
 | Meta+X | Cut | Cut |              |                 |                   |             |
 | Meta+Z | Undo | Undo |              |                 |                   |             |
 | Meta+ReturnEnter | Accept | Accept |              |                 |                   |             |
-| Meta+Backspace | BackspaceWord | BackspaceWord |              |                 |                   |             |
+| Meta+Backspace | BackspaceLine | BackspaceLine |              |                 |                   |             |
 | Meta+Home | DocHome | DocHome |              |                 |                   |             |
+| Meta+Delete | Kill | Kill |              |                 |                   |             |
 | Meta+End | DocEnd | DocEnd |              |                 |                   |             |
 | Meta+RightArrow | End | End |              |                 |                   |             |
 | Meta+LeftArrow | Home | Home |              |                 |                   |             |

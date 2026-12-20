@@ -104,6 +104,21 @@ func TestEditorSelectKeys(t *testing.T) {
 	})
 }
 
+// TestEditorBackspaceLine tests deleting to the start of the line, as with
+// Command+Backspace on macOS, which at the start of a line joins it with
+// the line before (#1301).
+func TestEditorBackspaceLine(t *testing.T) {
+	editorTest(t, "first line\none two three\n", func(ed *Editor) {
+		ed.SetCursorShow(pos(1, 8))
+		core.SendKeyFunction(ed, keymap.BackspaceLine)
+		assert.Equal(t, "first line\nthree\n", ed.Lines.String())
+		assert.Equal(t, pos(1, 0), ed.CursorPos)
+		core.SendKeyFunction(ed, keymap.BackspaceLine)
+		assert.Equal(t, "first linethree\n", ed.Lines.String())
+		assert.Equal(t, pos(0, 10), ed.CursorPos)
+	})
+}
+
 // TestEditorEditKeys tests the editing keys.
 func TestEditorEditKeys(t *testing.T) {
 	editorTest(t, "one two three\n", func(ed *Editor) {

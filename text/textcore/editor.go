@@ -421,6 +421,10 @@ func (ed *Editor) keyInput(e events.Event) {
 		cancelAll()
 		e.SetHandled()
 		ed.cursorBackspaceWord(1)
+	case keymap.BackspaceLine:
+		cancelAll()
+		e.SetHandled()
+		ed.cursorBackspaceLine()
 	case keymap.DeleteWord:
 		cancelAll()
 		e.SetHandled()
