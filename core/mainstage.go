@@ -404,11 +404,16 @@ func (st *Stage) runDialog() *Stage {
 	sz := ms.renderContext.geom.Size
 	if !st.FullWindow || st.NewWindow {
 		sz = sc.contentSize(sz)
-		sz = sz.Add(image.Pt(50, 50))
 		if st.UseMinSize {
-			// dialogs must be at least 400dp wide by default
+			// dialogs have extra space, and must be at least 400dp wide by default
+			sz = sz.Add(image.Pt(50, 50))
 			minx := int(ctx.Scene.Styles.UnitContext.Dp(400))
 			sz.X = max(sz.X, minx)
+		} else {
+			// just the size of the content, so that widgets that grow (as a
+			// text field) do not grow past it (#1326); one more pixel, as
+			// the content size is floored
+			sz = sz.Add(image.Pt(1, 1))
 		}
 		if st.MinSize != (math32.Vector2{}) {
 			uc := &ctx.Scene.Styles.UnitContext
