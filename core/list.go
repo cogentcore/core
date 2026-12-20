@@ -367,6 +367,7 @@ func (lb *ListBase) Init() {
 	lb.Maker(func(p *tree.Plan) {
 		ls := lb.This.(Lister)
 		ls.UpdateSliceSize()
+		lb.UpdateMaxWidths() // (the slice can change after it is set, #954)
 
 		scrollTo := -1
 		if lb.SelectedValue != nil {
