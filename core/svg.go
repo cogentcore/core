@@ -46,7 +46,7 @@ type SVG struct {
 	image image.Image
 
 	// prevSize is the cached allocated size for the last rendered image.
-	prevSize image.Point `xml:"-" json:"-" set:"-"`
+	prevSize image.Point
 }
 
 func (sv *SVG) Init() {

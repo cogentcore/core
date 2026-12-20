@@ -49,7 +49,7 @@ type Text2D struct {
 	richText rich.Text
 
 	// render data for text label
-	textRender *shaped.Lines `set:"-" xml:"-" json:"-"`
+	textRender *shaped.Lines
 
 	// automatically set to true if the font render color is the default
 	// colors.Scheme.OnSurface.  If so, it is automatically updated if the default

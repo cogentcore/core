@@ -70,7 +70,7 @@ type Chooser struct {
 	// placeholder, if Editable is set to true, is the text that is
 	// displayed in the text field when it is empty. It must be set
 	// using [Chooser.SetPlaceholder].
-	placeholder string `set:"-"`
+	placeholder string
 
 	// ItemsFuncs is a slice of functions to call before showing the items
 	// of the chooser, which is typically used to configure them

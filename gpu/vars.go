@@ -29,13 +29,13 @@ type Vars struct {
 	RoleMap map[VarRoles][]*Var
 
 	// full set of BindGroupLayouts, one for each VarGroup >= 0
-	layouts []*wgpu.BindGroupLayout `display:"-"`
+	layouts []*wgpu.BindGroupLayout
 
 	// true if a VertexGroup has been added
-	hasVertex bool `edit:"-"`
+	hasVertex bool
 
 	// true if PushGroup has been added.  Note: not yet supported in WebGPU.
-	hasPush bool `edit:"-"`
+	hasPush bool
 
 	sys System
 

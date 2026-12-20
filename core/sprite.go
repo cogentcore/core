@@ -47,7 +47,7 @@ type Sprite struct {
 	// They are called in sequential descending order (so the last added listener
 	// is called first). They should be added using the On function. FirstListeners
 	// and FinalListeners are called before and after these listeners, respectively.
-	listeners events.Listeners `copier:"-" json:"-" xml:"-" set:"-"`
+	listeners events.Listeners
 }
 
 // NewSprite returns a new [Sprite] with the given name, which must remain

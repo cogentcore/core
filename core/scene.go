@@ -90,7 +90,7 @@ type Scene struct { //core:no-new
 
 	// selectedWidgetChan is the channel on which the selected widget through the inspect editor
 	// selection mode is transmitted to the inspect editor after the user is done selecting.
-	selectedWidgetChan chan Widget `json:"-" xml:"-"`
+	selectedWidgetChan chan Widget
 
 	// selectedText is a list of [Text] elements that have been selected,
 	// to support multi-text selection.

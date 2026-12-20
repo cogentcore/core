@@ -70,20 +70,20 @@ type Base struct { //types:add -setters
 
 	// boxTransform is the Transform applied to the bounding Box,
 	// only for [Units] == [ObjectBoundingBox].
-	boxTransform math32.Matrix2 `set:"-"`
+	boxTransform math32.Matrix2
 
 	// stopsRGB are the computed RGB stops for blend types other than RGB
-	stopsRGB []Stop `set:"-"`
+	stopsRGB []Stop
 
 	// stopsRGBSrc are the source Stops when StopsRGB were last computed
-	stopsRGBSrc []Stop `set:"-"`
+	stopsRGBSrc []Stop
 
 	// placed is whether the gradient is placed in [Base.Box] with
 	// [Base.placedTransform] (see [Place]), which its Update keeps.
-	placed bool `set:"-"`
+	placed bool
 
 	// placedTransform is the object transform of a placed gradient.
-	placedTransform math32.Matrix2 `set:"-"`
+	placedTransform math32.Matrix2
 }
 
 // Stop represents a single stop in a gradient
