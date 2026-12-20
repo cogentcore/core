@@ -252,6 +252,11 @@ type ListBase struct { //core:no-new
 	// isArray is whether the slice is actually an array.
 	isArray bool
 
+	// noNew is whether new elements are not added, as their type has
+	// only nil zero values (see [newableType]): functions, interfaces
+	// and channels.
+	noNew bool
+
 	// ListGrid is the [ListGrid] widget.
 	ListGrid *ListGrid `set:"-" edit:"-" copier:"-" json:"-" xml:"-"`
 
@@ -460,6 +465,7 @@ func (lb *ListBase) SetSlice(sl any) *ListBase {
 	lb.Slice = sl
 	lb.sliceUnderlying = reflectx.Underlying(reflect.ValueOf(lb.Slice))
 	lb.isArray = reflectx.NonPointerType(reflect.TypeOf(sl)).Kind() == reflect.Array
+	lb.noNew = !newableType(reflectx.SliceElementType(sl))
 	lb.elementValue = reflectx.Underlying(reflectx.SliceElementValue(sl))
 	lb.SetSliceBase()
 	return lb
@@ -544,7 +550,13 @@ func (lb *ListBase) UpdateMaxWidths() {
 func (lb *ListBase) sliceElementValue(si int) reflect.Value {
 	var val reflect.Value
 	if si < lb.SliceSize {
-		val = reflectx.Underlying(lb.sliceUnderlying.Index(si)) // deal with pointer lists
+		elem := lb.sliceUnderlying.Index(si)
+		val = reflectx.Underlying(elem) // deal with pointer lists
+		if !val.CanAddr() {
+			// the value in an interface, as in a []any, which is
+			// set through the element itself
+			val = elem
+		}
 	} else {
 		val = lb.elementValue
 	}
@@ -718,16 +730,22 @@ func (lb *ListBase) MakeRow(p *tree.Plan, i int) {
 		lb.MakeGridIndex(p, i, si, itxt, invis)
 	}
 
-	valnm := fmt.Sprintf("value-%s-%s", itxt, reflectx.ShortTypeName(lb.elementValue.Type()))
+	// the variant re-makes the widget of an element that is no longer nil
+	valnm := fmt.Sprintf("value-%s-%s%s", itxt, reflectx.ShortTypeName(lb.elementValue.Type()), valueVariant(val, ""))
 	tree.AddNew(p, valnm, func() Value {
 		return NewValue(val.Addr().Interface(), "")
 	}, func(w Value) {
 		wb := w.AsWidget()
 		lb.MakeValue(w, i)
 		if !lb.IsReadOnly() {
+			variant := valueVariant(val, "")
 			wb.OnChange(func(e events.Event) {
 				lb.This.(Lister).UpdateMaxWidths()
 				lb.SendChange(e)
+				_, vi, _ := ls.SliceIndex(i)
+				if valueVariant(lb.sliceElementValue(vi), "") != variant {
+					lb.Update()
+				}
 			})
 		}
 		wb.Updater(func() {
@@ -865,7 +883,7 @@ func (lb *ListBase) newAtRow(row int) {
 // NewAt inserts a new blank element at the given index in the slice.
 // -1 indicates to insert the element at the end.
 func (lb *ListBase) NewAt(idx int) {
-	if lb.isArray {
+	if lb.isArray || lb.noNew {
 		return
 	}
 
@@ -933,7 +951,7 @@ func (lb *ListBase) MakeToolbar(p *tree.Plan) {
 	if reflectx.IsNil(reflect.ValueOf(lb.Slice)) {
 		return
 	}
-	if lb.isArray || lb.IsReadOnly() {
+	if lb.isArray || lb.noNew || lb.IsReadOnly() {
 		return
 	}
 	tree.Add(p, func(w *Button) {
@@ -1810,9 +1828,11 @@ func (lb *ListBase) contextMenu(m *Scene, pos image.Point) {
 		})
 		return
 	}
-	NewButton(m).SetText("Add row").SetIcon(icons.Add).OnClick(func(e events.Event) {
-		lb.newAtRow((lb.SelectedIndex - lb.StartIndex) + 1)
-	})
+	if !lb.noNew {
+		NewButton(m).SetText("Add row").SetIcon(icons.Add).OnClick(func(e events.Event) {
+			lb.newAtRow((lb.SelectedIndex - lb.StartIndex) + 1)
+		})
+	}
 	NewButton(m).SetText("Delete row").SetIcon(icons.Delete).OnClick(func(e events.Event) {
 		lb.deleteAtRow(lb.SelectedIndex - lb.StartIndex)
 	})
