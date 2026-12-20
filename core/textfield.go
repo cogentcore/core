@@ -2090,7 +2090,8 @@ func (tf *TextField) layoutCurrent() {
 	availSz := sz.Actual.Content.Sub(icsz)
 	sty, tsty := tf.Styles.NewRichText()
 	tsty.Align = text.Start // aligned with [TextField.alignOffset]
-	tsty.Color = colors.ToUniform(clr)
+	// the opacity fades the text when disabled
+	tsty.Color = colors.ApplyOpacity(colors.ToUniform(clr), tf.Styles.Opacity)
 	tsty.Ellipsis = tsty.Ellipsis || el
 	tx := rich.NewText(sty, shapedRunes(cur))
 	if tf.composition.active && !tf.NoEcho && len(tf.editText) > 0 {
