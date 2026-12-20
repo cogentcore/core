@@ -1,0 +1,1 @@
+**Developers** documentation is for those working on Cogent Core itself, or on apps that use it, such as how to [[tests|test]] widgets and apps. See [[architecture]] for documentation of the structure of Cogent Core.
