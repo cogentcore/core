@@ -85,11 +85,11 @@ func (fr *Frame) configScroll(d math32.Dims) {
 		od := d.Other()
 		_, sz := fr.This.(Layouter).ScrollGeom(d)
 		if sz.X > 0 && sz.Y > 0 {
-			s.SetState(false, states.Invisible)
+			s.SetState(true, states.Displayable)
 			s.Min.SetDim(d, units.Dot(sz.Dim(d)))
 			s.Min.SetDim(od, units.Dot(sz.Dim(od)))
 		} else {
-			s.SetState(true, states.Invisible)
+			s.SetState(false, states.Displayable)
 		}
 		s.Max = s.Min
 	})
@@ -208,7 +208,7 @@ func (fr *Frame) positionScroll(d math32.Dims) {
 		// which rendered the whole scene for it, as it is transparent
 		// over the content of its frame (see seeThroughRoot), which made
 		// the videos of npr.org choppy (in the frames of its players)
-		sb.SetState(true, states.Invisible)
+		sb.SetState(false, states.Displayable)
 		sb.Max = maxSize
 		sb.SetVisiblePercent(visPct)
 		sb.Value = math32.Clamp(sb.Value, sb.Min, sb.effectiveMax()) // keep in range
@@ -217,7 +217,7 @@ func (fr *Frame) positionScroll(d math32.Dims) {
 		sb.Geom.Size.Actual.Content = ssz
 		return
 	}
-	sb.SetState(false, states.Invisible)
+	sb.SetState(true, states.Displayable)
 	sb.Max = maxSize
 	sb.SetVisiblePercent(visPct)
 	// fmt.Println(ly, d, "vis pct:", asz/csz)

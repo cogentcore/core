@@ -735,7 +735,7 @@ func (lb *ListBase) MakeRow(p *tree.Plan, i int) {
 			val := lb.sliceElementValue(vi)
 			Bind(val.Addr().Interface(), w)
 			wb.SetReadOnly(lb.IsReadOnly())
-			wb.SetState(invis, states.Invisible)
+			wb.SetState(!invis, states.Displayable)
 			if lb.This.(Lister).HasStyler() {
 				w.Style()
 			}
@@ -789,7 +789,7 @@ func (lb *ListBase) MakeGridIndex(p *tree.Plan, i, si int, itxt string, invis bo
 			sitxt := strconv.Itoa(si)
 			w.SetText(sitxt)
 			w.SetReadOnly(lb.IsReadOnly())
-			w.SetState(invis, states.Invisible)
+			w.SetState(!invis, states.Displayable)
 			if invis {
 				w.SetSelected(false)
 			}

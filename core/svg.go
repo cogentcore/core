@@ -31,8 +31,8 @@ import (
 // and use that for this, so it renders directly instead of via image.
 
 // SVG is a Widget that renders an [svg.SVG] object.
-// If it is not [states.ReadOnly], the user can pan and zoom the display.
-// By default, it is [states.ReadOnly].
+// If it is editable (see [abilities.Editable]), the user can pan and zoom the display.
+// By default, it is read-only.
 type SVG struct {
 	WidgetBase
 

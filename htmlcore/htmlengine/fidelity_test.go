@@ -672,7 +672,7 @@ func coreRenderWidth(tagged, dir, baseURL string, width, height int, remote func
 				bx.Style["margin-top"] = math32.Round(bs.marginTop/dp*100) / 100
 				bx.Style["margin-bottom"] = math32.Round(bs.marginBottom/dp*100) / 100
 			}
-			if wb.Styles.Display == styles.DisplayNone || wb.StateIs(states.Invisible) {
+			if wb.Styles.Display == styles.DisplayNone || !wb.StateIs(states.Displayable) {
 				bx.W, bx.H = 0, 0
 			}
 			if old := boxes[fid]; old != nil { // union of the widgets of an element

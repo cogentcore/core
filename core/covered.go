@@ -80,7 +80,7 @@ func (wb *WidgetBase) coverage(seen bool) (bool, []Widget) {
 		if cwb == base {
 			passed = true
 		}
-		if covered || cwb == wb || cwb.StateIs(states.Invisible) {
+		if covered || cwb == wb || !cwb.StateIs(states.Displayable) {
 			return tree.Break // (skips its children)
 		}
 		if ancestors[cwb] || !cwb.stacked() {
@@ -110,7 +110,7 @@ func (wb *WidgetBase) coverage(seen bool) (bool, []Widget) {
 func (wb *WidgetBase) coversArea(bb image.Rectangle, opaque bool) int {
 	area := 0
 	wb.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {
-		if cwb.StateIs(states.Invisible) {
+		if !cwb.StateIs(states.Displayable) {
 			return tree.Break
 		}
 		if !cwb.paints() || (opaque && !cwb.paintsOpaque()) {

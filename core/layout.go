@@ -1200,7 +1200,7 @@ func (fr *Frame) setWrapIndexes() {
 // so the StackTop widget is visible, and others are Invisible.
 func (fr *Frame) UpdateStackedVisibility() {
 	fr.ForWidgetChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		cwb.SetState(i != fr.StackTop, states.Invisible)
+		cwb.SetState(i == fr.StackTop, states.Displayable)
 		cwb.Geom.Cell = image.Point{0, 0}
 		return tree.Continue
 	})
@@ -2884,7 +2884,7 @@ func (fr *Frame) positionStatic() {
 	var prev *WidgetBase
 	column := fr.Styles.Display != styles.Grid && fr.Styles.Direction == styles.Column
 	fr.ForWidgetChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		if cwb.StateIs(states.Invisible) {
+		if !cwb.StateIs(states.Displayable) {
 			return tree.Continue
 		}
 		if !cwb.outOfFlow() {

@@ -391,7 +391,7 @@ func TestToCSS(t *testing.T) {
 	assert.NotContains(t, css, "vertical-align")
 
 	s = NewStyle()
-	s.SetState(true, states.Invisible)
+	s.SetState(false, states.Displayable)
 	s.Font.Family = rich.Custom
 	s.Font.CustomFont = "Inter"
 	s.Text.WhiteSpace = text.WhiteSpacePre

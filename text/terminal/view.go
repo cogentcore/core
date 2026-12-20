@@ -19,7 +19,6 @@ import (
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/abilities"
-	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/text/lines"
 	"cogentcore.org/core/text/terminal/vt"
@@ -146,7 +145,7 @@ func (vw *View) contextMenu(m *core.Scene, pos image.Point) {
 		core.NewSeparator(m)
 	}
 	core.NewButton(m).SetText("Copy").SetIcon(icons.ContentCopy).
-		SetShortcut(ShortcutChord(keymap.Copy)).SetState(!vw.HasSelection(), states.Disabled).
+		SetShortcut(ShortcutChord(keymap.Copy)).SetEnabled(vw.HasSelection()).
 		OnClick(func(e events.Event) {
 			vw.copy()
 		})
@@ -156,7 +155,7 @@ func (vw *View) contextMenu(m *core.Scene, pos image.Point) {
 			vw.selectAll()
 		})
 	core.NewButton(m).SetText("Paste").SetIcon(icons.ContentPaste).
-		SetShortcut(ShortcutChord(keymap.Paste)).SetState(vw.Clipboard().IsEmpty(), states.Disabled).
+		SetShortcut(ShortcutChord(keymap.Paste)).SetEnabled(!vw.Clipboard().IsEmpty()).
 		OnClick(func(e events.Event) {
 			tm.PasteClipboard()
 		})

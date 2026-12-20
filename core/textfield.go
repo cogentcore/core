@@ -445,8 +445,8 @@ func (tf *TextField) Init() {
 						s.SetAbilities(false, abilities.Activatable, abilities.Focusable, abilities.Hoverable)
 						s.Cursor = cursors.None
 						// need to clear state in case it was set when there
-						// was no error
-						s.State = 0
+						// was no error (keeping it displayable)
+						s.State &= 1 << states.Displayable
 					}
 					// same reasoning as for leading icon
 					if s.Is(states.Hovered) || s.Is(states.Focused) || s.Is(states.Active) {
@@ -1086,13 +1086,13 @@ func (tf *TextField) insertAtCursor(str string) {
 }
 
 func (tf *TextField) contextMenu(m *Scene, pos image.Point) {
-	NewFuncButton(m).SetFunc(tf.copy).SetIcon(icons.Copy).SetKey(keymap.Copy).SetState(tf.NoEcho || !tf.hasSelection(), states.Disabled)
+	NewFuncButton(m).SetFunc(tf.copy).SetIcon(icons.Copy).SetKey(keymap.Copy).SetEnabled(!tf.NoEcho && tf.hasSelection())
 	if !tf.IsReadOnly() {
-		NewFuncButton(m).SetFunc(tf.cut).SetIcon(icons.Cut).SetKey(keymap.Cut).SetState(tf.NoEcho || !tf.hasSelection(), states.Disabled)
+		NewFuncButton(m).SetFunc(tf.cut).SetIcon(icons.Cut).SetKey(keymap.Cut).SetEnabled(!tf.NoEcho && tf.hasSelection())
 		paste := NewFuncButton(m).SetFunc(tf.paste).SetIcon(icons.Paste).SetKey(keymap.Paste)
 		cb := tf.Scene.Events.Clipboard()
 		if cb != nil {
-			paste.SetState(cb.IsEmpty(), states.Disabled)
+			paste.SetEnabled(!cb.IsEmpty())
 		}
 	}
 }

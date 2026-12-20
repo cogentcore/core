@@ -141,7 +141,7 @@ func (tb *Table) makeRowButton(p *tree.Plan, i int) {
 		})
 		w.Updater(func() {
 			_, _, invis := tb.This.(Lister).SliceIndex(i)
-			w.SetState(invis, states.Invisible)
+			w.SetState(!invis, states.Displayable)
 		})
 	})
 }
@@ -596,7 +596,7 @@ func (tb *Table) makeFieldValue(p *tree.Plan, i, fli int) {
 			}
 			wb.ValueTitle = vc + " (" + wb.ValueTitle + ")"
 			wb.SetReadOnly(tb.IsReadOnly() || readOnlyTag)
-			wb.SetState(invis, states.Invisible)
+			wb.SetState(!invis, states.Displayable)
 			if svi.HasStyler() {
 				w.Style()
 			}

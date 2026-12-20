@@ -791,18 +791,18 @@ func (ed *Editor) ShowContextMenu(e events.Event) {
 // contextMenu builds the text editor context menu
 func (ed *Editor) contextMenu(m *core.Scene, pos image.Point) {
 	core.NewButton(m).SetText("Copy").SetIcon(icons.ContentCopy).
-		SetKey(keymap.Copy).SetState(!ed.HasSelection(), states.Disabled).
+		SetKey(keymap.Copy).SetEnabled(ed.HasSelection()).
 		OnClick(func(e events.Event) {
 			ed.Copy(core.SelectReset)
 		})
 	if !ed.IsReadOnly() {
 		core.NewButton(m).SetText("Cut").SetIcon(icons.ContentCopy).
-			SetKey(keymap.Cut).SetState(!ed.HasSelection(), states.Disabled).
+			SetKey(keymap.Cut).SetEnabled(ed.HasSelection()).
 			OnClick(func(e events.Event) {
 				ed.Cut()
 			})
 		core.NewButton(m).SetText("Paste").SetIcon(icons.ContentPaste).
-			SetKey(keymap.Paste).SetState(!ed.pasteAvailable(), states.Disabled).
+			SetKey(keymap.Paste).SetEnabled(ed.pasteAvailable()).
 			OnClick(func(e events.Event) {
 				ed.Paste()
 			})

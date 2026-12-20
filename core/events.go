@@ -455,7 +455,7 @@ func (em *Events) handlePosEvent(e events.Event) {
 		// we need to handle this here and not in [Events.GetMouseInBBox] so that
 		// we correctly process cursors for disabled elements.
 		// in ScRenderBBoxes, everyone is effectively enabled
-		if wb.StateIs(states.Disabled) && !sc.renderBBoxes {
+		if wb.IsDisabled() && !sc.renderBBoxes {
 			continue
 		}
 		// everyone gets the primary event who is in scope, deepest first
@@ -643,7 +643,7 @@ func (em *Events) handlePosEvent(e events.Event) {
 					for i := n - 1; i >= 0; i-- {
 						w := em.mouseInBBox[i]
 						wb := w.AsWidget()
-						if !wb.StateIs(states.Disabled) && wb.AbilityIs(abilities.TripleClickable) {
+						if !wb.IsDisabled() && wb.AbilityIs(abilities.TripleClickable) {
 							sentMulti = true
 							w.AsWidget().HandleEvent(tce)
 							break
@@ -654,7 +654,7 @@ func (em *Events) handlePosEvent(e events.Event) {
 					for i := n - 1; i >= 0; i-- {
 						w := em.mouseInBBox[i]
 						wb := w.AsWidget()
-						if !wb.StateIs(states.Disabled) && wb.AbilityIs(abilities.DoubleClickable) {
+						if !wb.IsDisabled() && wb.AbilityIs(abilities.DoubleClickable) {
 							em.lastDoubleClickWidget = up // not actually who gets the event
 							sentMulti = true
 							w.AsWidget().HandleEvent(dce)
@@ -884,7 +884,7 @@ func (em *Events) getMouseInBBox(w Widget, pos image.Point, layerOnly bool) {
 		// we do not handle disabled here so that
 		// we correctly process cursors for disabled elements.
 		// it needs to be handled downstream by anyone who needs it.
-		if cwb.StateIs(states.Invisible) { // (its ancestors are displayable)
+		if !cwb.StateIs(states.Displayable) { // (its ancestors are displayable)
 			return tree.Break
 		}
 		if cwb.Styles.Opacity <= 0 && cwb.Styles.Abilities == 0 {
@@ -1492,7 +1492,7 @@ func (em *Events) FocusNextFrom(from Widget) bool {
 // [abilities.SkipTab].
 func tabFocusable(w Widget) bool {
 	wb := w.AsWidget()
-	if !wb.IsDisplayable() || wb.StateIs(states.Disabled) || !wb.AbilityIs(abilities.Focusable) {
+	if !wb.IsDisplayable() || wb.IsDisabled() || !wb.AbilityIs(abilities.Focusable) {
 		return false
 	}
 	for n := tree.Node(w); n != nil; n = n.AsTree().Parent {

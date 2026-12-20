@@ -268,9 +268,9 @@ func (tb *Toolbar) moveToOverflow() bool {
 		p.Update(tb)
 	}
 	if len(tb.overflowItems) == 0 && len(tb.OverflowMenus) == 0 {
-		tb.overflowButton.SetState(true, states.Invisible)
+		tb.overflowButton.SetState(false, states.Displayable)
 	} else {
-		tb.overflowButton.SetState(false, states.Invisible)
+		tb.overflowButton.SetState(true, states.Displayable)
 		tb.overflowButton.Update()
 	}
 	tb.setOverflowMenuVisibility()
@@ -282,9 +282,9 @@ func (tb *Toolbar) setOverflowMenuVisibility() {
 		return
 	}
 	if len(tb.overflowItems) == 0 && len(tb.OverflowMenus) == 0 {
-		tb.overflowButton.SetState(true, states.Invisible)
+		tb.overflowButton.SetState(false, states.Displayable)
 	} else {
-		tb.overflowButton.SetState(false, states.Invisible)
+		tb.overflowButton.SetState(true, states.Displayable)
 		tb.overflowButton.UpdateRender()
 	}
 }

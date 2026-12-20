@@ -45,7 +45,7 @@ func ToCSS(s *Style, idName, htmlName string) string {
 		add("fill", colorToCSS(s.Color))
 	}
 	if idName != "text" { // text does not have these layout properties
-		if s.Is(states.Invisible) {
+		if !s.Is(states.Displayable) {
 			add("display", "none")
 		} else {
 			add("display", s.Display.String())

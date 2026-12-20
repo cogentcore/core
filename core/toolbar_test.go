@@ -361,7 +361,7 @@ func shownToolbarItems(t *testing.T, b *Body, tb *Toolbar) (map[string]*WidgetBa
 	items := map[string]*WidgetBase{}
 	for _, k := range tb.Children {
 		kb := AsWidget(k)
-		if kb.StateIs(states.Invisible) {
+		if !kb.StateIs(states.Displayable) {
 			continue
 		}
 		items[kb.Name] = kb
