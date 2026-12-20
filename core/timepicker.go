@@ -5,12 +5,14 @@
 package core
 
 import (
+	"fmt"
 	"math"
 	"reflect"
 	"strconv"
 	"strings"
 	"time"
 
+	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
@@ -306,6 +308,16 @@ type TimeInput struct {
 
 	// DisplayTime is whether the time input is displayed (default true).
 	DisplayTime bool
+
+	// Min is the earliest time that can be entered, if it is not zero
+	// (as a min:"2020-01-01" tag of a field). If it has no date (year 0,
+	// as a min:"09:00" tag), it is the earliest time of day.
+	Min time.Time
+
+	// Max is the latest time that can be entered, if it is not zero
+	// (as a max:"2030-12-31 23:59:59" tag of a field). If it has no date
+	// (year 0, as a max:"17:00" tag), it is the latest time of day.
+	Max time.Time
 }
 
 func (ti *TimeInput) WidgetValue() any { return &ti.Time }
@@ -317,6 +329,89 @@ func (ti *TimeInput) OnBind(value any, tags reflect.StructTag) {
 	case "time":
 		ti.DisplayDate = false
 	}
+	for _, tag := range []string{"min", "max"} {
+		v, ok := tags.Lookup(tag)
+		if !ok {
+			continue
+		}
+		t, err := parseTimeTag(v)
+		if errors.Log(err) != nil {
+			continue
+		}
+		if tag == "min" {
+			ti.Min = t
+		} else {
+			ti.Max = t
+		}
+	}
+}
+
+// timeTagLayouts are the layouts of the times of min and max tags.
+var timeTagLayouts = []string{time.RFC3339, time.DateTime, "2006-01-02 15:04", time.DateOnly, time.TimeOnly, "15:04"}
+
+// parseTimeTag parses the given time of a min or max tag, in the local time
+// zone (unless it has one): a date, a date and time, or a time of day
+// (with year 0), as 2020-01-31, 2020-01-31 15:04, or 15:04.
+func parseTimeTag(v string) (time.Time, error) {
+	v = strings.TrimSpace(v)
+	for _, l := range timeTagLayouts {
+		if t, err := time.ParseInLocation(l, v, time.Local); err == nil {
+			return t, nil
+		}
+	}
+	return time.Time{}, fmt.Errorf("core.TimeInput: invalid time %q: it must be a date (2006-01-02), a date and time (2006-01-02 15:04), or a time (15:04)", v)
+}
+
+// inRange returns an error if the given time is not within the
+// [TimeInput.Min] and [TimeInput.Max], if any.
+func (ti *TimeInput) inRange(t time.Time) error {
+	if t.IsZero() {
+		return nil
+	}
+	if !ti.Min.IsZero() && t.Before(onDateOf(ti.Min, t)) {
+		return fmt.Errorf("it must not be before %s", ti.limitText(ti.Min))
+	}
+	if !ti.Max.IsZero() && t.After(onDateOf(ti.Max, t)) {
+		return fmt.Errorf("it must not be after %s", ti.limitText(ti.Max))
+	}
+	return nil
+}
+
+// clamp returns the given time within the [TimeInput.Min] and
+// [TimeInput.Max], if any, as for a time chosen with a picker.
+func (ti *TimeInput) clamp(t time.Time) time.Time {
+	if t.IsZero() {
+		return t
+	}
+	if !ti.Min.IsZero() && t.Before(onDateOf(ti.Min, t)) {
+		return onDateOf(ti.Min, t)
+	}
+	if !ti.Max.IsZero() && t.After(onDateOf(ti.Max, t)) {
+		return onDateOf(ti.Max, t)
+	}
+	return t
+}
+
+// onDateOf returns the given limit time, on the date of the given time
+// if it is a time of day only (year 0).
+func onDateOf(limit, t time.Time) time.Time {
+	if limit.Year() != 0 {
+		return limit
+	}
+	t = t.In(limit.Location())
+	return time.Date(t.Year(), t.Month(), t.Day(), limit.Hour(), limit.Minute(), limit.Second(), limit.Nanosecond(), limit.Location())
+}
+
+// limitText returns the text of the given minimum or maximum time,
+// in the date and time formats of the system.
+func (ti *TimeInput) limitText(t time.Time) string {
+	if t.Year() == 0 {
+		return timeText(t)
+	}
+	if !ti.DisplayTime || (t.Hour() == 0 && t.Minute() == 0 && t.Second() == 0) {
+		return t.Format(SystemSettings.DateLayout())
+	}
+	return t.Format(SystemSettings.DateLayout()) + " " + timeText(t)
 }
 
 func (ti *TimeInput) Init() {
@@ -351,7 +446,7 @@ func (ti *TimeInput) Init() {
 					d.AddBottomBar(func(bar *Frame) {
 						d.AddCancel(bar)
 						d.AddOK(bar).OnClick(func(e events.Event) {
-							ti.Time = dp.Time
+							ti.Time = ti.clamp(dp.Time)
 							ti.UpdateChange()
 						})
 					})
@@ -382,7 +477,11 @@ func (ti *TimeInput) Init() {
 					if ti.Time.IsZero() {
 						loc = time.Local
 					}
-					ti.Time = time.Date(d.Year(), d.Month(), d.Day(), ti.Time.Hour(), ti.Time.Minute(), ti.Time.Second(), ti.Time.Nanosecond(), loc)
+					nt := time.Date(d.Year(), d.Month(), d.Day(), ti.Time.Hour(), ti.Time.Minute(), ti.Time.Second(), ti.Time.Nanosecond(), loc)
+					if err := ti.inRange(nt); err != nil {
+						return err
+					}
+					ti.Time = nt
 					ti.SendChange()
 					return nil
 				})
@@ -397,7 +496,7 @@ func (ti *TimeInput) Init() {
 					d.AddBottomBar(func(bar *Frame) {
 						d.AddCancel(bar)
 						d.AddOK(bar).OnClick(func(e events.Event) {
-							ti.Time = tp.Time
+							ti.Time = ti.clamp(tp.Time)
 							ti.UpdateChange()
 						})
 					})
@@ -428,7 +527,11 @@ func (ti *TimeInput) Init() {
 					}
 					// old date, which is today for the zero time, and new time
 					old := pickTime()
-					ti.Time = time.Date(old.Year(), old.Month(), old.Day(), t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), old.Location())
+					nt := time.Date(old.Year(), old.Month(), old.Day(), t.Hour(), t.Minute(), t.Second(), t.Nanosecond(), old.Location())
+					if err := ti.inRange(nt); err != nil {
+						return err
+					}
+					ti.Time = nt
 					ti.SendChange()
 					return nil
 				})
@@ -445,9 +548,86 @@ type DurationInput struct {
 
 	// Unit is the unit of time.
 	Unit string
+
+	// Min is the minimum duration, if it is not 0 (as a min:"1s" tag of a
+	// field), or if it is set with [DurationInput.SetMin] (which may be 0).
+	Min time.Duration `set:"-"`
+
+	// Max is the maximum duration, if it is not 0 (as a max:"1h" tag of a field).
+	Max time.Duration
+
+	// Step is the amount that the up and down buttons and arrow keys of
+	// the value change it by, if it is not 0 (as a step:"5m" tag of a field).
+	// The default is 1 of the unit.
+	Step time.Duration
+
+	// hasMin is whether [DurationInput.Min] is a minimum, even if it is 0.
+	hasMin bool
 }
 
 func (di *DurationInput) WidgetValue() any { return &di.Duration }
+
+// SetMin sets the minimum duration, which may be 0.
+func (di *DurationInput) SetMin(v time.Duration) *DurationInput {
+	di.Min, di.hasMin = v, true
+	return di
+}
+
+// OnBind sets the [DurationInput.Min], [DurationInput.Max] and
+// [DurationInput.Step] from the min, max and step tags of a field,
+// as durations (1h30m), or numbers of seconds.
+func (di *DurationInput) OnBind(value any, tags reflect.StructTag) {
+	set := func(tag string, fun func(d time.Duration)) {
+		v, ok := tags.Lookup(tag)
+		if !ok {
+			return
+		}
+		d, err := parseDurationTag(v)
+		if errors.Log(err) == nil {
+			fun(d)
+		}
+	}
+	set("min", func(d time.Duration) { di.SetMin(d) })
+	set("max", func(d time.Duration) { di.Max = d })
+	set("step", func(d time.Duration) { di.Step = d })
+}
+
+// parseDurationTag parses the given duration of a tag: a duration
+// such as 1h30m, or a number of seconds.
+func parseDurationTag(v string) (time.Duration, error) {
+	if f, err := strconv.ParseFloat(v, 64); err == nil {
+		return time.Duration(f * float64(time.Second)), nil
+	}
+	return time.ParseDuration(v)
+}
+
+// limits sets the minimum, maximum and step of the given spinner of the
+// value, in the given unit.
+func (di *DurationInput) limits(w *Spinner, unit time.Duration) {
+	inUnit := func(d time.Duration) float32 { return float32(float64(d) / float64(unit)) }
+	w.HasMin, w.HasMax = false, false
+	if di.hasMin || di.Min != 0 {
+		w.SetMin(inUnit(di.Min))
+	}
+	if di.Max != 0 {
+		w.SetMax(inUnit(di.Max))
+	}
+	w.SetStep(1)
+	if di.Step != 0 {
+		w.SetStep(inUnit(di.Step))
+	}
+}
+
+// clamp returns the given duration within the minimum and maximum, if any.
+func (di *DurationInput) clamp(d time.Duration) time.Duration {
+	if (di.hasMin || di.Min != 0) && d < di.Min {
+		d = di.Min
+	}
+	if di.Max != 0 && d > di.Max {
+		d = di.Max
+	}
+	return d
+}
 
 func (di *DurationInput) Init() {
 	di.Frame.Init()
@@ -458,11 +638,13 @@ func (di *DurationInput) Init() {
 			if di.Unit == "" {
 				di.setAutoUnit()
 			}
-			w.SetValue(float32(di.Duration) / float32(durationUnitsMap[di.Unit]))
+			unit := durationUnitsMap[di.Unit]
+			di.limits(w, unit)
+			w.SetValue(float32(di.Duration) / float32(unit))
 			w.SetReadOnly(di.IsReadOnly())
 		})
 		w.OnChange(func(e events.Event) {
-			di.Duration = durationOf(w.Value, durationUnitsMap[di.Unit])
+			di.Duration = di.clamp(durationOf(w.Value, durationUnitsMap[di.Unit]))
 			di.SendChange()
 		})
 	})

@@ -15,6 +15,7 @@ import (
 	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/system"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 var testTime = time.Date(2021, 1, 4, 11, 16, 0, 0, time.UTC)
@@ -278,4 +279,73 @@ func TestDurationInputValue(t *testing.T) {
 			assert.Equal(t, tt.want, di.Duration, "%v %s", tt.value, tt.unit)
 		})
 	}
+}
+
+// TestDurationInputLimits tests the min, max and step tags of durations (#816).
+func TestDurationInputLimits(t *testing.T) {
+	type settings struct {
+		Delay time.Duration `min:"1s" max:"1m" step:"5s"`
+		Any   time.Duration `min:"0"`
+	}
+	st := &settings{Delay: 10 * time.Second}
+	b := NewBody()
+	fm := NewForm(b).SetStruct(st)
+	RenderImage(b, Locked(b, func() {
+		var dis []*DurationInput
+		fm.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {
+			if di, ok := cw.(*DurationInput); ok {
+				dis = append(dis, di)
+			}
+			return true
+		})
+		require.Len(t, dis, 2)
+		di := dis[0]
+		assert.Equal(t, time.Second, di.Min)
+		assert.Equal(t, time.Minute, di.Max)
+		assert.Equal(t, 5*time.Second, di.Step)
+		assert.True(t, dis[1].hasMin)
+		assert.Equal(t, time.Duration(0), dis[1].Max)
+
+		sp := di.Child(0).(*Spinner)
+		assert.Equal(t, "seconds", di.Unit)
+		assert.Equal(t, float32(5), sp.Step)
+		assert.Equal(t, float32(60), sp.Max)
+		sp.SetValue(100)
+		sp.SendChange()
+		assert.Equal(t, time.Minute, st.Delay)
+
+		di.Unit = "minutes"
+		di.Update()
+		assert.InDelta(t, 1.0/60, sp.Min, 1e-6)
+		assert.Equal(t, float32(1), sp.Max)
+	}))
+	_, err := parseDurationTag("1.5")
+	assert.NoError(t, err)
+	_, err = parseDurationTag("abc")
+	assert.Error(t, err)
+}
+
+// TestTimeInputLimits tests the min and max tags of times (#816).
+func TestTimeInputLimits(t *testing.T) {
+	ti := NewTimeInput(NewBody())
+	ti.OnBind(nil, `min:"2020-01-01" max:"2030-12-31 23:59:59"`)
+	assert.Equal(t, time.Date(2020, 1, 1, 0, 0, 0, 0, time.Local), ti.Min)
+	assert.NoError(t, ti.inRange(time.Date(2025, 6, 1, 12, 0, 0, 0, time.Local)))
+	assert.Error(t, ti.inRange(time.Date(2019, 12, 31, 23, 0, 0, 0, time.Local)))
+	assert.Error(t, ti.inRange(time.Date(2031, 1, 1, 0, 0, 0, 0, time.Local)))
+	assert.Equal(t, ti.Min, ti.clamp(time.Date(2000, 1, 1, 0, 0, 0, 0, time.Local)))
+	assert.NoError(t, ti.inRange(time.Time{}), "the zero time is blank")
+
+	// times of day
+	tt := NewTimeInput(NewBody())
+	tt.OnBind(nil, `display:"time" min:"09:00" max:"17:30"`)
+	assert.Equal(t, 0, tt.Min.Year())
+	day := func(h, m int) time.Time { return time.Date(2026, 3, 4, h, m, 0, 0, time.Local) }
+	assert.NoError(t, tt.inRange(day(12, 0)))
+	assert.Error(t, tt.inRange(day(8, 59)))
+	assert.Error(t, tt.inRange(day(17, 31)))
+	assert.Equal(t, day(17, 30), tt.clamp(day(20, 0)))
+
+	_, err := parseTimeTag("tomorrow")
+	assert.Error(t, err)
 }
