@@ -237,6 +237,13 @@ type Stage struct { //types:add -setters
 	// and must always be checked for nil.
 	renderContext *renderContext
 
+	// shareLockOf is the scene, in another window, whose lock the new
+	// window of this stage shares, as for an inspector of that scene, which
+	// reads and edits its widgets in the goroutine of its own window, so
+	// that it does so only when that window is not rendering or handling
+	// events (#1327).
+	shareLockOf *Scene
+
 	// Sprites are named images that are rendered last overlaying everything else.
 	Sprites Sprites `json:"-" xml:"-" set:"-"`
 

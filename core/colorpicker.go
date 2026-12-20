@@ -51,7 +51,18 @@ func (cp *ColorPicker) Init() {
 			s.Padding.Set(units.Dp(ConstantSpacing(16)))
 		})
 		w.OnClick(func(e events.Event) {
+			if cp.IsReadOnly() {
+				return
+			}
 			cp.SetColor(c).UpdateChange()
+		})
+	}
+	// the buttons that set the color are not shown when it is read only
+	editOnly := func(w Widget) {
+		w.AsWidget().Styler(func(s *styles.Style) {
+			if cp.IsReadOnly() {
+				s.Display = styles.DisplayNone
+			}
 		})
 	}
 
@@ -63,6 +74,7 @@ func (cp *ColorPicker) Init() {
 		tree.AddChild(w, func(w *Button) {
 			w.SetTooltip("Previous color")
 			colorButton(w, cp.Color) // not a pointer so it does not update
+			editOnly(w)
 		})
 		tree.AddChild(w, func(w *TextField) {
 			w.SetTooltip("Hex color")
@@ -191,6 +203,7 @@ func (cp *ColorPicker) Init() {
 	})
 
 	tree.AddChild(cp, func(w *Frame) {
+		editOnly(w)
 		for _, name := range namedColors {
 			c := colors.Map[name]
 			tree.AddChildAt(w, name, func(w *Button) {

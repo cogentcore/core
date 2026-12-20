@@ -215,8 +215,13 @@ type Base struct { //core:embedder
 	// lastWasUndo indicates that last key was an undo
 	lastWasUndo bool
 
-	// targetSet indicates that the CursorTarget is set
+	// targetSet indicates that a scroll to the cursorTarget has been
+	// deferred (see [Base.SetCursorTarget]), so that it is deferred once.
 	targetSet bool
+
+	// targetTries is the number of renders that the deferred scroll to
+	// the cursorTarget has waited for the layout to settle.
+	targetTries int
 
 	lastRecenter int
 

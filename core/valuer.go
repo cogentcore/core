@@ -120,6 +120,10 @@ func toValue(value any, tags reflect.StructTag) Value {
 		return NewColorButton()
 	}
 
+	if isNilValue(uv) {
+		return NewNilValue()
+	}
+
 	inline := tags.Get("display") == "inline"
 	noInline := tags.Get("display") == "no-inline"
 
@@ -187,6 +191,9 @@ func inlineSlice(length int, elemType reflect.Type, inline, noInline bool) bool 
 // [InlineList], and one that has become shorter in an [InlineList].
 func valueVariant(value reflect.Value, tags reflect.StructTag) string {
 	uv := reflectx.Underlying(value)
+	if isNilValue(uv) {
+		return "-nil" // a [NilValue]
+	}
 	if !uv.IsValid() || uv.Kind() != reflect.Slice {
 		return ""
 	}

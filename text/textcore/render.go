@@ -52,9 +52,6 @@ func (ed *Base) RenderWidget() {
 	}
 	if ed.StartRender() {
 		ed.reLayout()
-		if ed.targetSet {
-			ed.scrollCursorToTarget()
-		}
 		if !ed.isScrolling {
 			ed.scrollCursorToCenterIfHidden()
 		}

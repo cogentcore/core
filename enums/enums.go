@@ -19,8 +19,8 @@ type Enum interface {
 	// Int64 returns the enum value as an int64.
 	Int64() int64
 
-	// Desc returns the description of the enum value.
-	Desc() string
+	// Doc returns the description of the enum value.
+	Doc() string
 
 	// Values returns all possible values this
 	// enum type has.

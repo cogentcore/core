@@ -53,6 +53,7 @@ func (kl *KeyedList) Init() {
 	kl.Maker(func(p *tree.Plan) {
 		mapv := reflectx.Underlying(reflect.ValueOf(kl.Map))
 		if reflectx.IsNil(mapv) {
+			kl.makeAddButton(p) // a nil map is made by adding to it
 			return
 		}
 		// curMap returns the current map, which is used in the closures below,
@@ -151,25 +152,48 @@ func (kl *KeyedList) Init() {
 				})
 			}
 		}
-		if kl.Inline && !kl.IsReadOnly() {
-			tree.AddAt(p, "add-button", func(w *Button) {
-				w.SetIcon(icons.Add).SetType(ButtonTonal)
-				w.Tooltip = "Add an element"
-				w.OnClick(func(e events.Event) {
-					kl.AddItem()
-				})
-			})
-		}
+		kl.makeAddButton(p)
 	})
+}
+
+// makeAddButton adds the button that adds an element to an inline list,
+// if elements can be added to it (see [KeyedList.canAdd]).
+func (kl *KeyedList) makeAddButton(p *tree.Plan) {
+	if !kl.Inline || kl.IsReadOnly() || !kl.canAdd() {
+		return
+	}
+	tree.AddAt(p, "add-button", func(w *Button) {
+		w.SetIcon(icons.Add).SetType(ButtonTonal)
+		w.Tooltip = "Add an element"
+		w.OnClick(func(e events.Event) {
+			kl.AddItem()
+		})
+	})
+}
+
+// canAdd returns whether an element can be added to the map: it is not
+// nil, or is a nil map that a pointer points to, which is then made; and
+// the zero values of its keys and values are not nil, except for values
+// of type any, which are added as strings (see [newableType]).
+func (kl *KeyedList) canAdd() bool {
+	pv := reflect.ValueOf(kl.Map)
+	mv := reflectx.Underlying(pv)
+	if !mv.IsValid() || mv.Kind() != reflect.Map || (mv.IsNil() && pv.Kind() != reflect.Pointer) {
+		return false
+	}
+	vtyp := mv.Type().Elem()
+	return newableType(mv.Type().Key()) && (newableType(vtyp) || vtyp == reflect.TypeFor[any]())
 }
 
 func (kl *KeyedList) contextMenu(m *Scene, keyv reflect.Value) {
 	if kl.IsReadOnly() {
 		return
 	}
-	NewButton(m).SetText("Add").SetIcon(icons.Add).OnClick(func(e events.Event) {
-		kl.AddItem()
-	})
+	if kl.canAdd() {
+		NewButton(m).SetText("Add").SetIcon(icons.Add).OnClick(func(e events.Event) {
+			kl.AddItem()
+		})
+	}
 	NewButton(m).SetText("Delete").SetIcon(icons.Delete).OnClick(func(e events.Event) {
 		kl.DeleteItem(keyv)
 	})
@@ -194,7 +218,7 @@ func (kl *KeyedList) toggleSort() {
 
 // AddItem adds a new key-value item to the map.
 func (kl *KeyedList) AddItem() {
-	if reflectx.IsNil(reflect.ValueOf(kl.Map)) {
+	if !kl.canAdd() {
 		return
 	}
 	reflectx.MapAdd(kl.Map)
@@ -220,7 +244,7 @@ func (kl *KeyedList) MakeToolbar(p *tree.Plan) {
 				kl.toggleSort()
 			})
 	})
-	if !kl.IsReadOnly() {
+	if !kl.IsReadOnly() && kl.canAdd() {
 		tree.Add(p, func(w *Button) {
 			w.SetText("Add").SetIcon(icons.Add).SetTooltip("Add a new element to the map").
 				OnClick(func(e events.Event) {

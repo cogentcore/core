@@ -18,6 +18,7 @@ import (
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
@@ -625,5 +626,65 @@ func TestNewWindow(t *testing.T) {
 			made[0].Close()
 			made[0].AsyncUnlock()
 		}
+	})
+}
+
+// TestMenuQuietFocus tests that a menu opened by a click does not show its
+// first item as focused, though it has the keyboard focus, and that the
+// first key that moves the focus shows it there, from which the next one
+// moves it, and enter presses the item with the focus (#936).
+func TestMenuQuietFocus(t *testing.T) {
+	mt := newMenuTest(t, func(mt *menuTest, m *Scene) {
+		mt.item(m, "A", nil)
+		mt.item(m, "B", nil)
+		mt.item(m, "C", nil)
+	})
+	imagex.UpdateTestImagesFor(t) // the image is not compared
+	AssertRender(t, mt.b, "menu-quiet-focus", func() {
+		src := mt.b.Scene.RenderWindow().SystemWindow.Events()
+		p := mt.center("Menu")
+		src.MouseMove(p)
+		src.MouseButton(events.MouseDown, events.Left, p, 0)
+		src.MouseButton(events.MouseUp, events.Left, p, 0)
+		mt.wait("A")
+		// focused returns the item with the focus, and whether it is shown
+		focused := func() (string, bool) {
+			mt.b.AsyncLock()
+			defer mt.b.AsyncUnlock()
+			st := mt.b.Scene.Stage.popups.top()
+			if st == nil {
+				return "", false
+			}
+			f := AsButton(st.Scene.Events.focus)
+			if f == nil {
+				return "", false
+			}
+			return f.Text, f.StateIs(states.Focused)
+		}
+		// waitFocus waits for the given focus
+		waitFocus := func(text string, shown bool) {
+			t.Helper()
+			for range 100 {
+				if gt, gs := focused(); gt == text && gs == shown {
+					return
+				}
+				time.Sleep(20 * time.Millisecond)
+			}
+			gt, gs := focused()
+			assert.Equal(t, text, gt)
+			assert.Equal(t, shown, gs, "shown")
+		}
+		press := func(code key.Codes) {
+			src.Key(events.KeyDown, 0, code, 0)
+			src.Key(events.KeyUp, 0, code, 0)
+		}
+		waitFocus("A", false)
+		press(key.CodeDownArrow)
+		waitFocus("A", true)
+		press(key.CodeDownArrow)
+		waitFocus("B", true)
+		press(key.CodeReturnEnter)
+		mt.wait()
+		assert.Equal(t, []string{"B"}, mt.clicked)
 	})
 }

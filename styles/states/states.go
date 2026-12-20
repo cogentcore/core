@@ -15,24 +15,17 @@ import "cogentcore.org/core/enums"
 type States int32 //enums:bitflag
 
 const (
-	// Invisible elements are not displayable, and thus do not present
-	// a target for GUI events. It is identical to CSS display:none.
-	// It is often used for elements such as tabs to hide elements in
-	// tabs that are not open. Elements can be made visible by toggling
-	// this flag and thus in general should be constructed and styled,
-	// but a new layout step must generally be taken after visibility
-	// status has changed. See also [cogentcore.org/core/core.WidgetBase.IsDisplayable].
-	Invisible States = iota
-
-	// Disabled elements cannot be interacted with or selected,
-	// but do display.
-	Disabled
-
-	// ReadOnly elements cannot be changed, but can be selected.
-	// A text input must not be ReadOnly for entering text.
-	// A button can be pressed while ReadOnly -- if not ReadOnly then
-	// the label on the button can be edited, for example.
-	ReadOnly
+	// Displayable elements are displayed and present a target for GUI
+	// events, which all widgets are by default; an element that is not
+	// Displayable is not displayed, as with CSS display:none. It is often
+	// used to hide the elements of tabs that are not open. Elements can be
+	// shown by setting this flag again, and thus in general should be
+	// constructed and styled, but a new layout step must generally be taken
+	// after it has changed. Whether an element can be interacted with
+	// or edited are the [cogentcore.org/core/styles/abilities.Enabled] and
+	// [cogentcore.org/core/styles/abilities.Editable] abilities. See also
+	// [cogentcore.org/core/core.WidgetBase.IsDisplayable].
+	Displayable States = iota
 
 	// Selected elements have been marked for clipboard or other such actions.
 	Selected
@@ -102,10 +95,10 @@ func (st States) Is(flag enums.BitFlag) bool {
 
 // StateLayer returns the state layer opacity for the state, appropriate for use
 // as the value of [cogentcore.org/core/styles.Style.StateLayer]
+// (a widget that is not enabled has none: see
+// [cogentcore.org/core/styles.Style.IsEnabled]).
 func (st States) StateLayer() float32 {
 	switch {
-	case st.Is(Disabled):
-		return 0
 	case st.Is(Dragging), st.Is(LongPressed):
 		return 0.12
 	case st.Is(Active), st.Is(Focused):

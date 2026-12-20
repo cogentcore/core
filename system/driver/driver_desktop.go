@@ -23,7 +23,9 @@ import (
 func init() {
 	// TODO(kai/binsize): consider figuring out how to do this without
 	// increasing binary sizes; also supporting running tests on mobile and web
-	if testing.Testing() || slices.Contains(os.Args, "-nogui") {
+	// tests are offscreen, other than with CORE_TEST_INSPECT, which shows
+	// their bodies in real windows with the inspector (see core.RunTests)
+	if (testing.Testing() && os.Getenv("CORE_TEST_INSPECT") == "") || slices.Contains(os.Args, "-nogui") {
 		offscreen.Init()
 		return
 	}

@@ -7,6 +7,8 @@ package core
 import (
 	"fmt"
 	"image"
+	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -164,4 +166,43 @@ func TestAsyncUnlockNoRenderContext(t *testing.T) {
 	rc.Lock()
 	b.Close()
 	rc.Unlock()
+}
+
+// TestResizeToContentWrapped tests that a window with wrapped text and a
+// wrapped row of buttons is resized to the same size for its content from
+// any width, and that the content then fits without scrolling (#1307).
+func TestResizeToContentWrapped(t *testing.T) {
+	var sizes []image.Point
+	for _, w := range []int{300, 600, 1200} {
+		b := NewBody()
+		NewText(b).SetText(strings.Repeat("This is a long paragraph of text that wraps. ", 12))
+		fr := NewFrame(b)
+		fr.Styler(func(s *styles.Style) { s.Wrap = true })
+		for i := range 12 {
+			NewButton(fr).SetText("Button " + strconv.Itoa(i))
+		}
+		NewText(b).SetText("The end")
+		b.runAndShowNewWindow()
+		rw := b.Scene.RenderWindow()
+		rw.SystemWindow.SetSize(image.Pt(w, 500))
+		b.waitNoEvents(rw)
+		b.AsyncLock()
+		b.Scene.ResizeToContent()
+		b.AsyncUnlock()
+		func() { // (waits for the resize)
+			time.Sleep(50 * time.Millisecond)
+			rw.resizeMu.Lock()
+			defer rw.resizeMu.Unlock()
+		}()
+		b.waitNoEvents(rw)
+		b.AsyncLock()
+		sizes = append(sizes, rw.SystemWindow.Size())
+		sz := &b.Geom.Size
+		assert.LessOrEqual(t, sz.Internal.Y, sz.Alloc.Content.Y, "the content fits from %d", w)
+		assert.False(t, b.HasScroll[math32.Y], "from %d", w)
+		b.Close()
+		b.AsyncUnlock()
+	}
+	assert.Equal(t, sizes[0], sizes[1])
+	assert.Equal(t, sizes[0], sizes[2])
 }

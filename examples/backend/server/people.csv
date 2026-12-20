@@ -1,0 +1,6 @@
+name,email,phone,team,score
+Alice,alice@example.com,555-0101,Red,42
+Bob,bob@example.com,555-0102,Blue,37
+Carol,carol@example.com,555-0103,Red,55
+Dave,dave@example.com,555-0104,Green,29
+Eve,eve@example.com,555-0105,Blue,61

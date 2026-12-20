@@ -266,21 +266,21 @@ func SetStringOrLowerExtended[T BitFlagConstraint, S BitFlagSetter, E BitFlagSet
 	return nil
 }
 
-// Desc returns the description of the given enum value.
-func Desc[T EnumConstraint](i T, descMap map[T]string) string {
-	if str, ok := descMap[i]; ok {
+// Doc returns the description of the given enum value.
+func Doc[T EnumConstraint](i T, docMap map[T]string) string {
+	if str, ok := docMap[i]; ok {
 		return str
 	}
 	return i.String()
 }
 
-// DescExtended returns the description of the given enum value, with
+// DocExtended returns the description of the given enum value, with
 // the enum type extending the other given enum type.
-func DescExtended[T, E EnumConstraint](i T, descMap map[T]string) string {
-	if str, ok := descMap[i]; ok {
+func DocExtended[T, E EnumConstraint](i T, docMap map[T]string) string {
+	if str, ok := docMap[i]; ok {
 		return str
 	}
-	return E(i).Desc()
+	return E(i).Doc()
 }
 
 // ValuesGlobalExtended returns also possible values for the given enum

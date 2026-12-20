@@ -8,15 +8,71 @@ import (
 	"cmp"
 	"fmt"
 	"image"
+	"os"
 	"slices"
 	"strings"
+	"sync/atomic"
+	"testing"
 	"time"
 
 	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/keymap"
+	"cogentcore.org/core/system"
 )
+
+// testInspect is whether the bodies of tests are shown in real windows
+// with the inspector, as set by the CORE_TEST_INSPECT environment variable
+// (see [RunTests]).
+var testInspect = os.Getenv("CORE_TEST_INSPECT") != ""
+
+// testMainLoop is whether [RunTests] runs the main loop, which the windows
+// of the inspect mode of tests need.
+var testMainLoop bool
+
+// RunTests runs the tests of a package, from its TestMain function:
+//
+//	func TestMain(m *testing.M) { core.RunTests(m) }
+//
+// Normally, it just runs them, offscreen. With the CORE_TEST_INSPECT
+// environment variable set (to anything), as for debugging the layout of a
+// test, it runs them with real windows: the body of each [RenderImage] and
+// [AssertRender] is shown in a window, after the functions of the test,
+// with the [InspectorWindow] for it, and the test continues when the window
+// is closed. The images are not compared then, as those of real windows
+// differ from those of the tests. Choose the tests with -run:
+//
+//	CORE_TEST_INSPECT=1 go test -run TestFrameGradient ./core
+//
+// The main loop of the windows runs on the main thread, as the windowing
+// system requires, and the tests in another goroutine.
+func RunTests(m *testing.M) {
+	if !testInspect || system.TheApp.Platform() == system.Offscreen {
+		os.Exit(m.Run())
+	}
+	testMainLoop = true
+	var code atomic.Int32
+	code.Store(1) // if the app is quit before the tests are done
+	go func() {
+		code.Store(int32(m.Run()))
+		system.TheApp.(interface{ StopMain() }).StopMain() // (base.App)
+	}()
+	system.TheApp.MainLoop()
+	os.Exit(int(code.Load()))
+}
+
+// inspectTestWindow shows the inspector for the given body of a test, in
+// the inspect mode of tests (see [RunTests]), and waits until its window
+// is closed, closing the inspector then.
+func inspectTestWindow(b *Body, rw *renderWindow) {
+	closeOpened := TrackWindows()
+	InspectorWindow(b)
+	for slices.Contains(AllRenderWindows.windows(), rw) {
+		time.Sleep(100 * time.Millisecond)
+	}
+	closeOpened()
+}
 
 // AssertRender makes a new window from the given body, waits until it is shown
 // and all events have been handled, does any necessary re-rendering,
@@ -31,6 +87,9 @@ import (
 // the browser renders text and paths differently (see [testImageName]).
 func AssertRender(t imagex.TestingT, b *Body, filename string, fun ...func()) {
 	img := RenderImage(b, fun...)
+	if testInspect {
+		return // the image of a real window is not that of the tests
+	}
 	if img == nil {
 		t.Errorf("AssertRender: the window of %s was closed", filename)
 		return
@@ -46,6 +105,9 @@ func AssertRender(t imagex.TestingT, b *Body, filename string, fun ...func()) {
 // and it is only for offscreen rendering (testing). It returns nil if the
 // window was closed before its image could be copied.
 func RenderImage(b *Body, fun ...func()) *image.RGBA {
+	if testInspect && !testMainLoop && system.TheApp.Platform() != system.Offscreen {
+		panic("core: CORE_TEST_INSPECT needs the main loop: add func TestMain(m *testing.M) { core.RunTests(m) } to the tests of the package")
+	}
 	b.runAndShowNewWindow()
 
 	rw := b.Scene.RenderWindow()
@@ -74,6 +136,10 @@ func RenderImage(b *Body, fun ...func()) *image.RGBA {
 	img := windowImage(rw)
 	if img == nil {
 		return nil
+	}
+	if testInspect {
+		inspectTestWindow(b, rw)
+		return img
 	}
 
 	// When closing the scene, our access to the render context stops working,

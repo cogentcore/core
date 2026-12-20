@@ -13,7 +13,7 @@ const ArcTypesN ArcTypes = 3
 
 var _ArcTypesValueMap = map[string]ArcTypes{`open`: 0, `slice`: 1, `chord`: 2}
 
-var _ArcTypesDescMap = map[ArcTypes]string{0: `ArcOpen is an open arc: its ends are not joined.`, 1: `ArcSlice is a slice (a pie): its ends are joined to the center.`, 2: `ArcChord is a chord: its ends are joined by a line.`}
+var _ArcTypesDocMap = map[ArcTypes]string{0: `ArcOpen is an open arc: its ends are not joined.`, 1: `ArcSlice is a slice (a pie): its ends are joined to the center.`, 2: `ArcChord is a chord: its ends are joined by a line.`}
 
 var _ArcTypesMap = map[ArcTypes]string{0: `open`, 1: `slice`, 2: `chord`}
 
@@ -32,8 +32,8 @@ func (i ArcTypes) Int64() int64 { return int64(i) }
 // SetInt64 sets the ArcTypes value from an int64.
 func (i *ArcTypes) SetInt64(in int64) { *i = ArcTypes(in) }
 
-// Desc returns the description of the ArcTypes value.
-func (i ArcTypes) Desc() string { return enums.Desc(i, _ArcTypesDescMap) }
+// Doc returns the description of the ArcTypes value.
+func (i ArcTypes) Doc() string { return enums.Doc(i, _ArcTypesDocMap) }
 
 // ArcTypesValues returns all possible values for the type ArcTypes.
 func ArcTypesValues() []ArcTypes { return _ArcTypesValues }
@@ -54,7 +54,7 @@ const ViewBoxAlignsN ViewBoxAligns = 4
 
 var _ViewBoxAlignsValueMap = map[string]ViewBoxAligns{`mid`: 0, `none`: 1, `min`: 2, `max`: 3}
 
-var _ViewBoxAlignsDescMap = map[ViewBoxAligns]string{0: `align ViewBox.Min with midpoint of Viewport (default)`, 1: `do not preserve uniform scaling (if either X or Y is None, both are treated as such). In this case, the Meet / Slice value is ignored. This is the same as FitFill from styles.ObjectFits`, 2: `align ViewBox.Min with top / left of Viewport`, 3: `align ViewBox.Min+Size with bottom / right of Viewport`}
+var _ViewBoxAlignsDocMap = map[ViewBoxAligns]string{0: `align ViewBox.Min with midpoint of Viewport (default)`, 1: `do not preserve uniform scaling (if either X or Y is None, both are treated as such). In this case, the Meet / Slice value is ignored. This is the same as FitFill from styles.ObjectFits`, 2: `align ViewBox.Min with top / left of Viewport`, 3: `align ViewBox.Min+Size with bottom / right of Viewport`}
 
 var _ViewBoxAlignsMap = map[ViewBoxAligns]string{0: `mid`, 1: `none`, 2: `min`, 3: `max`}
 
@@ -73,8 +73,8 @@ func (i ViewBoxAligns) Int64() int64 { return int64(i) }
 // SetInt64 sets the ViewBoxAligns value from an int64.
 func (i *ViewBoxAligns) SetInt64(in int64) { *i = ViewBoxAligns(in) }
 
-// Desc returns the description of the ViewBoxAligns value.
-func (i ViewBoxAligns) Desc() string { return enums.Desc(i, _ViewBoxAlignsDescMap) }
+// Doc returns the description of the ViewBoxAligns value.
+func (i ViewBoxAligns) Doc() string { return enums.Doc(i, _ViewBoxAlignsDocMap) }
 
 // ViewBoxAlignsValues returns all possible values for the type ViewBoxAligns.
 func ViewBoxAlignsValues() []ViewBoxAligns { return _ViewBoxAlignsValues }
@@ -97,7 +97,7 @@ const ViewBoxMeetOrSliceN ViewBoxMeetOrSlice = 2
 
 var _ViewBoxMeetOrSliceValueMap = map[string]ViewBoxMeetOrSlice{`meet`: 0, `slice`: 1}
 
-var _ViewBoxMeetOrSliceDescMap = map[ViewBoxMeetOrSlice]string{0: `Meet only applies if Align != None (i.e., only for uniform scaling), and means the entire ViewBox is visible within Viewport, and it is scaled up as much as possible to meet the align constraints. This is the same as FitContain from styles.ObjectFits`, 1: `Slice only applies if Align != None (i.e., only for uniform scaling), and means the entire ViewBox is covered by the ViewBox, and the ViewBox is scaled down as much as possible, while still meeting the align constraints. This is the same as FitCover from styles.ObjectFits`}
+var _ViewBoxMeetOrSliceDocMap = map[ViewBoxMeetOrSlice]string{0: `Meet only applies if Align != None (i.e., only for uniform scaling), and means the entire ViewBox is visible within Viewport, and it is scaled up as much as possible to meet the align constraints. This is the same as FitContain from styles.ObjectFits`, 1: `Slice only applies if Align != None (i.e., only for uniform scaling), and means the entire ViewBox is covered by the ViewBox, and the ViewBox is scaled down as much as possible, while still meeting the align constraints. This is the same as FitCover from styles.ObjectFits`}
 
 var _ViewBoxMeetOrSliceMap = map[ViewBoxMeetOrSlice]string{0: `meet`, 1: `slice`}
 
@@ -116,8 +116,8 @@ func (i ViewBoxMeetOrSlice) Int64() int64 { return int64(i) }
 // SetInt64 sets the ViewBoxMeetOrSlice value from an int64.
 func (i *ViewBoxMeetOrSlice) SetInt64(in int64) { *i = ViewBoxMeetOrSlice(in) }
 
-// Desc returns the description of the ViewBoxMeetOrSlice value.
-func (i ViewBoxMeetOrSlice) Desc() string { return enums.Desc(i, _ViewBoxMeetOrSliceDescMap) }
+// Doc returns the description of the ViewBoxMeetOrSlice value.
+func (i ViewBoxMeetOrSlice) Doc() string { return enums.Doc(i, _ViewBoxMeetOrSliceDocMap) }
 
 // ViewBoxMeetOrSliceValues returns all possible values for the type ViewBoxMeetOrSlice.
 func ViewBoxMeetOrSliceValues() []ViewBoxMeetOrSlice { return _ViewBoxMeetOrSliceValues }

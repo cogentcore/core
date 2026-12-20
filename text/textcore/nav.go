@@ -50,10 +50,18 @@ func (ed *Base) SetCursorShow(pos textpos.Pos) {
 // SetCursorTarget sets a new cursor target position, ensures that it is visible.
 // Setting the textpos.PosErr value causes it to go the end of doc, the position
 // of which may not be known at the time the target is set.
+// The scroll to the target is deferred until the editor has been laid
+// out with its current lines (see [core.WidgetBase.Defer]).
 func (ed *Base) SetCursorTarget(pos textpos.Pos) {
 	ed.isScrolling = false
-	ed.targetSet = true
 	ed.cursorTarget = pos
+	ed.targetTries = 0
+	if !ed.targetSet {
+		// (once only, unless it might never run: an editor not in a
+		// scene yet does not mark the scene to run it)
+		ed.targetSet = ed.Scene != nil
+		ed.Defer(ed.scrollCursorToTarget)
+	}
 	if pos == textpos.PosErr {
 		ed.cursorEndDoc()
 		return
@@ -166,6 +174,24 @@ func (ed *Base) cursorForward(steps int) {
 func (ed *Base) cursorForwardWord(steps int) {
 	org := ed.validateCursor()
 	ed.CursorPos = ed.Lines.MoveForwardWord(org, steps)
+	ed.setCursorColumn(ed.CursorPos)
+	ed.cursorSelectShow()
+}
+
+// cursorForwardWordPart moves the cursor forward by word parts: parts of
+// camelCase and snake_case words, and other words.
+func (ed *Base) cursorForwardWordPart(steps int) {
+	org := ed.validateCursor()
+	ed.CursorPos = ed.Lines.MoveForwardWordPart(org, steps)
+	ed.setCursorColumn(ed.CursorPos)
+	ed.cursorSelectShow()
+}
+
+// cursorBackwardWordPart moves the cursor backward by word parts: parts
+// of camelCase and snake_case words, and other words.
+func (ed *Base) cursorBackwardWordPart(steps int) {
+	org := ed.validateCursor()
+	ed.CursorPos = ed.Lines.MoveBackwardWordPart(org, steps)
 	ed.setCursorColumn(ed.CursorPos)
 	ed.cursorSelectShow()
 }
@@ -329,13 +355,26 @@ func (ed *Base) cursorDelete(steps int) {
 
 // cursorBackspaceWord deletes words(s) immediately before cursor
 func (ed *Base) cursorBackspaceWord(steps int) {
+	ed.cursorBackspaceBy(steps, ed.cursorBackwardWord)
+}
+
+// cursorBackspaceWordPart deletes word part(s) immediately before cursor
+// (see [Base.cursorBackwardWordPart]).
+func (ed *Base) cursorBackspaceWordPart(steps int) {
+	ed.cursorBackspaceBy(steps, ed.cursorBackwardWordPart)
+}
+
+// cursorBackspaceBy deletes the text from where the given function moves
+// the cursor back to, given steps, up to the cursor, or the selection if
+// there is one.
+func (ed *Base) cursorBackspaceBy(steps int, move func(steps int)) {
 	org := ed.validateCursor()
 	if ed.HasSelection() {
 		ed.deleteSelection()
 		ed.SetCursorShow(org)
 		return
 	}
-	ed.cursorBackwardWord(steps)
+	move(steps)
 	ed.scrollCursorToCenterIfHidden()
 	ed.Lines.DeleteText(ed.CursorPos, org)
 	ed.NeedsRender()
@@ -343,14 +382,47 @@ func (ed *Base) cursorBackspaceWord(steps int) {
 
 // cursorDeleteWord deletes word(s) immediately after the cursor
 func (ed *Base) cursorDeleteWord(steps int) {
+	ed.cursorDeleteBy(steps, ed.cursorForwardWord)
+}
+
+// cursorDeleteWordPart deletes word part(s) immediately after the cursor
+// (see [Base.cursorForwardWordPart]).
+func (ed *Base) cursorDeleteWordPart(steps int) {
+	ed.cursorDeleteBy(steps, ed.cursorForwardWordPart)
+}
+
+// cursorDeleteBy deletes the text from the cursor to where the given
+// function moves it forward, given steps, or the selection if there is one.
+func (ed *Base) cursorDeleteBy(steps int, move func(steps int)) {
 	org := ed.validateCursor()
 	if ed.HasSelection() {
 		ed.deleteSelection()
 		return
 	}
-	ed.cursorForwardWord(steps)
+	move(steps)
 	ed.Lines.DeleteText(org, ed.CursorPos)
 	ed.SetCursorShow(org)
+	ed.NeedsRender()
+}
+
+// cursorBackspaceLine deletes the text from the start of the line to the
+// cursor, or the selection if there is one, or the line break before the
+// cursor at the start of a line (#1301).
+func (ed *Base) cursorBackspaceLine() {
+	org := ed.validateCursor()
+	if ed.HasSelection() {
+		ed.deleteSelection()
+		ed.SetCursorShow(org)
+		return
+	}
+	if org.Char == 0 {
+		ed.cursorBackspace(1)
+		return
+	}
+	st := org
+	st.Char = 0
+	ed.Lines.DeleteText(st, org)
+	ed.SetCursorShow(st)
 	ed.NeedsRender()
 }
 

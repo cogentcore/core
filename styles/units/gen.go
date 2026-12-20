@@ -41,8 +41,8 @@ package units
 			Camel: strcase.ToCamel(s),
 		}
 		// actual desc after "represents"
-		_, d.Desc, _ = strings.Cut(v.Desc(), " represents ")
-		d.Desc = html.UnescapeString(d.Desc)
+		_, d.Doc, _ = strings.Cut(v.Doc(), " represents ")
+		d.Doc = html.UnescapeString(d.Doc)
 		errors.Must(funcs.Execute(buf, d))
 	}
 	errors.Must(os.WriteFile("unitgen.go", buf.Bytes(), 0666))
@@ -51,19 +51,19 @@ package units
 type data struct {
 	Lower string
 	Camel string
-	Desc  string
+	Doc   string
 }
 
 var funcs = template.Must(template.New("funcs").Parse(
 	`
 // {{.Camel}} returns a new {{.Lower}} value.
-// {{.Camel}} is {{.Desc}}
+// {{.Camel}} is {{.Doc}}
 func {{.Camel}}(value float32) Value {
 	return Value{Value: value, Unit: Unit{{.Camel}}}
 }
 
 // {{.Camel}} sets the value in terms of {{.Lower}}.
-// {{.Camel}} is {{.Desc}}
+// {{.Camel}} is {{.Doc}}
 func (v *Value) {{.Camel}}(value float32) {
 	v.Value = value
 	v.Unit = Unit{{.Camel}}
@@ -71,7 +71,7 @@ func (v *Value) {{.Camel}}(value float32) {
 }
 
 // {{.Camel}} converts the given {{.Lower}} value to dots.
-// {{.Camel}} is {{.Desc}}
+// {{.Camel}} is {{.Doc}}
 func (uc *Context) {{.Camel}}(value float32) float32 {
 	return uc.ToDots(value, Unit{{.Camel}})
 }

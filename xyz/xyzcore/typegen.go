@@ -41,11 +41,22 @@ var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/xyz/xyzcore.SceneEd
 // for a [Scene].
 func NewSceneEditor(parent ...tree.Node) *SceneEditor { return tree.New[SceneEditor](parent...) }
 
-var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/xyz/xyzcore.MeshButton", IDName: "mesh-button", Doc: "MeshButton represents an [xyz.MeshName] value with a button.", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "MeshName"}}})
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/xyz/xyzcore.MeshButton", IDName: "mesh-button", Doc: "MeshButton represents an [xyz.MeshName] value with a button\nthat opens a dialog for selecting a mesh of the scene.", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "MeshName"}}})
 
 // NewMeshButton returns a new [MeshButton] with the given optional parent:
-// MeshButton represents an [xyz.MeshName] value with a button.
+// MeshButton represents an [xyz.MeshName] value with a button
+// that opens a dialog for selecting a mesh of the scene.
 func NewMeshButton(parent ...tree.Node) *MeshButton { return tree.New[MeshButton](parent...) }
 
 // SetMeshName sets the [MeshButton.MeshName]
 func (t *MeshButton) SetMeshName(v string) *MeshButton { t.MeshName = v; return t }
+
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/xyz/xyzcore.TextureButton", IDName: "texture-button", Doc: "TextureButton represents an [xyz.TextureName] value with a button\nthat opens a dialog for selecting a texture of the scene, or none.", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "TextureName"}}})
+
+// NewTextureButton returns a new [TextureButton] with the given optional parent:
+// TextureButton represents an [xyz.TextureName] value with a button
+// that opens a dialog for selecting a texture of the scene, or none.
+func NewTextureButton(parent ...tree.Node) *TextureButton { return tree.New[TextureButton](parent...) }
+
+// SetTextureName sets the [TextureButton.TextureName]
+func (t *TextureButton) SetTextureName(v string) *TextureButton { t.TextureName = v; return t }

@@ -74,10 +74,10 @@ var SetInt64MethodTmpl = template.Must(template.New("SetInt64Method").Parse(
 func (i *{{.Name}}) SetInt64(in int64) { *i = {{.Name}}(in) }
 `))
 
-var DescMethodTmpl = template.Must(template.New("DescMethod").Parse(`// Desc returns the description of the {{.Name}} value.
-func (i {{.Name}}) Desc() string {
-	{{- if eq .Extends ""}} return enums.Desc(i, _{{.Name}}DescMap)
-	{{- else}} return enums.DescExtended[{{.Name}}, {{.Extends}}](i, _{{.Name}}DescMap) {{end}} }
+var DocMethodTmpl = template.Must(template.New("DocMethod").Parse(`// Doc returns the description of the {{.Name}} value.
+func (i {{.Name}}) Doc() string {
+	{{- if eq .Extends ""}} return enums.Doc(i, _{{.Name}}DocMap)
+	{{- else}} return enums.DocExtended[{{.Name}}, {{.Extends}}](i, _{{.Name}}DocMap) {{end}} }
 `))
 
 var ValuesGlobalTmpl = template.Must(template.New("ValuesGlobal").Parse(
@@ -102,7 +102,7 @@ func (i {{.Name}}) IsValid() bool { _, ok := _{{.Name}}Map[i]; return ok
 	{{- if ne .Extends ""}} || {{.Extends}}(i).IsValid() {{end}} }
 `))
 
-// BuildBasicMethods builds methods common to all types, like Desc and SetString.
+// BuildBasicMethods builds methods common to all types, like Doc and SetString.
 func (g *Generator) BuildBasicMethods(values []Value, typ *Type) {
 
 	// Print the slice of values
@@ -128,7 +128,7 @@ func (g *Generator) BuildBasicMethods(values []Value, typ *Type) {
 	g.PrintValueMap(values, typ)
 
 	// Print the map of values to descriptions
-	g.PrintDescMap(values, typ)
+	g.PrintDocMap(values, typ)
 
 	g.BuildString(values, typ)
 
@@ -141,7 +141,7 @@ func (g *Generator) BuildBasicMethods(values []Value, typ *Type) {
 	}
 	g.ExecTmpl(Int64MethodTmpl, typ)
 	g.ExecTmpl(SetInt64MethodTmpl, typ)
-	g.ExecTmpl(DescMethodTmpl, typ)
+	g.ExecTmpl(DocMethodTmpl, typ)
 	g.ExecTmpl(ValuesGlobalTmpl, typ)
 	g.ExecTmpl(ValuesMethodTmpl, typ)
 	if typ.Config.IsValid {
@@ -164,13 +164,13 @@ func (g *Generator) PrintValueMap(values []Value, typ *Type) {
 	g.Printf("}\n\n")
 }
 
-// PrintDescMap prints the map of values to descriptions
-func (g *Generator) PrintDescMap(values []Value, typ *Type) {
+// PrintDocMap prints the map of values to descriptions
+func (g *Generator) PrintDocMap(values []Value, typ *Type) {
 	g.Printf("\n")
-	g.Printf("\nvar _%sDescMap = map[%s]string{", typ.Name, typ.Name)
+	g.Printf("\nvar _%sDocMap = map[%s]string{", typ.Name, typ.Name)
 	i := 0
 	for _, value := range values {
-		g.Printf("%s: `%s`,", &value, value.Desc)
+		g.Printf("%s: `%s`,", &value, value.Doc)
 		i++
 	}
 	g.Printf("}\n\n")

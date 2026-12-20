@@ -432,6 +432,11 @@ type layoutState struct {
 	// MainAxis cached here from Styles, to enable Wrap-based access.
 	MainAxis math32.Dims
 
+	// autoColumns is the number of columns of a grid whose number of
+	// columns is automatic, from its width (see [styles.Style.ColumnMin]),
+	// as of its last layout, or 0 before it.
+	autoColumns int
+
 	// Wraps is the number of actual items in each Wrap for Wrap case:
 	// MainAxis X: Len = Rows, Val = Cols; MainAxis Y: Len = Cols, Val = Rows.
 	// This should be nil for non-Wrap case.
@@ -692,8 +697,11 @@ func (fr *Frame) laySetContentFitOverflow(nsz math32.Vector2, pass LayoutPasses)
 	nosz := pass == SizeUpPass && fr.Styles.IsFlexWrap() &&
 		!(fr.Styles.Shrink.X > 0 && fr.Styles.Direction == styles.Row)
 	mx := sz.Max
+	// a grid whose number of columns is automatic is as wide as it is
+	// allocated (as many columns as fit in it)
+	autoX := pass == SizeUpPass && fr.Styles.AutoColumns()
 	for d := math32.X; d <= math32.Y; d++ {
-		if nosz || fr.sizeAsEmpty(d) {
+		if nosz || fr.sizeAsEmpty(d) || (autoX && d == math32.X) {
 			continue // (contained: as if it had no content)
 		}
 		// a frame that scrolls is as large as its style, unless it shrinks
@@ -1200,7 +1208,7 @@ func (fr *Frame) setWrapIndexes() {
 // so the StackTop widget is visible, and others are Invisible.
 func (fr *Frame) UpdateStackedVisibility() {
 	fr.ForWidgetChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		cwb.SetState(i != fr.StackTop, states.Invisible)
+		cwb.SetState(i == fr.StackTop, states.Displayable)
 		cwb.Geom.Cell = image.Point{0, 0}
 		return tree.Continue
 	})
@@ -1214,6 +1222,12 @@ func (fr *Frame) setInitCellsStacked() {
 func (fr *Frame) setInitCellsGrid() {
 	n := len(fr.Children)
 	cols := fr.Styles.Columns
+	if cols == 0 && fr.Styles.AutoColumns() {
+		cols = fr.layout.autoColumns
+		if cols == 0 {
+			cols = fr.autoColumnCount(fr.Geom.Size.Alloc.Content.X)
+		}
+	}
 	if cols == 0 {
 		cols = int(math32.Sqrt(float32(n)))
 	}
@@ -1271,6 +1285,36 @@ func (fr *Frame) setInitCellsGrid() {
 		return tree.Continue
 	})
 	fr.layout.Shape = image.Point{cols, max(rows, 1)}
+}
+
+// autoColumnCount returns the number of the columns of a grid whose number
+// of columns is automatic that fit in the given width (see
+// [styles.Style.ColumnMin]): at least 1, or 0 if the width is not known.
+func (fr *Frame) autoColumnCount(width float32) int {
+	if width <= 0 {
+		return 0
+	}
+	gap := math32.Floor(fr.Styles.Gap.X.Dots)
+	cmin := max(fr.Styles.ColumnMin.Dots, 1)
+	return max(int((width+gap+0.5)/(cmin+gap)), 1)
+}
+
+// sizeDownAutoColumns sets the number of columns of a grid whose number of
+// columns is automatic from its allocated width (see
+// [styles.Style.ColumnMin]), placing its elements again if it changes, as
+// the wrapping of a [styles.Style.Wrap] row, returning whether it did.
+func (fr *Frame) sizeDownAutoColumns(iter int) bool {
+	li := &fr.layout
+	cols := fr.autoColumnCount(fr.Geom.Size.Alloc.Content.X)
+	if cols == 0 || (cols == li.autoColumns && li.Shape.X == cols) {
+		return false
+	}
+	li.autoColumns = cols
+	fr.setInitCellsGrid()
+	li.initCells()
+	fr.setGapSizeFromCells()
+	fr.sizeFromChildrenCells(iter, SizeDownPass)
+	return true
 }
 
 // colSpan returns the number of grid columns that the widget spans.
@@ -1684,6 +1728,9 @@ func (fr *Frame) sizeDownFrame(iter int) bool {
 		if iter == 0 {
 			wrapped = true // always update
 		}
+	}
+	if iter <= 1 && fr.Styles.AutoColumns() {
+		wrapped = fr.sizeDownAutoColumns(iter) || iter == 0
 	}
 	fr.This.(Layouter).SizeDownSetAllocs(iter)
 	fr.sizeDownOutOfFlow()
@@ -2264,7 +2311,8 @@ func (fr *Frame) basisMinWidths(shrink, minw, widths []float32) []float32 {
 // made their columns wider).
 func (fr *Frame) frWidths(width float32) []float32 {
 	li := &fr.layout
-	if !fr.FrColumns || fr.Styles.Display != styles.Grid || li.Wraps != nil || fr.Styles.Min.X.IsContent() {
+	auto := fr.Styles.AutoColumns() // its columns are all 1fr
+	if !(fr.FrColumns || auto) || fr.Styles.Display != styles.Grid || li.Wraps != nil || fr.Styles.Min.X.IsContent() {
 		return nil
 	}
 	n := li.Shape.X
@@ -2286,6 +2334,9 @@ func (fr *Frame) frWidths(width float32) []float32 {
 	emptyGrow := float32(0)
 	for c := range n {
 		grow[c] = li.cell(math32.X, c, 0).Grow.X
+		if auto {
+			grow[c] = 1
+		}
 		if filled[c] {
 			if grow[c] <= 0 {
 				return nil
@@ -2884,7 +2935,7 @@ func (fr *Frame) positionStatic() {
 	var prev *WidgetBase
 	column := fr.Styles.Display != styles.Grid && fr.Styles.Direction == styles.Column
 	fr.ForWidgetChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		if cwb.StateIs(states.Invisible) {
+		if !cwb.StateIs(states.Displayable) {
 			return tree.Continue
 		}
 		if !cwb.outOfFlow() {

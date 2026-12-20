@@ -13,7 +13,7 @@ const FamilyN Family = 9
 
 var _FamilyValueMap = map[string]Family{`sans-serif`: 0, `serif`: 1, `monospace`: 2, `cursive`: 3, `fantasy`: 4, `math`: 5, `emoji`: 6, `fangsong`: 7, `custom`: 8}
 
-var _FamilyDescMap = map[Family]string{0: `SansSerif is a font without serifs, where glyphs have plain stroke endings, without ornamentation. Example sans-serif fonts include Arial, Helvetica, Open Sans, Fira Sans, Lucida Sans, Lucida Sans Unicode, Trebuchet MS, Liberation Sans, and Nimbus Sans L.`, 1: `Serif is a small line or stroke attached to the end of a larger stroke in a letter. In serif fonts, glyphs have finishing strokes, flared or tapering ends. Examples include Times New Roman, Lucida Bright, Lucida Fax, Palatino, Palatino Linotype, Palladio, and URW Palladio.`, 2: `Monospace fonts have all glyphs with he same fixed width. Example monospace fonts include Courier, Fira Mono, DejaVu Sans Mono, Menlo, Consolas, Liberation Mono, Monaco, and Lucida Console.`, 3: `Cursive glyphs generally have either joining strokes or other cursive characteristics beyond those of italic typefaces. The glyphs are partially or completely connected, and the result looks more like handwritten pen or brush writing than printed letter work. Example cursive fonts include Brush Script MT, Brush Script Std, Lucida Calligraphy, Lucida Handwriting, and Apple Chancery.`, 4: `Fantasy fonts are primarily decorative fonts that contain playful representations of characters. Example fantasy fonts include Papyrus, Herculanum, Party LET, Curlz MT, and Harrington.`, 5: `Math fonts are for displaying mathematical expressions, for example superscript and subscript, brackets that cross several lines, nesting expressions, and double-struck glyphs with distinct meanings.`, 6: `Emoji fonts are specifically designed to render emoji.`, 7: `Fangsong are a particular style of Chinese characters that are between serif-style Song and cursive-style Kai forms. This style is often used for government documents.`, 8: `Custom is a custom font name that is specified in the [text.Style] CustomFont name.`}
+var _FamilyDocMap = map[Family]string{0: `SansSerif is a font without serifs, where glyphs have plain stroke endings, without ornamentation. Example sans-serif fonts include Arial, Helvetica, Open Sans, Fira Sans, Lucida Sans, Lucida Sans Unicode, Trebuchet MS, Liberation Sans, and Nimbus Sans L.`, 1: `Serif is a small line or stroke attached to the end of a larger stroke in a letter. In serif fonts, glyphs have finishing strokes, flared or tapering ends. Examples include Times New Roman, Lucida Bright, Lucida Fax, Palatino, Palatino Linotype, Palladio, and URW Palladio.`, 2: `Monospace fonts have all glyphs with he same fixed width. Example monospace fonts include Courier, Fira Mono, DejaVu Sans Mono, Menlo, Consolas, Liberation Mono, Monaco, and Lucida Console.`, 3: `Cursive glyphs generally have either joining strokes or other cursive characteristics beyond those of italic typefaces. The glyphs are partially or completely connected, and the result looks more like handwritten pen or brush writing than printed letter work. Example cursive fonts include Brush Script MT, Brush Script Std, Lucida Calligraphy, Lucida Handwriting, and Apple Chancery.`, 4: `Fantasy fonts are primarily decorative fonts that contain playful representations of characters. Example fantasy fonts include Papyrus, Herculanum, Party LET, Curlz MT, and Harrington.`, 5: `Math fonts are for displaying mathematical expressions, for example superscript and subscript, brackets that cross several lines, nesting expressions, and double-struck glyphs with distinct meanings.`, 6: `Emoji fonts are specifically designed to render emoji.`, 7: `Fangsong are a particular style of Chinese characters that are between serif-style Song and cursive-style Kai forms. This style is often used for government documents.`, 8: `Custom is a custom font name that is specified in the [text.Style] CustomFont name.`}
 
 var _FamilyMap = map[Family]string{0: `sans-serif`, 1: `serif`, 2: `monospace`, 3: `cursive`, 4: `fantasy`, 5: `math`, 6: `emoji`, 7: `fangsong`, 8: `custom`}
 
@@ -30,8 +30,8 @@ func (i Family) Int64() int64 { return int64(i) }
 // SetInt64 sets the Family value from an int64.
 func (i *Family) SetInt64(in int64) { *i = Family(in) }
 
-// Desc returns the description of the Family value.
-func (i Family) Desc() string { return enums.Desc(i, _FamilyDescMap) }
+// Doc returns the description of the Family value.
+func (i Family) Doc() string { return enums.Doc(i, _FamilyDocMap) }
 
 // FamilyValues returns all possible values for the type Family.
 func FamilyValues() []Family { return _FamilyValues }
@@ -52,7 +52,7 @@ const SlantsN Slants = 2
 
 var _SlantsValueMap = map[string]Slants{`normal`: 0, `italic`: 1}
 
-var _SlantsDescMap = map[Slants]string{0: `A face that is neither italic not obliqued.`, 1: `A form that is generally cursive in nature or slanted. This groups what is usually called Italic or Oblique.`}
+var _SlantsDocMap = map[Slants]string{0: `A face that is neither italic not obliqued.`, 1: `A form that is generally cursive in nature or slanted. This groups what is usually called Italic or Oblique.`}
 
 var _SlantsMap = map[Slants]string{0: `normal`, 1: `italic`}
 
@@ -69,8 +69,8 @@ func (i Slants) Int64() int64 { return int64(i) }
 // SetInt64 sets the Slants value from an int64.
 func (i *Slants) SetInt64(in int64) { *i = Slants(in) }
 
-// Desc returns the description of the Slants value.
-func (i Slants) Desc() string { return enums.Desc(i, _SlantsDescMap) }
+// Doc returns the description of the Slants value.
+func (i Slants) Doc() string { return enums.Doc(i, _SlantsDocMap) }
 
 // SlantsValues returns all possible values for the type Slants.
 func SlantsValues() []Slants { return _SlantsValues }
@@ -91,7 +91,7 @@ const WeightsN Weights = 9
 
 var _WeightsValueMap = map[string]Weights{`thin`: 0, `extra-light`: 1, `light`: 2, `normal`: 3, `medium`: 4, `semibold`: 5, `bold`: 6, `extra-bold`: 7, `black`: 8}
 
-var _WeightsDescMap = map[Weights]string{0: `Thin weight (100), the thinnest value.`, 1: `Extra light weight (200).`, 2: `Light weight (300).`, 3: `Normal (400).`, 4: `Medium weight (500, higher than normal).`, 5: `Semibold weight (600).`, 6: `Bold weight (700).`, 7: `Extra-bold weight (800).`, 8: `Black weight (900), the thickest value.`}
+var _WeightsDocMap = map[Weights]string{0: `Thin weight (100), the thinnest value.`, 1: `Extra light weight (200).`, 2: `Light weight (300).`, 3: `Normal (400).`, 4: `Medium weight (500, higher than normal).`, 5: `Semibold weight (600).`, 6: `Bold weight (700).`, 7: `Extra-bold weight (800).`, 8: `Black weight (900), the thickest value.`}
 
 var _WeightsMap = map[Weights]string{0: `thin`, 1: `extra-light`, 2: `light`, 3: `normal`, 4: `medium`, 5: `semibold`, 6: `bold`, 7: `extra-bold`, 8: `black`}
 
@@ -110,8 +110,8 @@ func (i Weights) Int64() int64 { return int64(i) }
 // SetInt64 sets the Weights value from an int64.
 func (i *Weights) SetInt64(in int64) { *i = Weights(in) }
 
-// Desc returns the description of the Weights value.
-func (i Weights) Desc() string { return enums.Desc(i, _WeightsDescMap) }
+// Doc returns the description of the Weights value.
+func (i Weights) Doc() string { return enums.Doc(i, _WeightsDocMap) }
 
 // WeightsValues returns all possible values for the type Weights.
 func WeightsValues() []Weights { return _WeightsValues }
@@ -132,7 +132,7 @@ const StretchN Stretch = 9
 
 var _StretchValueMap = map[string]Stretch{`ultra-condensed`: 0, `extra-condensed`: 1, `condensed`: 2, `semi-condensed`: 3, `normal`: 4, `semi-expanded`: 5, `expanded`: 6, `extra-expanded`: 7, `ultra-expanded`: 8}
 
-var _StretchDescMap = map[Stretch]string{0: `Ultra-condensed width (50%), the narrowest possible.`, 1: `Extra-condensed width (62.5%).`, 2: `Condensed width (75%).`, 3: `Semi-condensed width (87.5%).`, 4: `Normal width (100%).`, 5: `Semi-expanded width (112.5%).`, 6: `Expanded width (125%).`, 7: `Extra-expanded width (150%).`, 8: `Ultra-expanded width (200%), the widest possible.`}
+var _StretchDocMap = map[Stretch]string{0: `Ultra-condensed width (50%), the narrowest possible.`, 1: `Extra-condensed width (62.5%).`, 2: `Condensed width (75%).`, 3: `Semi-condensed width (87.5%).`, 4: `Normal width (100%).`, 5: `Semi-expanded width (112.5%).`, 6: `Expanded width (125%).`, 7: `Extra-expanded width (150%).`, 8: `Ultra-expanded width (200%), the widest possible.`}
 
 var _StretchMap = map[Stretch]string{0: `ultra-condensed`, 1: `extra-condensed`, 2: `condensed`, 3: `semi-condensed`, 4: `normal`, 5: `semi-expanded`, 6: `expanded`, 7: `extra-expanded`, 8: `ultra-expanded`}
 
@@ -151,8 +151,8 @@ func (i Stretch) Int64() int64 { return int64(i) }
 // SetInt64 sets the Stretch value from an int64.
 func (i *Stretch) SetInt64(in int64) { *i = Stretch(in) }
 
-// Desc returns the description of the Stretch value.
-func (i Stretch) Desc() string { return enums.Desc(i, _StretchDescMap) }
+// Doc returns the description of the Stretch value.
+func (i Stretch) Doc() string { return enums.Doc(i, _StretchDocMap) }
 
 // StretchValues returns all possible values for the type Stretch.
 func StretchValues() []Stretch { return _StretchValues }
@@ -173,7 +173,7 @@ const DecorationsN Decorations = 5
 
 var _DecorationsValueMap = map[string]Decorations{`underline`: 0, `overline`: 1, `line-through`: 2, `dotted-underline`: 3, `paragraph-start`: 4}
 
-var _DecorationsDescMap = map[Decorations]string{0: `Underline indicates to place a line below text.`, 1: `Overline indicates to place a line above text.`, 2: `LineThrough indicates to place a line through text.`, 3: `DottedUnderline is used for abbr tag.`, 4: `ParagraphStart indicates that this text is the start of a paragraph, and therefore may be indented according to [text.Style] settings.`}
+var _DecorationsDocMap = map[Decorations]string{0: `Underline indicates to place a line below text.`, 1: `Overline indicates to place a line above text.`, 2: `LineThrough indicates to place a line through text.`, 3: `DottedUnderline is used for abbr tag.`, 4: `ParagraphStart indicates that this text is the start of a paragraph, and therefore may be indented according to [text.Style] settings.`}
 
 var _DecorationsMap = map[Decorations]string{0: `underline`, 1: `overline`, 2: `line-through`, 3: `dotted-underline`, 4: `paragraph-start`}
 
@@ -202,8 +202,8 @@ func (i Decorations) Int64() int64 { return int64(i) }
 // SetInt64 sets the Decorations value from an int64.
 func (i *Decorations) SetInt64(in int64) { *i = Decorations(in) }
 
-// Desc returns the description of the Decorations value.
-func (i Decorations) Desc() string { return enums.Desc(i, _DecorationsDescMap) }
+// Doc returns the description of the Decorations value.
+func (i Decorations) Doc() string { return enums.Doc(i, _DecorationsDocMap) }
 
 // DecorationsValues returns all possible values for the type Decorations.
 func DecorationsValues() []Decorations { return _DecorationsValues }
@@ -255,7 +255,7 @@ const SpecialsN Specials = 8
 
 var _SpecialsValueMap = map[string]Specials{`nothing`: 0, `super`: 1, `sub`: 2, `link`: 3, `math-inline`: 4, `math-display`: 5, `quote`: 6, `end`: 7}
 
-var _SpecialsDescMap = map[Specials]string{0: `Nothing special.`, 1: `Super starts super-scripted text.`, 2: `Sub starts sub-scripted text.`, 3: `Link starts a hyperlink, which is in the URL field of the style, and encoded in the runes after the style runes. It also identifies this span for functional interactions such as hovering and clicking. It does not specify the styling, which therefore must be set in addition.`, 4: `MathInline starts a TeX formatted math sequence, styled for inclusion inline with other text.`, 5: `MathDisplay starts a TeX formatted math sequence, styled as a larger standalone display.`, 6: `Quote starts an indented paragraph-level quote.`, 7: `End must be added to terminate the last Special started: use [Text.AddEnd]. The renderer maintains a stack of special elements.`}
+var _SpecialsDocMap = map[Specials]string{0: `Nothing special.`, 1: `Super starts super-scripted text.`, 2: `Sub starts sub-scripted text.`, 3: `Link starts a hyperlink, which is in the URL field of the style, and encoded in the runes after the style runes. It also identifies this span for functional interactions such as hovering and clicking. It does not specify the styling, which therefore must be set in addition.`, 4: `MathInline starts a TeX formatted math sequence, styled for inclusion inline with other text.`, 5: `MathDisplay starts a TeX formatted math sequence, styled as a larger standalone display.`, 6: `Quote starts an indented paragraph-level quote.`, 7: `End must be added to terminate the last Special started: use [Text.AddEnd]. The renderer maintains a stack of special elements.`}
 
 var _SpecialsMap = map[Specials]string{0: `nothing`, 1: `super`, 2: `sub`, 3: `link`, 4: `math-inline`, 5: `math-display`, 6: `quote`, 7: `end`}
 
@@ -274,8 +274,8 @@ func (i Specials) Int64() int64 { return int64(i) }
 // SetInt64 sets the Specials value from an int64.
 func (i *Specials) SetInt64(in int64) { *i = Specials(in) }
 
-// Desc returns the description of the Specials value.
-func (i Specials) Desc() string { return enums.Desc(i, _SpecialsDescMap) }
+// Doc returns the description of the Specials value.
+func (i Specials) Doc() string { return enums.Doc(i, _SpecialsDocMap) }
 
 // SpecialsValues returns all possible values for the type Specials.
 func SpecialsValues() []Specials { return _SpecialsValues }
@@ -296,7 +296,7 @@ const DirectionsN Directions = 5
 
 var _DirectionsValueMap = map[string]Directions{`ltr`: 0, `rtl`: 1, `ttb`: 2, `btt`: 3, `default`: 4}
 
-var _DirectionsDescMap = map[Directions]string{0: `LTR is Left-to-Right text.`, 1: `RTL is Right-to-Left text.`, 2: `TTB is Top-to-Bottom text.`, 3: `BTT is Bottom-to-Top text.`, 4: `Default uses the [text.Style] default direction.`}
+var _DirectionsDocMap = map[Directions]string{0: `LTR is Left-to-Right text.`, 1: `RTL is Right-to-Left text.`, 2: `TTB is Top-to-Bottom text.`, 3: `BTT is Bottom-to-Top text.`, 4: `Default uses the [text.Style] default direction.`}
 
 var _DirectionsMap = map[Directions]string{0: `ltr`, 1: `rtl`, 2: `ttb`, 3: `btt`, 4: `default`}
 
@@ -315,8 +315,8 @@ func (i Directions) Int64() int64 { return int64(i) }
 // SetInt64 sets the Directions value from an int64.
 func (i *Directions) SetInt64(in int64) { *i = Directions(in) }
 
-// Desc returns the description of the Directions value.
-func (i Directions) Desc() string { return enums.Desc(i, _DirectionsDescMap) }
+// Doc returns the description of the Directions value.
+func (i Directions) Doc() string { return enums.Doc(i, _DirectionsDocMap) }
 
 // DirectionsValues returns all possible values for the type Directions.
 func DirectionsValues() []Directions { return _DirectionsValues }

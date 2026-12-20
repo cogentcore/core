@@ -13,7 +13,7 @@ const OpponentsN Opponents = 3
 
 var _OpponentsValueMap = map[string]Opponents{`WhiteBlack`: 0, `RedGreen`: 1, `BlueYellow`: 2}
 
-var _OpponentsDescMap = map[Opponents]string{0: `White vs. Black greyscale`, 1: `Red vs. Green`, 2: `Blue vs. Yellow`}
+var _OpponentsDocMap = map[Opponents]string{0: `White vs. Black greyscale`, 1: `Red vs. Green`, 2: `Blue vs. Yellow`}
 
 var _OpponentsMap = map[Opponents]string{0: `WhiteBlack`, 1: `RedGreen`, 2: `BlueYellow`}
 
@@ -32,8 +32,8 @@ func (i Opponents) Int64() int64 { return int64(i) }
 // SetInt64 sets the Opponents value from an int64.
 func (i *Opponents) SetInt64(in int64) { *i = Opponents(in) }
 
-// Desc returns the description of the Opponents value.
-func (i Opponents) Desc() string { return enums.Desc(i, _OpponentsDescMap) }
+// Doc returns the description of the Opponents value.
+func (i Opponents) Doc() string { return enums.Doc(i, _OpponentsDocMap) }
 
 // OpponentsValues returns all possible values for the type Opponents.
 func OpponentsValues() []Opponents { return _OpponentsValues }

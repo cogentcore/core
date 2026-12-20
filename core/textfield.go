@@ -87,6 +87,16 @@ type TextField struct { //core:embedder
 	// see [TextField.SetTypePassword].
 	NoEcho bool
 
+	// SpellCheck is whether to check the spelling of the words of the text,
+	// with the same spell checker as text editors (the native one of the
+	// platform where there is one): misspelled words are underlined, other
+	// than the one being typed, and the context menu of one has corrections
+	// for it, and options to learn or ignore it. Only words of letters are
+	// checked, not those with digits or other symbols, such as names of
+	// files. It is off by default, as text fields often have names
+	// and identifiers (#711).
+	SpellCheck bool
+
 	// CursorWidth is the width of the text field cursor.
 	// It should be set in a Styler like all other style properties.
 	// By default, it is 1dp.
@@ -128,6 +138,10 @@ type TextField struct { //core:embedder
 	// effPos is the effective position with any leading icon space added.
 	effPos math32.Vector2
 
+	// effStartX is the X of [TextField.effPos] before the offset of the
+	// alignment of the text (see [TextField.alignOffset]).
+	effStartX float32
+
 	// effSize is the effective size, subtracting any leading and trailing icon space.
 	effSize math32.Vector2
 
@@ -139,6 +153,9 @@ type TextField struct { //core:embedder
 
 	// composition is the state of text being composed with an input method.
 	composition textFieldComposition
+
+	// spelling has the misspelled words of the text, for [TextField.SpellCheck].
+	spelling textFieldSpelling
 
 	// cursorLine is the current cursor line position, for word wrap case.
 	cursorLine int
@@ -445,8 +462,8 @@ func (tf *TextField) Init() {
 						s.SetAbilities(false, abilities.Activatable, abilities.Focusable, abilities.Hoverable)
 						s.Cursor = cursors.None
 						// need to clear state in case it was set when there
-						// was no error
-						s.State = 0
+						// was no error (keeping it displayable)
+						s.State &= 1 << states.Displayable
 					}
 					// same reasoning as for leading icon
 					if s.Is(states.Hovered) || s.Is(states.Focused) || s.Is(states.Active) {
@@ -671,7 +688,19 @@ func (tf *TextField) cursorForward(steps int) {
 
 // cursorForwardWord moves the cursor forward by words
 func (tf *TextField) cursorForwardWord(steps int) {
-	tf.cursorPos, _ = textpos.ForwardWord(tf.editText, tf.cursorPos, steps)
+	tf.cursorForwardBy(steps, textpos.ForwardWord)
+}
+
+// cursorForwardWordPart moves the cursor forward by word parts: parts of
+// camelCase and snake_case words, and other words.
+func (tf *TextField) cursorForwardWordPart(steps int) {
+	tf.cursorForwardBy(steps, textpos.ForwardWordPart)
+}
+
+// cursorForwardBy moves the cursor forward by given steps of the given
+// function, such as [textpos.ForwardWord].
+func (tf *TextField) cursorForwardBy(steps int, move func(txt []rune, pos, steps int) (int, int)) {
+	tf.cursorPos, _ = move(tf.editText, tf.cursorPos, steps)
 	if tf.cursorPos > tf.dispRange.End {
 		inc := tf.cursorPos - tf.dispRange.End
 		tf.dispRange.End += inc
@@ -702,7 +731,19 @@ func (tf *TextField) cursorBackward(steps int) {
 
 // cursorBackwardWord moves the cursor backward by words
 func (tf *TextField) cursorBackwardWord(steps int) {
-	tf.cursorPos, _ = textpos.BackwardWord(tf.editText, tf.cursorPos, steps)
+	tf.cursorBackwardBy(steps, textpos.BackwardWord)
+}
+
+// cursorBackwardWordPart moves the cursor backward by word parts: parts of
+// camelCase and snake_case words, and other words.
+func (tf *TextField) cursorBackwardWordPart(steps int) {
+	tf.cursorBackwardBy(steps, textpos.BackwardWordPart)
+}
+
+// cursorBackwardBy moves the cursor backward by given steps of the given
+// function, such as [textpos.BackwardWord].
+func (tf *TextField) cursorBackwardBy(steps int, move func(txt []rune, pos, steps int) (int, int)) {
+	tf.cursorPos, _ = move(tf.editText, tf.cursorPos, steps)
 	if tf.cursorPos <= tf.dispRange.Start {
 		dec := min(tf.dispRange.Start, 8)
 		tf.dispRange.Start -= dec
@@ -837,25 +878,56 @@ func (tf *TextField) cursorDelete(steps int) {
 
 // cursorBackspaceWord deletes words(s) immediately before cursor
 func (tf *TextField) cursorBackspaceWord(steps int) {
+	tf.cursorBackspaceBy(steps, textpos.BackwardWord)
+}
+
+// cursorBackspaceWordPart deletes word part(s) immediately before cursor
+// (see [TextField.cursorBackwardWordPart]).
+func (tf *TextField) cursorBackspaceWordPart(steps int) {
+	tf.cursorBackspaceBy(steps, textpos.BackwardWordPart)
+}
+
+// cursorBackspaceBy deletes the text from where the given function moves
+// the cursor back to, given steps, up to the cursor, or the selection if
+// there is one.
+func (tf *TextField) cursorBackspaceBy(steps int, move func(txt []rune, pos, steps int) (int, int)) {
 	if tf.hasSelection() {
 		tf.deleteSelection()
 		return
 	}
 	org := tf.cursorPos
-	tf.cursorBackwardWord(steps)
+	tf.cursorBackwardBy(steps, move)
 	tf.editText = append(tf.editText[:tf.cursorPos], tf.editText[org:]...)
 	tf.textEdited()
 }
 
+// cursorBackspaceLine deletes the text from the start of the text to the
+// cursor, or the selection if there is one (#1301).
+func (tf *TextField) cursorBackspaceLine() {
+	tf.cursorBackspace(tf.cursorPos)
+}
+
 // cursorDeleteWord deletes word(s) immediately after the cursor
 func (tf *TextField) cursorDeleteWord(steps int) {
+	tf.cursorDeleteBy(steps, textpos.ForwardWord)
+}
+
+// cursorDeleteWordPart deletes word part(s) immediately after the cursor
+// (see [TextField.cursorForwardWordPart]).
+func (tf *TextField) cursorDeleteWordPart(steps int) {
+	tf.cursorDeleteBy(steps, textpos.ForwardWordPart)
+}
+
+// cursorDeleteBy deletes the text from the cursor to where the given
+// function moves it forward, given steps, or the selection if there is one.
+func (tf *TextField) cursorDeleteBy(steps int, move func(txt []rune, pos, steps int) (int, int)) {
 	if tf.hasSelection() {
 		tf.deleteSelection()
 		return
 	}
 	// the text from the cursor to the end of the word(s) is deleted,
 	// and the cursor stays where it is.
-	end, _ := textpos.ForwardWord(tf.editText, tf.cursorPos, steps)
+	end, _ := move(tf.editText, tf.cursorPos, steps)
 	if end <= tf.cursorPos {
 		return
 	}
@@ -1080,13 +1152,14 @@ func (tf *TextField) insertAtCursor(str string) {
 }
 
 func (tf *TextField) contextMenu(m *Scene, pos image.Point) {
-	NewFuncButton(m).SetFunc(tf.copy).SetIcon(icons.Copy).SetKey(keymap.Copy).SetState(tf.NoEcho || !tf.hasSelection(), states.Disabled)
+	tf.spellMenu(m, pos)
+	NewFuncButton(m).SetFunc(tf.copy).SetIcon(icons.Copy).SetKey(keymap.Copy).SetEnabled(!tf.NoEcho && tf.hasSelection())
 	if !tf.IsReadOnly() {
-		NewFuncButton(m).SetFunc(tf.cut).SetIcon(icons.Cut).SetKey(keymap.Cut).SetState(tf.NoEcho || !tf.hasSelection(), states.Disabled)
+		NewFuncButton(m).SetFunc(tf.cut).SetIcon(icons.Cut).SetKey(keymap.Cut).SetEnabled(!tf.NoEcho && tf.hasSelection())
 		paste := NewFuncButton(m).SetFunc(tf.paste).SetIcon(icons.Paste).SetKey(keymap.Paste)
 		cb := tf.Scene.Events.Clipboard()
 		if cb != nil {
-			paste.SetState(cb.IsEmpty(), states.Disabled)
+			paste.SetEnabled(!cb.IsEmpty())
 		}
 	}
 }
@@ -1416,6 +1489,9 @@ func (tf *TextField) autoScroll() {
 	tf.configTextSize(availSz)
 	n := len(tf.editText)
 	tf.cursorPos = math32.Clamp(tf.cursorPos, 0, n)
+	if tf.Styles.Text.Align != text.Start && tf.numLines <= 1 && len(tf.renderAll.Lines) <= 1 {
+		tf.alignEffPos() // the width of the text changes as it is edited
+	}
 
 	if tf.hasWordWrap() { // does not scroll
 		tf.dispRange.Start = 0
@@ -1640,6 +1716,16 @@ func (tf *TextField) handleKeyEvents() {
 			tf.shiftSelect(e)
 			tf.cursorBackwardWord(1)
 			tf.offerComplete()
+		case keymap.WordPartRight:
+			e.SetHandled()
+			tf.shiftSelect(e)
+			tf.cursorForwardWordPart(1)
+			tf.offerComplete()
+		case keymap.WordPartLeft:
+			e.SetHandled()
+			tf.shiftSelect(e)
+			tf.cursorBackwardWordPart(1)
+			tf.offerComplete()
 		case keymap.MoveDown:
 			if tf.numLines > 1 {
 				e.SetHandled()
@@ -1735,10 +1821,28 @@ func (tf *TextField) handleKeyEvents() {
 			tf.cursorBackspaceWord(1)
 			tf.offerComplete()
 			tf.Send(events.Input, e)
+		case keymap.BackspaceWordPart:
+			e.SetHandled()
+			tf.saveUndo()
+			tf.cursorBackspaceWordPart(1)
+			tf.offerComplete()
+			tf.Send(events.Input, e)
+		case keymap.BackspaceLine:
+			e.SetHandled()
+			tf.saveUndo()
+			tf.cursorBackspaceLine()
+			tf.offerComplete()
+			tf.Send(events.Input, e)
 		case keymap.DeleteWord:
 			e.SetHandled()
 			tf.saveUndo()
 			tf.cursorDeleteWord(1)
+			tf.offerComplete()
+			tf.Send(events.Input, e)
+		case keymap.DeleteWordPart:
+			e.SetHandled()
+			tf.saveUndo()
+			tf.cursorDeleteWordPart(1)
 			tf.offerComplete()
 			tf.Send(events.Input, e)
 		case keymap.Cut:
@@ -1997,6 +2101,37 @@ func (tf *TextField) setEffPosAndSize() {
 	}
 	tf.effSize = sz.Ceil()
 	tf.effPos = pos.Ceil()
+	tf.effStartX = tf.effPos.X
+	if tf.numLines <= 1 {
+		tf.alignEffPos()
+	}
+}
+
+// alignEffPos sets the X of [TextField.effPos] for the alignment of the
+// text (see [TextField.alignOffset]).
+func (tf *TextField) alignEffPos() {
+	tf.effPos.X = tf.effStartX + tf.alignOffset(tf.effSize.X)
+}
+
+// alignOffset returns the offset of the start of the text of one line
+// for the [text.Style.Align] of the text field (center or end), within
+// the given available width, when it fits in it; the text is laid out
+// from the start, so that the cursor, selection and clicks use the same
+// positions (#876). Wrapped text is aligned to the start.
+func (tf *TextField) alignOffset(avail float32) float32 {
+	fact := tf.Styles.Text.Align.Factor()
+	if fact == 0 || tf.renderAll == nil {
+		return 0
+	}
+	// the cursor at the end is drawn after the text
+	wd := tf.renderAll.Bounds.Size().X + tf.CursorWidth.Dots
+	if len(tf.editText) == 0 && len(tf.Placeholder) == 0 {
+		wd = tf.CursorWidth.Dots
+	}
+	if wd >= avail {
+		return 0 // scrolled from the start as it is edited
+	}
+	return math32.Floor(fact * (avail - wd))
 }
 
 // ellipsis returns whether all of the text of the field is rendered, cut
@@ -2025,11 +2160,15 @@ func (tf *TextField) layoutCurrent() {
 	icsz := tf.iconsSize()
 	availSz := sz.Actual.Content.Sub(icsz)
 	sty, tsty := tf.Styles.NewRichText()
-	tsty.Color = colors.ToUniform(clr)
+	tsty.Align = text.Start // aligned with [TextField.alignOffset]
+	// the opacity fades the text when disabled
+	tsty.Color = colors.ApplyOpacity(colors.ToUniform(clr), tf.Styles.Opacity)
 	tsty.Ellipsis = tsty.Ellipsis || el
 	tx := rich.NewText(sty, shapedRunes(cur))
 	if tf.composition.active && !tf.NoEcho && len(tf.editText) > 0 {
 		tx = tf.compositionText(sty, cur)
+	} else if tf.SpellCheck && !tf.NoEcho && len(tf.editText) > 0 && !el {
+		tx = tf.spellText(sty, cur, tx)
 	}
 	tf.renderVisible = tf.Scene.TextShaper().WrapLines(tx, sty, tsty, availSz)
 	tf.renderedRange = tf.dispRange

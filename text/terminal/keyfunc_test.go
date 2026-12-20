@@ -35,7 +35,7 @@ func TestKeyFunctionMac(t *testing.T) {
 		assert.Equal(t, keymap.None, keyFunctionOf("Control+Shift+K"), "to the program")
 		assert.Equal(t, keymap.None, keyFunctionOf("K"))
 		assert.Equal(t, key.Chord("Meta+C"), ShortcutChord(keymap.Copy))
-		assert.Equal(t, key.Chord("Meta+K"), ShortcutChord(keymap.Kill), "not Control+K")
+		assert.Equal(t, key.Chord("Meta+Delete\nMeta+K"), ShortcutChord(keymap.Kill), "not Control+K")
 		assert.Equal(t, key.Chord("Meta+N"), ShortcutChord(keymap.New))
 	})
 }

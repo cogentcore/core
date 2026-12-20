@@ -103,12 +103,12 @@ type Repo interface {
 	// number as a maximum number of items to return.
 	Log(fname string, since string) (Log, error)
 
-	// CommitDesc returns the full textual description of the given commit,
+	// CommitDoc returns the full textual description of the given commit,
 	// if rev is empty, defaults to current HEAD, -1, -2 etc also work as universal
 	// ways of specifying prior revisions.
 	// Optionally includes diffs for the changes (otherwise just a list of files
 	// with modification status).
-	CommitDesc(rev string, diffs bool) ([]byte, error)
+	CommitDoc(rev string, diffs bool) ([]byte, error)
 
 	// FilesChanged returns the list of files changed and their statuses,
 	// between two revisions.

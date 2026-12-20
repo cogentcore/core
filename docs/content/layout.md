@@ -99,6 +99,8 @@ The children of a column are at most as wide as the column. A frame in a column 
 
 Grid elements can span multiple columns ([[doc:styles.Style.ColSpan]]) and rows ([[doc:styles.Style.RowSpan]]). The columns and rows are first sized by the elements that do not span, and then those that an element spans are widened (or heightened) evenly to fit it, if they are smaller together than it. The cells after an element that spans rows are placed in the columns after it in the rows below.
 
+The number of the columns of a grid is [[doc:styles.Style.Columns]], or, if it is 0 and the grid has a [[doc:styles.Style.ColumnMin]], as many columns as fit in its width at that minimum width, which share its width equally (as `grid-template-columns: repeat(auto-fill, minmax(min, 1fr))` in CSS). The number of columns is then set in `SizeDown` from the width that the grid is allocated, as the lines of a wrapped row are, and the grid has no width of its own in `SizeUp`, so that it can narrow to one column; it should grow in width.
+
 ### Justify spacing
 
 The `Justify.Content` values of [[doc:styles.SpaceBetween]], [[doc:styles.SpaceAround]] and [[doc:styles.SpaceEvenly]] distribute the extra space along the main axis between the elements, as in CSS, in each line of a wrapped layout.

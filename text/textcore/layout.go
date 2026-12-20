@@ -303,19 +303,54 @@ func (ed *Base) scrollCursorToCenter() bool {
 	return ed.scrollLineToCenter(ed.CursorPos)
 }
 
+// maxTargetTries is the maximum number of renders that the deferred
+// scroll to the cursor target waits for the layout to settle.
+const maxTargetTries = 5
+
 // scrollCursorToTarget moves the cursor to its target, and scrolls to it,
-// unless the lines have been closed since the target was set.
+// unless the lines have been closed since the target was set. It is
+// deferred by [Base.SetCursorTarget], to run after a render, once the
+// editor has been laid out. While the editor is not visible (as in a tab
+// that is not selected), it is deferred again, to run once it is shown.
+// If its layout has not settled yet (the lines have changed since, or
+// the scroll bar that they need is not there yet), it is deferred again,
+// up to [maxTargetTries] times; the cursor is kept in view by
+// RenderWidget in any case.
 func (ed *Base) scrollCursorToTarget() {
-	ed.targetSet = false
-	if ed.Lines == nil {
+	if ed.This == nil || ed.Lines == nil {
+		ed.targetSet = false
 		return
 	}
+	if ed.visSize.Y == 0 || !ed.IsVisible() {
+		ed.Defer(ed.scrollCursorToTarget)
+		return
+	}
+	if !ed.targetLayoutReady() && ed.targetTries < maxTargetTries {
+		ed.targetTries++
+		ed.Defer(ed.scrollCursorToTarget)
+		ed.NeedsRender()
+		return
+	}
+	ed.targetSet = false
 	if ed.cursorTarget == textpos.PosErr {
 		ed.cursorEndDoc()
 		return
 	}
-	ed.CursorPos = ed.cursorTarget
+	ed.CursorPos = ed.Lines.ValidPos(ed.cursorTarget)
 	ed.scrollCursorToCenter()
+	ed.NeedsRender()
+}
+
+// targetLayoutReady returns whether the editor has been laid out with
+// its current lines, so that it can scroll to the cursor target.
+func (ed *Base) targetLayoutReady() bool {
+	if ed.Lines.ViewLines(ed.viewID) != ed.linesSize.Y {
+		return false
+	}
+	if ed.linesSize.Y > ed.visSize.Y && ed.Styles.Overflow.Y >= styles.OverflowAuto {
+		return ed.HasScroll[math32.Y] && ed.Scrolls[math32.Y] != nil
+	}
+	return true
 }
 
 // scrollToCenterIfHidden checks if the given position is not in view,

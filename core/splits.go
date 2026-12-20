@@ -888,7 +888,7 @@ func (sl *Splits) Position() {
 func (sl *Splits) RenderWidget() {
 	if sl.StartRender() {
 		sl.ForWidgetChildren(func(i int, kwi Widget, cwb *WidgetBase) bool {
-			cwb.SetState(sl.ChildIsCollapsed(i), states.Invisible)
+			cwb.SetState(!sl.ChildIsCollapsed(i), states.Displayable)
 			kwi.RenderWidget()
 			return tree.Continue
 		})

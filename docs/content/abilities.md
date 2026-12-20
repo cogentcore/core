@@ -27,9 +27,21 @@ bt.OnClick(func(e events.Event) {
 })
 ```
 
-A [[states#disabled]] widget effectively has no abilities:
+## Enabled
+
+All widgets have the `Enabled` ability by default. A widget that is not enabled (disabled) is displayed grayed out, and effectively has no other abilities:
 
 ```Go
 bt := core.NewButton(b).SetText("Disabled")
 bt.SetEnabled(false)
 ```
+
+## Editable
+
+All widgets also have the `Editable` ability by default. A widget that is not editable (read-only) can still be selected, but its value cannot be changed:
+
+```Go
+core.NewTextField(b).SetText("Read-only").SetReadOnly(true)
+```
+
+Unlike the other abilities, `Enabled` and `Editable` are kept when a widget is styled again, so you can set them with `SetEnabled` and `SetReadOnly` outside of a styler (then call `Restyle`), or with `s.SetEnabled` and `s.SetReadOnly` in a styler.

@@ -1762,3 +1762,50 @@ func TestShrinkMinContent(t *testing.T) {
 		assert.LessOrEqual(t, word.Geom.Size.Actual.Total.Y, 30*dp) // one line
 	})
 }
+
+// TestGridAutoColumns tests a grid whose number of columns is automatic,
+// from its width and [styles.Style.ColumnMin]: as many as fit, of equal
+// widths, changing as its width changes, in both directions (#754).
+func TestGridAutoColumns(t *testing.T) {
+	width := float32(450)
+	b := NewBody()
+	b.Styler(func(s *styles.Style) {
+		s.Min.X.Dp(width)
+		s.Max.X.Dp(width)
+	})
+	g := NewFrame(b)
+	g.Styler(func(s *styles.Style) {
+		s.Display = styles.Grid
+		s.ColumnMin.Dp(100)
+		s.Gap.Set(units.Dp(10))
+		s.Grow.Set(1, 0)
+	})
+	for i := range 12 {
+		NewText(g).SetText(fmt.Sprintf("item %d", i))
+	}
+	check := func(cols int) {
+		t.Helper()
+		assert.Equal(t, cols, g.layout.Shape.X, "width %v", width)
+		w0 := g.Child(0).(Widget).AsWidget()
+		w1 := g.Child(1).(Widget).AsWidget()
+		wc := g.Child(cols).(Widget).AsWidget() // the first of the second row
+		assert.Equal(t, w0.Geom.Pos.Total.X, wc.Geom.Pos.Total.X, "aligned in columns")
+		colw := w1.Geom.Pos.Total.X - w0.Geom.Pos.Total.X - 10
+		cw := g.Geom.Size.Actual.Content.X
+		assert.InDelta(t, (cw-10*float32(cols-1))/float32(cols), colw, 1.5, "equal columns that fill it")
+		assert.GreaterOrEqual(t, colw, float32(99))
+	}
+	RenderImage(b, Locked(b, func() {
+		// 434 (in the padding of the body) fits 4 columns of 100 and 3 gaps
+		check(int((g.Geom.Size.Actual.Content.X + 10) / 110))
+		width = 700
+		b.Update()
+	}), Locked(b, func() {
+		check(int((g.Geom.Size.Actual.Content.X + 10) / 110))
+		assert.Equal(t, 6, g.layout.Shape.X)
+		width = 250
+		b.Update()
+	}), Locked(b, func() {
+		check(2)
+	}))
+}

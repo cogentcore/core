@@ -141,7 +141,7 @@ func (tb *Table) makeRowButton(p *tree.Plan, i int) {
 		})
 		w.Updater(func() {
 			_, _, invis := tb.This.(Lister).SliceIndex(i)
-			w.SetState(invis, states.Invisible)
+			w.SetState(!invis, states.Displayable)
 		})
 	})
 }
@@ -158,6 +158,7 @@ func (tb *Table) Init() {
 	tb.Makers.Normal[0] = func(p *tree.Plan) { // TODO: reduce redundancy with ListBase Maker
 		svi := tb.This.(Lister)
 		svi.UpdateSliceSize()
+		tb.updateMaxWidths()
 
 		tb.SortSlice()
 
@@ -282,8 +283,18 @@ func (tb *Table) cacheVisibleFields() {
 }
 
 func (tb *Table) UpdateMaxWidths() {
-	if tb.SliceSize == 0 {
-		return
+	if tb.updateMaxWidths() {
+		tb.Update()
+	}
+}
+
+// updateMaxWidths updates the maximum widths of the string columns, as
+// [Table.UpdateMaxWidths] does, returning whether they changed, without
+// updating the table, which also does it at each update, as the slice can
+// be changed after it is set, as the files of a [FilePicker] (#954).
+func (tb *Table) updateMaxWidths() bool {
+	if tb.SliceSize == 0 || len(tb.colMaxWidths) < tb.numVisibleFields {
+		return false
 	}
 	updated := false
 	for fli := range tb.numVisibleFields {
@@ -313,9 +324,7 @@ func (tb *Table) UpdateMaxWidths() {
 			updated = true
 		}
 	}
-	if updated {
-		tb.Update()
-	}
+	return updated
 }
 
 func (tb *Table) makeHeader(p *tree.Plan) {
@@ -596,7 +605,7 @@ func (tb *Table) makeFieldValue(p *tree.Plan, i, fli int) {
 			}
 			wb.ValueTitle = vc + " (" + wb.ValueTitle + ")"
 			wb.SetReadOnly(tb.IsReadOnly() || readOnlyTag)
-			wb.SetState(invis, states.Invisible)
+			wb.SetState(!invis, states.Displayable)
 			if svi.HasStyler() {
 				w.Style()
 			}

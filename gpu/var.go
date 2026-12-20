@@ -61,7 +61,7 @@ type Var struct {
 
 	// bit flags for set of shaders that this variable is used in, determined
 	// by the Role.
-	shaders wgpu.ShaderStage `edit:"-"`
+	shaders wgpu.ShaderStage
 
 	// Group binding for this variable, indicated by @group in WGSL shader.
 	// In general, put data that is updated at the same point in time in the same

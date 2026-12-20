@@ -45,25 +45,32 @@ func (wb *WidgetBase) CanFocus() bool {
 	return wb.Styles.Abilities.HasFlag(abilities.Focusable)
 }
 
-// SetEnabled sets the [states.Disabled] flag to the opposite of the given value.
+// SetEnabled sets the [abilities.Enabled] ability to the given value:
+// a widget that is not enabled (disabled) displays grayed out, and the
+// user cannot interact with it. It is kept as the widget is styled again.
 func (wb *WidgetBase) SetEnabled(enabled bool) *WidgetBase {
-	return wb.SetState(!enabled, states.Disabled)
+	wb.Styles.SetEnabled(enabled)
+	return wb
 }
 
-// IsDisabled returns whether this node is flagged as [states.Disabled].
-// If so, behave and style appropriately.
+// IsDisabled returns whether this widget does not have the
+// [abilities.Enabled] ability. If so, behave and style appropriately.
 func (wb *WidgetBase) IsDisabled() bool {
-	return wb.StateIs(states.Disabled)
+	return !wb.Styles.IsEnabled()
 }
 
-// IsReadOnly returns whether this widget is flagged as either [states.ReadOnly] or [states.Disabled].
+// IsReadOnly returns whether the user cannot edit this widget: it does
+// not have the [abilities.Editable] ability, or is disabled
+// (see [WidgetBase.IsDisabled]).
 func (wb *WidgetBase) IsReadOnly() bool {
 	return wb.Styles.IsReadOnly()
 }
 
-// SetReadOnly sets the [states.ReadOnly] flag to the given value.
+// SetReadOnly turns off the [abilities.Editable] ability if the given
+// value is true, and on otherwise. It is kept as the widget is styled again.
 func (wb *WidgetBase) SetReadOnly(ro bool) *WidgetBase {
-	return wb.SetState(ro, states.ReadOnly)
+	wb.Styles.SetReadOnly(ro)
+	return wb
 }
 
 // HasStateWithin returns whether this widget or any

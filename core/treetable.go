@@ -1282,7 +1282,7 @@ func (tt *TreeTable) makeTreeCell(p *tree.Plan, i int) {
 		})
 		w.Updater(func() {
 			_, _, invis := tt.SliceIndex(i)
-			w.SetState(invis, states.Invisible)
+			w.SetState(!invis, states.Displayable)
 			if tt.rowDepth(i) != w.depth { // as when scrolled, which only updates
 				w.Style()
 				tt.NeedsLayout()
@@ -1419,7 +1419,7 @@ func (tt *TreeTable) makeBranch(p *tree.Plan, i int) {
 			s.Align.Self = styles.Center
 			if w.StateIs(states.Indeterminate) {
 				// a leaf, with nothing to open
-				s.Abilities = 0
+				s.Abilities &= abilities.Defaults // (still enabled)
 				s.StateLayer = 0
 			}
 		})

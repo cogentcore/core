@@ -45,7 +45,7 @@ func TestDecode(t *testing.T) {
 	assert.Equal(t, uint8(255), dec.Materials["red"].Diffuse.R)
 	assert.Equal(t, "red", ob.Faces[0].Material)
 	assert.False(t, dec.HasScene())
-	assert.Contains(t, dec.Desc(), "Wavefront")
+	assert.Contains(t, dec.Doc(), "Wavefront")
 }
 
 // TestSetGroup tests setting the decoded objects into a scene, as

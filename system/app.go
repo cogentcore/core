@@ -71,6 +71,10 @@ type App interface {
 	// language tag, consisting of language and region, e.g., "en-US", "fr-FR", "ja-JP".
 	SystemLocale() Locale
 
+	// LocaleFormats returns the formats of dates and times of the system,
+	// as set by the user in its settings for language and region (#1138).
+	LocaleFormats() LocaleFormats
+
 	// SystemInfo returns any additional information about the underlying system
 	// that is not otherwise given. It is used in crash logs.
 	SystemInfo() string
@@ -295,16 +299,23 @@ func init() {
 		return
 	}
 
-	revision, time := "dev", "unknown"
-	for _, set := range bi.Settings {
-		if set.Key == "vcs.revision" {
-			revision = set.Value
+	// the version of the main module, which Go sets for a program
+	// installed with go install of a module version, and since Go 1.24
+	// for one built in a git checkout (#1370)
+	if v := bi.Main.Version; v != "" && v != "(devel)" {
+		AppVersion = v
+	} else {
+		revision, time := "dev", "unknown"
+		for _, set := range bi.Settings {
+			if set.Key == "vcs.revision" {
+				revision = set.Value
+			}
+			if set.Key == "vcs.time" {
+				time = set.Value
+			}
 		}
-		if set.Key == "vcs.time" {
-			time = set.Value
-		}
+		AppVersion = fmt.Sprintf("%s (%s)", revision, time)
 	}
-	AppVersion = fmt.Sprintf("%s (%s)", revision, time)
 
 	if bi.Main.Path == "cogentcore.org/core" {
 		CoreVersion = AppVersion

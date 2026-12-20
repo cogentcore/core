@@ -13,7 +13,7 @@ const ActionsN Actions = 10
 
 var _ActionsValueMap = map[string]Actions{`ChangeToken`: 0, `AddSymbol`: 1, `PushScope`: 2, `PushNewScope`: 3, `PopScope`: 4, `PopScopeReg`: 5, `AddDetail`: 6, `AddType`: 7, `PushStack`: 8, `PopStack`: 9}
 
-var _ActionsDescMap = map[Actions]string{0: `ChangeToken changes the token to the Tok specified in the Act action`, 1: `AddSymbol means add name as a symbol, using current scoping and token type or the token specified in the Act action if != None`, 2: `PushScope means look for an existing symbol of given name to push onto current scope -- adding a new one if not found -- does not add new item to overall symbol list. This is useful for e.g., definitions of methods on a type, where this is not the definition of the type itself.`, 3: `PushNewScope means add a new symbol to the list and also push onto scope stack, using given token type or the token specified in the Act action if != None`, 4: `PopScope means remove the most recently added scope item`, 5: `PopScopeReg means remove the most recently added scope item, and also updates the source region for that item based on final SrcReg from corresponding AST node -- for &#34;definitional&#34; scope`, 6: `AddDetail adds src at given path as detail info for the last-added symbol if there is already something there, a space is added for this new addition`, 7: `AddType Adds a type with the given name -- sets the AST node for this rule and actual type is resolved later in a second language-specific pass`, 8: `PushStack adds name to stack -- provides context-sensitivity option for optimizing and ambiguity resolution`, 9: `PopStack pops the stack`}
+var _ActionsDocMap = map[Actions]string{0: `ChangeToken changes the token to the Tok specified in the Act action`, 1: `AddSymbol means add name as a symbol, using current scoping and token type or the token specified in the Act action if != None`, 2: `PushScope means look for an existing symbol of given name to push onto current scope -- adding a new one if not found -- does not add new item to overall symbol list. This is useful for e.g., definitions of methods on a type, where this is not the definition of the type itself.`, 3: `PushNewScope means add a new symbol to the list and also push onto scope stack, using given token type or the token specified in the Act action if != None`, 4: `PopScope means remove the most recently added scope item`, 5: `PopScopeReg means remove the most recently added scope item, and also updates the source region for that item based on final SrcReg from corresponding AST node -- for &#34;definitional&#34; scope`, 6: `AddDetail adds src at given path as detail info for the last-added symbol if there is already something there, a space is added for this new addition`, 7: `AddType Adds a type with the given name -- sets the AST node for this rule and actual type is resolved later in a second language-specific pass`, 8: `PushStack adds name to stack -- provides context-sensitivity option for optimizing and ambiguity resolution`, 9: `PopStack pops the stack`}
 
 var _ActionsMap = map[Actions]string{0: `ChangeToken`, 1: `AddSymbol`, 2: `PushScope`, 3: `PushNewScope`, 4: `PopScope`, 5: `PopScopeReg`, 6: `AddDetail`, 7: `AddType`, 8: `PushStack`, 9: `PopStack`}
 
@@ -32,8 +32,8 @@ func (i Actions) Int64() int64 { return int64(i) }
 // SetInt64 sets the Actions value from an int64.
 func (i *Actions) SetInt64(in int64) { *i = Actions(in) }
 
-// Desc returns the description of the Actions value.
-func (i Actions) Desc() string { return enums.Desc(i, _ActionsDescMap) }
+// Doc returns the description of the Actions value.
+func (i Actions) Doc() string { return enums.Doc(i, _ActionsDocMap) }
 
 // ActionsValues returns all possible values for the type Actions.
 func ActionsValues() []Actions { return _ActionsValues }
@@ -54,7 +54,7 @@ const ASTActsN ASTActs = 5
 
 var _ASTActsValueMap = map[string]ASTActs{`NoAST`: 0, `AddAST`: 1, `SubAST`: 2, `AnchorAST`: 3, `AnchorFirstAST`: 4}
 
-var _ASTActsDescMap = map[ASTActs]string{0: `NoAST means don&#39;t create an AST node for this rule`, 1: `AddAST means create an AST node for this rule, adding it to the current anchor AST. Any sub-rules within this rule are *not* added as children of this node -- see SubAST and AnchorAST. This is good for token-only terminal nodes and list elements that should be added to a list.`, 2: `SubAST means create an AST node and add all the elements of *this rule* as children of this new node (including sub-rules), *except* for the very last rule which is assumed to be a recursive rule -- that one goes back up to the parent node. This is good for adding more complex elements with sub-rules to a recursive list, without creating a new hierarchical depth level for every such element.`, 3: `AnchorAST means create an AST node and set it as the anchor that subsequent sub-nodes are added into. This is for a new hierarchical depth level where everything under this rule gets organized.`, 4: `AnchorFirstAST means create an AST node and set it as the anchor that subsequent sub-nodes are added into, *only* if this is the first time that this rule has matched within the current sequence (i.e., if the parent of this rule is the same rule then don&#39;t add a new AST node). This is good for starting a new list of recursively defined elements, without creating increasing depth levels.`}
+var _ASTActsDocMap = map[ASTActs]string{0: `NoAST means don&#39;t create an AST node for this rule`, 1: `AddAST means create an AST node for this rule, adding it to the current anchor AST. Any sub-rules within this rule are *not* added as children of this node -- see SubAST and AnchorAST. This is good for token-only terminal nodes and list elements that should be added to a list.`, 2: `SubAST means create an AST node and add all the elements of *this rule* as children of this new node (including sub-rules), *except* for the very last rule which is assumed to be a recursive rule -- that one goes back up to the parent node. This is good for adding more complex elements with sub-rules to a recursive list, without creating a new hierarchical depth level for every such element.`, 3: `AnchorAST means create an AST node and set it as the anchor that subsequent sub-nodes are added into. This is for a new hierarchical depth level where everything under this rule gets organized.`, 4: `AnchorFirstAST means create an AST node and set it as the anchor that subsequent sub-nodes are added into, *only* if this is the first time that this rule has matched within the current sequence (i.e., if the parent of this rule is the same rule then don&#39;t add a new AST node). This is good for starting a new list of recursively defined elements, without creating increasing depth levels.`}
 
 var _ASTActsMap = map[ASTActs]string{0: `NoAST`, 1: `AddAST`, 2: `SubAST`, 3: `AnchorAST`, 4: `AnchorFirstAST`}
 
@@ -73,8 +73,8 @@ func (i ASTActs) Int64() int64 { return int64(i) }
 // SetInt64 sets the ASTActs value from an int64.
 func (i *ASTActs) SetInt64(in int64) { *i = ASTActs(in) }
 
-// Desc returns the description of the ASTActs value.
-func (i ASTActs) Desc() string { return enums.Desc(i, _ASTActsDescMap) }
+// Doc returns the description of the ASTActs value.
+func (i ASTActs) Doc() string { return enums.Doc(i, _ASTActsDocMap) }
 
 // ASTActsValues returns all possible values for the type ASTActs.
 func ASTActsValues() []ASTActs { return _ASTActsValues }
@@ -95,7 +95,7 @@ const StepsN Steps = 5
 
 var _StepsValueMap = map[string]Steps{`Match`: 0, `SubMatch`: 1, `NoMatch`: 2, `Run`: 3, `RunAct`: 4}
 
-var _StepsDescMap = map[Steps]string{0: `Match happens when a rule matches`, 1: `SubMatch is when a sub-rule within a rule matches`, 2: `NoMatch is when the rule fails to match (recorded at first non-match, which terminates matching process`, 3: `Run is when the rule is running and iterating through its sub-rules`, 4: `RunAct is when the rule is running and performing actions`}
+var _StepsDocMap = map[Steps]string{0: `Match happens when a rule matches`, 1: `SubMatch is when a sub-rule within a rule matches`, 2: `NoMatch is when the rule fails to match (recorded at first non-match, which terminates matching process`, 3: `Run is when the rule is running and iterating through its sub-rules`, 4: `RunAct is when the rule is running and performing actions`}
 
 var _StepsMap = map[Steps]string{0: `Match`, 1: `SubMatch`, 2: `NoMatch`, 3: `Run`, 4: `RunAct`}
 
@@ -112,8 +112,8 @@ func (i Steps) Int64() int64 { return int64(i) }
 // SetInt64 sets the Steps value from an int64.
 func (i *Steps) SetInt64(in int64) { *i = Steps(in) }
 
-// Desc returns the description of the Steps value.
-func (i Steps) Desc() string { return enums.Desc(i, _StepsDescMap) }
+// Doc returns the description of the Steps value.
+func (i Steps) Doc() string { return enums.Doc(i, _StepsDocMap) }
 
 // StepsValues returns all possible values for the type Steps.
 func StepsValues() []Steps { return _StepsValues }

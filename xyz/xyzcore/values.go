@@ -5,16 +5,21 @@
 package xyzcore
 
 import (
+	"slices"
+
 	"cogentcore.org/core/core"
+	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/xyz"
 )
 
 func init() {
 	core.AddValueType[xyz.MeshName, MeshButton]()
+	core.AddValueType[xyz.TextureName, TextureButton]()
 }
 
-// MeshButton represents an [xyz.MeshName] value with a button.
+// MeshButton represents an [xyz.MeshName] value with a button
+// that opens a dialog for selecting a mesh of the scene.
 type MeshButton struct {
 	core.Button
 	MeshName string
@@ -34,121 +39,96 @@ func (mb *MeshButton) Init() {
 	})
 	core.InitValueButton(mb, false, func(d *core.Body) {
 		d.SetTitle("Select a mesh")
-		// TODO: https://github.com/cogentcore/core/issues/1023
-		// if v.OwnKind != reflect.Struct {
-		// 	return false, nil
-		// }
-		// ndi, ok := v.Owner.(xyz.Node)
-		// if !ok {
-		// 	return false, nil
-		// }
-		// sci := ndi.ParentByType(xyz.SceneType, tree.Embeds)
-		// if sci == nil {
-		// 	slog.Error("missing parent scene for node", "node", ndi)
-		// 	return false, nil
-		// }
-		// sc := sci.(*xyz.Scene)
-		// sl := sc.MeshList()
-		// sort.Strings(sl)
-
-		// si := 0
-		// cur := reflectx.ToString(v.Value.Interface())
-		// core.NewList(d).SetSlice(&sl).SetSelectedValue(cur).BindSelect(&si)
-
-		// return true, func() {
-		// 	if si >= 0 {
-		// 		ms := sl[si]
-		// 		v.SetValue(ms)
-		// 		v.Update()
-		// 	}
-		// }
+		sc := sceneOf(mb)
+		if sc == nil {
+			noSceneText(d)
+			return
+		}
+		names := sc.MeshList()
+		slices.Sort(names)
+		selectName(d, names, &mb.MeshName)
 	})
 }
 
-/*
-
-TODO: This doesn't work because texture is on Material which doesn't have a pointer to the Scene! (https://github.com/cogentcore/core/issues/1023)
-
-// Value restylesers TexValue as the viewer of TexName
-func (mn TexName) Widget() core.Value {
-	vv := TexValue{}
-	vv.Init(&vv)
-	return &vv
+// TextureButton represents an [xyz.TextureName] value with a button
+// that opens a dialog for selecting a texture of the scene, or none.
+type TextureButton struct {
+	core.Button
+	TextureName string
 }
 
-// TexValue presents an action for displaying a TexName and selecting
-// textures from a ChooserDialog
-type TexValue struct {
-	core.ValueBase
-}
+func (tb *TextureButton) WidgetValue() any { return &tb.TextureName }
 
-func (vv *TexValue) WidgetType() reflect.Type {
-	vv.WidgetTyp = core.TypeAction
-	return vv.WidgetTyp
-}
-
-func (vv *TexValue) UpdateWidget() {
-	if vv.Widget == nil {
-		return
-	}
-	ac := vv.Widget.(*core.Button)
-	txt := reflectx.ToString(vv.Value.Interface())
-	if txt == "" {
-		txt = "(none, click to select)"
-	}
-	ac.SetText(txt)
-}
-
-func (vv *TexValue) Config(widg core.Node2D) {
-	vv.Widget = widg
-	ac := vv.Widget.(*core.Button)
-	ac.SetProp("border-radius", units.NewPx(4))
-	ac.ActionSig.ConnectOnly(vv.This, func(recv, send tree.Node, sig int64, data any) {
-		vvv, _ := recv.Embed(TypeTexValue).(*TexValue)
-		ac := vvv.Widget.(*core.Button)
-		vvv.Activate(ac.ViewportSafe(), nil, nil)
+func (tb *TextureButton) Init() {
+	tb.Button.Init()
+	tb.SetType(core.ButtonTonal).SetIcon(icons.Image)
+	tb.Updater(func() {
+		if tb.TextureName == "" {
+			tb.SetText("Select texture")
+		} else {
+			tb.SetText(tb.TextureName)
+		}
 	})
-	vv.UpdateWidget()
+	core.InitValueButton(tb, false, func(d *core.Body) {
+		d.SetTitle("Select a texture")
+		sc := sceneOf(tb)
+		if sc == nil {
+			noSceneText(d)
+			return
+		}
+		names := sc.TextureList()
+		slices.Sort(names)
+		// the first item is no texture
+		selectName(d, append([]string{""}, names...), &tb.TextureName)
+	})
 }
 
-func (vv *TexValue) HasAction() bool {
-	return true
-}
-
-func (vv *TexValue) Activate(vp *core.Viewport2D, dlgRecv tree.Node, dlgFunc tree.RecvFunc) {
-	if vv.IsInactive() {
-		return
-	}
-	if vv.OwnKind != reflect.Struct {
-		return
-	}
-	mati, ok := vv.Owner.(*Material)
-	if !ok {
-		return
-	}
-	sci, err := ndi.ParentByType(TypeScene, tree.Embeds)
-	if errors.Log1(err) != nil {
-		return
-	}
-	sc := sci.Embed(TypeScene).(*Scene)
-	sl := sc.TextureList()
-	sort.Strings(sl)
-
-	cur := reflectx.ToString(vv.Value.Interface())
-	desc, _ := vv.Tag("desc")
-	core.ListSelectDialog(vp, &sl, cur, core.DlgOpts{Title: "Select a Texture", Prompt: desc}, nil,
-		vv.This, func(recv, send tree.Node, sig int64, data any) {
-			if sig == int64(core.DialogAccepted) {
-				ddlg := send.Embed(core.TypeDialog).(*core.Dialog)
-				si := core.ListSelectDialogValue(ddlg)
-				if si >= 0 {
-					vv.SetValue(sl[si])
-					vv.UpdateWidget()
-				}
+// sceneOf returns the [xyz.Scene] of the node that is edited in the
+// nearest [core.Form] that contains the given widget, which is a value of
+// a field of the node (as in the [SceneEditor] and the inspector), or nil
+// if there is none. Values do not know the struct that has their field, so
+// the scene is found through the form, instead of a global scene, as there
+// can be several scenes (#1023).
+func sceneOf(w core.Widget) *xyz.Scene {
+	for p := w.AsTree().Parent; p != nil; p = p.AsTree().Parent {
+		fm, ok := p.(*core.Form)
+		if !ok {
+			continue
+		}
+		switch st := fm.Struct.(type) {
+		case *xyz.Scene:
+			return st
+		case xyz.Node:
+			if sc := st.AsNodeBase().Scene; sc != nil {
+				return sc
 			}
-			if dlgRecv != nil && dlgFunc != nil {
-				dlgFunc(dlgRecv, send, sig, data)
-			}
-		})
+		}
+	}
+	return nil
 }
-*/
+
+// noSceneText adds a text to the given dialog saying that there is no scene
+// to select the value from.
+func noSceneText(d *core.Body) {
+	core.NewText(d).SetText("There is no scene to select from: this is only available when editing a node of a scene.")
+}
+
+// selectName adds a list to the given dialog for selecting one of the given
+// names, which sets the given name, and shows the empty name as None.
+func selectName(d *core.Body, names []string, name *string) {
+	items := make([]string, len(names))
+	for i, nm := range names {
+		if nm == "" {
+			nm = "None"
+		}
+		items[i] = nm
+	}
+	si := slices.Index(names, *name) // (-1: none selected)
+	ls := core.NewList(d)
+	ls.SetSlice(&items).SetSelectedIndex(si).BindSelect(&si)
+	ls.OnChange(func(e events.Event) {
+		if si >= 0 && si < len(names) {
+			*name = names[si]
+		}
+	})
+}

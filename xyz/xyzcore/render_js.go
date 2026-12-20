@@ -7,6 +7,7 @@
 package xyzcore
 
 import (
+	"errors"
 	"image"
 	"image/draw"
 	"syscall/js"
@@ -93,11 +94,36 @@ func (sw *Scene) configFrame(sz image.Point) {
 		sc.Unlock()
 		return
 	}
-	wsurf := gpu.Instance().CreateSurface(&wgpu.SurfaceDescriptor{Canvas: elem})
-	gp := gpu.NewGPU(nil)
+	// a browser without WebGPU (no navigator.gpu, or no adapter) has
+	// nothing to render the scene with, which is reported once
+	inst := gpu.Instance()
+	if inst == nil {
+		reportNoWebGPU(sw)
+		return
+	}
+	gp, err := gpu.TryNewGPU(nil)
+	if err != nil {
+		reportNoWebGPU(sw)
+		return
+	}
+	wsurf := inst.CreateSurface(&wgpu.SurfaceDescriptor{Canvas: elem})
 	sc.Frame = gpu.NewSurface(gp, wsurf, sz, 4, gpu.Depth32)
 	sc.Phong = phong.NewPhong(gp, sc.Frame)
 	sc.ConfigNewPhong()
+}
+
+// noWebGPUReported is whether [reportNoWebGPU] has reported that the
+// browser does not support WebGPU.
+var noWebGPUReported bool
+
+// reportNoWebGPU reports, the first time, that the 3D scene cannot be
+// rendered because the browser does not support WebGPU.
+func reportNoWebGPU(sw *Scene) {
+	if noWebGPUReported {
+		return
+	}
+	noWebGPUReported = true
+	core.ErrorSnackbar(sw, errors.New("3D scenes cannot be shown: this browser does not support WebGPU"))
 }
 
 // destroyFrame releases the GPU resources of the canvas of the scene, after

@@ -24,7 +24,7 @@ func TestHandleWidgetState(t *testing.T) {
 
 	test := func(ability abilities.Abilities, state states.States, event events.Types, endEvent events.Types) {
 		w := NewWidgetBase(b)
-		expect := states.States(0)
+		expect := states.States(1 << states.Displayable)
 		assert.Equal(t, expect, w.Styles.State)
 
 		w.Send(event)
@@ -79,7 +79,7 @@ func TestSystemEvents(t *testing.T) {
 	}, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		expect := states.States(0)
+		expect := states.States(1 << states.Displayable)
 		expect.SetFlag(true, states.Active, states.Attended)
 		assert.Equal(t, expect, bt.Styles.State)
 	})

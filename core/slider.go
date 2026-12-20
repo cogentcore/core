@@ -71,7 +71,7 @@ type Slider struct {
 	// For Scrollbar type only: proportion (1 max) of the full range of scrolled data
 	// that is currently visible.  This determines the thumb size and range of motion:
 	// if 1, full slider is the thumb and no motion is possible.
-	visiblePercent float32 `set:"-"`
+	visiblePercent float32
 
 	// ThumbSize is the size of the thumb as a proportion of the slider thickness,
 	// which is the content size (inside the padding).

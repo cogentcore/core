@@ -48,7 +48,6 @@ func main() {
 	ss.KeyMaps.Valid = true
 	ss.KeyMaps.Value = keymap.StandardMaps[:2]
 	ss.Editor.TabSize = 8
-	ss.Clock24 = true
 	ss.User = core.User{User: user.User{Uid: "501", Gid: "20", Username: "test", Name: "Test User", HomeDir: "/Users/test"}, Email: "test@example.com"}
 	ss.FavPaths = append(ss.FavPaths, ss.FavPaths[0])
 	ss.FavPaths[len(ss.FavPaths)-1].Icon = icons.Folder

@@ -27,7 +27,7 @@ func testMatch(data any, text string, posLine, posChar int) complete.Matches {
 	md.Seed = seed
 	for _, l := range data.([]string) {
 		if strings.HasPrefix(l, seed) {
-			md.Matches = append(md.Matches, complete.Completion{Text: l, Desc: "the " + l + " language"})
+			md.Matches = append(md.Matches, complete.Completion{Text: l, Doc: "the " + l + " language"})
 		}
 	}
 	return md
@@ -56,7 +56,7 @@ func TestTextFieldComplete(t *testing.T) {
 		require.NotNil(t, c.stage, "the popup is shown")
 		assert.Equal(t, "Go", c.Seed)
 		assert.Len(t, c.completions, 3)
-		assert.Equal(t, "the Gopher language", c.GetCompletion("Gopher").Desc)
+		assert.Equal(t, "the Gopher language", c.GetCompletion("Gopher").Doc)
 		assert.Equal(t, "", c.GetCompletion("Rust").Text, "not a completion")
 	}), Locked(b, func() {
 		gopher := tf.complete.stage.Scene.Child(2).(*Button)

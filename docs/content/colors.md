@@ -148,7 +148,8 @@ A background image fills the box of its widget by default. Set `s.ObjectFit` to 
 ```Go
 fr := core.NewFrame(b)
 fr.Styler(func(s *styles.Style) {
-	s.Wrap = true
+	s.Display = styles.Grid
+	s.ColumnMin.Em(9)
 	s.Grow.Set(1, 0)
 })
 fr.Maker(func(p *tree.Plan) {
@@ -157,7 +158,7 @@ fr.Maker(func(p *tree.Plan) {
 			w.Styler(func(s *styles.Style) {
 				s.Direction = styles.Column
 				s.CenterAll()
-				s.Min.X.Em(5)
+				s.Grow.Set(1, 0)
 			})
 			cf := core.NewFrame(w)
 			cf.Styler(func(s *styles.Style) {

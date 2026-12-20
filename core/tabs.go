@@ -367,7 +367,7 @@ func (ts *Tabs) insertTabButtonAt(label string, idx int) *Tab {
 		fr.StackTop = 0
 		tab.SetSelected(true)
 		// } else {
-		// 	frame.SetState(true, states.Invisible) // new tab is invisible until selected
+		// 	frame.SetState(false, states.Displayable) // new tab is invisible until selected
 	}
 	return tab
 }
@@ -771,7 +771,7 @@ func (ts *Tabs) focusTab(fr *Frame) {
 		if foc != nil || !cwb.IsDisplayable() {
 			return tree.Break
 		}
-		if cwb.AbilityIs(abilities.Focusable) && !cwb.StateIs(states.Disabled) {
+		if cwb.AbilityIs(abilities.Focusable) && !cwb.IsDisabled() {
 			foc = cw
 			return tree.Break
 		}

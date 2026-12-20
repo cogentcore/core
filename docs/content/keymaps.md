@@ -49,10 +49,11 @@ Snapshot saves a PNG image and an SVG vector representation of the current windo
 | Paste | Control+V, Control+Y, Meta+V | Control+Y, Meta+V | Control+Y, Alt+V | Control+V | Control+V | Control+V |
 | PasteHist | Meta+Shift+V | Control+Shift+Y, Meta+Shift+V | Control+Shift+Y, Alt+Shift+V | Control+Shift+V | Control+Shift+V | Control+Shift+V |
 | Backspace | Backspace | Backspace | Backspace | Backspace | Backspace | Backspace |
-| BackspaceWord | Control+Backspace, Meta+Backspace, Alt+Backspace | Control+Backspace, Meta+Backspace, Alt+Backspace | Control+Backspace, Alt+Backspace | Control+Backspace, Alt+Backspace | Control+Backspace, Alt+Backspace | Control+Backspace, Alt+Backspace |
+| BackspaceWord | Control+Backspace, Alt+Backspace | Control+Backspace, Alt+Backspace | Control+Backspace, Alt+Backspace | Control+Backspace, Alt+Backspace | Control+Backspace, Alt+Backspace | Control+Backspace, Alt+Backspace |
+| BackspaceLine | Meta+Backspace | Meta+Backspace | Control+Shift+Backspace | Control+Shift+Backspace | Control+Shift+Backspace | Control+Shift+Backspace |
 | Delete | Delete, Control+D | Delete, Control+D | Delete, Control+D | Delete | Delete | Delete |
 | DeleteWord | Control+Delete, Alt+Delete | Control+Delete, Alt+Delete | Control+Delete, Alt+Delete | Control+Delete, Alt+Delete | Control+Delete, Alt+Delete | Control+Delete, Alt+Delete |
-| Kill | Control+K, Meta+K | Control+K, Meta+K | Control+K | Control+K | Control+K | Control+K |
+| Kill | Control+K, Meta+K, Meta+Delete | Control+K, Meta+K, Meta+Delete | Control+K | Control+K | Control+K | Control+K |
 | Duplicate | Alt+D | Alt+D | Alt+D | Alt+D | Alt+D | Alt+D |
 | Transpose | Control+T | Control+T | Control+T | Control+T | Control+T | Control+T |
 | TransposeWord | Alt+T | Alt+T | Alt+T | Alt+T | Alt+T | Alt+T |
@@ -150,6 +151,7 @@ Snapshot saves a PNG image and an SVG vector representation of the current windo
 | Control+Z | Undo | Undo | Undo | Undo | Undo | Undo |
 | Control+ReturnEnter | Accept | Accept | Accept | Accept | Accept | Accept |
 | Control+Backspace | BackspaceWord | BackspaceWord | BackspaceWord | BackspaceWord | BackspaceWord | BackspaceWord |
+| Control+Shift+Backspace |               |            | BackspaceLine | BackspaceLine | BackspaceLine | BackspaceLine |
 | Control+Spacebar | SelectMode | SelectMode | SelectMode | SelectMode | SelectMode | SelectMode |
 | Control+Home | DocHome | DocHome | DocHome | DocHome | DocHome | DocHome |
 | Control+Delete | DeleteWord | DeleteWord | DeleteWord | DeleteWord | DeleteWord | DeleteWord |
@@ -184,6 +186,7 @@ Snapshot saves a PNG image and an SVG vector representation of the current windo
 | Meta+F | Find | Find |              |                 |                   |             |
 | Meta+H | DocHome | DocHome |              |                 |                   |             |
 | Meta+K | Kill | Kill |              |                 |                   |             |
+| Meta+Delete | Kill | Kill |              |                 |                   |             |
 | Meta+L | DocEnd | DocEnd |              |                 |                   |             |
 | Meta+N | New | New |              |                 |                   |             |
 | Meta+O | Open | Open |              |                 |                   |             |
@@ -194,7 +197,7 @@ Snapshot saves a PNG image and an SVG vector representation of the current windo
 | Meta+X | Cut | Cut |              |                 |                   |             |
 | Meta+Z | Undo | Undo |              |                 |                   |             |
 | Meta+ReturnEnter | Accept | Accept |              |                 |                   |             |
-| Meta+Backspace | BackspaceWord | BackspaceWord |              |                 |                   |             |
+| Meta+Backspace | BackspaceLine | BackspaceLine |              |                 |                   |             |
 | Meta+Home | DocHome | DocHome |              |                 |                   |             |
 | Meta+End | DocEnd | DocEnd |              |                 |                   |             |
 | Meta+RightArrow | End | End |              |                 |                   |             |

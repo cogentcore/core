@@ -21,7 +21,6 @@ import (
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/styles"
-	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/text/lines"
 	"cogentcore.org/core/text/parse/lexer"
 	"cogentcore.org/core/text/textpos"
@@ -561,7 +560,7 @@ func (dv *DiffEditor) MakeToolbar(p *tree.Plan) {
 			dv.nextDiff(0)
 		})
 		w.Styler(func(s *styles.Style) {
-			s.SetState(len(dv.alignD) <= 1, states.Disabled)
+			s.SetEnabled(len(dv.alignD) > 1)
 		})
 	})
 	tree.Add(p, func(w *core.Button) {
@@ -570,7 +569,7 @@ func (dv *DiffEditor) MakeToolbar(p *tree.Plan) {
 			dv.prevDiff(0)
 		})
 		w.Styler(func(s *styles.Style) {
-			s.SetState(len(dv.alignD) <= 1, states.Disabled)
+			s.SetEnabled(len(dv.alignD) > 1)
 		})
 	})
 	tree.Add(p, func(w *core.Button) {
@@ -580,7 +579,7 @@ func (dv *DiffEditor) MakeToolbar(p *tree.Plan) {
 			dv.nextDiff(0)
 		})
 		w.Styler(func(s *styles.Style) {
-			s.SetState(len(dv.alignD) <= 1, states.Disabled)
+			s.SetEnabled(len(dv.alignD) > 1)
 		})
 	})
 	tree.Add(p, func(w *core.Button) {
@@ -589,7 +588,7 @@ func (dv *DiffEditor) MakeToolbar(p *tree.Plan) {
 			dv.undoDiff(0)
 		})
 		w.Styler(func(s *styles.Style) {
-			s.SetState(!dv.linesA.IsNotSaved(), states.Disabled)
+			s.SetEnabled(dv.linesA.IsNotSaved())
 		})
 	})
 	tree.Add(p, func(w *core.Button) {
@@ -600,7 +599,7 @@ func (dv *DiffEditor) MakeToolbar(p *tree.Plan) {
 			fb.CallFunc()
 		})
 		w.Styler(func(s *styles.Style) {
-			s.SetState(!dv.linesA.IsNotSaved(), states.Disabled)
+			s.SetEnabled(dv.linesA.IsNotSaved())
 		})
 	})
 
@@ -619,7 +618,7 @@ func (dv *DiffEditor) MakeToolbar(p *tree.Plan) {
 			dv.nextDiff(1)
 		})
 		w.Styler(func(s *styles.Style) {
-			s.SetState(len(dv.alignD) <= 1, states.Disabled)
+			s.SetEnabled(len(dv.alignD) > 1)
 		})
 	})
 	tree.Add(p, func(w *core.Button) {
@@ -628,7 +627,7 @@ func (dv *DiffEditor) MakeToolbar(p *tree.Plan) {
 			dv.prevDiff(1)
 		})
 		w.Styler(func(s *styles.Style) {
-			s.SetState(len(dv.alignD) <= 1, states.Disabled)
+			s.SetEnabled(len(dv.alignD) > 1)
 		})
 	})
 	tree.Add(p, func(w *core.Button) {
@@ -638,7 +637,7 @@ func (dv *DiffEditor) MakeToolbar(p *tree.Plan) {
 			dv.nextDiff(1)
 		})
 		w.Styler(func(s *styles.Style) {
-			s.SetState(len(dv.alignD) <= 1, states.Disabled)
+			s.SetEnabled(len(dv.alignD) > 1)
 		})
 	})
 	tree.Add(p, func(w *core.Button) {
@@ -647,7 +646,7 @@ func (dv *DiffEditor) MakeToolbar(p *tree.Plan) {
 			dv.undoDiff(1)
 		})
 		w.Styler(func(s *styles.Style) {
-			s.SetState(!dv.linesB.IsNotSaved(), states.Disabled)
+			s.SetEnabled(dv.linesB.IsNotSaved())
 		})
 	})
 	tree.Add(p, func(w *core.Button) {
@@ -658,7 +657,7 @@ func (dv *DiffEditor) MakeToolbar(p *tree.Plan) {
 			fb.CallFunc()
 		})
 		w.Styler(func(s *styles.Style) {
-			s.SetState(!dv.linesB.IsNotSaved(), states.Disabled)
+			s.SetEnabled(dv.linesB.IsNotSaved())
 		})
 	})
 }

@@ -304,12 +304,24 @@ type Style struct { //types:add
 	BorderBox bool
 
 	// Columns is, for a [Grid], the number of columns: the elements are
-	// placed in rows of this many cells. If it is 0, the grid is about
+	// placed in rows of this many cells. If it is 0, the number of columns
+	// is automatic with [Style.ColumnMin], or else the grid is about
 	// square: the square root of the number of elements.
 	//
 	// CSS: grid-template-columns (the number of its tracks, whose widths
 	// follow from the elements in them and their Min, Grow and Basis).
 	Columns int
+
+	// ColumnMin is, for a [Grid] whose [Style.Columns] is 0, the minimum
+	// width of its columns, which makes the number of its columns automatic:
+	// as many as fit in its width (with the [Style.Gap] between them), as
+	// the window is resized, which share its width equally (the elements in
+	// them grow to fill them if they grow, and are aligned in them by
+	// [Style.Justify] otherwise). This is for elements of about the same
+	// width, as a gallery of images or colors.
+	//
+	// CSS: grid-template-columns: repeat(auto-fill, minmax(ColumnMin, 1fr)).
+	ColumnMin units.Value
 
 	// ColSpan is the number of sequential columns that this element
 	// occupies within a grid layout.
@@ -477,6 +489,8 @@ type Style struct { //types:add
 
 func (s *Style) Defaults() {
 	// mostly all the defaults are 0 initial values, except these..
+	s.State = 1 << states.Displayable
+	s.Abilities = abilities.Defaults
 	s.UnitContext.Defaults()
 	s.LayoutDefaults()
 	s.Color = colors.Scheme.OnSurface
@@ -497,7 +511,7 @@ func (s *Style) ShouldDisplay(field string) bool {
 		return s.Display == Flex
 	case "Justify", "Align", "Gap":
 		return s.Display == Flex || s.Display == Grid
-	case "Columns":
+	case "Columns", "ColumnMin":
 		return s.Display == Grid
 	case "Inset":
 		return s.Position != PositionInParent
@@ -618,15 +632,29 @@ func (s *Style) SetState(on bool, state ...states.States) *Style {
 	return s
 }
 
-// SetEnabled sets the Disabled State flag according to given bool
+// SetEnabled sets the [abilities.Enabled] ability to the given value.
 func (s *Style) SetEnabled(on bool) *Style {
-	s.State.SetFlag(!on, states.Disabled)
+	s.Abilities.SetFlag(on, abilities.Enabled)
 	return s
 }
 
-// IsReadOnly returns whether this style object is flagged as either [states.ReadOnly] or [states.Disabled].
+// IsEnabled returns whether this style has the [abilities.Enabled]
+// ability: the user can interact with the element.
+func (s *Style) IsEnabled() bool {
+	return s.Abilities.HasFlag(abilities.Enabled)
+}
+
+// IsEditable returns whether this style has the [abilities.Editable]
+// ability (which does not depend on [abilities.Enabled]: see [Style.IsReadOnly]).
+func (s *Style) IsEditable() bool {
+	return s.Abilities.HasFlag(abilities.Editable)
+}
+
+// IsReadOnly returns whether the element cannot be edited by the user:
+// it does not have the [abilities.Editable] ability, or is not
+// [abilities.Enabled].
 func (s *Style) IsReadOnly() bool {
-	return s.Is(states.ReadOnly) || s.Is(states.Disabled)
+	return !s.IsEditable() || !s.IsEnabled()
 }
 
 // SetAbilities sets the given [states.State] flags to the given value
@@ -796,9 +824,9 @@ func (s *Style) IsFlexWrap() bool {
 	return s.Wrap && s.Display == Flex
 }
 
-// SetReadOnly sets the [states.ReadOnly] flag to the given value.
+// SetReadOnly turns off the [abilities.Editable] ability if the given value is true.
 func (s *Style) SetReadOnly(ro bool) {
-	s.SetState(ro, states.ReadOnly)
+	s.Abilities.SetFlag(!ro, abilities.Editable)
 }
 
 // CenterAll sets all of the alignment properties to [Center]

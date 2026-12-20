@@ -75,6 +75,39 @@ func TestEditorNavKeys(t *testing.T) {
 	})
 }
 
+// TestEditorWordKeys tests moving by words and word parts across lines,
+// selecting by word parts with shift, and deleting word parts (#667).
+func TestEditorWordKeys(t *testing.T) {
+	editorTest(t, "x := someValue\nHTTPServer_id\n", func(ed *Editor) {
+		kf := func(kf keymap.Functions) { core.SendKeyFunction(ed, kf) }
+		ed.SetCursorShow(pos(0, 5))
+		kf(keymap.WordRight)
+		assert.Equal(t, pos(0, 14), ed.CursorPos, "to the end of the line")
+		kf(keymap.WordRight)
+		assert.Equal(t, pos(1, 13), ed.CursorPos, "snake_case is one word")
+		kf(keymap.WordLeft)
+		assert.Equal(t, pos(1, 0), ed.CursorPos)
+		kf(keymap.WordLeft)
+		assert.Equal(t, pos(0, 5), ed.CursorPos, "to the start of the word on the previous line")
+
+		kf(keymap.WordPartRight)
+		assert.Equal(t, pos(0, 9), ed.CursorPos)
+		kf(keymap.WordPartRight)
+		assert.Equal(t, pos(0, 14), ed.CursorPos)
+		kf(keymap.WordPartRight)
+		assert.Equal(t, pos(1, 4), ed.CursorPos)
+		core.SendKey(ed, 0, key.CodeRightArrow, key.Shift, key.Control, key.Alt)
+		assert.Equal(t, "Server", string(ed.Selection().ToBytes()))
+		kf(keymap.CancelSelect)
+
+		ed.SetCursorShow(pos(1, 13))
+		kf(keymap.BackspaceWordPart)
+		assert.Equal(t, "HTTPServer_", string(ed.Lines.Line(1)))
+		kf(keymap.BackspaceWordPart)
+		assert.Equal(t, "HTTP", string(ed.Lines.Line(1)), "the underscore goes with the part after it")
+	})
+}
+
 // TestEditorSelectKeys tests selecting text with shift and the
 // selection keys.
 func TestEditorSelectKeys(t *testing.T) {
@@ -104,23 +137,38 @@ func TestEditorSelectKeys(t *testing.T) {
 	})
 }
 
+// TestEditorBackspaceLine tests deleting to the start of the line, as with
+// Command+Backspace on macOS, which at the start of a line joins it with
+// the line before (#1301).
+func TestEditorBackspaceLine(t *testing.T) {
+	editorTest(t, "first line\none two three\n", func(ed *Editor) {
+		ed.SetCursorShow(pos(1, 8))
+		core.SendKeyFunction(ed, keymap.BackspaceLine)
+		assert.Equal(t, "first line\nthree\n", ed.Lines.String())
+		assert.Equal(t, pos(1, 0), ed.CursorPos)
+		core.SendKeyFunction(ed, keymap.BackspaceLine)
+		assert.Equal(t, "first linethree\n", ed.Lines.String())
+		assert.Equal(t, pos(0, 10), ed.CursorPos)
+	})
+}
+
 // TestEditorEditKeys tests the editing keys.
 func TestEditorEditKeys(t *testing.T) {
 	editorTest(t, "one two three\n", func(ed *Editor) {
 		key := func(kf keymap.Functions) { core.SendKeyFunction(ed, kf) }
 		ed.SetCursorShow(pos(0, 13))
 		key(keymap.BackspaceWord)
-		assert.Equal(t, "one two\n", ed.Lines.String(), "deletes the word and the space before it")
+		assert.Equal(t, "one two \n", ed.Lines.String(), "deletes the word back to its start")
 		key(keymap.Backspace)
-		assert.Equal(t, "one tw\n", ed.Lines.String())
+		assert.Equal(t, "one two\n", ed.Lines.String())
 		key(keymap.Home)
 		key(keymap.DeleteWord)
-		assert.Equal(t, " tw\n", ed.Lines.String())
+		assert.Equal(t, " two\n", ed.Lines.String())
 		key(keymap.Delete)
-		assert.Equal(t, "tw\n", ed.Lines.String())
+		assert.Equal(t, "two\n", ed.Lines.String())
 		key(keymap.MoveRight)
 		key(keymap.Transpose)
-		assert.Equal(t, "wt\n", ed.Lines.String())
+		assert.Equal(t, "wto\n", ed.Lines.String())
 		ed.SetCursorShow(pos(0, 1))
 		key(keymap.Kill)
 		assert.Equal(t, "w\n", ed.Lines.String())

@@ -21,8 +21,8 @@ type Decoder interface {
 	// New returns a new instance of the decoder used for a specific decoding
 	New() Decoder
 
-	// Desc returns the description of this decoder
-	Desc() string
+	// Doc returns the description of this decoder
+	Doc() string
 
 	// SetFile sets the file name being used for decoding, or error if not found.
 	// Returns a list of files that should be loaded along with the main one, if needed.

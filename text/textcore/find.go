@@ -256,7 +256,7 @@ type QReplace struct {
 	Matches []textpos.Match `json:"-" xml:"-"`
 
 	// position within isearch matches
-	pos int `json:"-" xml:"-"`
+	pos int
 
 	// starting position for search -- returns there after on cancel
 	startPos textpos.Pos

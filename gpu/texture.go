@@ -41,13 +41,13 @@ type Texture struct {
 	holders *atomic.Int32
 
 	// WebGPU texture handle, in device memory
-	texture *wgpu.Texture `display:"-"`
+	texture *wgpu.Texture
 
 	// WebGPU texture view -- needed for most textures
-	view *wgpu.TextureView `display:"-"`
+	view *wgpu.TextureView
 
 	// keep track of device for destroying view
-	device Device `display:"-"`
+	device Device
 
 	// readBuffer is an optional buffer for reading the contents of a texture
 	readBuffer *wgpu.Buffer

@@ -106,13 +106,13 @@ func TestGitHistory(t *testing.T) {
 	_, err = repo.FileContents(a, "no-such-rev")
 	assert.Error(t, err)
 
-	desc, err := repo.CommitDesc("", false)
+	desc, err := repo.CommitDoc("", false)
 	require.NoError(t, err)
 	assert.Contains(t, string(desc), "M\ta.txt")
-	desc, err = repo.CommitDesc("-1", true)
+	desc, err = repo.CommitDoc("-1", true)
 	require.NoError(t, err)
 	assert.Contains(t, string(desc), "+a", "the diff of the first commit")
-	_, err = repo.CommitDesc("no-such-rev", false)
+	_, err = repo.CommitDoc("no-such-rev", false)
 	assert.Error(t, err)
 
 	ch, err := repo.FilesChanged("-1", "", false)

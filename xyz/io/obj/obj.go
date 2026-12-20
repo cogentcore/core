@@ -82,7 +82,7 @@ func (dec *Decoder) Destroy() {
 	dec.matCurrent = nil
 }
 
-func (dec *Decoder) Desc() string {
+func (dec *Decoder) Doc() string {
 	return ".obj = Wavefront OBJ format, including associated materials (.mtl) which can be specified as second file name -- otherwise auto-searched based on .obj filename, or a default material is used.  Only supports Object-level data, not full Scene (camera, lights etc)."
 }
 

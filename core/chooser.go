@@ -70,7 +70,7 @@ type Chooser struct {
 	// placeholder, if Editable is set to true, is the text that is
 	// displayed in the text field when it is empty. It must be set
 	// using [Chooser.SetPlaceholder].
-	placeholder string `set:"-"`
+	placeholder string
 
 	// ItemsFuncs is a slice of functions to call before showing the items
 	// of the chooser, which is typically used to configure them
@@ -451,7 +451,7 @@ func (ch *Chooser) SetEnums(es ...enums.Enum) *Chooser {
 		if lb, ok := enum.(labels.Labeler); ok { // its own label, as "iCloud"
 			lbl = lb.Label()
 		}
-		desc := enum.Desc()
+		desc := enum.Doc()
 		// If the documentation does not start with the transformed name, but it does
 		// start with an uppercase letter, then we assume that the first word of the
 		// documentation is the correct untransformed name. This fixes
@@ -675,7 +675,7 @@ func (ch *Chooser) completeMatch(data any, text string, posLine, posChar int) (m
 	for i, item := range ch.Items {
 		comps[i] = complete.Completion{
 			Text: item.GetText(),
-			Desc: item.Tooltip,
+			Doc:  item.Tooltip,
 			Icon: item.Icon,
 		}
 	}
@@ -687,7 +687,7 @@ func (ch *Chooser) completeMatch(data any, text string, posLine, posChar int) (m
 			Text:  text,
 			Label: "Add " + text,
 			Icon:  icons.Add,
-			Desc:  fmt.Sprintf("Add %q to the chooser", text),
+			Doc:   fmt.Sprintf("Add %q to the chooser", text),
 		})
 	}
 	return md

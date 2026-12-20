@@ -13,7 +13,7 @@ const MessageTypesN MessageTypes = 3
 
 var _MessageTypesValueMap = map[string]MessageTypes{`TextMessage`: 1, `BinaryMessage`: 2}
 
-var _MessageTypesDescMap = map[MessageTypes]string{1: `TextMessage is a text message (string). Equivalent to [websocket.TextMessage].`, 2: `BinaryMessage is a binary data message ([]byte). Equivalent to [websocket.BinaryMessage].`}
+var _MessageTypesDocMap = map[MessageTypes]string{1: `TextMessage is a text message (string). Equivalent to [websocket.TextMessage].`, 2: `BinaryMessage is a binary data message ([]byte). Equivalent to [websocket.BinaryMessage].`}
 
 var _MessageTypesMap = map[MessageTypes]string{1: `TextMessage`, 2: `BinaryMessage`}
 
@@ -32,8 +32,8 @@ func (i MessageTypes) Int64() int64 { return int64(i) }
 // SetInt64 sets the MessageTypes value from an int64.
 func (i *MessageTypes) SetInt64(in int64) { *i = MessageTypes(in) }
 
-// Desc returns the description of the MessageTypes value.
-func (i MessageTypes) Desc() string { return enums.Desc(i, _MessageTypesDescMap) }
+// Doc returns the description of the MessageTypes value.
+func (i MessageTypes) Doc() string { return enums.Doc(i, _MessageTypesDocMap) }
 
 // MessageTypesValues returns all possible values for the type MessageTypes.
 func MessageTypesValues() []MessageTypes { return _MessageTypesValues }

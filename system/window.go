@@ -380,11 +380,11 @@ func (o *NewWindowOptions) Fixup() {
 
 	if o.Size.X <= 0 {
 		o.StdPixels = false
-		o.Size.X = int(0.8 * float32(scsz.X) * sc.DevicePixelRatio)
+		o.Size.X = int(0.8 * float32(scsz.X) * sc.WindowPixelRatio())
 	}
 	if o.Size.Y <= 0 {
 		o.StdPixels = false
-		o.Size.Y = int(0.8 * float32(scsz.Y) * sc.DevicePixelRatio)
+		o.Size.Y = int(0.8 * float32(scsz.Y) * sc.WindowPixelRatio())
 	}
 
 	o.Pos, o.Size = sc.ConstrainWindowGeometry(o.Pos, o.Size)

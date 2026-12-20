@@ -10,9 +10,11 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unsafe"
 
 	"cogentcore.org/core/system"
 	"cogentcore.org/core/system/driver/desktop/wintoast"
+	"golang.org/x/sys/windows"
 )
 
 // winNotifier is the [system.Notifier] of Windows, which shows and
@@ -43,6 +45,24 @@ func (a *App) Notifier() system.Notifier {
 		theNotifier = &winNotifier{toasts: tn}
 	})
 	return theNotifier
+}
+
+var procSetCurrentProcessExplicitAppUserModelID = windows.NewLazySystemDLL("shell32.dll").NewProc("SetCurrentProcessExplicitAppUserModelID")
+
+// setAppUserModelID sets the AppUserModelID of the process (see
+// [appUserModelID]), which is that of the Start menu shortcut that core
+// install makes, so that the taskbar groups the windows of the app with
+// the shortcut, and with its pinned icon. It is called when the first
+// window is made, as the app name is not known at init.
+func setAppUserModelID() {
+	if procSetCurrentProcessExplicitAppUserModelID.Find() != nil {
+		return
+	}
+	id, err := windows.UTF16PtrFromString(appUserModelID())
+	if err != nil {
+		return
+	}
+	procSetCurrentProcessExplicitAppUserModelID.Call(uintptr(unsafe.Pointer(id)))
 }
 
 // appUserModelID returns the AppUserModelID of the app for its toasts:

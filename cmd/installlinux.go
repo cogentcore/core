@@ -131,7 +131,7 @@ func installLinuxDesktop(c *config.Config, data, exe string) error {
 	}
 	dfd := &desktopFileData{
 		Name:    c.Name,
-		Desc:    about,
+		Doc:     about,
 		Exec:    desktopExec(exe),
 		Icon:    id,
 		WMClass: id,

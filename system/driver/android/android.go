@@ -288,7 +288,8 @@ var (
 )
 
 func (a *App) MainLoop() {
-	a.MainQueue = make(chan base.FuncRun)
+	a.InitMainQueue()
+	a.MainRunning.Store(true)
 	a.InitMainDone()
 	// TODO: maybe merge the RunInputQueue and MainUI functions?
 	go func() {

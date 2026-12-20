@@ -71,6 +71,6 @@ func (cl *Collapser) OnAdd() {
 		s.Direction = styles.Column
 	})
 	cl.Details.Updater(func() {
-		cl.Details.SetState(!cl.Open, states.Invisible)
+		cl.Details.SetState(cl.Open, states.Displayable)
 	})
 }

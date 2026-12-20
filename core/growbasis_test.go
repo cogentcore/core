@@ -44,7 +44,7 @@ func TestLayoutGrowBasisVisibility(t *testing.T) {
 		txt := NewText(first).SetText("unsaved changes")
 		txt.Styler(func(s *styles.Style) {
 			s.Font.Size.Dp(20)
-			s.SetState(!show, states.Invisible)
+			s.SetState(show, states.Displayable)
 		})
 		NewText(second).SetText("Example Text")
 		var hidden, shown float32

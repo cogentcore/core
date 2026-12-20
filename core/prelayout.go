@@ -5,6 +5,8 @@
 package core
 
 import (
+	"sync"
+
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/units"
 )
@@ -26,7 +28,7 @@ func (sc *Scene) PreLayout(parent Widget) func(w Widget) {
 	if rc == nil || rc.textShaper == nil {
 		return nil
 	}
-	off := &renderContext{logicalDPI: rc.logicalDPI, textShaper: rc.textShaper, visible: true}
+	off := &renderContext{Mutex: &sync.Mutex{}, logicalDPI: rc.logicalDPI, textShaper: rc.textShaper, visible: true}
 	sceneSize := sc.SceneGeom.Size
 	pwb := parent.AsWidget()
 	pst := pwb.Styles // a copy, for the inherited styles

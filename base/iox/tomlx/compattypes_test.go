@@ -69,7 +69,7 @@ type compatOption[T any] struct {
 // compatMapsItem is like keymap.MapsItem.
 type compatMapsItem struct {
 	Name string
-	Desc string
+	Doc  string
 	Map  map[compatChord]compatEnum
 }
 
@@ -191,8 +191,8 @@ func compatValue() *compatData {
 		AnyMap:     map[string]any{"Int": int64(3), "Float": 1.5, "Str": "s", "Sub": map[string]any{"X": int64(1)}},
 		NestedMap:  map[string]map[int]string{"outer": {1: "a", 2: "b"}},
 		Option: compatOption[[]compatMapsItem]{Valid: true, Value: []compatMapsItem{
-			{Name: "MacStandard", Desc: "Standard Mac", Map: map[compatChord]compatEnum{"Command+S": enumApple, "Control+X": enumBanana}},
-			{Name: "Empty", Desc: "no map"},
+			{Name: "MacStandard", Doc: "Standard Mac", Map: map[compatChord]compatEnum{"Command+S": enumApple, "Control+X": enumBanana}},
+			{Name: "Empty", Doc: "no map"},
 		}},
 		List:        compatList[string, *compatInner]{Keys: []string{"srv1"}, Values: []*compatInner{&ib}},
 		Ignored:     "",

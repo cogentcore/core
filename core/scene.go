@@ -90,7 +90,7 @@ type Scene struct { //core:no-new
 
 	// selectedWidgetChan is the channel on which the selected widget through the inspect editor
 	// selection mode is transmitted to the inspect editor after the user is done selecting.
-	selectedWidgetChan chan Widget `json:"-" xml:"-"`
+	selectedWidgetChan chan Widget
 
 	// selectedText is a list of [Text] elements that have been selected,
 	// to support multi-text selection.
@@ -103,6 +103,17 @@ type Scene struct { //core:no-new
 	// expected to have, which determines its [SizeClasses] while it is sized
 	// to its content (see [WidgetBase.SceneSize]).
 	sizingSize image.Point
+
+	// updatedSizeClass is the size class of the scene when its widgets
+	// were last all updated (by [Scene.updateScene]), with which the
+	// makers of the widgets that depend on it made their children. When
+	// the scene has another size class, as when it gets its size when it
+	// is first shown, or when its window is resized, its widgets are all
+	// updated again (see [Scene.doUpdate]).
+	updatedSizeClass SizeClasses
+
+	// sizeClassUpdated is whether [Scene.updatedSizeClass] is set.
+	sizeClassUpdated bool
 
 	// lastRender captures key params from last render.
 	// If different then a new ApplyStyleScene is needed.
@@ -406,9 +417,9 @@ func (sc *Scene) Resize(geom math32.Geom2DInt) bool {
 
 // ResizeToContent resizes the scene so it fits the current content.
 // Only applicable to desktop systems where windows can be resized.
-// Optional extra size is added to the amount computed to hold the contents,
-// which is needed in cases with wrapped text elements, which don't
-// always size accurately. See [Scene.SetGeometry] for a more general way
+// Optional extra size is added to the amount computed to hold the contents.
+// Wrapped text wraps at a readable measure, so that the size is the same
+// from any current size of the window. See [Scene.SetGeometry] for a more general way
 // to set all window geometry properties.
 func (sc *Scene) ResizeToContent(extra ...image.Point) {
 	if TheApp.Platform().IsMobile() { // not resizable

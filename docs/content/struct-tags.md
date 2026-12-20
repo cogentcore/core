@@ -13,6 +13,8 @@ A cheat sheet of all possible **struct tags** and their meanings. See the linked
 * `json:"-"`, `xml:"-"`, `toml:"-"` — do not save/load a field with JSON/XML/TOML
 * `copier:"-"` — do not copy a field when copying/cloning a widget
 * `min:"{number}"`, `max:"{number}"`, `step:"{number}"` — customize the min/max/step of a [[spinner]] or [[slider]]
+* `min:"{duration}"`, `max:"{duration}"`, `step:"{duration}"` — customize the min/max/step of a [[time picker#duration input]], as `1h30m` or a number of seconds
+* `min:"{time}"`, `max:"{time}"` — customize the earliest/latest time of a [[time picker#time input]], as a date (`2006-01-02`), a date and time (`2006-01-02 15:04`), or a time of day (`15:04`)
 * `width:"{number}"`, `height:"{number}"`, `max-width:"{number}"`, `max-height:"{number}"` — specifies the size of the field's value widget in a [[form]] or [[table]], setting the [[styles#min]] (no prefix) or [[styles#max]] width in `Ch` (chars) or height in `Em` (font height units).
 * `grow:"{number}"`, `grow-y:"{number}"` — specifies the [[styles#grow]] factor for the field's value widget in the X or Y dimension.
 * `new-window:"+"` — causes a struct field in a [[form]] or [[table]] to open in a new popup dialog window by default, instead of requiring a `Shift` key to do so. The default is to open a full window dialog (see [[dialog#types|dialog types]]).
