@@ -114,12 +114,26 @@ func (ls *Lines) layoutViewLine(vw *view, ln int, txt []rune, mu rich.Text) ([]r
 	mu = ls.markupOfText(ln, txt, mu)
 	width := vw.width
 	txt, mu, forced := ls.displayLine(vw, ln, txt, mu)
-	lt := mu.Clone()
 	n := len(txt)
 	sp := textpos.Pos{Line: ln, Char: 0} // source startinng position
 	vst := []textpos.Pos{sp}             // start with this line
-	breaks := []int{}                    // line break indexes into lt spans
-	clen := 0                            // current line length so far
+	// The spans of the markup are split at the rune indexes in splits, and
+	// the lines start at the spans that start at the indexes in breaks,
+	// once all of them are known (both increase), as the spans are split
+	// in one pass: splitting them in place as it goes, and finding the span
+	// of each index from the start, made the layout of a long line take a
+	// time of the square of its length (#889).
+	var splits, breaks []int
+	starts := newSpanStarts(mu)
+	isStart := func(i int) bool {
+		return starts.is(i) || (len(splits) > 0 && splits[len(splits)-1] == i)
+	}
+	split := func(i int) {
+		if !isStart(i) {
+			splits = append(splits, i)
+		}
+	}
+	clen := 0 // current line length so far
 	start := true
 	prevWasTab := false
 	i := 0
@@ -132,84 +146,57 @@ func (ls *Lines) layoutViewLine(vw *view, ln int, txt []rune, mu rich.Text) ([]r
 			if i > sp.Char || len(vst) == 0 {
 				sp.Char = i
 				vst = append(vst, sp)
-				if si := lt.SplitSpan(i); si >= 0 {
-					breaks = append(breaks, si)
-				}
+				split(i)
+				breaks = append(breaks, i)
 			}
 			continue
 		}
 		r := txt[i]
-		si, sn, ri := lt.Index(i)
-		startOfSpan := sn == ri
-		// fmt.Printf("\n####\n%d\tclen:%d\tsi:%dsn:%d\tri:%d\t%v %v, sisrc: %q txt: %q\n", i, clen, si, sn, ri, startOfSpan, prevWasTab, string(lt[si][ri:]), string(txt[i:min(i+5, n)]))
 		switch {
 		case start && r == '\t':
 			clen += ls.Settings.TabSize
-			if !startOfSpan {
-				lt.SplitSpan(i) // each tab gets its own
-			}
+			split(i) // each tab gets its own
 			prevWasTab = true
 			i++
 		case r == '\t':
 			tp := (clen / 8) + 1
 			tp *= 8
 			clen = tp
-			if !startOfSpan {
-				lt.SplitSpan(i)
-			}
+			split(i)
 			prevWasTab = true
 			i++
 		case unicode.IsSpace(r):
 			start = false
 			clen++
-			if prevWasTab && !startOfSpan {
-				lt.SplitSpan(i)
+			if prevWasTab {
+				split(i)
 			}
 			prevWasTab = false
 			i++
 		default:
 			start = false
-			didSplit := false
-			if prevWasTab && !startOfSpan {
-				lt.SplitSpan(i)
-				didSplit = true
-				si++
+			if prevWasTab {
+				split(i)
 			}
 			prevWasTab = false
 			ns := NextSpace(txt, i)
 			if len(forced) > 0 && forced[0] < ns {
 				ns = forced[0]
 			}
-			wlen := textCells(txt[i:ns]) // width of word, in cells
-			// fmt.Println("word at:", i, "ns:", ns, string(txt[i:ns]))
+			wlen := textCells(txt[i:ns])       // width of word, in cells
 			if clen+wlen > width && clen > 0 { // need to wrap
 				clen = 0
 				sp.Char = i
 				vst = append(vst, sp)
-				if !startOfSpan && !didSplit {
-					lt.SplitSpan(i)
-					si++
-				}
-				if si < 0 {
-					fmt.Println("lines.layout si < 0")
-				} else {
-					breaks = append(breaks, si)
-				}
+				split(i)
+				breaks = append(breaks, i)
 			}
 			if clen+wlen > width { // break the word, where it fills a line
 				for bp := i; bp < ns; bp++ {
 					w := RuneWidth(txt[bp])
 					if clen+w > width && clen > 0 {
-						si, sn, ri := lt.Index(bp)
-						if sn != ri { // not start of span already
-							lt.SplitSpan(bp)
-							si++
-						}
-						if si < 0 {
-							fmt.Println("lines.layout si < 0")
-						} else {
-							breaks = append(breaks, si)
-						}
+						split(bp)
+						breaks = append(breaks, bp)
 						sp.Char = bp
 						vst = append(vst, sp)
 						clen = 0
@@ -222,14 +209,19 @@ func (ls *Lines) layoutViewLine(vw *view, ln int, txt []rune, mu rich.Text) ([]r
 			i = ns
 		}
 	}
-	nb := len(breaks)
-	if nb == 0 {
+	lt, spanAt := splitSpans(mu, splits)
+	if len(breaks) == 0 {
 		return []rich.Text{lt}, vst
 	}
-	muls := make([]rich.Text, 0, nb+1)
+	muls := make([]rich.Text, 0, len(breaks)+1)
 	last := 0
 	ltn := len(lt)
-	for _, si := range breaks {
+	for _, bi := range breaks {
+		si := spanAt(bi)
+		if si < 0 {
+			fmt.Println("lines.layout si < 0")
+			continue
+		}
 		if si < last || si > ltn {
 			continue
 		}
@@ -240,15 +232,89 @@ func (ls *Lines) layoutViewLine(vw *view, ln int, txt []rune, mu rich.Text) ([]r
 	return muls, vst
 }
 
+// spanStarts has the rune indexes at which the spans of a text with runes
+// start, to find whether increasing indexes are at the start of a span.
+type spanStarts struct {
+	starts []int
+	k      int
+}
+
+func newSpanStarts(tx rich.Text) *spanStarts {
+	ss := &spanStarts{}
+	ci := 0
+	for _, s := range tx {
+		_, rn := rich.SpanLen(s)
+		if rn > 0 {
+			ss.starts = append(ss.starts, ci)
+		}
+		ci += rn
+	}
+	return ss
+}
+
+// is returns whether the given index, which is not less than the one
+// before, is the start of a span.
+func (ss *spanStarts) is(i int) bool {
+	for ss.k < len(ss.starts) && ss.starts[ss.k] < i {
+		ss.k++
+	}
+	return ss.k < len(ss.starts) && ss.starts[ss.k] == i
+}
+
+// splitSpans returns a copy of the given text with its spans split at the
+// given increasing rune indexes (each piece with the style of its span), and
+// a function that returns the index of the span with runes that starts at
+// a given rune index (for increasing indexes), or -1 if there is none, as
+// [rich.Text.Index] does after [rich.Text.SplitSpan].
+func splitSpans(tx rich.Text, at []int) (rich.Text, func(i int) int) {
+	lt := make(rich.Text, 0, len(tx)+len(at))
+	var pos, idx []int // the starts of the spans with runes, and their indexes
+	ci := 0
+	ai := 0
+	for _, s := range tx {
+		sn, rn := rich.SpanLen(s)
+		if rn == 0 {
+			lt = append(lt, slices.Clone(s))
+			continue
+		}
+		for ai < len(at) && at[ai] <= ci {
+			ai++
+		}
+		st := 0 // the start of the current piece, in the runes of the span
+		for ai < len(at) && at[ai] < ci+rn {
+			ed := at[ai] - ci
+			nr := slices.Clone(s[:sn])
+			pos, idx = append(pos, ci+st), append(idx, len(lt))
+			lt = append(lt, append(nr, s[sn+st:sn+ed]...))
+			st = ed
+			ai++
+		}
+		nr := slices.Clone(s[:sn])
+		pos, idx = append(pos, ci+st), append(idx, len(lt))
+		lt = append(lt, append(nr, s[sn+st:sn+rn]...))
+		ci += rn
+	}
+	k := 0
+	spanAt := func(i int) int {
+		for k < len(pos) && pos[k] < i {
+			k++
+		}
+		if k < len(pos) && pos[k] == i {
+			return idx[k]
+		}
+		return -1
+	}
+	return lt, spanAt
+}
+
 // markupOfText returns the given markup of the given line if it is of its
 // text, as it must be, or else, as a failsafe, the plain text, so that the
 // text is always shown, logging the error: the markup is set from the text
 // after each edit, and after it is highlighted (as of other text, the markup
 // of the line after a joined line was shown for it, without its start).
 // The markup of a line longer than [highlighting.MaxLineLen] is of its
-// start only.
+// start only, after which the rest of it is added as plain text.
 func (ls *Lines) markupOfText(ln int, txt []rune, mu rich.Text) rich.Text {
-	mt := txt[:min(len(txt), highlighting.MaxLineLen)]
 	i := 0
 	ok := true
 	for _, sp := range mu {
@@ -256,16 +322,21 @@ func (ls *Lines) markupOfText(ln int, txt []rune, mu rich.Text) rich.Text {
 			continue
 		}
 		sn, rn := rich.SpanLen(sp)
-		if i+rn > len(mt) || !slices.Equal(sp[sn:sn+rn], mt[i:i+rn]) {
+		if i+rn > len(txt) || !slices.Equal(sp[sn:sn+rn], txt[i:i+rn]) {
 			ok = false
 			break
 		}
 		i += rn
 	}
-	if ok && i == len(mt) {
+	if ok && i == len(txt) {
 		return mu
 	}
-	slog.Error("lines: the markup of a line is not of its text, so it is shown as plain text", "line", ln, "text", string(txt), "markup", string(mu.Join()))
+	if ok && i == highlighting.MaxLineLen { // the markup of the start of a long line
+		mu = slices.Clip(mu)
+		return *mu.AddSpan(ls.fontStyle, txt[i:])
+	}
+	mj := mu.Join()
+	slog.Error("lines: the markup of a line is not of its text, so it is shown as plain text", "line", ln, "text", string(txt[:min(len(txt), 200)]), "markup", string(mj[:min(len(mj), 200)]))
 	return rich.NewText(ls.fontStyle, txt)
 }
 
