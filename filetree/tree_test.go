@@ -20,6 +20,8 @@ import (
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
+	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/units"
 )
 
 func TestTree(t *testing.T) {
@@ -192,4 +194,44 @@ func TestTreeOpenWith(t *testing.T) {
 	}
 	assert.Subset(t, items("b.txt"), []string{"Open with", "Change default app"})
 	assert.NotContains(t, items("sub"), "Open with")
+}
+
+// TestTreeNodeUpdate tests that a directory node that is updated by itself,
+// not with the whole tree, after files were added to it, renders the same
+// as a new tree of the same files (#1310).
+func TestTreeNodeUpdate(t *testing.T) {
+	root := t.TempDir()
+	for _, d := range []string{"a", "b"} {
+		require.NoError(t, os.Mkdir(filepath.Join(root, d), 0o755))
+		require.NoError(t, os.WriteFile(filepath.Join(root, d, "x.txt"), nil, 0o644))
+	}
+	require.NoError(t, os.WriteFile(filepath.Join(root, "z.txt"), nil, 0o644))
+	newTree := func() (*core.Body, *Tree) {
+		b := core.NewBody()
+		b.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(300), units.Dp(400)) })
+		ft := NewTree(b)
+		ft.NoWatch = true
+		ft.OpenPath(root)
+		return b, ft
+	}
+	openA := func(b *core.Body, ft *Tree) func() {
+		return core.Locked(b, func() {
+			a, ok := ft.FindFile(filepath.Join(root, "a"))
+			require.True(t, ok)
+			a.Open()
+		})
+	}
+	b1, ft1 := newTree()
+	updated := core.RenderImage(b1, openA(b1, ft1), func() {
+		for _, f := range []string{"n1.txt", "n2.txt", "n3.txt"} {
+			require.NoError(t, os.WriteFile(filepath.Join(root, "a", f), nil, 0o644))
+		}
+	}, core.Locked(b1, func() {
+		a, _ := ft1.FindFile(filepath.Join(root, "a"))
+		a.Update() // only the node
+	}))
+	b2, ft2 := newTree()
+	fresh := core.RenderImage(b2, openA(b2, ft2))
+	require.Equal(t, fresh.Bounds(), updated.Bounds())
+	assert.Equal(t, fresh.Pix, updated.Pix, "the updated node renders as a new tree")
 }
