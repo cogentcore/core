@@ -406,9 +406,9 @@ func (sc *Scene) Resize(geom math32.Geom2DInt) bool {
 
 // ResizeToContent resizes the scene so it fits the current content.
 // Only applicable to desktop systems where windows can be resized.
-// Optional extra size is added to the amount computed to hold the contents,
-// which is needed in cases with wrapped text elements, which don't
-// always size accurately. See [Scene.SetGeometry] for a more general way
+// Optional extra size is added to the amount computed to hold the contents.
+// Wrapped text wraps at a readable measure, so that the size is the same
+// from any current size of the window. See [Scene.SetGeometry] for a more general way
 // to set all window geometry properties.
 func (sc *Scene) ResizeToContent(extra ...image.Point) {
 	if TheApp.Platform().IsMobile() { // not resizable
