@@ -70,13 +70,13 @@ func TestTableReadOnlyFocus(t *testing.T) {
 		time.Sleep(200 * time.Millisecond)
 		b.AsyncLock()
 		assert.True(t, tb.ContainsFocus(), "the table has the focus")
-		assert.Equal(t, 1, tb.SelectedIndex)
+		assert.Equal(t, 1, tb.selectedSliceRow)
 		b.AsyncUnlock()
 		src.Key(events.KeyDown, 0, key.CodeDownArrow, 0)
 		src.Key(events.KeyUp, 0, key.CodeDownArrow, 0)
 		time.Sleep(200 * time.Millisecond)
 		b.AsyncLock()
-		assert.Equal(t, 2, tb.SelectedIndex, "down arrow")
+		assert.Equal(t, 2, tb.selectedSliceRow, "down arrow")
 		tf.SetFocus()
 		tb.Events().FocusNextFrom(tf) // tab into the table
 		assert.True(t, tb.StateIs(states.Focused), "tab into the table, with the focus style")
@@ -146,8 +146,8 @@ func TestTableContextMenuSelect(t *testing.T) {
 	RenderImage(b, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		tb.SelectIndexEvent(0, events.SelectOne)
-		tb.SelectIndexEvent(1, events.ExtendContinuous)
+		tb.selectSliceRowEvent(0, events.SelectOne)
+		tb.selectSliceRowEvent(1, events.ExtendContinuous)
 	}, func() {
 		src := b.Scene.RenderWindow().SystemWindow.Events()
 		rightClick := func(row int) {
@@ -165,12 +165,12 @@ func TestTableContextMenuSelect(t *testing.T) {
 		selected := func() []int {
 			b.AsyncLock()
 			defer b.AsyncUnlock()
-			return tb.SelectedIndexesList(reflectx.Ascending)
+			return tb.selectedSliceRowsList(reflectx.Ascending)
 		}
 		rightClick(1)
 		assert.Equal(t, []int{0, 1}, selected(), "on a selected row")
 		b.AsyncLock()
-		assert.Equal(t, 1, tb.SelectedIndex)
+		assert.Equal(t, 1, tb.selectedSliceRow)
 		b.AsyncUnlock()
 		rightClick(2)
 		assert.Equal(t, []int{2}, selected(), "on another row")
@@ -203,8 +203,8 @@ func TestTableFocusShrink(t *testing.T) {
 	RenderImage(b, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		last = tb.StartIndex + tb.shownRows() - 2 // the last fully visible one
-		tb.IndexGrabFocus(last)
+		last = tb.StartSliceRow + tb.shownRows() - 2 // the last fully visible one
+		tb.focusSliceRow(last)
 	}, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
@@ -222,8 +222,8 @@ func TestTableFocusShrink(t *testing.T) {
 		defer b.AsyncUnlock()
 		assert.Less(t, tb.VisibleRows, last, "fewer rows")
 		assert.Equal(t, last, focusedItem(), "the same item is focused")
-		assert.GreaterOrEqual(t, last, tb.StartIndex)
-		assert.Less(t, last, tb.StartIndex+tb.VisibleRows, "in view")
+		assert.GreaterOrEqual(t, last, tb.StartSliceRow)
+		assert.Less(t, last, tb.StartSliceRow+tb.VisibleRows, "in view")
 		_, _, foc := tb.focusedCell()
 		if tf, ok := foc.(*TextField); ok {
 			tf.HandleEvent(events.NewKey(events.KeyChord, 'x', key.CodeX, 0))
@@ -251,7 +251,7 @@ func TestTableRowButtonBackground(t *testing.T) {
 	RenderImage(b, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		tb.SelectIndex(0)
+		tb.selectSliceRow(0)
 	}, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
@@ -460,7 +460,7 @@ func TestTableDragShiftMoves(t *testing.T) {
 	imagex.UpdateTestImagesFor(t) // the image is not compared
 	AssertRender(t, b, "table/drag-shift-moves", func() {
 		b.AsyncLock()
-		tb.SelectIndex(1) // another row is selected
+		tb.selectSliceRow(1) // another row is selected
 		b.AsyncUnlock()
 		var shift key.Modifiers
 		shift.SetFlag(true, key.Shift)
@@ -486,7 +486,7 @@ func TestTableDragBetween(t *testing.T) {
 	imagex.UpdateTestImagesFor(t) // the image is not compared
 	AssertRender(t, b, "table/drag-between", func() {
 		b.AsyncLock()
-		ftb.SelectIndex(3) // another row is selected
+		ftb.selectSliceRow(3) // another row is selected
 		b.AsyncUnlock()
 		assert.False(t, dragRow(t, b, ftb, 1, ttb, 0, 0), "no plus for a move")
 		assert.Equal(t, []string{"X", "B", "Y"}, bindingNames(b, to), "B moved after X")
@@ -695,14 +695,14 @@ func TestTableAddAtEndShown(t *testing.T) {
 	last := 0
 	shown := func(msg string) {
 		lg := tb.ListGrid
-		assert.LessOrEqual(t, tb.StartIndex, tb.SliceSize-tb.shownRows(), msg+": not past the last start")
-		assert.GreaterOrEqual(t, last, tb.StartIndex, msg)
-		assert.Less(t, last, tb.StartIndex+tb.VisibleRows, msg)
+		assert.LessOrEqual(t, tb.StartSliceRow, tb.SliceSize-tb.shownRows(), msg+": not past the last start")
+		assert.GreaterOrEqual(t, last, tb.StartSliceRow, msg)
+		assert.Less(t, last, tb.StartSliceRow+tb.VisibleRows, msg)
 		sb := lg.Scrolls[math32.Y]
 		require.NotNil(t, sb)
 		assert.InDelta(t, sb.effectiveMax(), sb.Value, 0.5, msg+": scrolled to the end")
 		rht := lg.rowHeight
-		assert.InDelta(t, float32(tb.StartIndex)-sb.Value/rht, lg.Geom.Scroll.Y/rht, 0.01, msg+": rows offset as the scroll bar")
+		assert.InDelta(t, float32(tb.StartSliceRow)-sb.Value/rht, lg.Geom.Scroll.Y/rht, 0.01, msg+": rows offset as the scroll bar")
 	}
 	RenderImage(b, func() {
 		b.AsyncLock()
@@ -723,7 +723,7 @@ func TestTableAddAtEndShown(t *testing.T) {
 	}, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		assert.Equal(t, last, tb.SelectedIndex)
+		assert.Equal(t, last, tb.selectedSliceRow)
 		shown("shrunk")
 	})
 }
@@ -777,7 +777,7 @@ func TestTableScrollRowsCoverView(t *testing.T) {
 		for _, frac := range []float32{0, 0.3, 0.6, 0.9, 0.99} {
 			sb.SetValue((10 + frac) * rht)
 			lg.ScrollChanged(math32.Y, sb)
-			rowsEnd := float32(tb.StartIndex+tb.VisibleRows) * rht
+			rowsEnd := float32(tb.StartSliceRow+tb.VisibleRows) * rht
 			assert.GreaterOrEqual(t, rowsEnd, sb.Value+view, "rows reach the bottom, scrolled %v of a row", frac)
 		}
 	}))
@@ -792,7 +792,7 @@ func TestTableInsertDeleteSearch(t *testing.T) {
 	RenderImage(b, Locked(b, func() {
 		tb.NewAt(1)
 		assert.Equal(t, []language{{"Go", 10}, {}, {"Python", 5}, {"C", 3}}, langs)
-		assert.Equal(t, 1, tb.SelectedIndex)
+		assert.Equal(t, 1, tb.selectedSliceRow)
 		tb.NewAt(-1)
 		assert.Len(t, langs, 5, "-1 appends")
 		tb.DeleteAt(4)
@@ -801,7 +801,7 @@ func TestTableInsertDeleteSearch(t *testing.T) {
 		assert.Equal(t, []language{{"Go", 10}, {"Python", 5}, {"C", 3}}, langs)
 
 		assert.True(t, tb.selectFieldValue("Name", "C"))
-		assert.Equal(t, 2, tb.SelectedIndex)
+		assert.Equal(t, 2, tb.selectedSliceRow)
 		assert.False(t, tb.selectFieldValue("Name", "Rust"))
 		assert.False(t, tb.selectFieldValue("NoField", "C"))
 
@@ -876,7 +876,7 @@ func TestTableShiftClickValueDialog(t *testing.T) {
 	RenderImage(b, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		tb.SelectIndexEvent(0, events.SelectOne)
+		tb.selectSliceRowEvent(0, events.SelectOne)
 	}, func() {
 		src := b.Scene.RenderWindow().SystemWindow.Events()
 		b.AsyncLock()
@@ -893,7 +893,7 @@ func TestTableShiftClickValueDialog(t *testing.T) {
 		time.Sleep(300 * time.Millisecond)
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		assert.Equal(t, []int{0}, tb.SelectedIndexesList(reflectx.Ascending), "the selection is the same")
+		assert.Equal(t, []int{0}, tb.selectedSliceRowsList(reflectx.Ascending), "the selection is the same")
 		assert.True(t, lang.hasFlag(widgetValueNewWindow), "a new window with Shift")
 	})
 }
@@ -962,7 +962,7 @@ func TestTableScrollSiblings(t *testing.T) {
 		}, func() {
 			b.AsyncLock()
 			defer b.AsyncUnlock()
-			assert.Greater(t, tb.StartIndex, 0, "the rows scroll, siblings: %v", siblings)
+			assert.Greater(t, tb.StartSliceRow, 0, "the rows scroll, siblings: %v", siblings)
 			for i := range 3 {
 				assert.Equal(t, i, sl[i].Rating, "unchanged, siblings: %v", siblings)
 			}
@@ -1004,7 +1004,7 @@ func TestTableAddRowsSiblings(t *testing.T) {
 		}
 	}, Locked(b, func() {
 		assert.Equal(t, 17, tb.SliceSize, "the added rows")
-		assert.Greater(t, tb.StartIndex, 0, "scrolls to the added rows")
+		assert.Greater(t, tb.StartSliceRow, 0, "scrolls to the added rows")
 	}))
 }
 
@@ -1081,7 +1081,7 @@ func testTableScrollCellLayout(t *testing.T, width float32) {
 		b.Scene.LayoutScene() // (the first one is different)
 		sb.SetValue(8 * lg.rowHeight)
 		lg.ScrollChanged(math32.Y, sb)
-		require.Equal(t, 8, tb.StartIndex)
+		require.Equal(t, 8, tb.StartSliceRow)
 		scrolled := geoms()
 		b.Scene.LayoutScene()
 		laid := geoms()
@@ -1127,20 +1127,76 @@ type sortRow struct {
 	Name  string
 }
 
+// TestTableSortIndexes tests that sorting a table sorts the indexes of
+// its rows, not the slice, and that the selection and the edits are of
+// the items at their indexes in the slice (#1079).
+func TestTableSortIndexes(t *testing.T) {
+	rows := []sortRow{{"b", 2, "w"}, {"a", 2, "x"}, {"b", 1, "y"}}
+	b := NewBody()
+	tb := NewTable(b).SetSlice(&rows)
+	shown := func() string {
+		var s []string
+		for row := range len(rows) {
+			s = append(s, rows[tb.SliceIndex(row)].Name)
+		}
+		return strings.Join(s, "")
+	}
+	RenderImage(b, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		assert.Nil(t, tb.Indexes(), "not sorted")
+		tb.SelectIndex(2) // y
+		tb.SortColumn(1)  // Size:up
+		assert.Equal(t, "ywx", shown())
+		assert.Equal(t, "wxy", rows[0].Name+rows[1].Name+rows[2].Name, "the slice is not sorted")
+		assert.Equal(t, 2, tb.SelectedIndex(), "the same item")
+		assert.Equal(t, 0, tb.SliceRow(2))
+		assert.Equal(t, 2, tb.SliceIndex(0))
+
+		tb.NewAt(-1) // appended, then sorted to the first row (size 0)
+		require.Len(t, rows, 4)
+		assert.Equal(t, "ywx", shown(), "with the new item with no name first")
+		assert.Equal(t, 3, tb.SelectedIndex(), "the new item")
+		assert.Equal(t, 0, tb.SliceRow(3))
+
+		tb.ResetSelection()
+		tb.SelectIndex(0) // w
+		tb.DeleteAt(2)    // y
+		require.Len(t, rows, 3)
+		assert.Equal(t, "wx", shown())
+		assert.Equal(t, 0, tb.SelectedIndex(), "still w")
+		assert.Equal(t, []int{0}, tb.SelectedIndexes())
+
+		tb.SortColumn(1) // Size:down
+		tb.SortColumn(1) // not sorted: the order of the slice
+		assert.Nil(t, tb.Indexes())
+		assert.Equal(t, "wx", shown())
+		assert.Equal(t, "w", rows[0].Name)
+		assert.Equal(t, 0, tb.SelectedIndex(), "still w")
+	})
+}
+
 // TestTableMultiSort tests sorting by more than one column: clicking on
 // a header sorts by it alone (up, down, not sorted), and shift clicking
 // adds it to the sort.
 func TestTableMultiSort(t *testing.T) {
 	rows := []sortRow{{"b", 2, "w"}, {"a", 2, "x"}, {"b", 1, "y"}, {"a", 1, "z"}, {"a", 2, "v"}}
-	names := func() string {
+	b := NewBody()
+	tb := NewTable(b).SetSlice(&rows)
+	names := func() string { // in the order of the rows
+		var s []string
+		for row := range rows {
+			s = append(s, rows[tb.SliceIndex(row)].Name)
+		}
+		return strings.Join(s, "")
+	}
+	sliceNames := func() string {
 		var s []string
 		for _, r := range rows {
 			s = append(s, r.Name)
 		}
 		return strings.Join(s, "")
 	}
-	b := NewBody()
-	tb := NewTable(b).SetSlice(&rows)
 	RenderImage(b, func() {
 		b.AsyncLock()
 		group, size := 0, 1
@@ -1160,8 +1216,11 @@ func TestTableMultiSort(t *testing.T) {
 		assert.Equal(t, "Size", tb.header.Child(2).(*Button).Text)
 		tb.SortColumn(group) // down
 		assert.Equal(t, "Group:down", tb.SortFieldName())
+		assert.Equal(t, "wxyzv", sliceNames(), "the slice is not sorted")
 		tb.SortColumn(group) // not sorted
 		assert.Equal(t, "", tb.SortFieldName())
+		assert.Equal(t, "wxyzv", names(), "back to the order of the slice")
+		assert.Nil(t, tb.Indexes())
 		tb.SetSortFieldName("Size:down, Name")
 		assert.Equal(t, "Size:down,Name:up", tb.SortFieldName())
 		assert.Equal(t, "vwxyz", names())

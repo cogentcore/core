@@ -125,7 +125,7 @@ func selectName(d *core.Body, names []string, name *string) {
 	}
 	si := slices.Index(names, *name) // (-1: none selected)
 	ls := core.NewList(d)
-	ls.SetSlice(&items).SetSelectedIndex(si).BindSelect(&si)
+	ls.SetSlice(&items).SetInitSelectedIndex(si).BindSelect(&si)
 	ls.OnChange(func(e events.Event) {
 		if si >= 0 && si < len(names) {
 			*name = names[si]

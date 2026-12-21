@@ -90,15 +90,13 @@ type Lister interface {
 	// on estimates from length of strings (for string values)
 	UpdateMaxWidths()
 
-	// SliceIndex returns the logical slice index: si = i + StartIndex,
-	// the actual value index vi into the slice value (typically = si),
-	// which can be different if there is an index indirection as in
-	// tensorcore.Table), and a bool that is true if the
-	// index is beyond the available data and is thus invisible,
-	// given the row index provided.
-	SliceIndex(i int) (si, vi int, invis bool)
+	// GridSliceRow returns the slice row shown in the given grid row of
+	// widgets: sliceRow = gridRow + StartSliceRow, the index of its item
+	// in the slice (see [ListBase.SliceIndex]), and whether the slice row
+	// is past the end of the slice, so that the grid row is invisible.
+	GridSliceRow(gridRow int) (sliceRow, idx int, invis bool)
 
-	// MakeRow adds config for one row at given widget row index.
+	// MakeRow adds config for one row at given grid row.
 	// Plan must be the StructGrid Plan.
 	MakeRow(p *tree.Plan, i int)
 
@@ -108,14 +106,15 @@ type Lister interface {
 	// HasStyler returns whether there is a custom style function.
 	HasStyler() bool
 
-	// StyleRow calls a custom style function on given row (and field)
+	// StyleRow calls a custom style function on the given widget of the
+	// item with the given index in the slice (and field).
 	StyleRow(w Widget, idx, fidx int)
 
-	// RowGrabFocus grabs the focus for the first focusable
-	// widget in given row.
+	// GridRowGrabFocus grabs the focus for the first focusable
+	// widget in given grid row.
 	// returns that element or nil if not successful
 	// note: grid must have already rendered for focus to be grabbed!
-	RowGrabFocus(row int) *WidgetBase
+	GridRowGrabFocus(row int) *WidgetBase
 
 	// NewAt inserts a new blank element at the given index in the slice.
 	// -1 indicates to insert the element at the end.
@@ -163,16 +162,30 @@ type ListBase struct { //core:no-new
 	// If it is set, it is used as the initially selected value.
 	SelectedValue any `copier:"-" display:"-" json:"-" xml:"-"`
 
-	// SelectedIndex is the index of the currently selected item.
-	SelectedIndex int `copier:"-" json:"-" xml:"-"`
-
-	// InitSelectedIndex is the index of the row to select at the start.
+	// InitSelectedIndex is the index in the slice of the item to select at
+	// the start, or -1 for none.
 	InitSelectedIndex int `copier:"-" json:"-" xml:"-"`
 
-	// SelectedIndexes is a list of currently selected slice indexes.
-	SelectedIndexes map[int]struct{} `set:"-" copier:"-"`
+	// selectedSliceRow is the slice row of the current item, or -1. Slice
+	// rows are the positions of the items as shown, which are the indexes
+	// of the items in the slice unless they are sorted, as in a [Table]
+	// (see [ListBase.SliceIndex] and [ListBase.SelectedIndex]).
+	selectedSliceRow int
 
-	// lastClick is the last row that has been clicked on.
+	// selectedSliceRows are the slice rows of the selected items
+	// (see [ListBase.SelectedIndexes]).
+	selectedSliceRows map[int]struct{}
+
+	// indexes are the indexes in the slice of the items in each slice row, as
+	// sorted by a [Table], or nil for the order of the slice, as in a
+	// tensor.Rows (see [ListBase.SliceIndex] and [ListBase.SetIndexes]).
+	indexes []int
+
+	// rowOfIndex is the inverse of indexes, made when it is needed
+	// (see [ListBase.SliceRow]).
+	rowOfIndex []int
+
+	// lastClick is the last slice row that has been clicked on.
 	// This is used to prevent erroneous double click events
 	// from being sent when the user clicks on multiple different
 	// rows in quick succession.
@@ -189,14 +202,14 @@ type ListBase struct { //core:no-new
 	// sliceUnderlying is the underlying slice value.
 	sliceUnderlying reflect.Value
 
-	// currently hovered row
-	hoverRow int
+	// hoverGridRow is the grid row under the mouse, or -1.
+	hoverGridRow int
 
-	// dropIndex is the index of the item highlighted as the target of a
-	// drop in progress, or -1 (see [ListBase.SetDropIndex]).
-	dropIndex int
+	// dropSliceRow is the slice row of the item highlighted as the target of a
+	// drop in progress, or -1 (see [ListBase.setDropSliceRow]).
+	dropSliceRow int
 
-	// draggedIndexes are the indexes of the items being dragged from
+	// draggedIndexes are the indexes in the slice of the items being dragged from
 	// the list, which are deleted after a move (see [ListBase.dragStart]).
 	draggedIndexes []int
 
@@ -206,8 +219,8 @@ type ListBase struct { //core:no-new
 	// the top row is partly scrolled out of view.
 	VisibleRows int `set:"-" edit:"-" copier:"-" json:"-" xml:"-"`
 
-	// StartIndex is the starting slice index of visible rows.
-	StartIndex int `set:"-" edit:"-" copier:"-" json:"-" xml:"-"`
+	// StartSliceRow is the slice row shown in the first grid row.
+	StartSliceRow int `set:"-" edit:"-" copier:"-" json:"-" xml:"-"`
 
 	// SliceSize is the size of the slice.
 	SliceSize int `set:"-" edit:"-" copier:"-" json:"-" xml:"-"`
@@ -217,7 +230,7 @@ type ListBase struct { //core:no-new
 	MakeIter int `set:"-" edit:"-" copier:"-" json:"-" xml:"-"`
 
 	// temp idx state for e.g., dnd
-	tmpIndex int
+	tmpSliceRow int
 
 	// elementValue is a [reflect.Value] representation of the underlying element type
 	// which is used whenever there are no slice elements available
@@ -270,8 +283,8 @@ func (lb *ListBase) Init() {
 	lb.Frame.Init()
 	lb.AddContextMenu(lb.contextMenu)
 	lb.InitSelectedIndex = -1
-	lb.hoverRow = -1
-	lb.dropIndex = -1
+	lb.hoverGridRow = -1
+	lb.dropSliceRow = -1
 	lb.MinRows = 4
 	lb.ReadOnlyKeyNav = true
 
@@ -320,16 +333,16 @@ func (lb *ListBase) Init() {
 	})
 	lb.On(events.MouseMove, func(e events.Event) {
 		row, _, isValid := lb.rowFromEventPos(e)
-		prevHoverRow := lb.hoverRow
+		prevHoverGridRow := lb.hoverGridRow
 		if !isValid || TheApp.SystemPlatform().IsMobile() { // (no hover for touch)
-			lb.hoverRow = -1
+			lb.hoverGridRow = -1
 			lb.Styles.Cursor = lb.normalCursor
 		} else {
-			lb.hoverRow = row
+			lb.hoverGridRow = row
 			lb.Styles.Cursor = cursors.Pointer
 		}
 		lb.currentCursor = lb.Styles.Cursor
-		if lb.hoverRow != prevHoverRow {
+		if lb.hoverGridRow != prevHoverGridRow {
 			lb.NeedsRender()
 		}
 	})
@@ -340,16 +353,16 @@ func (lb *ListBase) Init() {
 		}
 		pt := lb.PointToRelPos(e.Pos())
 		lb.ListGrid.AutoScroll(math32.FromPoint(pt))
-		prevHoverRow := lb.hoverRow
+		prevHoverGridRow := lb.hoverGridRow
 		if !isValid || TheApp.SystemPlatform().IsMobile() { // (no hover for touch)
-			lb.hoverRow = -1
+			lb.hoverGridRow = -1
 			lb.Styles.Cursor = lb.normalCursor
 		} else {
-			lb.hoverRow = row
+			lb.hoverGridRow = row
 			lb.Styles.Cursor = cursors.Pointer
 		}
 		lb.currentCursor = lb.Styles.Cursor
-		if lb.hoverRow != prevHoverRow {
+		if lb.hoverGridRow != prevHoverGridRow {
 			lb.NeedsRender()
 		}
 	})
@@ -358,7 +371,7 @@ func (lb *ListBase) Init() {
 		if !isValid {
 			return
 		}
-		if lb.lastClick != row+lb.StartIndex {
+		if lb.lastClick != row+lb.StartSliceRow {
 			lb.ListGrid.Send(events.Click, e)
 			e.SetHandled()
 		}
@@ -378,22 +391,22 @@ func (lb *ListBase) Init() {
 		if lb.SelectedValue != nil {
 			idx, ok := sliceIndexByValue(lb.Slice, lb.SelectedValue)
 			if ok {
-				lb.SelectedIndex = idx
-				scrollTo = lb.SelectedIndex
+				lb.selectedSliceRow = lb.SliceRow(idx)
+				scrollTo = lb.selectedSliceRow
 			}
 			lb.SelectedValue = nil
 			lb.InitSelectedIndex = -1
 		} else if lb.InitSelectedIndex >= 0 {
-			lb.SelectedIndex = lb.InitSelectedIndex
+			lb.selectedSliceRow = lb.SliceRow(lb.InitSelectedIndex)
 			lb.InitSelectedIndex = -1
-			scrollTo = lb.SelectedIndex
+			scrollTo = lb.selectedSliceRow
 		}
 		if scrollTo >= 0 {
-			lb.ScrollToIndex(scrollTo)
+			lb.scrollToSliceRow(scrollTo)
 		}
 
 		lb.Updater(func() {
-			lb.UpdateStartIndex()
+			lb.UpdateStartSliceRow()
 		})
 
 		lb.MakeGrid(p, func(p *tree.Plan) {
@@ -404,11 +417,164 @@ func (lb *ListBase) Init() {
 	})
 }
 
-func (lb *ListBase) SliceIndex(i int) (si, vi int, invis bool) {
-	si = lb.StartIndex + i
-	vi = si
-	invis = si >= lb.SliceSize
+// GridSliceRow returns the slice row shown in the given grid row of
+// widgets, the index of its item in the slice (see [ListBase.SliceIndex]),
+// and whether the slice row is past the end, so that the grid row is
+// invisible.
+func (lb *ListBase) GridSliceRow(gridRow int) (sliceRow, idx int, invis bool) {
+	sliceRow = lb.StartSliceRow + gridRow
+	invis = sliceRow >= lb.SliceSize
+	idx = sliceRow
+	if !invis {
+		idx = lb.SliceIndex(sliceRow)
+	}
 	return
+}
+
+// SliceIndex returns the index in the slice of the item shown in the
+// given slice row, which is the row itself unless the rows are sorted,
+// as in a [Table], or -1 if the row is out of range. Slice rows are the
+// positions of the items as shown, all of them, of which the grid of
+// widgets shows those from [ListBase.StartSliceRow]; use this to get
+// the item of a slice row in the slice.
+func (lb *ListBase) SliceIndex(sliceRow int) int {
+	if sliceRow < 0 || sliceRow >= lb.SliceSize {
+		return -1
+	}
+	if lb.indexes == nil || sliceRow >= len(lb.indexes) {
+		return sliceRow
+	}
+	return lb.indexes[sliceRow]
+}
+
+// SliceRow returns the slice row in which the item with the given index
+// in the slice is shown, which is the index itself unless the rows are
+// sorted, as in a [Table], or -1 if the index is out of range. It is the
+// inverse of [ListBase.SliceIndex].
+func (lb *ListBase) SliceRow(idx int) int {
+	if idx < 0 || idx >= lb.SliceSize {
+		return -1
+	}
+	if lb.indexes == nil {
+		return idx
+	}
+	if len(lb.rowOfIndex) != len(lb.indexes) {
+		lb.rowOfIndex = make([]int, len(lb.indexes))
+		for row, i := range lb.indexes {
+			if i < len(lb.rowOfIndex) {
+				lb.rowOfIndex[i] = row
+			}
+		}
+	}
+	if idx >= len(lb.rowOfIndex) {
+		return idx
+	}
+	return lb.rowOfIndex[idx]
+}
+
+// SetIndexes sets the indexes in the slice of the items shown in each
+// slice row, as a [Table] does for sorting, or nil for the order of the
+// slice. It keeps the selection of the same items.
+func (lb *ListBase) SetIndexes(indexes []int) {
+	if indexes == nil && lb.indexes == nil {
+		return
+	}
+	sel := lb.SelectedIndex()
+	selected := lb.SelectedIndexes()
+	lb.indexes = indexes
+	lb.rowOfIndex = nil
+	lb.selectedSliceRow = lb.SliceRow(sel)
+	lb.selectedSliceRows = map[int]struct{}{}
+	for _, i := range selected {
+		if row := lb.SliceRow(i); row >= 0 {
+			lb.selectedSliceRows[row] = struct{}{}
+		}
+	}
+}
+
+// Indexes returns the indexes in the slice of the items shown in each slice row,
+// or nil if they are shown in the order of the slice (see
+// [ListBase.SetIndexes]).
+func (lb *ListBase) Indexes() []int {
+	return lb.indexes
+}
+
+// SelectedIndex returns the index in the slice of the current item,
+// or -1 if there is none.
+func (lb *ListBase) SelectedIndex() int {
+	return lb.SliceIndex(lb.selectedSliceRow)
+}
+
+// SelectedIndexes returns the indexes in the slice of the selected items,
+// in increasing order.
+func (lb *ListBase) SelectedIndexes() []int {
+	idxs := make([]int, 0, len(lb.selectedSliceRows))
+	for row := range lb.selectedSliceRows {
+		if i := lb.SliceIndex(row); i >= 0 {
+			idxs = append(idxs, i)
+		}
+	}
+	slices.Sort(idxs)
+	return idxs
+}
+
+// SelectIndex selects the item with the given index in the slice, adding
+// it to the selection, and makes it the current item ([ListBase.SelectedIndex]),
+// without sending events (see [ListBase.SelectIndexEvent]). Use
+// [ListBase.ResetSelection] first to select only it.
+func (lb *ListBase) SelectIndex(idx int) {
+	row := lb.SliceRow(idx)
+	if row < 0 {
+		return
+	}
+	lb.selectedSliceRow = row
+	lb.selectSliceRow(row)
+}
+
+// SelectIndexEvent selects the item with the given index in the slice
+// in the given selection mode, and sends the select event, as a click
+// on its row does.
+func (lb *ListBase) SelectIndexEvent(idx int, mode events.SelectModes) {
+	lb.selectSliceRowEvent(lb.SliceRow(idx), mode)
+}
+
+// ScrollToIndex scrolls the list to show the item with the given index
+// in the slice, returning whether it scrolled.
+func (lb *ListBase) ScrollToIndex(idx int) bool {
+	return lb.scrollToSliceRow(lb.SliceRow(idx))
+}
+
+// ScrollToIndexNoUpdate sets the start of the rows shown so that the item
+// with the given index in the slice is visible, and updates the scroll bar,
+// without updating the list, returning whether it changed.
+func (lb *ListBase) ScrollToIndexNoUpdate(idx int) bool {
+	return lb.scrollToSliceRowNoUpdate(lb.SliceRow(idx))
+}
+
+// IndexGrabFocus focuses the first focusable widget of the row of the
+// item with the given index in the slice, scrolling to it, and returns
+// that widget, or nil.
+func (lb *ListBase) IndexGrabFocus(idx int) *WidgetBase {
+	return lb.focusSliceRow(lb.SliceRow(idx))
+}
+
+// SliceRowSelection returns the slice row of the current item and the set
+// of selected slice rows, for widgets that extend [ListBase], as to keep them
+// when their content changes (see [ListBase.SetSliceRowSelection]).
+// Apps use [ListBase.SelectedIndex] and [ListBase.SelectedIndexes].
+func (lb *ListBase) SliceRowSelection() (row int, rows map[int]struct{}) {
+	return lb.selectedSliceRow, lb.selectedSliceRows
+}
+
+// SetSliceRowSelection sets the slice row of the current item and the set
+// of selected slice rows, without updating the list or sending events, for
+// widgets that extend [ListBase] (see [ListBase.SliceRowSelection]).
+func (lb *ListBase) SetSliceRowSelection(row int, rows map[int]struct{}) {
+	lb.selectedSliceRow = row
+	if rows == nil {
+		rows = map[int]struct{}{}
+	}
+	lb.selectedSliceRows = rows
 }
 
 // StyleValue performs additional value widget styling
@@ -431,12 +597,12 @@ func (lb *ListBase) AsListBase() *ListBase {
 func (lb *ListBase) SetSliceBase() {
 	lb.SelectMode = false
 	lb.MakeIter = 0
-	lb.StartIndex = 0
+	lb.StartSliceRow = 0
 	lb.VisibleRows = lb.MinRows
 	if !lb.IsReadOnly() {
-		lb.SelectedIndex = -1
+		lb.selectedSliceRow = -1
 	}
-	lb.ResetSelectedIndexes()
+	lb.resetSelectedRows()
 	lb.This.(Lister).UpdateMaxWidths()
 }
 
@@ -475,21 +641,21 @@ func (lb *ListBase) SetSlice(sl any) *ListBase {
 // whether the index is in slice range, for given event position.
 func (lb *ListBase) rowFromEventPos(e events.Event) (row, idx int, isValid bool) {
 	lg := lb.ListGrid
-	row, _, isValid = lg.indexFromPixel(e.Pos())
+	row, _, isValid = lg.gridRowFromPixel(e.Pos())
 	if !isValid {
 		return
 	}
-	idx = row + lb.StartIndex
+	idx = row + lb.StartSliceRow
 	if row < 0 || idx >= lb.SliceSize {
 		isValid = false
 	}
 	return
 }
 
-// IndexFromEvent returns the index of the item under the position of the
+// SliceRowFromEvent returns the index of the item under the position of the
 // given event, as for a drop of something onto an item, and whether there
 // is an item there.
-func (lb *ListBase) IndexFromEvent(e events.Event) (int, bool) {
+func (lb *ListBase) SliceRowFromEvent(e events.Event) (int, bool) {
 	_, idx, ok := lb.rowFromEventPos(e)
 	return idx, ok
 }
@@ -504,7 +670,7 @@ func (lb *ListBase) clickSelectEvent(e events.Event) bool {
 	if !isValid {
 		e.SetHandled()
 	} else {
-		lb.updateSelectRow(row, e.SelectMode())
+		lb.updateSelectGridRow(row, e.SelectMode())
 	}
 	return isValid
 }
@@ -515,12 +681,12 @@ func (lb *ListBase) clickSelectEvent(e events.Event) bool {
 func (lb *ListBase) BindSelect(val *int) *ListBase {
 	lb.SetReadOnly(true)
 	lb.OnSelect(func(e events.Event) {
-		*val = lb.SelectedIndex
+		*val = lb.SelectedIndex()
 		lb.SendChange(e)
 	})
 	lb.OnDoubleClick(func(e events.Event) {
 		if lb.clickSelectEvent(e) {
-			*val = lb.SelectedIndex
+			*val = lb.SelectedIndex()
 			lb.Scene.sendKey(keymap.Accept, e) // activate OK button
 			if lb.Scene.Stage.Type == DialogStage {
 				lb.Scene.Close() // also directly close dialog for value dialogs without OK button
@@ -546,11 +712,12 @@ func (lb *ListBase) UpdateMaxWidths() {
 }
 
 // sliceElementValue returns an underlying non-pointer [reflect.Value]
-// of slice element at given index or ElementValue if out of range.
-func (lb *ListBase) sliceElementValue(si int) reflect.Value {
+// of the slice element at the given index, or ElementValue if out
+// of range.
+func (lb *ListBase) sliceElementValue(idx int) reflect.Value {
 	var val reflect.Value
-	if si < lb.SliceSize {
-		elem := lb.sliceUnderlying.Index(si)
+	if idx >= 0 && idx < lb.SliceSize {
+		elem := lb.sliceUnderlying.Index(idx)
 		val = reflectx.Underlying(elem) // deal with pointer lists
 		if !val.CanAddr() {
 			// the value in an interface, as in a []any, which is
@@ -598,7 +765,7 @@ func (lb *ListBase) MakeGrid(p *tree.Plan, maker func(p *tree.Plan)) {
 		})
 		oc := func(e events.Event) {
 			lb.focusReadOnly()
-			row, _, isValid := w.indexFromPixel(e.Pos())
+			row, _, isValid := w.gridRowFromPixel(e.Pos())
 			if !isValid {
 				return
 			}
@@ -607,22 +774,22 @@ func (lb *ListBase) MakeGrid(p *tree.Plan, maker func(p *tree.Plan)) {
 				mode = events.ExtendOne
 			}
 			if !lb.IsReadOnly() && (mode == events.ExtendOne || mode == events.ExtendContinuous) {
-				lb.clickSelectRow(row, mode) // (see MakeValue)
+				lb.clickSelectGridRow(row, mode) // (see MakeValue)
 				return
 			}
-			lb.updateSelectRow(row, e.SelectMode())
-			lb.lastClick = row + lb.StartIndex
+			lb.updateSelectGridRow(row, e.SelectMode())
+			lb.lastClick = row + lb.StartSliceRow
 		}
 		w.OnClick(oc)
 		w.On(events.MouseDown, func(e events.Event) {
 			// value widgets such as text fields handle the clicks into them
-			// (the context menu selects for a right click, see contextSelectRow);
+			// (the context menu selects for a right click, see contextSelectGridRow);
 			// on mobile, a press can start a scroll, and a tap selects as a click
 			if lb.IsReadOnly() || lb.SelectMode || e.SelectMode() != events.SelectOne || e.MouseButton() != events.Left || TheApp.SystemPlatform().IsMobile() {
 				return
 			}
-			if row, _, isValid := w.indexFromPixel(e.Pos()); isValid {
-				lb.selectIndexQuiet(row + lb.StartIndex)
+			if row, _, isValid := w.gridRowFromPixel(e.Pos()); isValid {
+				lb.selectSliceRowQuiet(row + lb.StartSliceRow)
 			}
 		})
 		w.On(events.MouseUp, func(e events.Event) {
@@ -634,16 +801,16 @@ func (lb *ListBase) MakeGrid(p *tree.Plan, maker func(p *tree.Plan)) {
 			if em := lb.Events(); em == nil || !tree.IsNil(em.slide) {
 				return
 			}
-			if row, _, isValid := w.indexFromPixel(e.Pos()); isValid {
-				lb.selectIndexQuiet(row + lb.StartIndex)
+			if row, _, isValid := w.gridRowFromPixel(e.Pos()); isValid {
+				lb.selectSliceRowQuiet(row + lb.StartSliceRow)
 			}
 		})
 		w.On(events.ContextMenu, func(e events.Event) {
 			// we must select the row on right click so that the context menu
 			// corresponds to the right row
 			lb.focusReadOnly()
-			if row, _, isValid := w.indexFromPixel(e.Pos()); isValid {
-				lb.contextSelectRow(row)
+			if row, _, isValid := w.gridRowFromPixel(e.Pos()); isValid {
+				lb.contextSelectGridRow(row)
 			}
 			lb.HandleEvent(e)
 		})
@@ -666,7 +833,10 @@ func (lb *ListBase) MakeValue(w Value, i int) {
 			s.SetReadOnly(true)
 		}
 		row, col := lb.widgetIndex(w)
-		row += lb.StartIndex
+		row += lb.StartSliceRow
+		if row < lb.SliceSize {
+			row = lb.SliceIndex(row)
+		}
 		ls.StyleValue(w, s, row, col)
 		if row < lb.SliceSize {
 			ls.StyleRow(w, row, col)
@@ -676,8 +846,8 @@ func (lb *ListBase) MakeValue(w Value, i int) {
 		e.SetHandled()
 		lb.focusReadOnly()
 		row, _ := lb.widgetIndex(w)
-		lb.updateSelectRow(row, e.SelectMode())
-		lb.lastClick = row + lb.StartIndex
+		lb.updateSelectGridRow(row, e.SelectMode())
+		lb.lastClick = row + lb.StartSliceRow
 	})
 	wb.OnClick(func(e events.Event) {
 		// a click with Shift or Command (Control), or any click in the
@@ -696,7 +866,7 @@ func (lb *ListBase) MakeValue(w Value, i int) {
 		}
 		e.SetHandled()
 		row, _ := lb.widgetIndex(w)
-		lb.clickSelectRow(row, mode)
+		lb.clickSelectGridRow(row, mode)
 	})
 	wb.OnDoubleClick(lb.HandleEvent)
 	wb.On(events.ContextMenu, lb.HandleEvent)
@@ -704,7 +874,7 @@ func (lb *ListBase) MakeValue(w Value, i int) {
 		// we must select the row for context menu actions
 		lb.focusReadOnly()
 		row, _ := lb.widgetIndex(w)
-		lb.contextSelectRow(row)
+		lb.contextSelectGridRow(row)
 	})
 	if !lb.IsReadOnly() {
 		wb.OnInput(lb.HandleEvent)
@@ -722,7 +892,7 @@ func (lb *ListBase) focusReadOnly() {
 
 func (lb *ListBase) MakeRow(p *tree.Plan, i int) {
 	ls := lb.This.(Lister)
-	si, vi, invis := ls.SliceIndex(i)
+	si, vi, invis := ls.GridSliceRow(i)
 	itxt := strconv.Itoa(i)
 	val := lb.sliceElementValue(vi)
 
@@ -742,7 +912,7 @@ func (lb *ListBase) MakeRow(p *tree.Plan, i int) {
 			wb.OnChange(func(e events.Event) {
 				lb.This.(Lister).UpdateMaxWidths()
 				lb.SendChange(e)
-				_, vi, _ := ls.SliceIndex(i)
+				_, vi, _ := ls.GridSliceRow(i)
 				if valueVariant(lb.sliceElementValue(vi), "") != variant {
 					lb.Update()
 				}
@@ -750,7 +920,7 @@ func (lb *ListBase) MakeRow(p *tree.Plan, i int) {
 		}
 		wb.Updater(func() {
 			wb := w.AsWidget()
-			_, vi, invis := ls.SliceIndex(i)
+			_, vi, invis := ls.GridSliceRow(i)
 			val := lb.sliceElementValue(vi)
 			Bind(val.Addr().Interface(), w)
 			wb.SetReadOnly(lb.IsReadOnly())
@@ -784,7 +954,7 @@ func (lb *ListBase) MakeGridIndex(p *tree.Plan, i, si int, itxt string, invis bo
 		})
 		w.OnSelect(func(e events.Event) {
 			e.SetHandled()
-			lb.updateSelectRow(i, e.SelectMode())
+			lb.updateSelectGridRow(i, e.SelectMode())
 			lb.lastClick = si
 		})
 		w.OnDoubleClick(lb.HandleEvent)
@@ -804,8 +974,8 @@ func (lb *ListBase) MakeGridIndex(p *tree.Plan, i, si int, itxt string, invis bo
 			})
 		}
 		w.Updater(func() {
-			si, _, invis := ls.SliceIndex(i)
-			sitxt := strconv.Itoa(si)
+			si, _, invis := ls.GridSliceRow(i)
+			sitxt := strconv.Itoa(lb.SliceIndex(si)) // (-1 if invisible)
 			w.SetText(sitxt)
 			w.SetReadOnly(lb.IsReadOnly())
 			w.SetState(!invis, states.Displayable)
@@ -854,15 +1024,15 @@ func (lb *ListBase) shownRows() int {
 	return max(lb.VisibleRows-1, 1)
 }
 
-// UpdateStartIndex updates StartIndex to fit current view
-func (lb *ListBase) UpdateStartIndex() {
+// UpdateStartSliceRow updates StartSliceRow to fit current view
+func (lb *ListBase) UpdateStartSliceRow() {
 	sz := lb.This.(Lister).UpdateSliceSize()
 	if sz > lb.shownRows() {
 		lastSt := sz - lb.shownRows()
-		lb.StartIndex = min(lastSt, lb.StartIndex)
-		lb.StartIndex = max(0, lb.StartIndex)
+		lb.StartSliceRow = min(lastSt, lb.StartSliceRow)
+		lb.StartSliceRow = max(0, lb.StartSliceRow)
 	} else {
-		lb.StartIndex = 0
+		lb.StartSliceRow = 0
 	}
 }
 
@@ -872,56 +1042,99 @@ func (lb *ListBase) updateScroll() {
 	if lg == nil {
 		return
 	}
-	lg.updateScroll(lb.StartIndex)
+	lg.updateScroll(lb.StartSliceRow)
 }
 
-// newAtRow inserts a new blank element at the given display row.
-func (lb *ListBase) newAtRow(row int) {
-	lb.This.(Lister).NewAt(lb.StartIndex + row)
-}
-
-// NewAt inserts a new blank element at the given index in the slice.
-// -1 indicates to insert the element at the end.
+// NewAt inserts a new blank element at the given index in the slice,
+// and selects it. -1 indicates to insert the element at the end.
 func (lb *ListBase) NewAt(idx int) {
 	if lb.isArray || lb.noNew {
 		return
 	}
-
-	lb.NewAtSelect(idx)
-	reflectx.SliceNewAt(lb.Slice, idx)
-	if idx < 0 {
+	if idx < 0 || idx > lb.SliceSize {
 		idx = lb.SliceSize
 	}
-
-	lb.This.(Lister).UpdateSliceSize()
+	reflectx.SliceNewAt(lb.Slice, idx)
+	lb.sliceChanged(func(i int) int {
+		if i >= idx {
+			return i + 1
+		}
+		return i
+	})
 	lb.SelectIndexEvent(idx, events.SelectOne)
 	lb.UpdateChange()
 	lb.IndexGrabFocus(idx)
 }
 
-// deleteAtRow deletes the element at the given display row.
-func (lb *ListBase) deleteAtRow(row int) {
-	lb.This.(Lister).DeleteAt(lb.StartIndex + row)
+// sliceIndexOrEnd returns the index in the slice of the item in the given
+// slice row, or the size of the slice if the row is past the end, as for
+// inserting before the item in the row.
+func (lb *ListBase) sliceIndexOrEnd(row int) int {
+	if row < 0 || row >= lb.SliceSize {
+		return lb.SliceSize
+	}
+	return lb.SliceIndex(row)
+}
+
+// sliceChanged updates the size of the slice and the indexes of its rows
+// after elements are inserted or deleted, keeping the selection of the
+// same items, whose new indexes are given by the given function from
+// their old ones (-1 for a deleted item), if it is not nil.
+func (lb *ListBase) sliceChanged(newIndex func(i int) int) {
+	var sel []int
+	cur := -1
+	if newIndex != nil { // with the old indexes and size
+		sel = lb.SelectedIndexes()
+		if c := lb.SelectedIndex(); c >= 0 {
+			cur = newIndex(c)
+		}
+	}
+	lb.sliceUnderlying = reflectx.Underlying(reflect.ValueOf(lb.Slice))
+	lb.This.(Lister).UpdateSliceSize()
+	lb.indexes = nil
+	lb.rowOfIndex = nil
+	if is, ok := lb.This.(indexSorter); ok {
+		lb.indexes = is.sortIndexes()
+	}
+	if newIndex == nil {
+		return
+	}
+	lb.selectedSliceRow = lb.SliceRow(cur)
+	lb.selectedSliceRows = map[int]struct{}{}
+	for _, i := range sel {
+		if row := lb.SliceRow(newIndex(i)); row >= 0 {
+			lb.selectedSliceRows[row] = struct{}{}
+		}
+	}
+}
+
+// indexSorter is implemented by lists that sort their rows, as [Table].
+type indexSorter interface {
+	// sortIndexes returns the indexes in the slice of the items in
+	// each row, as sorted, or nil if they are not sorted.
+	sortIndexes() []int
 }
 
 // NewAtSelect updates the selected rows based on
-// inserting a new element at the given index.
+// inserting a new element at the given index, for lists
+// whose rows are not sorted.
 func (lb *ListBase) NewAtSelect(i int) {
-	sl := lb.SelectedIndexesList(reflectx.Ascending)
-	lb.ResetSelectedIndexes()
+	sl := lb.selectedSliceRowsList(reflectx.Ascending)
+	lb.resetSelectedRows()
 	for _, ix := range sl {
 		if ix >= i {
 			ix++
 		}
-		lb.SelectedIndexes[ix] = struct{}{}
+		lb.selectedSliceRows[ix] = struct{}{}
 	}
 }
 
 // DeleteAtSelect updates the selected rows based on
-// deleting the element at the given index.
+// deleting the element at the given index, for lists
+// whose rows are not sorted.
 func (lb *ListBase) DeleteAtSelect(i int) {
-	sl := lb.SelectedIndexesList(reflectx.Descending)
-	lb.ResetSelectedIndexes()
+	sl := lb.selectedSliceRowsList(reflectx.Descending)
+	lb.resetSelectedRows()
 	for _, ix := range sl {
 		switch {
 		case ix == i:
@@ -929,7 +1142,7 @@ func (lb *ListBase) DeleteAtSelect(i int) {
 		case ix > i:
 			ix--
 		}
-		lb.SelectedIndexes[ix] = struct{}{}
+		lb.selectedSliceRows[ix] = struct{}{}
 	}
 }
 
@@ -941,9 +1154,16 @@ func (lb *ListBase) DeleteAt(i int) {
 	if i < 0 || i >= lb.SliceSize {
 		return
 	}
-	lb.DeleteAtSelect(i)
 	reflectx.SliceDeleteAt(lb.Slice, i)
-	lb.This.(Lister).UpdateSliceSize()
+	lb.sliceChanged(func(j int) int {
+		switch {
+		case j == i:
+			return -1
+		case j > i:
+			return j - 1
+		}
+		return j
+	})
 	lb.UpdateChange()
 }
 
@@ -978,17 +1198,17 @@ func (lb *ListBase) sliceValue(idx int) any {
 	return vali
 }
 
-// IsRowInBounds returns true if disp row is in bounds
-func (lb *ListBase) IsRowInBounds(row int) bool {
+// IsGridRowInBounds returns true if disp row is in bounds
+func (lb *ListBase) IsGridRowInBounds(row int) bool {
 	return row >= 0 && row < lb.VisibleRows
 }
 
-// rowFirstWidget returns the first widget for given row (could be index or
+// gridRowFirstWidget returns the first widget for given row (could be index or
 // not) -- false if out of range
-func (lb *ListBase) rowFirstWidget(row int) (*WidgetBase, bool) {
+func (lb *ListBase) gridRowFirstWidget(row int) (*WidgetBase, bool) {
 	// (the first widget of a row is its value without indexes:
 	// see RowWidgetNs)
-	if !lb.IsRowInBounds(row) {
+	if !lb.IsGridRowInBounds(row) {
 		return nil, false
 	}
 	nWidgPerRow, _ := lb.This.(Lister).RowWidgetNs()
@@ -997,11 +1217,11 @@ func (lb *ListBase) rowFirstWidget(row int) (*WidgetBase, bool) {
 	return w, true
 }
 
-// RowGrabFocus grabs the focus for the first focusable widget
+// GridRowGrabFocus grabs the focus for the first focusable widget
 // in given row.  returns that element or nil if not successful
 // note: grid must have already rendered for focus to be grabbed!
-func (lb *ListBase) RowGrabFocus(row int) *WidgetBase {
-	if !lb.IsRowInBounds(row) || lb.InFocusGrab { // range check
+func (lb *ListBase) GridRowGrabFocus(row int) *WidgetBase {
+	if !lb.IsGridRowInBounds(row) || lb.InFocusGrab { // range check
 		return nil
 	}
 	nWidgPerRow, idxOff := lb.This.(Lister).RowWidgetNs()
@@ -1017,18 +1237,18 @@ func (lb *ListBase) RowGrabFocus(row int) *WidgetBase {
 	return w
 }
 
-// IndexGrabFocus grabs the focus for the first focusable widget
+// focusSliceRow grabs the focus for the first focusable widget
 // in given idx.  returns that element or nil if not successful.
-func (lb *ListBase) IndexGrabFocus(idx int) *WidgetBase {
-	lb.ScrollToIndex(idx)
-	return lb.This.(Lister).RowGrabFocus(idx - lb.StartIndex)
+func (lb *ListBase) focusSliceRow(idx int) *WidgetBase {
+	lb.scrollToSliceRow(idx)
+	return lb.This.(Lister).GridRowGrabFocus(idx - lb.StartSliceRow)
 }
 
-// indexPos returns center of window position of index label for idx (ContextMenuPos)
-func (lb *ListBase) indexPos(idx int) image.Point {
-	row := min(max(idx-lb.StartIndex, 0), lb.VisibleRows-1)
+// sliceRowPos returns center of window position of index label for idx (ContextMenuPos)
+func (lb *ListBase) sliceRowPos(idx int) image.Point {
+	row := min(max(idx-lb.StartSliceRow, 0), lb.VisibleRows-1)
 	var pos image.Point
-	w, ok := lb.rowFirstWidget(row)
+	w, ok := lb.gridRowFirstWidget(row)
 	if ok {
 		pos = w.ContextMenuPos(nil)
 	}
@@ -1039,7 +1259,7 @@ func (lb *ListBase) indexPos(idx int) image.Point {
 func (lb *ListBase) rowFromPos(posY int) (int, bool) {
 	// todo: could optimize search to approx loc, and search up / down from there
 	for rw := 0; rw < lb.VisibleRows; rw++ {
-		w, ok := lb.rowFirstWidget(rw)
+		w, ok := lb.gridRowFirstWidget(rw)
 		if ok {
 			if w.Geom.TotalBBox.Min.Y < posY && posY < w.Geom.TotalBBox.Max.Y {
 				return rw, true
@@ -1049,54 +1269,54 @@ func (lb *ListBase) rowFromPos(posY int) (int, bool) {
 	return -1, false
 }
 
-// indexFromPos returns the idx that contains given vertical position, false if not found
-func (lb *ListBase) indexFromPos(posY int) (int, bool) {
+// sliceRowFromPos returns the idx that contains given vertical position, false if not found
+func (lb *ListBase) sliceRowFromPos(posY int) (int, bool) {
 	row, ok := lb.rowFromPos(posY)
 	if !ok {
 		return -1, false
 	}
-	return row + lb.StartIndex, true
+	return row + lb.StartSliceRow, true
 }
 
-// ScrollToIndexNoUpdate ensures that given slice idx is visible
+// scrollToSliceRowNoUpdate ensures that given slice idx is visible
 // by scrolling display as needed.
 // This version does not update the slicegrid.
-// Just computes the StartIndex and updates the scrollbar
-func (lb *ListBase) ScrollToIndexNoUpdate(idx int) bool {
-	if !lb.startIndexToShow(idx) {
+// Just computes the StartSliceRow and updates the scrollbar
+func (lb *ListBase) scrollToSliceRowNoUpdate(idx int) bool {
+	if !lb.startSliceRowToShow(idx) {
 		return false
 	}
 	lb.updateScroll()
 	return true
 }
 
-// startIndexToShow sets the [ListBase.StartIndex] so that the given slice
+// startSliceRowToShow sets the [ListBase.StartSliceRow] so that the given slice
 // index is visible, returning whether it changed, without setting the
 // scroll bar, as when the rows change in size, before the layout in
 // which they do.
-func (lb *ListBase) startIndexToShow(idx int) bool {
+func (lb *ListBase) startSliceRowToShow(idx int) bool {
 	if lb.VisibleRows == 0 {
 		return false
 	}
-	if idx < lb.StartIndex {
-		lb.StartIndex = max(0, idx)
+	if idx < lb.StartSliceRow {
+		lb.StartSliceRow = max(0, idx)
 		return true
 	}
-	if idx >= lb.StartIndex+(lb.shownRows()-1) {
+	if idx >= lb.StartSliceRow+(lb.shownRows()-1) {
 		// not past the last start, from which the rows reach the end,
 		// as the scroll bar does not go further (see [ListGrid.updateScroll])
-		lb.StartIndex = idx - (lb.shownRows() - 4)
-		lb.StartIndex = min(lb.StartIndex, lb.SliceSize-lb.shownRows())
-		lb.StartIndex = max(0, lb.StartIndex)
+		lb.StartSliceRow = idx - (lb.shownRows() - 4)
+		lb.StartSliceRow = min(lb.StartSliceRow, lb.SliceSize-lb.shownRows())
+		lb.StartSliceRow = max(0, lb.StartSliceRow)
 		return true
 	}
 	return false
 }
 
-// ScrollToIndex ensures that given slice idx is visible
+// scrollToSliceRow ensures that given slice idx is visible
 // by scrolling display as needed.
-func (lb *ListBase) ScrollToIndex(idx int) bool {
-	update := lb.ScrollToIndexNoUpdate(idx)
+func (lb *ListBase) scrollToSliceRow(idx int) bool {
+	update := lb.scrollToSliceRowNoUpdate(idx)
 	if update {
 		lb.Update()
 	}
@@ -1120,13 +1340,13 @@ func sliceIndexByValue(slc any, fldVal any) (int, bool) {
 // moveDown moves the selection down to next row, using given select mode
 // (from keyboard modifiers) -- returns newly selected row or -1 if failed
 func (lb *ListBase) moveDown(selMode events.SelectModes) int {
-	if lb.SelectedIndex >= lb.SliceSize-1 {
-		lb.SelectedIndex = lb.SliceSize - 1
+	if lb.selectedSliceRow >= lb.SliceSize-1 {
+		lb.selectedSliceRow = lb.SliceSize - 1
 		return -1
 	}
-	lb.SelectedIndex++
-	lb.SelectIndexEvent(lb.SelectedIndex, selMode)
-	return lb.SelectedIndex
+	lb.selectedSliceRow++
+	lb.selectSliceRowEvent(lb.selectedSliceRow, selMode)
+	return lb.selectedSliceRow
 }
 
 // moveDownEvent moves the selection down to next row, using given select
@@ -1135,7 +1355,7 @@ func (lb *ListBase) moveDown(selMode events.SelectModes) int {
 func (lb *ListBase) moveDownEvent(selMode events.SelectModes) int {
 	nidx := lb.moveDown(selMode)
 	if nidx >= 0 {
-		lb.ScrollToIndex(nidx)
+		lb.scrollToSliceRow(nidx)
 		lb.Send(events.Select) // todo: need to do this for the item?
 	}
 	return nidx
@@ -1144,16 +1364,16 @@ func (lb *ListBase) moveDownEvent(selMode events.SelectModes) int {
 // moveUp moves the selection up to previous idx, using given select mode
 // (from keyboard modifiers) -- returns newly selected idx or -1 if failed
 func (lb *ListBase) moveUp(selMode events.SelectModes) int {
-	if lb.SelectedIndex < 0 {
-		lb.SelectedIndex = lb.lastClick
+	if lb.selectedSliceRow < 0 {
+		lb.selectedSliceRow = lb.lastClick
 	}
-	if lb.SelectedIndex <= 0 {
-		lb.SelectedIndex = 0
+	if lb.selectedSliceRow <= 0 {
+		lb.selectedSliceRow = 0
 		return -1
 	}
-	lb.SelectedIndex--
-	lb.SelectIndexEvent(lb.SelectedIndex, selMode)
-	return lb.SelectedIndex
+	lb.selectedSliceRow--
+	lb.selectSliceRowEvent(lb.selectedSliceRow, selMode)
+	return lb.selectedSliceRow
 }
 
 // moveUpEvent moves the selection up to previous idx, using given select
@@ -1161,7 +1381,7 @@ func (lb *ListBase) moveUp(selMode events.SelectModes) int {
 func (lb *ListBase) moveUpEvent(selMode events.SelectModes) int {
 	nidx := lb.moveUp(selMode)
 	if nidx >= 0 {
-		lb.ScrollToIndex(nidx)
+		lb.scrollToSliceRow(nidx)
 		lb.Send(events.Select)
 	}
 	return nidx
@@ -1170,14 +1390,14 @@ func (lb *ListBase) moveUpEvent(selMode events.SelectModes) int {
 // movePageDown moves the selection down to next page, using given select mode
 // (from keyboard modifiers) -- returns newly selected idx or -1 if failed
 func (lb *ListBase) movePageDown(selMode events.SelectModes) int {
-	if lb.SelectedIndex >= lb.SliceSize-1 {
-		lb.SelectedIndex = lb.SliceSize - 1
+	if lb.selectedSliceRow >= lb.SliceSize-1 {
+		lb.selectedSliceRow = lb.SliceSize - 1
 		return -1
 	}
-	lb.SelectedIndex += lb.shownRows()
-	lb.SelectedIndex = min(lb.SelectedIndex, lb.SliceSize-1)
-	lb.SelectIndexEvent(lb.SelectedIndex, selMode)
-	return lb.SelectedIndex
+	lb.selectedSliceRow += lb.shownRows()
+	lb.selectedSliceRow = min(lb.selectedSliceRow, lb.SliceSize-1)
+	lb.selectSliceRowEvent(lb.selectedSliceRow, selMode)
+	return lb.selectedSliceRow
 }
 
 // movePageDownEvent moves the selection down to next page, using given select
@@ -1185,7 +1405,7 @@ func (lb *ListBase) movePageDown(selMode events.SelectModes) int {
 func (lb *ListBase) movePageDownEvent(selMode events.SelectModes) int {
 	nidx := lb.movePageDown(selMode)
 	if nidx >= 0 {
-		lb.ScrollToIndex(nidx)
+		lb.scrollToSliceRow(nidx)
 		lb.Send(events.Select)
 	}
 	return nidx
@@ -1194,14 +1414,14 @@ func (lb *ListBase) movePageDownEvent(selMode events.SelectModes) int {
 // movePageUp moves the selection up to previous page, using given select mode
 // (from keyboard modifiers) -- returns newly selected idx or -1 if failed
 func (lb *ListBase) movePageUp(selMode events.SelectModes) int {
-	if lb.SelectedIndex <= 0 {
-		lb.SelectedIndex = 0
+	if lb.selectedSliceRow <= 0 {
+		lb.selectedSliceRow = 0
 		return -1
 	}
-	lb.SelectedIndex -= lb.shownRows()
-	lb.SelectedIndex = max(0, lb.SelectedIndex)
-	lb.SelectIndexEvent(lb.SelectedIndex, selMode)
-	return lb.SelectedIndex
+	lb.selectedSliceRow -= lb.shownRows()
+	lb.selectedSliceRow = max(0, lb.selectedSliceRow)
+	lb.selectSliceRowEvent(lb.selectedSliceRow, selMode)
+	return lb.selectedSliceRow
 }
 
 // movePageUpEvent moves the selection up to previous page, using given select
@@ -1209,7 +1429,7 @@ func (lb *ListBase) movePageUp(selMode events.SelectModes) int {
 func (lb *ListBase) movePageUpEvent(selMode events.SelectModes) int {
 	nidx := lb.movePageUp(selMode)
 	if nidx >= 0 {
-		lb.ScrollToIndex(nidx)
+		lb.scrollToSliceRow(nidx)
 		lb.Send(events.Select)
 	}
 	return nidx
@@ -1218,96 +1438,96 @@ func (lb *ListBase) movePageUpEvent(selMode events.SelectModes) int {
 ////////  Selection: user operates on the index labels
 
 // updateSelectRow updates the selection for the given row
-func (lb *ListBase) updateSelectRow(row int, selMode events.SelectModes) {
-	idx := row + lb.StartIndex
+func (lb *ListBase) updateSelectGridRow(row int, selMode events.SelectModes) {
+	idx := row + lb.StartSliceRow
 	if row < 0 || idx >= lb.SliceSize {
 		return
 	}
-	sel := !lb.indexIsSelected(idx)
-	lb.updateSelectIndex(idx, sel, selMode)
+	sel := !lb.sliceRowIsSelected(idx)
+	lb.updateSelectSliceRow(idx, sel, selMode)
 }
 
-// updateSelectIndex updates the selection for the given index
-func (lb *ListBase) updateSelectIndex(idx int, sel bool, selMode events.SelectModes) {
+// updateSelectSliceRow updates the selection for the given index
+func (lb *ListBase) updateSelectSliceRow(idx int, sel bool, selMode events.SelectModes) {
 	if lb.IsReadOnly() && !lb.ReadOnlyMultiSelect {
-		lb.unselectAllIndexes()
-		if sel || lb.SelectedIndex == idx {
-			lb.SelectedIndex = idx
-			lb.SelectIndex(idx)
+		lb.unselectAll()
+		if sel || lb.selectedSliceRow == idx {
+			lb.selectedSliceRow = idx
+			lb.selectSliceRow(idx)
 		}
 		lb.Send(events.Select)
 		lb.Restyle()
 	} else {
-		lb.SelectIndexEvent(idx, selMode)
+		lb.selectSliceRowEvent(idx, selMode)
 	}
 }
 
-// clickSelectRow updates the selection for a click on the given row in the
+// clickSelectGridRow updates the selection for a click on the given row in the
 // given mode: [events.ExtendOne] toggles its selection, and
 // [events.ExtendContinuous] selects the rows from the one last clicked to
-// it. Unlike [ListBase.SelectIndexEvent], the focus does not move to the
+// it. Unlike [ListBase.selectSliceRowEvent], the focus does not move to the
 // row, as to a text field in it, which would show the keyboard on mobile.
-func (lb *ListBase) clickSelectRow(row int, mode events.SelectModes) {
-	idx := row + lb.StartIndex
+func (lb *ListBase) clickSelectGridRow(row int, mode events.SelectModes) {
+	idx := row + lb.StartSliceRow
 	if row < 0 || idx >= lb.SliceSize {
 		return
 	}
 	switch mode {
 	case events.ExtendOne:
-		if lb.indexIsSelected(idx) {
-			lb.unselectIndex(idx)
-			if lb.SelectedIndex == idx {
-				lb.SelectedIndex = -1
-				for i := range lb.SelectedIndexes {
-					lb.SelectedIndex = max(lb.SelectedIndex, i)
+		if lb.sliceRowIsSelected(idx) {
+			lb.unselectSliceRow(idx)
+			if lb.selectedSliceRow == idx {
+				lb.selectedSliceRow = -1
+				for i := range lb.selectedSliceRows {
+					lb.selectedSliceRow = max(lb.selectedSliceRow, i)
 				}
 			}
 		} else {
-			lb.SelectIndex(idx)
-			lb.SelectedIndex = idx
+			lb.selectSliceRow(idx)
+			lb.selectedSliceRow = idx
 		}
 		lb.lastClick = idx
 	case events.ExtendContinuous:
 		from := lb.lastClick
 		if from < 0 || from >= lb.SliceSize {
-			from = max(lb.SelectedIndex, idx)
+			from = max(lb.selectedSliceRow, idx)
 		}
 		for i := min(from, idx); i <= max(from, idx); i++ {
-			lb.SelectIndex(i)
+			lb.selectSliceRow(i)
 		}
-		lb.SelectedIndex = idx
+		lb.selectedSliceRow = idx
 	}
 	lb.Send(events.Select)
 	lb.Restyle()
 }
 
-// contextSelectRow selects the given row for a context menu on it: only
+// contextSelectGridRow selects the given row for a context menu on it: only
 // it, unless it is already selected, in which case the selection, as of
 // several rows, is kept (as in file managers), with the row as the
-// [ListBase.SelectedIndex], so that the context menu applies to all of them.
-func (lb *ListBase) contextSelectRow(row int) {
-	idx := row + lb.StartIndex
+// [ListBase.selectedSliceRow], so that the context menu applies to all of them.
+func (lb *ListBase) contextSelectGridRow(row int) {
+	idx := row + lb.StartSliceRow
 	if row < 0 || idx >= lb.SliceSize {
 		return
 	}
 	lb.lastClick = idx
-	if lb.indexIsSelected(idx) {
-		lb.SelectedIndex = idx
+	if lb.sliceRowIsSelected(idx) {
+		lb.selectedSliceRow = idx
 		return
 	}
-	lb.updateSelectIndex(idx, true, events.SelectOne)
+	lb.updateSelectSliceRow(idx, true, events.SelectOne)
 }
 
-// selectIndexQuiet selects only the given slice index, if it is not
+// selectSliceRowQuiet selects only the given slice index, if it is not
 // already the selected one, without moving the focus, which is on that
 // row or is going there, as for a click into a row.
-func (lb *ListBase) selectIndexQuiet(idx int) {
-	if idx < 0 || idx >= lb.SliceSize || (idx == lb.SelectedIndex && len(lb.SelectedIndexes) == 1 && lb.indexIsSelected(idx)) {
+func (lb *ListBase) selectSliceRowQuiet(idx int) {
+	if idx < 0 || idx >= lb.SliceSize || (idx == lb.selectedSliceRow && len(lb.selectedSliceRows) == 1 && lb.sliceRowIsSelected(idx)) {
 		return
 	}
-	lb.unselectAllIndexes()
-	lb.SelectedIndex = idx
-	lb.SelectIndex(idx)
+	lb.unselectAll()
+	lb.selectedSliceRow = idx
+	lb.selectSliceRow(idx)
 	lb.lastClick = idx
 	lb.Send(events.Select)
 	lb.Restyle()
@@ -1324,8 +1544,8 @@ func (lb *ListBase) selectFocusedRow() {
 		if n.Parent == lb.ListGrid.This {
 			// a focused row that is selected keeps a multiple selection,
 			// for the keys that act on it, such as copy.
-			if row, ok := n.Property(ListRowProperty).(int); ok && !lb.indexIsSelected(row+lb.StartIndex) {
-				lb.selectIndexQuiet(row + lb.StartIndex)
+			if row, ok := n.Property(ListRowProperty).(int); ok && !lb.sliceRowIsSelected(row+lb.StartSliceRow) {
+				lb.selectSliceRowQuiet(row + lb.StartSliceRow)
 			}
 			return
 		}
@@ -1335,45 +1555,60 @@ func (lb *ListBase) selectFocusedRow() {
 	}
 }
 
-// indexIsSelected returns the selected status of given slice index
-// SetDropIndex highlights the item at the given index as the target of
+// sliceRowIsSelected returns the selected status of given slice index
+// SetDropIndex highlights the item with the given index in the slice as
+// the target of a drop in progress, as for a folder that dragged files
+// would be dropped into, or no item for -1.
+func (lb *ListBase) SetDropIndex(idx int) {
+	lb.setDropSliceRow(lb.SliceRow(idx))
+}
+
+// setDropSliceRow highlights the item in the given slice row as the target of
 // a drop in progress, as for a folder that dragged files would be dropped
 // into, or no item for -1.
-func (lb *ListBase) SetDropIndex(idx int) {
-	if lb.dropIndex == idx {
+func (lb *ListBase) setDropSliceRow(idx int) {
+	if lb.dropSliceRow == idx {
 		return
 	}
-	lb.dropIndex = idx
+	lb.dropSliceRow = idx
 	lb.NeedsRender()
 }
 
 // rowBackgroundOf returns the background of the row of the given item, at
 // the given row of the grid.
 func (lg *ListGrid) rowBackgroundOf(ls *ListBase, si, row int) image.Image {
-	drop := si == ls.dropIndex
-	return lg.rowBackground(ls.indexIsSelected(si) || drop, si%2 == 1, row == ls.hoverRow || drop)
+	drop := si == ls.dropSliceRow
+	return lg.rowBackground(ls.sliceRowIsSelected(si) || drop, si%2 == 1, row == ls.hoverGridRow || drop)
 }
 
-func (lb *ListBase) indexIsSelected(idx int) bool {
+func (lb *ListBase) sliceRowIsSelected(idx int) bool {
 	if lb.IsReadOnly() && !lb.ReadOnlyMultiSelect {
-		return idx == lb.SelectedIndex
+		return idx == lb.selectedSliceRow
 	}
-	_, ok := lb.SelectedIndexes[idx]
+	_, ok := lb.selectedSliceRows[idx]
 	return ok
 }
 
-func (lb *ListBase) ResetSelectedIndexes() {
-	lb.SelectedIndexes = make(map[int]struct{})
+// ResetSelection unselects all of the items, with no current item, without
+// updating the list or sending events (see [ListBase.SelectIndex]).
+func (lb *ListBase) ResetSelection() {
+	lb.resetSelectedRows()
+	lb.selectedSliceRow = -1
 }
 
-// SelectedIndexesList returns list of selected indexes,
+// resetSelectedRows unselects all of the slice rows, keeping the current one.
+func (lb *ListBase) resetSelectedRows() {
+	lb.selectedSliceRows = make(map[int]struct{})
+}
+
+// selectedSliceRowsList returns list of selected slice rows,
 // sorted either ascending or descending
-func (lb *ListBase) SelectedIndexesList(order reflectx.SortOrder) []int {
-	rws := make([]int, len(lb.SelectedIndexes))
+func (lb *ListBase) selectedSliceRowsList(order reflectx.SortOrder) []int {
+	rws := make([]int, len(lb.selectedSliceRows))
 	i := 0
-	for r := range lb.SelectedIndexes {
+	for r := range lb.selectedSliceRows {
 		if r >= lb.SliceSize { // double safety check at this point
-			delete(lb.SelectedIndexes, r)
+			delete(lb.selectedSliceRows, r)
 			rws = rws[:len(rws)-1]
 			continue
 		}
@@ -1392,72 +1627,72 @@ func (lb *ListBase) SelectedIndexesList(order reflectx.SortOrder) []int {
 
 // SelectIndex selects given idx (if not already selected) -- updates select
 // status of index label
-func (lb *ListBase) SelectIndex(idx int) {
-	lb.SelectedIndexes[idx] = struct{}{}
+func (lb *ListBase) selectSliceRow(idx int) {
+	lb.selectedSliceRows[idx] = struct{}{}
 }
 
-// unselectIndex unselects given idx (if selected)
-func (lb *ListBase) unselectIndex(idx int) {
-	if lb.indexIsSelected(idx) {
-		delete(lb.SelectedIndexes, idx)
+// unselectSliceRow unselects given idx (if selected)
+func (lb *ListBase) unselectSliceRow(idx int) {
+	if lb.sliceRowIsSelected(idx) {
+		delete(lb.selectedSliceRows, idx)
 	}
 }
 
-// unselectAllIndexes unselects all selected idxs
-func (lb *ListBase) unselectAllIndexes() {
-	lb.ResetSelectedIndexes()
+// unselectAll unselects all selected idxs
+func (lb *ListBase) unselectAll() {
+	lb.resetSelectedRows()
 }
 
-// selectAllIndexes selects all idxs
-func (lb *ListBase) selectAllIndexes() {
-	lb.unselectAllIndexes()
-	lb.SelectedIndexes = make(map[int]struct{}, lb.SliceSize)
+// selectAll selects all idxs
+func (lb *ListBase) selectAll() {
+	lb.unselectAll()
+	lb.selectedSliceRows = make(map[int]struct{}, lb.SliceSize)
 	for idx := 0; idx < lb.SliceSize; idx++ {
-		lb.SelectedIndexes[idx] = struct{}{}
+		lb.selectedSliceRows[idx] = struct{}{}
 	}
 	lb.NeedsRender()
 }
 
-// SelectIndexEvent is called when a select event has been received (e.g., a
+// selectSliceRowEvent is called when a select event has been received (e.g., a
 // mouse click) -- translates into selection updates -- gets selection mode
 // from mouse event (ExtendContinuous, ExtendOne)
-func (lb *ListBase) SelectIndexEvent(idx int, mode events.SelectModes) {
+func (lb *ListBase) selectSliceRowEvent(idx int, mode events.SelectModes) {
 	if mode == events.NoSelect {
 		return
 	}
 	idx = min(idx, lb.SliceSize-1)
 	if idx < 0 {
-		lb.ResetSelectedIndexes()
+		lb.resetSelectedRows()
 		return
 	}
-	// row := idx - sv.StartIndex // note: could be out of bounds
+	// row := idx - sv.StartSliceRow // note: could be out of bounds
 
 	switch mode {
 	case events.SelectOne:
-		if lb.indexIsSelected(idx) {
-			if len(lb.SelectedIndexes) > 1 {
-				lb.unselectAllIndexes()
+		if lb.sliceRowIsSelected(idx) {
+			if len(lb.selectedSliceRows) > 1 {
+				lb.unselectAll()
 			}
-			lb.SelectedIndex = idx
-			lb.SelectIndex(idx)
-			lb.IndexGrabFocus(idx)
+			lb.selectedSliceRow = idx
+			lb.selectSliceRow(idx)
+			lb.focusSliceRow(idx)
 		} else {
-			lb.unselectAllIndexes()
-			lb.SelectedIndex = idx
-			lb.SelectIndex(idx)
-			lb.IndexGrabFocus(idx)
+			lb.unselectAll()
+			lb.selectedSliceRow = idx
+			lb.selectSliceRow(idx)
+			lb.focusSliceRow(idx)
 		}
-		lb.Send(events.Select) //  sv.SelectedIndex)
+		lb.Send(events.Select) //  sv.selectedSliceRow)
 	case events.ExtendContinuous:
-		if len(lb.SelectedIndexes) == 0 {
-			lb.SelectedIndex = idx
-			lb.SelectIndex(idx)
-			lb.IndexGrabFocus(idx)
-			lb.Send(events.Select) //  sv.SelectedIndex)
+		if len(lb.selectedSliceRows) == 0 {
+			lb.selectedSliceRow = idx
+			lb.selectSliceRow(idx)
+			lb.focusSliceRow(idx)
+			lb.Send(events.Select) //  sv.selectedSliceRow)
 		} else {
 			minIndex := -1
 			maxIndex := 0
-			for r := range lb.SelectedIndexes {
+			for r := range lb.selectedSliceRows {
 				if minIndex < 0 {
 					minIndex = r
 				} else {
@@ -1466,8 +1701,8 @@ func (lb *ListBase) SelectIndexEvent(idx int, mode events.SelectModes) {
 				maxIndex = max(maxIndex, r)
 			}
 			cidx := idx
-			lb.SelectedIndex = idx
-			lb.SelectIndex(idx)
+			lb.selectedSliceRow = idx
+			lb.selectSliceRow(idx)
 			if idx < minIndex {
 				for cidx < minIndex {
 					r := lb.moveDown(events.SelectQuiet) // just select
@@ -1481,37 +1716,37 @@ func (lb *ListBase) SelectIndexEvent(idx int, mode events.SelectModes) {
 			}
 			// the moves above change the selected index, which is where
 			// the selection is extended from next, so it goes back to idx.
-			lb.SelectedIndex = idx
-			lb.IndexGrabFocus(idx)
-			lb.Send(events.Select) //  sv.SelectedIndex)
+			lb.selectedSliceRow = idx
+			lb.focusSliceRow(idx)
+			lb.Send(events.Select) //  sv.selectedSliceRow)
 		}
 	case events.ExtendOne:
-		if lb.indexIsSelected(idx) {
-			lb.unselectIndexEvent(idx)
-			lb.Send(events.Select) //  sv.SelectedIndex)
+		if lb.sliceRowIsSelected(idx) {
+			lb.unselectSliceRowEvent(idx)
+			lb.Send(events.Select) //  sv.selectedSliceRow)
 		} else {
-			lb.SelectedIndex = idx
-			lb.SelectIndex(idx)
-			lb.IndexGrabFocus(idx)
-			lb.Send(events.Select) //  sv.SelectedIndex)
+			lb.selectedSliceRow = idx
+			lb.selectSliceRow(idx)
+			lb.focusSliceRow(idx)
+			lb.Send(events.Select) //  sv.selectedSliceRow)
 		}
 	case events.Unselect:
-		lb.SelectedIndex = idx
-		lb.unselectIndexEvent(idx)
+		lb.selectedSliceRow = idx
+		lb.unselectSliceRowEvent(idx)
 	case events.SelectQuiet:
-		lb.SelectedIndex = idx
-		lb.SelectIndex(idx)
+		lb.selectedSliceRow = idx
+		lb.selectSliceRow(idx)
 	case events.UnselectQuiet:
-		lb.SelectedIndex = idx
-		lb.unselectIndex(idx)
+		lb.selectedSliceRow = idx
+		lb.unselectSliceRow(idx)
 	}
 	lb.Restyle()
 }
 
-// unselectIndexEvent unselects this idx (if selected) -- and emits a signal
-func (lb *ListBase) unselectIndexEvent(idx int) {
-	if lb.indexIsSelected(idx) {
-		lb.unselectIndex(idx)
+// unselectSliceRowEvent unselects this idx (if selected) -- and emits a signal
+func (lb *ListBase) unselectSliceRowEvent(idx int) {
+	if lb.sliceRowIsSelected(idx) {
+		lb.unselectSliceRow(idx)
 	}
 }
 
@@ -1554,13 +1789,12 @@ func (lb *ListBase) MimeDataType() string {
 
 // CopySelectToMime copies selected rows to mime data
 func (lb *ListBase) CopySelectToMime() mimedata.Mimes {
-	nitms := len(lb.SelectedIndexes)
+	nitms := len(lb.selectedSliceRows)
 	if nitms == 0 {
 		return nil
 	}
-	ixs := lb.SelectedIndexesList(reflectx.Ascending)
 	md := make(mimedata.Mimes, 0, nitms)
-	for _, i := range ixs {
+	for _, i := range lb.SelectedIndexes() {
 		lb.mimeDataIndex(&md, i)
 	}
 	return md
@@ -1568,7 +1802,7 @@ func (lb *ListBase) CopySelectToMime() mimedata.Mimes {
 
 // copyIndexes copies selected idxs to system.Clipboard, optionally resetting the selection
 func (lb *ListBase) copyIndexes(reset bool) { //types:add
-	nitms := len(lb.SelectedIndexes)
+	nitms := len(lb.selectedSliceRows)
 	if nitms == 0 {
 		return
 	}
@@ -1577,35 +1811,36 @@ func (lb *ListBase) copyIndexes(reset bool) { //types:add
 		lb.Clipboard().Write(md)
 	}
 	if reset {
-		lb.unselectAllIndexes()
+		lb.unselectAll()
 	}
 }
 
 // cutIndexes copies selected indexes to system.Clipboard and deletes selected indexes
 func (lb *ListBase) cutIndexes() { //types:add
-	if len(lb.SelectedIndexes) == 0 {
+	if len(lb.selectedSliceRows) == 0 {
 		return
 	}
 
 	lb.copyIndexes(false)
-	ixs := lb.SelectedIndexesList(reflectx.Descending)
-	idx := ixs[0]
-	lb.unselectAllIndexes()
-	for _, i := range ixs {
+	row := lb.selectedSliceRowsList(reflectx.Ascending)[0]
+	ixs := lb.SelectedIndexes()
+	lb.unselectAll()
+	for _, i := range slices.Backward(ixs) {
 		lb.This.(Lister).DeleteAt(i)
 	}
 	lb.SendChange()
-	lb.SelectIndexEvent(idx, events.SelectOne)
+	// the item that is now in the first row that was cut
+	lb.selectSliceRowEvent(row, events.SelectOne)
 	lb.Update()
 }
 
-// pasteIndex pastes clipboard at given idx
-func (lb *ListBase) pasteIndex(idx int) { //types:add
-	lb.tmpIndex = idx
+// pasteSliceRow pastes clipboard at the item in the given slice row
+func (lb *ListBase) pasteSliceRow(row int) { //types:add
+	lb.tmpSliceRow = row
 	dt := lb.This.(Lister).MimeDataType()
 	md := lb.Clipboard().Read([]string{dt})
 	if md != nil {
-		lb.pasteMenu(md, lb.tmpIndex)
+		lb.pasteMenu(md, lb.tmpSliceRow)
 	}
 }
 
@@ -1619,12 +1854,14 @@ type treeLister interface {
 }
 
 // makePasteMenu makes the menu of options for paste events
-func (lb *ListBase) makePasteMenu(m *Scene, _ image.Point, md mimedata.Mimes, idx int, mod events.DropMods, fun func()) {
+// at the item in the given slice row.
+func (lb *ListBase) makePasteMenu(m *Scene, _ image.Point, md mimedata.Mimes, row int, mod events.DropMods, fun func()) {
 	if tp, ok := lb.This.(treeLister); ok {
-		tp.makeTreePasteMenu(m, md, idx, mod, fun)
+		tp.makeTreePasteMenu(m, md, row, mod, fun)
 		return
 	}
 	ls := lb.This.(Lister)
+	idx := lb.sliceIndexOrEnd(row)
 	if mod == events.DropCopy {
 		NewButton(m).SetText("Assign to").OnClick(func(e events.Event) {
 			ls.PasteAssign(md, idx)
@@ -1648,14 +1885,15 @@ func (lb *ListBase) makePasteMenu(m *Scene, _ image.Point, md mimedata.Mimes, id
 	NewButton(m).SetText("Cancel")
 }
 
-// pasteMenu performs a paste from the clipboard using given data -- pops up
-// a menu to determine what specifically to do
-func (lb *ListBase) pasteMenu(md mimedata.Mimes, idx int) {
-	lb.unselectAllIndexes()
+// pasteMenu performs a paste from the clipboard using given data at the
+// item in the given slice row: it pops up a menu to determine what
+// specifically to do
+func (lb *ListBase) pasteMenu(md mimedata.Mimes, row int) {
+	lb.unselectAll()
 	mf := func(m *Scene, pos image.Point) {
-		lb.makePasteMenu(m, pos, md, idx, events.DropCopy, nil)
+		lb.makePasteMenu(m, pos, md, row, events.DropCopy, nil)
 	}
-	pos := lb.indexPos(idx)
+	pos := lb.sliceRowPos(row)
 	NewMenu(mf, lb.This.(Widget), pos).Run()
 }
 
@@ -1691,22 +1929,21 @@ func (lb *ListBase) PasteAtIndex(md mimedata.Mimes, idx int) {
 		idx++
 	}
 
-	lb.sliceUnderlying = reflectx.NonPointerValue(reflect.ValueOf(lb.Slice)) // need to update after changes
-
+	lb.sliceChanged(nil)
 	lb.SendChange()
-	lb.SelectIndexEvent(idx, events.SelectOne)
+	lb.SelectIndexEvent(min(idx, lb.SliceSize-1), events.SelectOne)
 	lb.Update()
 }
 
 // duplicate copies selected items and inserts them after current selection --
 // return idx of start of duplicates if successful, else -1
 func (lb *ListBase) duplicate() int { //types:add
-	nitms := len(lb.SelectedIndexes)
+	nitms := len(lb.selectedSliceRows)
 	if nitms == 0 {
 		return -1
 	}
-	ixs := lb.SelectedIndexesList(reflectx.Descending) // last first
-	pasteAt := ixs[0]
+	ixs := lb.SelectedIndexes()
+	pasteAt := ixs[len(ixs)-1] // the last one in the slice
 	lb.copyIndexes(true)
 	dt := lb.This.(Lister).MimeDataType()
 	md := lb.Clipboard().Read([]string{dt})
@@ -1722,12 +1959,12 @@ func (lb *ListBase) duplicate() int { //types:add
 // It replaces the selection, rather than extending it with the modifier
 // keys of the drag, which choose whether the drop copies or moves.
 func (lb *ListBase) dragSelectRow(e events.Event) bool {
-	row, _, isValid := lb.ListGrid.indexFromPixel(e.StartPos())
+	row, _, isValid := lb.ListGrid.gridRowFromPixel(e.StartPos())
 	if !isValid {
 		return false
 	}
-	if !lb.indexIsSelected(row + lb.StartIndex) {
-		lb.updateSelectRow(row, events.SelectOne)
+	if !lb.sliceRowIsSelected(row + lb.StartSliceRow) {
+		lb.updateSelectGridRow(row, events.SelectOne)
 	}
 	return true
 }
@@ -1736,17 +1973,17 @@ func (lb *ListBase) dragStart(e events.Event) {
 	if !lb.dragSelectRow(e) {
 		return
 	}
-	ixs := lb.SelectedIndexesList(reflectx.Ascending)
-	if len(ixs) == 0 {
+	rows := lb.selectedSliceRowsList(reflectx.Ascending)
+	if len(rows) == 0 {
 		return
 	}
 	md := lb.This.(Lister).CopySelectToMime()
 	// the list is the source of the drag, which gets the DropDeleteSource
 	// of a move, with the image of the first row, and it keeps the indexes
 	// of the dragged items, to delete them after a move
-	w, ok := lb.rowFirstWidget(ixs[0] - lb.StartIndex)
+	w, ok := lb.gridRowFirstWidget(rows[0] - lb.StartSliceRow)
 	if ok {
-		lb.draggedIndexes = ixs
+		lb.draggedIndexes = lb.SelectedIndexes()
 		lb.Scene.Events.dragStartFrom(lb.This.(Widget), w, md, e)
 		e.SetHandled()
 	}
@@ -1758,20 +1995,20 @@ func (lb *ListBase) dragDrop(e events.Event) {
 		return
 	}
 	pos := de.Pos()
-	idx, ok := lb.indexFromPos(pos.Y)
+	row, ok := lb.sliceRowFromPos(pos.Y)
 	if ok {
-		lb.tmpIndex = idx
+		lb.tmpSliceRow = row
 		if de.Source == lb.This {
-			lb.shiftDraggedIndexes(idx)
+			lb.shiftDraggedIndexes(lb.sliceIndexOrEnd(row))
 		}
 		md := de.Data.(mimedata.Mimes)
 		mf := func(m *Scene, pos image.Point) {
 			lb.Scene.Events.DragMenuAddModText(m, de.DropMod)
-			lb.makePasteMenu(m, pos, md, idx, de.DropMod, func() {
+			lb.makePasteMenu(m, pos, md, row, de.DropMod, func() {
 				lb.dropFinalize(de)
 			})
 		}
-		pos := lb.indexPos(lb.tmpIndex)
+		pos := lb.sliceRowPos(lb.tmpSliceRow)
 		NewMenu(mf, lb.This.(Widget), pos).Run()
 	}
 }
@@ -1780,7 +2017,7 @@ func (lb *ListBase) dragDrop(e events.Event) {
 // Only relevant for DropMod == DropMove.
 func (lb *ListBase) dropFinalize(de *events.DragDrop) {
 	lb.NeedsLayout()
-	lb.unselectAllIndexes()
+	lb.unselectAll()
 	lb.Scene.Events.DropFinalize(de) // sends DropDeleteSource to Source
 }
 
@@ -1801,7 +2038,7 @@ func (lb *ListBase) dropDeleteSource(_ events.Event) {
 		lb.This.(Lister).DeleteAt(i)
 	}
 	lb.draggedIndexes = nil
-	lb.SelectIndexEvent(idx, events.SelectOne)
+	lb.SelectIndexEvent(min(idx, lb.SliceSize-1), events.SelectOne)
 }
 
 // shiftDraggedIndexes shifts the dragged indexes for the insertion of
@@ -1830,11 +2067,11 @@ func (lb *ListBase) contextMenu(m *Scene, pos image.Point) {
 	}
 	if !lb.noNew {
 		NewButton(m).SetText("Add row").SetIcon(icons.Add).OnClick(func(e events.Event) {
-			lb.newAtRow((lb.SelectedIndex - lb.StartIndex) + 1)
+			lb.This.(Lister).NewAt(lb.sliceIndexOrEnd(lb.selectedSliceRow + 1))
 		})
 	}
 	NewButton(m).SetText("Delete row").SetIcon(icons.Delete).OnClick(func(e events.Event) {
-		lb.deleteAtRow(lb.SelectedIndex - lb.StartIndex)
+		lb.This.(Lister).DeleteAt(lb.SelectedIndex())
 	})
 	NewSeparator(m)
 	NewButton(m).SetText("Copy").SetIcon(icons.Copy).OnClick(func(e events.Event) {
@@ -1844,7 +2081,7 @@ func (lb *ListBase) contextMenu(m *Scene, pos image.Point) {
 		lb.cutIndexes()
 	})
 	NewButton(m).SetText("Paste").SetIcon(icons.Paste).OnClick(func(e events.Event) {
-		lb.pasteIndex(lb.SelectedIndex)
+		lb.pasteSliceRow(lb.selectedSliceRow)
 	})
 	NewButton(m).SetText("Duplicate").SetIcon(icons.Copy).OnClick(func(e events.Event) {
 		lb.duplicate()
@@ -1867,7 +2104,7 @@ func (lb *ListBase) keyInputNav(kt events.Event) {
 	}
 	switch kf {
 	case keymap.CancelSelect:
-		lb.unselectAllIndexes()
+		lb.unselectAll()
 		lb.SelectMode = false
 		kt.SetHandled()
 	case keymap.MoveDown:
@@ -1886,7 +2123,7 @@ func (lb *ListBase) keyInputNav(kt events.Event) {
 		lb.SelectMode = !lb.SelectMode
 		kt.SetHandled()
 	case keymap.SelectAll:
-		lb.selectAllIndexes()
+		lb.selectAll()
 		lb.SelectMode = false
 		kt.SetHandled()
 	}
@@ -1898,16 +2135,17 @@ func (lb *ListBase) keyInputEditable(kt events.Event) {
 	if kt.IsHandled() {
 		return
 	}
-	idx := lb.SelectedIndex
+	row := lb.selectedSliceRow
+	idx := lb.SelectedIndex()
 	kf := keymap.Of(kt.KeyChord())
 	if DebugSettings.KeyEventTrace {
 		slog.Info("ListBase KeyInput", "widget", lb, "keyFunction", kf)
 	}
 	switch kf {
 	// case keymap.Delete: // too dangerous
-	// 	sv.This.(Lister).SliceDeleteAt(sv.SelectedIndex)
+	// 	sv.This.(Lister).SliceDeleteAt(sv.selectedSliceRow)
 	// 	sv.SelectMode = false
-	// 	sv.SelectIndexEvent(idx, events.SelectOne)
+	// 	sv.selectSliceRowEvent(idx, events.SelectOne)
 	// 	kt.SetHandled()
 	case keymap.Duplicate:
 		nidx := lb.duplicate()
@@ -1929,14 +2167,14 @@ func (lb *ListBase) keyInputEditable(kt events.Event) {
 	case keymap.Copy:
 		lb.copyIndexes(true)
 		lb.SelectMode = false
-		lb.SelectIndexEvent(idx, events.SelectOne)
+		lb.selectSliceRowEvent(row, events.SelectOne)
 		kt.SetHandled()
 	case keymap.Cut:
 		lb.cutIndexes()
 		lb.SelectMode = false
 		kt.SetHandled()
 	case keymap.Paste:
-		lb.pasteIndex(lb.SelectedIndex)
+		lb.pasteSliceRow(lb.selectedSliceRow)
 		lb.SelectMode = false
 		kt.SetHandled()
 	}
@@ -1957,31 +2195,31 @@ func (lb *ListBase) keyInputReadOnly(kt events.Event) {
 	if DebugSettings.KeyEventTrace {
 		slog.Info("ListBase ReadOnly KeyInput", "widget", lb, "keyFunction", kf)
 	}
-	idx := lb.SelectedIndex
+	idx := lb.selectedSliceRow
 	switch {
 	case kf == keymap.MoveDown:
 		ni := idx + 1
 		if ni < lb.SliceSize {
-			lb.ScrollToIndex(ni)
-			lb.updateSelectIndex(ni, true, selMode)
+			lb.scrollToSliceRow(ni)
+			lb.updateSelectSliceRow(ni, true, selMode)
 			kt.SetHandled()
 		}
 	case kf == keymap.MoveUp:
 		ni := idx - 1
 		if ni >= 0 {
-			lb.ScrollToIndex(ni)
-			lb.updateSelectIndex(ni, true, selMode)
+			lb.scrollToSliceRow(ni)
+			lb.updateSelectSliceRow(ni, true, selMode)
 			kt.SetHandled()
 		}
 	case kf == keymap.PageDown:
 		ni := min(idx+lb.shownRows()-1, lb.SliceSize-1)
-		lb.ScrollToIndex(ni)
-		lb.updateSelectIndex(ni, true, selMode)
+		lb.scrollToSliceRow(ni)
+		lb.updateSelectSliceRow(ni, true, selMode)
 		kt.SetHandled()
 	case kf == keymap.PageUp:
 		ni := max(idx-(lb.shownRows()-1), 0)
-		lb.ScrollToIndex(ni)
-		lb.updateSelectIndex(ni, true, selMode)
+		lb.scrollToSliceRow(ni)
+		lb.updateSelectSliceRow(ni, true, selMode)
 		kt.SetHandled()
 	case kf == keymap.Enter || kf == keymap.Accept || kt.KeyRune() == ' ':
 		lb.Send(events.DoubleClick, kt)
@@ -2012,29 +2250,29 @@ func (lb *ListBase) SizeFinal() {
 // setVisibleRows sets the number of visible rows and updates the list.
 // The item of a cell with the focus stays focused, as when the virtual
 // keyboard for typing into it shrinks the window: the rows are widgets
-// for the items from the [ListBase.StartIndex], which can change, so the
+// for the items from the [ListBase.StartSliceRow], which can change, so the
 // focus moves to the cell of the item in its row, after scrolling it into
 // view if it is no longer in the rows (see [ListBase.keepFocusedItem]).
 func (lb *ListBase) setVisibleRows(n int) {
 	idx, pos, foc := lb.focusedCell()
 	ed := saveEdit(foc)
-	start := lb.StartIndex
-	sel := lb.SelectedIndex
+	start := lb.StartSliceRow
+	sel := lb.selectedSliceRow
 	selShown := sel >= start && sel < start+lb.shownRows()
 	lb.VisibleRows = n
 	lb.Update()
 	switch {
 	case foc != nil:
 		lb.keepFocusedItem(idx, pos, ed, foc, true)
-	case selShown && (sel < lb.StartIndex || sel >= lb.StartIndex+lb.shownRows()-1):
+	case selShown && (sel < lb.StartSliceRow || sel >= lb.StartSliceRow+lb.shownRows()-1):
 		// the selected item stays in view without the focus, as a new
 		// item whose cell is focused once shown, which shows the virtual
 		// keyboard that shrinks the rows
-		if lb.startIndexToShow(sel) {
+		if lb.startSliceRowToShow(sel) {
 			lb.Update()
 		}
 	}
-	if lb.StartIndex != start {
+	if lb.StartSliceRow != start {
 		// the scroll bar is set once laid out, before any scrolling
 		// to the cell of the focus
 		lb.Defer(lb.updateScroll)
@@ -2045,7 +2283,7 @@ func (lb *ListBase) setVisibleRows(n int) {
 // the row of the given slice index, which had the given focused widget,
 // with the given edit in progress (see [saveEdit]), after the rows were
 // updated, as the rows are widgets for the items from the
-// [ListBase.StartIndex], which can change: if the item is no longer in
+// [ListBase.StartSliceRow], which can change: if the item is no longer in
 // the rows, it is scrolled into view if scroll, or else (when scrolled
 // away from, after its edit is completed) the focus is cleared; if its
 // cell is another widget, the focus moves there, without losing it in
@@ -2056,14 +2294,14 @@ func (lb *ListBase) keepFocusedItem(idx, pos int, ed *cellEdit, foc Widget, scro
 	if em == nil || em.focus != foc {
 		return
 	}
-	if idx < lb.StartIndex || idx >= lb.StartIndex+lb.VisibleRows {
+	if idx < lb.StartSliceRow || idx >= lb.StartSliceRow+lb.VisibleRows {
 		if !scroll {
 			em.setFocus(nil)
 			return
 		}
 		// the scroll bar is set once laid out, as the rows may be
 		// changing in size
-		lb.startIndexToShow(idx)
+		lb.startSliceRowToShow(idx)
 		lb.Update()
 		lb.Defer(lb.updateScroll)
 	}
@@ -2105,10 +2343,10 @@ func (lb *ListBase) keepFocusedItem(idx, pos int, ed *cellEdit, foc Widget, scro
 // slice index, or nil if it is not in the rows.
 func (lb *ListBase) cellOf(idx, pos int) *WidgetBase {
 	nw, _ := lb.This.(Lister).RowWidgetNs()
-	if lb.ListGrid == nil || idx < lb.StartIndex || idx >= lb.StartIndex+lb.VisibleRows || pos < 0 || pos >= nw {
+	if lb.ListGrid == nil || idx < lb.StartSliceRow || idx >= lb.StartSliceRow+lb.VisibleRows || pos < 0 || pos >= nw {
 		return nil
 	}
-	k := nw*(idx-lb.StartIndex) + pos
+	k := nw*(idx-lb.StartSliceRow) + pos
 	if k >= lb.ListGrid.NumChildren() {
 		return nil
 	}
@@ -2173,7 +2411,7 @@ func (lb *ListBase) focusedCell() (idx, pos int, foc Widget) {
 				return
 			}
 			nw, _ := lb.This.(Lister).RowWidgetNs()
-			return row + lb.StartIndex, n.IndexInParent() - nw*row, em.focus
+			return row + lb.StartSliceRow, n.IndexInParent() - nw*row, em.focus
 		}
 		if n.Parent == nil {
 			return
@@ -2198,7 +2436,7 @@ func (lb *ListBase) TextRunes() []rune {
 func (lb *ListBase) Search(find string, useCase CaseSensitive) ([]textpos.Match, bool) {
 	var results []textpos.Match
 	for rw := range lb.SliceSize {
-		val := lb.sliceElementValue(rw)
+		val := lb.sliceElementValue(lb.SliceIndex(rw))
 		str := reflectx.ToString(val.Interface())
 		m := SearchRunes([]rune(str), find, useCase)
 		if len(m) == 0 {
@@ -2233,10 +2471,10 @@ func (lb *ListBase) HighlightMatches(matches []textpos.Match) bool {
 	}
 	for _, m := range matches {
 		rw := m.Region.Start.Line
-		if rw < lb.StartIndex || rw >= lb.StartIndex+lb.VisibleRows {
+		if rw < lb.StartSliceRow || rw >= lb.StartSliceRow+lb.VisibleRows {
 			continue
 		}
-		ridx := nWidgPerRow * (rw - lb.StartIndex)
+		ridx := nWidgPerRow * (rw - lb.StartSliceRow)
 		w := lg.Child(ridx + idxOff).(Widget)
 		w.HighlightMatches([]textpos.Match{m})
 	}
@@ -2251,17 +2489,17 @@ func (lb *ListBase) SelectMatch(matches []textpos.Match, index int, scroll Selec
 	match := matches[index]
 	lg := lb.ListGrid
 	rw := match.Region.Start.Line
-	if rw < lb.StartIndex || rw >= lb.StartIndex+lb.VisibleRows {
+	if rw < lb.StartSliceRow || rw >= lb.StartSliceRow+lb.VisibleRows {
 		if reset == SelectReset || scroll == SelectNoScroll {
 			return
 		}
-		lb.ScrollToIndex(rw)
+		lb.scrollToSliceRow(rw)
 		lb.HighlightMatches(matches)
 	}
-	if rw < lb.StartIndex || rw >= lb.StartIndex+lb.VisibleRows { // shouldn't happen
+	if rw < lb.StartSliceRow || rw >= lb.StartSliceRow+lb.VisibleRows { // shouldn't happen
 		return
 	}
-	ridx := nWidgPerRow * (rw - lb.StartIndex)
+	ridx := nWidgPerRow * (rw - lb.StartSliceRow)
 	w := lg.Child(ridx + idxOff).(Widget)
 	w.SelectMatch(matches, index, SelectNoScroll, reset) // no scroll is key!
 }
@@ -2449,12 +2687,12 @@ func (lg *ListGrid) ScrollChanged(d math32.Dims, sb *Slider) {
 		commitEdit(foc) // (scrolled away from, so it is completed)
 	}
 	ed := saveEdit(foc)
-	ls.StartIndex = int(floor)
+	ls.StartSliceRow = int(floor)
 	lg.Geom.Scroll.Y = (floor - quo) * rht
 	ls.ApplyScenePos()
 	// the row under the pointer is not highlighted while scrolling,
 	// as it would show other items, until the pointer moves again
-	ls.hoverRow = -1
+	ls.hoverGridRow = -1
 	if tt, ok := ls.This.(*TreeTable); ok && tt.HideGroupValues {
 		// the rows have other widgets for the items of groups,
 		// whose values are hidden, which are new, so they need to be
@@ -2571,7 +2809,7 @@ func (lg *ListGrid) ChildBackground(child Widget) image.Image {
 	ls := lg.list()
 	lg.updateBackgrounds()
 	row, _ := ls.widgetIndex(child)
-	si := row + ls.StartIndex
+	si := row + ls.StartSliceRow
 	return lg.rowBackgroundOf(ls, si, row)
 }
 
@@ -2590,7 +2828,7 @@ func (lg *ListGrid) renderStripes() {
 	ls := lg.list()
 	startIndex := 0
 	if ls != nil {
-		startIndex = ls.StartIndex
+		startIndex = ls.StartSliceRow
 	}
 	for r := range rows {
 		si := r + startIndex
@@ -2633,9 +2871,9 @@ func (lg *ListGrid) mousePosInGrid(pt image.Point) bool {
 	return true
 }
 
-// indexFromPixel returns the row, column indexes of given pixel point within grid.
+// gridRowFromPixel returns the row, column indexes of given pixel point within grid.
 // Takes a scene-level position.
-func (lg *ListGrid) indexFromPixel(pt image.Point) (row, col int, isValid bool) {
+func (lg *ListGrid) gridRowFromPixel(pt image.Point) (row, col int, isValid bool) {
 	if !lg.mousePosInGrid(pt) {
 		return
 	}

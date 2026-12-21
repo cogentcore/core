@@ -254,10 +254,12 @@ func TestEditorSelectedScript(t *testing.T) {
 	tt.SetItems(&ens)
 	core.AssertRender(t, b, "editor-selected-script", func() {
 		assert.Nil(t, selectedEntry(tt))
-		tt.SelectedIndex = 2 // (as a click does)
+		tt.ResetSelection()
+		tt.SelectIndex(2) // (as a click does)
 		require.NotNil(t, selectedEntry(tt))
 		assert.Equal(t, ps, selectedEntry(tt).Script)
-		tt.SelectedIndex = 1
+		tt.ResetSelection()
+		tt.SelectIndex(1)
 		assert.Equal(t, "grep", selectedEntry(tt).Command)
 	})
 }

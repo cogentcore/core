@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 
@@ -393,7 +394,7 @@ func (fp *FilePicker) addRecentPathItems(items *[]ChooserItem) {
 func (fp *FilePicker) makeFilesRow(p *tree.Plan) {
 	tree.AddAt(p, "favorites", func(w *Table) {
 		fp.favoritesTable = w
-		w.SelectedIndex = -1
+		w.SetSliceRowSelection(-1, nil)
 		w.SetReadOnly(true)
 		w.ReadOnlyKeyNav = false // keys must go to files, not favorites
 		w.Styler(func(s *styles.Style) {
@@ -403,10 +404,10 @@ func (fp *FilePicker) makeFilesRow(p *tree.Plan) {
 		})
 		w.SetSlice(&SystemSettings.FavPaths)
 		w.OnSelect(func(e events.Event) {
-			fp.favoritesSelect(w.SelectedIndex)
+			fp.favoritesSelect(w.SelectedIndex())
 		})
 		w.Updater(func() {
-			w.ResetSelectedIndexes()
+			w.resetSelectedRows()
 		})
 	})
 	tree.AddAt(p, "files", func(w *Table) {
@@ -460,7 +461,7 @@ func (fp *FilePicker) makeFilesRow(p *tree.Plan) {
 		})
 		fp.handleFilesDND(w)
 		w.OnSelect(func(e events.Event) {
-			fp.fileSelect(w.SelectedIndex)
+			fp.fileSelect(w.SelectedIndex())
 		})
 		w.OnDoubleClick(func(e events.Event) {
 			if w.clickSelectEvent(e) {
@@ -481,8 +482,8 @@ func (fp *FilePicker) makeFilesRow(p *tree.Plan) {
 			if TheApp.Platform() == system.Web {
 				open.SetText("Download").SetIcon(icons.Download).SetTooltip("Download this file to your device")
 			}
-			if w.SelectedIndex >= 0 && w.SelectedIndex < len(fp.files) {
-				if fi := fp.files[w.SelectedIndex]; !fi.IsDir() {
+			if si := w.SelectedIndex(); si >= 0 && si < len(fp.files) {
+				if fi := fp.files[si]; !fi.IsDir() {
 					OpenWithMenuItems(m, fi.Path)
 				}
 			}
@@ -490,7 +491,7 @@ func (fp *FilePicker) makeFilesRow(p *tree.Plan) {
 			NewButton(m).SetText("Duplicate").SetIcon(icons.FileCopy).
 				SetTooltip("Make a copy of the selected file").
 				OnClick(func(e events.Event) {
-					fn := fp.files[w.SelectedIndex]
+					fn := fp.files[w.SelectedIndex()]
 					fn.Duplicate()
 					fp.updateFilesEvent()
 				})
@@ -501,7 +502,7 @@ func (fp *FilePicker) makeFilesRow(p *tree.Plan) {
 			NewButton(m).SetText("Delete").SetIcon(icons.Delete).
 				SetTooltip(tip).
 				OnClick(func(e events.Event) {
-					fn := fp.files[w.SelectedIndex]
+					fn := fp.files[w.SelectedIndex()]
 					fb := NewSoloFuncButton(w).SetFunc(fn.Delete).SetConfirm(true).SetAfterFunc(fp.updateFilesEvent)
 					fb.SetTooltip(tip)
 					fb.CallFunc()
@@ -509,13 +510,13 @@ func (fp *FilePicker) makeFilesRow(p *tree.Plan) {
 			NewButton(m).SetText("Rename").SetIcon(icons.EditNote).
 				SetTooltip("Rename the selected file").
 				OnClick(func(e events.Event) {
-					fn := fp.files[w.SelectedIndex]
+					fn := fp.files[w.SelectedIndex()]
 					CallRenameFunc(w, fn.Rename, fn.Name, fp.updateFilesEvent)
 				})
 			NewButton(m).SetText("Info").SetIcon(icons.Info).
 				SetTooltip("View information about the selected file").
 				OnClick(func(e events.Event) {
-					fn := fp.files[w.SelectedIndex]
+					fn := fp.files[w.SelectedIndex()]
 					d := NewBody("Info: " + fn.Name)
 					NewForm(d).SetStruct(&fn).SetReadOnly(true)
 					d.AddOKOnly().RunWindowDialog(w)
@@ -729,7 +730,7 @@ func (fp *FilePicker) setSelectedFile(file string) {
 			}
 		}
 	}
-	fp.selectedIndex = sv.SelectedIndex
+	fp.selectedIndex = sv.SelectedIndex()
 	sf := fp.selectField
 	sf.SetText(fp.selectedFilename) // make sure
 	fp.Send(events.Select)          // receiver needs to get selectedFile
@@ -789,13 +790,15 @@ func (fp *FilePicker) favoritesSelect(idx int) {
 
 // sortFiles sorts the files by the field of the given name, up or down,
 // in the order of [dirsort.Sort], and returns whether it is a field of it.
-func (fp *FilePicker) sortFiles(field string, down bool) bool {
+func (fp *FilePicker) sortFiles(field string, down bool, indexes []int) bool {
 	s, ok := dirsort.Parse(field)
 	if !ok {
 		return false
 	}
 	s.Down = down
-	s.SortFiles(fp.files)
+	slices.SortStableFunc(indexes, func(a, b int) int {
+		return s.Compare(fp.files[a], fp.files[b])
+	})
 	return true
 }
 
@@ -989,19 +992,20 @@ func (fp *FilePicker) handleFilesDND(w *Table) {
 // filesDragStart starts dragging the file under the mouse.
 func (fp *FilePicker) filesDragStart(e events.Event) {
 	w := fp.filesTable
-	row, _, ok := w.ListGrid.indexFromPixel(e.Pos())
+	row, _, ok := w.ListGrid.gridRowFromPixel(e.Pos())
 	if !ok {
 		return
 	}
-	idx := row + w.StartIndex
+	srow := row + w.StartSliceRow
+	idx := w.SliceIndex(srow)
 	if idx < 0 || idx >= len(fp.files) {
 		return
 	}
-	if !w.indexIsSelected(idx) {
-		w.updateSelectRow(row, events.SelectOne)
+	if !w.sliceRowIsSelected(srow) {
+		w.updateSelectGridRow(row, events.SelectOne)
 	}
 	path := filepath.Join(fp.directory, fp.files[idx].Name)
-	rw, ok := w.rowFirstWidget(row)
+	rw, ok := w.gridRowFirstWidget(row)
 	if !ok {
 		return
 	}

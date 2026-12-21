@@ -134,11 +134,11 @@ func (tt *TreeTable) Init() {
 		tt.updateRows()
 
 		if tt.InitSelectedIndex >= 0 {
-			tt.SelectedIndex = tt.InitSelectedIndex
+			tt.selectedSliceRow = tt.InitSelectedIndex
 			tt.InitSelectedIndex = -1
-			tt.ScrollToIndex(tt.SelectedIndex)
+			tt.scrollToSliceRow(tt.selectedSliceRow)
 		}
-		tt.UpdateStartIndex()
+		tt.UpdateStartSliceRow()
 
 		tt.makeHeader(p)
 		tt.MakeGrid(p, func(p *tree.Plan) {
@@ -169,16 +169,16 @@ func (tt *TreeTable) setItems() {
 	if tt.sameItemType() {
 		tt.itemsSet = tt.Items
 		// the selection is by index, as the items are new
-		selected, current := maps.Clone(tt.SelectedIndexes), tt.SelectedIndex
+		selected, current := maps.Clone(tt.selectedSliceRows), tt.selectedSliceRow
 		tt.rows = nil
 		tt.closed = map[any]bool{}
 		tt.updateRows()
 		for idx := range selected {
 			if tt.validIndex(idx) {
-				tt.SelectedIndexes[idx] = struct{}{}
+				tt.selectedSliceRows[idx] = struct{}{}
 			}
 		}
-		tt.SelectedIndex = min(current, len(tt.rows)-1)
+		tt.selectedSliceRow = min(current, len(tt.rows)-1)
 		return
 	}
 	sort := tt.SortFieldName() // kept by name, for the new fields
@@ -363,6 +363,10 @@ func (tt *TreeTable) removeItem(sl, item reflect.Value) bool {
 	return false
 }
 
+// sortIndexes returns nil, as the tree table sorts its items themselves
+// (see [TreeTable.sortItems]), and its rows are in their order.
+func (tt *TreeTable) sortIndexes() []int { return nil }
+
 // sortItems sorts the items and the children of each item by the
 // sort columns, if there are any.
 func (tt *TreeTable) sortItems() {
@@ -385,7 +389,7 @@ func (tt *TreeTable) sortSiblings(sl reflect.Value) {
 		}
 		items = reflect.Append(items, item)
 	}
-	// stable sorts by the columns, the last first (see [Table.SortSlice])
+	// stable sorts by the columns, the last first (see [Table.sortIndexes])
 	for _, st := range slices.Backward(tt.sorts) {
 		reflectx.StructSliceSort(items.Interface(), tt.visibleFields[st.index].Index, reflectx.SortOrder(!st.down))
 	}
@@ -404,14 +408,14 @@ func (tt *TreeTable) sortSiblings(sl reflect.Value) {
 // keeping the selection of the same items.
 func (tt *TreeTable) updateRows() {
 	selected := map[any]bool{}
-	for i := range tt.SelectedIndexes {
+	for i := range tt.selectedSliceRows {
 		if i < len(tt.rows) {
 			selected[tt.rows[i].item.Interface()] = true
 		}
 	}
 	var current any
-	if tt.validIndex(tt.SelectedIndex) {
-		current = tt.rows[tt.SelectedIndex].item.Interface()
+	if tt.validIndex(tt.selectedSliceRow) {
+		current = tt.rows[tt.selectedSliceRow].item.Interface()
 	}
 
 	tt.rows = tt.rows[:0]
@@ -433,17 +437,17 @@ func (tt *TreeTable) updateRows() {
 	tt.sliceUnderlying.Set(rs)
 	tt.UpdateSliceSize()
 
-	tt.ResetSelectedIndexes()
+	tt.resetSelectedRows()
 	for i, r := range tt.rows {
 		item := r.item.Interface()
 		if selected[item] {
-			tt.SelectedIndexes[i] = struct{}{}
+			tt.selectedSliceRows[i] = struct{}{}
 		}
 		if item == current {
-			tt.SelectedIndex = i
+			tt.selectedSliceRow = i
 		}
 	}
-	tt.SelectedIndex = min(tt.SelectedIndex, len(tt.rows)-1)
+	tt.selectedSliceRow = min(tt.selectedSliceRow, len(tt.rows)-1)
 }
 
 // matchRows adds the rows of the given items and their children that are
@@ -488,7 +492,7 @@ func (tt *TreeTable) rowOf(item reflect.Value) int {
 
 // rowDepth returns the depth of the item at the given widget row index.
 func (tt *TreeTable) rowDepth(i int) int {
-	si, _, invis := tt.SliceIndex(i)
+	si, _, invis := tt.GridSliceRow(i)
 	if invis || !tt.validIndex(si) {
 		return 0
 	}
@@ -513,14 +517,14 @@ func (tt *TreeTable) edited(item reflect.Value) {
 	tt.updateRows()
 	idx := tt.rowOf(item)
 	if idx >= 0 {
-		tt.SelectIndexEvent(idx, events.SelectOne)
+		tt.selectSliceRowEvent(idx, events.SelectOne)
 	}
 	tt.UpdateChange()
 	// once shown, and after the rest of the handling of the event, as of
 	// the click on a button for a new item, which focuses the button
 	tt.Defer(func() {
 		if idx := tt.rowOf(item); idx >= 0 {
-			tt.IndexGrabFocus(idx)
+			tt.focusSliceRow(idx)
 		}
 	})
 }
@@ -537,8 +541,8 @@ func (tt *TreeTable) moved(item reflect.Value) {
 	tt.sortItems()
 	tt.updateRows()
 	if idx := tt.rowOf(item); idx >= 0 {
-		tt.selectIndexQuiet(idx)
-		tt.ScrollToIndexNoUpdate(idx)
+		tt.selectSliceRowQuiet(idx)
+		tt.scrollToSliceRowNoUpdate(idx)
 	}
 	tt.UpdateChange()
 }
@@ -548,7 +552,7 @@ func (tt *TreeTable) moved(item reflect.Value) {
 // for done items that go to the end), and if its item moves, selects it,
 // without moving the focus, which stays on its cell if it had it.
 func (tt *TreeTable) valueChanged(row int) {
-	idx := tt.StartIndex + row
+	idx := tt.StartSliceRow + row
 	if len(tt.sorts) == 0 || !tt.validIndex(idx) {
 		return
 	}
@@ -561,8 +565,8 @@ func (tt *TreeTable) valueChanged(row int) {
 	if nidx < 0 || nidx == idx {
 		return
 	}
-	tt.selectIndexQuiet(nidx) // (not moving the focus, as to a text field)
-	tt.ScrollToIndexNoUpdate(nidx)
+	tt.selectSliceRowQuiet(nidx) // (not moving the focus, as to a text field)
+	tt.scrollToSliceRowNoUpdate(nidx)
 	tt.Update()
 	if foc != nil && fidx == idx {
 		tt.keepFocusedItem(nidx, pos, ed, foc, true)
@@ -748,7 +752,7 @@ func (tt *TreeTable) DeleteAt(idx int) {
 
 // DeleteSelected deletes the selected items, with their children.
 func (tt *TreeTable) DeleteSelected() {
-	for _, idx := range tt.SelectedIndexesList(reflectx.Descending) { // last first, so the others stay
+	for _, idx := range tt.selectedSliceRowsList(reflectx.Descending) { // last first, so the others stay
 		tt.DeleteAt(idx)
 	}
 }
@@ -818,7 +822,7 @@ func (tt *TreeTable) targets(idx int) []reflect.Value {
 	if !tt.validIndex(idx) {
 		return nil
 	}
-	if tt.indexIsSelected(idx) && len(tt.SelectedIndexes) > 1 {
+	if tt.sliceRowIsSelected(idx) && len(tt.selectedSliceRows) > 1 {
 		return tt.selectedTopItems()
 	}
 	return []reflect.Value{tt.rows[idx].item}
@@ -829,17 +833,17 @@ func (tt *TreeTable) targets(idx int) []reflect.Value {
 func (tt *TreeTable) movedItems(items []reflect.Value) {
 	tt.sortItems()
 	tt.updateRows()
-	tt.ResetSelectedIndexes()
-	tt.SelectedIndex = -1
+	tt.resetSelectedRows()
+	tt.selectedSliceRow = -1
 	for ri := len(items) - 1; ri >= 0; ri-- {
 		item := items[ri]
 		if idx := tt.rowOf(item); idx >= 0 {
-			tt.SelectIndex(idx)
-			tt.SelectedIndex = idx
+			tt.selectSliceRow(idx)
+			tt.selectedSliceRow = idx
 		}
 	}
-	if tt.SelectedIndex >= 0 {
-		tt.ScrollToIndexNoUpdate(tt.SelectedIndex)
+	if tt.selectedSliceRow >= 0 {
+		tt.scrollToSliceRowNoUpdate(tt.selectedSliceRow)
 	}
 	tt.UpdateChange()
 }
@@ -941,7 +945,7 @@ func (tt *TreeTable) moveSelected(idx, delta int) {
 
 // Duplicate inserts copies of the selected items after the last of them.
 func (tt *TreeTable) Duplicate() {
-	ixs := tt.SelectedIndexesList(reflectx.Descending)
+	ixs := tt.selectedSliceRowsList(reflectx.Descending)
 	if len(ixs) == 0 {
 		return
 	}
@@ -954,7 +958,7 @@ func (tt *TreeTable) Duplicate() {
 // within another selected item, with which they are copied.
 func (tt *TreeTable) selectedTopItems() []reflect.Value {
 	var items []reflect.Value
-	for _, idx := range tt.SelectedIndexesList(reflectx.Ascending) {
+	for _, idx := range tt.selectedSliceRowsList(reflectx.Ascending) {
 		if tt.validIndex(idx) && !tt.hasSelectedAncestor(idx) {
 			items = append(items, tt.rows[idx].item)
 		}
@@ -970,7 +974,7 @@ func (tt *TreeTable) hasSelectedAncestor(idx int) bool {
 		if pi < 0 {
 			return false
 		}
-		if tt.indexIsSelected(pi) {
+		if tt.sliceRowIsSelected(pi) {
 			return true
 		}
 		p = tt.rows[pi].parent
@@ -1131,12 +1135,12 @@ func (tt *TreeTable) makeTreePasteMenu(m *Scene, md mimedata.Mimes, idx int, mod
 // dragStart starts dragging the selected items from the given tree cell,
 // selecting the item under the mouse if it is not selected.
 func (tt *TreeTable) dragStart(e events.Event, cell Widget) {
-	row, _, ok := tt.ListGrid.indexFromPixel(e.StartPos()) // where the mouse went down
-	if !ok || !tt.validIndex(tt.StartIndex+row) {
+	row, _, ok := tt.ListGrid.gridRowFromPixel(e.StartPos()) // where the mouse went down
+	if !ok || !tt.validIndex(tt.StartSliceRow+row) {
 		return
 	}
-	if !tt.indexIsSelected(tt.StartIndex + row) {
-		tt.updateSelectRow(row, events.SelectOne)
+	if !tt.sliceRowIsSelected(tt.StartSliceRow + row) {
+		tt.updateSelectGridRow(row, events.SelectOne)
 	}
 	md := tt.CopySelectToMime()
 	if len(md) == 0 {
@@ -1159,8 +1163,8 @@ func (tt *TreeTable) dragDrop(e events.Event) {
 		return
 	}
 	idx := -1
-	if row, _, ok := tt.ListGrid.indexFromPixel(de.Pos()); ok && tt.validIndex(tt.StartIndex+row) {
-		idx = tt.StartIndex + row
+	if row, _, ok := tt.ListGrid.gridRowFromPixel(de.Pos()); ok && tt.validIndex(tt.StartSliceRow+row) {
+		idx = tt.StartSliceRow + row
 	}
 	if idx >= 0 && de.DropMod == events.DropMove && tt.isOwnDrag(de) && tt.withinDragged(tt.rows[idx].item) {
 		return // cannot move items into themselves
@@ -1224,7 +1228,7 @@ func (tt *TreeTable) dropDeleteItems() {
 // MakeRow adds the widgets for the given widget row index to the given
 // plan, with the tree cell for the first field.
 func (tt *TreeTable) MakeRow(p *tree.Plan, i int) {
-	si, _, invis := tt.SliceIndex(i)
+	si, _, invis := tt.GridSliceRow(i)
 	if tt.ShowIndexes {
 		tt.MakeGridIndex(p, i, si, strconv.Itoa(i), invis)
 	}
@@ -1277,15 +1281,15 @@ func (tt *TreeTable) makeTreeCell(p *tree.Plan, i int) {
 			}
 			e.SetHandled()
 			if mode == events.ExtendOne || mode == events.ExtendContinuous {
-				tt.clickSelectRow(i, mode)
+				tt.clickSelectGridRow(i, mode)
 				return
 			}
 			tt.focusReadOnly()
-			tt.updateSelectRow(i, mode)
-			tt.lastClick = i + tt.StartIndex
+			tt.updateSelectGridRow(i, mode)
+			tt.lastClick = i + tt.StartSliceRow
 		})
 		w.Updater(func() {
-			_, _, invis := tt.SliceIndex(i)
+			_, _, invis := tt.GridSliceRow(i)
 			w.SetState(!invis, states.Displayable)
 			if tt.rowDepth(i) != w.depth { // as when scrolled, which only updates
 				w.Style()
@@ -1429,12 +1433,12 @@ func (tt *TreeTable) makeBranch(p *tree.Plan, i int) {
 		})
 		w.OnClick(func(e events.Event) {
 			e.SetHandled() // the item, not the switch, has the state
-			si, _, _ := tt.SliceIndex(i)
+			si, _, _ := tt.GridSliceRow(i)
 			tt.ToggleClose(si)
 		})
 		w.On(events.ContextMenu, tt.rowContextMenu(i))
 		w.On(events.KeyChord, func(e events.Event) {
-			si, _, _ := tt.SliceIndex(i)
+			si, _, _ := tt.GridSliceRow(i)
 			switch keymap.Of(e.KeyChord()) {
 			case keymap.MoveRight:
 				tt.Open(si)
@@ -1445,7 +1449,7 @@ func (tt *TreeTable) makeBranch(p *tree.Plan, i int) {
 			}
 		})
 		w.Updater(func() {
-			si, _, invis := tt.SliceIndex(i)
+			si, _, invis := tt.GridSliceRow(i)
 			leaf := invis || !tt.validIndex(si) || tt.numChildren(tt.rows[si].item) == 0
 			wasLeaf := w.StateIs(states.Indeterminate)
 			w.SetState(leaf, states.Indeterminate)
@@ -1463,8 +1467,8 @@ func (tt *TreeTable) makeBranch(p *tree.Plan, i int) {
 // row and shows the context menu of the tree table, as for the values.
 func (tt *TreeTable) rowContextMenu(i int) func(e events.Event) {
 	return func(e events.Event) {
-		if si, _, invis := tt.SliceIndex(i); !invis && !tt.indexIsSelected(si) {
-			tt.updateSelectRow(i, events.SelectOne)
+		if si, _, invis := tt.GridSliceRow(i); !invis && !tt.sliceRowIsSelected(si) {
+			tt.updateSelectGridRow(i, events.SelectOne)
 		}
 		tt.HandleEvent(e)
 	}
@@ -1476,10 +1480,10 @@ func (tt *TreeTable) hideValue(si, fli int) bool {
 	return tt.HideGroupValues && fli > 0 && tt.validIndex(si) && tt.numChildren(tt.rows[si].item) > 0
 }
 
-// RowGrabFocus grabs the focus for the first focusable value widget in the
+// GridRowGrabFocus grabs the focus for the first focusable value widget in the
 // given row, returning it, or nil if there is none.
-func (tt *TreeTable) RowGrabFocus(row int) *WidgetBase {
-	if !tt.IsRowInBounds(row) || tt.InFocusGrab || tt.ListGrid == nil {
+func (tt *TreeTable) GridRowGrabFocus(row int) *WidgetBase {
+	if !tt.IsGridRowInBounds(row) || tt.InFocusGrab || tt.ListGrid == nil {
 		return nil
 	}
 	nWidgPerRow, idxOff := tt.RowWidgetNs()
@@ -1522,7 +1526,7 @@ func (tt *TreeTable) keyInput(e events.Event) {
 	if !tt.IsReadOnly() {
 		tt.selectFocusedRow()
 	}
-	idx := tt.SelectedIndex
+	idx := tt.selectedSliceRow
 	kf := keymap.Of(e.KeyChord())
 	if len(tt.rows) == 0 && !tt.IsReadOnly() {
 		switch kf {
@@ -1544,8 +1548,8 @@ func (tt *TreeTable) keyInput(e events.Event) {
 			if !tt.IsClosed(idx) && tt.numChildren(tt.rows[idx].item) > 0 {
 				tt.Close(idx)
 			} else if pi := tt.rowOf(tt.rows[idx].parent); pi >= 0 {
-				tt.ScrollToIndex(pi)
-				tt.updateSelectIndex(pi, true, events.SelectOne)
+				tt.scrollToSliceRow(pi)
+				tt.updateSelectSliceRow(pi, true, events.SelectOne)
 			}
 			e.SetHandled()
 		}
@@ -1554,7 +1558,7 @@ func (tt *TreeTable) keyInput(e events.Event) {
 	switch kf {
 	case keymap.Delete: // after the edits of a text field are accepted
 		tt.DeleteSelected()
-		tt.IndexGrabFocus(tt.SelectedIndex) // if the focus was in the last row
+		tt.focusSliceRow(tt.selectedSliceRow) // if the focus was in the last row
 	case keymap.Insert:
 		tt.InsertBefore(idx)
 	case keymap.InsertAfter:
@@ -1571,7 +1575,7 @@ func (tt *TreeTable) keyInput(e events.Event) {
 }
 
 func (tt *TreeTable) contextMenu(m *Scene, pos image.Point) {
-	idx := tt.SelectedIndex
+	idx := tt.selectedSliceRow
 	view := NewButton(m)
 	view.OnClick(func(e events.Event) {
 		tt.editIndex(idx)
@@ -1617,7 +1621,7 @@ func (tt *TreeTable) contextMenu(m *Scene, pos image.Point) {
 			tt.cutIndexes()
 		})
 		NewButton(m).SetText("Paste").SetIcon(icons.Paste).SetKey(keymap.Paste).OnClick(func(e events.Event) {
-			tt.pasteIndex(idx)
+			tt.pasteSliceRow(idx)
 		})
 		NewButton(m).SetText("Duplicate").SetIcon(icons.Copy).SetKey(keymap.Duplicate).OnClick(func(e events.Event) {
 			tt.Duplicate()

@@ -51,10 +51,10 @@ func TestFilePickerSort(t *testing.T) {
 	assert.NoError(t, dirsort.Set(dir, dirsort.Sort{By: dirsort.Size, Down: true}))
 	b := NewBody()
 	fp := NewFilePicker(b).SetFilename(dir + string(filepath.Separator))
-	names := func() []string {
+	names := func() []string { // in the order of the rows
 		var ns []string
-		for _, fi := range fp.files {
-			ns = append(ns, fi.Name)
+		for row := range fp.files {
+			ns = append(ns, fp.files[fp.filesTable.SliceIndex(row)].Name)
 		}
 		return ns
 	}

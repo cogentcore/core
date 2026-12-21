@@ -136,7 +136,7 @@ func TestInlineListAddOpensDialog(t *testing.T) {
 	require.NotEqual(t, b.Scene, d, "the dialog is open")
 	ls := tree.ChildByType[*List](d.Body)
 	require.NotNil(t, ls)
-	assert.Equal(t, n, ls.SelectedIndex)
+	assert.Equal(t, n, ls.selectedSliceRow)
 	d.Close()
 	b.AsyncUnlock()
 	rc := b.Scene.renderContext()

@@ -472,7 +472,7 @@ func selectedEntry(tt *core.TreeTable) *Entry {
 	if rows.Kind() == reflect.Pointer {
 		rows = rows.Elem()
 	}
-	if i := tt.SelectedIndex; rows.Kind() == reflect.Slice && i >= 0 && i < rows.Len() {
+	if i := tt.SelectedIndex(); rows.Kind() == reflect.Slice && i >= 0 && i < rows.Len() {
 		en, _ := reflect.TypeAssert[*Entry](rows.Index(i))
 		return en
 	}

@@ -83,12 +83,12 @@ func TestTreeTableReadOnly(t *testing.T) {
 func TestTreeTableOpenClose(t *testing.T) {
 	tasks := testTasks()
 	tt := NewTreeTable().SetItems(&tasks)
-	tt.SelectedIndex = 4 // Home
-	tt.SelectIndex(4)
+	tt.selectedSliceRow = 4 // Home
+	tt.selectSliceRow(4)
 	tt.Close(0)
 	assert.Equal(t, []string{"Work", "Home", "  Dishes"}, rowNames(tt))
-	assert.Equal(t, 1, tt.SelectedIndex, "the selection stays with Home")
-	assert.True(t, tt.indexIsSelected(1))
+	assert.Equal(t, 1, tt.selectedSliceRow, "the selection stays with Home")
+	assert.True(t, tt.sliceRowIsSelected(1))
 	tt.Close(2) // a leaf
 	assert.False(t, tt.IsClosed(2))
 	tt.CloseAll()
@@ -104,7 +104,7 @@ func TestTreeTableEdit(t *testing.T) {
 	tt.InsertAfter(1) // after Email
 	tt.rows[2].item.Interface().(*task).Name = "New"
 	assert.Equal(t, []string{"Work", "  Email", "  New", "  Report", "    Outline", "Home", "  Dishes"}, rowNames(tt))
-	assert.Equal(t, 2, tt.SelectedIndex)
+	assert.Equal(t, 2, tt.selectedSliceRow)
 
 	tt.Indent(2) // into Email
 	assert.Equal(t, []string{"Work", "  Email", "    New", "  Report", "    Outline", "Home", "  Dishes"}, rowNames(tt))
@@ -122,8 +122,8 @@ func TestTreeTableEdit(t *testing.T) {
 	assert.Equal(t, []string{"Work", "  Email", "  Report", "    Outline", "Home", "  Dishes"}, rowNames(tt))
 	assert.Len(t, tasks, 2)
 
-	tt.Duplicate()    // nothing selected
-	tt.SelectIndex(2) // Report
+	tt.Duplicate()       // nothing selected
+	tt.selectSliceRow(2) // Report
 	tt.Duplicate()
 	assert.Equal(t, []string{"Work", "  Email", "  Report", "    Outline", "  Report", "    Outline", "Home", "  Dishes"}, rowNames(tt))
 	assert.NotSame(t, tasks[0].Children[1], tasks[0].Children[2], "a copy")
@@ -160,8 +160,8 @@ func TestTreeTableSort(t *testing.T) {
 func TestTreeTableMove(t *testing.T) {
 	tasks := testTasks()
 	tt := NewTreeTable().SetItems(&tasks)
-	tt.SelectIndex(2) // Report
-	tt.SelectIndex(3) // Outline, within Report
+	tt.selectSliceRow(2) // Report
+	tt.selectSliceRow(3) // Outline, within Report
 	md := tt.CopySelectToMime()
 	assert.Len(t, md, 1, "only Report, with Outline")
 	tt.pasteChildren(md, 5) // into Dishes
@@ -192,7 +192,7 @@ func TestTreeTableStructOf(t *testing.T) {
 	assert.True(t, tt.rows[0].item.Elem().Field(2).Bool(), "the closed field")
 	assert.Len(t, tt.rows, 1)
 
-	tt.SelectIndex(0)
+	tt.selectSliceRow(0)
 	md := tt.CopySelectToMime()
 	tt.PasteAtIndex(md, 0)
 	assert.Equal(t, 2, items.Elem().Len())
@@ -326,30 +326,30 @@ func TestTreeTableBranchKeys(t *testing.T) {
 		press(key.CodeLeftArrow)
 		b.AsyncLock()
 		assert.True(t, tt.ContainsFocus())
-		assert.Equal(t, 2, tt.SelectedIndex)
+		assert.Equal(t, 2, tt.selectedSliceRow)
 		assert.True(t, tt.IsClosed(2), "left closes")
 		b.AsyncUnlock()
 		press(key.CodeLeftArrow)
 		b.AsyncLock()
-		assert.Equal(t, 0, tt.SelectedIndex, "left again goes to the parent")
+		assert.Equal(t, 0, tt.selectedSliceRow, "left again goes to the parent")
 		b.AsyncUnlock()
 		press(key.CodeDownArrow)
 		press(key.CodeDownArrow)
 		press(key.CodeRightArrow)
 		b.AsyncLock()
-		assert.Equal(t, 2, tt.SelectedIndex)
+		assert.Equal(t, 2, tt.selectedSliceRow)
 		assert.False(t, tt.IsClosed(2), "right opens")
 		b.AsyncUnlock()
 		press(key.CodeUpArrow)
 		press(key.CodeUpArrow)
 		press(key.CodeLeftArrow)
 		b.AsyncLock()
-		assert.Equal(t, 0, tt.SelectedIndex)
+		assert.Equal(t, 0, tt.selectedSliceRow)
 		assert.True(t, tt.IsClosed(0), "left closes the top-level item")
 		b.AsyncUnlock()
 		press(key.CodeLeftArrow) // a closed top-level item has no parent to go to
 		b.AsyncLock()
-		assert.Equal(t, 0, tt.SelectedIndex, "left on a closed top-level item stays")
+		assert.Equal(t, 0, tt.selectedSliceRow, "left on a closed top-level item stays")
 		b.AsyncUnlock()
 	})
 }
@@ -392,7 +392,7 @@ func TestTreeTableClickSelect(t *testing.T) {
 		src.MouseButton(events.MouseUp, events.Left, pt, 0)
 		time.Sleep(200 * time.Millisecond)
 		b.AsyncLock()
-		assert.Equal(t, 3, tt.SelectedIndex, "the clicked row")
+		assert.Equal(t, 3, tt.selectedSliceRow, "the clicked row")
 		assert.True(t, value(3).StateIs(states.Focused) || value(3).ContainsFocus())
 		b.AsyncUnlock()
 		insertAfter()
@@ -446,7 +446,7 @@ func TestTreeTableContextMenu(t *testing.T) {
 				return !hasInsert
 			})
 			assert.True(t, hasInsert, "%s: the menu of the tree table", c.name)
-			assert.Equal(t, c.row, tt.SelectedIndex, c.name)
+			assert.Equal(t, c.row, tt.selectedSliceRow, c.name)
 			st.ClosePopup()
 			b.AsyncUnlock()
 			time.Sleep(200 * time.Millisecond)
@@ -666,7 +666,7 @@ func TestTreeTableInsertChild(t *testing.T) {
 			b.AsyncLock()
 			assert.Len(t, tasks[0].Children[0].Children, n, string(ch))
 			nr := tt.rowOf(reflect.ValueOf(tasks[0].Children[0].Children[n-1]))
-			assert.Equal(t, nr, tt.SelectedIndex, "the new child is selected")
+			assert.Equal(t, nr, tt.selectedSliceRow, "the new child is selected")
 			b.AsyncUnlock()
 			// back to Email, whose text field the keys then go to
 			src.MouseButton(events.MouseDown, events.Left, pt, 0)
@@ -694,14 +694,14 @@ func TestTreeTableSameType(t *testing.T) {
 		cell := tt.ListGrid.Child(2 * nw).AsTree() // Report
 		tf := cell.Child(cell.NumChildren() - 1).(*TextField)
 		tf.SetFocus()
-		tt.SelectIndexEvent(2, events.SelectOne)
+		tt.selectSliceRowEvent(2, events.SelectOne)
 
 		again := testTasks()
 		again[0].Children[1].Name = "Report v2"
 		items = &again
 		tt.Update()
-		assert.Equal(t, 2, tt.SelectedIndex)
-		assert.True(t, tt.indexIsSelected(2))
+		assert.Equal(t, 2, tt.selectedSliceRow)
+		assert.True(t, tt.sliceRowIsSelected(2))
 		cell = tt.ListGrid.Child(2 * nw).AsTree()
 		assert.Same(t, tf, cell.Child(cell.NumChildren()-1), "the same widget")
 		assert.Equal(t, "Report v2", tf.Text())
@@ -912,7 +912,7 @@ func TestTreeTableInsertSorted(t *testing.T) {
 		nw, _ := tt.RowWidgetNs()
 		idx := slices.Index(rowNames(tt), "  ")
 		assert.Equal(t, 2, idx, "sorted after Email")
-		assert.Equal(t, idx, tt.SelectedIndex)
+		assert.Equal(t, idx, tt.selectedSliceRow)
 		cell := tt.ListGrid.Child(idx * nw).AsTree()
 		assert.True(t, cell.Child(cell.NumChildren()-1).(Widget).AsWidget().StateIs(states.Focused), "the focus is on its row")
 	})
@@ -986,7 +986,7 @@ func TestTreeTableInsertItemAfter(t *testing.T) {
 	item.Name = "Slides"
 	tt.InsertItemAfter(1, item) // after Email
 	assert.Equal(t, []string{"Work", "  Email", "  Slides", "  Report", "    Outline", "Home", "  Dishes"}, rowNames(tt))
-	assert.Equal(t, 2, tt.SelectedIndex)
+	assert.Equal(t, 2, tt.selectedSliceRow)
 	assert.Equal(t, 1, changes)
 	item = tt.NewItem().(*task)
 	item.Name = "Garden"
@@ -1119,18 +1119,18 @@ func TestTreeTableScrollHidden(t *testing.T) {
 			src.Scroll(bb.Min.Add(bb.Size().Div(2)), math32.Vec2(0, 25), 0)
 			time.Sleep(100 * time.Millisecond)
 			b.AsyncLock()
-			odd = odd || tt.StartIndex%2 == 1
+			odd = odd || tt.StartSliceRow%2 == 1
 			nw, idxOff := tt.RowWidgetNs()
 			for i := range tt.VisibleRows {
-				si, _, invis := tt.SliceIndex(i)
+				si, _, invis := tt.GridSliceRow(i)
 				if invis {
 					continue
 				}
 				done := tt.ListGrid.Child(i*nw + idxOff + 1)
 				_, isSwitch := done.(*Switch)
-				assert.Equal(t, !tt.hideValue(si, 1), isSwitch, "row %d, item %d, start %d", i, si, tt.StartIndex)
+				assert.Equal(t, !tt.hideValue(si, 1), isSwitch, "row %d, item %d, start %d", i, si, tt.StartSliceRow)
 				if isSwitch { // laid out, after it is made in the place of a hidden value
-					assert.Greater(t, AsWidget(done).Geom.Size.Actual.Total.X, float32(0), "row %d, item %d, start %d", i, si, tt.StartIndex)
+					assert.Greater(t, AsWidget(done).Geom.Size.Actual.Total.X, float32(0), "row %d, item %d, start %d", i, si, tt.StartSliceRow)
 				}
 			}
 			b.AsyncUnlock()
@@ -1176,7 +1176,7 @@ func TestTreeTableSortOnChange(t *testing.T) {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
 		assert.Equal(t, []string{"Home", "Errands", "Work"}, rowNames(tt))
-		assert.Equal(t, 2, tt.SelectedIndex)
+		assert.Equal(t, 2, tt.selectedSliceRow)
 		_, _, foc := tt.focusedCell()
 		_, isText := foc.(*TextField)
 		assert.False(t, isText, "the focus does not go to a text field (with the keyboard on mobile)")
@@ -1235,8 +1235,8 @@ func TestTreeTableFocusShrink(t *testing.T) {
 	RenderImage(b, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		last = tt.StartIndex + tt.VisibleRows - 2
-		tt.IndexGrabFocus(last)
+		last = tt.StartSliceRow + tt.VisibleRows - 2
+		tt.focusSliceRow(last)
 	}, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
@@ -1285,7 +1285,7 @@ func TestTreeTableMultiSelect(t *testing.T) {
 	selected := func() []int {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		return tt.SelectedIndexesList(reflectx.Ascending)
+		return tt.selectedSliceRowsList(reflectx.Ascending)
 	}
 	RenderImage(b, func() {}, func() {
 		src := b.Scene.RenderWindow().SystemWindow.Events()
@@ -1332,15 +1332,15 @@ func TestTreeTableMoveSelected(t *testing.T) {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
 		sel := func(rows ...int) {
-			tt.ResetSelectedIndexes()
+			tt.ResetSelection()
 			for _, r := range rows {
-				tt.SelectIndex(r)
+				tt.selectSliceRow(r)
 			}
-			tt.SelectedIndex = rows[0]
+			tt.selectedSliceRow = rows[0]
 		}
 		selNames := func() []string {
 			var ns []string
-			for _, i := range tt.SelectedIndexesList(reflectx.Ascending) {
+			for _, i := range tt.selectedSliceRowsList(reflectx.Ascending) {
 				ns = append(ns, strings.TrimSpace(rowNames(tt)[i]))
 			}
 			return ns
@@ -1390,7 +1390,7 @@ func TestTreeTableScrollEdit(t *testing.T) {
 	RenderImage(b, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		tt.IndexGrabFocus(edit)
+		tt.focusSliceRow(edit)
 	}, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
@@ -1401,7 +1401,7 @@ func TestTreeTableScrollEdit(t *testing.T) {
 	}, scroll, scroll, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		require.Equal(t, 2, tt.StartIndex)
+		require.Equal(t, 2, tt.StartSliceRow)
 		idx, _, foc := tt.focusedCell()
 		assert.Equal(t, edit, idx, "the focus stays on the item")
 		tt.ListGrid.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {
@@ -1440,7 +1440,7 @@ func TestTreeTableWheelEndsEdit(t *testing.T) {
 	RenderImage(b, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		tt.IndexGrabFocus(edit)
+		tt.focusSliceRow(edit)
 	}, func() {
 		b.AsyncLock()
 		_, _, foc := tt.focusedCell()
@@ -1458,7 +1458,7 @@ func TestTreeTableWheelEndsEdit(t *testing.T) {
 		}
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		assert.Greater(t, tt.StartIndex, 0, "scrolled")
+		assert.Greater(t, tt.StartSliceRow, 0, "scrolled")
 		_, _, foc = tt.focusedCell()
 		assert.Nil(t, foc, "no focused cell")
 		tt.ListGrid.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {
@@ -1496,7 +1496,7 @@ func TestTreeTableScrollSelectedBackground(t *testing.T) {
 	var selBgs []image.Image
 	cellBackground := func(si int) image.Image {
 		nw, idxOff := tt.RowWidgetNs()
-		row := si - tt.StartIndex
+		row := si - tt.StartSliceRow
 		return tt.ListGrid.Child(row*nw + idxOff).(Widget).AsWidget().Styles.ActualBackground
 	}
 	// render renders the window, with the styles changed in a step,
@@ -1510,8 +1510,8 @@ func TestTreeTableScrollSelectedBackground(t *testing.T) {
 	RenderImage(b, func() {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		tt.selectIndexQuiet(sel)
-		tt.hoverRow = 4
+		tt.selectSliceRowQuiet(sel)
+		tt.hoverGridRow = 4
 		tt.Restyle()
 	}, func() {
 		render()
@@ -1522,7 +1522,7 @@ func TestTreeTableScrollSelectedBackground(t *testing.T) {
 		sb := tt.ListGrid.Scrolls[math32.Y]
 		require.NotNil(t, sb)
 		sb.setValueEvent(sb.Value + 2*tt.ListGrid.rowHeight)
-		require.Equal(t, 2, tt.StartIndex)
+		require.Equal(t, 2, tt.StartSliceRow)
 		selBgs = append(selBgs, selBg)
 	}, func() {
 		render()
@@ -1531,7 +1531,7 @@ func TestTreeTableScrollSelectedBackground(t *testing.T) {
 		selBg := selBgs[0]
 		assert.Equal(t, selBg, cellBackground(sel), "the selected item keeps its background")
 		assert.NotEqual(t, selBg, cellBackground(sel+2), "the item now in its old row does not have it")
-		assert.Equal(t, -1, tt.hoverRow, "no hovered row")
+		assert.Equal(t, -1, tt.hoverGridRow, "no hovered row")
 	})
 }
 
@@ -1565,7 +1565,7 @@ func TestTreeTableScrollIndent(t *testing.T) {
 			nw, _ := tt.RowWidgetNs()
 			pad0 := float32(-1)
 			for i := range tt.VisibleRows {
-				si, _, invis := tt.SliceIndex(i)
+				si, _, invis := tt.GridSliceRow(i)
 				if invis {
 					continue
 				}
@@ -1575,9 +1575,9 @@ func TestTreeTableScrollIndent(t *testing.T) {
 					if pad0 < 0 {
 						pad0 = pad
 					}
-					assert.Equal(t, pad0, pad, "row %d, item %d at depth 0, start %d", i, si, tt.StartIndex)
+					assert.Equal(t, pad0, pad, "row %d, item %d at depth 0, start %d", i, si, tt.StartSliceRow)
 				} else {
-					assert.Greater(t, pad, pad0, "row %d, item %d at depth 1, start %d", i, si, tt.StartIndex)
+					assert.Greater(t, pad, pad0, "row %d, item %d at depth 1, start %d", i, si, tt.StartSliceRow)
 				}
 			}
 			b.AsyncUnlock()
@@ -1618,7 +1618,7 @@ func TestTreeTableScrollBranch(t *testing.T) {
 			src.Scroll(bb.Min.Add(bb.Size().Div(2)), math32.Vec2(0, 10), 0)
 			time.Sleep(100 * time.Millisecond)
 			b.AsyncLock()
-			odd := tt.StartIndex%2 == 1
+			odd := tt.StartSliceRow%2 == 1
 			b.AsyncUnlock()
 			if odd {
 				break
@@ -1627,13 +1627,13 @@ func TestTreeTableScrollBranch(t *testing.T) {
 		// the require checks run without the lock: a failure must not
 		// leave it held, which would hang every test after this one
 		b.AsyncLock()
-		start := tt.StartIndex
+		start := tt.StartSliceRow
 		// the odd rows now show groups, where they showed items without children
 		nw, _ := tt.RowWidgetNs()
 		si := -1
 		var branch *Switch
 		for i := range tt.VisibleRows {
-			s, _, _ := tt.SliceIndex(i)
+			s, _, _ := tt.GridSliceRow(i)
 			if tt.numChildren(tt.rows[s].item) > 0 && i%2 == 1 { // a leaf before
 				si = s
 				branch = tt.ListGrid.Child(i * nw).AsTree().Child(0).(*Switch)
@@ -1674,8 +1674,8 @@ func TestTreeTableReadOnlyDrag(t *testing.T) {
 	tt.On(events.Drop, func(e events.Event) {
 		de := e.(*events.DragDrop)
 		md := de.Data.(mimedata.Mimes)
-		if row, _, ok := tt.ListGrid.indexFromPixel(de.Pos()); ok {
-			droppedRow = tt.StartIndex + row
+		if row, _, ok := tt.ListGrid.gridRowFromPixel(de.Pos()); ok {
+			droppedRow = tt.StartSliceRow + row
 		}
 		e.SetHandled()
 		tt.Scene.Events.DropFinalize(de)
@@ -1723,7 +1723,7 @@ func TestTreeTableReadOnlyDrag(t *testing.T) {
 // treeTableMenu returns the context menu of the tree table with the given
 // row selected.
 func treeTableMenu(tt *TreeTable, idx int) *Scene {
-	tt.SelectIndexEvent(idx, events.SelectOne)
+	tt.selectSliceRowEvent(idx, events.SelectOne)
 	m := NewScene()
 	tt.contextMenu(m, image.Point{})
 	return m

@@ -91,7 +91,7 @@ func TestIconButtonAll(t *testing.T) {
 
 	b.AsyncLock()
 	assert.Equal(t, []string{"Abc", "Add", "AddCircle"}, []string{(*shown)[0].Name, (*shown)[1].Name, (*shown)[2].Name})
-	assert.Equal(t, 1, tb.SelectedIndex, "the icon of the button")
+	assert.Equal(t, 1, tb.selectedSliceRow, "the icon of the button")
 	search.SetText("circle")
 	search.Send(events.Input)
 	b.AsyncUnlock()
@@ -100,7 +100,7 @@ func TestIconButtonAll(t *testing.T) {
 	b.AsyncLock()
 	require.Len(t, *shown, 1)
 	assert.Equal(t, "AddCircle", (*shown)[0].Name)
-	tb.SelectIndexEvent(0, events.SelectOne)
+	tb.selectSliceRowEvent(0, events.SelectOne)
 	assert.Equal(t, icons.AddCircle, ib.Icon)
 	rw.mains.top().Scene.Close()
 	b.AsyncUnlock()

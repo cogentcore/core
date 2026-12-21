@@ -62,11 +62,12 @@ type Table struct {
 	// before the slice or items.
 	ShowField func(field reflect.StructField) bool `copier:"-" json:"-" xml:"-" display:"-"`
 
-	// SortFunc, if set, sorts the slice by the field of the given name, up
+	// SortFunc, if set, sorts the given indexes of the items of the slice
+	// (see [ListBase.SliceIndex]) by the field of the given name, up
 	// (ascending) or down, instead of by the values of the field, and
 	// returns whether it did (else they are sorted by their values). It is
-	// only used when the slice is sorted by one column.
-	SortFunc func(field string, down bool) bool `copier:"-" json:"-" xml:"-" display:"-"`
+	// only used when the table is sorted by one column.
+	SortFunc func(field string, down bool, indexes []int) bool `copier:"-" json:"-" xml:"-" display:"-"`
 
 	// OnSort, if set, is called when the user changes the sorting of the
 	// slice by clicking on the headers of the columns: see
@@ -77,7 +78,7 @@ type Table struct {
 	// (see [Table.SetRowButton]).
 	rowButton *tableRowButton
 
-	// sorts are the columns that the slice is sorted by, the first first:
+	// sorts are the columns that the rows are sorted by, the first first:
 	// the rows with equal values in a column are sorted by the next one.
 	sorts []tableSort
 
@@ -142,13 +143,13 @@ func (tb *Table) makeRowButton(p *tree.Plan, i int) {
 		w.OnClick(func(e events.Event) {
 			// the row has the item at the time of the click,
 			// as the rows show other items as the list scrolls
-			si, _, invis := tb.This.(Lister).SliceIndex(i)
+			_, idx, invis := tb.This.(Lister).GridSliceRow(i)
 			if !invis {
-				rb.fun(reflectx.UnderlyingPointer(tb.sliceElementValue(si)).Interface())
+				rb.fun(reflectx.UnderlyingPointer(tb.sliceElementValue(idx)).Interface())
 			}
 		})
 		w.Updater(func() {
-			_, _, invis := tb.This.(Lister).SliceIndex(i)
+			_, _, invis := tb.This.(Lister).GridSliceRow(i)
 			w.SetState(!invis, states.Displayable)
 		})
 	})
@@ -167,27 +168,28 @@ func (tb *Table) Init() {
 		svi.UpdateSliceSize()
 		tb.updateMaxWidths()
 
-		tb.SortSlice()
+		tb.Sort()
 
 		scrollTo := -1
 		if tb.SelectedField != "" && tb.SelectedValue != nil {
-			tb.SelectedIndex, _ = structSliceIndexByValue(tb.Slice, tb.SelectedField, tb.SelectedValue)
+			idx, _ := structSliceIndexByValue(tb.Slice, tb.SelectedField, tb.SelectedValue)
+			tb.selectedSliceRow = tb.SliceRow(idx)
 			tb.SelectedField = ""
 			tb.SelectedValue = nil
 			tb.InitSelectedIndex = -1
-			scrollTo = tb.SelectedIndex
+			scrollTo = tb.selectedSliceRow
 		} else if tb.InitSelectedIndex >= 0 {
-			tb.SelectedIndex = tb.InitSelectedIndex
+			tb.selectedSliceRow = tb.SliceRow(tb.InitSelectedIndex)
 			tb.InitSelectedIndex = -1
-			scrollTo = tb.SelectedIndex
+			scrollTo = tb.selectedSliceRow
 		}
 		if scrollTo >= 0 {
-			tb.ScrollToIndex(scrollTo)
+			tb.scrollToSliceRow(scrollTo)
 		}
-		tb.UpdateStartIndex()
+		tb.UpdateStartSliceRow()
 
 		tb.Updater(func() {
-			tb.UpdateStartIndex()
+			tb.UpdateStartSliceRow()
 		})
 
 		tb.makeHeader(p)
@@ -531,7 +533,7 @@ type valueChanger interface {
 
 func (tb *Table) MakeRow(p *tree.Plan, i int) {
 	svi := tb.This.(Lister)
-	si, _, invis := svi.SliceIndex(i)
+	si, _, invis := svi.GridSliceRow(i)
 	itxt := strconv.Itoa(i)
 
 	if tb.ShowIndexes {
@@ -556,9 +558,9 @@ type valueHider interface {
 // at the given widget row index to the given plan.
 func (tb *Table) makeFieldValue(p *tree.Plan, i, fli int) {
 	svi := tb.This.(Lister)
-	si, _, _ := svi.SliceIndex(i)
+	_, idx, _ := svi.GridSliceRow(i)
 	itxt := strconv.Itoa(i)
-	val := tb.sliceElementValue(si)
+	val := tb.sliceElementValue(idx)
 	valPtr := reflectx.UnderlyingPointer(val).Interface()
 
 	field := tb.visibleFields[fli]
@@ -578,7 +580,7 @@ func (tb *Table) makeFieldValue(p *tree.Plan, i, fli int) {
 	readOnlyTag := tags.Get("edit") == "-"
 
 	if vh, ok := tb.This.(valueHider); ok {
-		if si, _, invis := svi.SliceIndex(i); !invis && vh.hideValue(si, fli) {
+		if _, idx, invis := svi.GridSliceRow(i); !invis && vh.hideValue(idx, fli) {
 			// an empty frame in its cell, with its name, so that the value
 			// is made again for another item in the row
 			tree.AddAt(p, "hidden-"+valnm, func(w *Frame) {
@@ -605,14 +607,14 @@ func (tb *Table) makeFieldValue(p *tree.Plan, i, fli int) {
 			})
 		}
 		wb.Updater(func() {
-			si, vi, invis := svi.SliceIndex(i)
-			val := tb.sliceElementValue(vi)
+			_, idx, invis := svi.GridSliceRow(i)
+			val := tb.sliceElementValue(idx)
 			Bind(bindPointer(val.FieldByIndex(field.Index)).Interface(), w)
 
-			vc := tb.ValueTitle + "[" + strconv.Itoa(si) + "]"
+			vc := tb.ValueTitle + "[" + strconv.Itoa(idx) + "]"
 			if !invis {
 				if lblr, ok := tb.Slice.(labels.SliceLabeler); ok {
-					slbl := lblr.ElemLabel(si)
+					slbl := lblr.ElemLabel(idx)
 					if slbl != "" {
 						vc = joinValueTitle(tb.ValueTitle, slbl)
 					}
@@ -641,52 +643,38 @@ func (tb *Table) StyleRow(w Widget, idx, fidx int) {
 	}
 }
 
-// NewAt inserts a new blank element at the given index in the slice.
-// -1 indicates to insert the element at the end.
-func (tb *Table) NewAt(idx int) {
-	tb.NewAtSelect(idx)
-	reflectx.SliceNewAt(tb.Slice, idx)
-	if idx < 0 {
-		idx = tb.SliceSize
-	}
-
-	tb.This.(Lister).UpdateSliceSize()
-	tb.SelectIndexEvent(idx, events.SelectOne)
-	tb.UpdateChange()
-	tb.IndexGrabFocus(idx)
+// Sort sorts the rows of the table by the sort columns, without changing
+// the order of the slice: the rows show the items in the sorted order of
+// their indexes in the slice (see [ListBase.SliceIndex]), and in the order
+// of the slice when the table is not sorted. The table sorts its rows at
+// each update, so this is only needed to use the new order before that.
+func (tb *Table) Sort() {
+	tb.SetIndexes(tb.This.(indexSorter).sortIndexes())
 }
 
-// DeleteAt deletes the element at the given index from the slice.
-func (tb *Table) DeleteAt(idx int) {
-	if idx < 0 || idx >= tb.SliceSize {
-		return
-	}
-
-	tb.DeleteAtSelect(idx)
-
-	reflectx.SliceDeleteAt(tb.Slice, idx)
-
-	tb.This.(Lister).UpdateSliceSize()
-	tb.UpdateChange()
-}
-
-// SortSlice sorts the slice according to current settings.
-func (tb *Table) SortSlice() {
+// sortIndexes returns the indexes in the slice of the items in each row,
+// as sorted by the sort columns, or nil if it is not sorted.
+func (tb *Table) sortIndexes() []int {
 	tb.validSorts()
-	if len(tb.sorts) == 0 {
-		return
+	if len(tb.sorts) == 0 || tb.SliceSize == 0 {
+		return nil
+	}
+	idxs := make([]int, tb.SliceSize)
+	for i := range idxs {
+		idxs[i] = i
 	}
 	if len(tb.sorts) == 1 && tb.SortFunc != nil {
 		st := tb.sorts[0]
-		if tb.SortFunc(tb.visibleFields[st.index].Name, st.down) {
-			return
+		if tb.SortFunc(tb.visibleFields[st.index].Name, st.down, idxs) {
+			return idxs
 		}
 	}
 	// stable sorts by the columns, the last first, so that the rows with
 	// equal values in a column are in the order of the next one
 	for _, st := range slices.Backward(tb.sorts) {
-		reflectx.StructSliceSort(tb.Slice, tb.visibleFields[st.index].Index, reflectx.SortOrder(!st.down))
+		reflectx.StructSliceSortIndexes(tb.Slice, idxs, tb.visibleFields[st.index].Index, reflectx.SortOrder(!st.down))
 	}
+	return idxs
 }
 
 // validSorts removes the sorts of columns that are not visible fields.
@@ -718,10 +706,10 @@ func superscriptDigits(n int) string {
 	return b.String()
 }
 
-// SortColumn sorts the slice by the column of the given visible field
+// SortColumn sorts the rows by the column of the given visible field
 // alone, as by clicking on its header: it goes through the cycle of up
-// (ascending), down, and not sorted. It sends a change event if the
-// table is not read-only, as the slice is reordered.
+// (ascending), down, and not sorted, in which the rows are in the order
+// of the slice. The slice is not changed (see [Table.Sort]).
 func (tb *Table) SortColumn(fieldIndex int) {
 	rank, down := tb.sortOf(fieldIndex)
 	tb.sorts = nil
@@ -735,7 +723,7 @@ func (tb *Table) SortColumn(fieldIndex int) {
 }
 
 // AddSortColumn adds the column of the given visible field to the columns
-// that the slice is sorted by, after them, as by shift (or command)
+// that the rows are sorted by, after them, as by shift (or command)
 // clicking on its header, so that the rows with equal values in the other
 // columns are sorted by it. If it is already sorted by, it goes through
 // the cycle of up (ascending), down, and not sorted, in its place.
@@ -752,20 +740,21 @@ func (tb *Table) AddSortColumn(fieldIndex int) {
 	tb.sortChanged()
 }
 
-// sortChanged sorts the slice after the sorting is changed by the user.
+// sortChanged sorts the rows after the sorting is changed by the user.
 func (tb *Table) sortChanged() {
-	tb.SortSlice()
+	tb.Sort()
 	if tb.OnSort != nil {
 		// (before it is updated, which can be for the new sort order)
 		tb.OnSort()
 	}
 	tb.Update()
-	if !tb.IsReadOnly() {
+	// a tree table sorts its items themselves
+	if _, ok := tb.This.(*TreeTable); ok && !tb.IsReadOnly() {
 		tb.SendChange()
 	}
 }
 
-// SortFieldName returns the names of the fields that the slice is sorted
+// SortFieldName returns the names of the fields that the rows are sorted
 // by, each with :up or :down for ascending or descending sorting, separated
 // by commas, as "Name:up" or "Kind:up,Size:down", or "" if it is not
 // sorted.
@@ -803,14 +792,14 @@ func (tb *Table) SetSortFieldName(nm string) {
 			}
 		}
 	}
-	tb.SortSlice()
+	tb.Sort()
 }
 
-// RowGrabFocus grabs the focus for the first focusable widget in given row;
+// GridRowGrabFocus grabs the focus for the first focusable widget in given row;
 // returns that element or nil if not successful. Note: grid must have
 // already rendered for focus to be grabbed!
-func (tb *Table) RowGrabFocus(row int) *WidgetBase {
-	if !tb.IsRowInBounds(row) || tb.InFocusGrab { // range check
+func (tb *Table) GridRowGrabFocus(row int) *WidgetBase {
+	if !tb.IsGridRowInBounds(row) || tb.InFocusGrab { // range check
 		return nil
 	}
 	nWidgPerRow, idxOff := tb.RowWidgetNs()
@@ -843,9 +832,9 @@ func (tb *Table) selectFieldValue(fld, val string) bool {
 	tb.SelectedValue = val
 	if tb.SelectedField != "" && tb.SelectedValue != nil {
 		idx, _ := structSliceIndexByValue(tb.Slice, tb.SelectedField, tb.SelectedValue)
-		if idx >= 0 {
-			tb.ScrollToIndex(idx)
-			tb.updateSelectIndex(idx, true, events.SelectOne)
+		if row := tb.SliceRow(idx); row >= 0 {
+			tb.scrollToSliceRow(row)
+			tb.updateSelectSliceRow(row, true, events.SelectOne)
 			return true
 		}
 	}
@@ -906,7 +895,7 @@ func (tb *Table) contextMenu(m *Scene, pos image.Point) {
 		e.SetText("Edit").SetIcon(icons.Edit)
 	}
 	e.OnClick(func(e events.Event) {
-		tb.editIndex(tb.SelectedIndex)
+		tb.editIndex(tb.SelectedIndex())
 	})
 }
 
@@ -971,7 +960,7 @@ func (tb *Table) TextRunes() []rune {
 func (tb *Table) Search(find string, useCase CaseSensitive) ([]textpos.Match, bool) {
 	var results []textpos.Match
 	for rw := range tb.SliceSize {
-		val := tb.sliceElementValue(rw)
+		val := tb.sliceElementValue(tb.SliceIndex(rw))
 		for fli := range tb.numVisibleFields {
 			field := tb.visibleFields[fli]
 			fval := val.FieldByIndex(field.Index)
@@ -1017,10 +1006,10 @@ func (tb *Table) HighlightMatches(matches []textpos.Match) bool {
 	for _, m := range matches {
 		ln := m.Region.Start.Line
 		rw := ln / tb.numVisibleFields
-		if rw < tb.StartIndex || rw >= tb.StartIndex+tb.VisibleRows {
+		if rw < tb.StartSliceRow || rw >= tb.StartSliceRow+tb.VisibleRows {
 			continue
 		}
-		ridx := nWidgPerRow * (rw - tb.StartIndex)
+		ridx := nWidgPerRow * (rw - tb.StartSliceRow)
 		fli := ln % tb.numVisibleFields
 		w := lg.Child(ridx + idxOff + fli).(Widget)
 		w.HighlightMatches([]textpos.Match{m})
@@ -1037,17 +1026,17 @@ func (tb *Table) SelectMatch(matches []textpos.Match, index int, scroll Selectio
 	lg := tb.ListGrid
 	ln := match.Region.Start.Line
 	rw := ln / tb.numVisibleFields
-	if rw < tb.StartIndex || rw >= tb.StartIndex+tb.VisibleRows {
+	if rw < tb.StartSliceRow || rw >= tb.StartSliceRow+tb.VisibleRows {
 		if reset == SelectReset || scroll == SelectNoScroll {
 			return
 		}
-		tb.ScrollToIndex(rw)
+		tb.scrollToSliceRow(rw)
 		tb.HighlightMatches(matches)
 	}
-	if rw < tb.StartIndex || rw >= tb.StartIndex+tb.VisibleRows { // shouldn't happen
+	if rw < tb.StartSliceRow || rw >= tb.StartSliceRow+tb.VisibleRows { // shouldn't happen
 		return
 	}
-	ridx := nWidgPerRow * (rw - tb.StartIndex)
+	ridx := nWidgPerRow * (rw - tb.StartSliceRow)
 	fli := ln % tb.numVisibleFields
 	w := lg.Child(ridx + idxOff + fli).(Widget)
 	w.SelectMatch(matches, index, SelectNoScroll, reset)

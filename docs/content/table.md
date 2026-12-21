@@ -6,6 +6,8 @@ A **table** is a [[widget]] that allows you to display a slice of structs to use
 
 For a slice of non-structs, use a [[list]] instead. For a single struct, use a [[form]]. For a map, use a [[keyed list]]. For a nested tree, use a [[tree]], and for a tree of structs, use a [[tree table]].
 
+Sorting does not change the slice: the rows show its items in their sorted order, and in the order of the slice when the table is not sorted. The selection is of items, so [[doc:core.ListBase.SelectedIndex]] and [[doc:core.ListBase.SelectedIndexes]] are their indexes in the slice, which is what you use to get them, as is the case for all of the methods with `Index` in their names. A **slice row** is the position of an item as shown, which [[doc:core.ListBase.SliceIndex]] and [[doc:core.ListBase.SliceRow]] convert to and from its index.
+
 Users can also set the width of a column by dragging the handle after its header, and double click the handle to make it automatic again. These widths are in `Table.ColumnWidths`, which you can save and restore, and changing them sends a [[events#change]] event.
 
 ## Properties
@@ -42,6 +44,22 @@ type language struct {
 sl := []language{{"Go", 10}, {"Python", 5}}
 core.NewTable(b).SetSlice(&sl).OnChange(func(e events.Event) {
     core.MessageSnackbar(b, fmt.Sprintf("Languages: %v", sl))
+})
+```
+
+You can get the selected item when the user selects a row, as by clicking on it, with its index in the slice, which is not its row when the table is sorted:
+
+```Go
+type language struct {
+    Name   string
+    Rating int
+}
+sl := []language{{"Go", 10}, {"Python", 5}}
+tb := core.NewTable(b).SetSlice(&sl)
+tb.OnSelect(func(e events.Event) {
+    if i := tb.SelectedIndex(); i >= 0 {
+        core.MessageSnackbar(b, "Selected "+sl[i].Name)
+    }
 })
 ```
 

@@ -537,7 +537,7 @@ func (cs *Commands) NewChoosersDialog(ctx core.Widget) *core.Body {
 				w.SetText("Try").SetIcon(icons.PlayArrow)
 				w.SetTooltip("Show the values of the selected chooser, in the directory of the commands")
 				w.OnClick(func(e events.Event) {
-					i := tb.SelectedIndex
+					i := tb.SelectedIndex()
 					if i < 0 || i >= len(chs) {
 						core.MessageSnackbar(w, "Select a chooser to try")
 						return

@@ -152,116 +152,119 @@ func SliceSort(sl any, ascending SortOrder) error {
 // structs with equal values stays the same, as for sorting again.
 // It will panic if the field indexes are invalid.
 func StructSliceSort(structSlice any, fieldIndex []int, ascending SortOrder) error {
-	sv := reflect.ValueOf(structSlice)
-	svnp := NonPointerValue(sv)
+	svnp := NonPointerValue(reflect.ValueOf(structSlice))
 	if svnp.Len() == 0 {
 		return nil
 	}
-	structTyp := SliceElementType(structSlice)
-	structNptyp := NonPointerType(structTyp)
+	less, err := structFieldLess(structSlice, svnp, fieldIndex, ascending)
+	if err != nil {
+		return err
+	}
+	sort.SliceStable(svnp.Interface(), less)
+	return nil
+}
+
+// StructSliceSortIndexes sorts the given indexes of the elements of the given
+// slice of structs, as [StructSliceSort] sorts the slice itself, leaving the
+// slice as it is: the indexes are then the order of the elements in the
+// sorted order. The sort is stable, so that sorting the indexes by one field
+// and then another sorts them by the second field and then the first.
+func StructSliceSortIndexes(structSlice any, indexes []int, fieldIndex []int, ascending SortOrder) error {
+	svnp := NonPointerValue(reflect.ValueOf(structSlice))
+	if svnp.Len() == 0 || len(indexes) == 0 {
+		return nil
+	}
+	less, err := structFieldLess(structSlice, svnp, fieldIndex, ascending)
+	if err != nil {
+		return err
+	}
+	sort.SliceStable(indexes, func(i, j int) bool {
+		return less(indexes[i], indexes[j])
+	})
+	return nil
+}
+
+// structFieldLess returns the function that compares the elements with the
+// given indexes of the given slice of structs (its non-pointer value) by
+// the field with the given indexes, for [StructSliceSort].
+func structFieldLess(structSlice any, svnp reflect.Value, fieldIndex []int, ascending SortOrder) (func(i, j int) bool, error) {
+	structNptyp := NonPointerType(SliceElementType(structSlice))
 	fld := structNptyp.FieldByIndex(fieldIndex) // not easy to check.
 	vk := fld.Type.Kind()
-	structVal := OnePointerValue(svnp.Index(0))
-	fieldVal := structVal.Elem().FieldByIndex(fieldIndex)
-	fieldIf := fieldVal.Interface()
+	field := func(i int) reflect.Value {
+		return OnePointerValue(svnp.Index(i)).Elem().FieldByIndex(fieldIndex)
+	}
+	fieldIf := field(0).Interface()
 
 	// try all the numeric types first!
 	switch {
 	case vk == reflect.Bool:
-		sort.SliceStable(svnp.Interface(), func(i, j int) bool {
-			ival := OnePointerValue(svnp.Index(i))
-			iv := ival.Elem().FieldByIndex(fieldIndex).Bool()
-			jval := OnePointerValue(svnp.Index(j))
-			jv := jval.Elem().FieldByIndex(fieldIndex).Bool()
+		return func(i, j int) bool {
+			iv, jv := field(i).Bool(), field(j).Bool()
 			if ascending {
 				return !iv && jv
 			}
 			return iv && !jv
-		})
-		return nil
+		}, nil
 	case vk >= reflect.Int && vk <= reflect.Int64:
-		sort.SliceStable(svnp.Interface(), func(i, j int) bool {
-			ival := OnePointerValue(svnp.Index(i))
-			iv := ival.Elem().FieldByIndex(fieldIndex).Int()
-			jval := OnePointerValue(svnp.Index(j))
-			jv := jval.Elem().FieldByIndex(fieldIndex).Int()
+		return func(i, j int) bool {
+			iv, jv := field(i).Int(), field(j).Int()
 			if ascending {
 				return iv < jv
 			}
 			return iv > jv
-		})
-		return nil
+		}, nil
 	case vk >= reflect.Uint && vk <= reflect.Uint64:
-		sort.SliceStable(svnp.Interface(), func(i, j int) bool {
-			ival := OnePointerValue(svnp.Index(i))
-			iv := ival.Elem().FieldByIndex(fieldIndex).Uint()
-			jval := OnePointerValue(svnp.Index(j))
-			jv := jval.Elem().FieldByIndex(fieldIndex).Uint()
+		return func(i, j int) bool {
+			iv, jv := field(i).Uint(), field(j).Uint()
 			if ascending {
 				return iv < jv
 			}
 			return iv > jv
-		})
-		return nil
+		}, nil
 	case vk >= reflect.Float32 && vk <= reflect.Float64:
-		sort.SliceStable(svnp.Interface(), func(i, j int) bool {
-			ival := OnePointerValue(svnp.Index(i))
-			iv := ival.Elem().FieldByIndex(fieldIndex).Float()
-			jval := OnePointerValue(svnp.Index(j))
-			jv := jval.Elem().FieldByIndex(fieldIndex).Float()
+		return func(i, j int) bool {
+			iv, jv := field(i).Float(), field(j).Float()
 			if ascending {
 				return iv < jv
 			}
 			return iv > jv
-		})
-		return nil
+		}, nil
 	case vk == reflect.Struct && ShortTypeName(fld.Type) == "time.Time":
-		sort.SliceStable(svnp.Interface(), func(i, j int) bool {
-			ival := OnePointerValue(svnp.Index(i))
-			iv := ival.Elem().FieldByIndex(fieldIndex).Interface().(time.Time)
-			jval := OnePointerValue(svnp.Index(j))
-			jv := jval.Elem().FieldByIndex(fieldIndex).Interface().(time.Time)
+		return func(i, j int) bool {
+			iv, jv := field(i).Interface().(time.Time), field(j).Interface().(time.Time)
 			if ascending {
 				return iv.Before(jv)
 			}
 			return jv.Before(iv)
-		})
+		}, nil
 	}
 
 	// this stringer case will likely pick up most of the rest
-	switch fieldIf.(type) {
-	case fmt.Stringer:
-		sort.SliceStable(svnp.Interface(), func(i, j int) bool {
-			ival := OnePointerValue(svnp.Index(i))
-			iv := ival.Elem().FieldByIndex(fieldIndex).Interface().(fmt.Stringer).String()
-			jval := OnePointerValue(svnp.Index(j))
-			jv := jval.Elem().FieldByIndex(fieldIndex).Interface().(fmt.Stringer).String()
+	if _, ok := fieldIf.(fmt.Stringer); ok {
+		return func(i, j int) bool {
+			iv := field(i).Interface().(fmt.Stringer).String()
+			jv := field(j).Interface().(fmt.Stringer).String()
 			if ascending {
 				return iv < jv
 			}
 			return iv > jv
-		})
-		return nil
+		}, nil
 	}
 
 	// last resort!
-	switch vk {
-	case reflect.String:
-		sort.SliceStable(svnp.Interface(), func(i, j int) bool {
-			ival := OnePointerValue(svnp.Index(i))
-			iv := ival.Elem().FieldByIndex(fieldIndex).String()
-			jval := OnePointerValue(svnp.Index(j))
-			jv := jval.Elem().FieldByIndex(fieldIndex).String()
+	if vk == reflect.String {
+		return func(i, j int) bool {
+			iv, jv := strings.ToLower(field(i).String()), strings.ToLower(field(j).String())
 			if ascending {
-				return strings.ToLower(iv) < strings.ToLower(jv)
+				return iv < jv
 			}
-			return strings.ToLower(iv) > strings.ToLower(jv)
-		})
-		return nil
+			return iv > jv
+		}, nil
 	}
 
 	err := fmt.Errorf("SortStructSlice: unable to sort on field of type: %v", fld.Type.String())
-	return errors.Log(err)
+	return nil, errors.Log(err)
 }
 
 // ValueSliceSort sorts a slice of [reflect.Value]s using basic types where possible.
