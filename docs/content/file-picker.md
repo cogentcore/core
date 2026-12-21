@@ -20,7 +20,9 @@ You can set the starting file of a file picker:
 core.NewFilePicker(b).SetFilename(core.TheApp.DataDir())
 ```
 
-You can show only the files with certain extensions, along with the folders (the user can still show all of the files with the **All files** switch):
+Files and folders whose names start with a dot are hidden. The **Show all** switch in the toolbar of a file picker [[dialog]] shows them, and the files without the extensions, if any are set.
+
+You can show only the files with certain extensions, along with the folders:
 
 ```Go
 core.NewFilePicker(b).SetExtensions(".png, .jpg")
@@ -91,3 +93,17 @@ fb.SetConfigFunc(func(fp *core.FilePicker) {
     })
 })
 ```
+
+You can make the dialog choose a file to save to, which can be a new one, asking whether to overwrite an existing file:
+
+```Go
+core.NewFileButton(b).SetSaveMode(true).SetExtensions(".json")
+```
+
+You can make it select a folder:
+
+```Go
+core.NewFileButton(b).SetSelectDirs(true)
+```
+
+In a [[form]], the `display:"save"`, `display:"folder"` and `extension:".json"` [[struct tags]] of a [[doc:core.Filename]] field do the same.

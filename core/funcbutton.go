@@ -7,6 +7,7 @@ package core
 import (
 	"log/slog"
 	"reflect"
+	"slices"
 	"strings"
 	"unicode"
 
@@ -407,7 +408,7 @@ func (fb *FuncButton) CallFunc() {
 	}
 	d := NewBody(fb.Label())
 	NewText(d).SetType(TextSupporting).SetText(fb.Tooltip)
-	str := funcArgsToStruct(fb.Args)
+	str := funcArgsToStruct(fb.argsWithTags())
 	sv := NewForm(d).SetStruct(str.Addr().Interface())
 
 	// setArgs sets the arguments from the values edited in the dialog.
@@ -459,6 +460,35 @@ func (fb *FuncButton) CallFunc() {
 		})
 	})
 	d.RunDialog(ctx)
+}
+
+// argsWithTags returns the [FuncButton.Args] with the tags that apply
+// to them by convention: the [Filename] arguments of a function whose
+// name starts with Save, such as SaveAs, get the display:"save" tag
+// (unless they have a display tag), so that their file picker
+// chooses a file to save to, asking whether to overwrite an existing
+// one (see [FilePicker.SaveMode]).
+func (fb *FuncButton) argsWithTags() []FuncArg {
+	name := ""
+	if fb.typesFunc != nil {
+		name = fb.typesFunc.Name
+		if i := strings.LastIndex(name, "."); i >= 0 {
+			name = name[i+1:]
+		}
+	}
+	if !strings.HasPrefix(name, "Save") {
+		return fb.Args
+	}
+	args := slices.Clone(fb.Args)
+	for i, arg := range args {
+		if _, ok := arg.Value.(Filename); !ok {
+			continue
+		}
+		if _, has := arg.Tag.Lookup("display"); !has {
+			args[i].Tag = reflect.StructTag(strings.TrimSpace(string(arg.Tag) + ` display:"save"`))
+		}
+	}
+	return args
 }
 
 // funcArgsToStruct converts a slice of [FuncArg] objects

@@ -49,6 +49,17 @@ core.NewFuncButton(b).SetConfirm(true).SetFunc(func() {
 })
 ```
 
+You can set the [[struct tags]] of an argument, such as to show only the files with an extension in the [[file picker#file button]] of a [[doc:core.Filename]] argument:
+
+```Go
+fb := core.NewFuncButton(b).SetFunc(func(filename core.Filename) {
+    core.MessageSnackbar(b, "Opening "+string(filename))
+})
+fb.Args[0].SetTag(`extension:".json"`)
+```
+
+The [[doc:core.Filename]] arguments of a named function whose name starts with `Save`, such as `SaveAs`, get the `display:"save"` tag automatically (unless they have a `display` tag), so that their file picker chooses a file to save to, asking whether to overwrite an existing file.
+
 ## Generate
 
 You may have noticed in all of the examples so far that the names and tooltips for the func buttons are not particularly useful, and the names of the arguments are missing. To solve this, you can use named functions added to [[generate#types]], which gives information about all of those things. For example, here is a func button for [[doc:core.SettingsWindow]]:

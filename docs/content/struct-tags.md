@@ -25,6 +25,9 @@ A cheat sheet of all possible **struct tags** and their meanings. See the linked
     - `display:"{inline|no-inline}"` — display a slice/map/struct inline or not inline
     - `display:"{switch-type}"` — customize the type of a [[switch]]
     - `display:"{date|time}"` — only display the date or time of a [[time picker#time input]]
+    - `display:"folder"` — select a folder instead of a file with the [[file picker#file button]] of a [[doc:core.Filename]] field
+    - `display:"save"` — choose a file to save to, which can be a new one, with the [[file picker#file button]] of a [[doc:core.Filename]] field, asking whether to overwrite an existing file
+* `extension:"{.ext,...}"` — show only the files with the given extensions (and the folders) in the [[file picker#file button]] of a [[doc:core.Filename]] field
 * `table` — override the value of `display` in a [[table]]
     - `table:"-"` — hide a column in a [[table]]
     - `table:"+"` — show a column in a [[table]]
