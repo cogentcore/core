@@ -280,7 +280,15 @@ func (r *renderer) decodeAlpha(st *Stream, stencil bool) *image.Gray {
 		data = decodeJBIG2(data, r.jbig2Globals(parms), w, h)
 		bpc = 1
 	case "JPXDecode":
-		return nil
+		jx, err := decodeJPX(data)
+		if err != nil || len(jx.channels) == 0 {
+			return nil
+		}
+		alpha = image.NewGray(image.Rect(0, 0, jx.w, jx.h))
+		for i := range alpha.Pix {
+			alpha.Pix[i] = jx.sample8(0, i)
+		}
+		return alpha
 	}
 	if bpc == 0 {
 		bpc = 8
@@ -355,4 +363,46 @@ func applyColorKey(img *image.NRGBA, data []byte, w, h, bpc, n int, ck []float64
 		}
 		sr.nextRow()
 	}
+}
+
+// decodeJPXImage decodes the JPEG 2000 data of an image, with the
+// color space of the image dictionary, if any, or else that of the
+// data. The Decode array is not used, as for all JPEG 2000 images.
+func (r *renderer) decodeJPXImage(data []byte, d Dict) (*image.NRGBA, *jpxImage) {
+	jx, err := decodeJPX(data)
+	if err != nil {
+		return nil, nil
+	}
+	nc := jx.ncolor()
+	var cs colorSpace
+	if d["ColorSpace"] != nil {
+		cs = r.colorSpace(d["ColorSpace"])
+	} else {
+		switch {
+		case nc >= 4 || jx.enumCS == 12:
+			cs = deviceCMYK{}
+		case nc == 3:
+			cs = deviceRGB{}
+		default:
+			cs = deviceGray{}
+		}
+	}
+	if cs == nil || nc == 0 {
+		return nil, nil
+	}
+	n := cs.ncomp()
+	_, indexed := cs.(*indexedSpace)
+	samples := make([]byte, jx.w*jx.h*n)
+	for c := range min(n, nc) {
+		for i := range jx.w * jx.h {
+			var v byte
+			if indexed { // palette indexes are not scaled
+				v = byte(max(0, min(255, jx.channels[c][i])))
+			} else {
+				v = jx.sample8(c, i)
+			}
+			samples[i*n+c] = v
+		}
+	}
+	return samplesImage(samples, jx.w, jx.h, 8, cs, nil), jx
 }

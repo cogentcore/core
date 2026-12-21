@@ -31,7 +31,7 @@ pdf info file.pdf
 ## Supported
 
 * Files: cross-reference tables and streams, hybrid files, object streams, incremental updates, and recovery of damaged files by scanning for objects. Encrypted files with an empty user password (the standard security handler, RC4 and AES, revisions 2 to 6).
-* Filters: Flate, LZW, ASCIIHex, ASCII85, RunLength (with PNG and TIFF predictors), DCT (JPEG), and CCITT fax.
+* Filters: Flate, LZW, ASCIIHex, ASCII85, RunLength (with PNG and TIFF predictors), DCT (JPEG), CCITT fax, JBIG2 (generic regions, with arithmetic or MMR coding), and JPX (JPEG 2000: JP2 files and codestreams, all Part 1 coding options, palettes, opacity channels with SMaskInData).
 * Graphics: paths, fill and stroke (with dashes, caps, joins), clipping, the graphics state and ExtGState (line style, constant alpha), form XObjects, images (with soft masks, stencil masks, color key masks, and Decode arrays), and inline images.
 * Color spaces: Device Gray/RGB/CMYK, CalGray, CalRGB, Lab, ICCBased (by its alternate), Indexed, Separation and DeviceN (with tint transform functions of all types, including PostScript calculator functions), and Pattern.
 * Shadings: axial and radial shadings (as gradients), in `sh` and in shading patterns; tiling patterns (rendered to a tile image).
@@ -39,7 +39,7 @@ pdf info file.pdf
 
 ## Not supported
 
-* JPX (JPEG 2000) and JBIG2 images (they are skipped).
+* JBIG2 symbol dictionaries and text, halftone and refinement regions; JPEG 2000 progression order changes (POC markers).
 * Shading types 1 (function-based) and 4 to 7 (meshes); the Extend of axial and radial shadings (always padded).
 * Blend modes, soft masks in the graphics state, transparency groups (isolated and knockout), and overprint.
 * Optional content (layers are all shown), annotations and form fields (their appearances are not drawn), and vertical writing.

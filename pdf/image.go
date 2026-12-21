@@ -147,7 +147,19 @@ func (r *renderer) decodeImage(st *Stream, inline bool) image.Image {
 			return nil
 		}
 	case "JPXDecode":
-		return nil // not supported
+		var jx *jpxImage
+		img, jx = r.decodeJPXImage(data, d)
+		if img == nil {
+			return nil
+		}
+		// the opacity channel is the soft mask, for SMaskInData
+		if sm, _ := Int(get("SMaskInData")); sm != 0 && jx.alpha >= 0 && get("SMask") == nil {
+			alpha := image.NewGray(image.Rect(0, 0, jx.w, jx.h))
+			for i := range alpha.Pix {
+				alpha.Pix[i] = jx.sample8(jx.alpha, i)
+			}
+			img = applyAlpha(img, alpha)
+		}
 	}
 	if img == nil {
 		if bpc == 0 {
