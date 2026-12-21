@@ -36,7 +36,17 @@ That code is for the main window. For a secondary window, you would replace `Run
 
 ## Borderless windows
 
-On desktop platforms, a window can have no decorations of the window manager (no border, title bar, or buttons to close it) with [[doc:core.Stage.Borderless]], as for a splash screen or an app that draws its own title bar. Dragging a widget with the [[doc:styles/abilities.WindowDrag]] ability moves the window, as with a title bar, and double clicking it maximizes or restores the window. The texts in it, as its title, are part of it, while buttons in it work as usual. If the window is [[doc:core.Stage.Resizable]] (the default), dragging its edges resizes it. On Linux with Wayland, which has no way for apps to move their windows, the window keeps its decorations.
+On desktop platforms, a window can have no decorations of the window manager (no border, title bar, or buttons to close it) with [[doc:core.Stage.Borderless]], as for a splash screen or an app that draws its own title bar. Dragging a widget with the [[doc:styles/abilities.WindowDrag]] ability moves the window, as with a title bar, and double clicking it maximizes or restores the window. The texts in it, as its title, are part of it, while buttons in it work as usual. The top bar of a window ([[doc:core.Body.AddTopBar]]) has this ability by default, in all windows, and in a borderless window, it has buttons to close, minimize, and maximize the window, on the left on macOS and on the right elsewhere. If the window is [[doc:core.Stage.Resizable]] (the default), dragging its edges resizes it. On Linux with Wayland, which has no way for apps to move their windows, the window keeps its decorations.
+
+```go
+b := core.NewBody("Borderless")
+b.AddTopBar(func(bar *core.Frame) {
+    core.NewToolbar(bar).Maker(myToolbar)
+})
+b.NewWindow().SetBorderless(true).RunMain()
+```
+
+Any other widget can be such a title bar too:
 
 ```go
 b := core.NewBody("Borderless")

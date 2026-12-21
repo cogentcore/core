@@ -331,7 +331,8 @@ func (wb *WidgetBase) Init() {
 			s.Border.Color = s.MaxBorder.Color
 			s.Border.Width = s.MaxBorder.Width
 		}
-		if s.AbilityIs(abilities.WindowDrag) {
+		// (only where windows can be moved, so that slides scroll on mobile)
+		if s.AbilityIs(abilities.WindowDrag) && movablePlatforms[TheApp.Platform()] {
 			s.SetAbilities(true, abilities.Slideable, abilities.DoubleClickable)
 		}
 		if !s.AbilityIs(abilities.Focusable) {

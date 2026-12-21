@@ -11,6 +11,8 @@ import (
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/abilities"
+	"cogentcore.org/core/system"
 )
 
 // BarFuncs are functions for creating control bars,
@@ -45,6 +47,8 @@ func (sc *Scene) makeSceneBars() {
 		head.Styler(func(s *styles.Style) {
 			s.Align.Items = styles.Center
 			s.Grow.Set(1, 0)
+			// the top bar of a window moves it, as a title bar
+			s.SetAbilities(sc.hasOwnWindow(), abilities.WindowDrag)
 		})
 		sc.Bars.Top.call(head)
 	}
@@ -91,8 +95,23 @@ func (sc *Scene) makeSceneBars() {
 	}
 }
 
+// hasOwnWindow returns whether the scene is that of a stage with its own
+// window, on a platform whose windows can be moved by the user (desktop),
+// so that its top bar moves the window, as a title bar.
+func (sc *Scene) hasOwnWindow() bool {
+	st := sc.Stage
+	return st != nil && st.NewWindow && movablePlatforms[TheApp.Platform()]
+}
+
 func (sc *Scene) addDefaultBars() {
 	st := sc.Stage
+	if st.Borderless && sc.hasOwnWindow() {
+		if TheApp.Platform() == system.MacOS {
+			sc.Bars.Top = slices.Insert(sc.Bars.Top, 0, sc.makeWindowButtons)
+		} else {
+			sc.Bars.Top.Add(sc.makeWindowButtons)
+		}
+	}
 	addBack := st.hasBackButton(st.Mains == nil || st.Mains.stack.Len() != 0)
 	if addBack || st.DisplayTitle {
 		sc.Bars.Top = slices.Insert(sc.Bars.Top, 0, func(bar *Frame) {
@@ -110,6 +129,45 @@ func (sc *Scene) addDefaultBars() {
 				})
 			}
 		})
+	}
+}
+
+// makeWindowButtons makes the buttons to close, minimize, and maximize
+// the window of a [Stage.Borderless] stage in its top bar, as on a title
+// bar: on the left on macOS, and on the right elsewhere, in the order of
+// the platform. They are not shown if the window has decorations after
+// all (as on Wayland).
+func (sc *Scene) makeWindowButtons(bar *Frame) {
+	fr := NewFrame(bar)
+	fr.SetName("window-buttons")
+	fr.Styler(func(s *styles.Style) {
+		s.Gap.Zero()
+		s.Align.Items = styles.Center
+		if rw := sc.RenderWindow(); rw != nil && !rw.SystemWindow.Is(system.Borderless) {
+			s.Display = styles.DisplayNone
+		}
+	})
+	button := func(icon icons.Icon, tooltip string, fun func()) {
+		bt := NewButton(fr).SetIcon(icon).SetType(ButtonAction).SetTooltip(tooltip)
+		bt.OnClick(func(e events.Event) { fun() })
+	}
+	closeButton := func() {
+		button(icons.Close, "Close", func() {
+			if rw := sc.RenderWindow(); rw != nil {
+				rw.closeReq() // as the close button of the window manager
+			}
+		})
+	}
+	mac := TheApp.Platform() == system.MacOS
+	if mac {
+		closeButton()
+	}
+	button(icons.Minimize, "Minimize", sc.Minimize)
+	button(icons.CropSquare, "Maximize or restore", func() {
+		sc.SetMaximized(!sc.IsMaximized())
+	})
+	if !mac {
+		closeButton()
 	}
 }
 

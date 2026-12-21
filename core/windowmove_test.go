@@ -16,6 +16,7 @@ import (
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/system"
 	"cogentcore.org/core/system/driver/offscreen"
+	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -24,6 +25,8 @@ import (
 // which would otherwise select the text, while a button in it still gets
 // its clicks.
 func TestWindowDragTitle(t *testing.T) {
+	movablePlatforms[system.Offscreen] = true
+	defer delete(movablePlatforms, system.Offscreen)
 	b := NewBody()
 	bar := NewFrame(b)
 	bar.Styler(func(s *styles.Style) {
@@ -96,4 +99,38 @@ func TestBorderlessEdges(t *testing.T) {
 		flags.SetFlag(true, system.FixedSize)
 		assert.Equal(t, windowEdges(0), w.borderlessEdges(image.Pt(0, 0)), "not resizable")
 	}))
+}
+
+// TestBorderlessTopBar tests that the top bar of a window moves it, and
+// that that of a [Stage.Borderless] window has the buttons to close,
+// minimize, and maximize it.
+func TestBorderlessTopBar(t *testing.T) {
+	movablePlatforms[system.Offscreen] = true
+	defer delete(movablePlatforms, system.Offscreen)
+	b := NewBody()
+	NewText(b).SetText("Main")
+	b.runAndShowNewWindow()
+	rw := b.Scene.RenderWindow()
+	d := NewBody("Borderless")
+	d.AddTopBar(func(bar *Frame) {
+		NewToolbar(bar).Maker(func(p *tree.Plan) {
+			tree.Add(p, func(w *Button) { w.SetText("Action") })
+		})
+	})
+	NewText(d).SetText("Content")
+	b.AsyncLock()
+	d.NewWindow().SetBorderless(true).Run()
+	b.AsyncUnlock()
+	b.waitNoEvents(rw)
+	time.Sleep(200 * time.Millisecond)
+	d.AsyncLock()
+	defer d.AsyncUnlock()
+	bar := d.Scene.ChildByName("top-bar").(*Frame)
+	assert.True(t, bar.AbilityIs(abilities.WindowDrag), "the top bar moves the window")
+	wb := bar.ChildByName("window-buttons").(*Frame)
+	assert.Equal(t, 3, wb.NumChildren())
+	assert.NotEqual(t, styles.DisplayNone, wb.Styles.Display)
+	assert.Equal(t, wb, bar.Child(bar.NumChildren()-1), "the window buttons are on the right")
+	d.Scene.SetMaximized(false) // (does nothing offscreen)
+	d.Close()
 }
