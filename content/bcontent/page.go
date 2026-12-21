@@ -46,6 +46,13 @@ type Page struct {
 	// is only for the actual title widget.
 	Title string
 
+	// Image is the image shown for links to the page by social networks
+	// and messaging apps, as a path relative to the root of the content,
+	// as for the images in the page. It defaults to the first image in the
+	// page (see the Web.Image and Web.URL settings of core.toml). It should
+	// be about 1200×630 pixels, and not an SVG.
+	Image string
+
 	// Date is the optional date that the page was published.
 	Date time.Time `toml:"-"`
 

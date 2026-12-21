@@ -24,6 +24,19 @@ You can replace that automatic preview with your own content by making an `index
 
 You can include a `&lt;script&gt;` element in your index page, and it will run, but note that the entire loader element is removed as soon as the app finishes its first render. Anything that the script registered, such as a timer or an event listener, keeps running after that, so it must clean up after itself.
 
+## Link previews
+
+Social networks and messaging apps (such as Slack, Discord, X, LinkedIn, and iMessage) show a preview card for a link to a website, with the title, description, and image of the page, which they read from its [Open Graph](https://ogp.me) meta tags. The `core` tool writes those tags in each page, from the name and description (`About`) of the app, and for [[content]] apps, from the name and the start of each page.
+
+The URLs of the image and the page in those tags must be absolute, so set the public URL of the website in the `[Web]` section of `core.toml`:
+
+```toml
+[Web]
+  URL = "https://example.com/myapp"
+```
+
+The image of a page is the `Image` in its front matter, or else the first image in it (except SVG images, which social networks do not show), or else the `Image` of the `[Web]` section of `core.toml`, which should be about 1200×630 pixels. If none of those exist and `URL` is set, the `core` tool generates a preview card image for the page, with the icon and name of the app, and the title and description of the page. Otherwise, the image is the icon of the app, shown as a small square.
+
 ## Content websites
 
 **Cogent [[Content]]** is a [[widget]] for creating content-focused sites consisting of Markdown, HTML, and interactive Go code that users can edit and run dynamically on the web (via the [[mvm]] Go interpreter). This website that you are reading right now is made entirely using content.

@@ -171,11 +171,18 @@ func makeContentSite(c *config.Config, site *bcontent.Site, wasm bool, indexPage
 		if err != nil {
 			return err
 		}
+		base := basePath(prp.URL)
+		title, desc := pageTitleDescription(c, prp)
+		img := pageImage(c, &pageImageSource{Image: prp.Image, HTML: prp.HTML}, files)
+		sd, err := makeSocial(c, prp.URL, base, img, title, desc, pdir)
+		if err != nil {
+			return err
+		}
 		var b []byte
 		if prp.URL == "" && wasm && indexPage != "" {
-			b, err = makeIndexHTML(c, "", &bcontent.PreRenderPage{Name: c.Name}, indexPage)
+			b, err = makeIndexHTMLSocial(c, "", &bcontent.PreRenderPage{Name: c.Name}, indexPage, sd)
 		} else {
-			b, err = makeContentPage(c, site, prp, basePath(prp.URL), wasm, files)
+			b, err = makeContentPage(c, site, prp, base, wasm, files, sd)
 		}
 		if err != nil {
 			return err
@@ -197,7 +204,7 @@ func makeContentSite(c *config.Config, site *bcontent.Site, wasm bool, indexPage
 	if wasm && root != nil {
 		notFound = root
 	}
-	b, err := makeContentPage(c, site, notFound, notFoundBasePath(c), wasm, files)
+	b, err := makeContentPage(c, site, notFound, notFoundBasePath(c), wasm, files, nil)
 	if err != nil {
 		return err
 	}
@@ -273,18 +280,33 @@ type pageJSData struct {
 	TOC  []*bcontent.TOCHeading
 }
 
+// pageTitleDescription returns the title and description of the given
+// page of a content site, as plain text.
+func pageTitleDescription(c *config.Config, prp *bcontent.PreRenderPage) (title, desc string) {
+	desc = c.About
+	if prp.Description != "" && (prp.URL != "" || c.About == "") {
+		desc = strings.TrimSpace(html.UnescapeString(strip.StripTags(prp.Description)))
+	}
+	title = prp.Name
+	if prp.URL == "" { // root page just gets app name, as in content
+		title = c.Name
+	}
+	return
+}
+
 // makeContentPage returns the HTML file for the given page of the site,
 // with the given base path to the root of the site. If wasm is true,
 // the page loads the Go wasm app (see [makeContentSite]). The given files
 // map content files to other paths in the website (see [rebaseURLs]).
-func makeContentPage(c *config.Config, site *bcontent.Site, prp *bcontent.PreRenderPage, base string, wasm bool, files map[string]string) ([]byte, error) {
-	desc := c.About
-	if prp.Description != "" && (prp.URL != "" || c.About == "") {
-		desc = strings.TrimSpace(html.UnescapeString(strip.StripTags(prp.Description)))
-	}
-	title := prp.Name
-	if prp.URL == "" { // root page just gets app name, as in content
-		title = c.Name
+// The given Open Graph data of the page is that of the app if it is nil.
+func makeContentPage(c *config.Config, site *bcontent.Site, prp *bcontent.PreRenderPage, base string, wasm bool, files map[string]string, sd *socialData) ([]byte, error) {
+	title, desc := pageTitleDescription(c, prp)
+	if sd == nil {
+		var err error
+		sd, err = appSocial(c, base)
+		if err != nil {
+			return nil, err
+		}
 	}
 	pj, err := json.Marshal(&pageJSData{Name: prp.Name, URL: prp.URL, TOC: prp.TOC})
 	if err != nil {
@@ -310,6 +332,7 @@ func makeContentPage(c *config.Config, site *bcontent.Site, prp *bcontent.PreRen
 		PageHTML:               rebaseURLs(prp.HTML, base, prp.URL, pageURLs(site), files),
 		PageJSON:               string(pj),
 	}
+	d.socialData = *sd
 	b := &bytes.Buffer{}
 	err = contentTmpl.Execute(b, d)
 	if err != nil {

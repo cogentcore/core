@@ -44,7 +44,7 @@ Date = "2026-11-13"
 +++
 ```
 
-The categories make the categories tree in the sidebar. `Draft = true` keeps a page out of the website.
+The categories make the categories tree in the sidebar. `Draft = true` keeps a page out of the website. `Image = "media/text-fields.png"` sets the image that social networks and messaging apps show for links to the page (see [[web#link previews]]).
 
 ## Links
 
