@@ -43,11 +43,16 @@ import (
 // app settings.
 var AllSettings = []Settings{AppearanceSettings, SystemSettings, &printer.Settings, TimingSettings, DebugSettings}
 
-// AddAppSettings inserts app-specific settings after the AppearanceSettings,
-// which are loaded in that order. Their tabs come first in the settings
-// editor (see [SettingsEditor]).
+// AddAppSettings inserts app-specific settings after the AppearanceSettings
+// and SystemSettings, which are loaded in that order, so that the settings
+// of the system, as the key map, apply when those of the app are applied.
+// Their tabs come first in the settings editor (see [SettingsEditor]).
 func AddAppSettings(sets ...Settings) {
-	AllSettings = slices.Insert(AllSettings, 1, sets...)
+	i := slices.Index(AllSettings, Settings(SystemSettings)) + 1 // (0 if none)
+	if i == 0 {
+		i = min(1, len(AllSettings))
+	}
+	AllSettings = slices.Insert(AllSettings, i, sets...)
 	appSettings = append(appSettings, sets...)
 }
 
