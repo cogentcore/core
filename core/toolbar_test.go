@@ -479,3 +479,99 @@ func TestToolbarOverflowMax(t *testing.T) {
 		})
 	}
 }
+
+// TestToolbarOverflowSiblings tests that a toolbar in a row with other
+// widgets, as with the window buttons in the top bar of a borderless
+// window, moves the items that do not fit in the space left by them to the
+// overflow menu, and stays within its parent, on both sides of them.
+func TestToolbarOverflowSiblings(t *testing.T) {
+	for _, before := range []bool{true, false} {
+		b := NewBody()
+		b.Styler(func(s *styles.Style) {
+			s.Min.X.Dp(300)
+			s.Max.X.Dp(300)
+		})
+		row := NewFrame(b)
+		row.Styler(func(s *styles.Style) {
+			s.Align.Items = styles.Center
+			s.Grow.Set(1, 0)
+		})
+		sibling := func() {
+			fr := NewFrame(row)
+			fr.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(80), units.Dp(20)) })
+		}
+		if before {
+			sibling()
+		}
+		tb := NewToolbar(row)
+		tb.Maker(func(p *tree.Plan) {
+			for i := range 10 {
+				tree.AddAt(p, "button-"+strconv.Itoa(i), func(w *Button) {
+					w.SetText("Button " + strconv.Itoa(i))
+				})
+			}
+		})
+		if !before {
+			sibling()
+		}
+		RenderImage(b, func() {
+			b.AsyncLock()
+			defer b.AsyncUnlock()
+			assertSiblings(t, row, tb, before)
+		})
+	}
+}
+
+// assertSiblings asserts that the toolbar in the given row has overflow
+// items and that it and the last widget of the row are within the row.
+func assertSiblings(t *testing.T, row *Frame, tb *Toolbar, before bool) {
+	{
+		assert.NotEmpty(t, tb.overflowItems, "before: %v", before)
+		assert.True(t, tb.overflowButton.IsVisible(), "before: %v", before)
+		end := row.Geom.ContentBBox.Max.X
+		assert.LessOrEqual(t, tb.Geom.TotalBBox.Max.X, end, "the toolbar is within its parent; before: %v", before)
+		last := row.Child(row.NumChildren() - 1).(Widget).AsWidget()
+		assert.LessOrEqual(t, last.Geom.TotalBBox.Max.X, end, "the last widget is within its parent; before: %v", before)
+	}
+}
+
+// TestToolbarOverflowSiblingsEveryWidth tests that a toolbar after other
+// widgets in a row, as after the window buttons in the top bar of a
+// borderless window on macOS, shows its overflow button and stays within
+// the row at every width of the window.
+func TestToolbarOverflowSiblingsEveryWidth(t *testing.T) {
+	b := NewBody()
+	b.Styler(func(s *styles.Style) { s.Min.X.Dp(100) })
+	row := NewFrame(b)
+	row.Styler(func(s *styles.Style) {
+		s.Align.Items = styles.Center
+		s.Grow.Set(1, 0)
+	})
+	fr := NewFrame(row)
+	fr.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(80), units.Dp(20)) })
+	tb := NewToolbar(row)
+	tb.Maker(func(p *tree.Plan) {
+		for i := range 30 {
+			tree.AddAt(p, "button-"+strconv.Itoa(i), func(w *Button) {
+				w.SetText("Button " + strconv.Itoa(i))
+			})
+		}
+	})
+	RenderImage(b, func() {
+		rw := b.Scene.RenderWindow()
+		ht := b.Scene.SceneGeom.Size.Y
+		for wd := 150; wd <= 800; wd++ {
+			b.AsyncLock()
+			b.Scene.Resize(math32.Geom2DInt{Size: image.Pt(wd, ht)})
+			b.AsyncUnlock()
+			for range 6 {
+				rw.waitRenderDone() // or the render is skipped
+				rw.renderWindow()
+			}
+			b.AsyncLock()
+			assertOverflowShown(t, tb, "width", wd)
+			assert.LessOrEqual(t, tb.Geom.TotalBBox.Max.X, row.Geom.ContentBBox.Max.X, "width", wd)
+			b.AsyncUnlock()
+		}
+	})
+}

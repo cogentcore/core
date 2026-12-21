@@ -205,8 +205,25 @@ func (tb *Toolbar) allItemsToChildren() {
 // Max size of the toolbar, if it has one (s.Max.X.Em(10)).
 func (tb *Toolbar) parentSize() float32 {
 	ma := tb.Styles.Direction.Dim()
-	psz := tb.parentWidget().Geom.Size.Alloc.Content.Sub(tb.Geom.Size.Space)
+	pw := tb.parentWidget()
+	psz := pw.Geom.Size.Alloc.Content.Sub(tb.Geom.Size.Space)
 	avail := psz.Dim(ma)
+	// in a row (or column) with other widgets, as with the window buttons
+	// in the top bar of a borderless window, they and the gaps between
+	// them take their space
+	if pf := AsFrame(pw.This); pf != nil && pf.Styles.Display == styles.Flex && pf.Styles.Direction.Dim() == ma && !pf.Styles.Wrap {
+		pf.ForWidgetChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
+			if cwb.This == tb.This || cwb.displayNone || !cwb.IsDisplayable() {
+				return tree.Continue
+			}
+			sz := cwb.Geom.Size.Actual.Total.Dim(ma)
+			if cwb.Styles.Grow.Dim(ma) > 0 { // only its size before growing
+				sz = min(sz, cwb.Geom.Size.preferred.Dim(ma))
+			}
+			avail -= sz + pf.layout.Gap.Dim(ma)
+			return tree.Continue
+		})
+	}
 	if mx := tb.Geom.Size.Max.Dim(ma); mx > 0 {
 		avail = min(avail, mx)
 	}
