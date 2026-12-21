@@ -246,6 +246,24 @@ const (
 	// only happen once per widget per Scene.
 	Close
 
+	// WindowFocus is sent to the widgets of a window when it gets the
+	// focus, as when the user switches to it from another app or another
+	// window of the app, after it has been shown (when it is first shown,
+	// it gets [Show] instead). It can be used to refresh state that may
+	// have changed outside of the app meanwhile, which should be cheap or
+	// deferred, as the user can switch windows often.
+	WindowFocus
+
+	// WindowFocusLost is sent to the widgets of a window when it loses
+	// the focus, after it has been shown.
+	WindowFocusLost
+
+	// ScreenChange is sent to the widgets of a window when it is on
+	// another screen, as when the user moves it there, or the screen
+	// that it was on is disconnected, so that they can adapt to the
+	// screen, as [core.Splits] restores its layout for each screen.
+	ScreenChange
+
 	// Window reports on changes in the window position,
 	// visibility (iconify), focus changes, screen update, and closing.
 	// These are only sent once per event (Unique).

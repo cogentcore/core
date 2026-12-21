@@ -115,6 +115,24 @@ func (wb *WidgetBase) OnShow(fun func(e events.Event)) {
 	wb.On(events.Show, fun)
 }
 
+// OnWindowFocus adds an event listener function for [events.WindowFocus]
+// events, sent when the window gets the focus.
+func (wb *WidgetBase) OnWindowFocus(fun func(e events.Event)) {
+	wb.On(events.WindowFocus, fun)
+}
+
+// OnWindowFocusLost adds an event listener function for
+// [events.WindowFocusLost] events, sent when the window loses the focus.
+func (wb *WidgetBase) OnWindowFocusLost(fun func(e events.Event)) {
+	wb.On(events.WindowFocusLost, fun)
+}
+
+// OnScreenChange adds an event listener function for [events.ScreenChange]
+// events, sent when the window is on another screen.
+func (wb *WidgetBase) OnScreenChange(fun func(e events.Event)) {
+	wb.On(events.ScreenChange, fun)
+}
+
 // OnClose adds an event listener function for [events.Close] events.
 func (wb *WidgetBase) OnClose(fun func(e events.Event)) {
 	wb.On(events.Close, fun)

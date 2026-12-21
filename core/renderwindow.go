@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"cogentcore.org/core/base/profile"
+	"cogentcore.org/core/tree"
 
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/base/reflectx"
@@ -127,6 +128,10 @@ type renderWindow struct {
 
 	// flags are atomic renderWindow flags.
 	flags renderWindowFlags
+
+	// screenName is the name of the screen that the window was last
+	// on, for sending [events.ScreenChange] when it moves to another.
+	screenName string
 
 	// lastResize is the time stamp of the last render after a resize event,
 	// in Unix nanoseconds, used for efficient updating. It is atomic, as it
@@ -298,6 +303,35 @@ func (w *renderWindow) logicalDPI() float32 {
 		return sc.LogicalDPI
 	}
 	return w.SystemWindow.LogicalDPI()
+}
+
+// sendToWidgets sends an event of the given type to all of the widgets
+// in the shown scenes of the main stages of the window.
+func (w *renderWindow) sendToWidgets(typ events.Types) {
+	for _, st := range w.mains.stack.Values {
+		sc := st.Scene
+		if sc == nil || !sc.hasShown.Load() {
+			continue
+		}
+		sc.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {
+			cwb.Send(typ)
+			return tree.Continue
+		})
+	}
+}
+
+// checkScreen sends [events.ScreenChange] to the widgets of the window
+// if it is on another screen than it was when this was last called.
+func (w *renderWindow) checkScreen() {
+	sc := w.SystemWindow.Screen()
+	if sc == nil {
+		return
+	}
+	old := w.screenName
+	w.screenName = sc.Name
+	if old != "" && old != sc.Name {
+		w.sendToWidgets(events.ScreenChange)
+	}
 }
 
 // stepZoom calls [SetZoom] with the current zoom plus 10 times the given number of steps.
@@ -621,6 +655,7 @@ func (w *renderWindow) handleWindowEvents(e events.Event) {
 			}
 			w.SystemWindow.ConstrainFrame(true) // top only
 			theWindowGeometrySaver.record(w)
+			w.checkScreen()
 		case events.WinFocus:
 			// if we are not already the last in AllRenderWins, we go there,
 			// as this allows focus to be restored to us in the future
@@ -630,6 +665,7 @@ func (w *renderWindow) handleWindowEvents(e events.Event) {
 				if DebugSettings.WindowEventTrace {
 					fmt.Printf("Win: %v got focus\n", w.name)
 				}
+				w.sendToWidgets(events.WindowFocus)
 			} else {
 				if DebugSettings.WindowEventTrace {
 					fmt.Printf("Win: %v got extra focus\n", w.name)
@@ -640,7 +676,10 @@ func (w *renderWindow) handleWindowEvents(e events.Event) {
 			if DebugSettings.WindowEventTrace {
 				fmt.Printf("Win: %v lost focus\n", w.name)
 			}
-			w.flags.SetFlag(false, winGotFocus)
+			if w.flags.HasFlag(winGotFocus) {
+				w.flags.SetFlag(false, winGotFocus)
+				w.sendToWidgets(events.WindowFocusLost)
+			}
 		case events.ScreenUpdate:
 			if DebugSettings.WindowEventTrace {
 				log.Println("Win: ScreenUpdate", w.name, screenConfig())
@@ -658,6 +697,7 @@ func (w *renderWindow) handleWindowEvents(e events.Event) {
 					}
 					UpdateAll()
 				}
+				w.checkScreen() // (as when the screen it was on is disconnected)
 			} else {
 				if themeChanged {
 					UpdateAll()

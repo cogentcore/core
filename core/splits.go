@@ -5,12 +5,14 @@
 package core
 
 import (
+	"image"
 	"log/slog"
 	"strconv"
 	"strings"
 
 	"cogentcore.org/core/base/slicesx"
 	"cogentcore.org/core/events"
+	"cogentcore.org/core/icons"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/states"
@@ -103,13 +105,29 @@ type Splits struct {
 	// elements, there are 2 subsets of sub-splits, with 4 total subsplits.
 	SubSplits [][]float32
 
-	// savedSplits is a saved version of the Splits that can be restored
-	// for dynamic collapse/expand operations.
-	savedSplits []float32
+	// SaveName, if set, is the name with which the layout of the splits is
+	// saved for each screen (as the user changes it) in the data directory
+	// of the app, and restored for the screen that the window is on, when
+	// it is shown and when it moves to another screen (see [SplitsLayout]).
+	// It must be unique among the splits of the app. The user can also save
+	// named layouts then.
+	SaveName string
 
-	// savedSubSplits is a saved version of the SubSplits that can be restored
-	// for dynamic collapse/expand operations.
-	savedSubSplits [][]float32
+	// Layouts are the named layouts that the user can choose in the
+	// context menu of the handles, along with those that they save
+	// (see [Splits.AllLayouts]).
+	Layouts []SplitsLayout
+
+	// collapsed has the values of the collapsed splits before they were
+	// collapsed, to expand them to (see [Splits.ToggleHandle]).
+	collapsed map[splitSlot]float32
+
+	// layoutName is the name of the current named layout, if any.
+	layoutName string
+
+	// layoutScreen is the name of the screen for which the layout was
+	// last restored or saved, with a SaveName.
+	layoutScreen string
 
 	// handleDirs contains the target directions for each of the handles.
 	// this is set by parent split in its style function, and consumed
@@ -168,16 +186,24 @@ func (sl *Splits) Init() {
 
 		} else if kn <= len(sl.TileSplits) { // the number keys are for tiles
 			e.SetHandled()
-			if sl.TileSplits[kn-1] <= 0.01 {
-				sl.restoreChild(kn - 1)
+			slot := splitSlot{-1, kn - 1}
+			if isCollapsed(sl.TileSplits[kn-1]) {
+				sl.expandSlot(slot, -1)
 			} else {
-				sl.collapseSplit(true, kn-1)
+				sl.collapseSlot(slot, -1)
 			}
+			sl.splitsChanged()
 		}
 	})
 
 	sl.Updater(func() {
+		sl.restoreLayout()
 		sl.updateSplits()
+	})
+	sl.OnScreenChange(func(e events.Event) {
+		if sl.SaveName != "" {
+			sl.Update() // restores the layout for the screen
+		}
 	})
 	parts := sl.newParts()
 	parts.Maker(func(p *tree.Plan) {
@@ -190,7 +216,16 @@ func (sl *Splits) Init() {
 			tree.AddAt(p, "handle-"+strconv.Itoa(hidx), func(w *Handle) {
 				w.OnChange(func(e events.Event) {
 					sl.setHandlePos(w.IndexInParent(), w.Value())
+					sl.saveLayout()
 					sl.SendChange()
+				})
+				w.OnDoubleClick(func(e events.Event) {
+					e.SetHandled()
+					sl.ToggleHandle(w.IndexInParent())
+				})
+				w.SetTooltip("Drag to resize, double-click to collapse or expand, and right-click for more")
+				w.AddContextMenu(func(m *Scene, pos image.Point) {
+					sl.handleMenu(m, w.IndexInParent())
 				})
 				w.Styler(func(s *styles.Style) {
 					ix := w.IndexInParent()
@@ -492,36 +527,204 @@ func (sl *Splits) evenSplits(s []float32) {
 	}
 }
 
-// saveSplits saves the current set of splits in SavedSplits, for a later RestoreSplits
-func (sl *Splits) saveSplits() {
-	n := len(sl.TileSplits)
-	if n == 0 {
+// splitSlot identifies one split proportion value: an index in the
+// TileSplits for a tile of -1, or else in the SubSplits of the tile.
+type splitSlot struct {
+	tile, index int
+}
+
+// slotValues returns the slice of split values with the given slot.
+func (sl *Splits) slotValues(slot splitSlot) []float32 {
+	if slot.tile < 0 {
+		return sl.TileSplits
+	}
+	return sl.SubSplits[slot.tile]
+}
+
+// handleSlots returns the slots of the two split values on either side
+// of the handle with the given index (see [Splits.setHandlePos]), and
+// whether it is a handle.
+func (sl *Splits) handleSlots(idx int) (splitSlot, splitSlot, bool) {
+	nt := len(sl.Tiles)
+	if idx < 0 {
+		return splitSlot{}, splitSlot{}, false
+	}
+	if idx < nt-1 {
+		return splitSlot{-1, idx}, splitSlot{-1, idx + 1}, true
+	}
+	ci := nt - 1
+	for i, t := range sl.Tiles {
+		tn := tileNumElements[t] - 1
+		if idx < ci || idx >= ci+tn {
+			ci += tn
+			continue
+		}
+		gi := 0 // the group of sub-splits of the handle
+		switch t {
+		case TileFirstLong, TileSecondLong:
+			gi = 2 * (idx - ci)
+		case TilePlus:
+			gi = 2 * (idx - ci)
+		}
+		return splitSlot{i, gi}, splitSlot{i, gi + 1}, true
+	}
+	return splitSlot{}, splitSlot{}, false
+}
+
+// handleMenu makes the context menu of the handle with the given index:
+// collapsing or expanding the regions on either side of it, and even
+// splits.
+func (sl *Splits) handleMenu(m *Scene, idx int) {
+	a, b, ok := sl.handleSlots(idx)
+	if !ok {
 		return
 	}
-	sl.savedSplits = slicesx.SetLength(sl.savedSplits, n)
-	copy(sl.savedSplits, sl.TileSplits)
-	sl.savedSubSplits = slicesx.SetLength(sl.savedSubSplits, n)
-	for i, ss := range sl.SubSplits {
-		sv := sl.savedSubSplits[i]
-		sv = slicesx.SetLength(sv, len(ss))
-		copy(sv, ss)
-		sl.savedSubSplits[i] = sv
+	before, after := "left", "right"
+	if len(sl.handleDirs) > idx && sl.handleDirs[idx] == styles.Column {
+		before, after = "top", "bottom"
+	}
+	s := sl.slotValues(a)
+	item := func(slot, other splitSlot, side string) {
+		if isCollapsed(s[slot.index]) {
+			NewButton(m).SetText("Expand " + side).SetIcon(icons.OpenInFull).OnClick(func(e events.Event) {
+				sl.expandSlot(slot, other.index)
+				sl.splitsChanged()
+			})
+			return
+		}
+		NewButton(m).SetText("Collapse " + side).SetIcon(icons.CloseFullscreen).OnClick(func(e events.Event) {
+			sl.collapseSlot(slot, other.index)
+			sl.splitsChanged()
+		})
+	}
+	item(a, b, before)
+	item(b, a, after)
+	NewButton(m).SetText("Even sizes").SetIcon(icons.Splitscreen).OnClick(func(e events.Event) {
+		sl.collapsed = nil
+		sl.evenSplits(sl.TileSplits)
+		for i, t := range sl.Tiles {
+			if t != TileSpan {
+				sl.evenSplits(sl.SubSplits[i])
+			}
+		}
+		sl.splitsChanged()
+	})
+	all := sl.AllLayouts()
+	if len(all) > 0 {
+		NewSeparator(m)
+		for _, l := range all {
+			NewButton(m).SetText(l.Name).SetSelected(l.Name == sl.layoutName).OnClick(func(e events.Event) {
+				sl.ApplyLayout(l.Name)
+			})
+		}
+	}
+	if sl.SaveName == "" {
+		return
+	}
+	if len(all) == 0 {
+		NewSeparator(m)
+	}
+	NewFuncButton(m).SetFunc(sl.SaveLayoutAs).SetText("Save layout as").SetIcon(icons.SaveAs)
+	if saved := sl.savedSplits().Layouts; len(saved) > 0 {
+		NewButton(m).SetText("Delete layout").SetIcon(icons.Delete).SetMenu(func(m *Scene, pos image.Point) {
+			for _, l := range saved {
+				NewButton(m).SetText(l.Name).OnClick(func(e events.Event) {
+					sl.DeleteLayout(l.Name)
+				})
+			}
+		})
 	}
 }
 
-// restoreSplits restores a previously saved set of splits (if it exists), does an update
-func (sl *Splits) restoreSplits() {
-	if len(sl.savedSplits) != len(sl.TileSplits) {
+// splitsChanged updates the splits after they are changed by the user,
+// and sends a change event.
+func (sl *Splits) splitsChanged() {
+	sl.updateSplits()
+	sl.NeedsLayout()
+	sl.saveLayout()
+	sl.SendChange()
+}
+
+// isCollapsed returns whether the split value is collapsed (0).
+func isCollapsed(v float32) bool {
+	return v < 0.01
+}
+
+// ToggleHandle collapses the smaller of the two regions on either side of
+// the handle with the given index, as by double clicking on it, giving its
+// space to the other one, or if one of them is collapsed, expands it again
+// to the size that it had (as much as the other one has). Handles are
+// indexed first between the tiles, and then within them (see the parts).
+func (sl *Splits) ToggleHandle(idx int) {
+	sl.updateSplits()
+	a, b, ok := sl.handleSlots(idx)
+	if !ok {
 		return
 	}
-	sl.SetSplits(sl.savedSplits...)
-	for i, ss := range sl.SubSplits {
-		sv := sl.savedSubSplits[i]
-		if len(sv) == len(ss) {
-			copy(ss, sv)
+	s := sl.slotValues(a)
+	switch {
+	case isCollapsed(s[a.index]):
+		sl.expandSlot(a, b.index)
+	case isCollapsed(s[b.index]):
+		sl.expandSlot(b, a.index)
+	case s[a.index] <= s[b.index]:
+		sl.collapseSlot(a, b.index)
+	default:
+		sl.collapseSlot(b, a.index)
+	}
+	sl.splitsChanged()
+}
+
+// collapseSlot collapses the split value of the given slot, remembering
+// it for [Splits.expandSlot], and gives its space to the value with the
+// given index in the same slice, or if it is -1, to the others in
+// proportion.
+func (sl *Splits) collapseSlot(slot splitSlot, to int) {
+	s := sl.slotValues(slot)
+	v := s[slot.index]
+	if isCollapsed(v) {
+		return
+	}
+	if sl.collapsed == nil {
+		sl.collapsed = map[splitSlot]float32{}
+	}
+	sl.collapsed[slot] = v
+	s[slot.index] = 0
+	if to >= 0 {
+		s[to] += v
+	} // else updateSplits normalizes the others
+}
+
+// expandSlot expands the collapsed split value of the given slot to the
+// value that it had, or an even share if there is none, taking the space
+// from the value with the given index in the same slice if it has enough,
+// or else from all of the others in proportion. The other collapsed
+// values stay collapsed.
+func (sl *Splits) expandSlot(slot splitSlot, from int) {
+	s := sl.slotValues(slot)
+	v, ok := sl.collapsed[slot]
+	if !ok || v <= 0 || v >= 1 {
+		v = 1 / float32(len(s))
+	}
+	delete(sl.collapsed, slot)
+	if from >= 0 && s[from]-v >= 0.05 {
+		s[from] -= v
+		s[slot.index] = v
+		return
+	}
+	others := float32(0)
+	for i, o := range s {
+		if i != slot.index {
+			others += o
 		}
 	}
-	sl.NeedsLayout()
+	if others > 0 {
+		scale := (1 - v) / others
+		for i := range s {
+			s[i] *= scale
+		}
+	}
+	s[slot.index] = v
 }
 
 // setSplitIndex sets given proportional "Splits" space to given value.
@@ -571,18 +774,6 @@ func (sl *Splits) setSplitIndex(idx int, val float32) {
 	}
 	sl.updateSplits()
 	sl.NeedsLayout()
-}
-
-// collapseSplit collapses the splitter region(s) at given index(es),
-// by setting splits value to 0.
-// optionally saving the prior splits for later Restore function.
-func (sl *Splits) collapseSplit(save bool, idxs ...int) {
-	if save {
-		sl.saveSplits()
-	}
-	for _, idx := range idxs {
-		sl.setSplitIndex(idx, 0)
-	}
 }
 
 // setHandlePos sets given splits handle position to given 0-1 normalized value.
@@ -661,18 +852,6 @@ func (sl *Splits) setHandlePos(idx int, val float32) {
 			}
 		}
 		ci += tn
-	}
-	sl.updateSplits()
-	sl.NeedsLayout()
-}
-
-// restoreChild restores the tiles of the given indexes to an even share.
-func (sl *Splits) restoreChild(idxs ...int) {
-	n := len(sl.TileSplits)
-	for _, idx := range idxs {
-		if idx >= 0 && idx < n {
-			sl.TileSplits[idx] = 1.0 / float32(n)
-		}
 	}
 	sl.updateSplits()
 	sl.NeedsLayout()
