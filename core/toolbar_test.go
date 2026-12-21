@@ -560,7 +560,11 @@ func TestToolbarOverflowSiblingsEveryWidth(t *testing.T) {
 	RenderImage(b, func() {
 		rw := b.Scene.RenderWindow()
 		ht := b.Scene.SceneGeom.Size.Y
-		for wd := 150; wd <= 800; wd++ {
+		step := 1
+		if testing.Short() {
+			step = 5 // (as in CI, whose package time is limited)
+		}
+		for wd := 150; wd <= 800; wd += step {
 			b.AsyncLock()
 			b.Scene.Resize(math32.Geom2DInt{Size: image.Pt(wd, ht)})
 			b.AsyncUnlock()
