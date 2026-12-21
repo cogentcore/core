@@ -9,6 +9,8 @@ import (
 	"image"
 	"image/color"
 	"image/jpeg"
+
+	"cogentcore.org/core/base/imagex/jpeg2000"
 )
 
 // decodeJPEG decodes JPEG data in the given color space, inverting its
@@ -277,16 +279,16 @@ func (r *renderer) decodeAlpha(st *Stream, stencil bool) *image.Gray {
 		data = decodeCCITT(data, parms, w, h)
 		bpc = 1
 	case "JBIG2Decode":
-		data = decodeJBIG2(data, r.jbig2Globals(parms), w, h)
+		data = r.decodeJBIG2(data, parms, w, h)
 		bpc = 1
 	case "JPXDecode":
-		jx, err := decodeJPX(data)
-		if err != nil || len(jx.channels) == 0 {
+		jx, err := jpeg2000.DecodeImage(data)
+		if err != nil || len(jx.Channels) == 0 {
 			return nil
 		}
-		alpha = image.NewGray(image.Rect(0, 0, jx.w, jx.h))
+		alpha = image.NewGray(image.Rect(0, 0, jx.Width, jx.Height))
 		for i := range alpha.Pix {
-			alpha.Pix[i] = jx.sample8(0, i)
+			alpha.Pix[i] = jx.Sample8(0, i)
 		}
 		return alpha
 	}
@@ -368,18 +370,18 @@ func applyColorKey(img *image.NRGBA, data []byte, w, h, bpc, n int, ck []float64
 // decodeJPXImage decodes the JPEG 2000 data of an image, with the
 // color space of the image dictionary, if any, or else that of the
 // data. The Decode array is not used, as for all JPEG 2000 images.
-func (r *renderer) decodeJPXImage(data []byte, d Dict) (*image.NRGBA, *jpxImage) {
-	jx, err := decodeJPX(data)
+func (r *renderer) decodeJPXImage(data []byte, d Dict) (*image.NRGBA, *jpeg2000.Image) {
+	jx, err := jpeg2000.DecodeImage(data)
 	if err != nil {
 		return nil, nil
 	}
-	nc := jx.ncolor()
+	nc := jx.NumColors()
 	var cs colorSpace
 	if d["ColorSpace"] != nil {
 		cs = r.colorSpace(d["ColorSpace"])
 	} else {
 		switch {
-		case nc >= 4 || jx.enumCS == 12:
+		case nc >= 4 || jx.ColorSpace == jpeg2000.CMYK:
 			cs = deviceCMYK{}
 		case nc == 3:
 			cs = deviceRGB{}
@@ -392,17 +394,17 @@ func (r *renderer) decodeJPXImage(data []byte, d Dict) (*image.NRGBA, *jpxImage)
 	}
 	n := cs.ncomp()
 	_, indexed := cs.(*indexedSpace)
-	samples := make([]byte, jx.w*jx.h*n)
+	samples := make([]byte, jx.Width*jx.Height*n)
 	for c := range min(n, nc) {
-		for i := range jx.w * jx.h {
+		for i := range jx.Width * jx.Height {
 			var v byte
 			if indexed { // palette indexes are not scaled
-				v = byte(max(0, min(255, jx.channels[c][i])))
+				v = byte(max(0, min(255, jx.Channels[c][i])))
 			} else {
-				v = jx.sample8(c, i)
+				v = jx.Sample8(c, i)
 			}
 			samples[i*n+c] = v
 		}
 	}
-	return samplesImage(samples, jx.w, jx.h, 8, cs, nil), jx
+	return samplesImage(samples, jx.Width, jx.Height, 8, cs, nil), jx
 }

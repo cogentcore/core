@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-package pdf
+package jpeg2000
 
 import (
 	"encoding/binary"
@@ -15,13 +15,13 @@ import (
 // (tier 1, EBCOT), dequantization, the inverse wavelet transforms, and
 // the inverse component transforms.
 
-// jpxTile is a tile of the image.
-type jpxTile struct {
+// tileInfo is a tile of the image.
+type tileInfo struct {
 	x0, y0, x1, y1 int
 
 	// the coding parameters of the tile, from the main header and
 	// the tile-part headers
-	comps         []jpxComp
+	comps         []compInfo
 	layers, order int
 	mct, sop, eph bool
 	cdef, qdef    []bool // a tile COC or QCC defined a component
@@ -31,17 +31,17 @@ type jpxTile struct {
 	parts int
 }
 
-func (t *jpxTile) compDefined(i int) bool  { return i < len(t.cdef) && t.cdef[i] }
-func (t *jpxTile) quantDefined(i int) bool { return i < len(t.qdef) && t.qdef[i] }
+func (t *tileInfo) compDefined(i int) bool  { return i < len(t.cdef) && t.cdef[i] }
+func (t *tileInfo) quantDefined(i int) bool { return i < len(t.qdef) && t.qdef[i] }
 
-func (t *jpxTile) setCompDefined(i int) {
+func (t *tileInfo) setCompDefined(i int) {
 	if t.cdef == nil {
 		t.cdef = make([]bool, len(t.comps))
 	}
 	t.cdef[i] = true
 }
 
-func (t *jpxTile) setQuantDefined(i int) {
+func (t *tileInfo) setQuantDefined(i int) {
 	if t.qdef == nil {
 		t.qdef = make([]bool, len(t.comps))
 	}
@@ -50,7 +50,7 @@ func (t *jpxTile) setQuantDefined(i int) {
 
 // splitPPM gives the packed packet headers of the main header to the
 // tiles, in the order of their tile-parts.
-func (s *j2kStream) splitPPM() {
+func (s *codestream) splitPPM() {
 	d := s.ppm
 	for _, ti := range s.parts {
 		if len(d) < 4 {
@@ -64,49 +64,49 @@ func (s *j2kStream) splitPPM() {
 	}
 }
 
-// jpxTileComp is a component of a tile.
-type jpxTileComp struct {
-	c              *jpxComp
+// tileComp is a component of a tile.
+type tileComp struct {
+	c              *compInfo
 	x0, y0, x1, y1 int
-	res            []*jpxRes
+	res            []*resolution
 }
 
-// jpxRes is a resolution level of a tile-component.
-type jpxRes struct {
+// resolution is a resolution level of a tile-component.
+type resolution struct {
 	x0, y0, x1, y1 int
 	ppx, ppy       int // log2 of the precinct size
 	pw, ph         int // the number of precincts
-	bands          []*jpxBand
+	bands          []*subband
 }
 
-// jpxBand is a subband of a resolution level.
-type jpxBand struct {
+// subband is a subband of a resolution level.
+type subband struct {
 	typ            int // 0 LL, 1 HL, 2 LH, 3 HH
 	x0, y0, x1, y1 int
 	numbps         int     // the number of magnitude bit-planes
 	step           float32 // the quantization step size
-	precincts      []*jpxPrecinct
+	precincts      []*precinct
 	coef           []float32
 }
 
-// jpxPrecinct is the part of a subband in a precinct.
-type jpxPrecinct struct {
+// precinct is the part of a subband in a precinct.
+type precinct struct {
 	cw, ch    int // the size of the code-block grid
-	blocks    []*jpxBlock
+	blocks    []*codeBlock
 	incl, zbp *tagTree
 }
 
-// jpxBlock is a code-block.
-type jpxBlock struct {
+// codeBlock is a code-block.
+type codeBlock struct {
 	x0, y0, x1, y1 int
 	included       bool
 	lblock         int
 	planes         int // the number of coded bit-planes
-	segs           []jpxSeg
+	segs           []codeSegment
 }
 
-// jpxSeg is a codeword segment of a code-block.
-type jpxSeg struct {
+// codeSegment is a codeword segment of a code-block.
+type codeSegment struct {
 	data      []byte
 	passes    int // the passes in the data
 	maxPasses int
@@ -115,16 +115,16 @@ type jpxSeg struct {
 
 // build makes the resolutions, subbands, precincts and code-blocks of
 // a tile-component.
-func (t *jpxTile) build(ci int) *jpxTileComp {
+func (t *tileInfo) build(ci int) *tileComp {
 	c := &t.comps[ci]
-	tc := &jpxTileComp{c: c,
+	tc := &tileComp{c: c,
 		x0: ceilDiv(t.x0, c.dx), y0: ceilDiv(t.y0, c.dy),
 		x1: ceilDiv(t.x1, c.dx), y1: ceilDiv(t.y1, c.dy)}
 	cd := &c.coding
 	nl := cd.levels
 	for r := 0; r <= nl; r++ {
 		sc := 1 << (nl - r)
-		res := &jpxRes{x0: ceilDiv(tc.x0, sc), y0: ceilDiv(tc.y0, sc),
+		res := &resolution{x0: ceilDiv(tc.x0, sc), y0: ceilDiv(tc.y0, sc),
 			x1: ceilDiv(tc.x1, sc), y1: ceilDiv(tc.y1, sc),
 			ppx: cd.ppx[r], ppy: cd.ppy[r]}
 		if res.x1 > res.x0 && res.y1 > res.y0 {
@@ -136,7 +136,7 @@ func (t *jpxTile) build(ci int) *jpxTileComp {
 			types = []int{0}
 		}
 		for _, typ := range types {
-			b := &jpxBand{typ: typ}
+			b := &subband{typ: typ}
 			bi := 0 // the index of the band in the quantization
 			if r == 0 {
 				b.x0, b.y0, b.x1, b.y1 = res.x0, res.y0, res.x1, res.y1
@@ -167,7 +167,7 @@ func (t *jpxTile) build(ci int) *jpxTileComp {
 }
 
 // buildPrecincts makes the precincts and code-blocks of a subband.
-func (t *jpxTile) buildPrecincts(res *jpxRes, b *jpxBand, r int, cd *jpxCoding) {
+func (t *tileInfo) buildPrecincts(res *resolution, b *subband, r int, cd *codingStyle) {
 	ppx, ppy := res.ppx, res.ppy
 	if r > 0 {
 		ppx, ppy = max(ppx-1, 0), max(ppy-1, 0)
@@ -176,7 +176,7 @@ func (t *jpxTile) buildPrecincts(res *jpxRes, b *jpxBand, r int, cd *jpxCoding) 
 	px0, py0 := res.x0>>res.ppx, res.y0>>res.ppy // the first precinct
 	for pj := range res.ph {
 		for pi := range res.pw {
-			p := &jpxPrecinct{}
+			p := &precinct{}
 			b.precincts = append(b.precincts, p)
 			// the precinct in subband coordinates
 			x0 := max(b.x0, (px0+pi)<<ppx)
@@ -190,7 +190,7 @@ func (t *jpxTile) buildPrecincts(res *jpxRes, b *jpxBand, r int, cd *jpxCoding) 
 			p.cw, p.ch = ceilDiv(x1, 1<<cbw)-cx0, ceilDiv(y1, 1<<cbh)-cy0
 			for j := range p.ch {
 				for i := range p.cw {
-					p.blocks = append(p.blocks, &jpxBlock{lblock: 3,
+					p.blocks = append(p.blocks, &codeBlock{lblock: 3,
 						x0: max(x0, (cx0+i)<<cbw), x1: min(x1, (cx0+i+1)<<cbw),
 						y0: max(y0, (cy0+j)<<cbh), y1: min(y1, (cy0+j+1)<<cbh)})
 				}
@@ -202,8 +202,8 @@ func (t *jpxTile) buildPrecincts(res *jpxRes, b *jpxBand, r int, cd *jpxCoding) 
 }
 
 // decodeTile decodes a tile into the output components.
-func (s *j2kStream) decodeTile(t *jpxTile) {
-	tcs := make([]*jpxTileComp, len(t.comps))
+func (s *codestream) decodeTile(t *tileInfo) {
+	tcs := make([]*tileComp, len(t.comps))
 	for i := range t.comps {
 		tcs[i] = t.build(i)
 	}
@@ -303,7 +303,7 @@ func (b *pktBits) align() {
 
 // readPackets reads the packets of a tile, in its progression order,
 // into the code-blocks.
-func (s *j2kStream) readPackets(t *jpxTile, tcs []*jpxTileComp) {
+func (s *codestream) readPackets(t *tileInfo, tcs []*tileComp) {
 	body := &pktBits{d: t.data}
 	hdr := body
 	if t.ppt != nil {
@@ -322,7 +322,7 @@ func (s *j2kStream) readPackets(t *jpxTile, tcs []*jpxTileComp) {
 		}
 		res := tcs[c].res[r]
 		type read struct {
-			blk *jpxBlock
+			blk *codeBlock
 			seg int
 			n   int
 		}
@@ -376,7 +376,7 @@ func (s *j2kStream) readPackets(t *jpxTile, tcs []*jpxTileComp) {
 					style := tcs[c].c.coding.style
 					for n > 0 {
 						if len(blk.segs) == 0 || blk.segs[len(blk.segs)-1].passes+blk.segs[len(blk.segs)-1].pending >= blk.segs[len(blk.segs)-1].maxPasses {
-							blk.segs = append(blk.segs, jpxSeg{maxPasses: segMaxPasses(style, len(blk.segs))})
+							blk.segs = append(blk.segs, codeSegment{maxPasses: segMaxPasses(style, len(blk.segs))})
 						}
 						si := len(blk.segs) - 1
 						sg := &blk.segs[si]
@@ -431,7 +431,7 @@ func segMaxPasses(style, seg int) int {
 
 // forPackets calls f for each packet of a tile, in its progression
 // order, until it returns false.
-func (s *j2kStream) forPackets(t *jpxTile, tcs []*jpxTileComp, f func(l, r, c, p int) bool) {
+func (s *codestream) forPackets(t *tileInfo, tcs []*tileComp, f func(l, r, c, p int) bool) {
 	maxRes := 0
 	for _, tc := range tcs {
 		maxRes = max(maxRes, len(tc.res))
@@ -616,7 +616,7 @@ func (t *tagTree) decode(b *pktBits, leaf, threshold int) bool {
 
 // decode decodes the code-blocks of a tile-component and returns its
 // samples after the inverse wavelet transform.
-func (tc *jpxTileComp) decode() []float32 {
+func (tc *tileComp) decode() []float32 {
 	cd := &tc.c.coding
 	t1 := &t1Decoder{}
 	for _, res := range tc.res {
@@ -642,7 +642,7 @@ func (tc *jpxTileComp) decode() []float32 {
 
 // inverseDWT reconstructs the samples of a tile-component from its
 // subbands.
-func (tc *jpxTileComp) inverseDWT() []float32 {
+func (tc *tileComp) inverseDWT() []float32 {
 	w, h := tc.x1-tc.x0, tc.y1-tc.y0
 	out := make([]float32, max(w*h, 0))
 	if w <= 0 || h <= 0 {
@@ -673,7 +673,7 @@ func (tc *jpxTileComp) inverseDWT() []float32 {
 		for y := range lh {
 			copy(low[y*lw:(y+1)*lw], out[y*w:y*w+lw])
 		}
-		get := func(b *jpxBand, x, y int) float32 {
+		get := func(b *subband, x, y int) float32 {
 			if b.coef == nil {
 				return 0
 			}

@@ -1,57 +1,78 @@
-// Copyright (c) 2026, Cogent Core. All rights reserved.
-// Use of this source code is governed by a BSD-style
-// license that can be found in the LICENSE file.
-
-package pdf
+// Package jpeg2000 decodes JPEG 2000 images (ITU T.800, Part 1): JP2
+// files and raw codestreams, registered with the image package for
+// [image.Decode] (import it for its side effect, as for other image
+// formats), and with [DecodeImage] for their channels, as for the JPX
+// images of PDF files.
+//
+// All of the coding options of Part 1 are supported (tiles, all
+// progression orders, precincts, quality layers, all code-block styles,
+// SOP and EPH markers, packed packet headers, regions of interest, the
+// 5/3 and 9/7 wavelets, component transforms, and subsampling), and the
+// palettes, channel definitions (with opacity) and color specifications
+// of JP2 files, except that progression order changes (POC markers) are
+// ignored. See code.go for the decoding of the coefficients and the
+// wavelet transforms.
+package jpeg2000
 
 import (
+	"bytes"
 	"encoding/binary"
 	"errors"
+	"image"
+	"image/color"
+	"io"
 	"math"
 )
 
-// This file decodes JPEG 2000 images (ITU T.800), as embedded in PDF
-// files with the JPXDecode filter: JP2 files (with palettes, channel
-// definitions and color specifications) and raw codestreams. All of
-// the coding options of Part 1 are supported, except that progression
-// order changes (POC) are ignored. See jpxcode.go for the decoding of
-// the coefficients and the wavelet transforms.
+func init() {
+	image.RegisterFormat("jpeg2000", "\x00\x00\x00\x0cjP  \r\n\x87\n", Decode, DecodeConfig)
+	image.RegisterFormat("jpeg2000", "\xff\x4f\xff\x51", Decode, DecodeConfig)
+}
 
-// jpxImage is a decoded JPEG 2000 image.
-type jpxImage struct {
-	w, h int
+// Color spaces of JP2 files, as their enumerated color space values.
+const (
+	CMYK = 12
+	SRGB = 16
+	Gray = 17
+	SYCC = 18
+)
 
-	// channels are the samples of each channel, after any palette
+// Image is a decoded JPEG 2000 image, by channels.
+type Image struct {
+	Width, Height int
+
+	// Channels are the samples of each channel, after any palette
 	// mapping, in the order of the channel definitions, with color
 	// channels first.
-	channels [][]int32
+	Channels [][]int32
 
-	// depths are the bit depths of the channels, and signed whether
+	// Depths are the bit depths of the channels, and Signed whether
 	// their samples are signed.
-	depths []int
-	signed []bool
+	Depths []int
+	Signed []bool
 
-	// alpha is the index of the opacity channel, or -1.
-	alpha int
+	// Alpha is the index of the opacity channel, or -1.
+	Alpha int
 
-	// enumCS is the enumerated color space of the JP2 file, 0 if none:
-	// 16 sRGB, 17 grayscale, 18 sYCC, 12 CMYK.
-	enumCS int
+	// ColorSpace is the enumerated color space of the JP2 file, 0 if
+	// none, as [SRGB], [Gray], or [CMYK]. Images in [SYCC] are
+	// converted to RGB, and so have [SRGB].
+	ColorSpace int
 }
 
-// ncolor returns the number of color channels.
-func (im *jpxImage) ncolor() int {
-	if im.alpha >= 0 {
-		return len(im.channels) - 1
+// NumColors returns the number of color channels.
+func (im *Image) NumColors() int {
+	if im.Alpha >= 0 {
+		return len(im.Channels) - 1
 	}
-	return len(im.channels)
+	return len(im.Channels)
 }
 
-// sample8 returns a sample of a channel scaled to 8 bits.
-func (im *jpxImage) sample8(c, i int) byte {
-	v := im.channels[c][i]
-	d := im.depths[c]
-	if im.signed[c] {
+// Sample8 returns a sample of a channel scaled to 8 bits.
+func (im *Image) Sample8(c, i int) byte {
+	v := im.Channels[c][i]
+	d := im.Depths[c]
+	if im.Signed[c] {
 		v += 1 << (d - 1)
 	}
 	if d != 8 {
@@ -60,20 +81,21 @@ func (im *jpxImage) sample8(c, i int) byte {
 	return byte(max(0, min(255, v)))
 }
 
-// errJPX is returned for malformed or unsupported JPEG 2000 data.
-var errJPX = errors.New("pdf: bad JPEG 2000 data")
+// ErrFormat is returned for malformed or unsupported JPEG 2000 data.
+var ErrFormat = errors.New("jpeg2000: bad JPEG 2000 data")
 
-// decodeJPX decodes JPEG 2000 data: a JP2 file or a codestream.
-func decodeJPX(data []byte) (*jpxImage, error) {
+// DecodeImage decodes JPEG 2000 data, a JP2 file or a codestream,
+// into its channels.
+func DecodeImage(data []byte) (*Image, error) {
 	if len(data) >= 2 && data[0] == 0xff && data[1] == 0x4f {
-		return decodeJ2K(data, nil)
+		return decodeCodestream(data, nil)
 	}
 	jp := &jp2Header{}
 	cs := jp.parseBoxes(data)
 	if cs == nil {
-		return nil, errJPX
+		return nil, ErrFormat
 	}
-	return decodeJ2K(cs, jp)
+	return decodeCodestream(cs, jp)
 }
 
 // jp2Header has the image header boxes of a JP2 file.
@@ -199,19 +221,19 @@ func (jp *jp2Header) parsePalette(b []byte) {
 	}
 }
 
-// jpxComp is a component of the image (SIZ marker).
-type jpxComp struct {
+// compInfo is a component of the image (SIZ marker).
+type compInfo struct {
 	depth    int
 	signed   bool
 	dx, dy   int // subsampling
-	coding   jpxCoding
-	quant    jpxQuant
+	coding   codingStyle
+	quant    quantization
 	roiShift int
 }
 
-// jpxCoding are the coding parameters of a component (COD and COC
+// codingStyle are the coding parameters of a component (COD and COC
 // markers).
-type jpxCoding struct {
+type codingStyle struct {
 	levels     int // decomposition levels
 	cbw, cbh   int // log2 of the code-block size
 	style      int // code-block style flags
@@ -228,9 +250,9 @@ const (
 	cbSegSym  = 32
 )
 
-// jpxQuant are the quantization parameters of a component (QCD and
+// quantization are the quantization parameters of a component (QCD and
 // QCC markers).
-type jpxQuant struct {
+type quantization struct {
 	style  int // 0 none, 1 scalar derived, 2 scalar expounded
 	guard  int
 	eps    []int // exponents, by subband
@@ -239,7 +261,7 @@ type jpxQuant struct {
 
 // band returns the exponent and mantissa of subband b (0 for LL, then
 // 3 per resolution).
-func (q *jpxQuant) band(b, levels int) (eps, mu int) {
+func (q *quantization) band(b, levels int) (eps, mu int) {
 	if len(q.eps) == 0 {
 		return 0, 0
 	}
@@ -256,27 +278,27 @@ func (q *jpxQuant) band(b, levels int) (eps, mu int) {
 	return q.eps[b], q.mantis[b]
 }
 
-// j2kStream is the state of decoding a codestream.
-type j2kStream struct {
+// codestream is the state of decoding a codestream.
+type codestream struct {
 	x0, y0, x1, y1   int // the image area
 	tx0, ty0, tw, th int // the tile grid
 	ntx, nty         int
-	comps            []jpxComp
+	comps            []compInfo
 	layers           int
 	order            int
 	mct              bool
 	sop, eph         bool
 	ppm              []byte // packed packet headers of all tiles
 	parts            []int  // the tile of each tile-part, in order
-	tiles            []*jpxTile
+	tiles            []*tileInfo
 	out              [][]int32 // decoded components
 	compDefined      []bool    // a COC defined the coding of the component
 	quantDefined     []bool    // a QCC defined the quantization of the component
 }
 
-// decodeJ2K decodes a codestream, with the given JP2 header, if any.
-func decodeJ2K(data []byte, jp *jp2Header) (*jpxImage, error) {
-	s := &j2kStream{}
+// decodeCodestream decodes a codestream, with the given JP2 header, if any.
+func decodeCodestream(data []byte, jp *jp2Header) (*Image, error) {
+	s := &codestream{}
 	if err := s.parse(data); err != nil {
 		return nil, err
 	}
@@ -311,21 +333,21 @@ func decodeJ2K(data []byte, jp *jp2Header) (*jpxImage, error) {
 		}
 		comps[i] = full
 	}
-	im := &jpxImage{w: w, h: h, alpha: -1}
+	im := &Image{Width: w, Height: h, Alpha: -1}
 	if jp != nil {
-		im.enumCS = jp.enumCS
+		im.ColorSpace = jp.enumCS
 	}
 	// channels, through the palette
 	if jp != nil && len(jp.palette) > 0 && len(jp.cmap) > 0 {
 		for _, m := range jp.cmap {
 			if m.comp >= len(comps) {
-				return nil, errJPX
+				return nil, ErrFormat
 			}
 			src := comps[m.comp]
 			if m.col < 0 || m.col >= len(jp.palette) {
-				im.channels = append(im.channels, src)
-				im.depths = append(im.depths, s.comps[m.comp].depth)
-				im.signed = append(im.signed, s.comps[m.comp].signed)
+				im.Channels = append(im.Channels, src)
+				im.Depths = append(im.Depths, s.comps[m.comp].depth)
+				im.Signed = append(im.Signed, s.comps[m.comp].signed)
 				continue
 			}
 			pal := jp.palette[m.col]
@@ -333,30 +355,31 @@ func decodeJ2K(data []byte, jp *jp2Header) (*jpxImage, error) {
 			for i, v := range src {
 				ch[i] = pal[max(0, min(int(v), len(pal)-1))]
 			}
-			im.channels = append(im.channels, ch)
-			im.depths = append(im.depths, jp.paletteDepths[m.col])
-			im.signed = append(im.signed, jp.paletteSigned[m.col])
+			im.Channels = append(im.Channels, ch)
+			im.Depths = append(im.Depths, jp.paletteDepths[m.col])
+			im.Signed = append(im.Signed, jp.paletteSigned[m.col])
 		}
 	} else {
 		for i, c := range s.comps {
-			im.channels = append(im.channels, comps[i])
-			im.depths = append(im.depths, c.depth)
-			im.signed = append(im.signed, c.signed)
+			im.Channels = append(im.Channels, comps[i])
+			im.Depths = append(im.Depths, c.depth)
+			im.Signed = append(im.Signed, c.signed)
 		}
 	}
 	if jp != nil && len(jp.cdef) > 0 {
 		im.reorder(jp.cdef)
 	}
-	if im.enumCS == 18 && im.ncolor() >= 3 && !s.mct {
+	if im.ColorSpace == SYCC && im.NumColors() >= 3 && !s.mct {
 		im.syccToRGB()
+		im.ColorSpace = SRGB
 	}
 	return im, nil
 }
 
 // reorder puts the channels in the order of their channel definitions:
 // color channels by association, then the opacity channel.
-func (im *jpxImage) reorder(cdef []jp2Channel) {
-	n := len(im.channels)
+func (im *Image) reorder(cdef []jp2Channel) {
+	n := len(im.Channels)
 	order := make([]int, 0, n)
 	for assoc := 1; assoc <= n; assoc++ {
 		for _, d := range cdef {
@@ -377,34 +400,34 @@ func (im *jpxImage) reorder(cdef []jp2Channel) {
 	if alpha >= 0 {
 		order = append(order, alpha)
 	}
-	chans, depths, signed := im.channels, im.depths, im.signed
-	im.channels, im.depths, im.signed = nil, nil, nil
+	chans, depths, signed := im.Channels, im.Depths, im.Signed
+	im.Channels, im.Depths, im.Signed = nil, nil, nil
 	for _, c := range order {
-		im.channels = append(im.channels, chans[c])
-		im.depths = append(im.depths, depths[c])
-		im.signed = append(im.signed, signed[c])
+		im.Channels = append(im.Channels, chans[c])
+		im.Depths = append(im.Depths, depths[c])
+		im.Signed = append(im.Signed, signed[c])
 	}
 	if alpha >= 0 {
-		im.alpha = len(order) - 1
+		im.Alpha = len(order) - 1
 	}
 }
 
 // syccToRGB converts sYCC color channels to RGB.
-func (im *jpxImage) syccToRGB() {
-	y, cb, cr := im.channels[0], im.channels[1], im.channels[2]
-	off := float64(int32(1) << (im.depths[1] - 1))
-	if im.signed[1] {
+func (im *Image) syccToRGB() {
+	y, cb, cr := im.Channels[0], im.Channels[1], im.Channels[2]
+	off := float64(int32(1) << (im.Depths[1] - 1))
+	if im.Signed[1] {
 		off = 0
 	}
-	maxv := float64(int32(1)<<im.depths[0] - 1)
+	maxv := float64(int32(1)<<im.Depths[0] - 1)
 	for i := range y {
 		Y, Cb, Cr := float64(y[i]), float64(cb[i])-off, float64(cr[i])-off
 		y[i] = int32(max(0, min(maxv, math.Round(Y+1.402*Cr))))
 		cb[i] = int32(max(0, min(maxv, math.Round(Y-0.344136*Cb-0.714136*Cr))))
 		cr[i] = int32(max(0, min(maxv, math.Round(Y+1.772*Cb))))
 	}
-	im.depths[1], im.depths[2] = im.depths[0], im.depths[0]
-	im.signed[1], im.signed[2] = im.signed[0], im.signed[0]
+	im.Depths[1], im.Depths[2] = im.Depths[0], im.Depths[0]
+	im.Signed[1], im.Signed[2] = im.Signed[0], im.Signed[0]
 }
 
 // ceilDiv returns a/b rounded up, for a >= 0 and b > 0.
@@ -427,12 +450,12 @@ const (
 )
 
 // parse reads the main header and the tile-parts of a codestream.
-func (s *j2kStream) parse(d []byte) error {
+func (s *codestream) parse(d []byte) error {
 	if len(d) < 4 || binary.BigEndian.Uint16(d) != mSOC {
-		return errJPX
+		return ErrFormat
 	}
 	pos := 2
-	var tile *jpxTile // the tile of the current tile-part header
+	var tile *tileInfo // the tile of the current tile-part header
 	for pos+2 <= len(d) {
 		m := int(binary.BigEndian.Uint16(d[pos:]))
 		pos += 2
@@ -440,7 +463,7 @@ func (s *j2kStream) parse(d []byte) error {
 			break
 		}
 		if m < 0xff00 {
-			return errJPX
+			return ErrFormat
 		}
 		if m >= 0xff30 && m <= 0xff3f { // markers without segments
 			continue
@@ -450,7 +473,7 @@ func (s *j2kStream) parse(d []byte) error {
 		}
 		n := int(binary.BigEndian.Uint16(d[pos:]))
 		if n < 2 || pos+n > len(d) {
-			return errJPX
+			return ErrFormat
 		}
 		seg := d[pos+2 : pos+n]
 		pos += n
@@ -461,22 +484,22 @@ func (s *j2kStream) parse(d []byte) error {
 			}
 		case mCOD:
 			if s.comps == nil || len(seg) < 10 {
-				return errJPX
+				return ErrFormat
 			}
 			s.cod(seg, tile)
 		case mCOC:
 			if s.comps == nil {
-				return errJPX
+				return ErrFormat
 			}
 			s.coc(seg, tile)
 		case mQCD:
 			if s.comps == nil {
-				return errJPX
+				return ErrFormat
 			}
 			s.qcd(seg, tile, -1)
 		case mQCC:
 			if s.comps == nil {
-				return errJPX
+				return ErrFormat
 			}
 			c, rest := s.compIndex(seg)
 			if c >= 0 {
@@ -484,7 +507,7 @@ func (s *j2kStream) parse(d []byte) error {
 			}
 		case mRGN:
 			if s.comps == nil {
-				return errJPX
+				return ErrFormat
 			}
 			c, rest := s.compIndex(seg)
 			if c >= 0 && len(rest) >= 2 && rest[0] == 0 {
@@ -504,17 +527,17 @@ func (s *j2kStream) parse(d []byte) error {
 			}
 		case mSOT:
 			if s.comps == nil || len(seg) < 8 {
-				return errJPX
+				return ErrFormat
 			}
 			ti := int(binary.BigEndian.Uint16(seg))
 			psot := int(binary.BigEndian.Uint32(seg[2:]))
 			if ti >= len(s.tiles) {
-				return errJPX
+				return ErrFormat
 			}
 			tile = s.tiles[ti]
 			s.parts = append(s.parts, ti)
 			if tile.comps == nil { // the first tile-part: tile defaults
-				tile.comps = append([]jpxComp(nil), s.comps...)
+				tile.comps = append([]compInfo(nil), s.comps...)
 				tile.layers, tile.order, tile.mct = s.layers, s.order, s.mct
 				tile.sop, tile.eph = s.sop, s.eph
 			}
@@ -532,7 +555,7 @@ func (s *j2kStream) parse(d []byte) error {
 				}
 				tn := int(binary.BigEndian.Uint16(d[pos+2:]))
 				if tn < 2 || pos+2+tn > end {
-					return errJPX
+					return ErrFormat
 				}
 				tseg := d[pos+4 : pos+2+tn]
 				pos += 2 + tn
@@ -567,14 +590,14 @@ func (s *j2kStream) parse(d []byte) error {
 		}
 	}
 	if s.comps == nil {
-		return errJPX
+		return ErrFormat
 	}
 	return nil
 }
 
 // compIndex returns the component index at the start of a COC, QCC or
 // RGN segment, one or two bytes, and the rest of the segment.
-func (s *j2kStream) compIndex(seg []byte) (int, []byte) {
+func (s *codestream) compIndex(seg []byte) (int, []byte) {
 	if len(s.comps) < 257 {
 		if len(seg) < 1 || int(seg[0]) >= len(s.comps) {
 			return -1, nil
@@ -592,9 +615,9 @@ func (s *j2kStream) compIndex(seg []byte) (int, []byte) {
 }
 
 // siz reads the image and tile size marker.
-func (s *j2kStream) siz(b []byte) error {
+func (s *codestream) siz(b []byte) error {
 	if len(b) < 36 {
-		return errJPX
+		return ErrFormat
 	}
 	u := func(i int) int { return int(binary.BigEndian.Uint32(b[i:])) }
 	s.x1, s.y1, s.x0, s.y0 = u(2), u(6), u(10), u(14)
@@ -603,13 +626,13 @@ func (s *j2kStream) siz(b []byte) error {
 	w, h := s.x1-s.x0, s.y1-s.y0
 	if w <= 0 || h <= 0 || w*h > 1<<28 || s.tw <= 0 || s.th <= 0 || nc == 0 || len(b) < 36+3*nc ||
 		s.tx0 > s.x0 || s.ty0 > s.y0 || s.tx0+s.tw <= s.x0 || s.ty0+s.th <= s.y0 {
-		return errJPX
+		return ErrFormat
 	}
 	s.ntx, s.nty = ceilDiv(s.x1-s.tx0, s.tw), ceilDiv(s.y1-s.ty0, s.th)
 	if s.ntx*s.nty > 65535 {
-		return errJPX
+		return ErrFormat
 	}
-	s.comps = make([]jpxComp, nc)
+	s.comps = make([]compInfo, nc)
 	s.out = make([][]int32, nc)
 	s.compDefined = make([]bool, nc)
 	s.quantDefined = make([]bool, nc)
@@ -620,13 +643,13 @@ func (s *j2kStream) siz(b []byte) error {
 		c.signed = ss&0x80 != 0
 		c.dx, c.dy = int(b[37+3*i]), int(b[38+3*i])
 		if c.dx == 0 || c.dy == 0 || c.depth > 31 {
-			return errJPX
+			return ErrFormat
 		}
-		c.coding = jpxCoding{levels: 5, cbw: 6, cbh: 6}
+		c.coding = codingStyle{levels: 5, cbw: 6, cbh: 6}
 	}
 	for t := range s.ntx * s.nty {
 		p, q := t%s.ntx, t/s.ntx
-		s.tiles = append(s.tiles, &jpxTile{
+		s.tiles = append(s.tiles, &tileInfo{
 			x0: max(s.tx0+p*s.tw, s.x0), y0: max(s.ty0+q*s.th, s.y0),
 			x1: min(s.tx0+(p+1)*s.tw, s.x1), y1: min(s.ty0+(q+1)*s.th, s.y1),
 		})
@@ -636,14 +659,14 @@ func (s *j2kStream) siz(b []byte) error {
 
 // codingParams reads the coding style parameters of a COD or COC
 // segment (SPcod), with precinct sizes if precincts is set.
-func codingParams(b []byte, precincts bool) (jpxCoding, bool) {
+func codingParams(b []byte, precincts bool) (codingStyle, bool) {
 	if len(b) < 5 {
-		return jpxCoding{}, false
+		return codingStyle{}, false
 	}
-	c := jpxCoding{levels: int(b[0]), cbw: int(b[1]&15) + 2, cbh: int(b[2]&15) + 2,
+	c := codingStyle{levels: int(b[0]), cbw: int(b[1]&15) + 2, cbh: int(b[2]&15) + 2,
 		style: int(b[3]), reversible: b[4] == 1}
 	if c.levels > 32 || c.cbw > 10 || c.cbh > 10 || c.cbw+c.cbh > 12 {
-		return jpxCoding{}, false
+		return codingStyle{}, false
 	}
 	for r := 0; r <= c.levels; r++ {
 		px, py := 15, 15
@@ -657,7 +680,7 @@ func codingParams(b []byte, precincts bool) (jpxCoding, bool) {
 }
 
 // cod reads a coding style default marker, for the image or a tile.
-func (s *j2kStream) cod(b []byte, t *jpxTile) {
+func (s *codestream) cod(b []byte, t *tileInfo) {
 	scod := b[0]
 	layers := int(binary.BigEndian.Uint16(b[2:]))
 	c, ok := codingParams(b[5:], scod&1 != 0)
@@ -684,7 +707,7 @@ func (s *j2kStream) cod(b []byte, t *jpxTile) {
 }
 
 // coc reads a coding style component marker.
-func (s *j2kStream) coc(b []byte, t *jpxTile) {
+func (s *codestream) coc(b []byte, t *tileInfo) {
 	ci, rest := s.compIndex(b)
 	if ci < 0 || len(rest) < 1 {
 		return
@@ -703,11 +726,11 @@ func (s *j2kStream) coc(b []byte, t *jpxTile) {
 }
 
 // qcd reads a quantization marker (QCD, or QCC for component ci).
-func (s *j2kStream) qcd(b []byte, t *jpxTile, ci int) {
+func (s *codestream) qcd(b []byte, t *tileInfo, ci int) {
 	if len(b) < 1 {
 		return
 	}
-	q := jpxQuant{style: int(b[0] & 31), guard: int(b[0] >> 5)}
+	q := quantization{style: int(b[0] & 31), guard: int(b[0] >> 5)}
 	b = b[1:]
 	switch q.style {
 	case 0:
@@ -743,4 +766,145 @@ func (s *j2kStream) qcd(b []byte, t *jpxTile, ci int) {
 		}
 		comps[i].quant = q
 	}
+}
+
+// Decode decodes a JPEG 2000 image: a JP2 file or a codestream. Images
+// with up to 8 bits per sample are [*image.Gray], [*image.NRGBA], or
+// [*image.CMYK]; deeper images are [*image.Gray16] or [*image.NRGBA64].
+func Decode(r io.Reader) (image.Image, error) {
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return nil, err
+	}
+	im, err := DecodeImage(data)
+	if err != nil {
+		return nil, err
+	}
+	return im.Image(), nil
+}
+
+// Image returns the image as an [image.Image]: see [Decode].
+func (im *Image) Image() image.Image {
+	nc := im.NumColors()
+	if nc == 0 {
+		return nil
+	}
+	rect := image.Rect(0, 0, im.Width, im.Height)
+	n := im.Width * im.Height
+	deep := false
+	for _, d := range im.Depths {
+		deep = deep || d > 8
+	}
+	switch {
+	case nc >= 4 && im.Alpha < 0:
+		out := image.NewCMYK(rect)
+		for i := range n {
+			for c := range 4 {
+				out.Pix[4*i+c] = im.Sample8(c, i)
+			}
+		}
+		return out
+	case nc < 3 && im.Alpha < 0 && deep:
+		out := image.NewGray16(rect)
+		for i := range n {
+			binary.BigEndian.PutUint16(out.Pix[2*i:], im.sample16(0, i))
+		}
+		return out
+	case nc < 3 && im.Alpha < 0:
+		out := image.NewGray(rect)
+		for i := range n {
+			out.Pix[i] = im.Sample8(0, i)
+		}
+		return out
+	case deep:
+		out := image.NewNRGBA64(rect)
+		for i := range n {
+			for c := range 4 {
+				binary.BigEndian.PutUint16(out.Pix[8*i+2*c:], im.channel16(c, i))
+			}
+		}
+		return out
+	}
+	out := image.NewNRGBA(rect)
+	for i := range n {
+		for c := range 4 {
+			out.Pix[4*i+c] = byte(im.channel16(c, i) >> 8)
+		}
+	}
+	return out
+}
+
+// channel16 returns the 16 bit sample of RGBA channel c: gray for
+// RGB with one color channel, and opaque without an alpha channel.
+func (im *Image) channel16(c, i int) uint16 {
+	switch {
+	case c == 3 && im.Alpha < 0:
+		return 0xffff
+	case c == 3:
+		return im.sample16(im.Alpha, i)
+	case im.NumColors() < 3:
+		return im.sample16(0, i)
+	}
+	return im.sample16(c, i)
+}
+
+// sample16 returns a sample of a channel scaled to 16 bits.
+func (im *Image) sample16(c, i int) uint16 {
+	v := int64(im.Channels[c][i])
+	d := im.Depths[c]
+	if im.Signed[c] {
+		v += 1 << (d - 1)
+	}
+	v = (v*65535 + int64(1)<<(d-1)) / (int64(1)<<d - 1)
+	return uint16(max(0, min(65535, v)))
+}
+
+// DecodeConfig returns the size and color model of a JPEG 2000 image,
+// from its headers.
+func DecodeConfig(r io.Reader) (image.Config, error) {
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return image.Config{}, err
+	}
+	cs := data
+	jp := &jp2Header{}
+	if !bytes.HasPrefix(data, []byte{0xff, 0x4f}) {
+		cs = jp.parseBoxes(data)
+	}
+	// the SIZ marker segment follows SOC
+	if len(cs) < 4+38 || binary.BigEndian.Uint16(cs[2:]) != mSIZ {
+		return image.Config{}, ErrFormat
+	}
+	s := &codestream{}
+	n := int(binary.BigEndian.Uint16(cs[4:]))
+	if 4+n > len(cs) {
+		return image.Config{}, ErrFormat
+	}
+	if err := s.siz(cs[6 : 4+n]); err != nil {
+		return image.Config{}, err
+	}
+	cfg := image.Config{Width: s.x1 - s.x0, Height: s.y1 - s.y0, ColorModel: color.NRGBAModel}
+	deep := false
+	for _, c := range s.comps {
+		deep = deep || c.depth > 8
+	}
+	nc := len(s.comps)
+	if len(jp.cmap) > 0 {
+		nc = len(jp.cmap)
+	}
+	alpha := false
+	for _, d := range jp.cdef {
+		alpha = alpha || d.typ == 1 || d.typ == 2
+	}
+	switch {
+	case nc >= 4 && !alpha:
+		cfg.ColorModel = color.CMYKModel
+	case nc < 3 && !alpha && deep:
+		cfg.ColorModel = color.Gray16Model
+	case nc < 3 && !alpha:
+		cfg.ColorModel = color.GrayModel
+	case deep:
+		cfg.ColorModel = color.NRGBA64Model
+	}
+	return cfg, nil
 }

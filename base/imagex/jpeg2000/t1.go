@@ -2,7 +2,9 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-package pdf
+package jpeg2000
+
+import "cogentcore.org/core/base/imagex/internal/mq"
 
 // This file decodes the coefficients of JPEG 2000 code-blocks (tier 1,
 // T.800 Annex D): the significance propagation, magnitude refinement
@@ -29,7 +31,7 @@ type t1Decoder struct {
 	flags []uint8 // with a border of one
 	mag   []int32 // magnitudes, with one fractional bit
 	ctx   [19]byte
-	mq    *mqDecoder
+	mqd   *mq.Decoder
 	raw   rawDecoder
 	isRaw bool
 	vc    bool // vertically causal contexts
@@ -80,7 +82,7 @@ func (t *t1Decoder) dec(cx int) int {
 	if t.isRaw {
 		return t.raw.bit()
 	}
-	return t.mq.decode(t.ctx[:], cx)
+	return t.mqd.Decode(t.ctx[:], cx)
 }
 
 // fi returns the index of the flags of a coefficient.
@@ -209,7 +211,7 @@ func (t *t1Decoder) decodeSig(x, y int, one int32) {
 }
 
 // decode decodes the coefficients of a code-block.
-func (t *t1Decoder) decode(blk *jpxBlock, band, style int) {
+func (t *t1Decoder) decode(blk *codeBlock, band, style int) {
 	t.w, t.h = blk.x1-blk.x0, blk.y1-blk.y0
 	t.band = band
 	t.vc = style&cbVCausal != 0
@@ -239,7 +241,7 @@ func (t *t1Decoder) decode(blk *jpxBlock, band, style int) {
 				if t.isRaw {
 					t.raw = rawDecoder{d: sg.data}
 				} else {
-					t.mq = newMQDecoder(sg.data)
+					t.mqd = mq.NewDecoder(sg.data)
 				}
 			}
 			switch passType {
@@ -372,7 +374,7 @@ func (t *t1Decoder) runMode(x, y0 int) bool {
 
 // store dequantizes the decoded coefficients of a code-block into its
 // subband.
-func (t *t1Decoder) store(blk *jpxBlock, b *jpxBand, roiShift int, reversible bool) {
+func (t *t1Decoder) store(blk *codeBlock, b *subband, roiShift int, reversible bool) {
 	bw := b.x1 - b.x0
 	for y := range t.h {
 		row := b.coef[(blk.y0-b.y0+y)*bw+blk.x0-b.x0:]

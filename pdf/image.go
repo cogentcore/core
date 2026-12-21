@@ -10,6 +10,8 @@ import (
 	"image/draw"
 	"io"
 
+	"cogentcore.org/core/base/imagex/jbig2"
+	"cogentcore.org/core/base/imagex/jpeg2000"
 	"cogentcore.org/core/colors/gradient"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/paint/pimage"
@@ -141,22 +143,22 @@ func (r *renderer) decodeImage(st *Stream, inline bool) image.Image {
 			return nil
 		}
 	case "JBIG2Decode":
-		data = decodeJBIG2(data, r.jbig2Globals(parms), w, h)
+		data = r.decodeJBIG2(data, parms, w, h)
 		bpc = 1
 		if data == nil {
 			return nil
 		}
 	case "JPXDecode":
-		var jx *jpxImage
+		var jx *jpeg2000.Image
 		img, jx = r.decodeJPXImage(data, d)
 		if img == nil {
 			return nil
 		}
 		// the opacity channel is the soft mask, for SMaskInData
-		if sm, _ := Int(get("SMaskInData")); sm != 0 && jx.alpha >= 0 && get("SMask") == nil {
-			alpha := image.NewGray(image.Rect(0, 0, jx.w, jx.h))
+		if sm, _ := Int(get("SMaskInData")); sm != 0 && jx.Alpha >= 0 && get("SMask") == nil {
+			alpha := image.NewGray(image.Rect(0, 0, jx.Width, jx.Height))
 			for i := range alpha.Pix {
-				alpha.Pix[i] = jx.sample8(jx.alpha, i)
+				alpha.Pix[i] = jx.Sample8(jx.Alpha, i)
 			}
 			img = applyAlpha(img, alpha)
 		}
@@ -188,15 +190,31 @@ func (r *renderer) decodeImage(st *Stream, inline bool) image.Image {
 	return img
 }
 
-// jbig2Globals returns the decoded global segments of JBIG2Decode
-// parameters, if any.
-func (r *renderer) jbig2Globals(parms Dict) []byte {
+// decodeJBIG2 decodes JBIG2 data, with the global segments of its
+// parameters, if any, to 1 bit samples of the given size, with 1 for
+// white, as for the DeviceGray color space.
+func (r *renderer) decodeJBIG2(data []byte, parms Dict, w, h int) []byte {
 	f := r.doc.File
+	var globals []byte
 	if st, ok := f.Resolve(parms["JBIG2Globals"]).(*Stream); ok {
-		data, _ := f.Decode(st)
-		return data
+		globals, _ = f.Decode(st)
 	}
-	return nil
+	pg, err := jbig2.DecodeEmbedded(data, globals)
+	if err != nil {
+		return nil
+	}
+	pw, ph := pg.Bounds().Dx(), pg.Bounds().Dy()
+	stride := (w + 7) / 8
+	out := make([]byte, stride*h)
+	for y := range h {
+		for x := range w {
+			white := x >= pw || y >= ph || pg.Pix[y*pg.Stride+x] != 0
+			if white {
+				out[y*stride+x/8] |= 0x80 >> (x % 8)
+			}
+		}
+	}
+	return out
 }
 
 // decodeCCITT decodes CCITT fax data to 1 bit samples, where 0 is
