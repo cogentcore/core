@@ -127,6 +127,24 @@ type Config struct { //types:add
 
 	// the configuration options for the update command
 	Update Update `cmd:"update"`
+
+	// the configuration options for the font add command
+	Font Font `cmd:"font add"`
+}
+
+// Font has the options of the font add command.
+type Font struct { //types:add
+
+	// Families are the font families of Google Fonts to add, such as
+	// "Open Sans" (quoted, as it has a space) or opensans.
+	Families []string `posarg:"all"`
+
+	// Dir is the directory of the app to add the fonts to.
+	Dir string `default:"."`
+
+	// NoWeb does not add the font metrics and the style of the fonts for
+	// the web (js) platform.
+	NoWeb bool
 }
 
 // Test has the options of the test command.
