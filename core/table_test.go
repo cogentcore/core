@@ -633,7 +633,7 @@ func TestTableHeaderFunc(t *testing.T) {
 		return texts
 	}
 	RenderImage(b, Locked(b, func() {
-		assert.Equal(t, []string{"Nom|Nom", "Évaluation|Évaluation", "|Attachments (click to sort by; shift click to sort by it too)"}, headers())
+		assert.Equal(t, []string{"Nom|Nom", "Évaluation|Évaluation", "|Attachments (click to sort by; shift / ctrl to add to sort)"}, headers())
 		assert.Equal(t, []int{3, 10, 2}, tb.headerWidths, "the widths of the texts")
 		lang["lang_name"] = "Name"
 		tb.Update()

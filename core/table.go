@@ -379,7 +379,7 @@ func (tb *Table) makeHeader(p *tree.Plan) {
 						} else {
 							htxt = strcase.ToSentence(field.Name)
 						}
-						w.Tooltip = htxt + " (click to sort by; shift click to sort by it too)"
+						w.Tooltip = htxt + " (click to sort by; shift / ctrl to add to sort)"
 						doc, ok := types.GetDoc(reflect.Value{}, tb.elementValue, field, htxt)
 						if ok && doc != "" {
 							w.Tooltip += ": " + doc
