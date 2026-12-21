@@ -572,6 +572,10 @@ func TestHelpGuards(t *testing.T) {
 	}
 	assert.Contains(t, helpCommands([]string{"launchctl", "kill"}), []string{"launchctl", "help", "kill"})
 	assert.Contains(t, helpCommands([]string{"git", "commit"}), []string{"git", "commit", "-h"})
+	_, err := Parse("git gui blame") // (would open the window of git gui)
+	assert.ErrorContains(t, err, "GUI app")
+	assert.False(t, isGUICommand([]string{"git", "commit"}))
+	assert.True(t, isGUICommand([]string{"gitk"}))
 
 	assert.False(t, isHelpOf("com.apple.mdworker = {\n\tstate = running\n}\n", []string{"launchctl", "dumpstate"}, []string{"launchctl", "dumpstate", "-h"}))
 	assert.True(t, isHelpOf("usage: git commit [<options>]\n", []string{"git", "commit"}, []string{"git", "commit", "-h"}))

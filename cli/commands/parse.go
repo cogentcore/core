@@ -60,6 +60,9 @@ func Parse(cmd string) (*SubCmd, error) {
 	if len(words) == 0 {
 		return nil, errors.New("commands: no command to parse")
 	}
+	if isGUICommand(words) {
+		return nil, fmt.Errorf("commands: %q is a GUI app, whose help is not parsed", cmd)
+	}
 	dir, err := os.MkdirTemp("", "commands-help")
 	if err != nil {
 		return nil, err
@@ -172,6 +175,22 @@ func isHelpOf(out string, words, hc []string) bool {
 		return true
 	}
 	return strings.Contains(strings.ToLower(out), "usage") || strings.Contains(out, words[len(words)-1])
+}
+
+// guiCommands are the commands that are GUI apps, with their subcommands,
+// whose help commands are not run: git gui -h opens the window of git gui,
+// and git help gui its help in a web browser on Windows.
+var guiCommands = [][]string{{"git", "gui"}, {"git", "citool"}, {"gitk"}, {"git-gui"}}
+
+// isGUICommand returns whether the given command is one of [guiCommands],
+// or one of their subcommands.
+func isGUICommand(words []string) bool {
+	for _, gc := range guiCommands {
+		if len(words) >= len(gc) && slices.Equal(words[:len(gc)], gc) {
+			return true
+		}
+	}
+	return false
 }
 
 // noFlagHelp are the commands whose subcommands do not take -h or --help
