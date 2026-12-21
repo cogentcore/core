@@ -7,6 +7,7 @@ package commands
 import (
 	"bytes"
 	"cmp"
+	cexec "cogentcore.org/core/base/exec"
 	"context"
 	"errors"
 	"fmt"
@@ -233,6 +234,7 @@ func runHelp(dir string, args []string) string {
 		args = []string{sh, "-l", "-c", strings.Join(quoted, " ")}
 	}
 	c := exec.CommandContext(ctx, args[0], args[1:]...)
+	cexec.HideConsole(c)
 	c.Dir = dir
 	c.Env = append(os.Environ(), "PAGER=cat", "MANPAGER=cat", "GIT_PAGER=cat", "MANWIDTH=100", "TERM=dumb")
 	var out bytes.Buffer

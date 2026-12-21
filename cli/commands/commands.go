@@ -6,6 +6,7 @@ package commands
 
 import (
 	"cmp"
+	cexec "cogentcore.org/core/base/exec"
 	"context"
 	"fmt"
 	"maps"
@@ -711,7 +712,9 @@ func installed(cmds []string) map[string]bool {
 	script := "for c in " + strings.Join(quoted, " ") + "; do command -v \"$c\" >/dev/null 2>&1 && echo \"$c\"; done"
 	ctx, cancel := context.WithTimeout(context.Background(), HelpTimeout)
 	defer cancel()
-	out, _ := exec.CommandContext(ctx, sh, "-l", "-c", script).Output()
+	cmd := exec.CommandContext(ctx, sh, "-l", "-c", script)
+	cexec.HideConsole(cmd)
+	out, _ := cmd.Output()
 	for c := range strings.FieldsSeq(string(out)) {
 		have[c] = true
 	}

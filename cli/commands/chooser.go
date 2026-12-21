@@ -5,6 +5,7 @@
 package commands
 
 import (
+	cexec "cogentcore.org/core/base/exec"
 	"context"
 	"html"
 	"image"
@@ -65,6 +66,7 @@ func (ch *Chooser) Values(dir string) ([]string, error) {
 		cmd = exec.CommandContext(ctx, "/bin/sh", "-c", ch.Command)
 	}
 	cmd.Dir = dir
+	cexec.HideConsole(cmd)
 	out, err := cmd.Output()
 	var vals []string
 	for line := range strings.Lines(string(out)) {
