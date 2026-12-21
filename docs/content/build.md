@@ -52,9 +52,11 @@ About = "My App is an app that does things."
 
 Each setting is also a flag of the commands that use it, with the same name in kebab-case, which overrides the file: for example, `core build -ldflags "-X main.mode=debug"`, and `-styles` for `Styles` in the `[Web]` section. Run a command with `-h` (as in `core build -h`) to see all of its settings and what they do, which are the fields of [[doc:cmd/config.Config]].
 
-## Details
+## Cross compiling
 
-Cross-compiling between desktop platforms is planned but not yet supported (see also [[mobile]] platforms).
+`core build -target` can build desktop apps for another desktop platform, such as `core build -target windows/amd64` on a Mac or Linux, with a C compiler for the target such as [zig](https://ziglang.org/download). See [[desktop#cross compiling]] for what each platform needs.
+
+## Details
 
 The file(s) produced by `core build` are `.exe` on Windows, `.app` on iOS, `.apk` on Android, `.wasm` (or `.js` for `js`) and associated `.html` and `.js` files on the web, and no extension on macOS and Linux. The file(s) are placed in the current directory for desktop platforms, and `bin/{platform}` for other platforms (eg: `bin/android`).
 

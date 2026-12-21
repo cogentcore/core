@@ -2,7 +2,7 @@
 Categories = ["Platforms"]
 +++
 
-Cogent Core apps run natively on **desktop** platforms (macOS, Linux, and Windows), where they draw their windows with the GPU through [WebGPU](https://www.w3.org/TR/webgpu/). Most install problems on desktop come from the graphics drivers. This page explains what each platform needs, and how to find and fix GPU problems. See [[install]] to install Cogent Core, and [[build]] to build apps.
+Cogent Core apps run natively on **desktop** platforms (macOS, Linux, and Windows), where they draw their windows with the GPU through [WebGPU](https://www.w3.org/TR/webgpu/). Most install problems on desktop come from the graphics drivers. This page explains what each platform needs, and how to find and fix GPU problems. See [[install]] to install Cogent Core, [[build]] to build apps, and [[#cross compiling]] to build them for another desktop platform.
 
 ## WebGPU
 
@@ -56,3 +56,58 @@ In a virtual machine (VM), apps need a GPU adapter inside the VM, which is a vir
 * **Windows VMs:** Windows guests use the virtual GPU of the VM if it supports DirectX 12, Vulkan, or OpenGL, and otherwise the WARP software adapter (see [[#windows]]).
 * **WSL:** on Windows, Linux apps in [WSL 2](https://learn.microsoft.com/en-us/windows/wsl/tutorials/gui-apps) open windows through WSLg, which can give them the GPU of Windows through Mesa, depending on the distro and its Mesa version, and otherwise use lavapipe. Building and running the Windows version of the app directly is usually faster.
 * **Remote desktops** (such as over SSH with X11 forwarding, or VNC) generally can not use the GPU of the remote machine for windows: run apps on the machine with the display instead.
+
+## Cross compiling
+
+On desktop, Cogent Core apps use cgo (C code) for their windows ([GLFW](https://www.glfw.org/)) and the GPU (wgpu-native), and Go turns cgo off when it builds for another platform, so a plain `GOOS=windows go build` fails with errors about undefined types in the `webgpu` package (such as `undefined: Texture`). Building for another desktop platform needs cgo and a C compiler for that platform. `core build -target` sets that up. For example, to build a Windows app on a Mac or Linux, with [zig](https://ziglang.org/download) as the C compiler:
+
+```sh
+brew install zig
+core build -target windows/amd64
+```
+
+That makes the `.exe` of the app in the current directory, which you can copy to a Windows machine and run. Each target is an `os/arch` pair:
+
+| Target | Built from | Needs |
+|--------|------------|-------|
+| `windows/amd64`, `windows/arm64`, `windows/386` | macOS, Linux | a C compiler for the target (zig, or MinGW-w64 / llvm-mingw) |
+| `linux/amd64`, `linux/arm64` | macOS, Windows, Linux of another architecture | a C compiler for the target (zig, or a Linux GCC cross compiler), and the headers and libraries of the target (see below) |
+| `darwin/amd64`, `darwin/arm64` | a Mac only (either architecture) | Xcode, as for building on the Mac |
+
+The C compiler: `core build` uses a cross compiler for the target if one is installed (`x86_64-w64-mingw32-clang` or `x86_64-w64-mingw32-gcc` of [MinGW-w64](https://www.mingw-w64.org/) or [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) for `windows/amd64`, `aarch64-w64-mingw32-clang` for `windows/arm64`, `i686-w64-mingw32-clang` or `i686-w64-mingw32-gcc` for `windows/386`, `x86_64-linux-gnu-gcc` for `linux/amd64`, `aarch64-linux-gnu-gcc` for `linux/arm64`), and otherwise zig, whose `zig cc` compiles C for all of them. To use another compiler, set `CC` (and `CXX`) to it, as in `CC="zig cc -target x86_64-windows-gnu"`. When cross compiling, the `CGO_CFLAGS`, `CGO_CXXFLAGS` and `CGO_LDFLAGS` of `go env` are not used, as they are for the current platform (such as the `-no_warn_duplicate_libraries` flag of the macOS linker): set them in the environment instead.
+
+### Linux targets
+
+Windows targets need nothing more than the C compiler. Linux targets also need the development headers and libraries of the target that the app links with: X11, Wayland, xkbcommon and GL. Copy them from a Linux machine (or virtual machine or container) of the same architecture as the target, with the development packages installed (on Debian and Ubuntu: `xorg-dev libgl1-mesa-dev libegl1-mesa-dev libwayland-dev libxkbcommon-dev`, which `core setup` installs). For example, for `linux/arm64` from a machine reachable as `linuxbox` (use `x86_64-linux-gnu` for `linux/amd64`):
+
+```sh
+mkdir -p ~/linux-arm64/include ~/linux-arm64/lib
+ssh linuxbox 'cd /usr/include && tar czf - X11 GL KHR EGL xkbcommon wayland-*.h' | tar xzf - -C ~/linux-arm64/include
+ssh linuxbox 'cd /usr/lib/aarch64-linux-gnu && tar czhf - libX11.so libXrandr.so libXinerama.so libXcursor.so libXi.so libXxf86vm.so libGL.so libwayland-client.so libwayland-cursor.so libwayland-egl.so libxkbcommon.so' | tar xzf - -C ~/linux-arm64/lib
+```
+
+Then pass their directories (they only need to be copied once):
+
+```sh
+CGO_CFLAGS="-O2 -g -I$HOME/linux-arm64/include" CGO_LDFLAGS="-O2 -g -L$HOME/linux-arm64/lib" core build -target linux/arm64
+```
+
+It is often simpler to build Linux apps on Linux, including in a container or a virtual machine (see [[#vm]]). Building for macOS needs the macOS SDK, so macOS apps can only be built on a Mac. See [[mobile]] and [[web]] for those platforms, which `core` builds from any platform, and [[build]] for the `core build` command.
+
+### Without the core tool
+
+With zig, `core build` also passes some linker flags that zig needs: for `windows/amd64` and Linux targets, `-lunwind` (the unwinder that wgpu-native needs); for Linux targets, `-Wl,--allow-shlib-undefined` (the libraries of the target may need a newer glibc than zig links by default); and for Windows targets, the directory of an empty `libruntimeobject.a`, which the MinGW of zig does not have. To build with `go build` instead, set the same: for example, after `mkdir -p ~/stubs && printf '!<arch>\n' > ~/stubs/libruntimeobject.a`,
+
+```sh
+GOOS=windows GOARCH=amd64 CGO_ENABLED=1 CC="zig cc -target x86_64-windows-gnu" CGO_LDFLAGS="-O2 -g -L$HOME/stubs -lunwind" go build
+```
+
+and for `windows/arm64`, `GOARCH=arm64`, `CC="zig cc -target aarch64-windows-gnu"` and `CGO_LDFLAGS="-O2 -g -L$HOME/stubs"`.
+
+### Troubleshooting
+
+* `undefined: Texture` (and other undefined types in the `webgpu` package): cgo is off. Use `core build -target`, or set `CGO_ENABLED=1` and `CC` as above.
+* `needs a C compiler for it`: `core build` found no C compiler for the target: install zig or one of the cross compilers above, or set `CC`.
+* `'X11/Xlib.h' file not found` or `'wayland-client-core.h' file not found`, or `unable to find dynamic system library "X11"`: the headers or libraries of a Linux target are missing (see [[#linux targets]]).
+* `unsupported linker arg` (such as `-no_warn_duplicate_libraries`) or `unable to find dynamic system library "runtimeobject"` with `go build`: unset the flags of the current platform in `CGO_LDFLAGS`, and add the stub directory, as above.
+* `undefined symbol: _Unwind_Resume` (or other `_Unwind` symbols) with `go build` and zig: add `-lunwind` to `CGO_LDFLAGS`.
