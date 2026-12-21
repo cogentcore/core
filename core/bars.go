@@ -5,13 +5,16 @@
 package core
 
 import (
+	"image/color"
 	"slices"
 
+	"cogentcore.org/core/colors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/abilities"
+	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/system"
 )
 
@@ -106,7 +109,7 @@ func (sc *Scene) hasOwnWindow() bool {
 func (sc *Scene) addDefaultBars() {
 	st := sc.Stage
 	if st.Borderless && sc.hasOwnWindow() {
-		if TheApp.Platform() == system.MacOS {
+		if isMacWindowButtons() {
 			sc.Bars.Top = slices.Insert(sc.Bars.Top, 0, sc.makeWindowButtons)
 		} else {
 			sc.Bars.Top.Add(sc.makeWindowButtons)
@@ -132,6 +135,15 @@ func (sc *Scene) addDefaultBars() {
 	}
 }
 
+// macWindowButtons makes the window buttons as on macOS on all platforms,
+// for tests.
+var macWindowButtons bool
+
+// isMacWindowButtons returns whether to make the window buttons as on macOS.
+func isMacWindowButtons() bool {
+	return macWindowButtons || TheApp.Platform() == system.MacOS
+}
+
 // makeWindowButtons makes the buttons to close, minimize, and maximize
 // the window of a [Stage.Borderless] stage in its top bar, as on a title
 // bar: on the left on macOS, and on the right elsewhere, in the order of
@@ -147,9 +159,54 @@ func (sc *Scene) makeWindowButtons(bar *Frame) {
 			s.Display = styles.DisplayNone
 		}
 	})
+	mac := isMacWindowButtons()
+	hovered := false // whether the mouse is over the buttons
+	if mac {
+		// colored circles, whose icons show when the mouse is over any of them
+		fr.Styler(func(s *styles.Style) {
+			s.SetAbilities(true, abilities.Hoverable)
+			s.Gap.Set(units.Dp(8))
+			s.Padding.Set(units.Dp(4), units.Dp(6))
+		})
+		// (the Hovered state is set after these handlers run)
+		fr.On(events.MouseEnter, func(e events.Event) { hovered = true; fr.Restyle() })
+		fr.On(events.MouseLeave, func(e events.Event) { hovered = false; fr.Restyle() })
+	}
+	macColors := map[icons.Icon]color.RGBA{
+		icons.Close:      {0xff, 0x5f, 0x57, 0xff},
+		icons.Minimize:   {0xfe, 0xbc, 0x2e, 0xff},
+		icons.CropSquare: {0x28, 0xc8, 0x40, 0xff},
+	}
 	button := func(icon icons.Icon, tooltip string, fun func()) {
-		bt := NewButton(fr).SetIcon(icon).SetType(ButtonAction).SetTooltip(tooltip)
+		bt := NewButton(fr).SetIcon(icon).SetType(ButtonAction)
+		bt.SetTooltip(tooltip)
 		bt.OnClick(func(e events.Event) { fun() })
+		if !mac {
+			return
+		}
+		switch icon { // as the buttons of macOS
+		case icons.Minimize:
+			bt.SetIcon(icons.Remove)
+		case icons.CropSquare:
+			bt.SetIcon(icons.Add)
+		}
+		bt.Styler(func(s *styles.Style) {
+			s.SetAbilities(false, abilities.Focusable)
+			s.Min.Set(units.Dp(12))
+			s.Max.Set(units.Dp(12))
+			s.Padding.Zero()
+			s.Margin.Zero()
+			s.Border.Radius = styles.BorderRadiusFull
+			s.Border.Width.Zero()
+			s.MaxBorder.Width.Zero()
+			s.StateLayer = 0
+			s.IconSize.Set(units.Dp(10))
+			s.Background = colors.Uniform(macColors[icon])
+			s.Color = colors.Uniform(color.RGBA{})
+			if hovered {
+				s.Color = colors.Uniform(color.RGBA{0, 0, 0, 0x99})
+			}
+		})
 	}
 	closeButton := func() {
 		button(icons.Close, "Close", func() {
@@ -158,7 +215,6 @@ func (sc *Scene) makeWindowButtons(bar *Frame) {
 			}
 		})
 	}
-	mac := TheApp.Platform() == system.MacOS
 	if mac {
 		closeButton()
 	}

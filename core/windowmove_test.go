@@ -130,7 +130,58 @@ func TestBorderlessTopBar(t *testing.T) {
 	wb := bar.ChildByName("window-buttons").(*Frame)
 	assert.Equal(t, 3, wb.NumChildren())
 	assert.NotEqual(t, styles.DisplayNone, wb.Styles.Display)
-	assert.Equal(t, wb, bar.Child(bar.NumChildren()-1), "the window buttons are on the right")
+	assert.True(t, wb == bar.Child(bar.NumChildren()-1), "the window buttons are on the right")
 	d.Scene.SetMaximized(false) // (does nothing offscreen)
 	d.Close()
+}
+
+// TestMacWindowButtons tests that the window buttons of macOS show
+// their icons when the mouse is over them.
+func TestMacWindowButtons(t *testing.T) {
+	movablePlatforms[system.Offscreen] = true
+	macWindowButtons = true
+	defer func() {
+		delete(movablePlatforms, system.Offscreen)
+		macWindowButtons = false
+	}()
+	b := NewBody()
+	NewText(b).SetText("Main")
+	b.runAndShowNewWindow()
+	rw := b.Scene.RenderWindow()
+	d := NewBody("Borderless")
+	d.AddTopBar(func(bar *Frame) {
+		NewToolbar(bar).Maker(func(p *tree.Plan) {
+			tree.Add(p, func(w *Button) { w.SetText("Action") })
+		})
+	})
+	NewText(d).SetText("Content")
+	b.AsyncLock()
+	d.NewWindow().SetBorderless(true).Run()
+	b.AsyncUnlock()
+	b.waitNoEvents(rw)
+	time.Sleep(200 * time.Millisecond)
+	d.AsyncLock()
+	bar := d.Scene.ChildByName("top-bar").(*Frame)
+	wb := bar.ChildByName("window-buttons").(*Frame)
+	assert.True(t, wb == bar.Child(0), "the window buttons are on the left")
+	close := wb.Child(0).(*Button)
+	iconAlpha := func() uint8 {
+		_, _, _, a := close.Styles.Color.At(0, 0).RGBA()
+		return uint8(a >> 8)
+	}
+	assert.Zero(t, iconAlpha(), "no icons until the mouse is over the buttons")
+	pos := close.Geom.TotalBBox.Min.Add(close.Geom.TotalBBox.Size().Div(2))
+	d.AsyncUnlock()
+	ev := d.Scene.RenderWindow().SystemWindow.Events()
+	ev.MouseMove(pos)
+	time.Sleep(300 * time.Millisecond)
+	d.AsyncLock()
+	assert.NotZero(t, iconAlpha(), "icons with the mouse over the buttons")
+	d.AsyncUnlock()
+	ev.MouseMove(image.Pt(pos.X+120, pos.Y+40)) // (in the content)
+	time.Sleep(300 * time.Millisecond)
+	d.AsyncLock()
+	assert.Zero(t, iconAlpha(), "no icons once the mouse leaves")
+	d.Close()
+	d.AsyncUnlock()
 }
