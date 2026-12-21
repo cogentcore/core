@@ -21,9 +21,11 @@ import (
 var AllURL = "https://cogentcore.org/core/icons.json"
 
 // Fetch returns the content at the given URL, which [All] uses to get
-// [AllURL]. On web, it uses the fetch of the browser. On other platforms
-// it is nil by default, so that apps do not include an HTTP client for
-// it, and [All] only has the icons of its cache file.
+// [AllURL], without an HTTP client in apps, which adds several megabytes:
+// on web, with the fetch of the browser, and on desktop, with curl (or
+// wget). On mobile, it is nil unless the app imports
+// cogentcore.org/core/icons/iconsfetch, so [All] only has the icons of
+// its cache file.
 var Fetch func(url string) ([]byte, error)
 
 // allMaxAge is how long the cache file of [All] is used before it is

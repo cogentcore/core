@@ -8,7 +8,11 @@ Icons are represented directly as an SVG string. To reduce binary size, only the
 
 ## Choosing icons
 
-Users can choose an icon for an [[doc:icons.Icon]] value, as in [[form]]s and [[settings]], with an icon button that opens a dialog with the icons that the app has used. The first time it is opened, it also gets all of the standard icons from this website, which can then be searched by name ([[doc:icons.All]]). On desktop and mobile, they are saved in the cache directory of the user, so they are only downloaded again after a month.
+Users can choose an icon for an [[doc:icons.Icon]] value, as in [[form]]s and [[settings]], with an icon button that opens a dialog with the icons that the app has used. The first time it is opened, it also gets all of the standard icons from this website, which can then be searched by name ([[doc:icons.All]]). On web, the browser downloads them, and on desktop, `curl` (or `wget`), so that apps do not include an HTTP client, which adds several megabytes. On desktop, they are saved in the cache directory of the user, so they are only downloaded again after a month. On mobile, they are only downloaded if the app imports the [[doc:icons/iconsfetch]] package, which uses the HTTP client of Go:
+
+```go
+import _ "cogentcore.org/core/icons/iconsfetch"
+```
 
 ```Go
 core.NewIconButton(b).SetIcon(icons.Home)
