@@ -12,6 +12,7 @@ require (
 	github.com/anthonynsimon/bild v0.14.0
 	github.com/asticode/go-astiav v0.43.0
 	github.com/aymerick/douceur v0.2.0
+	github.com/benoitkugler/textlayout v0.3.1
 	github.com/charmbracelet/x/ansi v0.11.9
 	github.com/charmbracelet/x/xpty v0.1.4
 	github.com/chewxy/math32 v1.11.2
