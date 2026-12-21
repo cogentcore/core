@@ -2,9 +2,17 @@
 Categories = ["Resources"]
 +++
 
-Cogent Core provides more than 2,000 **icons** from [Material Design Symbols](https://fonts.google.com/icons), sourced through [marella/material-symbols](https://github.com/marella/material-symbols). See [[icon]] for information about the icon widget and how to use icons.
+Cogent Core provides all of the more than 4,000 **icons** of [Material Design Symbols](https://fonts.google.com/icons), each in an outlined and a filled version, sourced through [marella/material-symbols](https://github.com/marella/material-symbols). See [[icon]] for information about the icon widget and how to use icons.
 
 Icons are represented directly as an SVG string. To reduce binary size, only the icons your app actually uses are included.
+
+## Choosing icons
+
+Users can choose an icon for an [[doc:icons.Icon]] value, as in [[form]]s and [[settings]], with an icon button that opens a dialog with the icons that the app has used. The first time it is opened, it also gets all of the standard icons from this website, which can then be searched by name ([[doc:icons.All]]). On desktop and mobile, they are saved in the cache directory of the user, so they are only downloaded again after a month.
+
+```Go
+core.NewIconButton(b).SetIcon(icons.Home)
+```
 
 ## Custom icons
 

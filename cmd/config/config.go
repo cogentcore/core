@@ -271,6 +271,12 @@ type Generate struct { //types:add
 	// Icons, if specified, indicates to generate an icongen.go file with
 	// icon variables for the icon svg files in the specified folder.
 	Icons string
+
+	// IconsJSON, if specified with Icons, is the file to write all of the
+	// icons to, as a JSON object of their names (the names of their
+	// variables) and their SVG data, which apps can download to offer all
+	// of them, as the icons of core do (see icons.All).
+	IconsJSON string
 }
 
 // ContentCode has the options for compiling the code blocks of content apps

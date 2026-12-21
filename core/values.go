@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"image"
 	"reflect"
+	"slices"
+	"strings"
 
 	"cogentcore.org/core/base/labels"
 	"cogentcore.org/core/base/reflectx"
@@ -194,14 +196,117 @@ func (ib *IconButton) Init() {
 	})
 	InitValueButton(ib, false, func(d *Body) {
 		d.SetTitle("Select an icon")
-		si := 0
-		used := icons.Used()
-		ls := NewList(d)
-		ls.SetSlice(&used).SetSelectedValue(ib.Icon).BindSelect(&si)
-		ls.OnChange(func(e events.Event) {
-			ib.Icon = used[si]
-		})
+		ib.makeIconChooser(d)
 	})
+}
+
+// iconChoice is an icon in the dialog of an [IconButton].
+type iconChoice struct {
+	// Icon is the icon.
+	Icon icons.Icon
+
+	// Name is the name of the icon, once all of the icons are gotten.
+	Name string
+}
+
+// makeIconChooser makes the dialog of an [IconButton], which offers the
+// icons that the app has used, and then all of the standard icons (see
+// [icons.All]), which it gets in a goroutine, with a field to search for
+// them by name.
+func (ib *IconButton) makeIconChooser(d *Body) {
+	used := icons.Used()
+	loaded := icons.Loaded()
+	choices := iconChoices(loaded, used)
+	var shown []iconChoice
+	search := NewTextField(d).SetPlaceholder("Search").SetLeadingIcon(icons.Search)
+	search.Styler(func(s *styles.Style) {
+		s.Min.X.Em(20)
+	})
+	filter := func() {
+		shown = filterIconChoices(choices, search.Text())
+	}
+	filter()
+
+	si := 0
+	tb := NewTable(d)
+	tb.SetSlice(&shown).SetSelectedField("Icon").SetSelectedValue(ib.Icon).BindSelect(&si)
+	tb.OnChange(func(e events.Event) {
+		if si >= 0 && si < len(shown) {
+			ib.Icon = shown[si].Icon
+		}
+	})
+	update := func() {
+		filter()
+		tb.SetSelectedField("Icon").SetSelectedValue(ib.Icon)
+		tb.Update()
+	}
+	search.OnInput(func(e events.Event) {
+		update()
+	})
+
+	if loaded != nil {
+		return
+	}
+	go func() {
+		all, err := icons.All()
+		if err != nil {
+			return // (the used icons)
+		}
+		sc := tb.Scene
+		if sc == nil {
+			return
+		}
+		<-sc.shown
+		if !tb.AsyncLockIfShown() {
+			return
+		}
+		defer tb.AsyncUnlock()
+		choices = iconChoices(all, used)
+		update()
+	}()
+}
+
+// iconChoices returns the choices of the given icons, by name, and the
+// given used icons that are not among them, as icons of the app itself,
+// in the order of their names (with those without names last).
+func iconChoices(all map[string]icons.Icon, used []icons.Icon) []iconChoice {
+	choices := make([]iconChoice, 0, len(all)+len(used))
+	for name, ic := range all {
+		choices = append(choices, iconChoice{Icon: ic, Name: name})
+	}
+	for _, ic := range used {
+		if name := icons.Name(ic); name == "" || all == nil {
+			choices = append(choices, iconChoice{Icon: ic, Name: name})
+		}
+	}
+	slices.SortStableFunc(choices, func(a, b iconChoice) int {
+		switch {
+		case a.Name == b.Name:
+			return 0
+		case a.Name == "":
+			return 1
+		case b.Name == "":
+			return -1
+		}
+		return strings.Compare(a.Name, b.Name)
+	})
+	return choices
+}
+
+// filterIconChoices returns the choices whose names contain the given
+// text, ignoring case, or all of them if it is empty.
+func filterIconChoices(choices []iconChoice, text string) []iconChoice {
+	text = strings.ToLower(strings.TrimSpace(text))
+	if text == "" {
+		return slices.Clone(choices)
+	}
+	var shown []iconChoice
+	for _, c := range choices {
+		if strings.Contains(strings.ToLower(c.Name), text) {
+			shown = append(shown, c)
+		}
+	}
+	return shown
 }
 
 // FontName is used to specify a font family name.

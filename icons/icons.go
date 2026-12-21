@@ -12,7 +12,7 @@ import (
 	"golang.org/x/exp/maps"
 )
 
-//go:generate core generate -icons svg
+//go:generate core generate -icons svg -icons-json ../docs/icons.json
 
 // Icon represents the SVG data of an icon. It can be
 // set to "" or [None] to indicate that no icon should be used.
