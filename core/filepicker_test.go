@@ -441,7 +441,8 @@ func TestFilePickerComplete(t *testing.T) {
 
 // TestFilePickerExtensions tests that the extensions filter the files,
 // and that hidden files are not shown, unless the Show all switch is on,
-// and that the extension of the selected file is only highlighted (#1312).
+// and that the extension of the selected file filters them when none are
+// set (#1312).
 func TestFilePickerExtensions(t *testing.T) {
 	skipOnWeb(t, "uses temporary directories of the operating system")
 	dir := newPickerDir(t)
@@ -474,8 +475,8 @@ func TestFilePickerExtensions(t *testing.T) {
 	b = NewBody()
 	fp = NewFilePicker(b).SetFilename(filepath.Join(dir, "b.txt")).SetExtensions("")
 	RenderImage(b, Locked(b, func() {
-		assert.Equal(t, ".txt", fp.extensions, "highlighted")
-		assert.ElementsMatch(t, []string{"a.go", "b.txt", "sub"}, pickerNames(fp), "but not filtered, without hidden files")
+		assert.Equal(t, ".txt", fp.extensions, "the extension of the selected file")
+		assert.ElementsMatch(t, []string{"b.txt", "sub"}, pickerNames(fp), "filters too, as in the open dialog of Code")
 	}))
 }
 

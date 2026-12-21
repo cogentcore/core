@@ -106,9 +106,10 @@ type FilePicker struct {
 	SelectDirs bool
 
 	// ShowAllFiles shows all of the files: the hidden ones, whose names
-	// start with a dot, and, if extensions are set with
-	// [FilePicker.SetExtensions], those without them. The user can set
-	// it with the Show all switch in the toolbar.
+	// start with a dot, and, if there are extensions (set with
+	// [FilePicker.SetExtensions], or else that of the selected file),
+	// those without them. The user can set it with the Show all switch
+	// in the toolbar.
 	ShowAllFiles bool
 
 	// SaveMode makes the file picker choose a file to save to, which can
@@ -135,11 +136,6 @@ type FilePicker struct {
 	// It used for highlighting files with one of these extensions;
 	// maps onto original Extensions value.
 	extensionMap map[string]string
-
-	// filterExtensions is whether only the files with the extensions are
-	// shown (unless [FilePicker.ShowAllFiles]): they were set, not taken
-	// from the selected file, whose extension is only highlighted.
-	filterExtensions bool
 
 	// toolbarMakers add the items of the app to the toolbar
 	// (see [FilePicker.ToolbarMaker]).
@@ -324,7 +320,7 @@ func (fp *FilePicker) MakeToolbar(p *tree.Plan) {
 		})
 		w.Updater(func() {
 			tip := "Show all of the files, including the hidden ones (whose names start with a dot)"
-			if fp.filterExtensions && !fp.SelectDirs {
+			if len(fp.extensionMap) > 0 && !fp.SelectDirs {
 				tip += ", and those without the extension(s): " + fp.extensions
 			}
 			w.SetTooltip(tip)
@@ -361,7 +357,7 @@ func (fp *FilePicker) showFile(fi *fileinfo.FileInfo) bool {
 	if strings.HasPrefix(fi.Name, ".") {
 		return false
 	}
-	if fi.IsDir() || !fp.filterExtensions || len(fp.extensionMap) == 0 {
+	if fi.IsDir() || len(fp.extensionMap) == 0 {
 		return true
 	}
 	_, has := fp.extensionMap[strings.ToLower(filepath.Ext(fi.Name))]
@@ -758,10 +754,8 @@ func (fp *FilePicker) fileSelect(idx int) {
 // ".png, .jpg" (the dots are optional), along with the directories.
 // The files with the extensions are highlighted, and the user can show
 // all of the files with the Show all switch (see [FilePicker.ShowAllFiles]).
-// If it is empty, the extension of the selected file is highlighted,
-// and all of the files are shown.
+// If it is empty, the extension of the selected file is used, if any.
 func (fp *FilePicker) SetExtensions(ext string) *FilePicker {
-	fp.filterExtensions = strings.TrimSpace(ext) != ""
 	if ext == "" {
 		if fp.selectedFilename != "" {
 			ext = strings.ToLower(filepath.Ext(fp.selectedFilename))

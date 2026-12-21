@@ -20,7 +20,7 @@ You can set the starting file of a file picker:
 core.NewFilePicker(b).SetFilename(core.TheApp.DataDir())
 ```
 
-Files and folders whose names start with a dot are hidden. The **Show all** switch in the toolbar of a file picker [[dialog]] shows them, and the files without the extensions, if any are set.
+Files and folders whose names start with a dot are hidden. The **Show all** switch in the toolbar of a file picker [[dialog]] shows them, and the files without the extensions: those set, or else that of the selected file, if any.
 
 You can show only the files with certain extensions, along with the folders:
 
