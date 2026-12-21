@@ -364,17 +364,18 @@ func (tt *TreeTable) removeItem(sl, item reflect.Value) bool {
 }
 
 // sortItems sorts the items and the children of each item by the
-// sort column, if there is one.
+// sort columns, if there are any.
 func (tt *TreeTable) sortItems() {
-	if tt.sortIndex < 0 || tt.sortIndex >= len(tt.visibleFields) {
+	tt.validSorts()
+	if len(tt.sorts) == 0 {
 		return
 	}
-	tt.sortSiblings(tt.itemsValue(), tt.visibleFields[tt.sortIndex].Index)
+	tt.sortSiblings(tt.itemsValue())
 }
 
 // sortSiblings sorts the items in the given slice and their children
-// by the field with the given index.
-func (tt *TreeTable) sortSiblings(sl reflect.Value, field []int) {
+// by the sort columns.
+func (tt *TreeTable) sortSiblings(sl reflect.Value) {
 	n := sl.Len()
 	items := reflect.MakeSlice(reflect.SliceOf(reflect.PointerTo(tt.itemType)), 0, n)
 	for i := range n {
@@ -384,12 +385,15 @@ func (tt *TreeTable) sortSiblings(sl reflect.Value, field []int) {
 		}
 		items = reflect.Append(items, item)
 	}
-	reflectx.StructSliceSort(items.Interface(), field, reflectx.SortOrder(!tt.sortDescending))
+	// stable sorts by the columns, the last first (see [Table.SortSlice])
+	for _, st := range slices.Backward(tt.sorts) {
+		reflectx.StructSliceSort(items.Interface(), tt.visibleFields[st.index].Index, reflectx.SortOrder(!st.down))
+	}
 	for i := range n {
 		item := items.Index(i)
 		sl.Index(i).Set(item)
 		if tt.childrenIndex != nil {
-			tt.sortSiblings(tt.children(item), field)
+			tt.sortSiblings(tt.children(item))
 		}
 	}
 }
@@ -545,7 +549,7 @@ func (tt *TreeTable) moved(item reflect.Value) {
 // without moving the focus, which stays on its cell if it had it.
 func (tt *TreeTable) valueChanged(row int) {
 	idx := tt.StartIndex + row
-	if tt.sortIndex < 0 || !tt.validIndex(idx) {
+	if len(tt.sorts) == 0 || !tt.validIndex(idx) {
 		return
 	}
 	item := tt.rows[idx].item

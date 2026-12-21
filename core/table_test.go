@@ -633,7 +633,7 @@ func TestTableHeaderFunc(t *testing.T) {
 		return texts
 	}
 	RenderImage(b, Locked(b, func() {
-		assert.Equal(t, []string{"Nom|Nom", "Évaluation|Évaluation", "|Attachments (click to sort by)"}, headers())
+		assert.Equal(t, []string{"Nom|Nom", "Évaluation|Évaluation", "|Attachments (click to sort by; shift click to sort by it too)"}, headers())
 		assert.Equal(t, []int{3, 10, 2}, tb.headerWidths, "the widths of the texts")
 		lang["lang_name"] = "Name"
 		tb.Update()
@@ -1118,4 +1118,65 @@ func TestTableMaxWidthsFilled(t *testing.T) {
 			assert.Greater(t, name.Geom.Size.Actual.Content.X, 30*name.Styles.Font.Size.Dots/2, "wider than 10 chars")
 		}
 	}))
+}
+
+// sortRow is a row of a table for TestTableMultiSort.
+type sortRow struct {
+	Group string
+	Size  int
+	Name  string
+}
+
+// TestTableMultiSort tests sorting by more than one column: clicking on
+// a header sorts by it alone (up, down, not sorted), and shift clicking
+// adds it to the sort.
+func TestTableMultiSort(t *testing.T) {
+	rows := []sortRow{{"b", 2, "w"}, {"a", 2, "x"}, {"b", 1, "y"}, {"a", 1, "z"}, {"a", 2, "v"}}
+	names := func() string {
+		var s []string
+		for _, r := range rows {
+			s = append(s, r.Name)
+		}
+		return strings.Join(s, "")
+	}
+	b := NewBody()
+	tb := NewTable(b).SetSlice(&rows)
+	RenderImage(b, func() {
+		b.AsyncLock()
+		group, size := 0, 1
+		tb.SortColumn(group)
+		assert.Equal(t, "Group:up", tb.SortFieldName())
+		assert.Equal(t, "xzvwy", names(), "stable within a group")
+		tb.AddSortColumn(size)
+		assert.Equal(t, "Group:up,Size:up", tb.SortFieldName())
+		assert.Equal(t, "zxvyw", names())
+		hdr := tb.header.Child(2).(*Button) // the header of Size, after the handle of Group
+		assert.Equal(t, "Size²", hdr.Text, "the order of the sort")
+		tb.AddSortColumn(size) // down
+		assert.Equal(t, "Group:up,Size:down", tb.SortFieldName())
+		assert.Equal(t, "xvzwy", names())
+		tb.AddSortColumn(size) // not sorted
+		assert.Equal(t, "Group:up", tb.SortFieldName())
+		assert.Equal(t, "Size", tb.header.Child(2).(*Button).Text)
+		tb.SortColumn(group) // down
+		assert.Equal(t, "Group:down", tb.SortFieldName())
+		tb.SortColumn(group) // not sorted
+		assert.Equal(t, "", tb.SortFieldName())
+		tb.SetSortFieldName("Size:down, Name")
+		assert.Equal(t, "Size:down,Name:up", tb.SortFieldName())
+		assert.Equal(t, "vwxyz", names())
+		tb.SortColumn(group) // alone
+		bb := AsWidget(tb.header.Child(2)).Geom.TotalBBox
+		b.AsyncUnlock()
+
+		// shift click on the header of Size
+		src := b.Scene.RenderWindow().SystemWindow.Events()
+		pt := bb.Min.Add(bb.Size().Div(2))
+		src.MouseButton(events.MouseDown, events.Left, pt, key.Shift)
+		src.MouseButton(events.MouseUp, events.Left, pt, key.Shift)
+		time.Sleep(200 * time.Millisecond)
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		assert.Equal(t, "Group:up,Size:up", tb.SortFieldName())
+	})
 }

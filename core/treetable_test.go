@@ -129,11 +129,27 @@ func TestTreeTableEdit(t *testing.T) {
 	assert.NotSame(t, tasks[0].Children[1], tasks[0].Children[2], "a copy")
 }
 
+// TestTreeTableMultiSort tests sorting the items and their children by
+// more than one column.
+func TestTreeTableMultiSort(t *testing.T) {
+	tasks := testTasks()
+	tasks[0].Children = append(tasks[0].Children, &task{Name: "Call", Hours: 1}, &task{Name: "Plan", Hours: 3, Done: true})
+	tt := NewTreeTable().SetItems(&tasks)
+	tt.SetSortFieldName("Hours:down,Name")
+	tt.sortItems()
+	tt.updateRows()
+	assert.Equal(t, "Hours:down,Name:up", tt.SortFieldName())
+	assert.Equal(t, []string{"Home", "  Dishes", "Work", "  Plan", "  Report", "    Outline", "  Call", "  Email"}, rowNames(tt))
+	tt.SetSortFieldName("Done,Hours:down")
+	tt.sortItems()
+	tt.updateRows()
+	assert.Equal(t, []string{"Home", "  Dishes", "Work", "  Report", "    Outline", "  Call", "  Plan", "  Email"}, rowNames(tt), "equal items in their order")
+}
+
 func TestTreeTableSort(t *testing.T) {
 	tasks := testTasks()
 	tt := NewTreeTable().SetItems(&tasks)
-	tt.sortIndex = 0
-	tt.sortDescending = true
+	tt.sorts = []tableSort{{index: 0, down: true}}
 	tt.sortItems()
 	tt.updateRows()
 	assert.Equal(t, []string{"Work", "  Report", "    Outline", "  Email", "Home", "  Dishes"}, rowNames(tt))
@@ -743,7 +759,7 @@ func TestTreeTableSortBool(t *testing.T) {
 		time.Sleep(200 * time.Millisecond)
 		b.AsyncLock()
 		defer b.AsyncUnlock()
-		assert.Equal(t, 1, tt.sortIndex)
+		assert.Equal(t, "Done:up", tt.SortFieldName())
 		assert.Equal(t, []string{"Work", "  Report", "    Outline", "  Email", "Home", "  Dishes", "Errands"}, rowNames(tt))
 	})
 }

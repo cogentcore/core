@@ -354,15 +354,24 @@ func (fp *FilePicker) makeFilesRow(p *tree.Plan) {
 		w.SelectedField = "Name"
 		w.SelectedValue = fp.selectedFilename
 		// sorted in the sort order of the directory, which the user sets for
-		// it, for all apps, by sorting by a column (see [dirsort.For])
+		// it, for all apps, by sorting by a column (see [dirsort.For]); when
+		// the files are sorted by more than one column, the first one is the
+		// sort order of the directory, and when they are not sorted, it is
+		// the default
 		w.SortFunc = fp.sortFiles
-		w.OnSort = func(field string, down bool) {
-			if by, ok := dirsort.Parse(field); ok {
-				errors.Log(dirsort.Set(fp.directory, dirsort.Sort{By: by.By, Down: down}))
+		w.OnSort = func() {
+			s := dirsort.Default
+			first, _, _ := strings.Cut(w.SortFieldName(), ",")
+			if p, ok := dirsort.Parse(first); ok {
+				s = p
 			}
+			errors.Log(dirsort.Set(fp.directory, s))
 		}
 		w.Updater(func() {
-			w.SetSortFieldName(dirsort.For(fp.directory).String())
+			s := dirsort.For(fp.directory).String()
+			if first, _, _ := strings.Cut(w.SortFieldName(), ","); first != s {
+				w.SetSortFieldName(s)
+			}
 		})
 		w.TableStyler = func(w Widget, s *styles.Style, row, col int) {
 			fn := fp.files[row].Name

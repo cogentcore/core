@@ -2,7 +2,7 @@
 Categories = ["Widgets"]
 +++
 
-A **table** is a [[widget]] that allows you to display a slice of structs to users as a table and have them edit it ([[doc:core.Table]]). Users can use [[context menu]]s and [[events#drag-and-drop]] to add, remove, and move rows. Also, users can sort the table by clicking on columns.
+A **table** is a [[widget]] that allows you to display a slice of structs to users as a table and have them edit it ([[doc:core.Table]]). Users can use [[context menu]]s and [[events#drag-and-drop]] to add, remove, and move rows. Also, users can sort the table by clicking on the headers of columns, which goes through up, down, and not sorted, and sort it by more than one column by shift (or command) clicking on the headers of the other columns.
 
 For a slice of non-structs, use a [[list]] instead. For a single struct, use a [[form]]. For a map, use a [[keyed list]]. For a nested tree, use a [[tree]], and for a tree of structs, use a [[tree table]].
 
