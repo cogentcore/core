@@ -34,6 +34,26 @@ b.NewWindow().SetScreen(1).SetFullscreen(true).RunMain()
 
 That code is for the main window. For a secondary window, you would replace `RunMain()` with `Run()`.
 
+## Borderless windows
+
+On desktop platforms, a window can have no decorations of the window manager (no border, title bar, or buttons to close it) with [[doc:core.Stage.Borderless]], as for a splash screen or an app that draws its own title bar. Dragging a widget with the [[doc:styles/abilities.WindowDrag]] ability moves the window, as with a title bar, and double clicking it maximizes or restores the window. The texts in it, as its title, are part of it, while buttons in it work as usual. If the window is [[doc:core.Stage.Resizable]] (the default), dragging its edges resizes it. On Linux with Wayland, which has no way for apps to move their windows, the window keeps its decorations.
+
+```go
+b := core.NewBody("Borderless")
+bar := core.NewFrame(b)
+bar.Styler(func(s *styles.Style) {
+    s.SetAbilities(true, abilities.WindowDrag)
+})
+core.NewText(bar).SetText("My title bar")
+core.NewStretch(bar)
+core.NewButton(bar).SetIcon(icons.Close).OnClick(func(e events.Event) {
+    b.Scene.Close()
+})
+b.NewWindow().SetBorderless(true).RunMain()
+```
+
+See the `examples/borderless` example for a complete title bar, with buttons to minimize and maximize the window.
+
 ## Methods
 
 You can also update the geometry of a window that is already running. For example, this code moves an already running window to the second monitor with position (30, 100) and size (1000, 1000):
@@ -41,3 +61,5 @@ You can also update the geometry of a window that is already running. For exampl
 ```go
 myWidget.Scene.SetGeometry(false, image.Pt(30, 100), image.Pt(1000, 1000), 1)
 ```
+
+On desktop platforms, [[doc:core.Scene.SetMaximized]] maximizes or restores a window, [[doc:core.Scene.Minimize]] minimizes it, [[doc:core.Scene.Hide]] hides it without an icon in the taskbar or dock, and [[doc:core.Scene.Show]] shows it again and raises it to the top, as for an app in the [[system tray]].

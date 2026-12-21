@@ -244,6 +244,10 @@ func (w *Window[A]) Minimize() {
 	// no-op by default
 }
 
+func (w *Window[A]) SetMaximized(maximized bool) {
+	// no-op by default
+}
+
 func (w *Window[A]) Hide() {
 	// no-op by default
 }

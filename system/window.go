@@ -120,6 +120,11 @@ type Window interface {
 	// visible or active -- rendering should not occur for minimized windows.
 	Minimize()
 
+	// SetMaximized maximizes the window, making it take up the screen
+	// with its decorations, or restores it to its size before that.
+	// It is only supported on desktop platforms; elsewhere it does nothing.
+	SetMaximized(maximized bool)
+
 	// Hide requests that the window be hidden, without an icon, as on macOS
 	// for a window whose app stays open when it is closed, until [Window.Raise]
 	// shows it again, as when the app's dock icon is clicked. A hidden window
@@ -285,9 +290,10 @@ const (
 	// windows until it is closed.
 	Modal
 
-	// Tool indicates that this is a floating tool window that has minimized
-	// window decoration.
-	Tool
+	// Borderless indicates a window without the decorations of the
+	// window manager: no border, title bar or buttons to close it, as for
+	// a splash screen or an app that draws its own title bar.
+	Borderless
 
 	// Maximized indicates a window that occupies the entire screen, but
 	// still has window decorations.

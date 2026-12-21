@@ -3,6 +3,7 @@ module cogentcore.org/core
 go 1.27.0
 
 require (
+	fyne.io/systray v1.12.2
 	github.com/Bios-Marcel/wastebasket/v2 v2.0.3
 	github.com/BurntSushi/toml v1.6.0
 	github.com/Masterminds/semver/v3 v3.2.1

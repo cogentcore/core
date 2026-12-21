@@ -70,6 +70,10 @@ type App struct {
 	// during which the calls of [App.initGUI] on the main thread, as for the
 	// screens when they are updated, return at once.
 	guiInitializing atomic.Bool
+
+	// hideTaskbar is whether the app has no icon in the taskbar, as set
+	// by [App.SetShowInTaskbar].
+	hideTaskbar atomic.Bool
 }
 
 // initGUI initializes the windowing system (glfw), the screens, and the
@@ -187,6 +191,12 @@ func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 		opts = &system.NewWindowOptions{}
 	}
 	opts.Fixup()
+	// Wayland has no way for an app to move its windows, so that a
+	// borderless window could not be moved or resized: it keeps the
+	// decorations of the compositor
+	if opts.Flags.HasFlag(system.Borderless) && glfw.GetPlatform() == glfw.PlatformWayland {
+		opts.Flags.SetFlag(false, system.Borderless)
+	}
 	// can also apply further tuning here..
 	if opts.Screen > 0 && opts.Screen < len(scs) {
 		sc = scs[opts.Screen]
@@ -250,10 +260,19 @@ func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 	w.Glw.SetDropCallback(w.DropEvent)
 	w.Glw.SetInputMode(glfw.LockKeyMods, glfw.True)
 
+	if a.hideTaskbar.Load() {
+		a.RunOnMain(func() { w.setTaskbar(false) })
+	}
 	if !hideNewWindows {
 		w.Show()
 	}
+	// a borderless window is maximized by the driver (see [Window.SetMaximized])
+	borderlessMax := opts.Flags.HasFlag(system.Borderless) && opts.Flags.HasFlag(system.Maximized)
+	w.Flgs.SetFlag(false, system.Maximized)
 	a.RunOnMain(func() {
+		if borderlessMax {
+			w.setBorderlessMaximized(true)
+		}
 		w.updateGeometry()
 		w.ConstrainFrame(false) // constrain full frame on open
 	})

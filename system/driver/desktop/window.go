@@ -39,6 +39,15 @@ type Window struct {
 	// hidden is whether the window is hidden by [Window.Hide], until
 	// [Window.Raise] shows it again. It is only used on the main thread.
 	hidden bool
+
+	// borderlessMax is whether a [system.Borderless] window is maximized by
+	// [Window.SetMaximized], which the driver does itself for these windows,
+	// as macOS reports them as zoomed (maximized) all of the time, and only
+	// zooms windows with a title bar. restorePos and restoreSize are its
+	// position and size in window manager units before that.
+	borderlessMax bool
+	restorePos    image.Point
+	restoreSize   image.Point
 }
 
 func (w *Window) IsVisible() bool {
@@ -66,7 +75,7 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 	if opts.Flags.HasFlag(system.Maximized) {
 		glfw.WindowHint(glfw.Maximized, glfw.True)
 	}
-	if opts.Flags.HasFlag(system.Tool) {
+	if opts.Flags.HasFlag(system.Borderless) {
 		glfw.WindowHint(glfw.Decorated, glfw.False)
 	} else {
 		glfw.WindowHint(glfw.Decorated, glfw.True)
@@ -484,6 +493,52 @@ func (w *Window) Minimize() {
 	})
 }
 
+func (w *Window) SetMaximized(maximized bool) {
+	if w.IsClosed() || w.Is(system.Fullscreen) {
+		return
+	}
+	w.App.RunOnMain(func() {
+		if w.Glw == nil { // by time we got to main, could be diff
+			return
+		}
+		if w.Is(system.Borderless) {
+			w.setBorderlessMaximized(maximized)
+			return
+		}
+		if maximized {
+			w.Glw.Maximize()
+		} else {
+			w.Glw.Restore()
+		}
+	})
+}
+
+// setBorderlessMaximized maximizes a [system.Borderless] window to the
+// work area of its screen, or restores it, on the main thread.
+func (w *Window) setBorderlessMaximized(maximized bool) {
+	if maximized == w.borderlessMax {
+		return
+	}
+	if !maximized {
+		w.borderlessMax = false
+		w.Glw.SetPos(w.restorePos.X, w.restorePos.Y)
+		w.Glw.SetSize(w.restoreSize.X, w.restoreSize.Y)
+		w.Flgs.SetFlag(false, system.Maximized)
+		return
+	}
+	mon := TheApp.monitor(w.Screen().ScreenNumber)
+	if mon == nil {
+		return
+	}
+	w.restorePos.X, w.restorePos.Y = w.Glw.GetPos()
+	w.restoreSize.X, w.restoreSize.Y = w.Glw.GetSize()
+	w.borderlessMax = true
+	x, y, wd, ht := mon.GetWorkarea()
+	w.Glw.SetPos(x, y)
+	w.Glw.SetSize(wd, ht)
+	w.Flgs.SetFlag(true, system.Maximized)
+}
+
 func (w *Window) Close() {
 	if w == nil || !w.MarkClosing() {
 		return
@@ -565,6 +620,10 @@ func (w *Window) WinResized(gw *glfw.Window, width, height int) {
 }
 
 func (w *Window) updateMaximized() {
+	if w.Is(system.Borderless) {
+		w.Flgs.SetFlag(w.borderlessMax, system.Maximized)
+		return
+	}
 	w.Flgs.SetFlag(w.Glw.GetAttrib(glfw.Maximized) == glfw.True, system.Maximized)
 }
 

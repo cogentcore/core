@@ -468,6 +468,7 @@ func (st *Stage) newRenderWindow(rc *renderContext) *renderWindow {
 	opts.Flags.SetFlag(!st.Resizable, system.FixedSize)
 	opts.Flags.SetFlag(st.Maximized, system.Maximized)
 	opts.Flags.SetFlag(st.Fullscreen, system.Fullscreen)
+	opts.Flags.SetFlag(st.Borderless, system.Borderless)
 	screen := st.targetScreen()
 	screenName := ""
 	if screen != nil {

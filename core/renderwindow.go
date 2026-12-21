@@ -108,6 +108,11 @@ type renderWindow struct {
 	textInput       *system.TextInput
 	textInputWidget Widget
 
+	// move is the state of a move or resize of the window by the user,
+	// with a [abilities.WindowDrag] widget or an edge of a
+	// [Stage.Borderless] window.
+	move windowMove
+
 	// mains is the stack of main stages in this render window.
 	// The [RenderContext] in this manager is the original source for all Stages.
 	mains stages
