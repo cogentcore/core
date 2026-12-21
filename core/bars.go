@@ -160,13 +160,25 @@ func (sc *Scene) makeWindowButtons(bar *Frame) {
 		}
 	})
 	mac := isMacWindowButtons()
+	// screenPoints returns the given size in the points of the screen
+	// (independent of the Zoom setting), in dots.
+	screenPoints := func(pt float32) units.Value {
+		dpr := float32(1)
+		if rw := sc.RenderWindow(); rw != nil {
+			dpr = rw.SystemWindow.Screen().DevicePixelRatio
+		}
+		return units.Dot(pt * dpr)
+	}
 	hovered := false // whether the mouse is over the buttons
 	if mac {
 		// colored circles, whose icons show when the mouse is over any of them
 		fr.Styler(func(s *styles.Style) {
 			s.SetAbilities(true, abilities.Hoverable)
-			s.Gap.Set(units.Dp(8))
-			s.Padding.Set(units.Dp(4), units.Dp(6))
+			// in the points of the screen, as the native buttons, which do
+			// not change with the Zoom or Spacing settings
+			s.FixedSpacing = true
+			s.Gap.Set(screenPoints(9))
+			s.Padding.Set(units.Zero(), screenPoints(6), units.Zero(), screenPoints(3))
 		})
 		// (the Hovered state is set after these handlers run)
 		fr.On(events.MouseEnter, func(e events.Event) { hovered = true; fr.Restyle() })
@@ -192,15 +204,15 @@ func (sc *Scene) makeWindowButtons(bar *Frame) {
 		}
 		bt.Styler(func(s *styles.Style) {
 			s.SetAbilities(false, abilities.Focusable)
-			s.Min.Set(units.Dp(12))
-			s.Max.Set(units.Dp(12))
+			s.Min.Set(screenPoints(14))
+			s.Max.Set(screenPoints(14))
 			s.Padding.Zero()
 			s.Margin.Zero()
 			s.Border.Radius = styles.BorderRadiusFull
 			s.Border.Width.Zero()
 			s.MaxBorder.Width.Zero()
 			s.StateLayer = 0
-			s.IconSize.Set(units.Dp(10))
+			s.IconSize.Set(screenPoints(11))
 			s.Background = colors.Uniform(macColors[icon])
 			s.Color = colors.Uniform(color.RGBA{})
 			if hovered {

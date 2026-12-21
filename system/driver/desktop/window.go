@@ -12,6 +12,7 @@ package desktop
 import (
 	"image"
 	"log"
+	"math"
 
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/gpu"
@@ -75,7 +76,7 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 	if opts.Flags.HasFlag(system.Maximized) {
 		glfw.WindowHint(glfw.Maximized, glfw.True)
 	}
-	if opts.Flags.HasFlag(system.Borderless) {
+	if opts.Flags.HasFlag(system.Borderless) && !borderlessDecorated {
 		glfw.WindowHint(glfw.Decorated, glfw.False)
 	} else {
 		glfw.WindowHint(glfw.Decorated, glfw.True)
@@ -501,7 +502,7 @@ func (w *Window) SetMaximized(maximized bool) {
 		if w.Glw == nil { // by time we got to main, could be diff
 			return
 		}
-		if w.Is(system.Borderless) {
+		if w.ownMaximize() {
 			w.setBorderlessMaximized(maximized)
 			return
 		}
@@ -603,7 +604,14 @@ func (w *Window) Moved(gw *glfw.Window, x, y int) {
 		w.Pos = image.Pt(x, y)
 		w.GeomMu.Unlock()
 		// w.app.GetScreens() // this can crash here on win disconnect..
-		w.updateGeometry() // critical to update size etc here.
+		// the geometry only changes on another screen: otherwise the window
+		// is not resized (and so redrawn) as it moves, as when dragged
+		w.Mu.Lock()
+		cursc := w.ScreenWindow
+		w.Mu.Unlock()
+		if sc := w.Screen(); sc.Name != cursc { // (Screen sets ScreenWindow)
+			w.updateGeometry() // critical to update size etc here.
+		}
 		w.Event.Window(events.WinMove)
 	}()
 }
@@ -619,8 +627,37 @@ func (w *Window) WinResized(gw *glfw.Window, width, height int) {
 	}()
 }
 
+// MoveToCursor moves the window so that the given position in it, in
+// window coordinates (as for [Window.Position]), is under the mouse cursor,
+// as when dragging the window by that position. The cursor and the window
+// position are read together on the main thread, so the window follows
+// the cursor exactly, even while the moves are still being made.
+func (w *Window) MoveToCursor(grab image.Point) {
+	if w.IsClosed() {
+		return
+	}
+	w.App.RunOnMain(func() {
+		if w.Glw == nil {
+			return
+		}
+		cx, cy := w.Glw.GetCursorPos()
+		x, y := w.Glw.GetPos()
+		nx := x + int(math.Round(cx)) - grab.X
+		ny := y + int(math.Round(cy)) - grab.Y
+		if nx != x || ny != y {
+			w.Glw.SetPos(nx, ny)
+		}
+	})
+}
+
+// ownMaximize returns whether the window is maximized by the driver
+// (see [Window.SetMaximized]): an undecorated [system.Borderless] one.
+func (w *Window) ownMaximize() bool {
+	return w.Is(system.Borderless) && !borderlessDecorated
+}
+
 func (w *Window) updateMaximized() {
-	if w.Is(system.Borderless) {
+	if w.ownMaximize() {
 		w.Flgs.SetFlag(w.borderlessMax, system.Maximized)
 		return
 	}

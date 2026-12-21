@@ -98,7 +98,11 @@ func (wb *WidgetBase) handleWindowDrag() {
 	})
 	wb.On(events.SlideMove, func(e events.Event) {
 		if w := dragging(); w != nil && !w.SystemWindow.Is(system.Maximized) {
-			w.moveBy(e.WindowPos().Sub(w.move.start))
+			if m, ok := w.SystemWindow.(cursorMover); ok {
+				m.MoveToCursor(pixelsToWindow(w.SystemWindow, w.move.start))
+			} else {
+				w.moveBy(e.WindowPos().Sub(w.move.start))
+			}
 			e.SetHandled()
 		}
 	})
@@ -108,6 +112,16 @@ func (wb *WidgetBase) handleWindowDrag() {
 			e.SetHandled()
 		}
 	})
+}
+
+// cursorMover is a [system.Window] that can move itself to follow the mouse
+// cursor on its own (desktop), which is smoother than moving it by the
+// mouse positions in it, which are relative to where it was when they
+// were made.
+type cursorMover interface {
+	// MoveToCursor moves the window so that the given position in it,
+	// in window coordinates, is under the mouse cursor.
+	MoveToCursor(grab image.Point)
 }
 
 // moveBy moves the window by the given number of pixels. The mouse
@@ -144,6 +158,9 @@ func (w *renderWindow) borderlessEdges(pos image.Point) windowEdges {
 	sw := w.SystemWindow
 	if !sw.Is(system.Borderless) || sw.Is(system.FixedSize) || sw.Is(system.Maximized) {
 		return 0
+	}
+	if TheApp.Platform() == system.MacOS {
+		return 0 // the window keeps the native resizing of macOS
 	}
 	m := int(borderlessResizeMargin * sw.Screen().DevicePixelRatio)
 	sz := sw.Size()

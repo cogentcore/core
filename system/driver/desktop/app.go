@@ -263,11 +263,14 @@ func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 	if a.hideTaskbar.Load() {
 		a.RunOnMain(func() { w.setTaskbar(false) })
 	}
+	if opts.Flags.HasFlag(system.Borderless) {
+		a.RunOnMain(w.setBorderlessStyle)
+	}
 	if !hideNewWindows {
 		w.Show()
 	}
 	// a borderless window is maximized by the driver (see [Window.SetMaximized])
-	borderlessMax := opts.Flags.HasFlag(system.Borderless) && opts.Flags.HasFlag(system.Maximized)
+	borderlessMax := w.ownMaximize() && opts.Flags.HasFlag(system.Maximized)
 	w.Flgs.SetFlag(false, system.Maximized)
 	a.RunOnMain(func() {
 		if borderlessMax {
