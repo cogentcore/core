@@ -126,8 +126,9 @@ type Splits struct {
 	layoutName string
 
 	// layoutScreen is the name of the screen for which the layout was
-	// last restored or saved, with a SaveName.
-	layoutScreen string
+	// last restored or saved, with a SaveName (nil before then, as the
+	// name of a screen can be empty).
+	layoutScreen *string
 
 	// handleDirs contains the target directions for each of the handles.
 	// this is set by parent split in its style function, and consumed

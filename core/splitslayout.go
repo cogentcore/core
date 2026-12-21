@@ -5,6 +5,8 @@
 package core
 
 import (
+	"io/fs"
+	"os"
 	"path/filepath"
 	"slices"
 	"sync"
@@ -173,10 +175,15 @@ func (sl *Splits) SaveLayoutAs(name string) { //types:add
 
 // DeleteLayout deletes the named layout with the given name that the
 // user saved with [Splits.SaveLayoutAs], so that any of the
-// [Splits.Layouts] with the name is used again.
+// [Splits.Layouts] with the name is used again. If it is the current
+// layout and there is none of the Layouts with the name, the current
+// layout no longer has a name.
 func (sl *Splits) DeleteLayout(name string) {
 	if sl.SaveName == "" {
 		return
+	}
+	if sl.layoutName == name && !slices.ContainsFunc(sl.Layouts, func(l SplitsLayout) bool { return l.Name == name }) {
+		sl.layoutName = ""
 	}
 	sl.updateSaved(func(s *savedSplits) {
 		s.Layouts = slices.DeleteFunc(s.Layouts, func(a SplitsLayout) bool { return a.Name == name })
@@ -218,6 +225,10 @@ var (
 // has changed, with splitsFileMu locked.
 func openSplitsFile() {
 	splitsFile.Path = splitsFilePath()
+	if _, err := os.Stat(splitsFile.Path); errors.Is(err, fs.ErrNotExist) {
+		splitsFile.Data = nil // (deleted)
+		return
+	}
 	errors.Log(splitsFile.Reload())
 }
 
@@ -256,19 +267,20 @@ func (sl *Splits) updateSaved(change func(s *savedSplits)) {
 }
 
 // screenName returns the name of the screen of the window of the
-// splits, or "" if it is not in a window.
-func (sl *Splits) screenName() string {
+// splits, and whether it is in a window (on a screen), as the name
+// can be empty, as on some platforms.
+func (sl *Splits) screenName() (string, bool) {
 	if sl.Scene == nil {
-		return ""
+		return "", false
 	}
 	rw := sl.Scene.RenderWindow()
 	if rw == nil || rw.SystemWindow == nil {
-		return ""
+		return "", false
 	}
 	if sc := rw.SystemWindow.Screen(); sc != nil {
-		return sc.Name
+		return sc.Name, true
 	}
-	return ""
+	return "", false
 }
 
 // saveLayout saves the current layout for the screen of the window,
@@ -277,11 +289,11 @@ func (sl *Splits) saveLayout() {
 	if sl.SaveName == "" {
 		return
 	}
-	scr := sl.screenName()
-	if scr == "" {
+	scr, ok := sl.screenName()
+	if !ok {
 		return
 	}
-	sl.layoutScreen = scr
+	sl.layoutScreen = &scr
 	l := sl.Layout()
 	sl.updateSaved(func(s *savedSplits) {
 		if s.Screens == nil {
@@ -300,15 +312,15 @@ func (sl *Splits) restoreLayout() {
 	if sl.SaveName == "" {
 		return
 	}
-	scr := sl.screenName()
-	if scr == "" || scr == sl.layoutScreen {
+	scr, ok := sl.screenName()
+	if !ok || (sl.layoutScreen != nil && scr == *sl.layoutScreen) {
 		return
 	}
-	first := sl.layoutScreen == ""
-	sl.layoutScreen = scr
+	first := sl.layoutScreen == nil
+	sl.layoutScreen = &scr
 	s := sl.savedSplits()
 	l, ok := s.Screens[scr]
-	if !ok && first && s.Last != "" {
+	if !ok && first && s.Screens != nil {
 		l, ok = s.Screens[s.Last]
 	}
 	if ok {

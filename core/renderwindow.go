@@ -130,8 +130,10 @@ type renderWindow struct {
 	flags renderWindowFlags
 
 	// screenName is the name of the screen that the window was last
-	// on, for sending [events.ScreenChange] when it moves to another.
-	screenName string
+	// on, for sending [events.ScreenChange] when it moves to another,
+	// once screenKnown (as the name can be empty).
+	screenName  string
+	screenKnown bool
 
 	// lastResize is the time stamp of the last render after a resize event,
 	// in Unix nanoseconds, used for efficient updating. It is atomic, as it
@@ -327,9 +329,9 @@ func (w *renderWindow) checkScreen() {
 	if sc == nil {
 		return
 	}
-	old := w.screenName
-	w.screenName = sc.Name
-	if old != "" && old != sc.Name {
+	old, known := w.screenName, w.screenKnown
+	w.screenName, w.screenKnown = sc.Name, true
+	if known && old != sc.Name {
 		w.sendToWidgets(events.ScreenChange)
 	}
 }

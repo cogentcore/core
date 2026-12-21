@@ -124,7 +124,9 @@ func TestSplitsSaveName(t *testing.T) {
 		defer b2.AsyncUnlock()
 		assert.Equal(t, "Wide", sp2.LayoutName())
 		assertSplits(t, sp2, 0, 0.6, 0.4)
+		sp2.layoutName = "Mine"
 		sp2.DeleteLayout("Mine")
+		assert.Equal(t, "", sp2.LayoutName(), "no longer a named layout")
 		assert.Empty(t, sp2.savedSplits().Layouts)
 	})
 }
