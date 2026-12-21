@@ -100,6 +100,16 @@ type FilePicker struct {
 	// Filterer is an optional filtering function for which files to display.
 	Filterer FilePickerFilterer `display:"-" json:"-" xml:"-"`
 
+	// SelectDirs makes the file picker select a directory (folder) instead
+	// of a file: it only shows directories, and the selected file is the
+	// selected directory, or else the current one.
+	SelectDirs bool
+
+	// ShowAllFiles shows all of the files, instead of only those with
+	// the extensions set with [FilePicker.SetExtensions] (and the
+	// directories). The user can set it with the All files switch.
+	ShowAllFiles bool
+
 	// directory is the absolute path to the directory of files to display.
 	directory string
 
@@ -118,6 +128,15 @@ type FilePicker struct {
 	// It used for highlighting files with one of these extensions;
 	// maps onto original Extensions value.
 	extensionMap map[string]string
+
+	// filterExtensions is whether only the files with the extensions are
+	// shown (unless [FilePicker.ShowAllFiles]): they were set, not taken
+	// from the selected file, whose extension is only highlighted.
+	filterExtensions bool
+
+	// toolbarMakers add the items of the app to the toolbar
+	// (see [FilePicker.ToolbarMaker]).
+	toolbarMakers []func(p *tree.Plan)
 
 	// files for current directory
 	files []*fileinfo.FileInfo
@@ -290,6 +309,37 @@ func (fp *FilePicker) MakeToolbar(p *tree.Plan) {
 	tree.Add(p, func(w *FuncButton) {
 		w.SetFunc(fp.newFolder).SetIcon(icons.CreateNewFolder)
 	})
+	for _, m := range fp.toolbarMakers {
+		m(p)
+	}
+}
+
+// ToolbarMaker adds the given function that adds items to the toolbar
+// of the file picker (see [FilePicker.MakeToolbar]), after its standard
+// ones, such as buttons for actions of the app on the selected file.
+func (fp *FilePicker) ToolbarMaker(m func(p *tree.Plan)) *FilePicker {
+	fp.toolbarMakers = append(fp.toolbarMakers, m)
+	return fp
+}
+
+// showFile returns whether the given file is shown in the file picker,
+// as a directory when [FilePicker.SelectDirs], and else with one of the
+// extensions when they filter the files, after the [FilePicker.Filterer].
+func (fp *FilePicker) showFile(fi *fileinfo.FileInfo) bool {
+	if fp.Filterer != nil && !fp.Filterer(fp, fi) {
+		return false
+	}
+	if fi.IsDir() {
+		return true
+	}
+	if fp.SelectDirs {
+		return false
+	}
+	if !fp.filterExtensions || fp.ShowAllFiles || len(fp.extensionMap) == 0 {
+		return true
+	}
+	_, has := fp.extensionMap[strings.ToLower(filepath.Ext(fi.Name))]
+	return has
 }
 
 func (fp *FilePicker) addRecentPathItems(items *[]ChooserItem) {
@@ -459,6 +509,11 @@ func (fp *FilePicker) makeSelectedRow(selected *tree.Plan) {
 	tree.AddAt(selected, "file-text", func(w *Text) {
 		w.SetText("File: ")
 		w.SetTooltip("Enter file name here (or select from list above)")
+		w.Updater(func() {
+			if fp.SelectDirs {
+				w.SetText("Folder: ").SetTooltip("Enter the folder name here (or select it in the list above), or leave it empty for the current folder")
+			}
+		})
 		w.Styler(func(s *styles.Style) {
 			s.SetTextWrap(false)
 		})
@@ -489,8 +544,12 @@ func (fp *FilePicker) makeSelectedRow(selected *tree.Plan) {
 		})
 	})
 
+	if fp.SelectDirs {
+		fp.extensionField = nil
+		return
+	}
 	tree.AddAt(selected, "extension-text", func(w *Text) {
-		w.SetText("Extension(s):").SetTooltip("target extension(s) to highlight; if multiple, separate with commas, and include the . at the start")
+		w.SetText("Extension(s):").SetTooltip("The extension(s) of the files to show; if there are several, separate them with commas")
 		w.Styler(func(s *styles.Style) {
 			s.SetTextWrap(false)
 		})
@@ -500,9 +559,19 @@ func (fp *FilePicker) makeSelectedRow(selected *tree.Plan) {
 		fp.extensionField = w
 		w.SetText(fp.extensions)
 		w.OnChange(func(e events.Event) {
-			fp.SetExtensions(w.Text()).Update()
+			fp.SetExtensions(w.Text()).updateFilesEvent()
 		})
 	})
+
+	if fp.filterExtensions {
+		tree.AddAt(selected, "all-files", func(w *Switch) {
+			w.SetText("All files").SetTooltip("Show all of the files, not only those with the extension(s)")
+			Bind(&fp.ShowAllFiles, w)
+			w.OnChange(func(e events.Event) {
+				fp.updateFilesEvent()
+			})
+		})
+	}
 }
 
 // watchDirectory starts watching the current directory for changes
@@ -564,11 +633,7 @@ func (fp *FilePicker) readFiles() {
 			return nil
 		}
 		fi, ferr := fileinfo.NewFileInfo(path)
-		keep := ferr == nil
-		if keep && fp.Filterer != nil { // (fi is nil for an error)
-			keep = fp.Filterer(fp, fi)
-		}
-		if keep {
+		if ferr == nil && fp.showFile(fi) { // (fi is nil for an error)
 			fp.files = append(fp.files, fi)
 		}
 		if info.IsDir() {
@@ -640,9 +705,11 @@ func (fp *FilePicker) newFolder(name string) error { //types:add
 func (fp *FilePicker) setSelectedFile(file string) {
 	fp.selectedFilename = file
 	sv := fp.filesTable
-	ef := fp.extensionField
-	exts := ef.Text()
-	if !sv.selectFieldValue("Name", fp.selectedFilename) { // not found
+	exts := fp.extensions
+	if ef := fp.extensionField; ef != nil {
+		exts = ef.Text() // (as the user may be editing it)
+	}
+	if !sv.selectFieldValue("Name", fp.selectedFilename) && !fp.SelectDirs { // not found
 		extl := strings.Split(exts, ",")
 		if len(extl) == 1 {
 			if !strings.HasSuffix(fp.selectedFilename, extl[0]) {
@@ -670,9 +737,15 @@ func (fp *FilePicker) fileSelect(idx int) {
 	fp.Send(events.Select)
 }
 
-// SetExtensions sets the [FilePicker.Extensions] to the given comma separated
-// list of file extensions, which each must start with a dot (".").
+// SetExtensions sets the extensions of the files that the file picker
+// shows to the given comma separated list of file extensions, such as
+// ".png, .jpg" (the dots are optional), along with the directories.
+// The files with the extensions are highlighted, and the user can show
+// all of the files with the All files switch (see [FilePicker.ShowAllFiles]).
+// If it is empty, the extension of the selected file is highlighted,
+// and all of the files are shown.
 func (fp *FilePicker) SetExtensions(ext string) *FilePicker {
+	fp.filterExtensions = strings.TrimSpace(ext) != ""
 	if ext == "" {
 		if fp.selectedFilename != "" {
 			ext = strings.ToLower(filepath.Ext(fp.selectedFilename))
@@ -772,8 +845,16 @@ type FileButton struct {
 	Button
 	Filename string
 
-	// Extensions are the target file extensions for the file picker.
+	// Extensions are the extensions of the files that the file picker
+	// shows (see [FilePicker.SetExtensions]).
 	Extensions string
+
+	// ConfigFunc, if set, configures the file picker of the dialog,
+	// after it is made with the Filename and Extensions, such as to
+	// select a directory ([FilePicker.SelectDirs]), filter the files
+	// ([FilePicker.Filterer]), or add to its toolbar
+	// ([FilePicker.ToolbarMaker]).
+	ConfigFunc func(fp *FilePicker) `display:"-" json:"-" xml:"-"`
 }
 
 func (fb *FileButton) WidgetValue() any { return &fb.Filename }
@@ -799,6 +880,12 @@ func (fb *FileButton) Init() {
 		d.Title = "Select file"
 		d.DeleteChildByName("body-title") // file picker has its own title
 		fp = NewFilePicker(d).SetFilename(fb.Filename).SetExtensions(fb.Extensions)
+		if fb.ConfigFunc != nil {
+			fb.ConfigFunc(fp)
+		}
+		if fp.SelectDirs {
+			d.Title = "Select folder"
+		}
 		fb.setFlag(true, widgetValueNewWindow)
 		d.AddTopBar(func(bar *Frame) {
 			NewToolbar(bar).Maker(fp.MakeToolbar)

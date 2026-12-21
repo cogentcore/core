@@ -17,7 +17,9 @@ import (
 	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/base/sharedfile"
 	"cogentcore.org/core/events"
+	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/styles/units"
+	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -435,4 +437,121 @@ func TestFilePickerComplete(t *testing.T) {
 		info := fp.SelectedFileInfo()
 		assert.True(t, info == nil || info.Name != "new.go")
 	}))
+}
+
+// TestFilePickerExtensions tests that the extensions filter the files,
+// unless the All files switch is on, and that the extension of the
+// selected file is only highlighted (#1312).
+func TestFilePickerExtensions(t *testing.T) {
+	skipOnWeb(t, "uses temporary directories of the operating system")
+	dir := newPickerDir(t)
+	b := NewBody()
+	fp := NewFilePicker(b).SetFilename(dir + string(filepath.Separator)).SetExtensions(".go")
+	RenderImage(b, Locked(b, func() {
+		assert.ElementsMatch(t, []string{"a.go", "sub"}, pickerNames(fp), "files of the extension, and directories")
+		var all *Switch
+		fp.WalkDown(func(n tree.Node) bool {
+			if sw, ok := n.(*Switch); ok && sw.Text == "All files" {
+				all = sw
+			}
+			return tree.Continue
+		})
+		require.NotNil(t, all, "the All files switch")
+		all.Send(events.Click)
+		assert.True(t, fp.ShowAllFiles)
+		assert.ElementsMatch(t, []string{"a.go", "b.txt", "sub"}, pickerNames(fp), "all files")
+
+		fp.SetShowAllFiles(false)
+		fp.extensionField.SetText(".txt").SendChange()
+		assert.ElementsMatch(t, []string{"b.txt", "sub"}, pickerNames(fp), "the extension the user entered")
+	}))
+
+	b = NewBody()
+	fp = NewFilePicker(b).SetFilename(filepath.Join(dir, "b.txt")).SetExtensions("")
+	RenderImage(b, Locked(b, func() {
+		assert.Equal(t, ".txt", fp.extensions, "highlighted")
+		assert.ElementsMatch(t, []string{"a.go", "b.txt", "sub"}, pickerNames(fp), "but not filtered")
+	}))
+}
+
+// TestFilePickerSelectDirs tests selecting a directory: only directories
+// are shown, and the selected file is the selected directory, or else
+// the current one.
+func TestFilePickerSelectDirs(t *testing.T) {
+	skipOnWeb(t, "uses temporary directories of the operating system")
+	dir := newPickerDir(t)
+	b := NewBody()
+	fp := NewFilePicker(b).SetFilename(dir + string(filepath.Separator)).SetSelectDirs(true)
+	RenderImage(b, Locked(b, func() {
+		assert.Equal(t, []string{"sub"}, pickerNames(fp))
+		assert.Nil(t, fp.extensionField, "no extensions")
+		assert.Equal(t, filepath.Clean(dir), filepath.Clean(fp.SelectedFile()), "the current directory")
+		fp.selectField.SetText("sub").SendChange()
+		assert.Equal(t, filepath.Join(dir, "sub"), fp.SelectedFile(), "the selected directory")
+	}))
+}
+
+// TestFileButtonConfigFunc tests that the ConfigFunc of a file button
+// configures the file picker of its dialog, with an item of the app
+// in its toolbar (#1312).
+func TestFileButtonConfigFunc(t *testing.T) {
+	skipOnWeb(t, "uses temporary directories of the operating system")
+	dir := newPickerDir(t)
+	b := NewBody()
+	fb := NewFileButton(b).SetFilename(dir + string(filepath.Separator))
+	fb.SetConfigFunc(func(fp *FilePicker) {
+		fp.SetSelectDirs(true).ToolbarMaker(func(p *tree.Plan) {
+			tree.AddAt(p, "app-item", func(w *Button) {
+				w.SetText("App item")
+			})
+		})
+	})
+	b.runAndShowNewWindow()
+	rw := b.Scene.RenderWindow()
+	b.waitNoEvents(rw)
+	b.AsyncLock()
+	fb.Send(events.Click)
+	b.AsyncUnlock()
+	var fp *FilePicker
+	var item *Button
+	deadline := time.Now().Add(5 * time.Second)
+	for (fp == nil || item == nil) && time.Now().Before(deadline) {
+		time.Sleep(50 * time.Millisecond)
+		for _, w := range AllRenderWindows.windows() {
+			sc := w.mains.top().Scene
+			sc.AsyncLock()
+			sc.WalkDown(func(n tree.Node) bool {
+				switch x := n.(type) {
+				case *FilePicker:
+					fp = x
+				case *Button:
+					if x.Text == "App item" {
+						item = x
+					}
+				}
+				return tree.Continue
+			})
+			sc.AsyncUnlock()
+		}
+	}
+	require.NotNil(t, fp, "the file picker of the dialog")
+	assert.NotNil(t, item, "the item of the app in the toolbar")
+	fp.AsyncLock()
+	assert.True(t, fp.SelectDirs)
+	assert.Equal(t, []string{"sub"}, pickerNames(fp))
+	assert.Equal(t, "Select folder", fp.Scene.Body.Title)
+	dw := fp.Scene.RenderWindow()
+	fp.AsyncUnlock()
+
+	// close the dialog with Escape (Cancel), and the window, for the
+	// other tests
+	dw.SystemWindow.Events().KeyChord(0, key.CodeEscape, 0)
+	for slices.Contains(AllRenderWindows.windows(), dw) && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	assert.NotContains(t, AllRenderWindows.windows(), dw, "the dialog window is closed")
+	rc := b.Scene.renderContext()
+	rc.Lock()
+	b.Close()
+	rc.Unlock()
 }
