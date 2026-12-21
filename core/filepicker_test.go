@@ -565,8 +565,8 @@ func TestFileButtonConfigFunc(t *testing.T) {
 // selecting a folder and saving a file.
 func TestFileButtonTags(t *testing.T) {
 	type files struct {
-		Dir  Filename `display:"folder"`
-		Save Filename `display:"save" extension:".txt"`
+		Dir  Filename `filepicker:"folder"`
+		Save Filename `filepicker:"save" extension:".txt"`
 	}
 	b := NewBody()
 	f := &files{}
@@ -682,19 +682,19 @@ func SaveTestFile(filename Filename, other Filename) {}
 func OpenTestFile(filename Filename) {}
 
 // TestFuncButtonSaveTag tests that the Filename arguments of functions
-// whose names start with Save get the display:"save" tag, unless they
-// have a display tag.
+// whose names start with Save get the filepicker:"save" tag, unless they
+// have a filepicker tag.
 func TestFuncButtonSaveTag(t *testing.T) {
 	b := NewBody()
 	fb := NewFuncButton(b).SetFunc(SaveTestFile)
 	fb.Args[0].SetTag(`extension:".txt"`)
-	fb.Args[1].SetTag(`display:"folder"`)
+	fb.Args[1].SetTag(`filepicker:"folder"`)
 	args := fb.argsWithTags()
-	assert.Equal(t, "save", args[0].Tag.Get("display"))
+	assert.Equal(t, "save", args[0].Tag.Get("filepicker"))
 	assert.Equal(t, ".txt", args[0].Tag.Get("extension"), "the other tags are kept")
-	assert.Equal(t, "folder", args[1].Tag.Get("display"), "not replaced")
+	assert.Equal(t, "folder", args[1].Tag.Get("filepicker"), "not replaced")
 	assert.Equal(t, reflect.StructTag(`extension:".txt"`), fb.Args[0].Tag, "the args are not changed")
 
 	fb = NewFuncButton(b).SetFunc(OpenTestFile)
-	assert.Empty(t, fb.argsWithTags()[0].Tag.Get("display"))
+	assert.Empty(t, fb.argsWithTags()[0].Tag.Get("filepicker"))
 }

@@ -58,7 +58,7 @@ fb := core.NewFuncButton(b).SetFunc(func(filename core.Filename) {
 fb.Args[0].SetTag(`extension:".json"`)
 ```
 
-The [[doc:core.Filename]] arguments of a named function whose name starts with `Save`, such as `SaveAs`, get the `display:"save"` tag automatically (unless they have a `display` tag), so that their file picker chooses a file to save to, asking whether to overwrite an existing file.
+The [[doc:core.Filename]] arguments of a named function whose name starts with `Save`, such as `SaveAs`, get the `filepicker:"save"` tag automatically (unless they have a `filepicker` tag), so that their file picker chooses a file to save to, asking whether to overwrite an existing file.
 
 ## Generate
 

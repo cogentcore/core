@@ -34,7 +34,7 @@ func saveAsDialog(sc *core.Scene, lns *lines.Lines) {
 		SaveAs(sc, lns, string(filename), nil)
 	})
 	fb.SetText("Save file as")
-	fb.Args[0].SetValue(core.Filename(lns.Filename())).SetTag(`display:"save"`)
+	fb.Args[0].SetValue(core.Filename(lns.Filename())).SetTag(`filepicker:"save"`)
 	fb.CallFunc()
 }
 

@@ -464,8 +464,8 @@ func (fb *FuncButton) CallFunc() {
 
 // argsWithTags returns the [FuncButton.Args] with the tags that apply
 // to them by convention: the [Filename] arguments of a function whose
-// name starts with Save, such as SaveAs, get the display:"save" tag
-// (unless they have a display tag), so that their file picker
+// name starts with Save, such as SaveAs, get the filepicker:"save" tag
+// (unless they have a filepicker tag), so that their file picker
 // chooses a file to save to, asking whether to overwrite an existing
 // one (see [FilePicker.SaveMode]).
 func (fb *FuncButton) argsWithTags() []FuncArg {
@@ -484,8 +484,8 @@ func (fb *FuncButton) argsWithTags() []FuncArg {
 		if _, ok := arg.Value.(Filename); !ok {
 			continue
 		}
-		if _, has := arg.Tag.Lookup("display"); !has {
-			args[i].Tag = reflect.StructTag(strings.TrimSpace(string(arg.Tag) + ` display:"save"`))
+		if _, has := arg.Tag.Lookup("filepicker"); !has {
+			args[i].Tag = reflect.StructTag(strings.TrimSpace(string(arg.Tag) + ` filepicker:"save"`))
 		}
 	}
 	return args

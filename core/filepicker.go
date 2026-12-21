@@ -867,12 +867,12 @@ type FileButton struct {
 
 	// SelectDirs makes the file picker select a directory (folder)
 	// instead of a file (see [FilePicker.SelectDirs]). It is set by the
-	// display:"folder" struct tag.
+	// filepicker:"folder" struct tag.
 	SelectDirs bool
 
 	// SaveMode makes the file picker choose a file to save to, which can
 	// be a new one, asking whether to overwrite an existing one (see
-	// [FilePicker.SaveMode]). It is set by the display:"save" struct tag.
+	// [FilePicker.SaveMode]). It is set by the filepicker:"save" struct tag.
 	SaveMode bool
 
 	// ConfigFunc, if set, configures the file picker of the dialog,
@@ -916,7 +916,7 @@ func (fb *FileButton) OnBind(value any, tags reflect.StructTag) {
 	if ext, ok := tags.Lookup("extension"); ok {
 		fb.SetExtensions(ext)
 	}
-	switch tags.Get("display") {
+	switch tags.Get("filepicker") {
 	case "folder":
 		fb.SelectDirs = true
 	case "save":
