@@ -13,61 +13,42 @@ import (
 
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/cli"
-	"github.com/cogentcore/typesetting/font/opentype"
+	"cogentcore.org/core/text/fonts"
 )
 
 //go:generate core generate -add-types -add-funcs
 
+// ExtractMetrics writes the metrics of the given font file to the given
+// output file (see [fonts.MetricsOnly]).
 func ExtractMetrics(fname, outfile string, debug bool) error {
 	if debug {
 		fmt.Println(fname, "->", outfile)
 	}
-	f, err := os.Open(fname)
+	if same, _ := sameFile(fname, outfile); same {
+		return fmt.Errorf("metricsonly: the output file %s is the font file itself: set the output directory with -o", outfile)
+	}
+	b, err := os.ReadFile(fname)
 	if err != nil {
 		return err
 	}
-	font, err := opentype.NewLoader(f)
+	content, err := fonts.MetricsOnly(b)
 	if err != nil {
 		return err
 	}
-	// full list from roboto:
-	// GSUB OS/2 STAT cmap gasp glyf head hhea hmtx loca maxp name post prep
-
-	// minimal effective list: you have to exclude both loca and glyf -- if
-	// you have loca it needs glyf, but otherwise fine to exclude.
-	// include := []string{"head", "hhea", "htmx", "maxp", "name", "cmap"}
-	include := []string{"head", "hhea", "htmx", "maxp", "name", "cmap"}
-	tags := font.Tables()
-	tables := make([]opentype.Table, len(tags))
-	var taglist []string
-	for i, tag := range tags {
-		if debug {
-			taglist = append(taglist, tag.String())
-		}
-		skip := true
-		for _, in := range include {
-			if tag.String() == in {
-				skip = false
-				break
-			}
-		}
-		if skip {
-			continue
-		}
-		tables[i].Tag = tag
-		tables[i].Content, err = font.RawTable(tag)
-		if err != nil {
-			return err
-		}
-		if tag.String() == "name" {
-			fmt.Println("name:", string(tables[i].Content))
-		}
-	}
-	if debug {
-		fmt.Println("\t", taglist)
-	}
-	content := opentype.WriteOpentype(tables, opentype.TrueType)
 	return os.WriteFile(outfile, content, 0666)
+}
+
+// sameFile returns whether the two paths are the same existing file.
+func sameFile(a, b string) (bool, error) {
+	ia, err := os.Stat(a)
+	if err != nil {
+		return false, err
+	}
+	ib, err := os.Stat(b)
+	if err != nil {
+		return false, err
+	}
+	return os.SameFile(ia, ib), nil
 }
 
 type Config struct {

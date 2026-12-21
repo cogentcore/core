@@ -41,42 +41,98 @@ type fontMap struct {
 	faces    map[rune]*font.Face
 	faceSets map[string]map[rune]*font.Face
 
-	// variants are the faces of variable fonts with the weight of a query
-	// (as the variable web fonts of pages, of which the FontMap gives the
-	// default instance), which are faces of their own, as the runs that
-	// are shaped with them keep them for rendering.
+	// variants are the faces of variable fonts with the weight and width
+	// (stretch) of a query (as the variable web fonts of pages, or custom
+	// fonts, of which the FontMap gives the default instance), which are
+	// faces of their own, as the runs that are shaped with them keep them
+	// for rendering.
 	variants map[faceVariant]*font.Face
 }
 
 // faceVariant is the key of a variant of a face of a variable font.
 type faceVariant struct {
-	face   *font.Face
-	weight float32
+	face    *font.Face
+	weight  float32
+	stretch float32
+	italic  bool
 }
 
-// wghtTag is the tag of the weight axis of variable fonts.
-var wghtTag = opentype.MustNewTag("wght")
+// The tags of the weight, width, italic and slant axes of variable fonts.
+var (
+	wghtTag = opentype.MustNewTag("wght")
+	wdthTag = opentype.MustNewTag("wdth")
+	italTag = opentype.MustNewTag("ital")
+	slntTag = opentype.MustNewTag("slnt")
+)
 
-// variant returns the face with the weight of the query, for a variable
-// font with a weight axis, or the face itself.
+// italicSlant is the slant of the italic (and oblique) styles of variable
+// fonts that only have a slant axis, in degrees counter-clockwise (as
+// browsers use for font-style: italic), within the range of the axis.
+const italicSlant = -14
+
+// variant returns the face with the weight, width (stretch) and italic
+// style of the query, for a variable font with those axes, or the face
+// itself. The italic style uses the italic axis of the font, or else its
+// slant axis, when the face is not italic itself (as the faces of italic
+// font files are).
 func (fm *fontMap) variant(face *font.Face) *font.Face {
-	if face == nil || !fm.hasQuery || fm.query.Aspect.Weight == 0 {
+	if face == nil || !fm.hasQuery {
 		return face
 	}
-	key := faceVariant{face, float32(fm.query.Aspect.Weight)}
+	as := fm.query.Aspect
+	stretched := as.Stretch != 0 && as.Stretch != font.StretchNormal
+	italic := as.Style != 0 && as.Style != font.StyleNormal
+	if as.Weight == 0 && !stretched && !italic {
+		return face
+	}
+	key := faceVariant{face, float32(as.Weight), float32(as.Stretch), italic}
 	if v, ok := fm.variants[key]; ok {
 		return v
 	}
-	v := font.NewFace(face.Font)
-	v.SetVariations([]font.Variation{{Tag: wghtTag, Value: key.weight}})
-	if len(v.Coords()) == 0 { // not a variable font
-		v = face
+	var vars []font.Variation
+	if as.Weight != 0 {
+		vars = append(vars, font.Variation{Tag: wghtTag, Value: key.weight})
+	}
+	if stretched { // in percent of the normal width
+		vars = append(vars, font.Variation{Tag: wdthTag, Value: 100 * key.stretch})
+	}
+	if italic {
+		vars = append(vars, italicVariations(face)...)
+	}
+	v := face
+	if len(vars) > 0 {
+		v = font.NewFace(face.Font)
+		v.SetVariations(vars)
+		if len(v.Coords()) == 0 { // not a variable font
+			v = face
+		}
 	}
 	if fm.variants == nil || len(fm.variants) >= 256 {
 		fm.variants = map[faceVariant]*font.Face{}
 	}
 	fm.variants[key] = v
 	return v
+}
+
+// italicVariations returns the variation of the italic or else the slant
+// axis of a variable font for the italic style, if the face is not italic
+// itself.
+func italicVariations(face *font.Face) []font.Variation {
+	axes := face.Font.VariationAxes()
+	if len(axes) == 0 || face.Describe().Aspect.Style != font.StyleNormal {
+		return nil
+	}
+	for _, a := range axes {
+		if a.Tag == italTag {
+			return []font.Variation{{Tag: italTag, Value: a.Maximum}}
+		}
+	}
+	for _, a := range axes {
+		if a.Tag == slntTag {
+			return []font.Variation{{Tag: slntTag, Value: max(a.Minimum, min(a.Maximum, italicSlant))}}
+		}
+	}
+	return nil
 }
 
 // ResolveFace returns the face of the rune for the query and script.
