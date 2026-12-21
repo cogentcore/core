@@ -68,3 +68,28 @@ func TestDequeCompress(t *testing.T) {
 	es.Custom(2)
 	assert.Equal(t, 2, es.Deque.Len())
 }
+
+// TestDequeWindowOrder tests that window events are returned in the order
+// in which they were sent, before the other events: a window that loses
+// the focus and gets it again ends up with it.
+func TestDequeWindowOrder(t *testing.T) {
+	var es Source
+	es.MouseMove(image.Pt(1, 1))
+	es.Window(WinFocusLost)
+	es.Window(WinFocus)
+	es.WindowResize()
+	es.Window(WinMove)
+	var got []string
+	for {
+		ev, ok := es.Deque.PollEvent()
+		if !ok {
+			break
+		}
+		if we, ok := ev.(*WindowEvent); ok && ev.Type() == Window {
+			got = append(got, we.Action.String())
+		} else {
+			got = append(got, ev.Type().String())
+		}
+	}
+	assert.Equal(t, []string{"FocusLost", "Focus", "WindowResize", "Move", "MouseMove"}, got)
+}

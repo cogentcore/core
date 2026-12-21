@@ -297,8 +297,8 @@ func TestDeque(t *testing.T) {
 
 	ev, ok := q.PollEvent()
 	assert.True(t, ok)
-	assert.Equal(t, Window, ev.Type(), "front events are last in, first out")
-	assert.Same(t, w2, q.NextEvent())
+	assert.Same(t, w2, ev, "front events are first in, first out")
+	assert.Equal(t, Window, q.NextEvent().Type())
 	assert.Same(t, k1, q.NextEvent(), "back events are first in, first out")
 	ev, _ = q.PollEvent()
 	assert.Same(t, k2, ev)
@@ -454,5 +454,5 @@ func TestSourceOther(t *testing.T) {
 	es.WindowResize()
 	es.WindowPaint()
 	es.Window(WinShow)
-	assert.Equal(t, []Types{Window, WindowPaint, WindowResize}, types(drain(es)), "window events go first")
+	assert.Equal(t, []Types{WindowResize, WindowPaint, Window}, types(drain(es)), "window events go first, in order")
 }
