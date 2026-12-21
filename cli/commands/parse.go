@@ -237,6 +237,11 @@ func runHelp(dir string, args []string) string {
 	cexec.HideConsole(c)
 	c.Dir = dir
 	c.Env = append(os.Environ(), "PAGER=cat", "MANPAGER=cat", "GIT_PAGER=cat", "MANWIDTH=100", "TERM=dumb")
+	// git help shows man pages, not the HTML pages in a web browser that
+	// Git for Windows shows by default (help.format web), for git help and
+	// git <command> --help: there is no man there, so those fail, and the
+	// help of git comes from git -h and git help -a
+	c.Env = append(c.Env, "GIT_CONFIG_COUNT=1", "GIT_CONFIG_KEY_0=help.format", "GIT_CONFIG_VALUE_0=man")
 	var out bytes.Buffer
 	c.Stdout, c.Stderr = &out, &out
 	err := c.Run()
