@@ -10,6 +10,7 @@ import (
 	osexec "os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"cogentcore.org/core/base/exec"
 	"cogentcore.org/core/base/fsx"
@@ -53,10 +54,10 @@ func installLinux(c *config.Config, p config.Platform) error {
 	if err := installLinuxDesktop(c, data, target); err != nil {
 		return err
 	}
+	icons := filepath.Join(data, "icons", "hicolor")
 	// the caches of the desktop entries (for their types of files) and of
 	// the icons, which are not needed: the icon cache is only updated if
 	// there is one, which would hide the new icons
-	icons := filepath.Join(data, "icons", "hicolor")
 	cmds := [][]string{{"update-desktop-database", filepath.Join(data, "applications")}}
 	if _, err := os.Stat(filepath.Join(icons, "icon-theme.cache")); err == nil {
 		cmds = append(cmds, []string{"gtk-update-icon-cache", "-f", "-t", icons})
@@ -122,6 +123,13 @@ func installLinuxDesktop(c *config.Config, data, exe string) error {
 		return err
 	}
 	if err := fsx.CopyFile(filepath.Join(dir, id+".svg"), "icon.svg", 0o644); err != nil {
+		return err
+	}
+	// the desktop (as GNOME Shell) only looks for new icons once the time of
+	// the directory of the icon theme changes, which adding files to its
+	// existing directories of sizes does not do
+	now := time.Now()
+	if err := os.Chtimes(icons, now, now); err != nil {
 		return err
 	}
 
