@@ -28,6 +28,8 @@ An app that is used from its icon in the tray can keep running when its window i
 b.NewWindow().SetHideOnClose(true).RunMain()
 ```
 
+On Linux and Windows, the close button in the top bar of the app then hides the window, but closing it from the system, as with Quit in the dock, Close window in the taskbar, or `Alt+F4`, still closes it.
+
 It can also have no icon in the taskbar (on Windows and Linux with X11) or the dock (on macOS, where the app then has no menu bar), with [[doc:system.App.SetShowInTaskbar]]:
 
 ```go

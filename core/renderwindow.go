@@ -186,7 +186,7 @@ func newRenderWindow(name, title string, opts *system.NewWindowOptions) *renderW
 	w.SystemWindow.SetCloseReqFunc(func(win system.Window) {
 		rc := w.renderContext()
 		rc.Lock()
-		if w.hidesOnClose() && !system.TheApp.IsQuitting() {
+		if w.hidesOnClose() && !system.TheApp.IsQuitting() && !systemCloses(win) {
 			rc.Unlock()
 			if TheApp.SystemPlatform() == system.MacOS {
 				win.Hide()
@@ -211,6 +211,16 @@ func newRenderWindow(name, title string, opts *system.NewWindowOptions) *renderW
 		win.Close()
 	})
 	return w
+}
+
+// systemCloses returns whether the close request of the given window is one
+// from the system that closes it even with [Stage.HideOnClose]: that of a
+// borderless window, whose own close button is that of the app, so that it is
+// from the taskbar, dock or keys of the system. The Quit of an app in the
+// GNOME dock only asks its windows to close, for example. On macOS, the
+// system quits the app itself.
+func systemCloses(win system.Window) bool {
+	return win.IsSystemCloseReq() && win.Is(system.Borderless) && TheApp.SystemPlatform() != system.MacOS
 }
 
 // hidesOnClose returns whether the window is hidden instead of closed

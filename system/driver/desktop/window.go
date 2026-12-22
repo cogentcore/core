@@ -792,7 +792,7 @@ func (w *Window) FbResized(gw *glfw.Window, width, height int) {
 }
 
 func (w *Window) OnCloseReq(gw *glfw.Window) {
-	go w.CloseReq()
+	go w.SystemCloseReq()
 }
 
 func (w *Window) Focused(gw *glfw.Window, focused bool) {

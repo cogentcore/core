@@ -47,6 +47,10 @@ type Window[A system.App] struct {
 	// for platforms whose [system.Window.IsClosed] uses it.
 	closed atomic.Bool
 
+	// systemCloseReq is whether the close request that is being handled is
+	// from the system (see [Window.SystemCloseReq]).
+	systemCloseReq atomic.Bool
+
 	// CloseReqFunc is the function to call on a close request
 	CloseReqFunc func(win system.Window)
 
@@ -295,6 +299,18 @@ func (w *Window[A]) CloseReq() {
 	} else {
 		w.This.Close()
 	}
+}
+
+// SystemCloseReq handles a close request from the system, for which
+// [Window.IsSystemCloseReq] returns true.
+func (w *Window[A]) SystemCloseReq() {
+	w.systemCloseReq.Store(true)
+	defer w.systemCloseReq.Store(false)
+	w.This.CloseReq()
+}
+
+func (w *Window[A]) IsSystemCloseReq() bool {
+	return w.systemCloseReq.Load()
 }
 
 func (w *Window[A]) CloseClean() {

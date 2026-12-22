@@ -195,7 +195,10 @@ type Stage struct { //types:add -setters
 	// keeps it as it is instead, hidden on macOS until the app's dock icon
 	// is clicked, and minimized on other desktop platforms, so that the app
 	// stays open, as for the main window of an app such as a mail client.
-	// The window is closed when the app quits.
+	// The window is closed when the app quits, and, on other platforms than
+	// macOS, when the system asks a [Stage.Borderless] window to close, as
+	// with Quit in the Linux dock, Close window in the Windows taskbar, or
+	// Alt+F4.
 	HideOnClose bool
 
 	// Timeout, if greater than 0, results in a popup stages disappearing

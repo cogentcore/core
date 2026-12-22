@@ -182,6 +182,12 @@ type Window interface {
 	// Close.
 	CloseReq()
 
+	// IsSystemCloseReq returns whether the close request that is being
+	// handled, in the function set by SetCloseReqFunc, is from the system
+	// (its close button, taskbar, dock, or keys), instead of a call to
+	// CloseReq.
+	IsSystemCloseReq() bool
+
 	// CloseClean calls the function setup in SetCloseCleanFunc and does other
 	// window cleanup -- called on way to closing.
 	CloseClean()
