@@ -53,6 +53,10 @@ type Window struct {
 	restorePos    image.Point
 	restoreSize   image.Point
 
+	// shadow is whether the window has the shadow of the system, if it is a
+	// [system.Borderless] one (see [Window.updateShadow]).
+	shadow atomic.Bool
+
 	// openSize is the size in window manager units that a window that was
 	// opened maximized on Wayland gets when it is first restored, or 0
 	// (see [Window.restoreOpenSize]). It is only used on the main thread.
@@ -730,7 +734,6 @@ func (w *Window) WinResized(gw *glfw.Window, width, height int) {
 		if ScreenDebug {
 			log.Printf("desktop.Window.WinResized: %v: %v (was: %v)\n", w.Nm, image.Pt(width, height), w.Size())
 		}
-		w.updateMaximized()
 		w.updateGeometry()
 	}()
 }
@@ -822,6 +825,26 @@ func (w *Window) updateCorners(wsz, fbsz image.Point) {
 	w.Draw.SetTopCorners(radius)
 }
 
+// updateShadow sets whether a [system.Borderless] window has the shadow of
+// the system, on platforms where that is set for it (see [Window.setShadow]):
+// not if it is maximized or fullscreen.
+func (w *Window) updateShadow() {
+	on := !w.Is(system.Maximized) && !w.Is(system.Fullscreen)
+	if !w.Is(system.Borderless) || w.shadow.Swap(on) == on {
+		return
+	}
+	set := func() {
+		if w.Glw != nil { // (closed by the time it runs on main)
+			w.setShadow(on)
+		}
+	}
+	if onMainThread() {
+		set()
+	} else {
+		w.App.RunOnMain(set)
+	}
+}
+
 func (w *Window) updateMaximized() {
 	if w.ownMaximize() {
 		w.Flgs.SetFlag(w.borderlessMax, system.Maximized)
@@ -836,6 +859,10 @@ func (w *Window) updateGeometry() {
 	w.Mu.Unlock()
 	sc := w.Screen() // gets parameters
 	w.Mu.Lock()
+	if w.Glw == nil { // closed since the resize that this is for
+		w.Mu.Unlock()
+		return
+	}
 	w.updateMaximized()
 	var wsz image.Point
 	wsz.X, wsz.Y = w.Glw.GetSize()
@@ -848,9 +875,10 @@ func (w *Window) updateGeometry() {
 	w.GeomMu.Unlock()
 	w.PhysDPI = sc.PhysicalDPI
 	newsc := w.ScreenWindow // read under Mu: Screen sets it on other goroutines
-	w.Mu.Unlock()
 	w.updateCorners(wsz, fbsz)
 	w.Draw.System.Renderer.SetSize(fbsz)
+	w.Mu.Unlock()
+	w.updateShadow()
 	if cursc != newsc {
 		if ScreenDebug {
 			log.Printf("desktop.Window.updateGeometry: %v: got new screen: %v (was: %v)\n", w.Nm, newsc, cursc)

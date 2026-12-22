@@ -23,3 +23,6 @@ const borderlessDecorated = true
 func (w *Window) setBorderlessStyle() {
 	C.setFullSizeContent(w.Glw.GetCocoaWindow())
 }
+
+// setShadow does nothing here, where the system has the shadow.
+func (w *Window) setShadow(on bool) {}
