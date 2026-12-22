@@ -8,6 +8,12 @@
 // using [fyne.io/systray]. Elsewhere it does nothing. It is a separate
 // package so that apps that do not use it do not include it.
 //
+// The icon may not be visible: macOS hides the icons that do not fit in the
+// menu bar, as those behind the notch of a laptop, of which a new one is
+// the first; Windows puts new icons in the overflow menu of the taskbar; and
+// GNOME only shows icons with the AppIndicator extension, which Ubuntu has.
+// So an app should have another way to show its window.
+//
 // An app that is used from its icon in the tray can stay running when its
 // window is closed, with [core.Stage.HideOnClose], show it again with
 // [core.Scene.Show], and have no icon in the taskbar or dock, with
@@ -37,7 +43,8 @@ type Tray struct {
 	// macOS, an icon with one color, as the standard icons, is used as a
 	// template image, which the menu bar colors for its light or dark
 	// appearance (see [Tray.Template]). Elsewhere, it is drawn in the
-	// color of the text of the system theme (light or dark).
+	// color of the text of the system theme (light or dark), and in white
+	// on GNOME, whose top bar is always dark.
 	Icon icons.Icon
 
 	// Template is whether the icon has one color, so that it is drawn in

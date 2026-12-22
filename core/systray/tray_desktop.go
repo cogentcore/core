@@ -11,7 +11,9 @@ import (
 	"encoding/binary"
 	"image/color"
 	"image/png"
+	"os"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 
@@ -164,7 +166,7 @@ func (t *Tray) setIcon() {
 	fill := color.RGBA{66, 133, 244, 255} // Google Blue, as for the app icon
 	if t.Template {
 		fill = color.RGBA{0, 0, 0, 255}
-		if runtime.GOOS != "darwin" && system.TheApp.IsDark() {
+		if whiteIcon(runtime.GOOS, os.Getenv("XDG_CURRENT_DESKTOP"), system.TheApp.IsDark()) {
 			fill = color.RGBA{255, 255, 255, 255}
 		}
 	}
@@ -185,6 +187,22 @@ func (t *Tray) setIcon() {
 	} else {
 		fsystray.SetIcon(data)
 	}
+}
+
+// whiteIcon returns whether an icon with one color is drawn in white
+// instead of black, on the given operating system and desktop (the value of
+// XDG_CURRENT_DESKTOP), with a dark or light system theme. The top bar of
+// GNOME is dark with a light theme too, and macOS colors the icon itself.
+func whiteIcon(goos, desktop string, dark bool) bool {
+	switch goos {
+	case "darwin":
+		return false
+	case "linux":
+		if slices.Contains(strings.Split(desktop, ":"), "GNOME") {
+			return true
+		}
+	}
+	return dark
 }
 
 // icoFromPNG returns an ICO file with the given PNG image of the given

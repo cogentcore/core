@@ -25,7 +25,8 @@ import (
 func main() {
 	b := core.NewBody("Systray")
 	count := 0
-	text := core.NewText(b).SetText("Use the icon in the system tray to show and hide this window.")
+	text := core.NewText(b).SetText("Use the menu of the bell icon in the system tray to show and hide this window.")
+	core.NewText(b).SetText(whereText())
 	core.NewButton(b).SetText("Hide").OnClick(func(e events.Event) {
 		b.Scene.Hide()
 	})
@@ -70,4 +71,17 @@ func main() {
 
 	// closing the window hides it, and the app stays in the tray
 	b.NewWindow().SetHideOnClose(true).RunMain()
+}
+
+// whereText returns where the icon is on this platform.
+func whereText() string {
+	switch core.TheApp.Platform() {
+	case system.MacOS:
+		return "The icon is on the right side of the menu bar at the top of the screen, to the left of the other icons. If there are many, it is hidden behind the notch: quit another app that has one to see it."
+	case system.Windows:
+		return "The icon is at the right end of the taskbar, or in the menu of the arrow there."
+	case system.Linux:
+		return "The icon is at the right end of the top bar or panel. GNOME needs the AppIndicator extension, which Ubuntu has."
+	}
+	return "There is no system tray on this platform."
 }
