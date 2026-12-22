@@ -1,7 +1,7 @@
 // search.js searches the text of the pages of a Cogent Core content website,
 // for content.js, which loads it, with the index in search.json, when the
-// page search is first used. It searches in the same way as the pagesearch
-// package (content/pagesearch), which makes the index and is documented there;
+// page search is first used. It searches in the same way as the textindex
+// package (text/textindex), which makes the index and is documented there;
 // a change to either must also be made to the other. It does not match the case.
 
 (function () {
@@ -9,26 +9,46 @@
 
   const wordRE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|(?:(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])[\p{L}\p{N}_])(?:(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])[\p{L}\p{N}\p{M}_])*/gu;
 
-  // words returns the words of the given text, with their ranges.
-  function words(text) {
-    const ws = [];
-    for (const m of text.matchAll(wordRE)) {
-      const word = m[0].toLowerCase();
-      const last = ws[ws.length - 1];
-      if (word === "s" && last && /^['\u2019]$/.test(text.slice(last.end, m.index))) {
-        continue;
+  // splitWords returns the words of the given text, with their ranges.
+  function splitWords(text) {
+    return Array.from(text.matchAll(wordRE), (m) =>
+      ({ word: m[0].toLowerCase(), start: m.index, end: m.index + m[0].length }));
+  }
+
+  // languageFor returns the rules of the language with the given tag, as
+  // LanguageFor of the textindex package does, for the languages below.
+  function languageFor(tag) {
+    let rules = {};
+    for (let t = (tag || "").toLowerCase().replaceAll("_", "-"); t; t = t.slice(0, Math.max(t.lastIndexOf("-"), 0))) {
+      if (Object.hasOwn(languages, t)) {
+        rules = languages[t];
+        break;
       }
-      ws.push({ word, start: m.index, end: m.index + m[0].length });
+    }
+    const lang = { words: splitWords, stem: (w) => w, stopWords: new Set(), ...rules };
+    lang.term = (w) => (lang.stopWords.has(w) ? "" : lang.stem(w));
+    return lang;
+  }
+
+  ////////  English
+
+  const englishStopWords = new Set([..."abcdefghijklmnopqrstuvwxyz0123456789_",
+    ..."a an and are as at be but by for if in into is it its no not of on or".split(" "),
+    ..."such that the their then there these they this to was will with".split(" ")]);
+
+  // englishWords returns the words of the given text, without a possessive 's.
+  function englishWords(text) {
+    const ws = [];
+    for (const w of splitWords(text)) {
+      const last = ws[ws.length - 1];
+      if (w.word !== "s" || !last || !/^['\u2019]$/.test(text.slice(last.end, w.start))) {
+        ws.push(w);
+      }
     }
     return ws;
   }
 
-  const stopWords = new Set(("a an and are as at be but by for if in into is it its no not of on or " +
-    "such that the their then there these they this to was will with").split(" "));
-
-  const term = (w) => (stopWords.has(w) || (w.length === 1 && w < "\x80") ? "" : stem(w));
-
-  ////////  Stemming, with the Porter algorithm
+  // Stemming, with the Porter algorithm:
 
   function isConsonant(w, i) {
     const c = w[i];
@@ -81,7 +101,7 @@
     return w;
   }
 
-  function stem(w) {
+  function stemEnglish(w) {
     if (!/^[a-z]{3,}$/.test(w)) {
       return w;
     }
@@ -135,13 +155,15 @@
     return w;
   }
 
+  const languages = { en: { words: englishWords, stem: stemEnglish, stopWords: englishStopWords } };
+
   ////////  Queries
 
-  function parseQuery(search) {
+  function parseQuery(lang, search) {
     const q = { terms: [], phrases: [], exclude: [], openWord: "" };
     const add = (s, phrase, not, last) => {
-      const ws = words(s);
-      const stems = ws.map((w) => stem(w.word));
+      const ws = lang.words(s);
+      const stems = ws.map((w) => lang.stem(w.word));
       if (ws.length === 0) {
         return;
       }
@@ -156,7 +178,7 @@
         }
       }
       ws.forEach((w, i) => {
-        const t = term(w.word);
+        const t = lang.term(w.word);
         if (t) {
           q.terms.push({ term: t, word: w.word, prefix: last && i === ws.length - 1 });
         }
@@ -236,13 +258,13 @@
     });
   }
 
-  function matchPhrases(ix, section, q) {
+  function matchPhrases(ix, lang, section, q) {
     if (q.phrases.length === 0 && q.exclude.length === 0) {
       return true;
     }
     const sec = ix.Sections[section];
-    const texts = [sec.Text, sec.Heading || "", ix.Pages[sec.Page].Name].map(
-      (s) => words(s).map((w) => stem(w.word)));
+    const texts = [sec.Text, sec.Heading || "", ix.Docs[sec.Doc].Name].map(
+      (s) => lang.words(s).map((w) => lang.stem(w.word)));
     const has = (phrase, prefix) => {
       const n = phrase.length - 1;
       return texts.some((stems) => stems.some((_, i) => i + n < stems.length &&
@@ -253,13 +275,14 @@
       !q.exclude.some((p) => has(p, ""));
   }
 
-  const maxPageSections = 3;
+  const maxDocSections = 3;
 
   // search returns the sections of the given index that match the given
   // search, the best first, up to the given maximum number, each as
-  // { page, section, score, snippet }, with the snippet as HTML.
+  // { doc, section, score, snippet }, with the snippet as HTML.
   function search(ix, text, limit) {
-    const q = parseQuery(text);
+    const lang = (ix.lang ||= languageFor(ix.Language));
+    const q = parseQuery(lang, text);
     q.terms = q.terms.slice(0, 64);
     const n = ix.Sections.length;
     if (q.terms.length === 0 || n === 0) {
@@ -274,7 +297,7 @@
 
     const scores = new Map();
     const found = new Map(); // the number of the words in each section
-    const pageFound = new Map(); // the words in each page
+    const docFound = new Map(); // the words in each document
     const shown = new Set();
     q.terms.forEach((qt, qi) => {
       const best = new Map();
@@ -289,44 +312,44 @@
       for (const [si, s] of best) {
         scores.set(si, (scores.get(si) || 0) + s);
         found.set(si, (found.get(si) || 0) + 1);
-        const page = ix.Sections[si].Page;
-        if (!pageFound.has(page)) {
-          pageFound.set(page, new Set());
+        const doc = ix.Sections[si].Doc;
+        if (!docFound.has(doc)) {
+          docFound.set(doc, new Set());
         }
-        pageFound.get(page).add(qi);
+        docFound.get(doc).add(qi);
       }
     });
     const all = q.terms.length;
     const hasAll = new Set();
     for (const [si, f] of found) {
       if (f === all) {
-        hasAll.add(ix.Sections[si].Page);
+        hasAll.add(ix.Sections[si].Doc);
       }
     }
 
     const hits = [];
     for (const [si, s] of scores) {
-      const page = ix.Sections[si].Page;
-      if (pageFound.get(page).size !== all || (hasAll.has(page) && found.get(si) !== all) || !matchPhrases(ix, si, q)) {
+      const doc = ix.Sections[si].Doc;
+      if (docFound.get(doc).size !== all || (hasAll.has(doc) && found.get(si) !== all) || !matchPhrases(ix, lang, si, q)) {
         continue;
       }
-      hits.push({ section: si, score: hasAll.has(page) ? s : s / 2 });
+      hits.push({ section: si, score: hasAll.has(doc) ? s : s / 2 });
     }
     hits.sort((a, b) => b.score - a.score || a.section - b.section);
 
     const res = [];
-    const pageHits = new Map();
+    const docHits = new Map();
     for (const h of hits) {
       if (res.length >= limit) {
         break;
       }
       const sec = ix.Sections[h.section];
-      const n = pageHits.get(sec.Page) || 0;
-      if (n >= maxPageSections || (n > 0 && !hasAll.has(sec.Page))) {
+      const n = docHits.get(sec.Doc) || 0;
+      if (n >= maxDocSections || (n > 0 && !hasAll.has(sec.Doc))) {
         continue;
       }
-      pageHits.set(sec.Page, n + 1);
-      res.push({ page: ix.Pages[sec.Page], section: sec, score: h.score, snippet: snippet(sec.Text, shown) });
+      docHits.set(sec.Doc, n + 1);
+      res.push({ doc: ix.Docs[sec.Doc], section: sec, score: h.score, snippet: snippet(lang, sec.Text, shown) });
     }
     return res;
   }
@@ -339,10 +362,10 @@
   const snippetSize = 180;
   const snippetBefore = 50;
 
-  function snippet(text, terms) {
-    const ws = words(text);
+  function snippet(lang, text, terms) {
+    const ws = lang.words(text);
     const matches = ws.filter((w) => {
-      w.term = term(w.word);
+      w.term = lang.term(w.word);
       return w.term && terms.has(w.term);
     });
     let start = 0;
@@ -377,5 +400,5 @@
     return html + (end < text.length ? "…" : "");
   }
 
-  globalThis.ccSearch = { search, stem, words };
+  globalThis.ccSearch = { search, languageFor };
 })();

@@ -25,7 +25,6 @@ import (
 	"cogentcore.org/core/base/iox/jsonx"
 	"cogentcore.org/core/cmd/config"
 	"cogentcore.org/core/content/bcontent"
-	"cogentcore.org/core/content/pagesearch"
 	strip "github.com/grokify/html-strip-tags-go"
 )
 
@@ -165,7 +164,7 @@ func makeContentSite(c *config.Config, site *bcontent.Site, wasm bool, indexPage
 		if err != nil {
 			return err
 		}
-		err = os.WriteFile(filepath.Join(odir, pagesearch.Filename), b, 0666)
+		err = os.WriteFile(filepath.Join(odir, bcontent.SearchFilename), b, 0666)
 		if err != nil {
 			return err
 		}

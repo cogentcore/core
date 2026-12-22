@@ -26,7 +26,6 @@ import (
 	"cogentcore.org/core/base/fsx"
 	"cogentcore.org/core/base/strcase"
 	"cogentcore.org/core/content/bcontent"
-	"cogentcore.org/core/content/pagesearch"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
@@ -38,6 +37,7 @@ import (
 	"cogentcore.org/core/system"
 	"cogentcore.org/core/text/csl"
 	"cogentcore.org/core/text/paginate"
+	"cogentcore.org/core/text/textindex"
 	"cogentcore.org/core/tree"
 )
 
@@ -153,7 +153,7 @@ type Content struct {
 
 	// loadSearch returns the full-text search index of the pages, and
 	// is nil before it is first needed (see [Content.searchLoader]).
-	loadSearch func() *pagesearch.Index
+	loadSearch func() *textindex.Index
 
 	// find is the state of finding text in the pages.
 	find finder

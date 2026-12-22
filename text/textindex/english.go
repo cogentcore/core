@@ -2,16 +2,50 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-package pagesearch
+package textindex
 
 import "strings"
 
-// Stem returns the stem of the given English word, in lower case, with the
+func init() {
+	AddLanguage(&Language{Tag: "en", Stem: stemEnglish, StopWords: englishStopWords(), Words: englishWords})
+}
+
+// englishStopWords returns the common English words that are not indexed,
+// with the single letters and digits.
+func englishStopWords() map[string]bool {
+	m := map[string]bool{}
+	for w := range strings.FieldsSeq("a an and are as at be but by for if in into is it its no not of on or " +
+		"such that the their then there these they this to was will with") {
+		m[w] = true
+	}
+	for _, c := range "abcdefghijklmnopqrstuvwxyz0123456789_" {
+		m[string(c)] = true
+	}
+	return m
+}
+
+// englishWords returns the [SplitWords] of the given text,
+// without a possessive 's.
+func englishWords(text string) []Word {
+	ws := SplitWords(text)
+	res := ws[:0]
+	for _, w := range ws {
+		if w.Word == "s" && len(res) > 0 {
+			if between := text[res[len(res)-1].End:w.Start]; between == "'" || between == "\u2019" {
+				continue
+			}
+		}
+		res = append(res, w)
+	}
+	return res
+}
+
+// stemEnglish returns the stem of the given English word, in lower case, with the
 // Porter stemming algorithm (M. F. Porter, 1980, An algorithm for suffix
 // stripping), so that different forms of a word are the same term, as connect
 // for connected and connection. Words of one or two letters, and words with
 // other than ASCII letters, are not changed.
-func Stem(w string) string {
+func stemEnglish(w string) string {
 	if len(w) <= 2 {
 		return w
 	}

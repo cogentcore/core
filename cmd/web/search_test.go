@@ -13,28 +13,36 @@ import (
 	"strings"
 	"testing"
 
-	"cogentcore.org/core/content/pagesearch"
+	"cogentcore.org/core/text/textindex"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 // searchRunJS runs the search.js file given by its first argument, prints
-// the stems of all of the words of the texts in the index, and then the
+// the terms of the texts in the index, and then the
 // results of the searches.
 const searchRunJS = `
 const fs = require("fs");
 const [index, searches] = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 (0, eval)(fs.readFileSync(process.argv[3], "utf8"));
 const s = globalThis.ccSearch;
+const lang = s.languageFor(index.Language);
 console.log(JSON.stringify({
-  Stems: index.Sections.map((sec) => s.words(sec.Text).map((w) => s.stem(w.word)).join(" ")),
+  Terms: index.Sections.map((sec) => lang.words(sec.Text).map((w) => lang.term(w.word)).filter((t) => t).join(" ")),
   Results: searches.map((q) => s.search(index, q, 20).map((r) =>
-    ({ URL: r.page.URL, ID: r.section.ID || "", Score: r.score, Snippet: r.snippet }))),
+    ({ URL: r.doc.URL, ID: r.section.ID || "", Score: r.score, Snippet: r.snippet }))),
 }));`
 
 // TestSearchJS tests that search.js finds the same results in the docs of
-// Cogent Core as the pagesearch package.
+// Cogent Core as the textindex package, with the rules of
+// English, and with those of a language that has none.
 func TestSearchJS(t *testing.T) {
+	for _, language := range []string{"en-US", "xx"} {
+		t.Run(language, func(t *testing.T) { testSearchJS(t, language) })
+	}
+}
+
+func testSearchJS(t *testing.T, language string) {
 	js, err := exec.LookPath("node")
 	if err != nil {
 		js, err = exec.LookPath("bun")
@@ -48,22 +56,22 @@ func TestSearchJS(t *testing.T) {
 	files, err := filepath.Glob("../../docs/content/*.md")
 	require.NoError(t, err)
 	require.NotEmpty(t, files)
-	ix := pagesearch.NewIndex()
+	ix := textindex.NewIndex(language)
 	for _, f := range files {
 		b, err := os.ReadFile(f)
 		require.NoError(t, err)
-		var secs []pagesearch.Section
+		var secs []textindex.Section
 		for i, s := range strings.Split(string(b), "\n## ") {
 			head, text, _ := strings.Cut(s, "\n")
 			if i == 0 {
 				head, text = "", s
 			}
-			secs = append(secs, pagesearch.Section{Heading: head, ID: head, Text: text})
+			secs = append(secs, textindex.Section{Heading: head, ID: head, Text: text})
 		}
 		name := strings.TrimSuffix(filepath.Base(f), ".md")
-		ix.AddPage(name, name, secs)
+		ix.AddDoc(name, name, secs)
 	}
-	ix.AddPage("Unicode", "unicode", []pagesearch.Section{{Text: "naïve Schrödinger’s ÉCOLE 漢字かな x² don't <b>&\"' " + strings.Repeat("é", 300)}})
+	ix.AddDoc("Unicode", "unicode", []textindex.Section{{Text: "naïve Schrödinger’s ÉCOLE 漢字かな x² don't <b>&\"' " + strings.Repeat("é", 300)}})
 	ix.Finish()
 
 	searches := []string{"button", "butt", "button ", "configuri", "running", "text field style", "the", "", "a b", "icon button color",
@@ -86,22 +94,19 @@ func TestSearchJS(t *testing.T) {
 		Score            float64
 	}
 	var got struct {
-		Stems   []string
+		Terms   []string
 		Results [][]result
 	}
 	require.NoError(t, json.Unmarshal(out, &got))
 	n := 0
 	for i, s := range ix.Sections {
-		var want []string
-		for _, w := range pagesearch.Words(s.Text) {
-			want = append(want, pagesearch.Stem(w))
-		}
-		assert.Equal(t, strings.Join(want, " "), got.Stems[i])
+		want := textindex.LanguageFor(language).Terms(s.Text)
+		assert.Equal(t, strings.Join(want, " "), got.Terms[i])
 	}
 	for i, s := range searches {
 		want := []result{}
 		for _, r := range ix.Search(s, 20, false) {
-			want = append(want, result{r.Page.URL, r.Section.ID, r.Snippet, r.Score})
+			want = append(want, result{r.Doc.URL, r.Section.ID, r.Snippet, r.Score})
 		}
 		require.Len(t, got.Results[i], len(want), s)
 		for j, w := range want {

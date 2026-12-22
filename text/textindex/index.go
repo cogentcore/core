@@ -2,13 +2,15 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-// Package pagesearch provides a full-text search index of the pages of a
-// website or app made with the content package, by the sections of the pages.
-// The index is compact when encoded as JSON, and fast to load, for the web,
-// where it is downloaded when it is first needed. The search.js file of
-// the web package of the core build tool searches the same index in the same
-// way, for pages without the app.
-package pagesearch
+// Package textindex provides a full-text search index of a set of documents,
+// by their sections, such as the pages of a website. The words are found in any
+// of their forms, by the rules of the [Language] of the index. It is made at
+// once, in memory, and is compact when encoded as JSON, and fast to load, for
+// the web, where it can be downloaded when it is first needed.
+//
+// The search.js file of the web package of the core build tool searches
+// the same index in the same way, for web pages without an app.
+package textindex
 
 import (
 	"cmp"
@@ -18,22 +20,22 @@ import (
 	"strings"
 )
 
-// Filename is the name of the JSON file of the [Index] of a website,
-// in its root directory.
-const Filename = "search.json"
-
-// Index is a full-text search index of the sections of pages. Make it with
-// [NewIndex] and [Index.AddPage], and call [Index.Finish] before it is
+// Index is a full-text search index of the sections of documents. Make it with
+// [NewIndex] and [Index.AddDoc], and call [Index.Finish] before it is
 // searched or saved.
 type Index struct {
 
-	// Pages are the pages.
-	Pages []Page
+	// Language is the language of the documents, as a BCP 47 language tag
+	// (such as "en" or "pt-BR"; see [LanguageFor]).
+	Language string
 
-	// Sections are the sections of the pages, in order.
+	// Docs are the documents.
+	Docs []Doc
+
+	// Sections are the sections of the documents, in order.
 	Sections []Section
 
-	// Terms are all of the terms in the sections (see [Terms]), sorted.
+	// Terms are all of the terms in the sections (see [Language.Terms]), sorted.
 	Terms []string
 
 	// Postings have the sections that each of the [Index.Terms] is in: their
@@ -47,29 +49,32 @@ type Index struct {
 
 	// meanLen is the mean of [Section.Len].
 	meanLen float64
+
+	// language is the rules for the Language (see [Index.lang]).
+	language *Language
 }
 
-// Page is a page in an [Index].
-type Page struct {
+// Doc is a document in an [Index].
+type Doc struct {
 
-	// Name is the name of the page.
+	// Name is the name of the document.
 	Name string
 
-	// URL is the URL of the page, relative to the root of the website.
+	// URL is the URL or path of the document, which identifies it.
 	URL string
 }
 
-// Section is a section of a page in an [Index]: a heading and the text up
-// to the next one, or the text before the first heading.
+// Section is a section of a document in an [Index]: a heading and the text
+// up to the next one, or the text before the first heading.
 type Section struct {
 
-	// Page is the index of the page in [Index.Pages].
-	Page int
+	// Doc is the index of the document in [Index.Docs].
+	Doc int
 
-	// Heading is the text of the heading, or "" for the start of the page.
+	// Heading is the text of the heading, or "" for the start of the document.
 	Heading string `json:",omitempty"`
 
-	// ID is the HTML id of the heading.
+	// ID identifies the heading in the document, as its HTML id does.
 	ID string `json:",omitempty"`
 
 	// Text is the text of the section, without its heading.
@@ -84,53 +89,62 @@ type posting struct {
 	section, weight int
 }
 
-// The weights of the terms in the names of pages and in headings,
+// The weights of the terms in the names of documents and in headings,
 // relative to those in text.
 const (
-	// nameWeight is that of the name of the page in its first section.
+	// nameWeight is that of the name of the document in its first section.
 	nameWeight = 12
 
-	// pageWeight is that of the name of the page in its other sections,
+	// docWeight is that of the name of the document in its other sections,
 	// so that they are found by it with words that are in them.
-	pageWeight = 2
+	docWeight = 2
 
 	// headingWeight is that of the heading of a section.
 	headingWeight = 6
 )
 
-// NewIndex returns a new empty index.
-func NewIndex() *Index {
-	return &Index{postings: map[string][]posting{}}
+// NewIndex returns a new empty index for documents in the given
+// language (see [Index.Language]).
+func NewIndex(language string) *Index {
+	return &Index{Language: language, postings: map[string][]posting{}}
 }
 
-// AddPage adds the page with the given name and URL, and the given
-// sections, of which the [Section.Page] and [Section.Len] are set here
-// (see [HTMLSections]).
-func (ix *Index) AddPage(name, url string, sections []Section) {
-	page := len(ix.Pages)
-	ix.Pages = append(ix.Pages, Page{Name: name, URL: url})
+// lang returns the rules for the [Index.Language].
+func (ix *Index) lang() *Language {
+	if ix.language == nil {
+		ix.language = LanguageFor(ix.Language)
+	}
+	return ix.language
+}
+
+// AddDoc adds the document with the given name and URL, and the given
+// sections, of which the [Section.Doc] and [Section.Len] are set here.
+func (ix *Index) AddDoc(name, url string, sections []Section) {
+	lang := ix.lang()
+	doc := len(ix.Docs)
+	ix.Docs = append(ix.Docs, Doc{Name: name, URL: url})
 	if len(sections) == 0 || sections[0].Heading != "" {
-		sections = append([]Section{{}}, sections...) // the page is found by its name
+		sections = append([]Section{{}}, sections...) // the document is found by its name
 	}
 	for i, sec := range sections {
 		weights := map[string]int{}
-		for _, t := range Terms(sec.Text) {
+		for _, t := range lang.Terms(sec.Text) {
 			weights[t]++
 			sec.Len++
 		}
-		for _, t := range Terms(sec.Heading) {
+		for _, t := range lang.Terms(sec.Heading) {
 			weights[t] += headingWeight
 			sec.Len++
 		}
-		nw := pageWeight
+		nw := docWeight
 		if i == 0 {
 			nw = nameWeight
 		}
-		for _, t := range Terms(name) {
+		for _, t := range lang.Terms(name) {
 			weights[t] += nw
 			sec.Len++
 		}
-		sec.Page = page
+		sec.Doc = doc
 		for t, w := range weights {
 			ix.postings[t] = append(ix.postings[t], posting{len(ix.Sections), w})
 		}
@@ -138,7 +152,7 @@ func (ix *Index) AddPage(name, url string, sections []Section) {
 	}
 }
 
-// Finish makes the terms of the index from the pages that were added.
+// Finish makes the terms of the index from the documents that were added.
 func (ix *Index) Finish() {
 	ix.Terms = make([]string, 0, len(ix.postings))
 	for t := range ix.postings {
@@ -189,8 +203,8 @@ func decodePostings(s string) []posting {
 // Result is a section found by [Index.Search].
 type Result struct {
 
-	// Page is the page of the section.
-	Page *Page
+	// Doc is the document of the section.
+	Doc *Doc
 
 	// Section is the section.
 	Section *Section
@@ -203,20 +217,20 @@ type Result struct {
 	Snippet string
 }
 
-// maxPageSections is the maximum number of sections of one page in the
-// results of a search, so that a long page does not hide the others.
-const maxPageSections = 3
+// maxDocSections is the maximum number of sections of one document in the
+// results of a search, so that a long one does not hide the others.
+const maxDocSections = 3
 
 // Search returns the sections that match the given search, the best first,
 // up to the given maximum number. All of the words of the search must be in
-// the section, or else in the page, of which the best section is then found.
+// the section, or else in the document, of which the best section is then found.
 // Words match other forms of them (running and run), and the last word, as it
 // is typed, matches the words that start with it. A "phrase in quotes" must
 // be in the section, and a word or phrase with a - before it must not be.
 // Common words, such as the, are ignored. If matchCase, words only match
 // exactly as they are written, with the same case, and must all be in the section.
 func (ix *Index) Search(search string, limit int, matchCase bool) []Result {
-	q := parseQuery(search, matchCase)
+	q := ix.lang().parseQuery(search, matchCase)
 	if len(q.terms) == 0 || len(ix.Sections) == 0 {
 		return nil
 	}
@@ -229,10 +243,10 @@ func (ix *Index) Search(search string, limit int, matchCase bool) []Result {
 	}
 
 	// The score of each section is the sum of those of the words in it. The
-	// words found in each section, and in each page, are sets of bits.
+	// words found in each section, and in each document, are sets of bits.
 	scores := map[int]float64{}
 	found := map[int]uint64{}
-	pageFound := map[int]uint64{}
+	docFound := map[int]uint64{}
 	shown := map[string]bool{} // the terms shown in the snippets
 	q.terms = q.terms[:min(len(q.terms), 64)]
 	for qi, qt := range q.terms {
@@ -251,14 +265,14 @@ func (ix *Index) Search(search string, limit int, matchCase bool) []Result {
 		for si, s := range best {
 			scores[si] += s
 			found[si] |= 1 << qi
-			pageFound[ix.Sections[si].Page] |= 1 << qi
+			docFound[ix.Sections[si].Doc] |= 1 << qi
 		}
 	}
 	all := ^uint64(0) >> (64 - len(q.terms))
-	hasAll := map[int]bool{} // the pages with a section with all of the words
+	hasAll := map[int]bool{} // the documents with a section with all of the words
 	for si, f := range found {
 		if f == all {
-			hasAll[ix.Sections[si].Page] = true
+			hasAll[ix.Sections[si].Doc] = true
 		}
 	}
 
@@ -268,11 +282,11 @@ func (ix *Index) Search(search string, limit int, matchCase bool) []Result {
 	}
 	var hits []hit
 	for si, s := range scores {
-		page := ix.Sections[si].Page
-		if pageFound[page] != all || (hasAll[page] && found[si] != all) || !ix.matchPhrases(si, q) {
+		doc := ix.Sections[si].Doc
+		if docFound[doc] != all || (hasAll[doc] && found[si] != all) || !ix.matchPhrases(si, q) {
 			continue
 		}
-		if !hasAll[page] {
+		if !hasAll[doc] {
 			s /= 2
 		}
 		hits = append(hits, hit{si, s})
@@ -282,18 +296,18 @@ func (ix *Index) Search(search string, limit int, matchCase bool) []Result {
 	})
 
 	var res []Result
-	pageHits := map[int]int{}
+	docHits := map[int]int{}
 	for _, h := range hits {
 		if len(res) >= limit {
 			break
 		}
 		sec := &ix.Sections[h.section]
-		n := pageHits[sec.Page]
-		if n >= maxPageSections || (n > 0 && !hasAll[sec.Page]) {
+		n := docHits[sec.Doc]
+		if n >= maxDocSections || (n > 0 && !hasAll[sec.Doc]) {
 			continue
 		}
-		pageHits[sec.Page]++
-		res = append(res, Result{Page: &ix.Pages[sec.Page], Section: sec, Score: h.score, Snippet: snippet(sec.Text, shown, q)})
+		docHits[sec.Doc]++
+		res = append(res, Result{Doc: &ix.Docs[sec.Doc], Section: sec, Score: h.score, Snippet: q.snippet(sec.Text, shown)})
 	}
 	return res
 }
@@ -345,7 +359,7 @@ func (ix *Index) matchPhrases(section int, q *query) bool {
 		return true
 	}
 	sec := &ix.Sections[section]
-	texts := [][]string{q.keys(sec.Text), q.keys(sec.Heading), q.keys(ix.Pages[sec.Page].Name)}
+	texts := [][]string{q.keys(sec.Text), q.keys(sec.Heading), q.keys(ix.Docs[sec.Doc].Name)}
 	// has returns whether the section has the given phrase, of which the last
 	// word can be the start of one if it is prefix, as it is typed.
 	has := func(phrase []string, prefix string) bool {

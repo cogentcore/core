@@ -2,22 +2,23 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-package pagesearch
+package content
 
 import (
 	"bytes"
 	"strings"
 
+	"cogentcore.org/core/text/textindex"
 	"golang.org/x/net/html"
 )
 
-// HTMLSections returns the sections of the page with the given HTML, for
-// [Index.AddPage]: one for the text before the first heading, if there is any,
+// htmlSections returns the sections of the page with the given HTML, for
+// [textindex.Index.AddDoc]: one for the text before the first heading, if there is any,
 // and one for each heading. The captions of images are part of the text, and
 // displayed math, scripts, and styles are not.
-func HTMLSections(b []byte) []Section {
-	var secs []Section
-	cur := Section{}
+func htmlSections(b []byte) []textindex.Section {
+	var secs []textindex.Section
+	cur := textindex.Section{}
 	var text, heading strings.Builder
 	inHeading := false
 	end := func() {
@@ -28,7 +29,7 @@ func HTMLSections(b []byte) []Section {
 		}
 		text.Reset()
 		heading.Reset()
-		cur = Section{}
+		cur = textindex.Section{}
 	}
 
 	z := html.NewTokenizer(bytes.NewReader(b))

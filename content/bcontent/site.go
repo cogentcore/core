@@ -4,7 +4,11 @@
 
 package bcontent
 
-import "cogentcore.org/core/content/pagesearch"
+import "cogentcore.org/core/text/textindex"
+
+// SearchFilename is the name of the JSON file of the search index of the
+// text of the pages of a website (see [Site.Search]), in its root directory.
+const SearchFilename = "search.json"
 
 // Site contains the data printed in JSON by a content app run with
 // the -generatehtml argument, which is then used by the core build tool
@@ -24,7 +28,7 @@ type Site struct {
 
 	// Search is the full-text search index of the pages, which is loaded
 	// when the search is first used.
-	Search *pagesearch.Index `json:",omitempty"`
+	Search *textindex.Index `json:",omitempty"`
 
 	// CSS is additional CSS needed for the pre-rendered HTML,
 	// such as the styles for code syntax highlighting.

@@ -45,7 +45,7 @@ func TestSearchIndex(t *testing.T) {
 	search := func(s string) []string {
 		var res []string
 		for _, r := range ct.searchLoader()().Search(s, 10, false) {
-			res = append(res, resultURL(&r)+" "+r.Page.Name+": "+r.Snippet)
+			res = append(res, resultURL(&r)+" "+r.Doc.Name+": "+r.Snippet)
 		}
 		return res
 	}
@@ -216,5 +216,5 @@ func TestPageSearchField(t *testing.T) {
 		b.AsyncLock()
 		tf.SetFocus()
 		b.AsyncUnlock()
-	}, keys("wid"))
+	}, keys("w"), keys("i"), keys("d")) // one at a time, as each moves the list of matches
 }

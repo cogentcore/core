@@ -10,7 +10,6 @@ import (
 
 	"cogentcore.org/core/base/strcase"
 	"cogentcore.org/core/content/bcontent"
-	"cogentcore.org/core/content/pagesearch"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
@@ -19,6 +18,7 @@ import (
 	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/text/textcore"
+	"cogentcore.org/core/text/textindex"
 	"cogentcore.org/core/text/textpos"
 	"cogentcore.org/core/tree"
 )
@@ -34,7 +34,7 @@ type finder struct {
 	open bool
 
 	// index is the search index, which is nil while it is loaded.
-	index *pagesearch.Index
+	index *textindex.Index
 
 	// items are the results, which are shown in the table.
 	items []*findItem
@@ -73,7 +73,7 @@ type findItem struct {
 
 // OpenFind shows the panel for finding text in all of the pages, in place of
 // the table of contents and the categories. It lists the sections with
-// the words in them (see [pagesearch.Index.Search]) under their pages and
+// the words in them (see [textindex.Index.Search]) under their pages and
 // categories, as the words are typed. Selecting one opens it, with the
 // words highlighted in the page. The search index is loaded when the panel
 // is first opened.
@@ -241,13 +241,13 @@ func (ct *Content) updateFind() {
 
 // findItems returns the tree of the given results: their pages and
 // categories are in the order of their best results.
-func (ct *Content) findItems(results []pagesearch.Result) []*findItem {
+func (ct *Content) findItems(results []textindex.Result) []*findItem {
 	var items []*findItem
 	categories := map[string]*findItem{}
 	pages := map[*bcontent.Page]*findItem{}
 	for i := range results {
 		r := &results[i]
-		pg := ct.pagesByURL[r.Page.URL]
+		pg := ct.pagesByURL[r.Doc.URL]
 		if pg == nil {
 			continue
 		}
@@ -292,11 +292,11 @@ func (ct *Content) highlightFound(scroll bool) {
 	if ct.find.open {
 		search = core.LastSearch
 	}
-	matches := func(text []rune) []pagesearch.Match {
-		if search == "" {
+	matches := func(text []rune) []textindex.Match {
+		if search == "" || ct.find.index == nil {
 			return nil
 		}
-		return pagesearch.Matches(string(text), search, bool(core.LastUseCase))
+		return ct.find.index.Matches(string(text), search, bool(core.LastUseCase))
 	}
 
 	// heading is the widget of the current heading, which is nil after it.

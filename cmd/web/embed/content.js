@@ -333,19 +333,19 @@
             pages = pages.slice(0, 5);
           }
           const res = pages.map((p) => {
-            const start = text.find((r) => r.page.URL === p.URL && !r.section.Heading);
+            const start = text.find((r) => r.doc.URL === p.URL && !r.section.Heading);
             return { key: p.URL, icon: "article", title: p.Name, href: pageHref(p.URL), snippet: start && start.snippet };
           });
           for (const r of text) {
             const heading = r.section.Heading;
-            if (!heading && pages.some((p) => p.URL === r.page.URL)) {
+            if (!heading && pages.some((p) => p.URL === r.doc.URL)) {
               continue;
             }
             res.push({
-              key: r.page.URL + "#" + (r.section.ID || heading || ""),
+              key: r.doc.URL + "#" + (r.section.ID || heading || ""),
               icon: heading ? "tag" : "article",
-              title: r.page.Name + (heading ? " › " + heading : ""),
-              href: pageHref(r.page.URL) + (heading ? "#" + encodeURIComponent(r.section.ID || heading) : ""),
+              title: r.doc.Name + (heading ? " › " + heading : ""),
+              href: pageHref(r.doc.URL) + (heading ? "#" + encodeURIComponent(r.section.ID || heading) : ""),
               snippet: r.snippet,
             });
           }

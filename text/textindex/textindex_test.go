@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-package pagesearch
+package textindex
 
 import (
 	"encoding/json"
@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestStem(t *testing.T) {
+func TestStemEnglish(t *testing.T) {
 	// from the examples in the paper of the algorithm
 	for w, s := range map[string]string{
 		"caresses": "caress", "ponies": "poni", "ties": "ti", "cats": "cat", "feed": "feed", "agreed": "agre",
@@ -28,37 +28,28 @@ func TestStem(t *testing.T) {
 		"cease": "ceas", "controlling": "control", "roll": "roll", "go": "go", "x86": "x86", "naïve": "naïve",
 		"running": "run", "configuration": "configur", "configured": "configur", "buttons": "button",
 	} {
-		assert.Equal(t, s, Stem(w), w)
+		assert.Equal(t, s, stemEnglish(w), w)
 	}
 }
 
 func TestTerms(t *testing.T) {
-	assert.Equal(t, []string{"user", "button", "core", "newbutton", "clicklisten", "don"}, Terms("The user's buttons: core.NewButton(b), a ClickListener; don't"))
+	assert.Equal(t, []string{"user", "button", "core", "newbutton", "clicklisten", "don"}, LanguageFor("en-US").Terms("The user's buttons: core.NewButton(b), a ClickListener; don't"))
 }
 
-func TestHTMLSections(t *testing.T) {
-	secs := HTMLSections([]byte(`<p>The <b>le</b>ad &amp; more.</p>
-<h2 id="first-one">First <code>one</code></h2><p>Text</p><ul><li>a</li><li>b</li></ul>
-<style>p { }</style><span class="math inline">\(x\)</span><p><span class="math display">\[ y <span>z</span> \]</span></p>
-<img src="x.png" alt="A caption"><h3 id="empty">Empty</h3><h2 id="last">Last</h2>end`))
-	assert.Equal(t, []Section{
-		{Text: "The lead & more."},
-		{Heading: "First one", ID: "first-one", Text: `Text a b \(x\) A caption`},
-		{Heading: "Empty", ID: "empty"},
-		{Heading: "Last", ID: "last", Text: "end"},
-	}, secs)
-}
-
-// testIndex returns an index of a few pages, saved and loaded as JSON.
+// testIndex returns an index of a few documents, saved and loaded as JSON.
 func testIndex(t *testing.T) *Index {
-	ix := NewIndex()
-	add := func(name, url, html string) { ix.AddPage(name, url, HTMLSections([]byte(html))) }
-	add("Home", "", "<p>Welcome to the documentation, with buttons and more.</p>")
-	add("Button", "button", `<p>A <b>button</b> is a widget that the user clicks.</p>
-<h2 id="icons">Icons</h2><p>A button can have an icon, such as <code>icons.Send</code>.</p>
-<h2 id="events">Events</h2><p>Running code when the user clicks it: configure an OnClick listener, running late.</p>`)
-	add("Text field", "text-field", `<p>A widget for editing a line of text.</p><h2 id="validation">Validation</h2><p>The text can be validated &lt;here&gt;.</p>`)
-	add("Empty", "empty", "")
+	ix := NewIndex("en")
+	ix.AddDoc("Home", "", []Section{{Text: "Welcome to the documentation, with buttons and more."}})
+	ix.AddDoc("Button", "button", []Section{
+		{Text: "A button is a widget that the user clicks."},
+		{Heading: "Icons", ID: "icons", Text: "A button can have an icon, such as icons.Send."},
+		{Heading: "Events", ID: "events", Text: "Running code when the user clicks it: configure an OnClick listener, running late."},
+	})
+	ix.AddDoc("Text field", "text-field", []Section{
+		{Text: "A widget for editing a line of text."},
+		{Heading: "Validation", ID: "validation", Text: "The text can be validated <here>."},
+	})
+	ix.AddDoc("Empty", "empty", nil)
 	ix.Finish()
 	b, err := json.Marshal(ix)
 	require.NoError(t, err)
@@ -72,24 +63,24 @@ func TestSearch(t *testing.T) {
 	search := func(s string) string {
 		var res []string
 		for _, r := range ix.Search(s, 10, false) {
-			res = append(res, strings.TrimSuffix(r.Page.URL+"#"+r.Section.ID, "#"))
+			res = append(res, strings.TrimSuffix(r.Doc.URL+"#"+r.Section.ID, "#"))
 		}
 		return strings.Join(res, " ")
 	}
-	assert.Equal(t, "button button#icons button#events ", search("button"), "the page itself, its sections, and then others")
+	assert.Equal(t, "button button#icons button#events ", search("button"), "the document itself, its sections, and then others")
 	assert.Equal(t, "button button#icons button#events ", search("butt"), "as it is typed")
 	assert.Equal(t, "", search("butt "), "a whole word")
 	assert.Equal(t, "button#events", search("runs"), "stemmed")
 	assert.Equal(t, "button#events", search("configuri"), "between the stem and the word")
 	assert.Equal(t, "button#icons", search("button icon"))
 	assert.Equal(t, "button#icons", search("icons.Send"))
-	assert.Equal(t, "button#events", search("widget listener"), "in different sections of a page")
-	assert.Equal(t, "", search("validated button"), "in different pages")
+	assert.Equal(t, "button#events", search("widget listener"), "in different sections of a document")
+	assert.Equal(t, "", search("validated button"), "in different documents")
 	assert.Equal(t, "button#events", search(`"running late"`))
 	assert.Equal(t, "", search(`"late running"`))
 	assert.Equal(t, "button#events", search(`"running la`), "as it is typed")
 	assert.Equal(t, "text-field", search("widget -clicks"))
-	assert.Equal(t, "empty", search("empty"), "a page without text")
+	assert.Equal(t, "empty", search("empty"), "a document without text")
 	assert.Equal(t, "", search("the"))
 	assert.Equal(t, "", search(""))
 	assert.Equal(t, "", search(" - \" "))
@@ -103,7 +94,7 @@ func TestMatchCase(t *testing.T) {
 	search := func(s string) string {
 		var res []string
 		for _, r := range ix.Search(s, 10, true) {
-			res = append(res, r.Page.URL+"#"+r.Section.ID+": "+r.Snippet)
+			res = append(res, r.Doc.URL+"#"+r.Section.ID+": "+r.Snippet)
 		}
 		return strings.Join(res, " ")
 	}
@@ -121,20 +112,21 @@ func TestMatchCase(t *testing.T) {
 }
 
 func TestSnippet(t *testing.T) {
+	q := &query{lang: LanguageFor("en")}
 	text := strings.Repeat("filler words ", 30) + "the match is here " + strings.Repeat("and more filler ", 30)
-	s := snippet(text, map[string]bool{"match": true}, nil)
+	s := q.snippet(text, map[string]bool{"match": true})
 	assert.Contains(t, s, "the <b>match</b> is here")
 	assert.True(t, strings.HasPrefix(s, "…") && strings.HasSuffix(s, "…"), s)
 	assert.Less(t, len(s), 220)
 	long := strings.Repeat("é", 200)
-	assert.Equal(t, strings.Repeat("é", 90)+"…", snippet(long, nil, nil))
+	assert.Equal(t, strings.Repeat("é", 90)+"…", q.snippet(long, nil))
 }
 
 func TestMatches(t *testing.T) {
 	text := "Écrit: Buttons and a button, run or -running."
 	words := func(search string, matchCase bool) []string {
 		var res []string
-		for _, m := range Matches(text, search, matchCase) {
+		for _, m := range NewIndex("en").Matches(text, search, matchCase) {
 			res = append(res, string([]rune(text)[m.Start:m.End]))
 		}
 		return res
@@ -145,4 +137,45 @@ func TestMatches(t *testing.T) {
 	assert.Equal(t, []string{"Écrit"}, words("écr", false), "the start of the last word")
 	assert.Empty(t, words("-button", false))
 	assert.Empty(t, words("", false))
+}
+
+func TestLanguageFor(t *testing.T) {
+	assert.Equal(t, "en", LanguageFor("en").Tag)
+	assert.Equal(t, "en", LanguageFor("EN_us").Tag)
+	assert.Equal(t, "en", LanguageFor("en-Latn-GB").Tag)
+	assert.Equal(t, "xx-YY", LanguageFor("xx-YY").Tag)
+	assert.Nil(t, LanguageFor("xx-YY").Stem)
+	assert.Empty(t, LanguageFor("").Tag)
+}
+
+// TestLanguage tests an index in a language with no rules,
+// and in one that is added.
+func TestLanguage(t *testing.T) {
+	search := func(language, s string) string {
+		ix := NewIndex(language)
+		ix.AddDoc("Häuser", "h", []Section{{Text: "Der Garten hinter den Häusern, the user's running."}})
+		ix.AddDoc("漢字", "k", []Section{{Text: "日本語の文章"}})
+		ix.Finish()
+		var res []string
+		for _, r := range ix.Search(s, 10, false) {
+			res = append(res, r.Doc.URL+": "+r.Snippet)
+		}
+		return strings.Join(res, " ")
+	}
+	text := "h: Der Garten hinter den Häusern, the user&#39;s running."
+	bold := func(w string) string { return strings.Replace(text, w, "<b>"+w+"</b>", 1) }
+
+	assert.Equal(t, bold("Garten"), search("xx", "garten "))
+	assert.Equal(t, bold("Garten"), search("xx", "gart"), "as it is typed")
+	assert.Equal(t, bold("the"), search("xx", "the "), "no stop words")
+	assert.Equal(t, "", search("xx", "runs "), "no stemming")
+	assert.Equal(t, bold("running"), search("en", "runs "))
+	assert.Equal(t, "", search("en", "the "))
+	assert.Equal(t, "k: 日<b>本</b>語の文章", search("xx", "本"))
+
+	AddLanguage(&Language{Tag: "x-test", StopWords: map[string]bool{"der": true, "den": true},
+		Stem: func(w string) string { return strings.TrimSuffix(strings.TrimSuffix(w, "n"), "er") }})
+	defer delete(languages, "x-test")
+	assert.Equal(t, bold("Häusern"), search("x-test-DE", "häus "))
+	assert.Equal(t, "", search("x-test", "der "))
 }
