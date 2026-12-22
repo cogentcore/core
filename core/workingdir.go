@@ -52,11 +52,12 @@ func workingDirFile() string {
 }
 
 // restoreWorkingDir restores the working directory saved by
-// [SetWorkingDir] on desktop platforms, if the app was not started from a
-// terminal, as from the Finder, the dock, or a desktop launcher, where the
-// working directory is the root, or within the app bundle, and of no use.
-// If none is saved, or it no longer exists, it is the home directory.
-// When started from a terminal, the working directory of the shell is kept.
+// [SetWorkingDir] on desktop platforms, if the app was started from the
+// Finder, the dock, or a desktop launcher, where the working directory is
+// of no use (see [isLauncherDir]). If none is saved, or it no longer exists,
+// it is the home directory. When started from a terminal, or by a command
+// run in another directory, as from Cogent Code (which has no terminal for
+// it), the working directory is kept.
 func restoreWorkingDir() {
 	switch TheApp.Platform() {
 	case system.MacOS, system.Linux, system.Windows:
@@ -66,7 +67,57 @@ func restoreWorkingDir() {
 	if startedFromTerminal() {
 		return
 	}
+	if wd, err := os.Getwd(); err == nil {
+		exe, _ := os.Executable()
+		home, _ := os.UserHomeDir()
+		if !isLauncherDir(wd, exe, home) {
+			return
+		}
+	}
 	errors.Log(chdirSaved(workingDirFile()))
+}
+
+// isLauncherDir returns whether the given working directory is one that
+// desktop launchers start apps in, given the executable of the app and the
+// home directory: a root directory (macOS), the home directory (Linux), one
+// within an app bundle, or on Windows, that of the system, or of the
+// executable of an installed app (as in the shortcuts of core install),
+// but not that of one built in the directory of its source, as by core run.
+func isLauncherDir(wd, exe, home string) bool {
+	wd = filepath.Clean(wd)
+	if filepath.Dir(wd) == wd || sameDir(wd, home) {
+		return true
+	}
+	if strings.Contains(filepath.ToSlash(wd)+"/", ".app/Contents/") {
+		return true
+	}
+	if sameDir(wd, filepath.Dir(exe)) && strings.EqualFold(filepath.Base(wd), "bin") {
+		return true
+	}
+	for _, env := range []string{"SystemRoot", "ProgramFiles", "ProgramFiles(x86)"} { // (only set on Windows)
+		if dir := os.Getenv(env); dir != "" && isWithin(wd, dir) {
+			return true
+		}
+	}
+	return false
+}
+
+// sameDir returns whether the given paths are of the same existing
+// directory, even through different links.
+func sameDir(a, b string) bool {
+	as, err := os.Stat(a)
+	if err != nil {
+		return false
+	}
+	bs, err := os.Stat(b)
+	return err == nil && os.SameFile(as, bs)
+}
+
+// isWithin returns whether the given path is the given directory or in it,
+// ignoring case, for the paths of Windows.
+func isWithin(path, dir string) bool {
+	path, dir = strings.ToLower(filepath.Clean(path)), strings.ToLower(filepath.Clean(dir))
+	return path == dir || strings.HasPrefix(path, dir+string(filepath.Separator))
 }
 
 // chdirSaved changes to the directory saved in the given file,

@@ -48,6 +48,38 @@ func TestHideOnClose(t *testing.T) {
 	assert.True(t, sw.IsClosed(), "closed without HideOnClose")
 }
 
+// TestHideOnCloseSystem tests that a close request from the system, as that
+// of Quit in the GNOME dock, closes a borderless window with
+// [Stage.HideOnClose], whose close button is that of the app, and hides one
+// with the close button of the system.
+func TestHideOnCloseSystem(t *testing.T) {
+	skipOnWeb(t, "there is one window, which is not hidden")
+	for _, borderless := range []bool{false, true} {
+		b := NewBody("hide-on-close-system")
+		NewText(b).SetText("Hello")
+		b.NewWindow().SetHideOnClose(true).SetBorderless(borderless).Run()
+		b.AsyncLock()
+		sw := b.Scene.RenderWindow().SystemWindow
+		b.AsyncUnlock()
+
+		sw.CloseReq() // the close button of the app
+		assert.False(t, sw.IsClosed(), "not closed")
+		sw.Raise()
+
+		sw.(interface{ SystemCloseReq() }).SystemCloseReq()
+		if borderless {
+			assert.Eventually(t, sw.IsClosed, 5*time.Second, 10*time.Millisecond, "closed by the system")
+			continue
+		}
+		assert.False(t, sw.IsClosed(), "hidden by the close button of the system")
+		assert.False(t, sw.IsVisible())
+		b.AsyncLock()
+		b.Scene.Stage.HideOnClose = false
+		b.AsyncUnlock()
+		sw.CloseReq()
+	}
+}
+
 // TestHiddenNotUpdated tests that the scenes of a hidden window are not
 // updated, so that their renders do not pile up, as they are only taken
 // when the window is drawn (an app updated for hours while hidden then took

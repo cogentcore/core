@@ -68,6 +68,10 @@ func (cu *Cursor) Set(cursor enums.Enum) error {
 	scale := float32(1)
 	if TheApp.Platform() == system.MacOS {
 		scale = dpr
+	} else if isWayland() && dpr > 0 {
+		// cursors are in the units of the window manager there as well, but
+		// glfw has no scale for them, so the image is at that size
+		cu.unitContext.DPI = dpi / dpr
 	}
 
 	// If the cursorimg cache got cleared (probably due to a theme change),

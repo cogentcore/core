@@ -234,6 +234,31 @@ bt.OnClick(func(e events.Event) {
 })
 ```
 
+### Window focus
+
+Window focus events are triggered when the window of a widget gets or loses the focus, as when the user switches to it from another app. They are often used to refresh state that may have changed outside of the app meanwhile, as the status of files. They are not sent before the window is first shown, when [[#show]] is sent instead, and they should be cheap, as users can switch windows often.
+
+```Go
+tx := core.NewText(b).SetText("Switch to another window and back")
+tx.OnWindowFocus(func(e events.Event) {
+    tx.SetText("Focused at "+time.Now().Format(time.TimeOnly)).Update()
+})
+tx.OnWindowFocusLost(func(e events.Event) {
+    tx.SetText("Lost focus at "+time.Now().Format(time.TimeOnly)).Update()
+})
+```
+
+### Screen change
+
+A screen change event is triggered when the window of a widget is on another screen, as when the user moves it there or the screen that it was on is disconnected. It can be used to adapt to the screen, as [[splits]] do to restore their saved layout for each screen.
+
+```Go
+tx := core.NewText(b).SetText("Move this window to another screen")
+tx.OnScreenChange(func(e events.Event) {
+    tx.SetText("Moved to another screen").Update()
+})
+```
+
 ### Defer
 
 Although not technically an event, deferring is related to event handling. Deferring allows you to add a function that will be called after the next [[scene]] update/render and then removed. This is often necessary when you make structural changes to widgets and then want to do a follow-up action after the layout and rendering is done.

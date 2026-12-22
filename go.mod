@@ -3,6 +3,7 @@ module cogentcore.org/core
 go 1.27.0
 
 require (
+	fyne.io/systray v1.12.2
 	github.com/Bios-Marcel/wastebasket/v2 v2.0.3
 	github.com/BurntSushi/toml v1.6.0
 	github.com/Masterminds/semver/v3 v3.2.1
@@ -17,10 +18,10 @@ require (
 	github.com/charmbracelet/x/xpty v0.1.4
 	github.com/chewxy/math32 v1.11.2
 	github.com/clipperhouse/displaywidth v0.11.0
-	github.com/cogentcore/glfw4/v3.4/glfw v0.1.0-pre.2.0.20261220134549-59b403e01139
+	github.com/cogentcore/glfw4/v3.4/glfw v0.1.0-pre.2.0.20261222183121-881fff7c87a7
 	github.com/cogentcore/mvm v0.0.0-20261128220831-b69c3e55c816
 	github.com/cogentcore/star-tex v0.7.2-0.20260625151004-a16970c7d698
-	github.com/cogentcore/typesetting v0.0.0-20261213152058-956635325caa
+	github.com/cogentcore/typesetting v0.0.0-20261221124845-e2dff77898c1
 	github.com/coreos/go-oidc/v3 v3.17.0
 	github.com/creack/pty v1.1.24
 	github.com/faiface/beep v1.1.0

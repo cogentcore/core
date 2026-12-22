@@ -178,12 +178,28 @@ type Stage struct { //types:add -setters
 	// be resized by the user on any platform. It defaults to true.
 	Resizable bool
 
+	// Borderless is whether the window of a [WindowStage] or [DialogStage]
+	// with [Stage.NewWindow] on desktop platforms has no decorations of the
+	// window manager: no border, title bar or buttons to close, minimize
+	// and maximize it, as for a splash screen or an app that draws its own
+	// title bar. Widgets with [abilities.WindowDrag] move the window when
+	// they are dragged, and, if it is [Stage.Resizable], its edges resize
+	// it. It has no effect on other platforms. It defaults to true if the
+	// body has a top bar when [Body.NewWindow] or [Body.NewWindowDialog] is
+	// called, as the top bar is then the title bar, with buttons to close,
+	// minimize and maximize the window; set it to false for the decorations
+	// of the window manager.
+	Borderless bool
+
 	// HideOnClose is whether closing the window of a [WindowStage] with
 	// [Stage.NewWindow], as with its close button or [keymap.WinClose],
 	// keeps it as it is instead, hidden on macOS until the app's dock icon
 	// is clicked, and minimized on other desktop platforms, so that the app
 	// stays open, as for the main window of an app such as a mail client.
-	// The window is closed when the app quits.
+	// The window is closed when the app quits, and, on other platforms than
+	// macOS, when the system asks a [Stage.Borderless] window to close, as
+	// with Quit in the Linux dock, Close window in the Windows taskbar, or
+	// Alt+F4.
 	HideOnClose bool
 
 	// Timeout, if greater than 0, results in a popup stages disappearing

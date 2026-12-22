@@ -21,8 +21,6 @@ import "C"
 
 import (
 	"image"
-	"net/url"
-	"strings"
 	"unsafe"
 
 	"cogentcore.org/core/base/fileinfo/mimedata"
@@ -30,8 +28,8 @@ import (
 	"github.com/cogentcore/glfw4/v3.4/glfw"
 )
 
-// isX11 returns whether GLFW is using X11, which drag-and-drop
-// requires, rather than Wayland, where only GLFW file drops work.
+// isX11 returns whether GLFW is using X11, rather than Wayland, for which
+// GLFW does the drag-and-drop (see [Window.initDragWayland]).
 func isX11() bool {
 	return glfw.GetPlatform() == glfw.PlatformX11
 }
@@ -45,6 +43,7 @@ func (w *Window) xwindow() C.Window {
 // It must be called on the main thread.
 func (w *Window) initDrag() {
 	if !isX11() {
+		w.initDragWayland()
 		return
 	}
 	xw := w.xwindow()
@@ -64,12 +63,18 @@ func (w *Window) closeDrag() {
 }
 
 func (w *Window) DragAccepted() bool {
+	if !isX11() {
+		return w.dragAcceptedWayland()
+	}
 	return bool(C.dragAccepted())
 }
 
 func (w *Window) StartDrag(data mimedata.Mimes, files []string, img image.Image) bool {
-	if w.Glw == nil || !isX11() {
+	if w.Glw == nil {
 		return false
+	}
+	if !isX11() {
+		return w.startDragWayland(data, files, img)
 	}
 	mime, text := dragData(data, files)
 	uris := fileURIs(files)
@@ -91,33 +96,6 @@ func (w *Window) StartDrag(data mimedata.Mimes, files []string, img image.Image)
 	ctext, ctextlen := cBytes(text)
 	defer C.free(ctext)
 	return bool(C.startDrag(xw, curis, curislen, cmime, cmimelen, ctext, ctextlen))
-}
-
-// fileURIs returns the given files as a text/uri-list.
-func fileURIs(files []string) []byte {
-	var b strings.Builder
-	for _, f := range files {
-		u := url.URL{Scheme: "file", Path: f}
-		b.WriteString(u.String() + "\r\n")
-	}
-	return []byte(b.String())
-}
-
-// filesFromURIs returns the local files in the given text/uri-list.
-func filesFromURIs(uris string) []string {
-	var files []string
-	for _, line := range strings.Split(uris, "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-		u, err := url.Parse(line)
-		if err != nil || u.Scheme != "file" || u.Path == "" {
-			continue
-		}
-		files = append(files, u.Path)
-	}
-	return files
 }
 
 // cBytes returns a C copy of the given bytes, which must be freed.

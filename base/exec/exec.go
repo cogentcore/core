@@ -96,6 +96,7 @@ func (c *Config) run(ctx context.Context, sio *StdIO, start bool, cmd string, ar
 	} else {
 		cm = exec.Command(cmd, args...)
 	}
+	HideConsole(cm)
 	cm.Env = os.Environ()
 	for k, v := range c.Env {
 		cm.Env = append(cm.Env, k+"="+v)

@@ -6,14 +6,18 @@ package content
 
 import (
 	"slices"
+	"strings"
 
 	"cogentcore.org/core/colors"
+	"cogentcore.org/core/content/bcontent"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/system"
+	"cogentcore.org/core/text/parse/complete"
 	"cogentcore.org/core/tree"
 )
 
@@ -71,18 +75,80 @@ func (ct *Content) MakeToolbar(p *tree.Plan) {
 			})
 		})
 	}
+	tree.Add(p, ct.pageSearchField)
 	tree.Add(p, func(w *core.Button) {
-		find := keymap.Find.Chord().Label()
-		w.SetText("Search").SetIcon(icons.Search).SetKey(keymap.Menu).
-			SetTooltip("Search for pages by name (use " + find + " or context menu to search within current page)")
-		w.Styler(func(s *styles.Style) {
-			s.Background = colors.Scheme.SurfaceVariant
-			s.Padding.Right.Em(5)
-		})
+		w.SetText("Find").SetIcon(icons.FindInPage).SetKey(keymap.Find).
+			SetTooltip("Find text in all of the pages")
 		w.OnClick(func(e events.Event) {
-			ct.Scene.MenuSearchDialog("Page search", "Search "+core.TheApp.Name())
+			e.SetHandled()
+			ct.OpenFind()
 		})
 	})
+}
+
+// pageSearchField configures the given text field to search for pages by
+// name, offering those that match as the user types, and opening the one
+// that is chosen, or the best match for the return key.
+func (ct *Content) pageSearchField(w *core.TextField) {
+	w.SetPlaceholder("Page").SetLeadingIcon(icons.Search)
+	w.SetTooltip("Search for pages by name (use Find to search the text of all of the pages)")
+	w.Styler(func(s *styles.Style) {
+		s.Min.X.Em(10)
+		s.Max.X.Em(10)
+		s.Background = colors.Scheme.SurfaceVariant
+		s.Border.Style.Set(styles.BorderSolid)
+		s.Border.Radius = styles.BorderRadiusFull
+		s.Border.Width.Zero()
+		s.MaxBorder = s.Border
+		s.MaxBorder.Width.Set(units.Dp(2))
+		s.MaxBorder.Color.Set(colors.Scheme.Primary.Base)
+	})
+	// open opens the page after the current event, which clears the text.
+	open := func(name string) {
+		i := slices.IndexFunc(ct.pages, func(pg *bcontent.Page) bool { return pg.Name == name })
+		if i >= 0 {
+			url := ct.pages[i].URL
+			w.Defer(func() { ct.Open(url) })
+			w.NeedsRender()
+		}
+	}
+	w.SetCompleter(nil, func(data any, text string, posLine, posChar int) complete.Matches {
+		return complete.Matches{Matches: ct.matchPages(text), Seed: text}
+	}, func(data any, text string, cursorPos int, c complete.Completion, seed string) complete.Edit {
+		open(c.Text)
+		return complete.Edit{ForwardDelete: len([]rune(text))}
+	})
+	// The list of matches gets the return key while it is shown.
+	w.OnFirst(events.KeyChord, func(e events.Event) {
+		if keymap.Of(e.KeyChord()) != keymap.Enter {
+			return
+		}
+		e.SetHandled()
+		if ms := ct.matchPages(w.Text()); len(ms) > 0 {
+			open(ms[0].Text)
+			w.SetText("")
+		}
+	})
+}
+
+// matchPages returns the completions for the pages with names that match
+// the given text, the best matches first, and none if it is empty.
+func (ct *Content) matchPages(text string) complete.Completions {
+	text = strings.TrimSpace(text)
+	if text == "" {
+		return nil
+	}
+	comps := make(complete.Completions, len(ct.pages))
+	for i, pg := range ct.pages {
+		comps[i] = complete.Completion{Text: pg.Name, Icon: icons.Article}
+	}
+	comps = complete.MatchSeedCompletion(comps, text)
+	// the page with exactly this name is before those that start with it
+	if i := slices.IndexFunc(comps, func(c complete.Completion) bool { return strings.EqualFold(c.Text, text) }); i > 0 {
+		c := comps[i]
+		comps = slices.Insert(slices.Delete(comps, i, i+1), 0, c)
+	}
+	return comps
 }
 
 // MakeToolbarPDF adds the PDF button to the toolbar. This is optional.
@@ -96,10 +162,11 @@ func (ct *Content) MakeToolbarPDF(p *tree.Plan) {
 }
 
 // MakeToolbarSearch adds a within-page search button to the toolbar.
-// This is optional.
+// This is optional: the Find button of [Content.MakeToolbar] finds text in
+// all of the pages, highlighting it in the page that is opened.
 func (ct *Content) MakeToolbarSearch(p *tree.Plan) {
 	tree.Add(p, func(w *core.Button) {
-		w.SetText("Search").SetIcon(icons.Search).SetKey(keymap.Find).
+		w.SetText("Search in page").SetIcon(icons.Search).
 			SetTooltip("Search within content of current page")
 		w.Styler(func(s *styles.Style) {
 			s.Background = colors.Scheme.SurfaceVariant

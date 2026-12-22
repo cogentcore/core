@@ -83,3 +83,22 @@ func TestWindowGeometriesForScreen(t *testing.T) {
 	ws.deleteAll()
 	assert.Nil(t, ws.geometries.Data)
 }
+
+// TestWindowGeometriesMaximized tests that the geometry of a window from
+// before it was maximized is kept while it is.
+func TestWindowGeometriesMaximized(t *testing.T) {
+	wgs := windowGeometries{Screens: map[string]windowGeometry{}}
+	normal := windowGeometry{Size: image.Pt(100, 80), Pos: image.Pt(5, 5)}
+	full := windowGeometry{Size: image.Pt(1000, 800), Max: true}
+
+	wgs.set("s", normal)
+	assert.Equal(t, "s", wgs.Last)
+	wgs.set("s", full)
+	assert.Equal(t, windowGeometry{Size: normal.Size, Pos: normal.Pos, Max: true}, wgs.Screens["s"])
+	wgs.set("s", normal)
+	assert.Equal(t, normal, wgs.Screens["s"], "restored")
+
+	wgs.set("other", full)
+	assert.Equal(t, full, wgs.Screens["other"], "there is no geometry from before")
+	assert.Equal(t, "other", wgs.Last)
+}

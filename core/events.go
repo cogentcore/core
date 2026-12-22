@@ -378,6 +378,9 @@ func (em *Events) handlePosEvent(e events.Event) {
 	if em.handleDragOS(e) {
 		return
 	}
+	if em.handleBorderlessResize(e) {
+		return
+	}
 
 	switch et {
 	case events.MouseDown:
@@ -504,6 +507,17 @@ func (em *Events) handlePosEvent(e events.Event) {
 				slidePress = w
 				slidePriority = wb.AbilityIs(abilities.SlidePriority) || (!tree.IsNil(editing) && w == editing)
 			}
+			// a window drag widget, as a custom title bar, gets the press
+			// and slide of its texts, as a title, which would select them
+			if wb.AbilityIs(abilities.WindowDrag) {
+				if _, ok := slidePress.(*Text); ok {
+					slidePress = w
+					slidePriority = false
+				}
+				if _, ok := press.(*Text); ok {
+					press = w
+				}
+			}
 			if repeatClick == nil && wb.Styles.Abilities.Is(abilities.RepeatClickable) {
 				repeatClick = w
 			}
@@ -512,6 +526,11 @@ func (em *Events) handlePosEvent(e events.Event) {
 			// in ScRenderBBoxes, everyone is effectively pressable
 			if tree.IsNil(up) && (wb.Styles.Abilities.IsPressable() || sc.renderBBoxes) {
 				up = w
+			}
+			if wb.AbilityIs(abilities.WindowDrag) { // see MouseDown
+				if _, ok := up.(*Text); ok {
+					up = w
+				}
 			}
 		case events.Scroll:
 			if !wb.AbilityIs(abilities.ScrollableUnattended) && !wb.StateIs(states.Focused) && !wb.StateIs(states.Attended) {
@@ -654,6 +673,9 @@ func (em *Events) handlePosEvent(e events.Event) {
 					for i := n - 1; i >= 0; i-- {
 						w := em.mouseInBBox[i]
 						wb := w.AsWidget()
+						if em.textInWindowDrag(i) {
+							continue
+						}
 						if !wb.IsDisabled() && wb.AbilityIs(abilities.TripleClickable) {
 							sentMulti = true
 							w.AsWidget().HandleEvent(tce)
@@ -665,6 +687,9 @@ func (em *Events) handlePosEvent(e events.Event) {
 					for i := n - 1; i >= 0; i-- {
 						w := em.mouseInBBox[i]
 						wb := w.AsWidget()
+						if em.textInWindowDrag(i) {
+							continue
+						}
 						if !wb.IsDisabled() && wb.AbilityIs(abilities.DoubleClickable) {
 							em.lastDoubleClickWidget = up // not actually who gets the event
 							sentMulti = true
@@ -1368,6 +1393,21 @@ func (em *Events) Clipboard() system.Clipboard {
 }
 
 // setCursor sets the window cursor to the given [cursors.Cursor].
+// textInWindowDrag returns whether the widget at the given index of
+// mouseInBBox is a [Text] in a widget with [abilities.WindowDrag], as the
+// title of a custom title bar, which gets the events of the text instead.
+func (em *Events) textInWindowDrag(i int) bool {
+	if _, ok := em.mouseInBBox[i].(*Text); !ok {
+		return false
+	}
+	for j := i - 1; j >= 0; j-- {
+		if em.mouseInBBox[j].AsWidget().AbilityIs(abilities.WindowDrag) {
+			return true
+		}
+	}
+	return false
+}
+
 func (em *Events) setCursor(cur cursors.Cursor) {
 	win := em.RenderWindow()
 	if win == nil {
@@ -1640,6 +1680,9 @@ func (em *Events) activateStartFocus() bool {
 	case em.startFocusQuiet:
 		em.setFocusQuiet(sf)
 		em.revealFocus = sf
+		// as for a focus that is shown, so that a long menu opens at its
+		// selected item, such as the current one of a chooser
+		sf.AsWidget().ScrollToThis()
 	default:
 		em.setFocus(sf)
 	}
@@ -1760,8 +1803,12 @@ func (em *Events) managerKeyChordEvents(e events.Event) {
 			e.SetHandled()
 		}
 	case keymap.Find:
-		Search(sc, LastSearch, LastUseCase)
-		e.SetHandled()
+		// a button with this key, as for the find of an app in its toolbar,
+		// takes the place of the default search
+		if !em.triggerShortcut(cs, e) {
+			Search(sc, LastSearch, LastUseCase)
+			e.SetHandled()
+		}
 	case keymap.ContextMenu:
 		// at the widget: the key event has no position (see [Widget.ContextMenuPos])
 		if !tree.IsNil(em.focus) {

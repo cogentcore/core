@@ -284,12 +284,15 @@ func (vw *View) selectAll() {
 	vw.NeedsRender()
 }
 
-// copy copies the selected text to the clipboard (see [View.selectedText]).
+// copy copies the selected text to the clipboard (see [View.selectedText]),
+// and unselects it, so that the next Control+C goes to the program.
 func (vw *View) copy() {
 	if !vw.HasSelection() {
 		return
 	}
 	vw.Clipboard().Write(mimedata.NewText(vw.selectedText()))
+	vw.SelectReset()
+	vw.NeedsRender()
 }
 
 // selectedText returns the selected text, without the spaces at the ends

@@ -14,33 +14,28 @@ import (
 	"cogentcore.org/core/text/lines"
 )
 
-// SaveAs saves the given Lines text into the given file.
-// Checks for an existing file: If it does exist then prompts to overwrite or not.
-// If afterFunc is non-nil, then it is called with the status of the user action.
+// SaveAs saves the given Lines text into the given file. It does not ask
+// whether to overwrite an existing file: the file picker of the filename
+// does, in save mode ([core.FilePicker.SaveMode]), as it is for the
+// [core.Filename] arguments of a [core.FuncButton] of a function whose
+// name starts with Save. If afterFunc is non-nil, it is called after
+// saving (with canceled false).
 func SaveAs(sc *core.Scene, lns *lines.Lines, filename string, afterFunc func(canceled bool)) {
-	if !errors.Log1(fsx.FileExists(filename)) {
-		saveFile(sc, lns, filename)
-		if afterFunc != nil {
-			afterFunc(false)
-		}
-	} else {
-		d := core.NewBody("File exists")
-		core.NewText(d).SetType(core.TextSupporting).SetText(fmt.Sprintf("The file already exists; do you want to overwrite it?  File: %v", filename))
-		d.AddBottomBar(func(bar *core.Frame) {
-			d.AddCancel(bar).OnClick(func(e events.Event) {
-				if afterFunc != nil {
-					afterFunc(true)
-				}
-			})
-			d.AddOK(bar).OnClick(func(e events.Event) {
-				saveFile(sc, lns, filename)
-				if afterFunc != nil {
-					afterFunc(false)
-				}
-			})
-		})
-		d.RunDialog(sc)
+	saveFile(sc, lns, filename)
+	if afterFunc != nil {
+		afterFunc(false)
 	}
+}
+
+// saveAsDialog opens a file picker dialog in save mode, to save the given
+// Lines into another file, asking whether to overwrite an existing one.
+func saveAsDialog(sc *core.Scene, lns *lines.Lines) {
+	fb := core.NewSoloFuncButton(sc).SetFunc(func(filename core.Filename) {
+		SaveAs(sc, lns, string(filename), nil)
+	})
+	fb.SetText("Save file as")
+	fb.Args[0].SetValue(core.Filename(lns.Filename())).SetTag(`filepicker:"save"`)
+	fb.CallFunc()
 }
 
 // Save saves the given Lines into the current filename associated with this buffer,
@@ -57,12 +52,7 @@ func Save(sc *core.Scene, lns *lines.Lines) error {
 		d.AddBottomBar(func(bar *core.Frame) {
 			core.NewButton(bar).SetText("Save to different file").OnClick(func(e events.Event) {
 				d.Close()
-				fd := core.NewBody("Save file as")
-				fv := core.NewFilePicker(fd).SetFilename(fname)
-				fv.OnSelect(func(e events.Event) {
-					SaveAs(sc, lns, fv.SelectedFile(), nil)
-				})
-				fd.RunWindowDialog(sc)
+				saveAsDialog(sc, lns)
 			})
 			core.NewButton(bar).SetText("Open from disk, losing changes").OnClick(func(e events.Event) {
 				d.Close()
@@ -161,12 +151,7 @@ func FileModPrompt(sc *core.Scene, lns *lines.Lines) bool {
 	d.AddBottomBar(func(bar *core.Frame) {
 		core.NewButton(bar).SetText("Save as to different file").OnClick(func(e events.Event) {
 			d.Close()
-			fd := core.NewBody("Save file as")
-			fv := core.NewFilePicker(fd).SetFilename(fname)
-			fv.OnSelect(func(e events.Event) {
-				SaveAs(sc, lns, fv.SelectedFile(), nil)
-			})
-			fd.RunWindowDialog(sc)
+			saveAsDialog(sc, lns)
 		})
 		core.NewButton(bar).SetText("Revert from disk").OnClick(func(e events.Event) {
 			d.Close()

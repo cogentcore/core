@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"cogentcore.org/core/cmd/config"
 	"cogentcore.org/core/icons"
@@ -25,8 +26,17 @@ func TestInstallLinuxDesktop(t *testing.T) {
 	t.Chdir(app)
 	data := filepath.Join(tmp, "data")
 
+	// the icon theme exists, from another app
+	hicolor := filepath.Join(data, "icons", "hicolor")
+	require.NoError(t, os.MkdirAll(filepath.Join(hicolor, "48x48", "apps"), 0o755))
+	old := time.Now().Add(-time.Hour)
+	require.NoError(t, os.Chtimes(hicolor, old, old))
+
 	c := &config.Config{Name: "ZZ App", ID: "com.example.zzapp", About: "An app for testing", Opens: []string{"Markdown"}}
 	require.NoError(t, installLinuxDesktop(c, data, "/home/me/go bin/zzapp"))
+	st, err := os.Stat(hicolor)
+	require.NoError(t, err)
+	assert.True(t, st.ModTime().After(old.Add(time.Minute)), "the time of the icon theme is updated, so that the desktop finds the new icons")
 
 	b, err := os.ReadFile(filepath.Join(data, "applications", "com.example.zzapp.desktop"))
 	require.NoError(t, err)

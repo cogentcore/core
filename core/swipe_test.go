@@ -327,14 +327,14 @@ func TestRefreshList(t *testing.T) {
 
 		b.AsyncLock()
 		tb.ListGrid.scrollActionDelta(math32.Y, 5*tb.ListGrid.rowHeight)
-		require.Equal(t, 5, tb.StartIndex)
+		require.Equal(t, 5, tb.StartSliceRow)
 		require.InDelta(t, 0, tb.ListGrid.Geom.Scroll.Y, 1, "at the top of a row")
 		b.AsyncUnlock()
 		sendSlide(src, pt, image.Pt(0, 250), 8)
 		wait()
 		assert.Equal(t, 1, count, "not at its top")
 		b.AsyncLock()
-		assert.Less(t, tb.StartIndex, 5, "it scrolls up")
+		assert.Less(t, tb.StartSliceRow, 5, "it scrolls up")
 		b.AsyncUnlock()
 	})
 }

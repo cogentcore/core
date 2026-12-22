@@ -9,6 +9,7 @@ package gpu
 import (
 	"image"
 	"image/color"
+	"runtime"
 	"testing"
 	"unsafe"
 
@@ -132,4 +133,37 @@ func TestGPUIndexed(t *testing.T) {
 	pl.BindDrawIndexed(rp)
 	rp.End()
 	sy.AssertImage(t, rp, "indexed.png")
+}
+
+// TestNewGPUGC tests making GPUs and devices while garbage is collected,
+// which must not release the adapters that are not used on another thread.
+func TestNewGPUGC(t *testing.T) {
+	if runtime.GOOS == "js" {
+		t.Skip("there is only one thread")
+	}
+	SkipIfNoGPU(t)
+	done := make(chan struct{})
+	stopped := make(chan struct{})
+	go func() {
+		defer close(stopped)
+		for {
+			select {
+			case <-done:
+				return
+			default:
+				runtime.GC()
+			}
+		}
+	}()
+	for range 20 {
+		gp, dev, err := NoDisplayGPU()
+		if !assert.NoError(t, err) {
+			break
+		}
+		dev.WaitDone()
+		dev.Device.Release()
+		gp.Release()
+	}
+	close(done)
+	<-stopped
 }

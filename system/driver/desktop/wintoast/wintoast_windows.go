@@ -96,9 +96,19 @@ type comObject = *struct {
 func comCall(o comObject, i int, args ...uintptr) error {
 	r, _, _ := syscall.SyscallN(o.vtbl[i], append([]uintptr{uintptr(unsafe.Pointer(o))}, args...)...)
 	if int32(r) < 0 {
-		return fmt.Errorf("wintoast: COM call failed: HRESULT 0x%08X", uint32(r))
+		return hresult(r)
 	}
 	return nil
+}
+
+// hresult is the error code of a COM call.
+type hresult uint32
+
+// errNotFound is the HRESULT of ERROR_NOT_FOUND.
+const errNotFound hresult = 0x80070490
+
+func (hr hresult) Error() string {
+	return fmt.Sprintf("wintoast: COM call failed: HRESULT 0x%08X", uint32(hr))
 }
 
 // comRelease releases the object if it is not nil.
@@ -242,12 +252,16 @@ func (nt *Notifier) call(f func() error) error {
 }
 
 // Enabled returns whether the toasts of the app are enabled, which is not
-// the case when the user turned off its notifications.
+// the case when the user turned off its notifications. There is no setting
+// before the first toast of the app, which is then shown.
 func (nt *Notifier) Enabled() bool {
 	var setting int32
 	err := nt.call(func() error {
 		return comCall(nt.notifier, vtGetSetting, uintptr(unsafe.Pointer(&setting)))
 	})
+	if err == errNotFound {
+		return true
+	}
 	return err == nil && setting == 0 // NotificationSetting_Enabled
 }
 

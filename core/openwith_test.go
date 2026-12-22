@@ -88,9 +88,9 @@ func TestOpenWith(t *testing.T) {
 		index := func(name string) int {
 			return slices.IndexFunc(fp.files, func(fi *fileinfo.FileInfo) bool { return fi.Name == name })
 		}
-		tb.SelectedIndex = index("b.txt")
+		tb.selectedSliceRow = index("b.txt")
 		assert.Subset(t, menuTexts(tb.ContextMenus...), items)
-		tb.SelectedIndex = index("sub")
+		tb.selectedSliceRow = index("sub")
 		assert.NotContains(t, menuTexts(tb.ContextMenus...), items[0])
 	}))
 }

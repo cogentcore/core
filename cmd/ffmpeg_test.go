@@ -6,8 +6,11 @@ package cmd
 
 import (
 	"archive/zip"
+	"encoding/json"
 	"go/parser"
 	"go/token"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -19,15 +22,63 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestBtbnAssetName(t *testing.T) {
-	// (the names of the assets of the release of BtbN)
-	assert.Equal(t, "ffmpeg-n9.0-latest-linux64-lgpl-shared-9.0.tar.xz", btbnAssetName("linux", "amd64"))
-	assert.Equal(t, "ffmpeg-n9.0-latest-linuxarm64-lgpl-shared-9.0.tar.xz", btbnAssetName("linux", "arm64"))
-	assert.Equal(t, "ffmpeg-n9.0-latest-win64-lgpl-shared-9.0.zip", btbnAssetName("windows", "amd64"))
-	assert.Equal(t, "ffmpeg-n9.0-latest-winarm64-lgpl-shared-9.0.zip", btbnAssetName("windows", "arm64"))
-	assert.Equal(t, "", btbnAssetName("darwin", "arm64"), "Homebrew on macOS")
-	assert.Equal(t, "", btbnAssetName("freebsd", "amd64"))
+func TestBtbnLatest(t *testing.T) {
+	assert.Nil(t, btbnAssetPattern("darwin", "arm64"), "Homebrew on macOS")
+	assert.Nil(t, btbnAssetPattern("freebsd", "amd64"))
 	assert.Equal(t, "9", ffmpegMajor())
+
+	// (names of the assets of the releases of BtbN)
+	latest := []string{
+		"ffmpeg-master-latest-linux64-lgpl-shared.tar.xz",
+		"ffmpeg-n8.1-latest-linux64-lgpl-shared-8.1.tar.xz",
+		"ffmpeg-n9.1-latest-linux64-gpl-shared-9.1.tar.xz",
+		"ffmpeg-n9.1-latest-linux64-lgpl-9.1.tar.xz",
+		"ffmpeg-n9.1-latest-linux64-lgpl-shared-9.1.tar.xz",
+		"ffmpeg-n9.1-latest-linuxarm64-lgpl-shared-9.1.tar.xz",
+		"ffmpeg-n9.1-latest-win64-lgpl-shared-9.1.zip",
+		"ffmpeg-n9.1-latest-winarm64-lgpl-shared-9.1.zip",
+		"ffmpeg-n9.10-latest-winarm64-lgpl-shared-9.10.zip",
+	}
+	newer := []string{"ffmpeg-n10.0-latest-linux64-lgpl-shared-10.0.tar.xz"}
+	older := []string{
+		"ffmpeg-N-128247-g11ef8d60d6-linux64-lgpl-shared.tar.xz",
+		"ffmpeg-n9.0.2-39-g7adfbe40dc-linux64-lgpl-shared-9.0.tar.xz",
+	}
+	oldest := []string{"ffmpeg-n9.0.1-11-ge47273f4d9-linux64-lgpl-shared-9.0.tar.xz"}
+
+	release := func(names []string) (rel btbnRelease) {
+		for _, name := range names {
+			rel.Assets = append(rel.Assets, btbnAsset{Name: name})
+		}
+		return rel
+	}
+	// find returns the name of the asset that is found in the given
+	// releases, of which the first one is the latest
+	find := func(goos, goarch string, releases ...[]string) string {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if r.URL.Path == "/releases/tags/latest" {
+				json.NewEncoder(w).Encode(release(releases[0]))
+				return
+			}
+			var all []btbnRelease
+			for _, names := range releases {
+				all = append(all, release(names))
+			}
+			json.NewEncoder(w).Encode(all)
+		}))
+		defer srv.Close()
+		asset, err := btbnLatest(srv.URL+"/releases", btbnAssetPattern(goos, goarch))
+		if err != nil {
+			return err.Error()
+		}
+		return asset.Name
+	}
+	assert.Equal(t, latest[4], find("linux", "amd64", latest, older))
+	assert.Equal(t, latest[5], find("linux", "arm64", latest, older))
+	assert.Equal(t, latest[6], find("windows", "amd64", latest, older))
+	assert.Equal(t, latest[8], find("windows", "arm64", latest, older), "the highest minor version")
+	assert.Equal(t, older[1], find("linux", "amd64", newer, older, oldest), "no longer in the latest release")
+	assert.Contains(t, find("linux", "amd64", newer), "have none of FFmpeg 9")
 }
 
 // fakeFFmpegTree makes the files of a build of BtbN in the given top
@@ -66,7 +117,7 @@ func TestInstallFFmpegArchive(t *testing.T) {
 
 	// a zip of Windows, which the tar of Windows and macOS (bsdtar)
 	// extracts, and GNU tar does not (as on the Linux of CI)
-	version, _ := exec.Command("tar", "--version").CombinedOutput()
+	version, _ := exec.Command(tarCommand(), "--version").CombinedOutput()
 	if strings.Contains(string(version), "bsdtar") {
 		top = "ffmpeg-n9.0-latest-win64-lgpl-shared-9.0"
 		zipFile := filepath.Join(tmp, top+".zip")
@@ -119,6 +170,20 @@ func TestSetFFmpegEnv(t *testing.T) {
 	case "windows":
 		assert.True(t, strings.HasPrefix(os.Getenv("PATH"), filepath.Join(dir, "bin")))
 	}
+}
+
+func TestFFmpegEnvHelp(t *testing.T) {
+	help := ffmpegEnvHelp("linux", "/home/me/.cache/cogentcore/ffmpeg")
+	assert.Contains(t, help, `
+export PKG_CONFIG_PATH="/home/me/.cache/cogentcore/ffmpeg/lib/pkgconfig:$PKG_CONFIG_PATH"
+export CGO_LDFLAGS="-Wl,-rpath,/home/me/.cache/cogentcore/ffmpeg/lib"
+`)
+	help = ffmpegEnvHelp("windows", `C:\Users\me\AppData\Local\cogentcore\ffmpeg`)
+	assert.Contains(t, help, `
+export PKG_CONFIG_PATH="C:/Users/me/AppData/Local/cogentcore/ffmpeg/lib/pkgconfig"
+export PATH="/c/Users/me/AppData/Local/cogentcore/ffmpeg/bin:$PATH"
+`)
+	assert.Empty(t, ffmpegEnvHelp("darwin", "/x"), "Homebrew on macOS")
 }
 
 func TestWindowsInstallerTemplate(t *testing.T) {
@@ -176,4 +241,21 @@ func TestFFmpegWindowsFiles(t *testing.T) {
 	files, err = ffmpegWindowsFiles()
 	require.NoError(t, err)
 	assert.Empty(t, files)
+}
+
+// TestInstallPkgConfig tests that the pkg-config that is installed on
+// Windows builds from its source alone, and finds the packages of the
+// directory that it is installed in.
+func TestInstallPkgConfig(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "ffmpeg")
+	pc := filepath.Join(dir, "lib", "pkgconfig")
+	require.NoError(t, os.MkdirAll(pc, 0777))
+	require.NoError(t, os.WriteFile(filepath.Join(pc, "libavutil.pc"), []byte("Version: 61.2\nLibs: -lavutil\n"), 0666))
+	exe := filepath.Join(dir, "bin", "pkg-config.exe")
+	require.NoError(t, installPkgConfig(exe))
+	t.Setenv("PKG_CONFIG_PATH", "")
+	out, err := exec.Command(exe, "--modversion", "libavutil").CombinedOutput()
+	require.NoError(t, err, string(out))
+	assert.Equal(t, "61.2", strings.TrimSpace(string(out)))
+	assert.Error(t, exec.Command(exe, "--libs", "none").Run())
 }

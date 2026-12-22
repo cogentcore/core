@@ -6,6 +6,7 @@ package generate
 
 import (
 	"bytes"
+	"encoding/json"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -47,6 +48,7 @@ func Icons(c *config.Config) error {
 
 var (`)
 
+	all := map[string]string{}
 	fs.WalkDir(os.DirFS(c.Generate.Icons), ".", func(path string, d fs.DirEntry, err error) error {
 		if d.IsDir() || filepath.Ext(path) != ".svg" {
 			return nil
@@ -60,6 +62,13 @@ var (`)
 		// identifier names can't start with a digit
 		if unicode.IsDigit([]rune(camel)[0]) {
 			camel = "X" + camel
+		}
+		if c.Generate.IconsJSON != "" {
+			svg, err := os.ReadFile(filepath.Join(c.Generate.Icons, path))
+			if err != nil {
+				return err
+			}
+			all[camel] = string(svg)
 		}
 		data := iconData{
 			Snake: name,
@@ -75,5 +84,23 @@ var (`)
 		return iconTmpl.Execute(b, data)
 	})
 	b.WriteString("\n)\n")
+	if c.Generate.IconsJSON != "" {
+		if err := writeIconsJSON(c.Generate.IconsJSON, all); err != nil {
+			return err
+		}
+	}
 	return generate.Write("icongen.go", b.Bytes(), nil)
+}
+
+// writeIconsJSON writes the given icons, by name, to the given JSON file,
+// one per line, in the order of their names.
+func writeIconsJSON(file string, all map[string]string) error {
+	var b bytes.Buffer
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(false)
+	enc.SetIndent("", " ")
+	if err := enc.Encode(all); err != nil {
+		return err
+	}
+	return os.WriteFile(file, b.Bytes(), 0o644)
 }

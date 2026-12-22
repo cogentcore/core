@@ -106,11 +106,14 @@ func MimeFromFile(fname string) (mtype, ext string, err error) {
 
 var generatedRe = regexp.MustCompile(`^// Code generated .* DO NOT EDIT`)
 
+// IsGeneratedFile returns whether the given file starts with the standard
+// comment of generated Go code.
 func IsGeneratedFile(fname string) bool {
 	file, err := os.Open(fname)
 	if err != nil {
 		return false
 	}
+	defer file.Close() // (Windows does not allow replacing an open file, as git pull does)
 	head := make([]byte, 2048)
 	file.Read(head)
 	return generatedRe.Match(head)

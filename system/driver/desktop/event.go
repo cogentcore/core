@@ -101,14 +101,8 @@ func (w *Window) CurMousePosPoint(gw *glfw.Window) image.Point {
 }
 
 func (w *Window) MousePosToPoint(x, y float64) image.Point {
-	var where image.Point
-	if TheApp.Platform() == system.MacOS {
-		dpr := w.pixelRatio()
-		where = image.Pt(int(dpr*float32(x)), int(dpr*float32(y)))
-	} else {
-		where = image.Pt(int(x), int(y))
-	}
-	return where
+	r := w.windowPixelRatio()
+	return image.Pt(int(r*float32(x)), int(r*float32(y)))
 }
 
 func (w *Window) MouseButtonEvent(gw *glfw.Window, button glfw.MouseButton, action glfw.Action, mod glfw.ModifierKey) {
@@ -170,12 +164,8 @@ func (w *Window) CursorPosEvent(gw *glfw.Window, x, y float64) {
 	where := w.MousePosToPoint(x, y)
 	if !w.CursorEnabled {
 		w.Event.ResettingPos = true
-		if TheApp.Platform() == system.MacOS {
-			dpr := float64(w.pixelRatio())
-			w.Glw.SetCursorPos(float64(w.Event.Last.MousePos.X)/dpr, float64(w.Event.Last.MousePos.Y)/dpr)
-		} else {
-			w.Glw.SetCursorPos(float64(w.Event.Last.MousePos.X), float64(w.Event.Last.MousePos.Y))
-		}
+		r := float64(w.windowPixelRatio())
+		w.Glw.SetCursorPos(float64(w.Event.Last.MousePos.X)/r, float64(w.Event.Last.MousePos.Y)/r)
 		w.Event.ResettingPos = false
 	}
 	w.Event.MouseMove(where)

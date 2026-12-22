@@ -120,8 +120,8 @@ func (ed *Editor) editorSetLines(ln *lines.Lines) {
 	}
 }
 
-// SaveAs saves the current text into given file; does an editDone first to save edits
-// and checks for an existing file; if it does exist then prompts to overwrite or not.
+// SaveAs saves the current text into given file; does an editDone first to save edits.
+// Its file picker asks whether to overwrite an existing file (see [SaveAs]).
 func (ed *Editor) SaveAs(filename core.Filename) { //types:add
 	ed.editDone()
 	SaveAs(ed.Scene, ed.Lines, string(filename), nil)

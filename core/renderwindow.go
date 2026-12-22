@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"cogentcore.org/core/base/profile"
+	"cogentcore.org/core/tree"
 
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/base/reflectx"
@@ -107,6 +108,11 @@ type renderWindow struct {
 	textInput       *system.TextInput
 	textInputWidget Widget
 
+	// move is the state of a move or resize of the window by the user,
+	// with a [abilities.WindowDrag] widget or an edge of a
+	// [Stage.Borderless] window.
+	move windowMove
+
 	// mains is the stack of main stages in this render window.
 	// The [RenderContext] in this manager is the original source for all Stages.
 	mains stages
@@ -127,6 +133,12 @@ type renderWindow struct {
 
 	// flags are atomic renderWindow flags.
 	flags renderWindowFlags
+
+	// screenName is the name of the screen that the window was last
+	// on, for sending [events.ScreenChange] when it moves to another,
+	// once screenKnown (as the name can be empty).
+	screenName  string
+	screenKnown bool
 
 	// lastResize is the time stamp of the last render after a resize event,
 	// in Unix nanoseconds, used for efficient updating. It is atomic, as it
@@ -174,7 +186,7 @@ func newRenderWindow(name, title string, opts *system.NewWindowOptions) *renderW
 	w.SystemWindow.SetCloseReqFunc(func(win system.Window) {
 		rc := w.renderContext()
 		rc.Lock()
-		if w.hidesOnClose() && !system.TheApp.IsQuitting() {
+		if w.hidesOnClose() && !system.TheApp.IsQuitting() && !systemCloses(win) {
 			rc.Unlock()
 			if TheApp.SystemPlatform() == system.MacOS {
 				win.Hide()
@@ -199,6 +211,16 @@ func newRenderWindow(name, title string, opts *system.NewWindowOptions) *renderW
 		win.Close()
 	})
 	return w
+}
+
+// systemCloses returns whether the close request of the given window is one
+// from the system that closes it even with [Stage.HideOnClose]: that of a
+// borderless window, whose own close button is that of the app, so that it is
+// from the taskbar, dock or keys of the system. The Quit of an app in the
+// GNOME dock only asks its windows to close, for example. On macOS, the
+// system quits the app itself.
+func systemCloses(win system.Window) bool {
+	return win.IsSystemCloseReq() && win.Is(system.Borderless) && TheApp.SystemPlatform() != system.MacOS
 }
 
 // hidesOnClose returns whether the window is hidden instead of closed
@@ -240,29 +262,28 @@ func RecycleMainWindow(data any) bool {
 	return true
 }
 
-// setName sets name of this window and also the RenderWindow, and applies any window
-// geometry settings associated with the new name if it is different from before
-func (w *renderWindow) setName(name string) {
-	curnm := w.name
-	isdif := curnm != name
-	w.name = name
+// setNameTitle sets the name and title of this window, and of its underlying
+// SystemWindow. As the geometry of a window is saved for its title, the window
+// gets the one saved for the new title, as when another project is opened in it.
+// If there is none, its current one is saved for the new title.
+func (w *renderWindow) setNameTitle(title string) {
+	ws := &theWindowGeometrySaver
+	isdif := ws.windowName(w.title) != ws.windowName(title)
+	w.name = title
 	if w.SystemWindow != nil {
-		w.SystemWindow.SetName(name)
+		w.SystemWindow.SetName(title)
 	}
-	if isdif && w.SystemWindow != nil && !w.SystemWindow.Is(system.Fullscreen) {
-		wgp, sc := theWindowGeometrySaver.get(w.title, "")
-		if wgp != nil {
-			theWindowGeometrySaver.settingStart()
-			if w.SystemWindow.Size() != wgp.Size || w.SystemWindow.Position(sc) != wgp.Pos {
-				if DebugSettings.WindowGeometryTrace {
-					log.Printf("WindowGeometry: SetName setting geom for window: %v pos: %v size: %v\n", w.name, wgp.Pos, wgp.Size)
-				}
-				w.SystemWindow.SetGeometry(false, wgp.Pos, wgp.Size, sc)
-				system.TheApp.SendEmptyEvent()
-			}
-			theWindowGeometrySaver.settingEnd()
-		}
+	w.setTitle(title)
+	if !isdif || w.SystemWindow == nil || w.SystemWindow.Is(system.Fullscreen) {
+		return
 	}
+	wg, sc := ws.get(title, "")
+	if wg == nil {
+		ws.record(w)
+		return
+	}
+	ws.setGeometry(w, wg, sc)
+	system.TheApp.SendEmptyEvent()
 }
 
 // setTitle sets title of this window and its underlying SystemWin.
@@ -298,6 +319,36 @@ func (w *renderWindow) logicalDPI() float32 {
 		return sc.LogicalDPI
 	}
 	return w.SystemWindow.LogicalDPI()
+}
+
+// sendToWidgets sends an event of the given type to all of the widgets
+// in the shown scenes of the main stages of the window.
+func (w *renderWindow) sendToWidgets(typ events.Types) {
+	for _, st := range w.mains.stack.Values {
+		sc := st.Scene
+		if sc == nil || !sc.hasShown.Load() {
+			continue
+		}
+		sc.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {
+			cwb.Send(typ)
+			return tree.Continue
+		})
+	}
+}
+
+// checkScreen sends [events.ScreenChange] to the widgets of the window
+// if it is on another screen than it was when this was last called.
+func (w *renderWindow) checkScreen() {
+	sc := w.SystemWindow.Screen()
+	if sc == nil {
+		return
+	}
+	old, known := w.screenName, w.screenKnown
+	w.screenName, w.screenKnown = sc.Name, true
+	system.ScreenLogf("core: checkScreen: window %q on screen %q (was %q, %v), sends ScreenChange: %v", w.title, sc.Name, old, known, known && old != sc.Name)
+	if known && old != sc.Name {
+		w.sendToWidgets(events.ScreenChange)
+	}
 }
 
 // stepZoom calls [SetZoom] with the current zoom plus 10 times the given number of steps.
@@ -362,6 +413,7 @@ func (w *renderWindow) resized() {
 
 	curRg := rc.geom
 	curDPI := w.logicalDPI()
+	system.ScreenLogf("core: resized: window %q from %v logical DPI %g to %v logical DPI %g", w.title, curRg, rc.logicalDPI, rg, curDPI)
 	if curRg == rg {
 		newDPI := false
 		if rc.logicalDPI != curDPI {
@@ -405,9 +457,7 @@ func (w *renderWindow) resized() {
 			}
 		}
 	}
-	if DebugSettings.WindowGeometryTrace {
-		log.Printf("WindowGeometry: recording from Resize\n")
-	}
+	windowGeometryLogf("recording from Resize")
 	theWindowGeometrySaver.record(w)
 }
 
@@ -453,12 +503,14 @@ func (w *renderWindow) closed() {
 	}
 }
 
-// isClosed reports if the window has been closed
+// isClosed reports if the window has been closed.
+// It must be called with the [renderContext] locked.
 func (w *renderWindow) isClosed() bool {
 	return w.SystemWindow.IsClosed() || w.mains.stack.Len() == 0
 }
 
 // isVisible is the main visibility check; don't do any window updates if not visible!
+// It must be called with the [renderContext] locked.
 func (w *renderWindow) isVisible() bool {
 	if w == nil || w.SystemWindow == nil || w.isClosed() || w.flags.HasFlag(winClosing) || !w.SystemWindow.IsVisible() {
 		return false
@@ -573,6 +625,9 @@ func (w *renderWindow) handleWindowEvents(e events.Event) {
 		e.SetHandled()
 		w.resized()
 		w.redrawAll()
+		if !w.screenKnown { // the screen that it opens on
+			w.checkScreen()
+		}
 
 	case events.Window:
 		ev := e.(*events.WindowEvent)
@@ -616,11 +671,10 @@ func (w *renderWindow) handleWindowEvents(e events.Event) {
 		case events.WinMove:
 			e.SetHandled()
 			// fmt.Printf("win move: %v\n", w.SystemWin.Position())
-			if DebugSettings.WindowGeometryTrace {
-				log.Printf("WindowGeometry: recording from Move\n")
-			}
+			windowGeometryLogf("recording from Move")
 			w.SystemWindow.ConstrainFrame(true) // top only
 			theWindowGeometrySaver.record(w)
+			w.checkScreen()
 		case events.WinFocus:
 			// if we are not already the last in AllRenderWins, we go there,
 			// as this allows focus to be restored to us in the future
@@ -630,6 +684,7 @@ func (w *renderWindow) handleWindowEvents(e events.Event) {
 				if DebugSettings.WindowEventTrace {
 					fmt.Printf("Win: %v got focus\n", w.name)
 				}
+				w.sendToWidgets(events.WindowFocus)
 			} else {
 				if DebugSettings.WindowEventTrace {
 					fmt.Printf("Win: %v got extra focus\n", w.name)
@@ -640,7 +695,10 @@ func (w *renderWindow) handleWindowEvents(e events.Event) {
 			if DebugSettings.WindowEventTrace {
 				fmt.Printf("Win: %v lost focus\n", w.name)
 			}
-			w.flags.SetFlag(false, winGotFocus)
+			if w.flags.HasFlag(winGotFocus) {
+				w.flags.SetFlag(false, winGotFocus)
+				w.sendToWidgets(events.WindowFocusLost)
+			}
 		case events.ScreenUpdate:
 			if DebugSettings.WindowEventTrace {
 				log.Println("Win: ScreenUpdate", w.name, screenConfig())
@@ -657,6 +715,18 @@ func (w *renderWindow) handleWindowEvents(e events.Event) {
 						AppearanceSettings.Apply()
 					}
 					UpdateAll()
+				}
+				// Only this window gets the event, for all of them (as when
+				// the screen that they were on is disconnected).
+				theWindowGeometrySaver.screensChanged()
+				runInEachWindow(func(w *renderWindow, rc *renderContext) { w.checkScreen() })
+				if system.ScreenDebug {
+					go func() { // (it locks each of the windows)
+						theWindowGeometrySaver.logScreenUpdate("ScreenUpdate")
+						// the system can move and resize the windows meanwhile
+						time.Sleep(3 * time.Second)
+						theWindowGeometrySaver.logScreenUpdate("3 seconds after ScreenUpdate")
+					}()
 				}
 			} else {
 				if themeChanged {
@@ -811,17 +881,18 @@ func (w *renderWindow) renderWindow() {
 	// at once (taking minutes, for an app updated for hours while hidden).
 	// The updates stay pending (in the flags of the scenes and widgets)
 	// until it is shown again.
+	rc := w.renderContext()
+	rc.Lock() // (also for isVisible, which reads the stages)
 	if !w.isVisible() || w.SystemWindow.Is(system.Minimized) {
 		if DebugSettings.WindowRenderTrace {
 			log.Printf("RenderWindow: skipping update on inactive / minimized window: %v\n", w.name)
 		}
 		// it is woken by the events of being shown again
 		w.goIdle()
+		rc.Unlock() // (keeping its rebuild and restyle until then)
 		return
 	}
 
-	rc := w.renderContext()
-	rc.Lock()
 	defer func() {
 		rc.rebuild = false
 		rc.restyle = false
@@ -963,6 +1034,15 @@ func (w *renderWindow) renderAsync(cp composer.Composer) {
 	if !w.SystemWindow.Lock() {
 		w.winRenderCounter.Add(-1)
 		// fmt.Println("renderAsync SystemWindow lock fail")
+		return
+	}
+	// The window can have been hidden since this render was started, and it
+	// must not be drawn then (see Hide of the desktop driver): it is drawn
+	// again when it is shown.
+	if w.SystemWindow.Is(system.Minimized) {
+		w.SystemWindow.Unlock()
+		w.flags.SetFlag(true, winRenderSkipped)
+		w.winRenderCounter.Add(-1)
 		return
 	}
 	// pr := profile.Start("Compose")

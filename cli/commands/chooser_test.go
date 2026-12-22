@@ -99,7 +99,7 @@ func TestArgChoosers(t *testing.T) {
 	require.NoError(t, cs.SetArgChooser(commit, "--message", "Message"))
 	require.NoError(t, cs.SetArgChooser(checkout, argsField, ""))
 
-	cs2 := Open(file)
+	cs2 := open(file)
 	assert.Equal(t, "Message", cs2.ArgChooser(commit, "--message"), "shared")
 	assert.Equal(t, "", cs2.ArgChooser(checkout, argsField), "none")
 	assert.Equal(t, "echo wip", cs2.Chooser("Message").Command)
@@ -109,13 +109,13 @@ func TestArgChoosers(t *testing.T) {
 	require.NoError(t, err)
 	old := filepath.Join(t.TempDir(), "commands.json")
 	require.NoError(t, os.WriteFile(old, []byte(string(data[:len(data)-1])+`, "Version": 3}`), 0o644))
-	cs3 := Open(old)
+	cs3 := open(old)
 	assert.Equal(t, "Message", cs3.ArgChooser(commit, "--message"))
 
 	// a file from before the choosers gets the standard ones
 	before := filepath.Join(t.TempDir(), "commands.json")
 	require.NoError(t, os.WriteFile(before, []byte(`{"Version": 9, "StandardVersion": 2, "Entries": [{"Command": "git"}], "Parsed": {"git": {"Cmd": "git", "Choosers": {"checkout Arguments": "Mine"}}}}`), 0o644))
-	cs4 := Open(before)
+	cs4 := open(before)
 	assert.Equal(t, "Mine", cs4.ArgChooser(checkout, argsField), "the user's is kept")
 	assert.Equal(t, "Git branch", cs4.ArgChooser(&SubCmd{Name: "switch", Cmd: "git switch"}, argsField))
 	assert.Len(t, cs4.choosers(), len(StandardChoosers()))
@@ -124,7 +124,7 @@ func TestArgChoosers(t *testing.T) {
 	// a file of version 3 gets the new version of an old standard chooser
 	v3 := filepath.Join(t.TempDir(), "commands.json")
 	require.NoError(t, os.WriteFile(v3, []byte(`{"Version": 9, "StandardVersion": 3, "Entries": [], "Choosers": [{"Name": "Go package", "Command": "go list ./..."}, {"Name": "Mine", "Command": "ls"}]}`), 0o644))
-	cs5 := Open(v3)
+	cs5 := open(v3)
 	assert.Equal(t, goPackages, cs5.Chooser("Go package").Command)
 	assert.Len(t, cs5.choosers(), 2, "only updated")
 	cs4.mu.Lock()

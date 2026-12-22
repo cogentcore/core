@@ -72,6 +72,27 @@ type windowGeometrySaver struct {
 	// Caller must call SettingStart() SettingEnd() to block.
 	settingNoSave bool
 
+	// config is the screen configuration that the windows are arranged for:
+	// when the current one is another, their geometries saved for that one are
+	// restored (see [windowGeometrySaver.screensChanged]).
+	config string
+
+	// restoring is whether the windows are being restored after a change of
+	// the screens, when their geometries are not recorded, as the system also
+	// moves and resizes them then, which must not replace the saved ones.
+	restoring bool
+
+	// restoreCount is the number of changes of the screens, for only the
+	// last one of several in a row to end restoring.
+	restoreCount int
+
+	// settleDelay is the time after a change of the screens in which the
+	// system moves and resizes the windows.
+	settleDelay time.Duration
+
+	// offscreen makes the geometries used on the offscreen platform, for tests.
+	offscreen bool
+
 	// read-write mutex that protects updating of WindowGeometry
 	mu sync.RWMutex
 
@@ -80,6 +101,42 @@ type windowGeometrySaver struct {
 
 	// timer for delayed save
 	saveTimer *time.Timer
+}
+
+// windowGeometryLogf logs the given message about the geometry of windows if
+// [DebugSettingsData.WindowGeometryTrace] or [system.ScreenDebug] is on.
+func windowGeometryLogf(format string, args ...any) {
+	switch {
+	case system.ScreenDebug:
+		system.ScreenLogf("WindowGeometry: "+format, args...)
+	case DebugSettings.WindowGeometryTrace:
+		log.Printf("WindowGeometry: "+format, args...)
+	}
+}
+
+// logScreenUpdate logs the state of all of the windows after a change of
+// the screens, and the geometry that is saved for each of them with the
+// current screens, for [system.ScreenDebug].
+func (ws *windowGeometrySaver) logScreenUpdate(from string) {
+	if !system.ScreenDebug {
+		return
+	}
+	system.ScreenLogf("core: %s: screens: %q", from, screenConfig())
+	for _, w := range AllRenderWindows.windows() {
+		scn := ""
+		if sc := w.SystemWindow.Screen(); sc != nil {
+			scn = sc.Name
+		}
+		saved := "none"
+		if wg, sc := ws.get(w.title, ""); wg != nil {
+			saved = fmt.Sprintf("screen %q %s", sc.Name, wg.String())
+		}
+		rc := w.renderContext()
+		rc.Lock()
+		geom, dpi, last, known := rc.geom, rc.logicalDPI, w.screenName, w.screenKnown
+		rc.Unlock()
+		system.ScreenLogf("core: %s: window %q on screen %q (last known: %q, %v)\n\trendered: %v logical DPI %g; window: %v logical DPI %g\n\tsaved geometry for these screens: %s", from, w.title, scn, last, known, geom, dpi, w.SystemWindow.Size(), w.logicalDPI(), saved)
+	}
 }
 
 // init does initialization if not yet initialized
@@ -92,12 +149,13 @@ func (ws *windowGeometrySaver) init() {
 	ws.filename = "window-geometry-0.3.6"
 	ws.geometries.Path = filepath.Join(TheApp.CogentCoreDataDir(), ws.filename+".json")
 	ws.saveDelay = 1 * time.Second
+	ws.settleDelay = 1 * time.Second
 }
 
 // shouldSave returns whether the window geometry should be saved based on
 // the platform: only for desktop native platforms.
 func (ws *windowGeometrySaver) shouldSave() bool {
-	return !TheApp.Platform().IsMobile() && TheApp.Platform() != system.Offscreen && !DebugSettings.DisableWindowGeometrySaver
+	return !TheApp.Platform().IsMobile() && (ws.offscreen || TheApp.Platform() != system.Offscreen) && !DebugSettings.DisableWindowGeometrySaver
 }
 
 // resetCache resets the cache; call under mutex
@@ -147,24 +205,26 @@ func (ws *windowGeometrySaver) record(win *renderWindow) {
 	wsz := win.SystemWindow.Size()
 	win.SystemWindow.Unlock()
 	if wsz == (image.Point{}) {
-		if DebugSettings.WindowGeometryTrace {
-			log.Printf("WindowGeometry: Record: NOT storing null size for win: %v\n", win.name)
-		}
+		windowGeometryLogf("Record: NOT storing null size for win: %v", win.name)
 		return
 	}
 	sc := win.SystemWindow.Screen()
 	pos := win.SystemWindow.Position(sc)
 	if TheApp.Platform() == system.Windows && (pos.X == -32000 || pos.Y == -32000) { // windows badness
-		if DebugSettings.WindowGeometryTrace {
-			log.Printf("WindowGeometry: Record: NOT storing very negative pos: %v for win: %v\n", pos, win.name)
-		}
+		windowGeometryLogf("Record: NOT storing very negative pos: %v for win: %v", pos, win.name)
 		return
 	}
+	// The system moves the windows when the screens change, which is
+	// often known here before the event for that: these are not recorded.
+	ws.screensChanged()
 	ws.mu.Lock()
+	if ws.restoring {
+		windowGeometryLogf("Record: restoring after a change of the screens so NOT storing for win: %v", win.name)
+		ws.mu.Unlock()
+		return
+	}
 	if ws.settingNoSave {
-		if DebugSettings.WindowGeometryTrace {
-			log.Printf("WindowGeometry: Record: SettingNoSave so NOT storing for win: %v\n", win.name)
-		}
+		windowGeometryLogf("Record: SettingNoSave so NOT storing for win: %v", win.name)
 		ws.mu.Unlock()
 		return
 	}
@@ -177,13 +237,10 @@ func (ws *windowGeometrySaver) record(win *renderWindow) {
 	wgr.Size = wsz
 
 	wgs := ws.current(cfg, winName)
-	wgs.Screens[sc.Name] = wgr
-	wgs.Last = sc.Name
+	wgs.set(sc.Name, wgr)
 	ws.setCache(cfg, winName, wgs)
 
-	if DebugSettings.WindowGeometryTrace {
-		log.Printf("WindowGeometry: Record win: %q screen: %q cfg: %q geom: %s", winName, sc.Name, cfg, wgr.String())
-	}
+	windowGeometryLogf("Record win: %q screen: %q cfg: %q geom: %s", winName, sc.Name, cfg, wgr.String())
 
 	ws.saveLater()
 	ws.mu.Unlock()
@@ -281,9 +338,7 @@ func (ws *windowGeometrySaver) setDialogNewWindow(name string, newWindow bool) {
 // under the Mu.Lock. The file is locked while it is saved, after reading
 // the changes of other apps, which the cached geometries are merged into.
 func (ws *windowGeometrySaver) saveCached() {
-	if DebugSettings.WindowGeometryTrace {
-		log.Println("WindowGeometry: saveCached")
-	}
+	windowGeometryLogf("saveCached")
 	errors.Log(ws.geometries.Update(func(geoms *screenConfigGeometries) {
 		if *geoms == nil {
 			*geoms = make(screenConfigGeometries)
@@ -341,9 +396,7 @@ func (ws *windowGeometrySaver) get(winName, screenName string) (*windowGeometry,
 	wgr, sc := wgs.getForScreen(screenName)
 	if wgr != nil {
 		wgr.constrainGeom(sc)
-		if DebugSettings.WindowGeometryTrace {
-			log.Printf("WindowGeometry: Got geom for window: %q screen: %q lastScreen: %q cfg: %q geom: %s fromMain: %v\n", winName, sc.Name, wgs.Last, cfg, wgr.String(), fromMain)
-		}
+		windowGeometryLogf("Got geom for window: %q screen: %q lastScreen: %q cfg: %q geom: %s fromMain: %v", winName, sc.Name, wgs.Last, cfg, wgr.String(), fromMain)
 		return wgr, sc
 	}
 	return nil, nil
@@ -362,30 +415,135 @@ func (ws *windowGeometrySaver) deleteAll() {
 }
 
 // restoreAll restores size and position of all windows, for current screen.
-// Called when screen changes.
 func (ws *windowGeometrySaver) restoreAll() {
 	if !ws.shouldSave() {
 		return
 	}
-	renderWindowGlobalMu.Lock()
-	defer renderWindowGlobalMu.Unlock()
-	if DebugSettings.WindowGeometryTrace {
-		log.Printf("WindowGeometry: RestoreAll: starting\n")
-	}
 	ws.settingStart()
-	for _, w := range AllRenderWindows {
-		wgp, sc := ws.get(w.title, "")
-		if wgp != nil && !w.SystemWindow.Is(system.Fullscreen) {
-			if DebugSettings.WindowGeometryTrace {
-				log.Printf("WindowGeometry: RestoreAll: restoring geom for window: %v screen: %s geom: %s\n", w.name, sc.Name, wgp.String())
-			}
-			w.SystemWindow.SetGeometry(false, wgp.Pos, wgp.Size, sc)
-		}
-	}
+	ws.restoreWindows()
 	ws.settingEnd()
-	if DebugSettings.WindowGeometryTrace {
-		log.Printf("WindowGeometry: RestoreAll: done\n")
+}
+
+// screensChanged restores the windows, in the background, if the screen
+// configuration has changed since this was last called, as when a monitor
+// is plugged in or unplugged: they get the geometries that they last had with
+// the current screens, and otherwise fit in the screen they are on.
+func (ws *windowGeometrySaver) screensChanged() {
+	if !ws.shouldSave() {
+		return
 	}
+	cfg := screenConfig()
+	if cfg == "none" { // for a while, as on Windows
+		return
+	}
+	ws.mu.Lock()
+	defer ws.mu.Unlock()
+	ws.init()
+	old := ws.config
+	if cfg == old {
+		return
+	}
+	ws.config = cfg
+	if old == "" { // the first one
+		return
+	}
+	windowGeometryLogf("screens changed from: %q to: %q", old, cfg)
+	ws.restoring = true
+	ws.restoreCount++
+	count := ws.restoreCount
+	delay := ws.settleDelay
+	go func() {
+		ws.restoreWindows()
+		// again for what the system has changed meanwhile, unless the
+		// screens have changed again
+		time.Sleep(delay)
+		if !ws.isRestoring(count) {
+			return
+		}
+		ws.restoreWindows()
+		ws.mu.Lock()
+		done := ws.restoreCount == count
+		if done {
+			ws.restoring = false
+		}
+		ws.mu.Unlock()
+		if done {
+			runInEachWindow(func(w *renderWindow, rc *renderContext) { ws.record(w) })
+		}
+	}()
+}
+
+// isRestoring returns whether the windows are being restored after the
+// change of the screens with the given count, with no other since.
+func (ws *windowGeometrySaver) isRestoring(count int) bool {
+	ws.mu.RLock()
+	defer ws.mu.RUnlock()
+	return ws.restoring && ws.restoreCount == count
+}
+
+// restoreWindows sets the geometries of all windows to those saved for the
+// current screens. A window with none fits in the screen that it is on.
+func (ws *windowGeometrySaver) restoreWindows() {
+	windowGeometryLogf("restoreWindows: starting")
+	type place struct {
+		screen string
+		pos    image.Point
+	}
+	taken := map[place]bool{}
+	for _, w := range AllRenderWindows.windows() {
+		sw := w.SystemWindow
+		if sw.IsClosed() || sw.Is(system.Fullscreen) {
+			continue
+		}
+		wg, sc := ws.get(w.title, "")
+		if wg == nil {
+			ws.fitWindow(w)
+			continue
+		}
+		// those with the same name are offset, as when they are opened
+		for taken[place{sc.Name, wg.Pos}] {
+			wg.Pos = wg.Pos.Add(image.Pt(20, 20))
+		}
+		taken[place{sc.Name, wg.Pos}] = true
+		ws.setGeometry(w, wg, sc)
+	}
+	windowGeometryLogf("restoreWindows: done")
+}
+
+// setGeometry sets the geometry of the given window to the given saved one,
+// if it is another.
+func (ws *windowGeometrySaver) setGeometry(w *renderWindow, wg *windowGeometry, sc *system.Screen) {
+	sw := w.SystemWindow
+	cur := sw.Screen()
+	if sw.Is(system.Maximized) {
+		if wg.Max && cur != nil && cur.Name == sc.Name {
+			return
+		}
+		sw.SetMaximized(false) // it is moved first
+	} else if !wg.Max && sw.Size() == wg.Size && sw.Position(sc) == wg.Pos {
+		return
+	}
+	windowGeometryLogf("setting window: %q screen: %q geom: %s", w.title, sc.Name, wg.String())
+	sw.SetGeometry(false, wg.Pos, wg.Size, sc)
+	if wg.Max {
+		sw.SetMaximized(true)
+	}
+}
+
+// fitWindow makes the given window fit in the screen that it is on.
+func (ws *windowGeometrySaver) fitWindow(w *renderWindow) {
+	sw := w.SystemWindow
+	sc := sw.Screen()
+	if sc == nil || sw.Is(system.Maximized) {
+		return
+	}
+	pos, size := sw.Position(sc), sw.Size()
+	cpos, csize := sc.ConstrainWindowGeometry(pos, size)
+	if cpos == pos && csize.X >= size.X && csize.Y >= size.Y {
+		return
+	}
+	windowGeometryLogf("fitWindow: window: %q screen: %q from pos: %v size: %v to pos: %v size: %v", w.title, sc.Name, pos, size, cpos, csize)
+	sw.SetGeometry(false, cpos, csize, sc)
 }
 
 // windowGeometries holds the window geometries for a given window
@@ -399,6 +557,17 @@ type windowGeometries struct {
 	// Shift-click, instead of in a new window, as it otherwise is when it
 	// has an entry here (see [InitValueButton]).
 	Dialog bool `json:",omitempty"`
+}
+
+// set sets the geometry for the given screen, which is then the last one.
+// That of a maximized window keeps the previous position and size, as those
+// to restore it to from being maximized.
+func (wgs *windowGeometries) set(screenName string, wgr windowGeometry) {
+	if last, ok := wgs.Screens[screenName]; ok && wgr.Max {
+		wgr.Pos, wgr.Size = last.Pos, last.Size
+	}
+	wgs.Screens[screenName] = wgr
+	wgs.Last = screenName
 }
 
 // getForScreen returns saved geometry for an active (connected) Screen,
@@ -436,7 +605,10 @@ type windowGeometry struct {
 	DPR  float32 // Device Pixel Ratio
 	Size image.Point
 	Pos  image.Point
-	Max  bool // Maximized
+
+	// Max is whether the window is maximized: Size and Pos are then
+	// those from before that, if they are known.
+	Max bool
 }
 
 func (wg *windowGeometry) String() string {

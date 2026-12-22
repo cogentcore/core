@@ -6,6 +6,7 @@ package core
 
 import (
 	"image"
+	"strconv"
 	"testing"
 
 	"cogentcore.org/core/events"
@@ -14,6 +15,7 @@ import (
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/units"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestChooser(t *testing.T) {
@@ -176,4 +178,30 @@ func TestChooserKeyFunctions(t *testing.T) {
 	ch := NewChooser(NewBody()).SetEnum(keymap.MoveUp)
 	assert.Equal(t, "Move up", ch.Items[keymap.MoveUp].Text)
 	assert.Equal(t, "Copy", ch.Items[keymap.Copy].Text)
+}
+
+// TestChooserMenuScroll tests that the menu of a chooser with more items
+// than it shows opens scrolled to the current item.
+func TestChooserMenuScroll(t *testing.T) {
+	b := NewBody()
+	b.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(300), units.Dp(300))
+	})
+	items := make([]string, 40)
+	for i := range items {
+		items[i] = "Item " + strconv.Itoa(i)
+	}
+	ch := NewChooser(b).SetStrings(items...)
+	ch.SetCurrentIndex(35)
+	RenderImage(b, Locked(b, func() {
+		ch.Send(events.Click)
+	}), func() {}, Locked(b, func() {
+		menu := TopScene(b)
+		require.NotEqual(t, b.Scene, menu, "the menu")
+		for i, visible := range map[int]bool{0: false, 35: true} {
+			bt := menu.Child(i).(*Button)
+			assert.Equal(t, items[i], bt.Text)
+			assert.Equal(t, visible, !bt.Geom.TotalBBox.Empty(), bt.Text)
+		}
+	}))
 }

@@ -5,12 +5,17 @@
 package commands
 
 import (
+	"bytes"
+	"cmp"
+	"errors"
 	"image"
+	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -291,6 +296,31 @@ func TestParse(t *testing.T) {
 	}
 }
 
+// TestParseAllNoHelp tests that [Commands.ParseAll] does not log errors for
+// commands without help, as those that are not installed, but does others.
+func TestParseAllNoHelp(t *testing.T) {
+	var buf bytes.Buffer
+	prev := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
+	t.Cleanup(func() { slog.SetDefault(prev) })
+	t.Setenv("PATH", t.TempDir()) // (man and the shell answer for what is not installed)
+	t.Setenv("SHELL", "")
+	_, err := Parse("zz-not-installed")
+	assert.ErrorIs(t, err, errNoHelp)
+
+	cs := testCommands(t, filepath.Join(t.TempDir(), "commands.json"))
+	cs.Entries = []*Entry{{Command: "zz-not-installed"}, {Command: "git gui"}}
+	cs.Parsed = map[string]*Cmd{"git": {Cmd: "git", SubCmds: []*SubCmd{{Name: "gui", Cmd: "git gui"}}}}
+	cs.ParseAll()
+	assert.Empty(t, buf.String())
+
+	prevSub := parseSub
+	parseSub = func(cmd string) (*SubCmd, error) { return nil, errors.New("other error") }
+	t.Cleanup(func() { parseSub = prevSub })
+	cs.ParseAll()
+	assert.Contains(t, buf.String(), "other error")
+}
+
 // testCommands returns commands saved in the given file, with git and its
 // commit subcommand parsed, and ls, without running help commands.
 func testCommands(t *testing.T, file string) *Commands {
@@ -344,7 +374,7 @@ func TestCommands(t *testing.T) {
 
 	// a file of the first version has standard entries
 	require.NoError(t, os.WriteFile(file, []byte(`{"Entries": [{"Name": "Git", "Children": [{"Command": "git status"}]}], "Parsed": {"git status": {"Cmd": "git status"}}}`), 0o644))
-	cs3 := Open(file)
+	cs3 := open(file)
 	assert.Equal(t, Standard()[0].Command, cs3.Entries[0].Command)
 	assert.Nil(t, cs3.cached("git status"))
 }
@@ -449,7 +479,7 @@ func TestStandard(t *testing.T) {
 	assert.Equal(t, "Files", cmds["ls"])
 	assert.Equal(t, "Text", cmds["sed"])
 	for _, c := range []string{"apt", "zypper", "winget"} {
-		if runtime.GOOS != "linux" || c == "winget" {
+		if goos := map[string]string{"winget": "windows"}[c]; runtime.GOOS != cmp.Or(goos, "linux") {
 			assert.NotContains(t, cmds, c, "not on this platform")
 		}
 	}
@@ -572,6 +602,10 @@ func TestHelpGuards(t *testing.T) {
 	}
 	assert.Contains(t, helpCommands([]string{"launchctl", "kill"}), []string{"launchctl", "help", "kill"})
 	assert.Contains(t, helpCommands([]string{"git", "commit"}), []string{"git", "commit", "-h"})
+	_, err := Parse("git gui blame") // (would open the window of git gui)
+	assert.ErrorContains(t, err, "GUI app")
+	assert.False(t, isGUICommand([]string{"git", "commit"}))
+	assert.True(t, isGUICommand([]string{"gitk"}))
 
 	assert.False(t, isHelpOf("com.apple.mdworker = {\n\tstate = running\n}\n", []string{"launchctl", "dumpstate"}, []string{"launchctl", "dumpstate", "-h"}))
 	assert.True(t, isHelpOf("usage: git commit [<options>]\n", []string{"git", "commit"}, []string{"git", "commit", "-h"}))
@@ -598,4 +632,78 @@ func TestHelpGuards(t *testing.T) {
 	sc, err = cs.SubCmd("x stash mdworker", NoReparse)
 	require.NoError(t, err)
 	assert.Empty(t, sc.Cmds, "no deeper")
+}
+
+const aptGetHelp = `apt 2.8.4 (arm64)
+Usage: apt-get [options] command
+       apt-get [options] install|remove pkg1 [pkg2 ...]
+
+apt-get is a command line interface for retrieval of packages
+and information about them from authenticated sources.
+
+Most used commands:
+  update - Retrieve new lists of packages
+  dist-upgrade - Distribution upgrade, see apt-get(8)
+  install - Install new packages (pkg is libc6 not libc6.deb)
+
+See apt-get(8) for more information about the available commands.
+`
+
+// TestAptGet tests the subcommands of apt-get, which are separated from
+// their documentation by a dash, and whose help is that of apt-get, so that
+// they have its flags, and their documentation in its list.
+func TestAptGet(t *testing.T) {
+	root := &SubCmd{Cmd: "apt-get"}
+	root.SetFromHelp(aptGetHelp)
+	require.Len(t, root.Cmds, 3)
+	assert.Equal(t, SubCmd{Cmd: "apt-get dist-upgrade", Doc: "Distribution upgrade, see apt-get(8)"}, *root.Cmds[1])
+
+	text := &SubCmd{Cmd: "x"}
+	text.SetFromHelp("Notes:\n  one - the first\n  two - the second\n")
+	assert.Empty(t, text.Cmds, "not under a heading of commands")
+
+	prev := parseSub
+	parseSub = func(cmd string) (*SubCmd, error) {
+		sc := &SubCmd{Cmd: cmd, Source: cmd + " -h"}
+		sc.SetFromHelp(aptGetHelp)
+		if cmd == "apt-get" {
+			sc.Flags = []*Flag{{Name: "--yes"}}
+		}
+		return sc, nil
+	}
+	t.Cleanup(func() { parseSub = prev })
+	cm := &Cmd{Cmd: "apt-get"}
+	for _, sub := range root.Cmds {
+		_, sub.Name = splitCmd(sub.Cmd)
+		cm.SubCmds = append(cm.SubCmds, sub)
+	}
+	cs := &Commands{Parsed: map[string]*Cmd{"apt-get": cm}}
+	sc, err := cs.SubCmd("apt-get update", NoReparse)
+	require.NoError(t, err)
+	assert.Empty(t, sc.Cmds)
+	assert.Equal(t, "Retrieve new lists of packages", sc.Doc)
+	require.Len(t, sc.Flags, 1)
+	assert.Equal(t, "--yes", sc.Flags[0].Name)
+}
+
+// TestSnapHelp tests the subcommands of snap help --all, which are in
+// indented groups.
+func TestSnapHelp(t *testing.T) {
+	cm := &SubCmd{Cmd: "snap"}
+	cm.SetFromHelp("Usage: snap <command> [<options>...]\n\nCommands can be classified as follows:\n\n  Basics (basic snap management):\n    find             Find packages to install\n    info             Show detailed information about snaps\n\n  ...more (slightly more advanced snap management):\n    refresh          Refresh snaps in the system\n")
+	require.Len(t, cm.Cmds, 3)
+	assert.Equal(t, SubCmd{Cmd: "snap refresh", Doc: "Refresh snaps in the system"}, *cm.Cmds[2])
+}
+
+// TestSystemctlHelp tests the subcommands of systemctl -h, some of which
+// are followed by their arguments.
+func TestSystemctlHelp(t *testing.T) {
+	cm := &SubCmd{Cmd: "systemctl"}
+	cm.SetFromHelp("systemctl [OPTIONS...] COMMAND ...\n\nUnit Commands:\n  list-units [PATTERN...]             List units currently in memory\n  start UNIT...                       Start (activate) one or more units\n  status [PATTERN...|PID...]          Show runtime status\n  list-dependencies [UNIT...]\n                                      Show units which are required\n  set-property UNIT PROPERTY=VALUE... Sets properties\n  daemon-reload                       Reload\n\nOptions:\n  x UNIT  not a command\n")
+	var names []string
+	for _, sub := range cm.Cmds {
+		names = append(names, strings.TrimPrefix(sub.Cmd, "systemctl "))
+		assert.NotEmpty(t, sub.Doc)
+	}
+	assert.Equal(t, []string{"list-units", "start", "status", "list-dependencies", "daemon-reload"}, names)
 }

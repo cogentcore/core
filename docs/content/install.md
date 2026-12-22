@@ -16,10 +16,19 @@ This installs the `core` command in the directory of the programs that Go instal
 core setup
 ```
 
-If you will use [[video]] in desktop apps, add `-video` to also install [FFmpeg](https://ffmpeg.org), which it uses to decode videos (with Homebrew on macOS, and as the prebuilt builds of [BtbN](https://github.com/BtbN/FFmpeg-Builds) on Linux and Windows, which the core command builds apps with). Apps that do not need video can be built without FFmpeg with the `novideo` build tag.
+If you will use [[video]] in desktop apps, add `-video` to also install [FFmpeg](https://ffmpeg.org), which it uses to decode videos (with Homebrew on macOS, and as the prebuilt builds of [BtbN](https://github.com/FFmpeg-Builds/FFmpeg-Builds) on Linux and Windows, which the core command builds apps with). Apps that do not need video can be built without FFmpeg with the `novideo` build tag.
 
 ```sh
 core setup -video
+```
+
+On Windows, this also installs a `pkg-config` command if there is none, and adds FFmpeg to your `PATH`, so that apps find it when they run; restart your terminal and any open apps to use it.
+
+On Linux and Windows, `core build`, `core run`, and `core install` then find FFmpeg, but `go build` may not. To also build apps that use video with `go build`, add the lines that `core setup -video` prints to your `~/.bashrc`. On Linux, they are:
+
+```sh
+export PKG_CONFIG_PATH="$HOME/.cache/cogentcore/ffmpeg/lib/pkgconfig:$PKG_CONFIG_PATH"
+export CGO_LDFLAGS="-Wl,-rpath,$HOME/.cache/cogentcore/ffmpeg/lib"
 ```
 
 Later, you can update the Cogent Core command line tool and the tools that it uses (such as the [GoScript](https://github.com/s4wave/goscript) compiler and [bun](https://bun.sh) for the js platform) to their latest versions with the following command. Add `-check` to only see which tools have updates.
@@ -36,11 +45,11 @@ This installs the [xcode-tools](https://mac.install.guide/commandlinetools/4). Y
 
 ## Windows
 
-This installs [w64devkit](https://github.com/skeeto/w64devkit) and [Git](https://git-scm.com/download/win). You **must** run the setup command from a shell/prompt/terminal (such as Command Prompt or Git Bash) explicitly ["Run as administrator"](https://www.howtogeek.com/194041/how-to-open-the-command-prompt-as-administrator-in-windows-10/). You may need to follow steps in installers; the default options are good. After running this command, you **must** run all future commands related to Cogent Core in Git Bash.
+This installs [w64devkit](https://github.com/skeeto/w64devkit) and [Git](https://git-scm.com/download/win). You **must** run the setup command from a shell/prompt/terminal (such as Command Prompt or Git Bash) explicitly ["Run as administrator"](https://www.howtogeek.com/194041/how-to-open-the-command-prompt-as-administrator-in-windows-10/). You may need to follow steps in installers; the default options are good. On ARM64, it installs [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) instead of w64devkit, sets the `go env` settings that it needs, and adds it to your `PATH`, which apps that are already open, such as Cogent Code, only have once you restart them. After running this command, you **must** run all future commands related to Cogent Core in Git Bash.
 
 ## Linux
 
-This installs Go, gcc, and various graphics libraries. You may need to enter your password so that it can run `sudo` commands.
+This installs Go, gcc, g++, and various graphics libraries. You may need to enter your password so that it can run `sudo` commands.
 
 If you want to install manually instead, the commands for each distro are listed below.
 
@@ -48,13 +57,13 @@ If you want to install manually instead, the commands for each distro are listed
 
 {collapsed="true" title="Linux install commands"}
 ```sh
-Debian/Ubuntu:  sudo apt install gcc libgl1-mesa-dev libegl1-mesa-dev mesa-vulkan-drivers xorg-dev libwayland-dev libxkbcommon-dev
-Fedora:         sudo dnf install gcc libX11-devel libXcursor-devel libXrandr-devel libXinerama-devel mesa-libGL-devel libXi-devel libXxf86vm-devel mesa-vulkan-drivers wayland-devel libxkbcommon-devel
+Debian/Ubuntu:  sudo apt install gcc g++ libgl1-mesa-dev libegl1-mesa-dev mesa-vulkan-drivers xorg-dev libwayland-dev libxkbcommon-dev
+Fedora:         sudo dnf install gcc gcc-c++ libX11-devel libXcursor-devel libXrandr-devel libXinerama-devel mesa-libGL-devel libXi-devel libXxf86vm-devel mesa-vulkan-drivers wayland-devel libxkbcommon-devel
 Arch:           sudo pacman -S xorg-server-devel libxcursor libxrandr libxinerama libxi vulkan-swrast wayland libxkbcommon
 Solus:          sudo eopkg it -c system.devel mesalib-devel libxrandr-devel libxcursor-devel libxi-devel libxinerama-devel vulkan wayland-devel libxkbcommon-devel
-openSUSE:       sudo zypper install gcc libXcursor-devel libXrandr-devel Mesa-libGL-devel libXi-devel libXinerama-devel libXxf86vm-devel libvulkan1 wayland-devel libxkbcommon
+openSUSE:       sudo zypper install gcc gcc-c++ libXcursor-devel libXrandr-devel Mesa-libGL-devel libXi-devel libXinerama-devel libXxf86vm-devel libvulkan1 wayland-devel libxkbcommon
 Void:           sudo xbps-install -S base-devel xorg-server-devel libXrandr-devel libXcursor-devel libXinerama-devel vulkan-loader wayland-devel libxkbcommon-devel
-Alpine:         sudo apk add gcc libxcursor-dev libxrandr-dev libxinerama-dev libxi-dev linux-headers mesa-dev vulkan-loader wayland-dev libxkbcommon-dev
+Alpine:         sudo apk add gcc g++ libxcursor-dev libxrandr-dev libxinerama-dev libxi-dev linux-headers mesa-dev vulkan-loader wayland-dev libxkbcommon-dev
 NixOS:          nix-shell -p libGL pkg-config xorg.libX11.dev xorg.libXcursor xorg.libXi xorg.libXinerama xorg.libXrandr xorg.libXxf86vm mesa.drivers vulkan-loader wayland libxkbcommon
 ```
 

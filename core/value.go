@@ -138,6 +138,17 @@ func InitValueButton(v Value, allowReadOnly bool, mkfun func(d *Body), after ...
 	})
 }
 
+// valueDialogConfirmer is a [Value] whose dialog can only be accepted
+// after a confirmation, such as a [FileButton] asking whether to
+// overwrite a file.
+type valueDialogConfirmer interface {
+
+	// confirmValueDialog returns whether the dialog can be accepted now.
+	// If not, it can call the given function to accept it later, such as
+	// after asking the user.
+	confirmValueDialog(accept func()) bool
+}
+
 // openValueDialog opens a new value dialog for the given [Value] using the
 // given function for constructing the dialog and the optional given function
 // to call after the dialog is accepted.
@@ -168,7 +179,22 @@ func openValueDialog(v Value, mkfun func(d *Body), after ...func()) {
 		// otherwise, we have to make the bottom bar
 		d.AddBottomBar(func(bar *Frame) {
 			d.AddCancel(bar)
-			d.AddOK(bar).OnClick(func(e events.Event) {
+			ok := d.AddOK(bar)
+			if c, isC := v.(valueDialogConfirmer); isC {
+				confirmed := false
+				ok.OnFirst(events.Click, func(e events.Event) {
+					if confirmed {
+						return
+					}
+					if !c.confirmValueDialog(func() {
+						confirmed = true
+						ok.Send(events.Click)
+					}) {
+						e.SetHandled() // (the dialog stays open)
+					}
+				})
+			}
+			ok.OnClick(func(e events.Event) {
 				wb.runInWindow(d.AsWidget(), func() {
 					after[0]()
 					wb.UpdateChange()

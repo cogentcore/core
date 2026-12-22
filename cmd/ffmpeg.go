@@ -5,6 +5,7 @@
 package cmd
 
 import (
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,6 +13,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
 	"strconv"
@@ -29,7 +31,7 @@ import (
 //   - on macOS, with Homebrew (ffmpeg, or ffmpeg@9 once Homebrew has moved
 //     on to a newer FFmpeg);
 //   - on Linux and Windows (amd64 and arm64), as the prebuilt shared LGPL
-//     builds of BtbN (https://github.com/BtbN/FFmpeg-Builds), which are
+//     builds of BtbN (https://github.com/FFmpeg-Builds/FFmpeg-Builds), which are
 //     extracted into [ffmpegDir], as the FFmpeg packages of most systems
 //     are older; FFmpeg of the system is used if it is the right version.
 // The core command then builds and runs apps with the FFmpeg in
@@ -38,16 +40,19 @@ import (
 const (
 	// ffmpegVersion is the version of FFmpeg that the go-astiav version of
 	// the video package requires (see its README), which must be updated
-	// with go-astiav in go.mod.
+	// with go-astiav in go.mod. Later minor versions work too, as they have
+	// the same major versions of the libraries.
 	ffmpegVersion = "9.0"
 
 	// ffmpegAvutilMajor is the major version of libavutil of [ffmpegVersion],
 	// by which an installed FFmpeg is checked.
 	ffmpegAvutilMajor = 61
 
-	// ffmpegReleases is the GitHub API URL of the release of BtbN that has
-	// the latest builds of each version of FFmpeg, which are made daily.
-	ffmpegReleases = "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/tags/latest"
+	// ffmpegReleases is the GitHub API URL of the releases of BtbN, whose
+	// "latest" one has the latest builds of the newest two versions of
+	// FFmpeg, which are made daily. Of the others, the last one of each
+	// month is kept for two years.
+	ffmpegReleases = "https://api.github.com/repos/FFmpeg-Builds/FFmpeg-Builds/releases"
 )
 
 // ffmpegMajor returns the major version of [ffmpegVersion].
@@ -112,6 +117,35 @@ func SetFFmpegEnv() {
 	}
 }
 
+// ffmpegEnvHelp returns the message of core setup -video on how to build
+// apps with the go command itself, which does not find the FFmpeg in the
+// given [ffmpegDir], for the given operating system: the settings of the
+// shell that are the same as those of [SetFFmpegEnv]. On Windows, they are
+// for Git Bash, whose paths have forward slashes, with /c/ for C:\ in PATH.
+func ffmpegEnvHelp(goos, dir string) string {
+	var lines []string
+	switch goos {
+	case "linux":
+		lines = []string{
+			`export PKG_CONFIG_PATH="` + dir + `/lib/pkgconfig:$PKG_CONFIG_PATH"`,
+			`export CGO_LDFLAGS="-Wl,-rpath,` + dir + `/lib"`,
+		}
+	case "windows":
+		dir = strings.ReplaceAll(dir, `\`, "/")
+		path := dir
+		if drive, rest, ok := strings.Cut(dir, ":"); ok {
+			path = "/" + strings.ToLower(drive) + rest
+		}
+		lines = []string{
+			`export PKG_CONFIG_PATH="` + dir + `/lib/pkgconfig"`,
+			`export PATH="` + path + `/bin:$PATH"`,
+		}
+	default:
+		return ""
+	}
+	return "core build, core run and core install use this FFmpeg. To also build apps with go build, add these lines to ~/.bashrc (or that of your shell) and open a new terminal:\n\n" + strings.Join(lines, "\n") + "\n"
+}
+
 // brewPrefix returns the prefix of Homebrew, /opt/homebrew on Apple
 // silicon and /usr/local on Intel.
 func brewPrefix() string {
@@ -137,7 +171,7 @@ func systemFFmpegOK() (bool, string) {
 // setupFFmpeg installs FFmpeg for the video package (see ffmpeg.go), or
 // updates it if update.
 func setupFFmpeg(update bool) error {
-	if _, err := exec.LookPath("pkg-config"); err != nil {
+	if _, err := exec.LookPath("pkg-config"); err != nil && runtime.GOOS != "windows" {
 		// (go-astiav finds FFmpeg with it; Homebrew installs it with ffmpeg)
 		defer logx.PrintlnError("pkg-config is needed to build with FFmpeg; install it with the package manager of the system (as pkg-config or pkgconf)")
 	}
@@ -148,7 +182,41 @@ func setupFFmpeg(update bool) error {
 		logx.PrintlnWarn("FFmpeg " + ffmpegVersion + " is already installed on the system (libavutil " + v + ")")
 		return nil
 	}
-	return setupFFmpegBtbN(update)
+	if err := setupFFmpegBtbN(update); err != nil || runtime.GOOS != "windows" {
+		return err
+	}
+	bin := filepath.Join(ffmpegDir(), "bin")
+	if _, err := exec.LookPath("pkg-config"); err != nil {
+		if err := installPkgConfig(filepath.Join(bin, "pkg-config.exe")); err != nil {
+			return fmt.Errorf("installing pkg-config: %w", err)
+		}
+		logx.PrintlnWarn("installed pkg-config in " + bin)
+	}
+	// for the DLLs that the installed apps load, and pkg-config for go build
+	return windowsUserAddPath(bin)
+}
+
+// pkgConfigSource is the source of the pkg-config that [installPkgConfig]
+// builds.
+//
+//go:embed pkgconfig/main.go
+var pkgConfigSource []byte
+
+// installPkgConfig builds the pkg-config of cmd/pkgconfig as the given
+// executable, for Windows, whose compilers may not come with one, as
+// llvm-mingw. It is in the directory of FFmpeg, whose packages it finds.
+func installPkgConfig(exe string) error {
+	tmp, err := os.MkdirTemp("", "core-pkgconfig-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(tmp)
+	src := filepath.Join(tmp, "main.go")
+	if err := os.WriteFile(src, pkgConfigSource, 0666); err != nil {
+		return err
+	}
+	xc := exec.Major().SetDir(tmp).SetEnv("GOWORK", "off").SetEnv("GOFLAGS", "").SetEnv("CGO_ENABLED", "0")
+	return xc.Run("go", "build", "-o", exe, src)
 }
 
 // setupFFmpegBrew installs or updates FFmpeg with Homebrew.
@@ -193,10 +261,11 @@ type btbnAsset struct {
 	Size      int64     `json:"size"`
 }
 
-// btbnAssetName returns the name of the asset of the prebuilt shared LGPL
-// build of BtbN of [ffmpegVersion] for the given platform, or "" if there
-// is none.
-func btbnAssetName(goos, goarch string) string {
+// btbnAssetPattern returns the pattern of the names of the assets of the
+// prebuilt shared LGPL builds of BtbN for the given platform, of any minor
+// version of the major version of [ffmpegVersion], or nil if there is none.
+// The minor version is its first group.
+func btbnAssetPattern(goos, goarch string) *regexp.Regexp {
 	var plat, ext string
 	switch goos + "/" + goarch {
 	case "linux/amd64":
@@ -208,35 +277,38 @@ func btbnAssetName(goos, goarch string) string {
 	case "windows/arm64":
 		plat, ext = "winarm64", "zip"
 	default:
-		return ""
+		return nil
 	}
-	return fmt.Sprintf("ffmpeg-n%s-latest-%s-lgpl-shared-%s.%s", ffmpegVersion, plat, ffmpegVersion, ext)
+	// as ffmpeg-n9.1-latest-linux64-lgpl-shared-9.1.tar.xz in the latest
+	// release, and ffmpeg-n9.0.2-39-g7adfbe40dc-linux64-lgpl-shared-9.0.tar.xz
+	return regexp.MustCompile(`^ffmpeg-n[0-9.]+(?:-latest|-[0-9]+-g[0-9a-f]+)?-` + plat + `-lgpl-shared-` + ffmpegMajor() + `\.([0-9]+)\.` + regexp.QuoteMeta(ext) + `$`)
 }
 
 // setupFFmpegBtbN installs or updates the prebuilt FFmpeg of BtbN in
 // [ffmpegDir]. It is only downloaded again for an update with a newer
 // build than the installed one.
 func setupFFmpegBtbN(update bool) error {
-	name := btbnAssetName(runtime.GOOS, runtime.GOARCH)
+	pattern := btbnAssetPattern(runtime.GOOS, runtime.GOARCH)
 	dir := ffmpegDir()
-	if name == "" || dir == "" {
+	if pattern == nil || dir == "" {
 		return fmt.Errorf("there is no prebuilt FFmpeg for %s/%s: install the development libraries of FFmpeg %s yourself (found with pkg-config)", runtime.GOOS, runtime.GOARCH, ffmpegVersion)
 	}
 	stamp := filepath.Join(dir, "core-build.txt") // the asset and its time (see installFFmpegArchive)
 	if ffmpegInstalled() && !update {
-		logx.PrintlnWarn("FFmpeg " + ffmpegVersion + " is already installed in " + dir)
+		logx.PrintlnWarn("FFmpeg " + ffmpegMajor() + " is already installed in " + dir)
+		logx.PrintlnWarn(ffmpegEnvHelp(runtime.GOOS, dir))
 		return nil
 	}
-	asset, err := btbnLatest(name)
+	asset, err := btbnLatest(ffmpegReleases, pattern)
 	if err != nil {
 		return err
 	}
 	want := asset.Name + " " + asset.UpdatedAt.UTC().Format(time.RFC3339)
 	if b, err := os.ReadFile(stamp); err == nil && ffmpegInstalled() && strings.TrimSpace(string(b)) == want {
-		logx.PrintlnWarn("FFmpeg " + ffmpegVersion + " in " + dir + " is up to date")
+		logx.PrintlnWarn("FFmpeg " + ffmpegMajor() + " in " + dir + " is up to date")
 		return nil
 	}
-	logx.PrintlnWarn(fmt.Sprintf("downloading FFmpeg %s (%s, %d MB)", ffmpegVersion, asset.Name, asset.Size>>20))
+	logx.PrintlnWarn(fmt.Sprintf("downloading FFmpeg %s (%s, %d MB)", ffmpegMajor(), asset.Name, asset.Size>>20))
 	if err := os.MkdirAll(filepath.Dir(dir), 0777); err != nil {
 		return err
 	}
@@ -252,7 +324,8 @@ func setupFFmpegBtbN(update bool) error {
 	if err := installFFmpegArchive(archive, dir, want); err != nil {
 		return err
 	}
-	logx.PrintlnWarn("installed FFmpeg " + ffmpegVersion + " in " + dir)
+	logx.PrintlnWarn("installed FFmpeg " + ffmpegMajor() + " in " + dir)
+	logx.PrintlnWarn(ffmpegEnvHelp(runtime.GOOS, dir))
 	return nil
 }
 
@@ -268,7 +341,7 @@ func installFFmpegArchive(archive, dir, stamp string) error {
 	}
 	defer os.RemoveAll(tmp)
 	name := filepath.Base(archive)
-	if err := exec.Verbose().SetBuffer(false).Run("tar", "-xf", archive, "-C", tmp); err != nil {
+	if err := exec.Verbose().SetBuffer(false).Run(tarCommand(), "-xf", archive, "-C", tmp); err != nil {
 		return fmt.Errorf("extracting %s: %w", name, err)
 	}
 	top := strings.TrimSuffix(strings.TrimSuffix(name, ".zip"), ".tar.xz")
@@ -284,30 +357,65 @@ func installFFmpegArchive(archive, dir, stamp string) error {
 	return os.WriteFile(filepath.Join(dir, "core-build.txt"), []byte(stamp+"\n"), 0666)
 }
 
-// btbnLatest returns the asset of the given name of the latest release
-// of BtbN.
-func btbnLatest(name string) (*btbnAsset, error) {
-	client := &http.Client{Timeout: 30 * time.Second}
-	resp, err := client.Get(ffmpegReleases)
+// btbnRelease is a release of BtbN.
+type btbnRelease struct {
+	Assets []btbnAsset `json:"assets"`
+}
+
+// find returns the asset of the release whose name matches the given
+// pattern (see [btbnAssetPattern]), with the highest minor version, or nil
+// if there is none.
+func (rel *btbnRelease) find(pattern *regexp.Regexp) *btbnAsset {
+	var asset *btbnAsset
+	best := -1
+	for i := range rel.Assets {
+		m := pattern.FindStringSubmatch(rel.Assets[i].Name)
+		if m == nil {
+			continue
+		}
+		if minor, err := strconv.Atoi(m[1]); err == nil && minor > best {
+			asset, best = &rel.Assets[i], minor
+		}
+	}
+	return asset
+}
+
+// btbnLatest returns the newest asset of the releases of BtbN, at the given
+// API URL, whose name matches the given pattern: that of the latest release,
+// or else, once that no longer has builds of the major version, that of the
+// newest of the older releases that has one.
+func btbnLatest(releases string, pattern *regexp.Regexp) (*btbnAsset, error) {
+	var latest btbnRelease
+	if err := getJSON(releases+"/tags/latest", &latest); err != nil {
+		return nil, fmt.Errorf("getting the latest release of the FFmpeg builds: %w", err)
+	}
+	if asset := latest.find(pattern); asset != nil {
+		return asset, nil
+	}
+	var all []btbnRelease // newest first
+	if err := getJSON(releases+"?per_page=100", &all); err != nil {
+		return nil, fmt.Errorf("getting the releases of the FFmpeg builds: %w", err)
+	}
+	for i := range all {
+		if asset := all[i].find(pattern); asset != nil {
+			return asset, nil
+		}
+	}
+	return nil, fmt.Errorf("the FFmpeg builds have none of FFmpeg %s for %s/%s", ffmpegMajor(), runtime.GOOS, runtime.GOARCH)
+}
+
+// getJSON gets the JSON at the given URL into the given value.
+func getJSON(url string, v any) error {
+	client := &http.Client{Timeout: 60 * time.Second}
+	resp, err := client.Get(url)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("getting the release of the FFmpeg builds: %s", resp.Status)
+		return errors.New(resp.Status)
 	}
-	var rel struct {
-		Assets []btbnAsset `json:"assets"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&rel); err != nil {
-		return nil, err
-	}
-	for i := range rel.Assets {
-		if rel.Assets[i].Name == name {
-			return &rel.Assets[i], nil
-		}
-	}
-	return nil, fmt.Errorf("the FFmpeg builds have no %s", name)
+	return json.NewDecoder(resp.Body).Decode(v)
 }
 
 // download downloads the given URL to the given file.

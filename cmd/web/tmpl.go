@@ -215,6 +215,9 @@ type indexHTMLData struct {
 	PreRenderHTML          string
 	IndexPage              string
 
+	// socialData is the Open Graph data of the page (see [makeSocial]).
+	socialData
+
 	// JS is whether the app is compiled to JavaScript with GoScript
 	// (the js platform), in which case wasm_exec.js is not needed.
 	JS bool
@@ -227,6 +230,12 @@ type indexHTMLData struct {
 // of app content. If indexPage is non-empty, it is the HTML for the custom index page
 // of the app (see [readIndexPage]), which is used instead of the pre-render HTML.
 func makeIndexHTML(c *config.Config, basePath string, prp *bcontent.PreRenderPage, indexPage string) ([]byte, error) {
+	return makeIndexHTMLSocial(c, basePath, prp, indexPage, nil)
+}
+
+// makeIndexHTMLSocial is [makeIndexHTML] with the given Open Graph data of
+// the page, or, if it is nil, that of the app as a whole ([appSocial]).
+func makeIndexHTMLSocial(c *config.Config, basePath string, prp *bcontent.PreRenderPage, indexPage string, sd *socialData) ([]byte, error) {
 	if prp.Description == "" {
 		prp.Description = c.About
 	} else {
@@ -250,6 +259,14 @@ func makeIndexHTML(c *config.Config, basePath string, prp *bcontent.PreRenderPag
 		IndexPage:              indexPage,
 		JS:                     IsJS(c),
 	}
+	if sd == nil {
+		var err error
+		sd, err = appSocial(c, basePath)
+		if err != nil {
+			return nil, err
+		}
+	}
+	d.socialData = *sd
 
 	b := &bytes.Buffer{}
 	err := indexHTMLTmpl.Execute(b, d)

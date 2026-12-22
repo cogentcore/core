@@ -63,7 +63,7 @@ func (bd *Body) RunMainWindow() {
 		bd.handleExternalParent()
 		return
 	}
-	bd.RunWindow()
+	bd.NewWindow().Run()
 	Wait()
 }
 
@@ -98,14 +98,15 @@ var waitCalled bool
 // a new system window on multi-window platforms.
 // See [Body.NewWindow] to make a window without running it.
 // For the first window of your app, you should typically call
-// [Body.RunMainWindow] instead.
+// [Body.RunMainWindow] instead. If the window is [Stage.Borderless],
+// its title is displayed in its top bar.
 func (bd *Body) RunWindow() *Stage {
 	generateHTMLBody(bd)
 	if ExternalParent != nil && !waitCalled {
 		bd.handleExternalParent()
 		return nil
 	}
-	return bd.NewWindow().Run()
+	return bd.NewWindow().displayBorderlessTitle().Run()
 }
 
 // handleExternalParent handles [ExternalParent] logic for
@@ -126,11 +127,23 @@ func (bd *Body) handleExternalParent() {
 // a new system window on multi-window platforms.
 // You must call [Stage.Run] or [Stage.RunMain] to run the window;
 // see [Body.RunWindow] and [Body.RunMainWindow] for versions that
-// automatically do so.
+// automatically do so. The window is [Stage.Borderless] by default if
+// the body has a top bar (see [Body.AddTopBar]) at this point.
 func (bd *Body) NewWindow() *Stage {
 	ms := newMainStage(WindowStage, bd.Scene)
 	ms.SetNewWindow(true)
+	ms.SetBorderless(!bd.Scene.Bars.Top.isEmpty())
 	return ms
+}
+
+// displayBorderlessTitle sets [Stage.DisplayTitle] if the stage has its own
+// [Stage.Borderless] window, which has no title bar to show the title. It is
+// for secondary windows, where the title tells what is shown.
+func (st *Stage) displayBorderlessTitle() *Stage {
+	if st.Borderless && st.Scene.hasOwnWindow() {
+		st.DisplayTitle = true
+	}
+	return st
 }
 
 func (st *Stage) addSceneParts() {
@@ -238,6 +251,9 @@ func (st *Stage) configMainStage() {
 	}
 	if st.FullWindow || st.NewWindow {
 		st.Scrim = false
+	}
+	if st.Type == WindowStage && st.Context != nil { // a secondary window
+		st.displayBorderlessTitle()
 	}
 	sc.makeSceneBars()
 	sc.updateScene()
@@ -468,6 +484,7 @@ func (st *Stage) newRenderWindow(rc *renderContext) *renderWindow {
 	opts.Flags.SetFlag(!st.Resizable, system.FixedSize)
 	opts.Flags.SetFlag(st.Maximized, system.Maximized)
 	opts.Flags.SetFlag(st.Fullscreen, system.Fullscreen)
+	opts.Flags.SetFlag(st.Borderless, system.Borderless)
 	screen := st.targetScreen()
 	screenName := ""
 	if screen != nil {

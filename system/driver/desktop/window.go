@@ -11,8 +11,11 @@ package desktop
 
 import (
 	"image"
-	"log"
+	"math"
+	"sync/atomic"
+	"time"
 
+	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/gpu"
 	"cogentcore.org/core/gpu/gpudraw"
@@ -39,6 +42,36 @@ type Window struct {
 	// hidden is whether the window is hidden by [Window.Hide], until
 	// [Window.Raise] shows it again. It is only used on the main thread.
 	hidden bool
+
+	// borderlessMax is whether a [system.Borderless] window is maximized by
+	// [Window.SetMaximized], which the driver does itself for these windows,
+	// as macOS reports them as zoomed (maximized) all of the time, and only
+	// zooms windows with a title bar. restorePos and restoreSize are its
+	// position and size in window manager units before that.
+	borderlessMax bool
+	restorePos    image.Point
+	restoreSize   image.Point
+
+	// shadow is whether the window has the shadow of the system, if it is a
+	// [system.Borderless] one (see [Window.updateShadow]).
+	shadow atomic.Bool
+
+	// openSize is the size in window manager units that a window that was
+	// opened maximized on Wayland gets when it is first restored, or 0
+	// (see [Window.restoreOpenSize]). It is only used on the main thread.
+	openSize image.Point
+
+	// openLimited is whether the size of the window is fixed while it
+	// opens (see [Window.limitOpenSize]). It is only used on the main thread.
+	openLimited bool
+
+	// transparent is whether the surface of the window is transparent, for
+	// its rounded corners (see [Window.updateCorners]).
+	transparent bool
+
+	// contentScale has the bits of a float32 of the scale of the window on
+	// Wayland, or 0 if it is not known yet (see [Window.contentScaleChanged]).
+	contentScale atomic.Uint32
 }
 
 func (w *Window) IsVisible() bool {
@@ -48,6 +81,10 @@ func (w *Window) IsVisible() bool {
 func (w *Window) SendPaintEvent() {
 	w.This.Events().WindowPaint()
 }
+
+// borderlessMinSize is the minimum size of a [system.Borderless] window on
+// Wayland, in window manager units.
+const borderlessMinSize = 100
 
 // newGlfwWindow makes a new glfw window for this window.
 // It must be run on main.
@@ -65,11 +102,18 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 	// glfw.WindowHint(glfw.Samples, 0) // don't do multisampling for main window -- only in sub-render
 	if opts.Flags.HasFlag(system.Maximized) {
 		glfw.WindowHint(glfw.Maximized, glfw.True)
+	} else {
+		glfw.WindowHint(glfw.Maximized, glfw.False) // the hints are kept for the next window
 	}
-	if opts.Flags.HasFlag(system.Tool) {
+	if opts.Flags.HasFlag(system.Borderless) && !borderlessDecorated {
 		glfw.WindowHint(glfw.Decorated, glfw.False)
 	} else {
 		glfw.WindowHint(glfw.Decorated, glfw.True)
+	}
+	if opts.Flags.HasFlag(system.Borderless) && glfw.GetPlatform() == glfw.PlatformWayland {
+		glfw.WindowHint(glfw.TransparentFramebuffer, glfw.True) // for the corners
+	} else {
+		glfw.WindowHint(glfw.TransparentFramebuffer, glfw.False)
 	}
 	glfw.WindowHint(glfw.ScaleFramebuffer, glfw.True) // (GLFW 3.4 name of CocoaRetinaFramebuffer, #1470)
 	if system.AppID != "" {
@@ -79,13 +123,9 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 		glfw.WindowHintString(glfw.X11ClassName, system.AppID)
 		glfw.WindowHintString(glfw.X11InstanceName, system.AppID)
 	}
-	// glfw.WindowHint(glfw.TransparentFramebuffer, glfw.True)
 	// todo: glfw.Floating for always-on-top -- could set for modal
-	sz := opts.Size
-	if TheApp.Platform() == system.MacOS {
-		// on macOS, the size we pass to glfw must be in window manager units
-		sz = sc.WindowSizeFromPixels(opts.Size)
-	}
+	// the size we pass to glfw must be in window manager units
+	sz := sc.WindowSizeFromPixels(opts.Size)
 	fullscreen := opts.Flags.HasFlag(system.Fullscreen)
 	// on macOS, the window goes into the fullscreen of the system once it
 	// is made (see [Window.setNativeFullscreen])
@@ -115,12 +155,82 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 		setAppIcon(opts.Icon)
 	}
 	w.Glw = glw
+	if isWayland() {
+		if opts.Flags.HasFlag(system.Borderless) {
+			// the compositor does not draw a shadow; it is fine if it is not supported
+			glw.SetShadow(true)
+		}
+		w.setSizeLimits()
+		switch {
+		case fullscreen || opts.Flags.HasFlag(system.FixedSize):
+		case opts.Flags.HasFlag(system.Maximized):
+			w.openSize = sz
+		default:
+			w.limitOpenSize(sz)
+		}
+	}
 	w.initDrag()
 	w.initIME()
 	if nativeFullscreen {
 		w.setNativeFullscreen(true)
 	}
 	return nil
+}
+
+// setSizeLimits sets the limits of the size of the window on Wayland, on
+// the main thread.
+func (w *Window) setSizeLimits() {
+	if w.Is(system.Borderless) {
+		// the compositor resizes the window (see [Window.StartResize])
+		w.Glw.SetSizeLimits(borderlessMinSize, borderlessMinSize, glfw.DontCare, glfw.DontCare)
+	} else {
+		w.Glw.SetSizeLimits(glfw.DontCare, glfw.DontCare, glfw.DontCare, glfw.DontCare)
+	}
+}
+
+// openLimitDelay is the longest time that the size of a window is fixed
+// while it opens (see [Window.limitOpenSize]).
+const openLimitDelay = 2 * time.Second
+
+// limitOpenSize fixes the size of a new window on Wayland to the given one,
+// on the main thread, until the window has the focus, or for
+// [openLimitDelay] if it does not get it. GNOME maximizes a window that
+// covers most of the screen when it first appears, but not one of a
+// fixed size, so that the window has the size that it was given, as that
+// of the last time.
+func (w *Window) limitOpenSize(sz image.Point) {
+	w.openLimited = true
+	w.Glw.SetSizeLimits(sz.X, sz.Y, sz.X, sz.Y)
+	time.AfterFunc(openLimitDelay, func() {
+		if !w.IsClosed() {
+			w.App.RunOnMain(w.endOpenLimit)
+		}
+	})
+}
+
+// endOpenLimit ends [Window.limitOpenSize], on the main thread.
+func (w *Window) endOpenLimit() {
+	if w.Glw == nil || !w.openLimited {
+		return
+	}
+	w.openLimited = false
+	w.setSizeLimits()
+}
+
+// restoreOpenSize sets the size of a window that was opened maximized on
+// Wayland when it is first restored, on the main thread: the compositor does
+// not know the size from before that, and makes one up.
+func (w *Window) restoreOpenSize() {
+	if w.openSize == (image.Point{}) || w.Glw.GetAttrib(glfw.Maximized) == glfw.True {
+		return
+	}
+	sz := w.openSize
+	w.openSize = image.Point{}
+	max := w.WinSize() // (still that of the maximized window)
+	if sz.X >= max.X && sz.Y >= max.Y {
+		return // it would still fill the screen
+	}
+	w.Glw.SetSize(sz.X, sz.Y)
 }
 
 // Screen gets the screen of the window, computing various window parameters.
@@ -159,12 +269,10 @@ func (w *Window) Screen() *system.Screen {
 		w.App.RunOnMain(getScreen)
 	}
 	if monName != "" {
-		if ScreenDebug {
-			log.Printf("ScreenDebug: desktop.Window.Screen: %v: got screen: %v\n", w.Nm, monName)
-		}
+		system.ScreenLogf("desktop.Window.Screen: %v: got screen: %v", w.Nm, monName)
 		sc = TheApp.ScreenByName(monName)
 		if sc == nil {
-			log.Printf("ScreenDebug: desktop.Window.Screen: could not find screen of name: %v\n", monName)
+			system.ScreenLogf("desktop.Window.Screen: could not find screen of name: %v", monName)
 			sc = scs[0]
 		}
 		goto setScreen
@@ -173,9 +281,10 @@ func (w *Window) Screen() *system.Screen {
 		return w.lastScreen()
 	}
 	// if monitorDebug {
-	// 	log.Printf("ScreenDebug: desktop.Window.GetScreenOverlap: %v: got screen: %v\n", w.Nm, sc.Name)
+	// 	log.Printf("ScreenDebug: desktop.Window.GetScreenOverlap: %v: got screen: %v", w.Nm, sc.Name)
 	// }
 setScreen:
+	sc = w.scaledScreen(sc)
 	w.Mu.Lock()
 	defer w.Mu.Unlock()
 	w.ScreenWindow = sc.Name
@@ -433,6 +542,14 @@ func (w *Window) Show() {
 }
 
 func (w *Window) Raise() {
+	w.raise("")
+}
+
+// raise raises the window, with the given activation token if it is not
+// empty, which another program gave the app, as when the user clicks one of
+// its notifications: Wayland otherwise only lets an app that has the focus
+// give it to a window.
+func (w *Window) raise(token string) {
 	if w.IsClosed() {
 		return
 	}
@@ -441,17 +558,28 @@ func (w *Window) Raise() {
 		if w.Glw == nil { // by time we got to main, could be diff
 			return
 		}
+		focus := func() {
+			if token == "" || w.Glw.Activate(token) != nil {
+				w.Glw.Focus()
+			}
+		}
 		switch {
 		case w.hidden:
+			// it is only drawn once it is shown (see [Window.Hide])
 			w.hidden = false
+			if isWayland() && !w.Is(system.FixedSize) && !w.Is(system.Fullscreen) && w.Glw.GetAttrib(glfw.Maximized) != glfw.True {
+				// it is a new window for the compositor
+				wd, ht := w.Glw.GetSize()
+				w.limitOpenSize(image.Pt(wd, ht))
+			}
 			w.Glw.Show()
 			w.Flgs.SetFlag(false, system.Minimized)
-			w.Glw.Focus()
+			focus()
 			w.Event.Window(events.WinShow)
-		case w.Is(system.Minimized):
+		case w.Is(system.Minimized) && token == "":
 			w.Glw.Restore()
 		default:
-			w.Glw.Focus()
+			focus()
 		}
 	})
 }
@@ -465,8 +593,15 @@ func (w *Window) Hide() {
 			return
 		}
 		w.hidden = true
-		w.Glw.Hide()
+		// On Wayland, a frame that is drawn to a hidden window makes it an
+		// error to show it again, which ends the connection. So this waits
+		// for a frame that is being drawn, under the lock, and there are no
+		// more of them while it is minimized (which does not need the main
+		// thread, so this cannot deadlock).
+		w.Mu.Lock()
 		w.Flgs.SetFlag(true, system.Minimized)
+		w.Glw.Hide()
+		w.Mu.Unlock()
 		w.Event.Window(events.WinMinimize)
 	})
 }
@@ -482,6 +617,52 @@ func (w *Window) Minimize() {
 		}
 		w.Glw.Iconify()
 	})
+}
+
+func (w *Window) SetMaximized(maximized bool) {
+	if w.IsClosed() || w.Is(system.Fullscreen) {
+		return
+	}
+	w.App.RunOnMain(func() {
+		if w.Glw == nil { // by time we got to main, could be diff
+			return
+		}
+		if w.ownMaximize() {
+			w.setBorderlessMaximized(maximized)
+			return
+		}
+		if maximized {
+			w.Glw.Maximize()
+		} else {
+			w.Glw.Restore()
+		}
+	})
+}
+
+// setBorderlessMaximized maximizes a [system.Borderless] window to the
+// work area of its screen, or restores it, on the main thread.
+func (w *Window) setBorderlessMaximized(maximized bool) {
+	if maximized == w.borderlessMax {
+		return
+	}
+	if !maximized {
+		w.borderlessMax = false
+		w.Glw.SetPos(w.restorePos.X, w.restorePos.Y)
+		w.Glw.SetSize(w.restoreSize.X, w.restoreSize.Y)
+		w.Flgs.SetFlag(false, system.Maximized)
+		return
+	}
+	mon := TheApp.monitor(w.Screen().ScreenNumber)
+	if mon == nil {
+		return
+	}
+	w.restorePos.X, w.restorePos.Y = w.Glw.GetPos()
+	w.restoreSize.X, w.restoreSize.Y = w.Glw.GetSize()
+	w.borderlessMax = true
+	x, y, wd, ht := mon.GetWorkarea()
+	w.Glw.SetPos(x, y)
+	w.Glw.SetSize(wd, ht)
+	w.Flgs.SetFlag(true, system.Maximized)
 }
 
 func (w *Window) Close() {
@@ -520,12 +701,8 @@ func (w *Window) SetMousePos(x, y float64) {
 	}
 	w.Mu.Lock()
 	defer w.Mu.Unlock()
-	if TheApp.Platform() == system.MacOS {
-		dpr := float64(w.pixelRatio())
-		w.Glw.SetCursorPos(x/dpr, y/dpr)
-	} else {
-		w.Glw.SetCursorPos(x, y)
-	}
+	r := float64(w.windowPixelRatio())
+	w.Glw.SetCursorPos(x/r, y/r)
 }
 
 func (w *Window) SetCursorEnabled(enabled, raw bool) {
@@ -547,24 +724,143 @@ func (w *Window) Moved(gw *glfw.Window, x, y int) {
 		w.GeomMu.Lock() // see [Window.Position]
 		w.Pos = image.Pt(x, y)
 		w.GeomMu.Unlock()
+		w.imeMoved()
 		// w.app.GetScreens() // this can crash here on win disconnect..
-		w.updateGeometry() // critical to update size etc here.
+		// the geometry only changes on another screen: otherwise the window
+		// is not resized (and so redrawn) as it moves, as when dragged
+		w.Mu.Lock()
+		cursc := w.ScreenWindow
+		w.Mu.Unlock()
+		sc := w.Screen() // (sets ScreenWindow)
+		system.ScreenLogf("desktop.Window.Moved: %q: %v, screen %q (was %q)", w.Titl, image.Pt(x, y), sc.Name, cursc)
+		if sc.Name != cursc {
+			w.updateGeometry() // critical to update size etc here.
+		}
 		w.Event.Window(events.WinMove)
 	}()
 }
 
 func (w *Window) WinResized(gw *glfw.Window, width, height int) {
+	w.restoreOpenSize()
 	go func() {
 		// w.app.GetScreens()  // this can crash here on win disconnect..
-		if ScreenDebug {
-			log.Printf("desktop.Window.WinResized: %v: %v (was: %v)\n", w.Nm, image.Pt(width, height), w.Size())
-		}
-		w.updateMaximized()
+		system.ScreenLogf("desktop.Window.WinResized: %v: %v (was: %v)", w.Nm, image.Pt(width, height), w.Size())
 		w.updateGeometry()
 	}()
 }
 
+// MoveToCursor moves the window so that the given position in it, in
+// window coordinates (as for [Window.Position]), is under the mouse cursor,
+// as when dragging the window by that position. The cursor and the window
+// position are read together on the main thread, so the window follows
+// the cursor exactly, even while the moves are still being made.
+func (w *Window) MoveToCursor(grab image.Point) {
+	if w.IsClosed() {
+		return
+	}
+	w.App.RunOnMain(func() {
+		if w.Glw == nil {
+			return
+		}
+		cx, cy := w.Glw.GetCursorPos()
+		x, y := w.Glw.GetPos()
+		nx := x + int(math.Round(cx)) - grab.X
+		ny := y + int(math.Round(cy)) - grab.Y
+		if nx != x || ny != y {
+			w.Glw.SetPos(nx, ny)
+		}
+	})
+}
+
+// StartMove starts a move of the window by the compositor on Wayland, where
+// apps cannot set the positions of their windows, which goes on until the
+// mouse button is released. It must be called with the mouse button down.
+// It returns false on other platforms (see [Window.MoveToCursor]).
+func (w *Window) StartMove() bool {
+	return w.startCompositor(func() error { return w.Glw.StartMove() })
+}
+
+// StartResize is like [Window.StartMove], for resizing the window by the
+// edges in the given direction: negative for the left or top edge, and
+// positive for the right or bottom one.
+func (w *Window) StartResize(dir image.Point) bool {
+	return w.startCompositor(func() error { return w.Glw.StartResize(dir.X, dir.Y) })
+}
+
+// startCompositor runs the given function on the main thread on Wayland,
+// returning false on other platforms.
+func (w *Window) startCompositor(start func() error) bool {
+	if w.IsClosed() || glfw.GetPlatform() != glfw.PlatformWayland {
+		return false
+	}
+	w.App.RunOnMain(func() {
+		if w.Glw != nil {
+			errors.Log(start())
+		}
+	})
+	return true
+}
+
+// ownMaximize returns whether the window is maximized by the driver
+// (see [Window.SetMaximized]): an undecorated [system.Borderless] one,
+// except on Wayland, where the compositor maximizes it, as apps cannot set
+// the positions of their windows.
+func (w *Window) ownMaximize() bool {
+	return w.Is(system.Borderless) && !borderlessDecorated && glfw.GetPlatform() != glfw.PlatformWayland
+}
+
+// borderlessCornerRadius is the radius of the top corners of a
+// [system.Borderless] window on Wayland, in window manager units, which is
+// that of the windows of Ubuntu.
+const borderlessCornerRadius = 12
+
+// useTransparent returns whether the window was made with a transparent
+// framebuffer, for its rounded corners: a [system.Borderless] one on
+// Wayland, where the compositor does not round the corners of windows
+// that draw their own title bar.
+func (w *Window) useTransparent() bool {
+	return w.Is(system.Borderless) && glfw.GetPlatform() == glfw.PlatformWayland && w.Glw.GetAttrib(glfw.TransparentFramebuffer) == glfw.True
+}
+
+// updateCorners sets the top corners of a transparent window to be rounded,
+// or square if it fills the screen, for the given size of the window in
+// window manager units and in pixels.
+func (w *Window) updateCorners(wsz, fbsz image.Point) {
+	if !w.transparent {
+		return
+	}
+	radius := float32(0)
+	if !w.Is(system.Maximized) && !w.Is(system.Fullscreen) && wsz.X > 0 {
+		radius = borderlessCornerRadius * float32(fbsz.X) / float32(wsz.X)
+	}
+	w.Draw.SetTopCorners(radius)
+}
+
+// updateShadow sets whether a [system.Borderless] window has the shadow of
+// the system, on platforms where that is set for it (see [Window.setShadow]):
+// not if it is maximized or fullscreen.
+func (w *Window) updateShadow() {
+	on := !w.Is(system.Maximized) && !w.Is(system.Fullscreen)
+	if !w.Is(system.Borderless) || w.shadow.Swap(on) == on {
+		return
+	}
+	set := func() {
+		if w.Glw != nil { // (closed by the time it runs on main)
+			w.setShadow(on)
+		}
+	}
+	if onMainThread() {
+		set()
+	} else {
+		w.App.RunOnMain(set)
+	}
+}
+
 func (w *Window) updateMaximized() {
+	if w.ownMaximize() {
+		w.Flgs.SetFlag(w.borderlessMax, system.Maximized)
+		return
+	}
 	w.Flgs.SetFlag(w.Glw.GetAttrib(glfw.Maximized) == glfw.True, system.Maximized)
 }
 
@@ -574,6 +870,10 @@ func (w *Window) updateGeometry() {
 	w.Mu.Unlock()
 	sc := w.Screen() // gets parameters
 	w.Mu.Lock()
+	if w.Glw == nil { // closed since the resize that this is for
+		w.Mu.Unlock()
+		return
+	}
 	w.updateMaximized()
 	var wsz image.Point
 	wsz.X, wsz.Y = w.Glw.GetSize()
@@ -586,12 +886,12 @@ func (w *Window) updateGeometry() {
 	w.GeomMu.Unlock()
 	w.PhysDPI = sc.PhysicalDPI
 	newsc := w.ScreenWindow // read under Mu: Screen sets it on other goroutines
-	w.Mu.Unlock()
+	w.updateCorners(wsz, fbsz)
 	w.Draw.System.Renderer.SetSize(fbsz)
+	w.Mu.Unlock()
+	w.updateShadow()
 	if cursc != newsc {
-		if ScreenDebug {
-			log.Printf("desktop.Window.updateGeometry: %v: got new screen: %v (was: %v)\n", w.Nm, newsc, cursc)
-		}
+		system.ScreenLogf("desktop.Window.updateGeometry: %v: got new screen: %v (was: %v)", w.Nm, newsc, cursc)
 	}
 	w.Event.WindowResize()
 }
@@ -610,20 +910,21 @@ func (w *Window) FbResized(gw *glfw.Window, width, height int) {
 		}
 		fbsz := image.Point{width, height}
 		if cur := w.Size(); cur != fbsz {
-			if ScreenDebug {
-				log.Printf("desktop.Window.FbResized: %v: %v (was: %v)\n", w.Nm, fbsz, cur)
-			}
+			system.ScreenLogf("desktop.Window.FbResized: %v: %v (was: %v)", w.Nm, fbsz, cur)
 			w.updateGeometry()
 		}
 	}()
 }
 
 func (w *Window) OnCloseReq(gw *glfw.Window) {
-	go w.CloseReq()
+	go w.SystemCloseReq()
 }
 
 func (w *Window) Focused(gw *glfw.Window, focused bool) {
 	w.imeFocus(focused)
+	if focused {
+		w.endOpenLimit()
+	}
 	// w.Flgs.SetFlag(focused, system.Focused)
 	if focused {
 		w.Event.Window(events.WinFocus)
@@ -648,4 +949,14 @@ func (w *Window) Iconify(gw *glfw.Window, iconified bool) {
 func (w *Window) pixelRatio() float32 {
 	_, dpr := w.ScaleDPI()
 	return dpr
+}
+
+// windowPixelRatio returns the number of pixels in a unit of the window
+// manager for the window, in which glfw gives the positions of the mouse
+// (see [system.Screen.WindowScale]).
+func (w *Window) windowPixelRatio() float32 {
+	if r := windowScale(w.pixelRatio()); r > 0 {
+		return r
+	}
+	return 1
 }

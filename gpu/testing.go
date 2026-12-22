@@ -27,7 +27,14 @@ var (
 func Available() bool {
 	availableOnce.Do(func() {
 		inst := Instance()
-		available = inst != nil && len(inst.EnumerateAdapters(nil)) > 0
+		if inst == nil {
+			return
+		}
+		gpus := inst.EnumerateAdapters(nil)
+		available = len(gpus) > 0
+		for _, ad := range gpus { // now, not when garbage collected (see [GPU.setAdapter])
+			ad.Release()
+		}
 	})
 	return available
 }

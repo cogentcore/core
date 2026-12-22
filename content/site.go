@@ -57,6 +57,7 @@ func generateSite(ct *Content) string {
 		}
 		site.Categories = append(site.Categories, sc)
 	}
+	site.Search = newSearchIndex(slices.DeleteFunc(slices.Clone(ct.pages), func(pg *bcontent.Page) bool { return pg.Draft }))
 	site.CSS = codeCSS()
 	return string(errors.Log1(jsonx.WriteBytes(site)))
 }

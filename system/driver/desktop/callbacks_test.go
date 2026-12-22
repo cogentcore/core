@@ -294,3 +294,27 @@ func TestScreenConcurrent(t *testing.T) {
 		t.Fatal("the screen calls did not finish")
 	}
 }
+
+// TestLockClosed tests that a window that is closed while something waits
+// for its lock, as a frame about to be drawn, is not locked, as its drawer
+// is released then.
+func TestLockClosed(t *testing.T) {
+	w := newTestWindow(t)
+	w.Mu.Lock()
+	locked := make(chan bool)
+	go func() { locked <- w.Lock() }()
+	time.Sleep(50 * time.Millisecond) // until it waits
+	cp := w.Compose
+	w.Compose = nil // as in Close
+	w.Mu.Unlock()
+	ok := <-locked
+	if ok {
+		w.Unlock()
+	}
+	w.Mu.Lock()
+	w.Compose = cp
+	w.Mu.Unlock()
+	assert.False(t, ok)
+	require.True(t, w.Lock(), "not closed")
+	w.Unlock()
+}

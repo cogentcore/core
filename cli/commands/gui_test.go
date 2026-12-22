@@ -14,6 +14,7 @@ import (
 	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
+	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -137,7 +138,7 @@ func TestEditCommands(t *testing.T) {
 		click(findButton(sc, "Add command"))
 		assert.Len(t, cs.Entries, n+2)
 		assert.Equal(t, "New command", cs.Entries[n+1].Name)
-		saved := Open(file)
+		saved := open(file)
 		assert.Len(t, saved.Entries, n+2, "saved")
 
 		click(findButton(sc, "Edit script")) // nothing selected: a snackbar
@@ -481,6 +482,12 @@ func TestBarAppItems(t *testing.T) {
 	core.RenderImage(b, core.Locked(b, func() {
 		require.Equal(t, "app", tb.Child(0).AsTree().Name, "the item of the app first")
 		e0, e1 := cs.Entries[0], cs.Entries[1]
+		draggable := func(name string) bool {
+			return core.AsWidget(tb.ChildByName(name)).AbilityIs(abilities.Draggable)
+		}
+		assert.True(t, draggable(entryName(e0)))
+		assert.False(t, draggable("app"), "it moves the window")
+		assert.False(t, draggable("edit-commands"))
 		tb.MoveFunc(2, 1) // the second entry before the first
 		assert.Equal(t, []*Entry{e1, e0}, cs.Entries[:2])
 		n := len(cs.Entries)
@@ -489,4 +496,29 @@ func TestBarAppItems(t *testing.T) {
 		assert.Equal(t, []*Entry{e1, e0}, cs.Entries[:2], "not moved")
 		assert.Len(t, cs.Entries, n)
 	}))
+}
+
+// TestEntryChildren tests that a command or script that the user put other
+// entries in, as by dragging them in the editor, has its own items in its
+// menu, after them, and not only them, as for a category.
+func TestEntryChildren(t *testing.T) {
+	cs := testCommands(t, filepath.Join(t.TempDir(), "commands.json"))
+	script := &Entry{Name: "psgrep", Script: psgrep()}
+	menuOf := func(en *Entry) []string {
+		b := core.NewButton(core.NewScene())
+		cs.configEntry(b, en, nil)
+		require.NotNil(t, b.Menu)
+		m := core.NewScene()
+		b.Menu(m, image.Point{})
+		return buttonTexts(m)
+	}
+	git := menuOf(&Entry{Command: "git"})
+	assert.Equal(t, append([]string{"psgrep"}, git...), menuOf(&Entry{Command: "git", Children: []*Entry{script}}))
+	assert.Equal(t, []string{"psgrep", "Ls"}, menuOf(&Entry{Command: "ls", Children: []*Entry{script}}))
+	assert.Equal(t, []string{"Ls", "psgrep"}, menuOf(&Entry{Name: "psgrep", Script: psgrep(), Children: []*Entry{{Command: "ls"}}}))
+	assert.Equal(t, []string{"psgrep"}, menuOf(&Entry{Name: "Category", Children: []*Entry{script}}))
+
+	m := core.NewScene()
+	cs.menu(m, []*Entry{{Command: "git", Children: []*Entry{script}}}, nil)
+	assert.NotNil(t, m.Child(0).(*core.Button).Menu, "in a menu")
 }

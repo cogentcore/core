@@ -70,6 +70,8 @@ func (dw *Drawer) configSystem(gp *gpu.GPU, rd gpu.Renderer) {
 	fspl.AddEntry(sh, gpu.VertexShader, "vs_main")
 	fspl.AddEntry(sh, gpu.FragmentShader, "fs_main")
 
+	dw.configCorners()
+
 	vgp := sy.Vars().AddVertexGroup()
 	mgp := sy.Vars().AddGroup(gpu.Uniform, "Matrix")         // 0
 	tgp := sy.Vars().AddGroup(gpu.SampledTexture, "Texture") // 1
@@ -112,11 +114,11 @@ func (dw *Drawer) drawAll() error {
 	sy := dw.System
 
 	vars := sy.Vars()
-	vl := errors.Log1(vars.ValueByIndex(0, "Matrix", 0))
-	vl.WriteDynamicBuffer()
-
 	mvr := errors.Log1(vars.VarByName(0, "Matrix"))
 	mvl := mvr.Values.Values[0]
+	corners := dw.setCorners(mvl)
+	mvl.WriteDynamicBuffer()
+
 	tvr := errors.Log1(vars.VarByName(1, "TexSampler"))
 	tvr.SetCurrentValue(0)
 
@@ -155,6 +157,9 @@ func (dw *Drawer) drawAll() error {
 			pl.BindAllGroups(rp)
 		}
 		pl.BindDrawIndexed(rp)
+	}
+	if corners {
+		dw.drawCorners(rp, mvl)
 	}
 	rp.End()
 	sy.EndRenderPass(rp)

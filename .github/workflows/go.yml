@@ -105,13 +105,15 @@ jobs:
         CORE_REQUIRE_GPU: "true"
       run: xvfb-run -a -s "-screen 0 1280x1024x24" go test -short -v ./system/driver/desktop -coverprofile cover.desktop.out -timeout 2m
 
+    # The timeout is for each package: the core package alone takes
+    # about two minutes here.
     - name: Test
       env:
         CORE_REQUIRE_GPU: "true"
       run: |
         # the package list is split into separate arguments on purpose
         # shellcheck disable=SC2046
-        xvfb-run -a -s "-screen 0 1280x1024x24" go test -short -v $(go list ./... | grep -v '/system/driver/desktop$') -coverprofile cover.raw.out -timeout 2m
+        xvfb-run -a -s "-screen 0 1280x1024x24" go test -short -v $(go list ./... | grep -v '/system/driver/desktop$') -coverprofile cover.raw.out -timeout 4m
 
     # generated code (files with the standard "Code generated ... DO NOT
     # EDIT." header) is left out of the coverage report

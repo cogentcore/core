@@ -56,10 +56,12 @@ func TestVCSLogWidget(t *testing.T) {
 			}
 			return m
 		}
-		tb.SelectedIndex = 0
+		tb.ResetSelection()
+		tb.SelectIndex(0)
 		core.ButtonByText(menu(), "Set Revision A").Send(events.Click)
 		assert.Equal(t, lg[0].Rev, lv.revisionA)
-		tb.SelectedIndex = 1
+		tb.ResetSelection()
+		tb.SelectIndex(1)
 		core.ButtonByText(menu(), "Set Revision B").Send(events.Click)
 		assert.Equal(t, lg[1].Rev, lv.revisionB)
 		core.ButtonByText(menu(), "Copy Revision ID").Send(events.Click)

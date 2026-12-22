@@ -68,6 +68,12 @@ func NewComputeDevice(gpu *GPU) (*Device, error) {
 	}
 	// limits.MaxBindGroups = gpu.Limits.MaxBindGroups // note: no point in changing -- web constraint
 
+	// Immediates are not used, and on web, the limits of the adapter have
+	// a MaxImmediateSize of 128 that webgpu sets instead of the one that
+	// the browser reports, which adapters that support less, such as that
+	// of headless Chrome (64), refuse.
+	limits.MaxImmediateSize = wgpu.LimitU32Undefined
+
 	if Debug {
 		fmt.Printf("Requesting sizes: MaxStorageBufferBindingSize: %X  MaxBufferSize: %X\n", limits.MaxStorageBufferBindingSize, limits.MaxBufferSize)
 	}

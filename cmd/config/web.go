@@ -46,8 +46,21 @@ type Web struct { //types:add
 	// The page keywords.
 	Keywords []string
 
-	// The path of the default image that is used by social networks when
-	// linking the app.
+	// URL is the public URL of the root of the website, such as
+	// https://cogentcore.org/core, which is used for the absolute URLs of
+	// the pages and their images in the Open Graph meta tags, which social
+	// networks and messaging apps read for the preview cards of links to
+	// the website. If it is set, a preview card image is generated for each
+	// page that has no image of its own (see [Web.Image]).
+	URL string
+
+	// Image is the path in the website of the image that social networks
+	// and messaging apps show for links to the app, and to the pages of a
+	// content app that have no image of their own (the Image of their front
+	// matter, or else the first image in them), instead of a generated
+	// preview card (see [Web.URL]), or else the app icon. It is copied
+	// into the website with [Web.Files] if it is in the app. The image
+	// should be about 1200×630 pixels, and not an SVG.
 	Image string
 
 	// Files are files and directories of the app (relative to its directory,

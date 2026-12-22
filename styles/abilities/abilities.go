@@ -114,12 +114,18 @@ const (
 	// as the widget is styled again, so it can be set by code (as with
 	// core.WidgetBase.SetReadOnly) or in a styler.
 	Editable
+
+	// WindowDrag means that dragging it moves its window, on desktop
+	// platforms, as with the title bar of a window, such as for a custom
+	// title bar of a [core.Stage.Borderless] window. A double click on it
+	// maximizes the window, or restores it if it is maximized.
+	WindowDrag
 )
 
 // Defaults are the abilities that all widgets have unless they are turned
 // off, and that are kept as a widget is styled again: [Enabled] and
 // [Editable].
-const Defaults Abilities = 1<<Enabled | 1<<Editable
+const Defaults = Abilities(1<<Enabled | 1<<Editable)
 
 var (
 	// Pressable is the list of abilities that makes something Pressable

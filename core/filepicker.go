@@ -15,6 +15,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 
@@ -100,6 +101,24 @@ type FilePicker struct {
 	// Filterer is an optional filtering function for which files to display.
 	Filterer FilePickerFilterer `display:"-" json:"-" xml:"-"`
 
+	// SelectDirs makes the file picker select a directory (folder) instead
+	// of a file: it only shows directories, and the selected file is the
+	// selected directory, or else the current one.
+	SelectDirs bool
+
+	// ShowAllFiles shows all of the files: the hidden ones, whose names
+	// start with a dot, and, if there are extensions (set with
+	// [FilePicker.SetExtensions], or else that of the selected file),
+	// those without them. The user can set it with the Show all switch
+	// in the toolbar.
+	ShowAllFiles bool
+
+	// SaveMode makes the file picker choose a file to save to, which can
+	// be a new one: the extension is added to a new name without it, and
+	// the dialog of a [FileButton] asks whether to overwrite an existing
+	// file when it is accepted.
+	SaveMode bool
+
 	// directory is the absolute path to the directory of files to display.
 	directory string
 
@@ -118,6 +137,10 @@ type FilePicker struct {
 	// It used for highlighting files with one of these extensions;
 	// maps onto original Extensions value.
 	extensionMap map[string]string
+
+	// toolbarMakers add the items of the app to the toolbar
+	// (see [FilePicker.ToolbarMaker]).
+	toolbarMakers []func(p *tree.Plan)
 
 	// files for current directory
 	files []*fileinfo.FileInfo
@@ -290,6 +313,56 @@ func (fp *FilePicker) MakeToolbar(p *tree.Plan) {
 	tree.Add(p, func(w *FuncButton) {
 		w.SetFunc(fp.newFolder).SetIcon(icons.CreateNewFolder)
 	})
+	tree.Add(p, func(w *Switch) {
+		w.SetText("Show all")
+		Bind(&fp.ShowAllFiles, w)
+		w.OnChange(func(e events.Event) {
+			fp.updateFilesEvent()
+		})
+		w.Updater(func() {
+			tip := "Show all of the files, including the hidden ones (whose names start with a dot)"
+			if len(fp.extensionMap) > 0 && !fp.SelectDirs {
+				tip += ", and those without the extension(s): " + fp.extensions
+			}
+			w.SetTooltip(tip)
+		})
+	})
+	for _, m := range fp.toolbarMakers {
+		m(p)
+	}
+}
+
+// ToolbarMaker adds the given function that adds items to the toolbar
+// of the file picker (see [FilePicker.MakeToolbar]), after its standard
+// ones, such as buttons for actions of the app on the selected file.
+func (fp *FilePicker) ToolbarMaker(m func(p *tree.Plan)) *FilePicker {
+	fp.toolbarMakers = append(fp.toolbarMakers, m)
+	return fp
+}
+
+// showFile returns whether the given file is shown in the file picker:
+// not hidden (a name starting with a dot), a directory when
+// [FilePicker.SelectDirs], and else with one of the extensions when
+// they are set, unless [FilePicker.ShowAllFiles]; and then as the
+// [FilePicker.Filterer] returns.
+func (fp *FilePicker) showFile(fi *fileinfo.FileInfo) bool {
+	if fp.Filterer != nil && !fp.Filterer(fp, fi) {
+		return false
+	}
+	if fp.SelectDirs && !fi.IsDir() {
+		return false
+	}
+	if fp.ShowAllFiles {
+		return true
+	}
+	if strings.HasPrefix(fi.Name, ".") {
+		return false
+	}
+	if fi.IsDir() || len(fp.extensionMap) == 0 {
+		return true
+	}
+	_, has := fp.extensionMap[strings.ToLower(filepath.Ext(fi.Name))]
+	return has
 }
 
 func (fp *FilePicker) addRecentPathItems(items *[]ChooserItem) {
@@ -321,7 +394,7 @@ func (fp *FilePicker) addRecentPathItems(items *[]ChooserItem) {
 func (fp *FilePicker) makeFilesRow(p *tree.Plan) {
 	tree.AddAt(p, "favorites", func(w *Table) {
 		fp.favoritesTable = w
-		w.SelectedIndex = -1
+		w.SetSliceRowSelection(-1, nil)
 		w.SetReadOnly(true)
 		w.ReadOnlyKeyNav = false // keys must go to files, not favorites
 		w.Styler(func(s *styles.Style) {
@@ -331,10 +404,10 @@ func (fp *FilePicker) makeFilesRow(p *tree.Plan) {
 		})
 		w.SetSlice(&SystemSettings.FavPaths)
 		w.OnSelect(func(e events.Event) {
-			fp.favoritesSelect(w.SelectedIndex)
+			fp.favoritesSelect(w.SelectedIndex())
 		})
 		w.Updater(func() {
-			w.ResetSelectedIndexes()
+			w.resetSelectedRows()
 		})
 	})
 	tree.AddAt(p, "files", func(w *Table) {
@@ -354,15 +427,24 @@ func (fp *FilePicker) makeFilesRow(p *tree.Plan) {
 		w.SelectedField = "Name"
 		w.SelectedValue = fp.selectedFilename
 		// sorted in the sort order of the directory, which the user sets for
-		// it, for all apps, by sorting by a column (see [dirsort.For])
+		// it, for all apps, by sorting by a column (see [dirsort.For]); when
+		// the files are sorted by more than one column, the first one is the
+		// sort order of the directory, and when they are not sorted, it is
+		// the default
 		w.SortFunc = fp.sortFiles
-		w.OnSort = func(field string, down bool) {
-			if by, ok := dirsort.Parse(field); ok {
-				errors.Log(dirsort.Set(fp.directory, dirsort.Sort{By: by.By, Down: down}))
+		w.OnSort = func() {
+			s := dirsort.Default
+			first, _, _ := strings.Cut(w.SortFieldName(), ",")
+			if p, ok := dirsort.Parse(first); ok {
+				s = p
 			}
+			errors.Log(dirsort.Set(fp.directory, s))
 		}
 		w.Updater(func() {
-			w.SetSortFieldName(dirsort.For(fp.directory).String())
+			s := dirsort.For(fp.directory).String()
+			if first, _, _ := strings.Cut(w.SortFieldName(), ","); first != s {
+				w.SetSortFieldName(s)
+			}
 		})
 		w.TableStyler = func(w Widget, s *styles.Style, row, col int) {
 			fn := fp.files[row].Name
@@ -379,7 +461,7 @@ func (fp *FilePicker) makeFilesRow(p *tree.Plan) {
 		})
 		fp.handleFilesDND(w)
 		w.OnSelect(func(e events.Event) {
-			fp.fileSelect(w.SelectedIndex)
+			fp.fileSelect(w.SelectedIndex())
 		})
 		w.OnDoubleClick(func(e events.Event) {
 			if w.clickSelectEvent(e) {
@@ -400,8 +482,8 @@ func (fp *FilePicker) makeFilesRow(p *tree.Plan) {
 			if TheApp.Platform() == system.Web {
 				open.SetText("Download").SetIcon(icons.Download).SetTooltip("Download this file to your device")
 			}
-			if w.SelectedIndex >= 0 && w.SelectedIndex < len(fp.files) {
-				if fi := fp.files[w.SelectedIndex]; !fi.IsDir() {
+			if si := w.SelectedIndex(); si >= 0 && si < len(fp.files) {
+				if fi := fp.files[si]; !fi.IsDir() {
 					OpenWithMenuItems(m, fi.Path)
 				}
 			}
@@ -409,7 +491,7 @@ func (fp *FilePicker) makeFilesRow(p *tree.Plan) {
 			NewButton(m).SetText("Duplicate").SetIcon(icons.FileCopy).
 				SetTooltip("Make a copy of the selected file").
 				OnClick(func(e events.Event) {
-					fn := fp.files[w.SelectedIndex]
+					fn := fp.files[w.SelectedIndex()]
 					fn.Duplicate()
 					fp.updateFilesEvent()
 				})
@@ -420,7 +502,7 @@ func (fp *FilePicker) makeFilesRow(p *tree.Plan) {
 			NewButton(m).SetText("Delete").SetIcon(icons.Delete).
 				SetTooltip(tip).
 				OnClick(func(e events.Event) {
-					fn := fp.files[w.SelectedIndex]
+					fn := fp.files[w.SelectedIndex()]
 					fb := NewSoloFuncButton(w).SetFunc(fn.Delete).SetConfirm(true).SetAfterFunc(fp.updateFilesEvent)
 					fb.SetTooltip(tip)
 					fb.CallFunc()
@@ -428,13 +510,13 @@ func (fp *FilePicker) makeFilesRow(p *tree.Plan) {
 			NewButton(m).SetText("Rename").SetIcon(icons.EditNote).
 				SetTooltip("Rename the selected file").
 				OnClick(func(e events.Event) {
-					fn := fp.files[w.SelectedIndex]
+					fn := fp.files[w.SelectedIndex()]
 					CallRenameFunc(w, fn.Rename, fn.Name, fp.updateFilesEvent)
 				})
 			NewButton(m).SetText("Info").SetIcon(icons.Info).
 				SetTooltip("View information about the selected file").
 				OnClick(func(e events.Event) {
-					fn := fp.files[w.SelectedIndex]
+					fn := fp.files[w.SelectedIndex()]
 					d := NewBody("Info: " + fn.Name)
 					NewForm(d).SetStruct(&fn).SetReadOnly(true)
 					d.AddOKOnly().RunWindowDialog(w)
@@ -450,6 +532,11 @@ func (fp *FilePicker) makeSelectedRow(selected *tree.Plan) {
 	tree.AddAt(selected, "file-text", func(w *Text) {
 		w.SetText("File: ")
 		w.SetTooltip("Enter file name here (or select from list above)")
+		w.Updater(func() {
+			if fp.SelectDirs {
+				w.SetText("Folder: ").SetTooltip("Enter the folder name here (or select it in the list above), or leave it empty for the current folder")
+			}
+		})
 		w.Styler(func(s *styles.Style) {
 			s.SetTextWrap(false)
 		})
@@ -480,8 +567,12 @@ func (fp *FilePicker) makeSelectedRow(selected *tree.Plan) {
 		})
 	})
 
+	if fp.SelectDirs {
+		fp.extensionField = nil
+		return
+	}
 	tree.AddAt(selected, "extension-text", func(w *Text) {
-		w.SetText("Extension(s):").SetTooltip("target extension(s) to highlight; if multiple, separate with commas, and include the . at the start")
+		w.SetText("Extension(s):").SetTooltip("The extension(s) of the files to show; if there are several, separate them with commas")
 		w.Styler(func(s *styles.Style) {
 			s.SetTextWrap(false)
 		})
@@ -491,7 +582,7 @@ func (fp *FilePicker) makeSelectedRow(selected *tree.Plan) {
 		fp.extensionField = w
 		w.SetText(fp.extensions)
 		w.OnChange(func(e events.Event) {
-			fp.SetExtensions(w.Text()).Update()
+			fp.SetExtensions(w.Text()).updateFilesEvent()
 		})
 	})
 }
@@ -555,11 +646,7 @@ func (fp *FilePicker) readFiles() {
 			return nil
 		}
 		fi, ferr := fileinfo.NewFileInfo(path)
-		keep := ferr == nil
-		if keep && fp.Filterer != nil { // (fi is nil for an error)
-			keep = fp.Filterer(fp, fi)
-		}
-		if keep {
+		if ferr == nil && fp.showFile(fi) { // (fi is nil for an error)
 			fp.files = append(fp.files, fi)
 		}
 		if info.IsDir() {
@@ -631,9 +718,11 @@ func (fp *FilePicker) newFolder(name string) error { //types:add
 func (fp *FilePicker) setSelectedFile(file string) {
 	fp.selectedFilename = file
 	sv := fp.filesTable
-	ef := fp.extensionField
-	exts := ef.Text()
-	if !sv.selectFieldValue("Name", fp.selectedFilename) { // not found
+	exts := fp.extensions
+	if ef := fp.extensionField; ef != nil {
+		exts = ef.Text() // (as the user may be editing it)
+	}
+	if !sv.selectFieldValue("Name", fp.selectedFilename) && !fp.SelectDirs { // not found: a new file
 		extl := strings.Split(exts, ",")
 		if len(extl) == 1 {
 			if !strings.HasSuffix(fp.selectedFilename, extl[0]) {
@@ -641,7 +730,7 @@ func (fp *FilePicker) setSelectedFile(file string) {
 			}
 		}
 	}
-	fp.selectedIndex = sv.SelectedIndex
+	fp.selectedIndex = sv.SelectedIndex()
 	sf := fp.selectField
 	sf.SetText(fp.selectedFilename) // make sure
 	fp.Send(events.Select)          // receiver needs to get selectedFile
@@ -661,8 +750,12 @@ func (fp *FilePicker) fileSelect(idx int) {
 	fp.Send(events.Select)
 }
 
-// SetExtensions sets the [FilePicker.Extensions] to the given comma separated
-// list of file extensions, which each must start with a dot (".").
+// SetExtensions sets the extensions of the files that the file picker
+// shows to the given comma separated list of file extensions, such as
+// ".png, .jpg" (the dots are optional), along with the directories.
+// The files with the extensions are highlighted, and the user can show
+// all of the files with the Show all switch (see [FilePicker.ShowAllFiles]).
+// If it is empty, the extension of the selected file is used, if any.
 func (fp *FilePicker) SetExtensions(ext string) *FilePicker {
 	if ext == "" {
 		if fp.selectedFilename != "" {
@@ -697,13 +790,15 @@ func (fp *FilePicker) favoritesSelect(idx int) {
 
 // sortFiles sorts the files by the field of the given name, up or down,
 // in the order of [dirsort.Sort], and returns whether it is a field of it.
-func (fp *FilePicker) sortFiles(field string, down bool) bool {
+func (fp *FilePicker) sortFiles(field string, down bool, indexes []int) bool {
 	s, ok := dirsort.Parse(field)
 	if !ok {
 		return false
 	}
 	s.Down = down
-	s.SortFiles(fp.files)
+	slices.SortStableFunc(indexes, func(a, b int) int {
+		return s.Compare(fp.files[a], fp.files[b])
+	})
 	return true
 }
 
@@ -763,8 +858,53 @@ type FileButton struct {
 	Button
 	Filename string
 
-	// Extensions are the target file extensions for the file picker.
+	// Extensions are the extensions of the files that the file picker
+	// shows (see [FilePicker.SetExtensions]).
 	Extensions string
+
+	// SelectDirs makes the file picker select a directory (folder)
+	// instead of a file (see [FilePicker.SelectDirs]). It is set by the
+	// filepicker:"folder" struct tag.
+	SelectDirs bool
+
+	// SaveMode makes the file picker choose a file to save to, which can
+	// be a new one, asking whether to overwrite an existing one (see
+	// [FilePicker.SaveMode]). It is set by the filepicker:"save" struct tag.
+	SaveMode bool
+
+	// ConfigFunc, if set, configures the file picker of the dialog,
+	// after it is made with the Filename and Extensions, such as to
+	// select a directory ([FilePicker.SelectDirs]), filter the files
+	// ([FilePicker.Filterer]), or add to its toolbar
+	// ([FilePicker.ToolbarMaker]).
+	ConfigFunc func(fp *FilePicker) `display:"-" json:"-" xml:"-"`
+
+	// picker is the file picker of the open dialog.
+	picker *FilePicker
+}
+
+// confirmValueDialog asks whether to overwrite an existing file in
+// [FilePicker.SaveMode], accepting the dialog if the user does
+// (see [valueDialogConfirmer]).
+func (fb *FileButton) confirmValueDialog(accept func()) bool {
+	fp := fb.picker
+	if fp == nil || !fp.SaveMode {
+		return true
+	}
+	fn := fp.SelectedFile()
+	if info, err := os.Stat(fn); err != nil || info.IsDir() {
+		return true
+	}
+	d := NewBody("Overwrite?")
+	NewText(d).SetType(TextSupporting).SetText(fmt.Sprintf("%s already exists. Do you want to replace it?", fn))
+	d.AddBottomBar(func(bar *Frame) {
+		d.AddCancel(bar)
+		d.AddOK(bar).SetText("Overwrite").OnClick(func(e events.Event) {
+			accept()
+		})
+	})
+	d.RunDialog(fp)
+	return false
 }
 
 func (fb *FileButton) WidgetValue() any { return &fb.Filename }
@@ -772,6 +912,12 @@ func (fb *FileButton) WidgetValue() any { return &fb.Filename }
 func (fb *FileButton) OnBind(value any, tags reflect.StructTag) {
 	if ext, ok := tags.Lookup("extension"); ok {
 		fb.SetExtensions(ext)
+	}
+	switch tags.Get("filepicker") {
+	case "folder":
+		fb.SelectDirs = true
+	case "save":
+		fb.SaveMode = true
 	}
 }
 
@@ -790,6 +936,17 @@ func (fb *FileButton) Init() {
 		d.Title = "Select file"
 		d.DeleteChildByName("body-title") // file picker has its own title
 		fp = NewFilePicker(d).SetFilename(fb.Filename).SetExtensions(fb.Extensions)
+		fp.SetSelectDirs(fb.SelectDirs).SetSaveMode(fb.SaveMode)
+		fb.picker = fp
+		if fb.ConfigFunc != nil {
+			fb.ConfigFunc(fp)
+		}
+		switch {
+		case fp.SelectDirs:
+			d.Title = "Select folder"
+		case fp.SaveMode:
+			d.Title = "Save file"
+		}
 		fb.setFlag(true, widgetValueNewWindow)
 		d.AddTopBar(func(bar *Frame) {
 			NewToolbar(bar).Maker(fp.MakeToolbar)
@@ -835,19 +992,20 @@ func (fp *FilePicker) handleFilesDND(w *Table) {
 // filesDragStart starts dragging the file under the mouse.
 func (fp *FilePicker) filesDragStart(e events.Event) {
 	w := fp.filesTable
-	row, _, ok := w.ListGrid.indexFromPixel(e.Pos())
+	row, _, ok := w.ListGrid.gridRowFromPixel(e.Pos())
 	if !ok {
 		return
 	}
-	idx := row + w.StartIndex
+	srow := row + w.StartSliceRow
+	idx := w.SliceIndex(srow)
 	if idx < 0 || idx >= len(fp.files) {
 		return
 	}
-	if !w.indexIsSelected(idx) {
-		w.updateSelectRow(row, events.SelectOne)
+	if !w.sliceRowIsSelected(srow) {
+		w.updateSelectGridRow(row, events.SelectOne)
 	}
 	path := filepath.Join(fp.directory, fp.files[idx].Name)
-	rw, ok := w.rowFirstWidget(row)
+	rw, ok := w.gridRowFirstWidget(row)
 	if !ok {
 		return
 	}

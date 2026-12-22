@@ -68,31 +68,31 @@ func (lv *VCSLog) Init() {
 			core.NewButton(m).SetText("Set Revision A").
 				SetTooltip("Set Buffer A's revision to this").
 				OnClick(func(e events.Event) {
-					cmt := lv.Log[w.SelectedIndex]
+					cmt := lv.Log[w.SelectedIndex()]
 					lv.setRevisionA(cmt.Rev)
 				})
 			core.NewButton(m).SetText("Set Revision B").
 				SetTooltip("Set Buffer B's revision to this").
 				OnClick(func(e events.Event) {
-					cmt := lv.Log[w.SelectedIndex]
+					cmt := lv.Log[w.SelectedIndex()]
 					lv.setRevisionB(cmt.Rev)
 				})
 			core.NewButton(m).SetText("Copy Revision ID").
 				SetTooltip("Copies the revision number / hash for this").
 				OnClick(func(e events.Event) {
-					cmt := lv.Log[w.SelectedIndex]
+					cmt := lv.Log[w.SelectedIndex()]
 					w.Clipboard().Write(mimedata.NewText(cmt.Rev))
 				})
 			core.NewButton(m).SetText("View Revision").
 				SetTooltip("Views the file at this revision").
 				OnClick(func(e events.Event) {
-					cmt := lv.Log[w.SelectedIndex]
+					cmt := lv.Log[w.SelectedIndex()]
 					fileAtRevisionDialog(lv, lv.Repo, lv.File, cmt.Rev)
 				})
 			core.NewButton(m).SetText("Checkout Revision").
 				SetTooltip("Checks out this revision").
 				OnClick(func(e events.Event) {
-					cmt := lv.Log[w.SelectedIndex]
+					cmt := lv.Log[w.SelectedIndex()]
 					if err := lv.Repo.UpdateVersion(cmt.Rev); err != nil {
 						core.ErrorSnackbar(lv, err, "Error checking out revision")
 						return
@@ -101,7 +101,7 @@ func (lv *VCSLog) Init() {
 				})
 		})
 		w.OnSelect(func(e events.Event) {
-			idx := w.SelectedIndex
+			idx := w.SelectedIndex()
 			if idx < 0 || idx >= len(lv.Log) {
 				return
 			}
@@ -114,7 +114,7 @@ func (lv *VCSLog) Init() {
 			lv.toggleRevision()
 		})
 		w.OnDoubleClick(func(e events.Event) {
-			idx := w.SelectedIndex
+			idx := w.SelectedIndex()
 			if idx < 0 || idx >= len(lv.Log) {
 				return
 			}

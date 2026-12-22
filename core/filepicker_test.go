@@ -17,7 +17,9 @@ import (
 	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/base/sharedfile"
 	"cogentcore.org/core/events"
+	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/styles/units"
+	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -49,10 +51,10 @@ func TestFilePickerSort(t *testing.T) {
 	assert.NoError(t, dirsort.Set(dir, dirsort.Sort{By: dirsort.Size, Down: true}))
 	b := NewBody()
 	fp := NewFilePicker(b).SetFilename(dir + string(filepath.Separator))
-	names := func() []string {
+	names := func() []string { // in the order of the rows
 		var ns []string
-		for _, fi := range fp.files {
-			ns = append(ns, fi.Name)
+		for row := range fp.files {
+			ns = append(ns, fp.files[fp.filesTable.SliceIndex(row)].Name)
 		}
 		return ns
 	}
@@ -63,15 +65,23 @@ func TestFilePickerSort(t *testing.T) {
 		assert.Equal(t, "Size:down", tb.SortFieldName())
 		assert.Equal(t, []string{"c.txt", "B.txt", "a.txt"}, names(), "equal sizes by name, down")
 		size := slices.IndexFunc(tb.visibleFields, func(f reflect.StructField) bool { return f.Name == "Size" })
-		tb.SortColumn(size) // (as by clicking on its header, again: up)
+		tb.SortColumn(size) // (as by clicking on its header, again: not sorted)
+		assert.Equal(t, "Name:up", tb.SortFieldName(), "the default for the directory")
 		assert.Equal(t, []string{"a.txt", "B.txt", "c.txt"}, names())
 		s, ok := dirsort.Saved(dir)
 		assert.True(t, ok)
-		assert.Equal(t, dirsort.Sort{By: dirsort.Size}, s, "set for the directory")
+		assert.Equal(t, dirsort.Default, s, "set for the directory")
+		tb.SortColumn(size) // (up)
+		s, _ = dirsort.Saved(dir)
+		assert.Equal(t, dirsort.Sort{By: dirsort.Size}, s)
 		name := slices.IndexFunc(tb.visibleFields, func(f reflect.StructField) bool { return f.Name == "Name" })
 		tb.SortColumn(name)
 		tb.SortColumn(name) // (down)
 		assert.Equal(t, []string{"c.txt", "B.txt", "a.txt"}, names(), "ignoring case")
+		tb.AddSortColumn(size) // (sorted by name, then size: kept)
+		assert.Equal(t, "Name:down,Size:up", tb.SortFieldName())
+		s, _ = dirsort.Saved(dir)
+		assert.Equal(t, dirsort.Sort{Down: true}, s, "the first column")
 	})
 }
 
@@ -274,7 +284,7 @@ func TestFilePickerFavorites(t *testing.T) {
 	tb := NewToolbar(b)
 	tb.Maker(fp.MakeToolbar)
 	RenderImage(b, Locked(b, func() {
-		assert.Len(t, tb.Children, 5, "up, favorite, update, new folder, and the overflow menu")
+		assert.Len(t, tb.Children, 6, "up, favorite, update, new folder, show all, and the overflow menu")
 
 		sub := filepath.Join(dir, "sub")
 		fp.directory = sub
@@ -427,4 +437,265 @@ func TestFilePickerComplete(t *testing.T) {
 		info := fp.SelectedFileInfo()
 		assert.True(t, info == nil || info.Name != "new.go")
 	}))
+}
+
+// TestFilePickerExtensions tests that the extensions filter the files,
+// and that hidden files are not shown, unless the Show all switch is on,
+// and that the extension of the selected file filters them when none are
+// set (#1312).
+func TestFilePickerExtensions(t *testing.T) {
+	skipOnWeb(t, "uses temporary directories of the operating system")
+	dir := newPickerDir(t)
+	require.NoError(t, os.WriteFile(filepath.Join(dir, ".hidden.go"), []byte("x"), 0o644))
+	require.NoError(t, os.Mkdir(filepath.Join(dir, ".git"), 0o755))
+	b := NewBody()
+	fp := NewFilePicker(b).SetFilename(dir + string(filepath.Separator)).SetExtensions(".go")
+	tb := NewToolbar(b)
+	tb.Maker(fp.MakeToolbar)
+	RenderImage(b, Locked(b, func() {
+		assert.ElementsMatch(t, []string{"a.go", "sub"}, pickerNames(fp), "files of the extension, and directories, not hidden")
+		var all *Switch
+		tb.WalkDown(func(n tree.Node) bool {
+			if sw, ok := n.(*Switch); ok && sw.Text == "Show all" {
+				all = sw
+			}
+			return tree.Continue
+		})
+		require.NotNil(t, all, "the Show all switch")
+		assert.Contains(t, all.Tooltip, ".go")
+		all.Send(events.Click)
+		assert.True(t, fp.ShowAllFiles)
+		assert.ElementsMatch(t, []string{".git", ".hidden.go", "a.go", "b.txt", "sub"}, pickerNames(fp), "all files")
+
+		fp.SetShowAllFiles(false)
+		fp.extensionField.SetText(".txt").SendChange()
+		assert.ElementsMatch(t, []string{"b.txt", "sub"}, pickerNames(fp), "the extension the user entered")
+	}))
+
+	b = NewBody()
+	fp = NewFilePicker(b).SetFilename(filepath.Join(dir, "b.txt")).SetExtensions("")
+	RenderImage(b, Locked(b, func() {
+		assert.Equal(t, ".txt", fp.extensions, "the extension of the selected file")
+		assert.ElementsMatch(t, []string{"b.txt", "sub"}, pickerNames(fp), "filters too, as in the open dialog of Code")
+	}))
+}
+
+// TestFilePickerSelectDirs tests selecting a directory: only directories
+// are shown, and the selected file is the selected directory, or else
+// the current one.
+func TestFilePickerSelectDirs(t *testing.T) {
+	skipOnWeb(t, "uses temporary directories of the operating system")
+	dir := newPickerDir(t)
+	b := NewBody()
+	fp := NewFilePicker(b).SetFilename(dir + string(filepath.Separator)).SetSelectDirs(true)
+	RenderImage(b, Locked(b, func() {
+		assert.Equal(t, []string{"sub"}, pickerNames(fp))
+		assert.Nil(t, fp.extensionField, "no extensions")
+		assert.Equal(t, filepath.Clean(dir), filepath.Clean(fp.SelectedFile()), "the current directory")
+		fp.selectField.SetText("sub").SendChange()
+		assert.Equal(t, filepath.Join(dir, "sub"), fp.SelectedFile(), "the selected directory")
+	}))
+}
+
+// TestFileButtonConfigFunc tests that the ConfigFunc of a file button
+// configures the file picker of its dialog, with an item of the app
+// in its toolbar (#1312).
+func TestFileButtonConfigFunc(t *testing.T) {
+	skipOnWeb(t, "uses temporary directories of the operating system")
+	dir := newPickerDir(t)
+	b := NewBody()
+	fb := NewFileButton(b).SetFilename(dir + string(filepath.Separator))
+	fb.SetConfigFunc(func(fp *FilePicker) {
+		fp.SetSelectDirs(true).ToolbarMaker(func(p *tree.Plan) {
+			tree.AddAt(p, "app-item", func(w *Button) {
+				w.SetText("App item")
+			})
+		})
+	})
+	b.runAndShowNewWindow()
+	rw := b.Scene.RenderWindow()
+	b.waitNoEvents(rw)
+	b.AsyncLock()
+	fb.Send(events.Click)
+	b.AsyncUnlock()
+	var fp *FilePicker
+	var item *Button
+	deadline := time.Now().Add(5 * time.Second)
+	for (fp == nil || item == nil) && time.Now().Before(deadline) {
+		time.Sleep(50 * time.Millisecond)
+		for _, w := range AllRenderWindows.windows() {
+			sc := w.mains.top().Scene
+			sc.AsyncLock()
+			sc.WalkDown(func(n tree.Node) bool {
+				switch x := n.(type) {
+				case *FilePicker:
+					fp = x
+				case *Button:
+					if x.Text == "App item" {
+						item = x
+					}
+				}
+				return tree.Continue
+			})
+			sc.AsyncUnlock()
+		}
+	}
+	require.NotNil(t, fp, "the file picker of the dialog")
+	assert.NotNil(t, item, "the item of the app in the toolbar")
+	fp.AsyncLock()
+	assert.True(t, fp.SelectDirs)
+	assert.Equal(t, []string{"sub"}, pickerNames(fp))
+	assert.Equal(t, "Select folder", fp.Scene.Body.Title)
+	dw := fp.Scene.RenderWindow()
+	fp.AsyncUnlock()
+
+	// close the dialog with Escape (Cancel), and the window, for the
+	// other tests
+	dw.SystemWindow.Events().KeyChord(0, key.CodeEscape, 0)
+	for slices.Contains(AllRenderWindows.windows(), dw) && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	assert.NotContains(t, AllRenderWindows.windows(), dw, "the dialog window is closed")
+	rc := b.Scene.renderContext()
+	rc.Lock()
+	b.Close()
+	rc.Unlock()
+}
+
+// TestFileButtonTags tests the display struct tags of a file button for
+// selecting a folder and saving a file.
+func TestFileButtonTags(t *testing.T) {
+	type files struct {
+		Dir  Filename `filepicker:"folder"`
+		Save Filename `filepicker:"save" extension:".txt"`
+	}
+	b := NewBody()
+	f := &files{}
+	NewForm(b).SetStruct(f)
+	var buttons []*FileButton
+	RenderImage(b, Locked(b, func() {
+		b.WalkDown(func(n tree.Node) bool {
+			if fb, ok := n.(*FileButton); ok {
+				buttons = append(buttons, fb)
+			}
+			return tree.Continue
+		})
+		require.Len(t, buttons, 2)
+		assert.True(t, buttons[0].SelectDirs)
+		assert.False(t, buttons[0].SaveMode)
+		assert.True(t, buttons[1].SaveMode)
+		assert.Equal(t, ".txt", buttons[1].Extensions)
+	}))
+}
+
+// TestFileButtonSaveMode tests that the dialog of a file button in save
+// mode asks whether to overwrite an existing file, and is only accepted
+// if the user says so, and that a new file is accepted directly.
+func TestFileButtonSaveMode(t *testing.T) {
+	skipOnWeb(t, "uses temporary directories of the operating system")
+	dir := newPickerDir(t)
+	b := NewBody()
+	fb := NewFileButton(b).SetFilename(filepath.Join(dir, "b.txt")).SetSaveMode(true)
+	changes := 0
+	fb.OnChange(func(e events.Event) { changes++ })
+	b.runAndShowNewWindow()
+	rw := b.Scene.RenderWindow()
+	b.waitNoEvents(rw)
+
+	// findButton returns the button with the given text in the top scene
+	// of any window, waiting for it.
+	findButton := func(text string) *Button {
+		deadline := time.Now().Add(5 * time.Second)
+		for time.Now().Before(deadline) {
+			for _, w := range AllRenderWindows.windows() {
+				var bt *Button
+				for _, st := range w.mains.stack.Values {
+					sc := st.Scene
+					sc.AsyncLock()
+					sc.WalkDown(func(n tree.Node) bool {
+						if x := AsButton(n); x != nil && x.Text == text && x.IsVisible() {
+							bt = x
+						}
+						return tree.Continue
+					})
+					sc.AsyncUnlock()
+				}
+				if bt != nil {
+					return bt
+				}
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+		return nil
+	}
+	click := func(bt *Button) {
+		bt.AsyncLock()
+		bt.Send(events.Click)
+		bt.AsyncUnlock()
+		time.Sleep(200 * time.Millisecond)
+	}
+
+	b.AsyncLock()
+	fb.Send(events.Click)
+	b.AsyncUnlock()
+	ok := findButton("OK")
+	require.NotNil(t, ok)
+	assert.Equal(t, "Save file", ok.Scene.Body.Title)
+	click(ok)
+	over := findButton("Overwrite")
+	require.NotNil(t, over, "asks whether to overwrite b.txt")
+	assert.Zero(t, changes, "not accepted yet")
+	click(over)
+	b.AsyncLock()
+	assert.Equal(t, 1, changes, "accepted")
+	assert.Equal(t, filepath.Join(dir, "b.txt"), fb.Filename)
+	b.AsyncUnlock()
+
+	// a new file is accepted without asking
+	b.AsyncLock()
+	fb.SetFilename(filepath.Join(dir, "new.txt"))
+	fb.Send(events.Click)
+	b.AsyncUnlock()
+	ok = findButton("OK")
+	require.NotNil(t, ok)
+	dw := ok.Scene.RenderWindow()
+	click(ok)
+	b.AsyncLock()
+	assert.Equal(t, 2, changes, "a new file")
+	assert.Equal(t, filepath.Join(dir, "new.txt"), fb.Filename)
+	b.AsyncUnlock()
+
+	deadline := time.Now().Add(5 * time.Second)
+	for dw != rw && slices.Contains(AllRenderWindows.windows(), dw) && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	rc := b.Scene.renderContext()
+	rc.Lock()
+	b.Close()
+	rc.Unlock()
+}
+
+// SaveTestFile is a function whose name starts with Save, for
+// [TestFuncButtonSaveTag].
+func SaveTestFile(filename Filename, other Filename) {}
+
+// OpenTestFile is a function whose name does not start with Save.
+func OpenTestFile(filename Filename) {}
+
+// TestFuncButtonSaveTag tests that the Filename arguments of functions
+// whose names start with Save get the filepicker:"save" tag, unless they
+// have a filepicker tag.
+func TestFuncButtonSaveTag(t *testing.T) {
+	b := NewBody()
+	fb := NewFuncButton(b).SetFunc(SaveTestFile)
+	fb.Args[0].SetTag(`extension:".txt"`)
+	fb.Args[1].SetTag(`filepicker:"folder"`)
+	args := fb.argsWithTags()
+	assert.Equal(t, "save", args[0].Tag.Get("filepicker"))
+	assert.Equal(t, ".txt", args[0].Tag.Get("extension"), "the other tags are kept")
+	assert.Equal(t, "folder", args[1].Tag.Get("filepicker"), "not replaced")
+	assert.Equal(t, reflect.StructTag(`extension:".txt"`), fb.Args[0].Tag, "the args are not changed")
+
+	fb = NewFuncButton(b).SetFunc(OpenTestFile)
+	assert.Empty(t, fb.argsWithTags()[0].Tag.Get("filepicker"))
 }

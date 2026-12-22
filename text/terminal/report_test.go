@@ -138,7 +138,7 @@ func TestTerminalTitleShortcuts(t *testing.T) {
 	md := lv.Clipboard().Read([]string{mimedata.TextPlain})
 	require.NotNil(t, md)
 	assert.Contains(t, md.Text(mimedata.TextPlain), "copyme")
-	lv.SelectReset()
+	assert.False(t, lv.HasSelection(), "unselected after copying")
 	lv.Clipboard().Write(mimedata.NewText("echo pasted"))
 	sendShortcut(lv, keymap.Paste)
 	tm.Run("")

@@ -9,6 +9,7 @@ import (
 	"os/user"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"cogentcore.org/core/gpu"
 	"cogentcore.org/core/system"
@@ -43,4 +44,28 @@ func TestTitleBarDark(t *testing.T) {
 		w.SetTitleBarIsDark(true)
 		w.SetTitleBarIsDark(false)
 	})
+}
+
+// TestBorderlessShadow tests that a borderless window has the shadow of the
+// system, other than while it is maximized.
+func TestBorderlessShadow(t *testing.T) {
+	requireGUI(t)
+	gpu.SkipIfNoGPU(t)
+	opts := &system.NewWindowOptions{Title: "shadow", Size: image.Pt(300, 200)}
+	opts.Flags.SetFlag(true, system.Borderless)
+	sw, err := TheApp.NewWindow(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := sw.(*Window)
+	defer w.Close()
+	shadow := func(want bool) {
+		t.Helper()
+		assert.Eventually(t, func() bool { return w.shadow.Load() == want }, 5*time.Second, 10*time.Millisecond)
+	}
+	shadow(true)
+	w.SetMaximized(true)
+	shadow(false)
+	w.SetMaximized(false)
+	shadow(true)
 }

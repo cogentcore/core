@@ -297,7 +297,7 @@ func TestMacroConfirm(t *testing.T) {
 // commands, and to those of a file from before them, keeping the macros of
 // the user, including those of the same subcommand and name.
 func TestOpenStandardMacros(t *testing.T) {
-	cs := Open(filepath.Join(t.TempDir(), "commands.json"))
+	cs := open(filepath.Join(t.TempDir(), "commands.json"))
 	cs.mu.Lock()
 	n := len(cs.Parsed["git"].Macros)
 	cs.mu.Unlock()
@@ -306,7 +306,7 @@ func TestOpenStandardMacros(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "commands.json")
 	old := `{"Version": 9, "StandardVersion": 1, "Entries": [{"Command": "git"}], "Parsed": {"git": {"Cmd": "git", "SubCmds": [{"Name": "status", "Cmd": "git status"}], "Macros": [{"SubCmd": "status", "Values": {"Flags": {"--short": "true"}}}, {"SubCmd": "commit", "Name": "mine"}]}}}`
 	require.NoError(t, os.WriteFile(file, []byte(old), 0o644))
-	cs = Open(file)
+	cs = open(file)
 	cs.mu.Lock()
 	defer cs.mu.Unlock()
 	mcs := cs.Parsed["git"].Macros

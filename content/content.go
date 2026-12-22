@@ -37,6 +37,7 @@ import (
 	"cogentcore.org/core/system"
 	"cogentcore.org/core/text/csl"
 	"cogentcore.org/core/text/paginate"
+	"cogentcore.org/core/text/textindex"
 	"cogentcore.org/core/tree"
 )
 
@@ -103,7 +104,11 @@ type Content struct {
 	// rendered is the most recently rendered location, in current tab.
 	rendered Location
 
-	// leftFrame is the frame on the left side of the widget,
+	// leftStack is the stacked frame on the left side of the widget, which
+	// has the leftFrame, or the panel of [Content.OpenFind] when it is open.
+	leftStack *core.Frame
+
+	// leftFrame is the scrolling frame in the leftStack,
 	// used for displaying the table of contents and the categories.
 	leftFrame *core.Frame
 
@@ -145,6 +150,13 @@ type Content struct {
 	// The previous and next page, if applicable. They must be stored on this struct
 	// to avoid stale local closure variables.
 	prevPage, nextPage *bcontent.Page
+
+	// loadSearch returns the full-text search index of the pages, and
+	// is nil before it is first needed (see [Content.searchLoader]).
+	loadSearch func() *textindex.Index
+
+	// find is the state of finding text in the pages.
+	find finder
 
 	// if non-nil, a message is sent when content page is rendered
 	renderChan chan struct{}
@@ -224,7 +236,31 @@ func (ct *Content) Init() {
 			return
 		}
 		tree.Add(p, func(w *core.Frame) {
-			ct.leftFrame = w
+			ct.leftStack = w
+			w.LayoutStackTopOnly = true
+			w.Styler(func(s *styles.Style) {
+				s.Display = styles.Stacked
+				s.Overflow.Set(styles.OverflowHidden)
+			})
+			w.Updater(func() {
+				w.StackTop = 0
+				if ct.find.open {
+					w.StackTop = 1
+				}
+			})
+			w.Maker(func(p *tree.Plan) {
+				tree.Add(p, func(w *core.Frame) {
+					ct.leftFrame = w
+					w.Styler(func(s *styles.Style) {
+						s.Direction = styles.Column
+						s.Grow.Set(1, 1)
+						s.Overflow.Set(styles.OverflowAuto)
+					})
+				})
+				if ct.find.open || ct.find.field != nil { // kept once it is made
+					tree.Add(p, ct.makeFind)
+				}
+			})
 		})
 		tree.Add(p, func(w *core.Frame) {
 			ct.rightFrame = w
@@ -415,6 +451,8 @@ func (ct *Content) SetSource(source fs.FS) *Content {
 	if ic := ct.Context.ImageCache(); ic != nil {
 		ic.Reset()
 	}
+	ct.loadSearch = nil
+	ct.find.index = nil
 	ct.pages = []*bcontent.Page{}
 	ct.pagesByName = map[string]*bcontent.Page{}
 	ct.pagesByURL = map[string]*bcontent.Page{}
@@ -611,6 +649,9 @@ func (ct *Content) loadPage(w *core.Frame) error {
 		ct.leftFrame.NeedsLayout()
 	}
 	ct.rendered = ct.current
+	if ct.find.open {
+		w.Defer(func() { ct.highlightFound(false) })
+	}
 	return nil
 }
 
@@ -650,6 +691,9 @@ func (ct *Content) loadRest(w *core.Frame, loads int) {
 	}
 	ct.leftFrame.NeedsLayout()
 	w.NeedsLayout()
+	if ct.find.open {
+		w.Defer(func() { ct.highlightFound(false) })
+	}
 
 	// The sidebar is scrolled back to where it was before the page was
 	// loaded, which the shorter table of contents of the first stage may

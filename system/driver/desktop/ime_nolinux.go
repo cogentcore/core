@@ -17,6 +17,10 @@ func imeInitApp() (restore func()) { return func() {} }
 // which only the input methods on Linux need.
 func (w *Window) imeFocus(focused bool) {}
 
+// imeMoved is called when the window moves, which only the input
+// methods on Linux need, for the location of the caret on the screen.
+func (w *Window) imeMoved() {}
+
 // imeKey returns whether the input method handled the key, which only
 // happens on Linux: elsewhere, it gets the keys through the window system.
 func (w *Window) imeKey(ky glfw.Key, scancode int, action glfw.Action, mods glfw.ModifierKey) bool {

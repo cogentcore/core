@@ -8,6 +8,7 @@ package desktop
 
 import (
 	"fmt"
+	"image"
 	"os"
 	"path/filepath"
 	"strings"
@@ -44,6 +45,9 @@ type ibusIME struct {
 
 	// win is the window with the text input, or nil if there is none.
 	win *Window
+
+	// caret is the caret of the text input, in window pixels.
+	caret image.Rectangle
 
 	// composing is whether a composition has been sent.
 	composing bool
@@ -184,18 +188,48 @@ func (w *Window) SetTextInput(ti *system.TextInput) {
 	}
 	focusIn := ime.win != w
 	ime.win = w
+	ime.caret = ti.Caret
 	ime.mu.Unlock()
 	if focusIn {
 		ime.ic.Go(ibusInputContext+".FocusIn", 0, nil)
 	}
-	// The cursor location is in screen pixels, from the window position,
-	// which is not known on Wayland, where it is relative to the window.
-	r := ti.Caret
-	x, y := r.Min.X, r.Min.Y
-	if glfw.GetPlatform() == glfw.PlatformX11 {
-		x, y = x+w.Pos.X, y+w.Pos.Y
+	w.imeMoved()
+}
+
+// imeMoved tells the input method where the caret of the text input of the
+// window is, for its candidate list. It is called when the caret changes, and
+// when the window moves or gets the focus.
+func (w *Window) imeMoved() {
+	ime := theIME
+	if ime == nil {
+		return
 	}
-	ime.ic.Go(ibusInputContext+".SetCursorLocation", 0, nil, int32(x), int32(y), int32(r.Dx()), int32(r.Dy()))
+	ime.mu.Lock()
+	r, has := ime.caret, ime.win == w
+	ime.mu.Unlock()
+	if !has {
+		return
+	}
+	w.GeomMu.Lock()
+	pos := w.Pos
+	w.GeomMu.Unlock()
+	method, r := cursorLocation(r, pos, isWayland(), w.windowPixelRatio())
+	ime.ic.Go(ibusInputContext+"."+method, 0, nil, int32(r.Min.X), int32(r.Min.Y), int32(r.Dx()), int32(r.Dy()))
+}
+
+// cursorLocation returns the IBus method for setting the location of the
+// caret, and its location, for the given caret in window pixels. It is in
+// screen pixels, from the given position of the window, except on Wayland,
+// where that is not known, and it is relative to the window, in the units of
+// the compositor, with the given number of pixels.
+func cursorLocation(caret image.Rectangle, pos image.Point, wayland bool, ratio float32) (string, image.Rectangle) {
+	if !wayland {
+		return "SetCursorLocation", caret.Add(pos)
+	}
+	un := func(p image.Point) image.Point {
+		return image.Pt(int(float32(p.X)/ratio), int(float32(p.Y)/ratio))
+	}
+	return "SetCursorLocationRelative", image.Rectangle{Min: un(caret.Min), Max: un(caret.Max)}
 }
 
 // imeFocus is called when the window gets or loses the focus.
@@ -212,6 +246,7 @@ func (w *Window) imeFocus(focused bool) {
 	}
 	if focused {
 		ime.ic.Go(ibusInputContext+".FocusIn", 0, nil)
+		w.imeMoved() // it has the caret of the window that had the focus
 	} else {
 		ime.ic.Go(ibusInputContext+".FocusOut", 0, nil)
 	}

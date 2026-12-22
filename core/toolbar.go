@@ -50,6 +50,12 @@ type Toolbar struct {
 	// functions, not counting the overflow menu), to move whatever the
 	// items are made from accordingly, as the toolbar is then updated.
 	MoveFunc func(from, to int) `set:"-" json:"-" xml:"-"`
+
+	// CanMove, if set, returns whether the given item can be moved with the
+	// [Toolbar.MoveFunc], and other items to its place. Dragging the items
+	// that cannot be moved does what it does without a MoveFunc, as moving
+	// the window from its top bar. By default, all of the items can be moved.
+	CanMove func(w Widget) bool `set:"-" json:"-" xml:"-"`
 }
 
 // ToolbarMaker is an interface that types can implement to make a toolbar plan.
@@ -113,23 +119,27 @@ func (tb *Toolbar) SizeDown(iter int) bool {
 	return redo
 }
 
+// SizeFromChildren presents the minimum size of the toolbar along its
+// direction to its parent, that of its overflow button, as the items that do
+// not fit go to the overflow menu. It then grows from that into the space that
+// its parent has for it, among its other children, as any other widget.
 func (tb *Toolbar) SizeFromChildren(iter int, pass LayoutPasses) math32.Vector2 {
 	csz := tb.Frame.SizeFromChildren(iter, pass)
-	if pass == SizeUpPass || (pass == SizeDownPass && iter == 0) {
-		dim := tb.Styles.Direction.Dim()
-		ovsz := tb.Styles.UnitContext.FontEm * 2
-		if tb.overflowButton != nil {
-			ovsz = tb.overflowButton.Geom.Size.Actual.Total.Dim(dim)
-		}
-		csz.SetDim(dim, ovsz) // present the minimum size initially
+	if pass == SizeFinalPass || (tb.Styles.Wrap && pass == SizeDownPass && iter > 0) {
 		return csz
 	}
+	dim := tb.Styles.Direction.Dim()
+	ovsz := tb.Styles.UnitContext.FontEm * 2
+	if tb.overflowButton != nil {
+		ovsz = tb.overflowButton.Geom.Size.Actual.Total.Dim(dim)
+	}
+	csz.SetDim(dim, ovsz)
 	return csz
 }
 
 // SizeDownSetAllocs grows the items that grow from the size of the items
 // before they grow, when they fit at that size, not from the size of the
-// overflow button that [Toolbar.SizeFromChildren] presents at first, nor
+// overflow button that [Toolbar.SizeFromChildren] presents, nor
 // from the sizes that they grew to in an earlier iteration (with items
 // that have since been moved to the overflow menu), so that they take only
 // the space that is left, as a [Stretch] before items at the right end.
@@ -200,19 +210,6 @@ func (tb *Toolbar) allItemsToChildren() {
 	}
 }
 
-// parentSize returns the size available for the content of the toolbar
-// along its direction: that of the content of its parent, limited by the
-// Max size of the toolbar, if it has one (s.Max.X.Em(10)).
-func (tb *Toolbar) parentSize() float32 {
-	ma := tb.Styles.Direction.Dim()
-	psz := tb.parentWidget().Geom.Size.Alloc.Content.Sub(tb.Geom.Size.Space)
-	avail := psz.Dim(ma)
-	if mx := tb.Geom.Size.Max.Dim(ma); mx > 0 {
-		avail = min(avail, mx)
-	}
-	return avail
-}
-
 func (tb *Toolbar) getOverflowButton() {
 	tb.overflowButton = nil
 	li := tb.Children[tb.NumChildren()-1]
@@ -224,23 +221,21 @@ func (tb *Toolbar) getOverflowButton() {
 	}
 }
 
-// moveToOverflow moves overflow out of children to the OverflowItems list,
-// returning whether it moved any.
+// moveToOverflow moves the items that do not fit in the space that the
+// layout has allocated to the toolbar to the overflowItems list, returning
+// whether it moved any.
 func (tb *Toolbar) moveToOverflow() bool {
 	if !tb.HasChildren() {
 		return false
 	}
 	ma := tb.Styles.Direction.Dim()
-	avail := tb.parentSize()
 	tb.getOverflowButton()
 	if tb.overflowButton == nil {
 		return false
 	}
 	ovsz := tb.overflowButton.Geom.Size.Actual.Total.Dim(ma)
-	avsz := avail - ovsz
-	sz := &tb.Geom.Size
-	sz.Alloc.Total.SetDim(ma, avail)
-	sz.SetContentFromTotal(&sz.Alloc)
+	avsz := tb.Geom.Size.Alloc.Content.Dim(ma) - ovsz
+	gap := tb.layout.Gap.Dim(ma)
 	n := len(tb.Children)
 	pn := len(tb.allItemsPlan.Children)
 	ovidx := n - 1
@@ -256,7 +251,7 @@ func (tb *Toolbar) moveToOverflow() bool {
 			// nothing for a [Stretch] with no minimum size
 			ksz = min(ksz, cwb.Geom.Size.preferred.Dim(ma))
 		}
-		szsum += ksz
+		szsum += ksz + gap
 		if szsum > avsz {
 			if !hasOv {
 				ovidx = i
@@ -378,6 +373,12 @@ func (tb *Toolbar) itemIndex(w Widget) int {
 	return w.AsTree().IndexInParent()
 }
 
+// canMove returns whether the given item of the toolbar can be moved
+// (see [Toolbar.MoveFunc] and [Toolbar.CanMove]).
+func (tb *Toolbar) canMove(w Widget) bool {
+	return tb.MoveFunc != nil && tb.itemIndex(w) >= 0 && (tb.CanMove == nil || tb.CanMove(w))
+}
+
 // initItemDrag makes the given new item of the toolbar draggable to other
 // places in it, and a target of drops of its other items, if the toolbar
 // has a [Toolbar.MoveFunc].
@@ -388,7 +389,7 @@ func (tb *Toolbar) initItemDrag(n tree.Node) {
 	}
 	wb := w.AsWidget()
 	wb.FinalStyler(func(s *styles.Style) {
-		if tb.MoveFunc != nil {
+		if tb.canMove(w) {
 			s.SetAbilities(true, abilities.Draggable, abilities.Droppable)
 		}
 	})
@@ -400,7 +401,7 @@ func (tb *Toolbar) initItemDrag(n tree.Node) {
 		return td
 	}
 	wb.On(events.DragStart, func(e events.Event) {
-		if tb.MoveFunc == nil || tb.itemIndex(w) < 0 {
+		if !tb.canMove(w) {
 			return
 		}
 		e.SetHandled()
@@ -419,7 +420,7 @@ func (tb *Toolbar) initItemDrag(n tree.Node) {
 	})
 	wb.On(events.Drop, func(e events.Event) {
 		td, ok := e.(*events.DragDrop).Data.(*toolbarDrag)
-		if !ok || td.toolbar != tb || tb.MoveFunc == nil {
+		if !ok || td.toolbar != tb || !tb.canMove(w) {
 			return
 		}
 		e.SetHandled()

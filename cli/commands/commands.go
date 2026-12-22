@@ -6,6 +6,7 @@ package commands
 
 import (
 	"cmp"
+	cexec "cogentcore.org/core/base/exec"
 	"context"
 	"fmt"
 	"maps"
@@ -46,7 +47,8 @@ type Entry struct {
 	// if it is empty.
 	Common string `width:"30" label:"Common subcommands" doc:"The subcommands used the most, separated by spaces, such as: status add commit, which are at the top of the menu of the command, followed by a submenu of the others"`
 
-	// Children are the entries in the category.
+	// Children are the entries in the category, or those that the user put
+	// in a command or script, which are in its menu before its own items.
 	Children []*Entry `display:"-"`
 
 	// Script is the script of an entry that is a script (see [Script]),
@@ -58,9 +60,9 @@ type Entry struct {
 }
 
 // IsCategory returns whether the entry is a category of commands: it has
-// children, or no command or script.
+// no command or script. A command or script can also have children.
 func (en *Entry) IsCategory() bool {
-	return len(en.Children) > 0 || (en.Command == "" && en.Script == nil)
+	return en.Command == "" && en.Script == nil
 }
 
 // Label returns the text shown for the entry: its name, or else that of
@@ -77,7 +79,7 @@ func (en *Entry) Label() string {
 
 // version is the version of the format of the file of the [Commands]:
 // the parsed commands of other versions are parsed again.
-const version = 10
+const version = 11
 
 // Commands are the commands of the command bar, organized into categories
 // by the user, with the cache of the parsed help of commands, which are
@@ -165,6 +167,15 @@ func Default() *Commands {
 // process changes them. The help of the commands that have not been parsed
 // yet is parsed in the background (see [Commands.ParseAll]).
 func Open(filename string) *Commands {
+	cs := open(filename)
+	go cs.ParseAll()
+	return cs
+}
+
+// open is [Open] without parsing the commands in the background, which
+// writes the file: it is used in tests, whose directory is removed at the
+// end.
+func open(filename string) *Commands {
 	cs := &Commands{file: sharedfile.File[commandsData]{Path: filename}, Parsed: map[string]*Cmd{}}
 	cs.mu.Lock()
 	cs.syncLocked()
@@ -195,7 +206,6 @@ func Open(filename string) *Commands {
 		args = strings.TrimSuffix(filename, ".json") + "-args.json"
 	}
 	cs.Args = OpenArgs(args)
-	go cs.ParseAll()
 	return cs
 }
 
@@ -425,8 +435,17 @@ func (cs *Commands) SubCmd(cmd string, reparse ReparseMode) (*SubCmd, error) {
 	// lists the subcommands of the command, not its own, and only one level
 	// of subcommands is nested (as git stash list), as deeper ones are not
 	// subcommands, but such as the output of a command run by its help
-	if copiedSubCmds(sc, cm) || strings.Contains(name, " ") {
+	copied := copiedSubCmds(sc, cm)
+	if copied || strings.Contains(name, " ") {
 		sc.Cmds = nil
+	}
+	if copied { // its documentation is in the list of the command
+		sc.Doc = ""
+		if len(sc.Flags) == 0 { // as for apt-get install, with those in man apt-get
+			if rc, err := parseSub(root); errors.Log(err) == nil {
+				sc.Flags = rc.Flags
+			}
+		}
 	}
 	cs.addSharedFlags(root, sc)
 	err = cs.update(func() {
@@ -506,8 +525,15 @@ func copiedSubCmds(sc *SubCmd, cm *Cmd) bool {
 // yet, and of their subcommands, and then of the subcommands of those, such
 // as git stash list, saving them, and updating the command bars. It is
 // called in the background by [Open], so that the help is cached when the
-// commands are used.
+// commands are used. Commands without help are skipped, without an error:
+// many of the [Standard] ones are not installed on Windows, for example.
 func (cs *Commands) ParseAll() {
+	logErr := func(err error) error {
+		if !errors.Is(err, errNoHelp) {
+			errors.Log(err)
+		}
+		return err
+	}
 	var cmds []string
 	var add func(ens []*Entry)
 	add = func(ens []*Entry) {
@@ -524,7 +550,7 @@ func (cs *Commands) ParseAll() {
 			return sc
 		}
 		sc, err := cs.SubCmd(full, NoReparse)
-		errors.Log(err)
+		logErr(err)
 		return sc
 	}
 	// the subcommands first, and then the nested ones
@@ -532,7 +558,7 @@ func (cs *Commands) ParseAll() {
 	for _, cmd := range cmds {
 		root, name := splitCmd(cmd)
 		cm, err := cs.Cmd(root, NoReparse)
-		if errors.Log(err) != nil {
+		if logErr(err) != nil {
 			continue
 		}
 		subs := []string{name}
@@ -711,7 +737,9 @@ func installed(cmds []string) map[string]bool {
 	script := "for c in " + strings.Join(quoted, " ") + "; do command -v \"$c\" >/dev/null 2>&1 && echo \"$c\"; done"
 	ctx, cancel := context.WithTimeout(context.Background(), HelpTimeout)
 	defer cancel()
-	out, _ := exec.CommandContext(ctx, sh, "-l", "-c", script).Output()
+	cmd := exec.CommandContext(ctx, sh, "-l", "-c", script)
+	cexec.HideConsole(cmd)
+	out, _ := cmd.Output()
 	for c := range strings.FieldsSeq(string(out)) {
 		have[c] = true
 	}

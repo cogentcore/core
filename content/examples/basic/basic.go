@@ -13,7 +13,6 @@ import (
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/htmlcore"
 	"cogentcore.org/core/icons"
-	"cogentcore.org/core/keymap"
 	_ "cogentcore.org/core/mvmcore"
 	"cogentcore.org/core/text/tex/texcache"
 	"cogentcore.org/core/tree"
@@ -41,7 +40,7 @@ func main() {
 			ct.MakeToolbar(p)
 			ct.MakeToolbarPDF(p)
 			tree.Add(p, func(w *core.Button) {
-				w.SetText("SaveMath").SetIcon(icons.Search).SetKey(keymap.Find).
+				w.SetText("SaveMath").SetIcon(icons.Save).
 					SetTooltip("Save cached math rendering")
 				w.OnClick(func(e events.Event) {
 					e.SetHandled()

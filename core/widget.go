@@ -331,6 +331,10 @@ func (wb *WidgetBase) Init() {
 			s.Border.Color = s.MaxBorder.Color
 			s.Border.Width = s.MaxBorder.Width
 		}
+		// (only where windows can be moved, so that slides scroll on mobile)
+		if s.AbilityIs(abilities.WindowDrag) && movablePlatforms[TheApp.Platform()] {
+			s.SetAbilities(true, abilities.Slideable, abilities.DoubleClickable)
+		}
 		if !s.AbilityIs(abilities.Focusable) {
 			// never need bigger border if not focusable
 			s.MaxBorder = s.Border
@@ -339,6 +343,7 @@ func (wb *WidgetBase) Init() {
 
 	// TODO(kai): maybe move all of these event handling functions into one function
 	wb.handleWidgetClick()
+	wb.handleWindowDrag()
 	wb.handleWidgetStateFromMouse()
 	wb.handleLongHoverTooltip()
 	wb.handleWidgetStateFromFocus()

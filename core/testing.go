@@ -205,11 +205,21 @@ func (w *renderWindow) waitRenderDone() {
 	}
 }
 
-// waitNoEvents waits until the event loop has handled an event and there
-// are no events left, which includes any rendering of the body necessary,
-// as rendering is done in response to the periodic paint events, which
-// the window is woken for, as they are paused while it is idle.
+// waitNoEvents waits until the event loop has handled the events there are,
+// and then has painted the window, which includes any rendering of the body
+// necessary, as rendering is done in response to the periodic paint events,
+// which the window is woken for, as they are paused while it is idle.
 func (bd *Body) waitNoEvents(rw *renderWindow) {
+	// Window events, such as paint, have priority over the others, so the
+	// first paint event can be handled before the events sent just before
+	// it (as keys), depending on the timing. The second one is after them.
+	bd.waitPaint(rw)
+	bd.waitPaint(rw)
+}
+
+// waitPaint sends a paint event and waits until the event loop has handled
+// an event and there are no events left.
+func (bd *Body) waitPaint(rw *renderWindow) {
 	ch := make(chan struct{})
 	rw.noEventsMu.Lock()
 	rw.noEventsChan = ch

@@ -248,6 +248,10 @@ func (a *App) SetBadge(label string) {
 	// no-op by default
 }
 
+func (a *App) SetShowInTaskbar(show bool) {
+	// no-op by default
+}
+
 func (a *App) OpenURL(url string) {
 	// no-op by default
 }

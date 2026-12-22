@@ -123,6 +123,14 @@ type Scene struct { //core:no-new
 	// to trigger Show event and other steps at start of first show
 	showIter int
 
+	// runningDeferred is whether the deferred functions are running
+	// (see [Scene.runDeferred]).
+	runningDeferred bool
+
+	// deferredAgain is the number of times in a row, without a render, that
+	// the deferred functions ran and deferred others (see [maxDeferredAgain]).
+	deferredAgain int
+
 	// directRenders are widgets that render directly to the [RenderWindow]
 	// instead of rendering into the Scene Painter.
 	directRenders []Widget
@@ -512,6 +520,61 @@ func (sc *Scene) SetFullscreen(fullscreen bool) {
 	} else {
 		rw.SystemWindow.SetGeometry(fullscreen, image.Point{}, image.Point{}, rw.SystemWindow.Screen())
 	}
+}
+
+// IsMaximized returns whether the window of this [Scene] is maximized,
+// on desktop platforms.
+func (sc *Scene) IsMaximized() bool {
+	rw := sc.RenderWindow()
+	if rw == nil {
+		return false
+	}
+	return rw.SystemWindow.Is(system.Maximized)
+}
+
+// SetMaximized maximizes the window of this [Scene], making it take up the
+// screen, or restores it to its size before that, on desktop platforms,
+// as for the buttons of a custom title bar of a [Stage.Borderless] window.
+func (sc *Scene) SetMaximized(maximized bool) {
+	if rw := sc.RenderWindow(); rw != nil {
+		rw.SystemWindow.SetMaximized(maximized)
+	}
+}
+
+// Minimize minimizes the window of this [Scene], on desktop platforms,
+// as for the buttons of a custom title bar of a [Stage.Borderless] window.
+// [Scene.Show] shows it again.
+func (sc *Scene) Minimize() {
+	if rw := sc.RenderWindow(); rw != nil {
+		rw.minimize()
+	}
+}
+
+// Hide hides the window of this [Scene], on desktop platforms, without an
+// icon in the taskbar or dock, until [Scene.Show] shows it again, as for
+// an app that stays in the system tray (see the system/systray package).
+func (sc *Scene) Hide() {
+	if rw := sc.RenderWindow(); rw != nil {
+		rw.SystemWindow.Hide()
+	}
+}
+
+// Show shows the window of this [Scene] again, after [Scene.Hide] or
+// [Scene.Minimize], and raises it to the top, with the focus.
+func (sc *Scene) Show() {
+	if rw := sc.RenderWindow(); rw != nil {
+		rw.Raise()
+	}
+}
+
+// IsHidden returns whether the window of this [Scene] is hidden or
+// minimized, as by [Scene.Hide] and [Scene.Minimize].
+func (sc *Scene) IsHidden() bool {
+	rw := sc.RenderWindow()
+	if rw == nil {
+		return false
+	}
+	return rw.SystemWindow.Is(system.Minimized)
 }
 
 // Close closes the [Stage] associated with this [Scene].

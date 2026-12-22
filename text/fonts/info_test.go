@@ -69,6 +69,36 @@ func TestUseInMap(t *testing.T) {
 	Embedded = Embedded[:n]
 }
 
+// TestUseInMapOtherFiles tests that the files of file systems that are
+// not fonts, such as license files, are skipped, and that a font that
+// cannot be added does not keep the others from being added.
+func TestUseInMapOtherFiles(t *testing.T) {
+	goscript.Skip(t, "the file system of fonts")
+	b, err := os.ReadFile("noto/NotoSans-Regular.ttf")
+	require.NoError(t, err)
+	fsys := fstest.MapFS{
+		"OFL.txt":              {Data: []byte("SIL Open Font License")},
+		"README.md":            {Data: []byte("# Fonts")},
+		"a/Bad.ttf":            {Data: []byte("not a font")},
+		"b/NotoSans-Copy.TTF":  {Data: b},
+		"c/NotoSans-Other.otf": {Data: []byte("not a font either")},
+	}
+	fm := fontscan.NewFontMap(nil)
+	err = UseInMap(fm, []iofs.FS{fsys})
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "a/Bad.ttf")
+	assert.Contains(t, err.Error(), "c/NotoSans-Other.otf")
+	assert.NotContains(t, err.Error(), "OFL.txt")
+	assert.NotContains(t, err.Error(), "README.md")
+	fm.SetQuery(fontscan.Query{Families: []string{"Noto Sans"}})
+	face := fm.ResolveFace('a')
+	require.NotNil(t, face, "the font after the bad one is added")
+	assert.Equal(t, "Noto Sans", face.Describe().Family)
+
+	assert.True(t, IsFontFile("x/Y.OTC"))
+	assert.False(t, IsFontFile("x/Y.woff2"))
+}
+
 // TestWebFonts tests adding web fonts and getting the new ones.
 func TestWebFonts(t *testing.T) {
 	b, err := os.ReadFile("noto/NotoSans-Italic.ttf")

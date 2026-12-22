@@ -55,4 +55,9 @@ var (
 	//
 	//go:embed embed/content.js
 	contentJS string
+
+	// searchJS is the search.js file.
+	//
+	//go:embed embed/search.js
+	searchJS string
 )

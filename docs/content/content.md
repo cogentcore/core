@@ -44,7 +44,7 @@ Date = "2026-11-13"
 +++
 ```
 
-The categories make the categories tree in the sidebar. `Draft = true` keeps a page out of the website.
+The categories make the categories tree in the sidebar. `Draft = true` keeps a page out of the website. `Image = "media/text-fields.png"` sets the image that social networks and messaging apps show for links to the page (see [[web#link previews]]).
 
 ## Links
 
@@ -74,9 +74,17 @@ With a list of references in [CSL JSON](https://citationstyles.org) format (as e
 
 Code blocks marked as ```` ```Go ```` are interactive examples: the page shows their code in an editor and runs it, like the examples on this website. The `core` tool compiles them into the app when it builds it; see [[build#code blocks of content apps]].
 
+## Search
+
+The toolbar has a **Page** search field, which offers the pages with names that match as you type and opens the one that you choose, and a **Find** button (`Ctrl+F` or `Command+F`), which finds text in all of the pages. Find shows its results in place of the table of contents and the categories: the sections of the pages that have all of the words that you type, in a [[tree table]] under their pages and categories, with the best matches first. Selecting one opens the page at that section, with the words highlighted. The `Escape` key or the close button shows the table of contents again.
+
+Different forms of a word match, so that `running` also finds `run`. Put a phrase in quotes to find those words together, and a `-` before a word to leave out the sections with it. With **Match case**, words are only found exactly as you type them.
+
+There is nothing to set up: the app makes the search index from the pages the first time that you use it. On the web, `core build` makes the index (`search.json`), and it is only downloaded when it is first used.
+
 ## HTML only sites
 
-`core build wasm -htmlonly` builds a site of static HTML pages, one for each page, without the app, with navigation trees and search like the app. These are the same pages that are shown while the app is loading (see [[build]]); interactive code blocks are not run. [randalloreilly.com](https://randalloreilly.com) is built this way.
+`core build wasm -htmlonly` builds a site of static HTML pages, one for each page, without the app, with navigation trees and a search of the names and text of the pages. These are the same pages that are shown while the app is loading (see [[build]]); interactive code blocks are not run. [randalloreilly.com](https://randalloreilly.com) is built this way.
 
 `MakeToolbarPDF` adds a button that makes a PDF of a page, using the authors, date, and abstract in its front matter.
 

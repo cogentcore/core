@@ -14,6 +14,7 @@ import (
 
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/base/strcase"
+	"cogentcore.org/core/system"
 	"github.com/godbus/dbus/v5"
 )
 
@@ -34,7 +35,7 @@ func (a *App) SetBadge(label string) {
 	if errors.Log(err) != nil {
 		return
 	}
-	uri, props := launcherEntry(desktopFileID(a.Name()), label)
+	uri, props := launcherEntry(desktopFileID(a.Name(), system.AppID), label)
 	errors.Log(conn.Emit(launcherEntryPath, launcherEntryUpdate, uri, props))
 }
 
@@ -53,15 +54,44 @@ func launcherEntry(id, label string) (string, map[string]dbus.Variant) {
 }
 
 // desktopFileID returns the ID of the desktop file of the app with the
-// given name: that of the desktop file it was launched from, if the
-// launcher says (GIO_LAUNCHED_DESKTOP_FILE, BAMF_DESKTOP_FILE_HINT), and
-// otherwise the name in kebab case, as "cogent-mail.desktop", the name of
-// the desktop file that core pack makes.
-func desktopFileID(name string) string {
-	for _, env := range []string{"GIO_LAUNCHED_DESKTOP_FILE", "BAMF_DESKTOP_FILE_HINT"} {
+// given name and [system.AppID]: that of the desktop file it was launched
+// from, if the launcher says (GIO_LAUNCHED_DESKTOP_FILE,
+// BAMF_DESKTOP_FILE_HINT), and otherwise the app ID if there is a desktop
+// file for it, as "com.cogent.mail.desktop", which core install makes, or
+// else the name in kebab case, as "cogent-mail.desktop", the name of the
+// desktop file that core pack makes.
+func desktopFileID(name, appID string) string {
+	envs := []string{"GIO_LAUNCHED_DESKTOP_FILE", "BAMF_DESKTOP_FILE_HINT"}
+	// a process started by the launched app inherits its environment
+	if pid := os.Getenv("GIO_LAUNCHED_DESKTOP_FILE_PID"); pid != "" && pid != strconv.Itoa(os.Getpid()) {
+		envs = envs[1:]
+	}
+	for _, env := range envs {
 		if f := os.Getenv(env); strings.HasSuffix(f, ".desktop") {
 			return filepath.Base(f)
 		}
 	}
+	if appID != "" && hasDesktopFile(appID+".desktop") {
+		return appID + ".desktop"
+	}
 	return strcase.ToKebab(name) + ".desktop"
+}
+
+// hasDesktopFile returns whether there is a desktop file with the given
+// ID in the applications directories of the user or the system.
+func hasDesktopFile(id string) bool {
+	home := os.Getenv("XDG_DATA_HOME")
+	if home == "" {
+		home = filepath.Join(os.Getenv("HOME"), ".local", "share")
+	}
+	dirs := os.Getenv("XDG_DATA_DIRS")
+	if dirs == "" {
+		dirs = "/usr/local/share:/usr/share"
+	}
+	for _, dir := range append([]string{home}, filepath.SplitList(dirs)...) {
+		if _, err := os.Stat(filepath.Join(dir, "applications", id)); err == nil {
+			return true
+		}
+	}
+	return false
 }

@@ -20,6 +20,7 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"cogentcore.org/core/base/exec"
 	"cogentcore.org/core/gpu"
 	"cogentcore.org/core/gpu/gpudraw"
 	"cogentcore.org/core/gpu/wgpuglfw"
@@ -70,6 +71,10 @@ type App struct {
 	// during which the calls of [App.initGUI] on the main thread, as for the
 	// screens when they are updated, return at once.
 	guiInitializing atomic.Bool
+
+	// hideTaskbar is whether the app has no icon in the taskbar, as set
+	// by [App.SetShowInTaskbar].
+	hideTaskbar atomic.Bool
 }
 
 // initGUI initializes the windowing system (glfw), the screens, and the
@@ -88,10 +93,12 @@ func (a *App) initGUI() {
 		if !onMainThread() {
 			panic("system/driver/desktop: the GUI must first be used on the main goroutine, as for the first window or screen information, before the main loop runs")
 		}
+		exec.CloseOwnConsole() // (of an app built without windowsgui)
 		a.guiInitializing.Store(true)
 		defer a.guiInitializing.Store(false)
 		a.InitGPU()
 		a.watchTheme()
+		watchLiveResize()
 		a.guiDone.Store(true)
 	})
 }
@@ -156,6 +163,7 @@ func (a *App) MainLoop() {
 // InitGPU initializes glfw, gpu, and the screens.
 func (a *App) InitGPU() {
 	restore := imeInitApp()
+	setPlatformHint()
 	if err := glfw.Init(); err != nil {
 		log.Fatalln("system/driver/desktop failed to initialize glfw:", err)
 	}
@@ -170,9 +178,7 @@ func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 		setAppUserModelID()
 	}
 	if len(a.Windows) == 0 && system.UpdateLogicalDPIScaleFunc != nil {
-		if ScreenDebug {
-			log.Println("app first new window calling UpdateLogicalDPIScaleFunc")
-		}
+		system.ScreenLogf("app first new window calling UpdateLogicalDPIScaleFunc")
 		system.UpdateLogicalDPIScaleFunc()
 	}
 
@@ -223,6 +229,10 @@ func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 		}
 		// no multisample and no depth
 		sf := gpu.NewSurface(a.GPU, surf, fbsz, 1, gpu.UndefinedType)
+		if isWayland() {
+			sf.SetMailbox() // the compositor may not show the frames
+		}
+		w.transparent = w.useTransparent() && sf.SetTransparent()
 		w.Draw = gpudraw.NewDrawer(a.GPU, sf)
 		w.Compose = &composer.ComposerDrawer{Drawer: w.Draw}
 	})
@@ -236,6 +246,9 @@ func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 	w.Glw.SetPosCallback(w.Moved)
 	w.Glw.SetSizeCallback(w.WinResized)
 	w.Glw.SetFramebufferSizeCallback(w.FbResized)
+	if isWayland() {
+		w.Glw.SetContentScaleCallback(w.contentScaleChanged)
+	}
 	w.Glw.SetCloseCallback(w.OnCloseReq)
 	// w.Glw.SetRefreshCallback(w.refresh)
 	w.Glw.SetFocusCallback(w.Focused)
@@ -250,10 +263,22 @@ func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 	w.Glw.SetDropCallback(w.DropEvent)
 	w.Glw.SetInputMode(glfw.LockKeyMods, glfw.True)
 
+	if a.hideTaskbar.Load() {
+		a.RunOnMain(func() { w.setTaskbar(false) })
+	}
+	if opts.Flags.HasFlag(system.Borderless) {
+		a.RunOnMain(w.setBorderlessStyle)
+	}
 	if !hideNewWindows {
 		w.Show()
 	}
+	// a borderless window is maximized by the driver (see [Window.SetMaximized])
+	borderlessMax := w.ownMaximize() && opts.Flags.HasFlag(system.Maximized)
+	w.Flgs.SetFlag(false, system.Maximized)
 	a.RunOnMain(func() {
+		if borderlessMax {
+			w.setBorderlessMaximized(true)
+		}
 		w.updateGeometry()
 		w.ConstrainFrame(false) // constrain full frame on open
 	})

@@ -50,6 +50,14 @@ func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 	w.This = w
 	w.Compose = &composer.ComposerDrawer{Drawer: &Drawer{Window: w}}
 	w.PixelSize = opts.Size
+	// from the start, as on desktop platforms, instead of only once core
+	// handles the ScreenUpdate event: a window that was styled before that
+	// had no DPI, and so the default one, which is not that of the screen
+	if sc := a.Screen(0); sc != nil {
+		w.LogDPI = sc.LogicalDPI
+		w.PhysDPI = sc.PhysicalDPI
+		w.DevicePixelRatio = sc.DevicePixelRatio
+	}
 
 	a.Mu.Lock()
 	a.Windows = append(a.Windows, w)

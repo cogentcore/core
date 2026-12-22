@@ -9,6 +9,8 @@ package fonts
 import (
 	"fmt"
 	"io/fs"
+	"path"
+	"strings"
 
 	"cogentcore.org/core/base/errors"
 	"github.com/cogentcore/typesetting/font/opentype"
@@ -35,40 +37,52 @@ func UseEmbeddedInMap(fontMap *fontscan.FontMap) error {
 	return UseInMap(fontMap, Embedded)
 }
 
+// IsFontFile returns whether the given file name has the extension of
+// a font file that can be added: .ttf, .otf, .ttc or .otc (any case).
+func IsFontFile(name string) bool {
+	switch strings.ToLower(path.Ext(name)) {
+	case ".ttf", ".otf", ".ttc", ".otc":
+		return true
+	}
+	return false
+}
+
 // UseInMap adds the fonts from given file systems to the given map.
+// Only font files are added (see [IsFontFile]), so the file systems can
+// have other files, such as the license files of the fonts. A font that
+// cannot be added does not keep the others from being added: the errors
+// are all returned.
 func UseInMap(fontMap *fontscan.FontMap, fss []fs.FS) error {
 	var errs []error
 	for _, fsys := range fss {
 		err := fs.WalkDir(fsys, ".", func(path string, d fs.DirEntry, err error) error {
 			if err != nil {
-				errs = append(errs, err)
 				return err
 			}
-			if d.IsDir() {
+			if d.IsDir() || !IsFontFile(path) {
 				return nil
 			}
-			f, err := fsys.Open(path)
-			if err != nil {
-				errs = append(errs, err)
-				return err
-			}
-			defer f.Close()
-			resource, ok := f.(opentype.Resource)
-			if !ok {
-				err = fmt.Errorf("file %q cannot be used as an opentype.Resource", path)
-				errs = append(errs, err)
-				return err
-			}
-			err = fontMap.AddFont(resource, path, "")
-			if err != nil {
-				errs = append(errs, err)
-				return err
-			}
+			errs = append(errs, useFont(fontMap, fsys, path))
 			return nil
 		})
-		if err != nil {
-			errs = append(errs, err)
-		}
+		errs = append(errs, err)
 	}
 	return errors.Join(errs...)
+}
+
+// useFont adds the font of the given file to the given map.
+func useFont(fontMap *fontscan.FontMap, fsys fs.FS, path string) error {
+	f, err := fsys.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	resource, ok := f.(opentype.Resource)
+	if !ok {
+		return fmt.Errorf("file %q cannot be used as an opentype.Resource", path)
+	}
+	if err := fontMap.AddFont(resource, path, ""); err != nil {
+		return fmt.Errorf("font %q: %w", path, err)
+	}
+	return nil
 }

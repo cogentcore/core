@@ -7,8 +7,10 @@ package core
 import (
 	"strconv"
 	"testing"
+	"time"
 
 	"cogentcore.org/core/colors"
+	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/system"
@@ -198,21 +200,64 @@ func TestSplitsCollapseKeys(t *testing.T) {
 		assertSplits(t, sp, 1.0/3, 1.0/3, 1.0/3)
 		sendSplitsKey(sp, 2)
 		assertSplits(t, sp, 0.5, 0, 0.5)
-		assert.Equal(t, []float32{1.0 / 3, 1.0 / 3, 1.0 / 3}, sp.savedSplits)
+		assert.Equal(t, map[splitSlot]float32{{-1, 1}: 1.0 / 3}, sp.collapsed)
 
-		sendSplitsKey(sp, 2)                    // restores it
-		assertSplits(t, sp, 0.375, 0.25, 0.375) // a third, normalized
+		sendSplitsKey(sp, 2) // restores it, to the size that it had
+		assertSplits(t, sp, 1.0/3, 1.0/3, 1.0/3)
+		assert.Empty(t, sp.collapsed)
+		sendSplitsKey(sp, 1)
+		sendSplitsKey(sp, 3)
+		assertSplits(t, sp, 0, 1, 0)
+		sendSplitsKey(sp, 1) // (the other stays collapsed)
+		assertSplits(t, sp, 1.0/3, 2.0/3, 0)
 		sendSplitsKey(sp, 0)
 		assertSplits(t, sp, 1.0/3, 1.0/3, 1.0/3)
 		sendSplitsKey(sp, 9) // no tile
 		assertSplits(t, sp, 1.0/3, 1.0/3, 1.0/3)
-
-		sp.collapseSplit(true, 0)
-		assertSplits(t, sp, 0, 0.5, 0.5)
-		sp.restoreSplits()
-		assertSplits(t, sp, 1.0/3, 1.0/3, 1.0/3)
-		sp.collapseSplit(false, 2)
 	}))
+}
+
+// TestSplitsToggleHandle tests collapsing and expanding the regions on
+// either side of handles, as by double clicking on them.
+func TestSplitsToggleHandle(t *testing.T) {
+	b, sp := makeSplits(3, 40, 20)
+	sp.SetSplits(0.2, 0.5, 0.3)
+	sp.ToggleHandle(0) // the smaller, first one
+	assertSplits(t, sp, 0, 0.7, 0.3)
+	sp.ToggleHandle(1) // the last one
+	assertSplits(t, sp, 0, 1, 0)
+	sp.ToggleHandle(0) // expands the first one again
+	assertSplits(t, sp, 0.2, 0.8, 0)
+	sp.ToggleHandle(1)
+	assertSplits(t, sp, 0.2, 0.5, 0.3)
+	sp.ToggleHandle(9) // no handle
+
+	// sub-splits of a tile
+	sp.SetTiles(TileSpan, TileSplit)
+	sp.updateSplits()
+	sp.SubSplits[1][0], sp.SubSplits[1][1] = 0.4, 0.6
+	sp.ToggleHandle(1) // the handle within the tile
+	assert.Equal(t, []float32{0, 1}, sp.SubSplits[1])
+	sp.ToggleHandle(1)
+	assert.InDeltaSlice(t, []float32{0.4, 0.6}, sp.SubSplits[1], 1e-6)
+
+	// with a double click on the handle
+	sp.SetTiles(TileSpan, TileSpan, TileSpan).SetSplits(0.2, 0.5, 0.3)
+	AssertRender(t, b, "splits/double-click", func() {
+		b.AsyncLock()
+		bb := sp.Parts.Child(1).(*Handle).Geom.TotalBBox
+		b.AsyncUnlock()
+		src := b.Scene.RenderWindow().SystemWindow.Events()
+		pt := bb.Min.Add(bb.Size().Div(2))
+		for range 2 {
+			src.MouseButton(events.MouseDown, events.Left, pt, 0)
+			src.MouseButton(events.MouseUp, events.Left, pt, 0)
+		}
+		time.Sleep(200 * time.Millisecond)
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		assertSplits(t, sp, 0.2, 0.8, 0)
+	})
 }
 
 // TestSplitsHandlePos tests moving the handles of tiles and of sub-splits.

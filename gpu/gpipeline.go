@@ -25,6 +25,10 @@ type GraphicsPipeline struct {
 	// AlphaBlend determines whether to do alpha blending or not.
 	AlphaBlend bool
 
+	// Blend is the blending function to use instead of the one for
+	// AlphaBlend, if it is not nil.
+	Blend *wgpu.BlendState
+
 	// renderPipeline is the configured, instantiated wgpu pipeline
 	renderPipeline *wgpu.RenderPipeline
 }
@@ -180,6 +184,9 @@ func (pl *GraphicsPipeline) Config(rebuild bool) error {
 		}
 		if !pl.AlphaBlend {
 			pd.Fragment.Targets[0].Blend = &wgpu.BlendStateReplace
+		}
+		if pl.Blend != nil {
+			pd.Fragment.Targets[0].Blend = pl.Blend
 		}
 	}
 	if pl.System.Render().Depth.texture != nil {

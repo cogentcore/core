@@ -24,3 +24,4 @@ func (ct *Content) pageURL(pg *bcontent.Page, heading string) (current, nw *url.
 }
 func (ct *Content) saveWebURL(lc *Location) {}
 func (ct *Content) handleWebPopState()      {}
+func (ct *Content) searchIndexURL() string  { return "" }

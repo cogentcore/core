@@ -28,7 +28,7 @@ var TraceEventCompression = false
 // The zero value is usable, but a Deque value must not be copied.
 type Deque struct {
 	Back  []Event // FIFO.
-	Front []Event // LIFO.
+	Front []Event // FIFO, before Back.
 
 	Mu   sync.Mutex
 	Cond sync.Cond // Cond.L is lazily initialized to &Deque.Mu.
@@ -48,22 +48,25 @@ func (q *Deque) NextEvent() Event {
 	defer q.Mu.Unlock()
 
 	for {
-		if n := len(q.Front); n > 0 {
-			e := q.Front[n-1]
-			q.Front[n-1] = nil
-			q.Front = q.Front[:n-1]
+		if e, ok := q.pop(); ok {
 			return e
 		}
-
-		if n := len(q.Back); n > 0 {
-			e := q.Back[0]
-			q.Back[0] = nil
-			q.Back = q.Back[1:]
-			return e
-		}
-
 		q.Cond.Wait()
 	}
+}
+
+// pop removes and returns the first event of [Deque.Front], or else of
+// [Deque.Back], if any. Call under the lock.
+func (q *Deque) pop() (Event, bool) {
+	for _, evs := range []*[]Event{&q.Front, &q.Back} {
+		if len(*evs) > 0 {
+			e := (*evs)[0]
+			(*evs)[0] = nil
+			*evs = (*evs)[1:]
+			return e, true
+		}
+	}
+	return nil, false
 }
 
 // Len returns the number of events in the deque.
@@ -80,20 +83,7 @@ func (q *Deque) PollEvent() (Event, bool) {
 	q.LockAndInit()
 	defer q.Mu.Unlock()
 
-	if n := len(q.Front); n > 0 {
-		e := q.Front[n-1]
-		q.Front[n-1] = nil
-		q.Front = q.Front[:n-1]
-		return e, true
-	}
-
-	if n := len(q.Back); n > 0 {
-		e := q.Back[0]
-		q.Back[0] = nil
-		q.Back = q.Back[1:]
-		return e, true
-	}
-	return nil, false
+	return q.pop()
 }
 
 // Send adds an event to the end of the deque,
@@ -106,10 +96,11 @@ func (q *Deque) Send(ev Event) {
 	q.Cond.Signal()
 }
 
-// SendFirst adds an event to the start of the deque,
-// merged with a pending event of the same kind (see [Deque.compress]).
-// They are returned by NextEvent in LIFO order,
-// and have priority over events sent via Send.
+// SendFirst adds an event to the start of the deque, after the other
+// events sent with SendFirst, merged with a pending event of the same
+// kind (see [Deque.compress]). They are returned by NextEvent in FIFO
+// order, as they were sent (a window losing the focus and getting it
+// again), and have priority over events sent via Send.
 // This is typically reserved for window events.
 func (q *Deque) SendFirst(ev Event) {
 	q.LockAndInit()

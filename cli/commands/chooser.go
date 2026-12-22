@@ -5,6 +5,7 @@
 package commands
 
 import (
+	cexec "cogentcore.org/core/base/exec"
 	"context"
 	"html"
 	"image"
@@ -65,6 +66,7 @@ func (ch *Chooser) Values(dir string) ([]string, error) {
 		cmd = exec.CommandContext(ctx, "/bin/sh", "-c", ch.Command)
 	}
 	cmd.Dir = dir
+	cexec.HideConsole(cmd)
 	out, err := cmd.Output()
 	var vals []string
 	for line := range strings.Lines(string(out)) {
@@ -537,7 +539,7 @@ func (cs *Commands) NewChoosersDialog(ctx core.Widget) *core.Body {
 				w.SetText("Try").SetIcon(icons.PlayArrow)
 				w.SetTooltip("Show the values of the selected chooser, in the directory of the commands")
 				w.OnClick(func(e events.Event) {
-					i := tb.SelectedIndex
+					i := tb.SelectedIndex()
 					if i < 0 || i >= len(chs) {
 						core.MessageSnackbar(w, "Select a chooser to try")
 						return

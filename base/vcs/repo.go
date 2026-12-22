@@ -5,6 +5,7 @@
 package vcs
 
 import (
+	cexec "cogentcore.org/core/base/exec"
 	"fmt"
 	"os"
 	"os/exec"
@@ -34,6 +35,7 @@ func (rb *repoBase) LocalPath() string {
 // CmdFromDir returns a command to run in the local repository directory.
 func (rb *repoBase) CmdFromDir(cmd string, args ...string) *exec.Cmd {
 	c := exec.Command(cmd, args...)
+	cexec.HideConsole(c) // (in GUI apps on Windows)
 	c.Dir = rb.local
 	c.Env = append(os.Environ(), "PWD="+rb.local)
 	return c

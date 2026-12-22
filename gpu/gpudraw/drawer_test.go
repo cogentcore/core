@@ -245,3 +245,53 @@ func TestDrawerRedrawResized(t *testing.T) {
 	got := color.RGBAModel.Convert(img.At(150, 120)).(color.RGBA)
 	assert.NotEqual(t, red, got, "the new area is not drawn (red if stretched)")
 }
+
+// TestDrawerTopCorners tests the rounded top corners of a transparent window.
+func TestDrawerTopCorners(t *testing.T) {
+	dt := newDrawTest(t, image.Pt(100, 80))
+	defer dt.release()
+	dw := dt.dw
+	draws := func() *image.NRGBA {
+		dw.Start()
+		dw.Fill(red, image.Rect(0, 0, 100, 80), draw.Src)
+		dw.Fill(color.RGBA{0, 0, 128, 128}, image.Rect(40, 40, 60, 60), draw.Src) // half transparent
+		dw.End()
+		return dt.image(t)
+	}
+	alpha := func(img *image.NRGBA, x, y int) uint8 { return img.Pix[img.PixOffset(x, y)+3] }
+	assert.InDelta(t, 128, alpha(draws(), 50, 50), 2, "nothing changes by default")
+
+	dw.SetTopCorners(20)
+	img := draws()
+	for _, x := range []int{0, 99} {
+		assert.Zero(t, alpha(img, x, 0), "top corner")
+		assert.Equal(t, uint8(255), alpha(img, x, 79), "bottom corner")
+		assert.Equal(t, uint8(255), alpha(img, x, 21), "below the corner")
+	}
+	assert.Equal(t, uint8(0), img.Pix[img.PixOffset(0, 0)], "premultiplied")
+	assert.Equal(t, uint8(255), alpha(img, 50, 0), "top edge")
+	assert.Equal(t, uint8(255), alpha(img, 50, 50), "the window is opaque")
+	assertPixel(t, img, 50, 5, red, "colors are kept")
+	edge := 0
+	for x := range 20 {
+		i := img.PixOffset(x, 3)
+		if a := img.Pix[i+3]; a > 0 && a < 255 {
+			edge++
+			assert.InDelta(t, a, img.Pix[i], 8, "the edge is premultiplied")
+		}
+	}
+	assert.NotZero(t, edge, "the edge is smooth")
+
+	dw.SetTopCorners(0)
+	assert.Equal(t, uint8(255), alpha(draws(), 0, 0), "square")
+
+	dw.SetTopCorners(20)
+	dw.Start()
+	for range AllocChunk { // the corners need more matrices than allocated
+		dw.Fill(red, image.Rect(0, 0, 100, 80), draw.Src)
+	}
+	dw.End()
+	img = dt.image(t)
+	assert.Zero(t, alpha(img, 0, 0), "corner after many operations")
+	assertPixel(t, img, 50, 5, red, "drawn")
+}

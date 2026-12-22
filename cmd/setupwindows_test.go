@@ -49,3 +49,12 @@ func TestTypeInfoStub(t *testing.T) {
 	require.NoError(t, err)
 	assert.Contains(t, string(b), "??_7type_info@@6B@")
 }
+
+func TestPathListWith(t *testing.T) {
+	bin := `C:\llvm-mingw\bin`
+	assert.Equal(t, bin, pathListWith("", bin))
+	assert.Equal(t, `C:\a;`+bin, pathListWith(`C:\a`, bin))
+	assert.Equal(t, `C:\a;`+bin, pathListWith(`C:\a;`, bin))
+	assert.Equal(t, `c:\LLVM-mingw\bin\;C:\a`, pathListWith(`c:\LLVM-mingw\bin\;C:\a`, bin), "already there")
+	assert.Equal(t, bin+`2;`+bin, pathListWith(bin+"2", bin))
+}

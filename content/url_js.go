@@ -93,6 +93,19 @@ func (ct *Content) pageURL(pg *bcontent.Page, heading string) (current, nw *url.
 	return
 }
 
+// searchIndexURL returns the URL of the search index of the website (see
+// [bcontent.SearchFilename]), or "" if the content is not that of the website.
+func (ct *Content) searchIndexURL() string {
+	if ct.noWebURL || firstContent != ct {
+		return ""
+	}
+	_, base, err := getURL()
+	if errors.Log(err) != nil {
+		return ""
+	}
+	return base.JoinPath(bcontent.SearchFilename).String()
+}
+
 // handleWebPopState adds a JS event listener to handle user navigation in the browser.
 func (ct *Content) handleWebPopState() {
 	js.Global().Get("window").Call("addEventListener", "popstate", js.FuncOf(func(this js.Value, args []js.Value) any {
