@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -602,4 +603,78 @@ func TestHelpGuards(t *testing.T) {
 	sc, err = cs.SubCmd("x stash mdworker", NoReparse)
 	require.NoError(t, err)
 	assert.Empty(t, sc.Cmds, "no deeper")
+}
+
+const aptGetHelp = `apt 2.8.4 (arm64)
+Usage: apt-get [options] command
+       apt-get [options] install|remove pkg1 [pkg2 ...]
+
+apt-get is a command line interface for retrieval of packages
+and information about them from authenticated sources.
+
+Most used commands:
+  update - Retrieve new lists of packages
+  dist-upgrade - Distribution upgrade, see apt-get(8)
+  install - Install new packages (pkg is libc6 not libc6.deb)
+
+See apt-get(8) for more information about the available commands.
+`
+
+// TestAptGet tests the subcommands of apt-get, which are separated from
+// their documentation by a dash, and whose help is that of apt-get, so that
+// they have its flags, and their documentation in its list.
+func TestAptGet(t *testing.T) {
+	root := &SubCmd{Cmd: "apt-get"}
+	root.SetFromHelp(aptGetHelp)
+	require.Len(t, root.Cmds, 3)
+	assert.Equal(t, SubCmd{Cmd: "apt-get dist-upgrade", Doc: "Distribution upgrade, see apt-get(8)"}, *root.Cmds[1])
+
+	text := &SubCmd{Cmd: "x"}
+	text.SetFromHelp("Notes:\n  one - the first\n  two - the second\n")
+	assert.Empty(t, text.Cmds, "not under a heading of commands")
+
+	prev := parseSub
+	parseSub = func(cmd string) (*SubCmd, error) {
+		sc := &SubCmd{Cmd: cmd, Source: cmd + " -h"}
+		sc.SetFromHelp(aptGetHelp)
+		if cmd == "apt-get" {
+			sc.Flags = []*Flag{{Name: "--yes"}}
+		}
+		return sc, nil
+	}
+	t.Cleanup(func() { parseSub = prev })
+	cm := &Cmd{Cmd: "apt-get"}
+	for _, sub := range root.Cmds {
+		_, sub.Name = splitCmd(sub.Cmd)
+		cm.SubCmds = append(cm.SubCmds, sub)
+	}
+	cs := &Commands{Parsed: map[string]*Cmd{"apt-get": cm}}
+	sc, err := cs.SubCmd("apt-get update", NoReparse)
+	require.NoError(t, err)
+	assert.Empty(t, sc.Cmds)
+	assert.Equal(t, "Retrieve new lists of packages", sc.Doc)
+	require.Len(t, sc.Flags, 1)
+	assert.Equal(t, "--yes", sc.Flags[0].Name)
+}
+
+// TestSnapHelp tests the subcommands of snap help --all, which are in
+// indented groups.
+func TestSnapHelp(t *testing.T) {
+	cm := &SubCmd{Cmd: "snap"}
+	cm.SetFromHelp("Usage: snap <command> [<options>...]\n\nCommands can be classified as follows:\n\n  Basics (basic snap management):\n    find             Find packages to install\n    info             Show detailed information about snaps\n\n  ...more (slightly more advanced snap management):\n    refresh          Refresh snaps in the system\n")
+	require.Len(t, cm.Cmds, 3)
+	assert.Equal(t, SubCmd{Cmd: "snap refresh", Doc: "Refresh snaps in the system"}, *cm.Cmds[2])
+}
+
+// TestSystemctlHelp tests the subcommands of systemctl -h, some of which
+// are followed by their arguments.
+func TestSystemctlHelp(t *testing.T) {
+	cm := &SubCmd{Cmd: "systemctl"}
+	cm.SetFromHelp("systemctl [OPTIONS...] COMMAND ...\n\nUnit Commands:\n  list-units [PATTERN...]             List units currently in memory\n  start UNIT...                       Start (activate) one or more units\n  status [PATTERN...|PID...]          Show runtime status\n  list-dependencies [UNIT...]\n                                      Show units which are required\n  set-property UNIT PROPERTY=VALUE... Sets properties\n  daemon-reload                       Reload\n\nOptions:\n  x UNIT  not a command\n")
+	var names []string
+	for _, sub := range cm.Cmds {
+		names = append(names, strings.TrimPrefix(sub.Cmd, "systemctl "))
+		assert.NotEmpty(t, sub.Doc)
+	}
+	assert.Equal(t, []string{"list-units", "start", "status", "list-dependencies", "daemon-reload"}, names)
 }

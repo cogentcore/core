@@ -100,7 +100,11 @@ func Parse(cmd string) (*SubCmd, error) {
 	if best == nil {
 		return nil, fmt.Errorf("commands: no help found for %q", cmd)
 	}
-	best.Cmds = cmds.Cmds
+	if !noSubCmds[words[0]] {
+		best.Cmds = cmds.Cmds
+	} else {
+		best.Cmds = nil
+	}
 	if strings.HasPrefix(best.Source, "man ") { // else it may be about something else
 		doc = cmp.Or(doc, manDoc)
 	}
@@ -201,6 +205,12 @@ var noFlagHelp = map[string]bool{
 	"launchctl": true,
 }
 
+// noSubCmds are the commands without subcommands whose help has lists that
+// look like them: tar lists the values of some of its flags.
+var noSubCmds = map[string]bool{
+	"tar": true,
+}
+
 // helpCommands returns the commands to get the help of the given command.
 func helpCommands(words []string) [][]string {
 	with := func(args ...string) []string {
@@ -225,12 +235,13 @@ func helpCommands(words []string) [][]string {
 
 // extraHelp are the arguments of other help commands of commands whose
 // usual help does not list all of their subcommands: brew commands lists
-// them under "==> " headings (see [SubCmd.SetFromHelp]), and npm -l lists
-// them with their documentation. Other commands
+// them under "==> " headings (see [SubCmd.SetFromHelp]), and npm -l and
+// snap help --all list them with their documentation. Other commands
 // are not run with such arguments, which they may not take as help.
 var extraHelp = map[string][][]string{
 	"brew": {{"commands"}},
 	"npm":  {{"-l"}},
+	"snap": {{"help", "--all"}},
 }
 
 // runHelp runs the given help command in the given (empty) directory,
@@ -468,7 +479,7 @@ func commandSection(section string) bool {
 func groupName(section string) string {
 	s := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(section), ":"))
 	switch strings.ToLower(s) {
-	case "the commands are", "commands", "subcommands", "available commands", "all commands":
+	case "the commands are", "commands", "most used commands", "commands can be classified as follows", "subcommands", "available commands", "all commands":
 		return ""
 	}
 	return s
@@ -505,6 +516,15 @@ func indentOf(line string) int {
 // line: two or more spaces, or a tab.
 var nameGap = regexp.MustCompile(`\s{2,}|\t`)
 
+// dashGap matches a subcommand separated from its documentation by a
+// dash, as in "update - Retrieve new lists of packages" of apt-get -h.
+var dashGap = regexp.MustCompile(`^([a-z][a-z0-9_-]*) - (\S.*)$`)
+
+// argsName matches a subcommand followed by its arguments, as in
+// "start UNIT..." and "status [PATTERN...|PID...]" of systemctl -h, before
+// a gap, or the end of the line.
+var argsName = regexp.MustCompile(`^([a-z][a-z0-9_-]*)(?: (?:[A-Z]{2}[A-Z]*|\[[A-Z]{2})[^\s,;]*)+(?:\s{2,}|\t|$)`)
+
 // helpBlocks returns the blocks of names with their documentation in the
 // given lines of help output: indented lines starting with a name, followed
 // by its documentation, after a gap on the same line, or on more indented
@@ -525,6 +545,10 @@ func helpBlocks(lines []string) []block {
 		if n == 0 && text != "" {
 			section = text
 		}
+		args := argsName.FindStringSubmatch(text)
+		if args != nil && !strings.Contains(strings.ToLower(section), "command") {
+			args = nil
+		}
 		switch {
 		case text == "" || n == 0:
 			finish()
@@ -538,7 +562,7 @@ func helpBlocks(lines []string) []block {
 				cur.doc += " "
 			}
 			cur.doc += text
-		case strings.HasPrefix(text, "-") || isSubcommand(text) || nameGap.MatchString(text):
+		case strings.HasPrefix(text, "-") || isSubcommand(text) || args != nil || nameGap.MatchString(text):
 			finish()
 			cur = &block{name: text, indent: n, section: section}
 			if loc := nameGap.FindStringIndex(text); loc != nil {
@@ -547,6 +571,14 @@ func helpBlocks(lines []string) []block {
 			} else if strings.HasPrefix(text, "-") {
 				cur.name, cur.doc = splitFlagDoc(text)
 			}
+			if args != nil {
+				cur.name = args[1]
+			}
+		case strings.Contains(strings.ToLower(section), "command") && dashGap.MatchString(text):
+			// (only under a heading of commands, as text can have dashes)
+			finish()
+			m := dashGap.FindStringSubmatch(text)
+			cur = &block{name: m[1], doc: m[2], indent: n, section: section}
 		default:
 			finish()
 		}

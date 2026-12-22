@@ -497,3 +497,28 @@ func TestBarAppItems(t *testing.T) {
 		assert.Len(t, cs.Entries, n)
 	}))
 }
+
+// TestEntryChildren tests that a command or script that the user put other
+// entries in, as by dragging them in the editor, has its own items in its
+// menu, after them, and not only them, as for a category.
+func TestEntryChildren(t *testing.T) {
+	cs := testCommands(t, filepath.Join(t.TempDir(), "commands.json"))
+	script := &Entry{Name: "psgrep", Script: psgrep()}
+	menuOf := func(en *Entry) []string {
+		b := core.NewButton(core.NewScene())
+		cs.configEntry(b, en, nil)
+		require.NotNil(t, b.Menu)
+		m := core.NewScene()
+		b.Menu(m, image.Point{})
+		return buttonTexts(m)
+	}
+	git := menuOf(&Entry{Command: "git"})
+	assert.Equal(t, append([]string{"psgrep"}, git...), menuOf(&Entry{Command: "git", Children: []*Entry{script}}))
+	assert.Equal(t, []string{"psgrep", "Ls"}, menuOf(&Entry{Command: "ls", Children: []*Entry{script}}))
+	assert.Equal(t, []string{"Ls", "psgrep"}, menuOf(&Entry{Name: "psgrep", Script: psgrep(), Children: []*Entry{{Command: "ls"}}}))
+	assert.Equal(t, []string{"psgrep"}, menuOf(&Entry{Name: "Category", Children: []*Entry{script}}))
+
+	m := core.NewScene()
+	cs.menu(m, []*Entry{{Command: "git", Children: []*Entry{script}}}, nil)
+	assert.NotNil(t, m.Child(0).(*core.Button).Menu, "in a menu")
+}

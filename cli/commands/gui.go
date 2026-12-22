@@ -104,9 +104,10 @@ func (cs *Commands) Bar(parent core.Widget, run RunFunc) *core.Toolbar {
 				w.SetType(core.ButtonAction)
 				w.OnClick(func(e events.Event) {
 					switch {
+					case w.Menu != nil || en.IsCategory():
 					case en.Script != nil:
 						cs.RunScript(w, "", en.Script, run)
-					case w.Menu == nil && !en.IsCategory():
+					default:
 						cs.RunDialog(w, en.Command, run)
 					}
 				})
@@ -164,9 +165,27 @@ const chooserTip = "Edit the choosers of the values of arguments, such as git br
 
 // configEntry configures the given button, of the command bar or of a
 // menu, for the given entry: a category has the menu of its entries, and
-// a command that of its subcommands (see [Commands.configCommand]).
+// a command that of its subcommands (see [Commands.configCommand]). A
+// command or script that has children has a menu of them, followed by its
+// own items.
 func (cs *Commands) configEntry(w *core.Button, en *Entry, run RunFunc) {
 	w.SetText(en.Label())
+	if len(en.Children) > 0 && !en.IsCategory() {
+		self := *en
+		self.Children = nil
+		cs.configEntry(w, &self, run)
+		own := w.Menu
+		w.SetMenu(func(m *core.Scene, pos image.Point) {
+			cs.menu(m, en.Children, run)
+			core.NewSeparator(m)
+			if own != nil {
+				own(m, pos)
+			} else {
+				cs.menu(m, []*Entry{&self}, run)
+			}
+		})
+		return
+	}
 	if en.IsCategory() {
 		w.SetIcon(icons.Folder).SetTooltip(en.Label())
 		w.SetMenu(func(m *core.Scene, _ image.Point) { cs.menu(m, en.Children, run) })
@@ -241,7 +260,7 @@ func (cs *Commands) menu(m *core.Scene, ens []*Entry, run RunFunc) {
 		return
 	}
 	for _, en := range ens {
-		if en.IsCategory() {
+		if en.IsCategory() || len(en.Children) > 0 {
 			b := core.NewButton(m)
 			cs.configEntry(b, en, run)
 			continue

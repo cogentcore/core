@@ -47,7 +47,8 @@ type Entry struct {
 	// if it is empty.
 	Common string `width:"30" label:"Common subcommands" doc:"The subcommands used the most, separated by spaces, such as: status add commit, which are at the top of the menu of the command, followed by a submenu of the others"`
 
-	// Children are the entries in the category.
+	// Children are the entries in the category, or those that the user put
+	// in a command or script, which are in its menu before its own items.
 	Children []*Entry `display:"-"`
 
 	// Script is the script of an entry that is a script (see [Script]),
@@ -59,9 +60,9 @@ type Entry struct {
 }
 
 // IsCategory returns whether the entry is a category of commands: it has
-// children, or no command or script.
+// no command or script. A command or script can also have children.
 func (en *Entry) IsCategory() bool {
-	return len(en.Children) > 0 || (en.Command == "" && en.Script == nil)
+	return en.Command == "" && en.Script == nil
 }
 
 // Label returns the text shown for the entry: its name, or else that of
@@ -78,7 +79,7 @@ func (en *Entry) Label() string {
 
 // version is the version of the format of the file of the [Commands]:
 // the parsed commands of other versions are parsed again.
-const version = 10
+const version = 11
 
 // Commands are the commands of the command bar, organized into categories
 // by the user, with the cache of the parsed help of commands, which are
@@ -426,8 +427,17 @@ func (cs *Commands) SubCmd(cmd string, reparse ReparseMode) (*SubCmd, error) {
 	// lists the subcommands of the command, not its own, and only one level
 	// of subcommands is nested (as git stash list), as deeper ones are not
 	// subcommands, but such as the output of a command run by its help
-	if copiedSubCmds(sc, cm) || strings.Contains(name, " ") {
+	copied := copiedSubCmds(sc, cm)
+	if copied || strings.Contains(name, " ") {
 		sc.Cmds = nil
+	}
+	if copied { // its documentation is in the list of the command
+		sc.Doc = ""
+		if len(sc.Flags) == 0 { // as for apt-get install, with those in man apt-get
+			if rc, err := parseSub(root); errors.Log(err) == nil {
+				sc.Flags = rc.Flags
+			}
+		}
 	}
 	cs.addSharedFlags(root, sc)
 	err = cs.update(func() {
