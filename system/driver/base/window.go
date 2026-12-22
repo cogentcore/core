@@ -206,6 +206,10 @@ func (w *Window[A]) Lock() bool {
 		return false
 	}
 	w.Mu.Lock()
+	if w.This.IsClosed() { // closed while waiting for the lock
+		w.Mu.Unlock()
+		return false
+	}
 	return true
 }
 
