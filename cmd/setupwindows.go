@@ -186,8 +186,7 @@ func installLLVMMingw(vc *exec.Config) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	// tar (bsdtar) is included in Windows, and extracts zip files
-	err = vc.Run("tar", "-xf", dist+".zip", "-C", filepath.Dir(llvmMingwDir))
+	err = vc.Run(tarCommand(), "-xf", dist+".zip", "-C", filepath.Dir(llvmMingwDir))
 	if err != nil {
 		return "", err
 	}
@@ -196,6 +195,18 @@ func installLLVMMingw(vc *exec.Config) (string, error) {
 		return "", err
 	}
 	return clang, nil
+}
+
+// tarCommand returns the tar command to extract archives with. On Windows,
+// it is the one that comes with it (bsdtar), which extracts zip files, not
+// that of Git Bash (GNU tar), which does not, and takes C: as a host name.
+func tarCommand() string {
+	if runtime.GOOS == "windows" {
+		if tar := filepath.Join(os.Getenv("SystemRoot"), "System32", "tar.exe"); fileExists(tar) {
+			return tar
+		}
+	}
+	return "tar"
 }
 
 // buildTypeInfoStub compiles [typeInfoStub] with the given clang compiler,

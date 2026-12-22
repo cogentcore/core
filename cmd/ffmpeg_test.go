@@ -117,7 +117,7 @@ func TestInstallFFmpegArchive(t *testing.T) {
 
 	// a zip of Windows, which the tar of Windows and macOS (bsdtar)
 	// extracts, and GNU tar does not (as on the Linux of CI)
-	version, _ := exec.Command("tar", "--version").CombinedOutput()
+	version, _ := exec.Command(tarCommand(), "--version").CombinedOutput()
 	if strings.Contains(string(version), "bsdtar") {
 		top = "ffmpeg-n9.0-latest-win64-lgpl-shared-9.0"
 		zipFile := filepath.Join(tmp, top+".zip")
@@ -241,4 +241,21 @@ func TestFFmpegWindowsFiles(t *testing.T) {
 	files, err = ffmpegWindowsFiles()
 	require.NoError(t, err)
 	assert.Empty(t, files)
+}
+
+// TestInstallPkgConfig tests that the pkg-config that is installed on
+// Windows builds from its source alone, and finds the packages of the
+// directory that it is installed in.
+func TestInstallPkgConfig(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "ffmpeg")
+	pc := filepath.Join(dir, "lib", "pkgconfig")
+	require.NoError(t, os.MkdirAll(pc, 0777))
+	require.NoError(t, os.WriteFile(filepath.Join(pc, "libavutil.pc"), []byte("Version: 61.2\nLibs: -lavutil\n"), 0666))
+	exe := filepath.Join(dir, "bin", "pkg-config.exe")
+	require.NoError(t, installPkgConfig(exe))
+	t.Setenv("PKG_CONFIG_PATH", "")
+	out, err := exec.Command(exe, "--modversion", "libavutil").CombinedOutput()
+	require.NoError(t, err, string(out))
+	assert.Equal(t, "61.2", strings.TrimSpace(string(out)))
+	assert.Error(t, exec.Command(exe, "--libs", "none").Run())
 }

@@ -5,6 +5,7 @@
 package cmd
 
 import (
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -170,7 +171,7 @@ func systemFFmpegOK() (bool, string) {
 // setupFFmpeg installs FFmpeg for the video package (see ffmpeg.go), or
 // updates it if update.
 func setupFFmpeg(update bool) error {
-	if _, err := exec.LookPath("pkg-config"); err != nil {
+	if _, err := exec.LookPath("pkg-config"); err != nil && runtime.GOOS != "windows" {
 		// (go-astiav finds FFmpeg with it; Homebrew installs it with ffmpeg)
 		defer logx.PrintlnError("pkg-config is needed to build with FFmpeg; install it with the package manager of the system (as pkg-config or pkgconf)")
 	}
@@ -181,7 +182,41 @@ func setupFFmpeg(update bool) error {
 		logx.PrintlnWarn("FFmpeg " + ffmpegVersion + " is already installed on the system (libavutil " + v + ")")
 		return nil
 	}
-	return setupFFmpegBtbN(update)
+	if err := setupFFmpegBtbN(update); err != nil || runtime.GOOS != "windows" {
+		return err
+	}
+	bin := filepath.Join(ffmpegDir(), "bin")
+	if _, err := exec.LookPath("pkg-config"); err != nil {
+		if err := installPkgConfig(filepath.Join(bin, "pkg-config.exe")); err != nil {
+			return fmt.Errorf("installing pkg-config: %w", err)
+		}
+		logx.PrintlnWarn("installed pkg-config in " + bin)
+	}
+	// for the DLLs that the installed apps load, and pkg-config for go build
+	return windowsUserAddPath(bin)
+}
+
+// pkgConfigSource is the source of the pkg-config that [installPkgConfig]
+// builds.
+//
+//go:embed pkgconfig/main.go
+var pkgConfigSource []byte
+
+// installPkgConfig builds the pkg-config of cmd/pkgconfig as the given
+// executable, for Windows, whose compilers may not come with one, as
+// llvm-mingw. It is in the directory of FFmpeg, whose packages it finds.
+func installPkgConfig(exe string) error {
+	tmp, err := os.MkdirTemp("", "core-pkgconfig-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(tmp)
+	src := filepath.Join(tmp, "main.go")
+	if err := os.WriteFile(src, pkgConfigSource, 0666); err != nil {
+		return err
+	}
+	xc := exec.Major().SetDir(tmp).SetEnv("GOWORK", "off").SetEnv("GOFLAGS", "").SetEnv("CGO_ENABLED", "0")
+	return xc.Run("go", "build", "-o", exe, src)
 }
 
 // setupFFmpegBrew installs or updates FFmpeg with Homebrew.
@@ -306,7 +341,7 @@ func installFFmpegArchive(archive, dir, stamp string) error {
 	}
 	defer os.RemoveAll(tmp)
 	name := filepath.Base(archive)
-	if err := exec.Verbose().SetBuffer(false).Run("tar", "-xf", archive, "-C", tmp); err != nil {
+	if err := exec.Verbose().SetBuffer(false).Run(tarCommand(), "-xf", archive, "-C", tmp); err != nil {
 		return fmt.Errorf("extracting %s: %w", name, err)
 	}
 	top := strings.TrimSuffix(strings.TrimSuffix(name, ".zip"), ".tar.xz")

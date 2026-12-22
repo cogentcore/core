@@ -22,7 +22,9 @@ If you will use [[video]] in desktop apps, add `-video` to also install [FFmpeg]
 core setup -video
 ```
 
-On Linux and Windows, `core build`, `core run`, and `core install` then find FFmpeg, but `go build` does not. To also build apps that use video with `go build`, add the lines that `core setup -video` prints to your `~/.bashrc`. On Linux, they are:
+On Windows, this also installs a `pkg-config` command if there is none, and adds FFmpeg to your `PATH`, so that apps find it when they run; restart your terminal and any open apps to use it.
+
+On Linux and Windows, `core build`, `core run`, and `core install` then find FFmpeg, but `go build` may not. To also build apps that use video with `go build`, add the lines that `core setup -video` prints to your `~/.bashrc`. On Linux, they are:
 
 ```sh
 export PKG_CONFIG_PATH="$HOME/.cache/cogentcore/ffmpeg/lib/pkgconfig:$PKG_CONFIG_PATH"
