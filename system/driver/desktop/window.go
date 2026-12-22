@@ -714,6 +714,7 @@ func (w *Window) Moved(gw *glfw.Window, x, y int) {
 		w.GeomMu.Lock() // see [Window.Position]
 		w.Pos = image.Pt(x, y)
 		w.GeomMu.Unlock()
+		w.imeMoved()
 		// w.app.GetScreens() // this can crash here on win disconnect..
 		// the geometry only changes on another screen: otherwise the window
 		// is not resized (and so redrawn) as it moves, as when dragged

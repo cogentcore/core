@@ -9,9 +9,11 @@ package desktop
 import (
 	"bytes"
 	"encoding/binary"
+	"image"
 	"testing"
 
 	"github.com/godbus/dbus/v5"
+	"github.com/stretchr/testify/assert"
 )
 
 // TestIBusText checks parsing of an IBusText as decoded from the wire.
@@ -58,4 +60,16 @@ func TestIBusText(t *testing.T) {
 	if dm.Body[1].(uint32) != 2 || dm.Body[2] != true {
 		t.Errorf("cursor/visible: %v", dm.Body[1:])
 	}
+}
+
+// TestCursorLocation tests the location of the caret for the candidate list
+// of the input method: on the screen, or in the window on Wayland.
+func TestCursorLocation(t *testing.T) {
+	caret := image.Rect(10, 20, 12, 40)
+	m, r := cursorLocation(caret, image.Pt(100, 200), false, 2)
+	assert.Equal(t, "SetCursorLocation", m)
+	assert.Equal(t, image.Rect(110, 220, 112, 240), r)
+	m, r = cursorLocation(caret, image.Pt(100, 200), true, 2)
+	assert.Equal(t, "SetCursorLocationRelative", m)
+	assert.Equal(t, image.Rect(5, 10, 6, 20), r)
 }

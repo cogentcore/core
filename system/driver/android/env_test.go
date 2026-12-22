@@ -6,6 +6,7 @@ package android
 
 import (
 	"os"
+	"runtime"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -15,6 +16,9 @@ import (
 // the directories of the app, as on Android, where they are not set, so
 // that the text shaper finds a cache directory and loads the system fonts.
 func TestSetHomeEnv(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the cache directory of Windows does not depend on HOME")
+	}
 	files, cache := t.TempDir(), t.TempDir()
 	t.Setenv("HOME", "")
 	t.Setenv("XDG_CACHE_HOME", "")
