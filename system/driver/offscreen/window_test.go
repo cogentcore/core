@@ -12,6 +12,7 @@ import (
 	"cogentcore.org/core/system"
 	"cogentcore.org/core/system/composer"
 	"cogentcore.org/core/system/driver/base"
+	"github.com/stretchr/testify/assert"
 )
 
 // The geometry of a window can be set and read by several goroutines at
@@ -82,4 +83,15 @@ func TestWindowCloseConcurrent(t *testing.T) {
 	if w.Composer() != nil {
 		t.Error("closed window has a composer")
 	}
+}
+
+// TestNewWindowDPI tests that a new window has the DPI of its screen from
+// the start, before the events for it are handled.
+func TestNewWindowDPI(t *testing.T) {
+	TheApp.GetScreens()
+	w, err := TheApp.NewWindow(&system.NewWindowOptions{Size: image.Pt(100, 100)})
+	assert.NoError(t, err)
+	defer w.Close()
+	assert.Equal(t, TheApp.Screen(0).LogicalDPI, w.LogicalDPI())
+	assert.Equal(t, TheApp.Screen(0).PhysicalDPI, w.PhysicalDPI())
 }
