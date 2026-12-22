@@ -172,6 +172,20 @@ func TestSetFFmpegEnv(t *testing.T) {
 	}
 }
 
+func TestFFmpegEnvHelp(t *testing.T) {
+	help := ffmpegEnvHelp("linux", "/home/me/.cache/cogentcore/ffmpeg")
+	assert.Contains(t, help, `
+export PKG_CONFIG_PATH="/home/me/.cache/cogentcore/ffmpeg/lib/pkgconfig:$PKG_CONFIG_PATH"
+export CGO_LDFLAGS="-Wl,-rpath,/home/me/.cache/cogentcore/ffmpeg/lib"
+`)
+	help = ffmpegEnvHelp("windows", `C:\Users\me\AppData\Local\cogentcore\ffmpeg`)
+	assert.Contains(t, help, `
+export PKG_CONFIG_PATH="C:/Users/me/AppData/Local/cogentcore/ffmpeg/lib/pkgconfig"
+export PATH="/c/Users/me/AppData/Local/cogentcore/ffmpeg/bin:$PATH"
+`)
+	assert.Empty(t, ffmpegEnvHelp("darwin", "/x"), "Homebrew on macOS")
+}
+
 func TestWindowsInstallerTemplate(t *testing.T) {
 	// The installer is valid Go, with and without files of FFmpeg.
 	for _, files := range [][]string{nil, {"avutil-61.dll", "FFmpeg-LICENSE.txt"}} {

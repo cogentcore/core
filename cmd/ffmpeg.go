@@ -116,6 +116,35 @@ func SetFFmpegEnv() {
 	}
 }
 
+// ffmpegEnvHelp returns the message of core setup -video on how to build
+// apps with the go command itself, which does not find the FFmpeg in the
+// given [ffmpegDir], for the given operating system: the settings of the
+// shell that are the same as those of [SetFFmpegEnv]. On Windows, they are
+// for Git Bash, whose paths have forward slashes, with /c/ for C:\ in PATH.
+func ffmpegEnvHelp(goos, dir string) string {
+	var lines []string
+	switch goos {
+	case "linux":
+		lines = []string{
+			`export PKG_CONFIG_PATH="` + dir + `/lib/pkgconfig:$PKG_CONFIG_PATH"`,
+			`export CGO_LDFLAGS="-Wl,-rpath,` + dir + `/lib"`,
+		}
+	case "windows":
+		dir = strings.ReplaceAll(dir, `\`, "/")
+		path := dir
+		if drive, rest, ok := strings.Cut(dir, ":"); ok {
+			path = "/" + strings.ToLower(drive) + rest
+		}
+		lines = []string{
+			`export PKG_CONFIG_PATH="` + dir + `/lib/pkgconfig"`,
+			`export PATH="` + path + `/bin:$PATH"`,
+		}
+	default:
+		return ""
+	}
+	return "core build, core run and core install use this FFmpeg. To also build apps with go build, add these lines to ~/.bashrc (or that of your shell) and open a new terminal:\n\n" + strings.Join(lines, "\n") + "\n"
+}
+
 // brewPrefix returns the prefix of Homebrew, /opt/homebrew on Apple
 // silicon and /usr/local on Intel.
 func brewPrefix() string {
@@ -232,6 +261,7 @@ func setupFFmpegBtbN(update bool) error {
 	stamp := filepath.Join(dir, "core-build.txt") // the asset and its time (see installFFmpegArchive)
 	if ffmpegInstalled() && !update {
 		logx.PrintlnWarn("FFmpeg " + ffmpegMajor() + " is already installed in " + dir)
+		logx.PrintlnWarn(ffmpegEnvHelp(runtime.GOOS, dir))
 		return nil
 	}
 	asset, err := btbnLatest(ffmpegReleases, pattern)
@@ -260,6 +290,7 @@ func setupFFmpegBtbN(update bool) error {
 		return err
 	}
 	logx.PrintlnWarn("installed FFmpeg " + ffmpegMajor() + " in " + dir)
+	logx.PrintlnWarn(ffmpegEnvHelp(runtime.GOOS, dir))
 	return nil
 }
 
