@@ -12,6 +12,7 @@ import (
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
+	"cogentcore.org/core/icons"
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/states"
@@ -133,6 +134,19 @@ func TestFind(t *testing.T) {
 		ct.find.matchCase.SendChange()
 		assert.NotEmpty(t, ct.find.items)
 		assert.Empty(t, find("no such words"))
+		assert.NotEmpty(t, find("button"))
+		var clear *core.Button
+		ct.find.field.WidgetWalkDown(func(cw core.Widget, cwb *core.WidgetBase) bool {
+			if bt, ok := cw.(*core.Button); ok && bt.Icon == icons.Close {
+				clear = bt
+			}
+			return tree.Continue
+		})
+		require.NotNil(t, clear)
+		clear.Send(events.Click)
+		assert.Empty(t, ct.find.field.Text())
+		assert.Empty(t, ct.find.items, "cleared")
+		assert.True(t, ct.find.open)
 		assert.Contains(t, find("click button"), "    Events")
 	}), held(func() {
 		ct.find.field.HandleEvent(events.NewKey(events.KeyChord, 0, key.CodeReturnEnter, 0))

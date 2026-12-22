@@ -136,7 +136,7 @@ func (ct *Content) makeFind(fr *core.Frame) {
 		s.Grow.Set(1, 0)
 		s.Align.Items = styles.Center
 	})
-	fd.field = core.NewTextField(top).SetPlaceholder("Find in all pages").SetLeadingIcon(icons.Search)
+	fd.field = core.NewTextField(top).SetPlaceholder("Find in all pages").SetLeadingIcon(icons.Search).AddClearButton()
 	fd.field.SetText(core.LastSearch)
 	fd.field.Styler(func(s *styles.Style) {
 		s.Grow.Set(1, 0)
