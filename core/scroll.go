@@ -73,6 +73,7 @@ func (fr *Frame) configScroll(d math32.Dims) {
 	sb.SetType(SliderScrollbar)
 	sb.InputThreshold = 1
 	sb.Min = 0.0
+	sb.Value = 0 // not the default of a slider, which is the middle of 0 to 1
 	sb.Styler(func(s *styles.Style) {
 		s.Direction = styles.Directions(d)
 		s.Padding.Zero()
