@@ -14,6 +14,7 @@ import (
 	"log"
 	"math"
 
+	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/gpu"
 	"cogentcore.org/core/gpu/gpudraw"
@@ -58,6 +59,10 @@ func (w *Window) IsVisible() bool {
 func (w *Window) SendPaintEvent() {
 	w.This.Events().WindowPaint()
 }
+
+// borderlessMinSize is the minimum size of a [system.Borderless] window on
+// Wayland, in window manager units.
+const borderlessMinSize = 100
 
 // newGlfwWindow makes a new glfw window for this window.
 // It must be run on main.
@@ -123,6 +128,10 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 	if opts.Icon != nil {
 		glw.SetIcon(opts.Icon)
 		setAppIcon(opts.Icon)
+	}
+	if opts.Flags.HasFlag(system.Borderless) && glfw.GetPlatform() == glfw.PlatformWayland {
+		// the compositor resizes the window (see [Window.StartResize])
+		glw.SetSizeLimits(borderlessMinSize, borderlessMinSize, glfw.DontCare, glfw.DontCare)
 	}
 	w.Glw = glw
 	w.initDrag()
@@ -650,10 +659,41 @@ func (w *Window) MoveToCursor(grab image.Point) {
 	})
 }
 
+// StartMove starts a move of the window by the compositor on Wayland, where
+// apps cannot set the positions of their windows, which goes on until the
+// mouse button is released. It must be called with the mouse button down.
+// It returns false on other platforms (see [Window.MoveToCursor]).
+func (w *Window) StartMove() bool {
+	return w.startCompositor(func() error { return w.Glw.StartMove() })
+}
+
+// StartResize is like [Window.StartMove], for resizing the window by the
+// edges in the given direction: negative for the left or top edge, and
+// positive for the right or bottom one.
+func (w *Window) StartResize(dir image.Point) bool {
+	return w.startCompositor(func() error { return w.Glw.StartResize(dir.X, dir.Y) })
+}
+
+// startCompositor runs the given function on the main thread on Wayland,
+// returning false on other platforms.
+func (w *Window) startCompositor(start func() error) bool {
+	if w.IsClosed() || glfw.GetPlatform() != glfw.PlatformWayland {
+		return false
+	}
+	w.App.RunOnMain(func() {
+		if w.Glw != nil {
+			errors.Log(start())
+		}
+	})
+	return true
+}
+
 // ownMaximize returns whether the window is maximized by the driver
-// (see [Window.SetMaximized]): an undecorated [system.Borderless] one.
+// (see [Window.SetMaximized]): an undecorated [system.Borderless] one,
+// except on Wayland, where the compositor maximizes it, as apps cannot set
+// the positions of their windows.
 func (w *Window) ownMaximize() bool {
-	return w.Is(system.Borderless) && !borderlessDecorated
+	return w.Is(system.Borderless) && !borderlessDecorated && glfw.GetPlatform() != glfw.PlatformWayland
 }
 
 func (w *Window) updateMaximized() {

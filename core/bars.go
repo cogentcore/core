@@ -148,7 +148,7 @@ func isMacWindowButtons() bool {
 // the window of a [Stage.Borderless] stage in its top bar, as on a title
 // bar: on the left on macOS, and on the right elsewhere, in the order of
 // the platform. They are not shown if the window has decorations after
-// all (as on Wayland).
+// all.
 func (sc *Scene) makeWindowButtons(bar *Frame) {
 	fr := NewFrame(bar)
 	fr.SetName("window-buttons")

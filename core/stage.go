@@ -184,8 +184,7 @@ type Stage struct { //types:add -setters
 	// and maximize it, as for a splash screen or an app that draws its own
 	// title bar. Widgets with [abilities.WindowDrag] move the window when
 	// they are dragged, and, if it is [Stage.Resizable], its edges resize
-	// it. It has no effect on other platforms, nor on Linux with Wayland,
-	// which has no way for apps to move their windows.
+	// it. It has no effect on other platforms.
 	Borderless bool
 
 	// HideOnClose is whether closing the window of a [WindowStage] with

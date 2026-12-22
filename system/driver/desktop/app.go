@@ -193,12 +193,6 @@ func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 		opts = &system.NewWindowOptions{}
 	}
 	opts.Fixup()
-	// Wayland has no way for an app to move its windows, so that a
-	// borderless window could not be moved or resized: it keeps the
-	// decorations of the compositor
-	if opts.Flags.HasFlag(system.Borderless) && glfw.GetPlatform() == glfw.PlatformWayland {
-		opts.Flags.SetFlag(false, system.Borderless)
-	}
 	// can also apply further tuning here..
 	if opts.Screen > 0 && opts.Screen < len(scs) {
 		sc = scs[opts.Screen]

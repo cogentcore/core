@@ -24,6 +24,10 @@ type windowMove struct {
 	// active is whether a resize is in progress.
 	active bool
 
+	// system is whether the window manager does the move or resize
+	// (see [systemMover]), so that the mouse events do not.
+	system bool
+
 	// start is the position of the mouse, in the window, where it started.
 	start image.Point
 
@@ -93,12 +97,17 @@ func (wb *WidgetBase) handleWindowDrag() {
 		if w := dragging(); w != nil && !w.SystemWindow.Is(system.Maximized) {
 			sw := w.SystemWindow
 			w.move = windowMove{start: e.WindowStartPos(), pos: sw.Position(nil)}
+			if m, ok := sw.(systemMover); ok {
+				w.move.system = m.StartMove()
+			}
 			e.SetHandled()
 		}
 	})
 	wb.On(events.SlideMove, func(e events.Event) {
 		if w := dragging(); w != nil && !w.SystemWindow.Is(system.Maximized) {
-			if m, ok := w.SystemWindow.(cursorMover); ok {
+			if w.move.system {
+				// the window manager moves it
+			} else if m, ok := w.SystemWindow.(cursorMover); ok {
 				m.MoveToCursor(pixelsToWindow(w.SystemWindow, w.move.start))
 			} else {
 				w.moveBy(e.WindowPos().Sub(w.move.start))
@@ -112,6 +121,22 @@ func (wb *WidgetBase) handleWindowDrag() {
 			e.SetHandled()
 		}
 	})
+}
+
+// systemMover is a [system.Window] that can have the window manager move and
+// resize it with the mouse until the mouse button is released, for when apps
+// cannot set the position of their windows (desktop on Linux with Wayland).
+// The window then gets the release of the mouse button as that starts.
+type systemMover interface {
+	// StartMove starts a move of the window, with the mouse button down,
+	// returning false if the window is moved by its position instead.
+	StartMove() bool
+
+	// StartResize starts a resize of the window by the edges in the given
+	// direction (negative = left or top, positive = right or bottom), with
+	// the mouse button down, returning false if the window is resized by
+	// its geometry instead.
+	StartResize(dir image.Point) bool
 }
 
 // cursorMover is a [system.Window] that can move itself to follow the mouse
@@ -180,6 +205,25 @@ func (w *renderWindow) borderlessEdges(pos image.Point) windowEdges {
 	return ed
 }
 
+// direction returns the direction of the edges from the center of the
+// window: -1 for left and top, and 1 for right and bottom.
+func (ed windowEdges) direction() image.Point {
+	var dir image.Point
+	switch {
+	case ed&edgeLeft != 0:
+		dir.X = -1
+	case ed&edgeRight != 0:
+		dir.X = 1
+	}
+	switch {
+	case ed&edgeTop != 0:
+		dir.Y = -1
+	case ed&edgeBottom != 0:
+		dir.Y = 1
+	}
+	return dir
+}
+
 // edgesCursor returns the cursor for resizing the given edges.
 func edgesCursor(ed windowEdges) cursors.Cursor {
 	switch ed {
@@ -215,12 +259,17 @@ func (em *Events) handleBorderlessResize(e events.Event) bool {
 			sw := w.SystemWindow
 			sz := sw.Size()
 			*mv = windowMove{edges: ed, active: true, start: pos, startSize: sz, pos: sw.Position(nil), size: sz}
+			if m, ok := sw.(systemMover); ok {
+				mv.system = m.StartResize(ed.direction())
+			}
 			e.SetHandled()
 			return true
 		}
 	case events.MouseDrag:
 		if mv.active {
-			w.resizeEdges(pos)
+			if !mv.system {
+				w.resizeEdges(pos)
+			}
 			e.SetHandled()
 			return true
 		}
