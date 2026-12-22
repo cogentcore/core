@@ -317,7 +317,7 @@
   function mountSearch() {
     Vue.createApp({
       data() {
-        return { visible: false, query: "", index: 0, siteName: site.Name, loading: true, searchText: null };
+        return { visible: false, query: "", index: 0, loading: true, searchText: null };
       },
       computed: {
         // results are the pages by name, as many as fit with a search, and
@@ -363,28 +363,32 @@
           const editing = t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName);
           if ((e.key === "/" && !editing) || (e.key === "k" && (e.ctrlKey || e.metaKey))) {
             e.preventDefault();
-            this.show();
+            this.$refs.input.focus();
           }
         });
       },
       methods: {
         svg: icon,
+        // show shows the results, which the focus of the input does.
         show() {
           this.visible = true;
-          this.query = "";
           loadSearch().then((search) => {
             this.loading = false;
             this.searchText = search && Vue.markRaw(search);
           });
-          this.$nextTick(() => this.$refs.input.focus());
         },
-        hide() {
+        // hide hides the results, clearing the search if it is done.
+        hide(done) {
           this.visible = false;
+          if (done) {
+            this.query = "";
+            this.$refs.input.blur();
+          }
         },
         key(e) {
-          const n = this.results.length;
+          const n = this.query.trim() ? this.results.length : 0;
           if (e.key === "Escape") {
-            this.hide();
+            this.hide(true);
           } else if (e.key === "ArrowDown" && n) {
             e.preventDefault();
             this.index = (this.index + 1) % n;
@@ -394,8 +398,9 @@
             this.index = (this.index - 1 + n) % n;
             this.scrollToIndex();
           } else if (e.key === "Enter" && n) {
-            this.hide(); // the link can be to a heading of this page
-            location.href = this.results[this.index].href;
+            const href = this.results[this.index].href;
+            this.hide(true); // the link can be to a heading of this page
+            location.href = href;
           }
         },
         scrollToIndex() {
@@ -408,27 +413,21 @@
         },
       },
       template: `
-        <button type="button" class="cc-search-button" title="Search for pages by their names and text (/)" @click="show">
-          ${icon("search")}<span>Page search</span>
-        </button>
-        <teleport to=".cc-site">
-          <div v-if="visible" class="cc-scrim" @mousedown.self="hide">
-            <div class="cc-dialog" role="dialog" aria-modal="true" aria-label="Page search">
-              <input ref="input" v-model="query" type="search" :placeholder="'Search ' + siteName"
-                  aria-label="Search for pages" @keydown="key">
-              <div class="cc-results" role="listbox">
-                <a v-for="(r, i) in results" :key="r.key" class="cc-result" :class="{'cc-selected': i === index}"
-                    :href="r.href" role="option" :aria-selected="String(i === index)" @mousemove="index = i" @click="hide">
-                  <span class="cc-result-icon" v-html="svg(r.icon)"></span>
-                  <span class="cc-result-text"><span>{{ r.title }}</span>
-                    <span v-if="r.snippet" class="cc-snippet" v-html="r.snippet"></span></span>
-                </a>
-                <div v-if="loading && query.trim()" class="cc-no-results">Loading the text of the pages…</div>
-                <div v-else-if="results.length === 0" class="cc-no-results">No pages found</div>
-              </div>
-            </div>
-          </div>
-        </teleport>`,
+        <label class="cc-search-field" title="Search for pages by their names and text (/)">
+          ${icon("search")}
+          <input ref="input" v-model="query" type="text" placeholder="Page" aria-label="Search for pages"
+              autocomplete="off" spellcheck="false" @focus="show" @blur="hide(false)" @keydown="key">
+        </label>
+        <div v-if="visible && query.trim()" class="cc-results" role="listbox" @mousedown.prevent>
+          <a v-for="(r, i) in results" :key="r.key" class="cc-result" :class="{'cc-selected': i === index}"
+              :href="r.href" role="option" :aria-selected="String(i === index)" @mousemove="index = i" @click="hide(true)">
+            <span class="cc-result-icon" v-html="svg(r.icon)"></span>
+            <span class="cc-result-text"><span>{{ r.title }}</span>
+              <span v-if="r.snippet" class="cc-snippet" v-html="r.snippet"></span></span>
+          </a>
+          <div v-if="loading" class="cc-no-results">Loading the text of the pages…</div>
+          <div v-else-if="results.length === 0" class="cc-no-results">No pages found</div>
+        </div>`,
     }).mount("#cc-search");
   }
 

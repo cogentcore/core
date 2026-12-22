@@ -9,6 +9,7 @@ import (
 	"testing/fstest"
 	"time"
 
+	"cogentcore.org/core/content/bcontent"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
@@ -159,4 +160,61 @@ func TestFind(t *testing.T) {
 			assert.Contains(t, highlighted(ct), "ButtonFilled", "the start of the last word")
 		})()
 	})
+}
+
+// TestPageSearchField tests opening pages by typing their names in the
+// field in the toolbar, with the list of matches, and with the return key.
+func TestPageSearchField(t *testing.T) {
+	b := core.NewBody()
+	b.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(900), units.Dp(500))
+	})
+	ct := NewContent(b).SetSource(exampleContent)
+	b.AddTopBar(func(bar *core.Frame) {
+		core.NewToolbar(bar).Maker(ct.MakeToolbar)
+	})
+	assert.Empty(t, ct.matchPages(" "))
+	assert.Empty(t, ct.matchPages("no such page"))
+	assert.Equal(t, "Button", ct.matchPages("butt")[0].Text)
+
+	pages := ct.pages
+	ct.pages = []*bcontent.Page{{Name: "Tree table"}, {Name: "File tree"}, {Name: "Tree"}}
+	ms := ct.matchPages("tree")
+	assert.Equal(t, []string{"Tree", "Tree table", "File tree"}, []string{ms[0].Text, ms[1].Text, ms[2].Text})
+	ct.pages = pages
+
+	var tf *core.TextField
+	keys := func(text string) func() {
+		return func() {
+			ev := b.Scene.RenderWindow().SystemWindow.Events()
+			for _, r := range text {
+				ev.KeyChord(r, 0, 0)
+			}
+		}
+	}
+	enter := func() {
+		b.Scene.RenderWindow().SystemWindow.Events().KeyChord(0, key.CodeReturnEnter, 0)
+	}
+	core.AssertRender(t, b, "page-search", func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		b.Scene.WidgetWalkDown(func(cw core.Widget, cwb *core.WidgetBase) bool {
+			if w, ok := cw.(*core.TextField); ok && tf == nil {
+				tf = w
+			}
+			return tree.Continue
+		})
+		require.NotNil(t, tf)
+		tf.SetFocus()
+	}, keys("butt"), enter, func() {
+		assert.Eventually(t, func() bool {
+			b.AsyncLock()
+			defer b.AsyncUnlock()
+			return ct.current.Page.URL == "button" && tf.Text() == ""
+		}, 5*time.Second, 10*time.Millisecond)
+	}, func() {
+		b.AsyncLock()
+		tf.SetFocus()
+		b.AsyncUnlock()
+	}, keys("wid"))
 }

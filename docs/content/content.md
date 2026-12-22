@@ -76,7 +76,7 @@ Code blocks marked as ```` ```Go ```` are interactive examples: the page shows t
 
 ## Search
 
-The toolbar has a **Page search** button, which finds pages by name, and a **Find** button (`Ctrl+F` or `Command+F`), which finds text in all of the pages. Find shows its results in place of the table of contents and the categories: the sections of the pages that have all of the words that you type, in a [[tree table]] under their pages and categories, with the best matches first. Selecting one opens the page at that section, with the words highlighted. The `Escape` key or the close button shows the table of contents again.
+The toolbar has a **Page** search field, which offers the pages with names that match as you type and opens the one that you choose, and a **Find** button (`Ctrl+F` or `Command+F`), which finds text in all of the pages. Find shows its results in place of the table of contents and the categories: the sections of the pages that have all of the words that you type, in a [[tree table]] under their pages and categories, with the best matches first. Selecting one opens the page at that section, with the words highlighted. The `Escape` key or the close button shows the table of contents again.
 
 Different forms of a word match, so that `running` also finds `run`. Put a phrase in quotes to find those words together, and a `-` before a word to leave out the sections with it. With **Match case**, words are only found exactly as you type them.
 
