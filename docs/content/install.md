@@ -16,7 +16,7 @@ This installs the `core` command in the directory of the programs that Go instal
 core setup
 ```
 
-If you will use [[video]] in desktop apps, add `-video` to also install [FFmpeg](https://ffmpeg.org), which it uses to decode videos (with Homebrew on macOS, and as the prebuilt builds of [BtbN](https://github.com/BtbN/FFmpeg-Builds) on Linux and Windows, which the core command builds apps with). Apps that do not need video can be built without FFmpeg with the `novideo` build tag.
+If you will use [[video]] in desktop apps, add `-video` to also install [FFmpeg](https://ffmpeg.org), which it uses to decode videos (with Homebrew on macOS, and as the prebuilt builds of [BtbN](https://github.com/FFmpeg-Builds/FFmpeg-Builds) on Linux and Windows, which the core command builds apps with). Apps that do not need video can be built without FFmpeg with the `novideo` build tag.
 
 ```sh
 core setup -video
@@ -40,7 +40,7 @@ This installs [w64devkit](https://github.com/skeeto/w64devkit) and [Git](https:/
 
 ## Linux
 
-This installs Go, gcc, and various graphics libraries. You may need to enter your password so that it can run `sudo` commands.
+This installs Go, gcc, g++, and various graphics libraries. You may need to enter your password so that it can run `sudo` commands.
 
 If you want to install manually instead, the commands for each distro are listed below.
 
@@ -48,13 +48,13 @@ If you want to install manually instead, the commands for each distro are listed
 
 {collapsed="true" title="Linux install commands"}
 ```sh
-Debian/Ubuntu:  sudo apt install gcc libgl1-mesa-dev libegl1-mesa-dev mesa-vulkan-drivers xorg-dev libwayland-dev libxkbcommon-dev
-Fedora:         sudo dnf install gcc libX11-devel libXcursor-devel libXrandr-devel libXinerama-devel mesa-libGL-devel libXi-devel libXxf86vm-devel mesa-vulkan-drivers wayland-devel libxkbcommon-devel
+Debian/Ubuntu:  sudo apt install gcc g++ libgl1-mesa-dev libegl1-mesa-dev mesa-vulkan-drivers xorg-dev libwayland-dev libxkbcommon-dev
+Fedora:         sudo dnf install gcc gcc-c++ libX11-devel libXcursor-devel libXrandr-devel libXinerama-devel mesa-libGL-devel libXi-devel libXxf86vm-devel mesa-vulkan-drivers wayland-devel libxkbcommon-devel
 Arch:           sudo pacman -S xorg-server-devel libxcursor libxrandr libxinerama libxi vulkan-swrast wayland libxkbcommon
 Solus:          sudo eopkg it -c system.devel mesalib-devel libxrandr-devel libxcursor-devel libxi-devel libxinerama-devel vulkan wayland-devel libxkbcommon-devel
-openSUSE:       sudo zypper install gcc libXcursor-devel libXrandr-devel Mesa-libGL-devel libXi-devel libXinerama-devel libXxf86vm-devel libvulkan1 wayland-devel libxkbcommon
+openSUSE:       sudo zypper install gcc gcc-c++ libXcursor-devel libXrandr-devel Mesa-libGL-devel libXi-devel libXinerama-devel libXxf86vm-devel libvulkan1 wayland-devel libxkbcommon
 Void:           sudo xbps-install -S base-devel xorg-server-devel libXrandr-devel libXcursor-devel libXinerama-devel vulkan-loader wayland-devel libxkbcommon-devel
-Alpine:         sudo apk add gcc libxcursor-dev libxrandr-dev libxinerama-dev libxi-dev linux-headers mesa-dev vulkan-loader wayland-dev libxkbcommon-dev
+Alpine:         sudo apk add gcc g++ libxcursor-dev libxrandr-dev libxinerama-dev libxi-dev linux-headers mesa-dev vulkan-loader wayland-dev libxkbcommon-dev
 NixOS:          nix-shell -p libGL pkg-config xorg.libX11.dev xorg.libXcursor xorg.libXi xorg.libXinerama xorg.libXrandr xorg.libXxf86vm mesa.drivers vulkan-loader wayland libxkbcommon
 ```
 
