@@ -36,7 +36,7 @@ That code is for the main window. For a secondary window, you would replace `Run
 
 ## Borderless windows
 
-On desktop platforms, a window with a top bar ([[doc:core.Body.AddTopBar]]) has no decorations of the window manager (no border, title bar, or buttons to close it), as its top bar is its title bar. This is [[doc:core.Stage.Borderless]], which [[doc:core.Body.NewWindow]] sets if the body has a top bar at that point, so add the top bar before making the window. As such a window does not show its title, [[doc:core.Body.RunWindow]], which is for secondary windows, shows it in the top bar ([[doc:core.Stage.DisplayTitle]]).
+On desktop platforms, a window with a top bar ([[doc:core.Body.AddTopBar]]) has no decorations of the window manager (no border, title bar, or buttons to close it), as its top bar is its title bar. This is [[doc:core.Stage.Borderless]], which [[doc:core.Body.NewWindow]] and [[doc:core.Body.NewWindowDialog]] (for a [[dialog]] in its own window) set if the body has a top bar at that point, so add the top bar before making the window. As such a window does not show its title, [[doc:core.Body.RunWindow]], which is for secondary windows, shows it in the top bar ([[doc:core.Stage.DisplayTitle]]).
 
 For a window with the decorations of the window manager, turn it off:
 

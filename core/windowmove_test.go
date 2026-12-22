@@ -163,6 +163,22 @@ func TestBorderlessDefault(t *testing.T) {
 	assert.False(t, NewBody().NewWindow().displayBorderlessTitle().DisplayTitle)
 }
 
+// TestBorderlessDialogDefault tests that a dialog in its own window is
+// [Stage.Borderless] by default if it has a top bar, as other windows,
+// and that dialogs within a window are not.
+func TestBorderlessDialogDefault(t *testing.T) {
+	ctx := NewBody()
+	topBar := func() *Body {
+		b := NewBody("Title")
+		b.AddTopBar(func(bar *Frame) {})
+		return b
+	}
+	assert.True(t, topBar().NewWindowDialog(ctx).Borderless)
+	assert.False(t, NewBody("Title").NewWindowDialog(ctx).Borderless)
+	assert.False(t, topBar().NewFullDialog(ctx).Borderless)
+	assert.False(t, topBar().NewDialog(ctx).Borderless)
+}
+
 // TestMacWindowButtons tests that the window buttons of macOS show
 // their icons when the mouse is over them.
 func TestMacWindowButtons(t *testing.T) {

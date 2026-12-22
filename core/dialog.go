@@ -68,10 +68,13 @@ func (bd *Body) RunWindowDialog(ctx Widget) *Stage {
 // NewWindowDialog returns a new [DialogStage] that is placed in
 // a new system window on multi-window platforms, in the context of the given widget.
 // You must call [Stage.Run] to run the dialog; see [Body.RunWindowDialog]
-// for a version that automatically runs it.
+// for a version that automatically runs it. As with [Body.NewWindow], its
+// window is [Stage.Borderless] by default if the body has a top bar (see
+// [Body.AddTopBar]) at this point.
 func (bd *Body) NewWindowDialog(ctx Widget) *Stage {
 	bd.NewFullDialog(ctx)
 	bd.Scene.Stage.SetNewWindow(true)
+	bd.Scene.Stage.SetBorderless(!bd.Scene.Bars.Top.isEmpty())
 	return bd.Scene.Stage
 }
 
