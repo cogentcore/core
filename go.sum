@@ -51,8 +51,8 @@ github.com/clipperhouse/displaywidth v0.11.0 h1:lBc6kY44VFw+TDx4I8opi/EtL9m20WSE
 github.com/clipperhouse/displaywidth v0.11.0/go.mod h1:bkrFNkf81G8HyVqmKGxsPufD3JhNl3dSqnGhOoSD/o0=
 github.com/clipperhouse/uax29/v2 v2.7.0 h1:+gs4oBZ2gPfVrKPthwbMzWZDaAFPGYK72F0NJv2v7Vk=
 github.com/clipperhouse/uax29/v2 v2.7.0/go.mod h1:EFJ2TJMRUaplDxHKj1qAEhCtQPW2tJSwu5BF98AuoVM=
-github.com/cogentcore/glfw4/v3.4/glfw v0.1.0-pre.2.0.20261222092656-b520aaddab97 h1:LOGT0Pd3xnYWcHIGEJOU8wbNKsVHlCr2k7BtoOHe7Gc=
-github.com/cogentcore/glfw4/v3.4/glfw v0.1.0-pre.2.0.20261222092656-b520aaddab97/go.mod h1:waM8FoqA2BC05ULyqxtidvQ/XA5qv8s25frAJkBFTlQ=
+github.com/cogentcore/glfw4/v3.4/glfw v0.1.0-pre.2.0.20261222093707-4eb9c1fa639c h1:+DMT1AEC+PGTiQTb1f7zY3BrIAMeq5BbKeQF0znj//8=
+github.com/cogentcore/glfw4/v3.4/glfw v0.1.0-pre.2.0.20261222093707-4eb9c1fa639c/go.mod h1:waM8FoqA2BC05ULyqxtidvQ/XA5qv8s25frAJkBFTlQ=
 github.com/cogentcore/mvm v0.0.0-20261128220831-b69c3e55c816 h1:LBUvT0tKcLNtyLE3MhunWlKhCb/9LMjOFXTK8MaEm2E=
 github.com/cogentcore/mvm v0.0.0-20261128220831-b69c3e55c816/go.mod h1:K/Zh/ATxZT2WBuvu5pkyP1s11+9MwFu4whU6fXET0ew=
 github.com/cogentcore/star-tex v0.7.2-0.20260625151004-a16970c7d698 h1:GsehCn/Dw8hhYAonDQO48EJz63sAAF4wxEhHmHt/xKA=
