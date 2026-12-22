@@ -26,6 +26,12 @@ const (
 	// windowsARM64Tag is the build tag that Delve (used by Cogent Code)
 	// requires to build on Windows ARM64, which it supports experimentally.
 	windowsARM64Tag = "exp.winarm64"
+
+	// staticHEIFFlag is the C and C++ flag that the goheif package (HEIC
+	// images) requires to build with clang on Windows: its C++ library is
+	// otherwise declared as being in a DLL, which clang does not accept for
+	// functions that are defined there.
+	staticHEIFFlag = "-DLIBDE265_STATIC_BUILD"
 )
 
 // typeInfoStub is C source for a stub of the MSVC C++ runtime symbol
@@ -106,11 +112,19 @@ func setupWindowsGCC(vc *exec.Config) error {
 
 // setupWindowsARM64 sets up cgo on Windows ARM64: w64devkit only has
 // an x86 compiler, so it installs the aarch64 clang compiler of llvm-mingw,
-// sets it as the Go CC and CXX, links a stub needed for the wgpu_native
-// library (see [typeInfoStub]), and sets the build tag that Delve needs.
+// sets it as the Go CC and CXX, adds it to the PATH of the user, links a stub needed for the wgpu_native
+// library (see [typeInfoStub]), and sets the flag that goheif needs (see
+// [staticHEIFFlag]) and the build tag that Delve needs.
 func setupWindowsARM64(vc *exec.Config) error {
 	clang, err := installLLVMMingw(vc)
 	if err != nil {
+		return err
+	}
+	// Even with CC set in go env, the go command turns cgo off if there is no
+	// gcc in the PATH, which llvm-mingw has. It is added even if this shell has
+	// it, as its startup file may do that, which apps started from the Start
+	// menu, such as Cogent Code, do not run.
+	if err := windowsUserAddPath(filepath.Dir(clang)); err != nil {
 		return err
 	}
 	clangxx := strings.TrimSuffix(clang, ".exe") + "++"
@@ -126,14 +140,16 @@ func setupWindowsARM64(vc *exec.Config) error {
 	if err != nil {
 		return err
 	}
-	ldflags, err := exec.Output("go", "env", "CGO_LDFLAGS")
-	if err != nil {
-		return err
-	}
-	if nf := cgoFlagsWith(ldflags, obj); nf != ldflags {
-		err = vc.Run("go", "env", "-w", "CGO_LDFLAGS="+nf)
+	for _, fl := range [][2]string{{"CGO_LDFLAGS", obj}, {"CGO_CFLAGS", staticHEIFFlag}, {"CGO_CXXFLAGS", staticHEIFFlag}} {
+		flags, err := exec.Output("go", "env", fl[0])
 		if err != nil {
 			return err
+		}
+		if nf := cgoFlagsWith(flags, fl[1]); nf != flags {
+			err = vc.Run("go", "env", "-w", fl[0]+"="+nf)
+			if err != nil {
+				return err
+			}
 		}
 	}
 
@@ -163,7 +179,7 @@ func installLLVMMingw(vc *exec.Config) (string, error) {
 	clang := filepath.Join(bin, name+".exe")
 	if _, err := os.Stat(clang); err == nil {
 		logx.PrintlnWarn("llvm-mingw already installed in", llvmMingwDir)
-		return clang, windowsRegistryAddPath(bin)
+		return clang, nil
 	}
 	dist := "llvm-mingw-" + llvmMingwVersion + "-ucrt-aarch64"
 	err := vc.Run("curl", "-OL", "https://github.com/mstorsjo/llvm-mingw/releases/download/"+llvmMingwVersion+"/"+dist+".zip")
@@ -179,7 +195,7 @@ func installLLVMMingw(vc *exec.Config) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return clang, windowsRegistryAddPath(bin)
+	return clang, nil
 }
 
 // buildTypeInfoStub compiles [typeInfoStub] with the given clang compiler,
@@ -202,6 +218,21 @@ func buildTypeInfoStub(vc *exec.Config, clang string) (string, error) {
 	}
 	obj := filepath.Join(dir, "typeinfo.o")
 	return obj, vc.Run(clang, "-c", src, "-o", obj)
+}
+
+// pathListWith returns the given Windows PATH value with the given directory
+// added at the end, unless it already has it.
+func pathListWith(list, dir string) string {
+	norm := func(s string) string { return strings.ToLower(strings.TrimRight(strings.TrimSpace(s), `\/`)) }
+	for d := range strings.SplitSeq(list, ";") {
+		if norm(d) == norm(dir) {
+			return list
+		}
+	}
+	if list == "" || strings.HasSuffix(list, ";") {
+		return list + dir
+	}
+	return list + ";" + dir
 }
 
 // cgoFlagsWith returns the given CGO_*FLAGS value with the given flag added

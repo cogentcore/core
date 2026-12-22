@@ -43,7 +43,7 @@ This installs the [xcode-tools](https://mac.install.guide/commandlinetools/4). Y
 
 ## Windows
 
-This installs [w64devkit](https://github.com/skeeto/w64devkit) and [Git](https://git-scm.com/download/win). You **must** run the setup command from a shell/prompt/terminal (such as Command Prompt or Git Bash) explicitly ["Run as administrator"](https://www.howtogeek.com/194041/how-to-open-the-command-prompt-as-administrator-in-windows-10/). You may need to follow steps in installers; the default options are good. After running this command, you **must** run all future commands related to Cogent Core in Git Bash.
+This installs [w64devkit](https://github.com/skeeto/w64devkit) and [Git](https://git-scm.com/download/win). You **must** run the setup command from a shell/prompt/terminal (such as Command Prompt or Git Bash) explicitly ["Run as administrator"](https://www.howtogeek.com/194041/how-to-open-the-command-prompt-as-administrator-in-windows-10/). You may need to follow steps in installers; the default options are good. On ARM64, it installs [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) instead of w64devkit, sets the `go env` settings that it needs, and adds it to your `PATH`, which apps that are already open, such as Cogent Code, only have once you restart them. After running this command, you **must** run all future commands related to Cogent Core in Git Bash.
 
 ## Linux
 
