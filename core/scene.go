@@ -123,6 +123,14 @@ type Scene struct { //core:no-new
 	// to trigger Show event and other steps at start of first show
 	showIter int
 
+	// runningDeferred is whether the deferred functions are running
+	// (see [Scene.runDeferred]).
+	runningDeferred bool
+
+	// deferredAgain is the number of times in a row, without a render, that
+	// the deferred functions ran and deferred others (see [maxDeferredAgain]).
+	deferredAgain int
+
 	// directRenders are widgets that render directly to the [RenderWindow]
 	// instead of rendering into the Scene Painter.
 	directRenders []Widget

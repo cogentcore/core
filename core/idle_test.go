@@ -130,3 +130,61 @@ func TestRenderStillWorkingIdle(t *testing.T) {
 	assert.False(t, rw.flags.HasFlag(winRenderSkipped), "not marked to render again")
 	assert.True(t, sw.PaintIsIdle(), "still idle")
 }
+
+// TestIdleDeferredAgain checks that a deferred function that defers itself
+// again until something happens, as until its window is shown, does not keep
+// the window awake, whether it is shown or hidden, and that it still runs
+// once the window is woken, as when it is shown again.
+func TestIdleDeferredAgain(t *testing.T) {
+	skipOnWeb(t, "there is one window, which is not hidden")
+	b := NewBody()
+	tx := NewText(b).SetText("Text")
+	b.NewWindow().SetHideOnClose(true).Run()
+	b.AsyncLock()
+	rw := b.Scene.RenderWindow()
+	b.AsyncUnlock()
+	defer func() {
+		rc := b.Scene.renderContext()
+		rc.Lock()
+		b.Close()
+		rc.Unlock()
+	}()
+	sw, ok := rw.SystemWindow.(interface{ PaintIsIdle() bool })
+	if !ok {
+		t.Skip("the window does not report whether it is idle")
+	}
+	var runs atomic.Int32
+	var ready, done atomic.Bool
+	var wait func()
+	wait = func() {
+		runs.Add(1)
+		if ready.Load() {
+			done.Store(true)
+			return
+		}
+		tx.Defer(wait)
+	}
+	// idle checks that the runs stop, once those that wake the window
+	// (see [maxDeferredAgain]) are done.
+	idle := func(msg string) {
+		assert.Eventually(t, func() bool {
+			n := runs.Load()
+			time.Sleep(200 * time.Millisecond) // (many paint events)
+			return runs.Load() == n && sw.PaintIsIdle()
+		}, 5*time.Second, time.Millisecond, msg)
+	}
+	b.AsyncLock()
+	tx.Defer(wait)
+	b.AsyncUnlock()
+	idle("idle while shown")
+	assert.Positive(t, runs.Load())
+
+	rw.SystemWindow.CloseReq() // hidden
+	assert.False(t, rw.SystemWindow.IsVisible(), "hidden")
+	idle("idle while hidden")
+
+	ready.Store(true)
+	rw.SystemWindow.Raise()
+	assert.Eventually(t, done.Load, 2*time.Second, time.Millisecond, "ran once shown again")
+	idle("idle again")
+}

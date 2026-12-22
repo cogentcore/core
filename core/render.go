@@ -497,6 +497,7 @@ func (sc *Scene) doUpdate() bool {
 		return false
 	}
 
+	sc.deferredAgain = 0               // (rendered)
 	if sc.showIter == sceneShowIters { // end of first pass
 		sc.showIter++ // just go 1 past the iters cutoff
 	}
@@ -821,15 +822,39 @@ func (wb *WidgetBase) renderChildren() {
 // etc will work as expected.
 func (wb *WidgetBase) Defer(fun func()) {
 	wb.Deferred = append(wb.Deferred, fun)
-	if wb.Scene != nil {
-		wb.Scene.setFlag(true, sceneHasDeferred)
+	sc := wb.Scene
+	if sc == nil {
+		return
 	}
+	if sc.runningDeferred && sc.deferredAgain >= maxDeferredAgain {
+		sc.flags.SetFlag(true, sceneHasDeferred) // without waking the window
+		return
+	}
+	sc.setFlag(true, sceneHasDeferred)
 }
+
+// maxDeferredAgain is the number of times in a row, without a render, that
+// functions deferred by deferred functions wake the window to run them, as
+// for one that waits for a layout. One that defers itself again until
+// something happens, as until its widget or window is shown, would
+// otherwise keep the window awake, going through all of its widgets at
+// every paint event. After that, they run when something else wakes the
+// window, as everything that they can wait for does.
+const maxDeferredAgain = 10
 
 // runDeferred runs deferred functions on all widgets in the scene.
 // Functions deferred while they run, as by one of them, run after
-// the next render.
+// the next render (see [maxDeferredAgain]).
 func (sc *Scene) runDeferred() {
+	sc.runningDeferred = true
+	defer func() {
+		sc.runningDeferred = false
+		if sc.hasFlag(sceneHasDeferred) {
+			sc.deferredAgain++
+		} else {
+			sc.deferredAgain = 0
+		}
+	}()
 	for _, cwb := range sc.AllWidgets() {
 		fs := cwb.Deferred
 		cwb.Deferred = nil
