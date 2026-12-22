@@ -12,6 +12,7 @@ import (
 	"image"
 	"image/draw"
 	"sync"
+	"sync/atomic"
 
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/colors"
@@ -70,6 +71,11 @@ type Drawer struct {
 
 	// size of current image, set via Use* methods
 	curImageSize image.Point
+
+	// corners is whether to draw the corners, with cornerRadius, which
+	// has the bits of a float32 (see [Drawer.SetTopCorners]).
+	corners      atomic.Bool
+	cornerRadius atomic.Uint32
 
 	// use Lock, Unlock on Drawer for all impl routines
 	sync.Mutex

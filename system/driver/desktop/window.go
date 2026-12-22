@@ -50,6 +50,10 @@ type Window struct {
 	borderlessMax bool
 	restorePos    image.Point
 	restoreSize   image.Point
+
+	// transparent is whether the surface of the window is transparent, for
+	// its rounded corners (see [Window.updateCorners]).
+	transparent bool
 }
 
 func (w *Window) IsVisible() bool {
@@ -86,6 +90,11 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 	} else {
 		glfw.WindowHint(glfw.Decorated, glfw.True)
 	}
+	if opts.Flags.HasFlag(system.Borderless) && glfw.GetPlatform() == glfw.PlatformWayland {
+		glfw.WindowHint(glfw.TransparentFramebuffer, glfw.True) // for the corners
+	} else {
+		glfw.WindowHint(glfw.TransparentFramebuffer, glfw.False)
+	}
 	glfw.WindowHint(glfw.ScaleFramebuffer, glfw.True) // (GLFW 3.4 name of CocoaRetinaFramebuffer, #1470)
 	if system.AppID != "" {
 		// the desktop of Linux matches the windows of the app to its desktop
@@ -94,7 +103,6 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 		glfw.WindowHintString(glfw.X11ClassName, system.AppID)
 		glfw.WindowHintString(glfw.X11InstanceName, system.AppID)
 	}
-	// glfw.WindowHint(glfw.TransparentFramebuffer, glfw.True)
 	// todo: glfw.Floating for always-on-top -- could set for modal
 	sz := opts.Size
 	if TheApp.Platform() == system.MacOS {
@@ -696,6 +704,33 @@ func (w *Window) ownMaximize() bool {
 	return w.Is(system.Borderless) && !borderlessDecorated && glfw.GetPlatform() != glfw.PlatformWayland
 }
 
+// borderlessCornerRadius is the radius of the top corners of a
+// [system.Borderless] window on Wayland, in window manager units, which is
+// that of the windows of Ubuntu.
+const borderlessCornerRadius = 12
+
+// useTransparent returns whether the window was made with a transparent
+// framebuffer, for its rounded corners: a [system.Borderless] one on
+// Wayland, where the compositor does not round the corners of windows
+// that draw their own title bar.
+func (w *Window) useTransparent() bool {
+	return w.Is(system.Borderless) && glfw.GetPlatform() == glfw.PlatformWayland && w.Glw.GetAttrib(glfw.TransparentFramebuffer) == glfw.True
+}
+
+// updateCorners sets the top corners of a transparent window to be rounded,
+// or square if it fills the screen, for the given size of the window in
+// window manager units and in pixels.
+func (w *Window) updateCorners(wsz, fbsz image.Point) {
+	if !w.transparent {
+		return
+	}
+	radius := float32(0)
+	if !w.Is(system.Maximized) && !w.Is(system.Fullscreen) && wsz.X > 0 {
+		radius = borderlessCornerRadius * float32(fbsz.X) / float32(wsz.X)
+	}
+	w.Draw.SetTopCorners(radius)
+}
+
 func (w *Window) updateMaximized() {
 	if w.ownMaximize() {
 		w.Flgs.SetFlag(w.borderlessMax, system.Maximized)
@@ -723,6 +758,7 @@ func (w *Window) updateGeometry() {
 	w.PhysDPI = sc.PhysicalDPI
 	newsc := w.ScreenWindow // read under Mu: Screen sets it on other goroutines
 	w.Mu.Unlock()
+	w.updateCorners(wsz, fbsz)
 	w.Draw.System.Renderer.SetSize(fbsz)
 	if cursc != newsc {
 		if ScreenDebug {

@@ -6,6 +6,7 @@ package gpu
 
 import (
 	"image"
+	"slices"
 	"sync"
 	"sync/atomic"
 
@@ -274,6 +275,22 @@ func (sf *Surface) InitConfig() error {
 	sf.Format.Format = viewFmt
 	sf.Config()
 	return nil
+}
+
+// SetTransparent makes the surface transparent where the alpha of what is
+// drawn is less than 1 (premultiplied), returning whether that is supported
+// for this surface. The window must be a transparent one as well. The
+// surface is otherwise opaque.
+func (sf *Surface) SetTransparent() bool {
+	caps := sf.surface.GetCapabilities(sf.GPU.GPU)
+	if !slices.Contains(caps.AlphaModes, wgpu.CompositeAlphaModePremultiplied) {
+		return false
+	}
+	if sf.config.AlphaMode != wgpu.CompositeAlphaModePremultiplied {
+		sf.config.AlphaMode = wgpu.CompositeAlphaModePremultiplied
+		sf.Reconfig()
+	}
+	return true
 }
 
 // Config configures the surface based on the surface configuration.
