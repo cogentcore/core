@@ -229,6 +229,9 @@ func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 		}
 		// no multisample and no depth
 		sf := gpu.NewSurface(a.GPU, surf, fbsz, 1, gpu.UndefinedType)
+		if isWayland() {
+			sf.SetMailbox() // the compositor may not show the frames
+		}
 		w.transparent = w.useTransparent() && sf.SetTransparent()
 		w.Draw = gpudraw.NewDrawer(a.GPU, sf)
 		w.Compose = &composer.ComposerDrawer{Drawer: w.Draw}

@@ -475,6 +475,7 @@ func (w *Window) Raise() {
 		}
 		switch {
 		case w.hidden:
+			// it is only drawn once it is shown (see [Window.Hide])
 			w.hidden = false
 			w.Glw.Show()
 			w.Flgs.SetFlag(false, system.Minimized)
@@ -497,8 +498,15 @@ func (w *Window) Hide() {
 			return
 		}
 		w.hidden = true
-		w.Glw.Hide()
+		// On Wayland, a frame that is drawn to a hidden window makes it an
+		// error to show it again, which ends the connection. So this waits
+		// for a frame that is being drawn, under the lock, and there are no
+		// more of them while it is minimized (which does not need the main
+		// thread, so this cannot deadlock).
+		w.Mu.Lock()
 		w.Flgs.SetFlag(true, system.Minimized)
+		w.Glw.Hide()
+		w.Mu.Unlock()
 		w.Event.Window(events.WinMinimize)
 	})
 }

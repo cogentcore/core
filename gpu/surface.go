@@ -293,6 +293,23 @@ func (sf *Surface) SetTransparent() bool {
 	return true
 }
 
+// SetMailbox makes [Surface.Present] replace the frame that is waiting to be
+// shown, if any, instead of waiting until it has been, returning whether that
+// is supported for this surface. There is no tearing in either case. On
+// Wayland, the wait is for the compositor, which does not show the frames of a
+// window that is hidden or covered, so it can last forever.
+func (sf *Surface) SetMailbox() bool {
+	caps := sf.surface.GetCapabilities(sf.GPU.GPU)
+	if !slices.Contains(caps.PresentModes, wgpu.PresentModeMailbox) {
+		return false
+	}
+	if sf.config.PresentMode != wgpu.PresentModeMailbox {
+		sf.config.PresentMode = wgpu.PresentModeMailbox
+		sf.Reconfig()
+	}
+	return true
+}
+
 // Config configures the surface based on the surface configuration.
 func (sf *Surface) Config() {
 	sf.surface.Configure(sf.device.Device, sf.config)

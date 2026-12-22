@@ -1022,6 +1022,15 @@ func (w *renderWindow) renderAsync(cp composer.Composer) {
 		// fmt.Println("renderAsync SystemWindow lock fail")
 		return
 	}
+	// The window can have been hidden since this render was started, and it
+	// must not be drawn then (see Hide of the desktop driver): it is drawn
+	// again when it is shown.
+	if w.SystemWindow.Is(system.Minimized) {
+		w.SystemWindow.Unlock()
+		w.flags.SetFlag(true, winRenderSkipped)
+		w.winRenderCounter.Add(-1)
+		return
+	}
 	// pr := profile.Start("Compose")
 	// fmt.Println("start compose")
 	cst := time.Now()
