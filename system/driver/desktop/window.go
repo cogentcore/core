@@ -140,6 +140,8 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 	if opts.Flags.HasFlag(system.Borderless) && glfw.GetPlatform() == glfw.PlatformWayland {
 		// the compositor resizes the window (see [Window.StartResize])
 		glw.SetSizeLimits(borderlessMinSize, borderlessMinSize, glfw.DontCare, glfw.DontCare)
+		// the compositor does not draw a shadow; it is fine if it is not supported
+		glw.SetShadow(true)
 	}
 	w.Glw = glw
 	w.initDrag()
