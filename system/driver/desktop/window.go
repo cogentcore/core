@@ -545,6 +545,14 @@ func (w *Window) Show() {
 }
 
 func (w *Window) Raise() {
+	w.raise("")
+}
+
+// raise raises the window, with the given activation token if it is not
+// empty, which another program gave the app, as when the user clicks one of
+// its notifications: Wayland otherwise only lets an app that has the focus
+// give it to a window.
+func (w *Window) raise(token string) {
 	if w.IsClosed() {
 		return
 	}
@@ -552,6 +560,11 @@ func (w *Window) Raise() {
 	w.App.RunOnMain(func() {
 		if w.Glw == nil { // by time we got to main, could be diff
 			return
+		}
+		focus := func() {
+			if token == "" || w.Glw.Activate(token) != nil {
+				w.Glw.Focus()
+			}
 		}
 		switch {
 		case w.hidden:
@@ -564,12 +577,12 @@ func (w *Window) Raise() {
 			}
 			w.Glw.Show()
 			w.Flgs.SetFlag(false, system.Minimized)
-			w.Glw.Focus()
+			focus()
 			w.Event.Window(events.WinShow)
-		case w.Is(system.Minimized):
+		case w.Is(system.Minimized) && token == "":
 			w.Glw.Restore()
 		default:
-			w.Glw.Focus()
+			focus()
 		}
 	})
 }

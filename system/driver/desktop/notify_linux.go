@@ -36,6 +36,10 @@ type linuxNotifier struct {
 	// for the clicks.
 	ids map[uint32]string
 
+	// token is the activation token of the last click, for raising
+	// the window on Wayland. It is only used by the signals goroutine.
+	token string
+
 	// markup is whether the service has markup in the body.
 	markup bool
 }
@@ -103,9 +107,12 @@ func (ln *linuxNotifier) signals(signals chan *dbus.Signal) {
 			continue
 		}
 		switch sig.Name {
+		case notifyService + ".ActivationToken": // before ActionInvoked
+			ln.token, _ = sig.Body[1].(string)
 		case notifyService + ".ActionInvoked":
 			if action, _ := sig.Body[1].(string); action == "default" {
-				raiseApp()
+				raiseApp(ln.token)
+				ln.token = ""
 				ln.Clicked(id)
 			}
 		case notifyService + ".NotificationClosed":
@@ -117,8 +124,9 @@ func (ln *linuxNotifier) signals(signals chan *dbus.Signal) {
 }
 
 // raiseApp raises the current window of the app, if none of its windows has
-// the focus, for the click of a notification.
-func raiseApp() {
+// the focus, for the click of a notification, with its activation token,
+// if any (see [Window.raise]).
+func raiseApp(token string) {
 	if TheApp.WindowInFocus() != nil {
 		return
 	}
@@ -132,7 +140,7 @@ func raiseApp() {
 	}
 	TheApp.Mu.Unlock()
 	if w != nil {
-		w.Raise()
+		w.raise(token)
 	}
 }
 
