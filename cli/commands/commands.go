@@ -167,6 +167,15 @@ func Default() *Commands {
 // process changes them. The help of the commands that have not been parsed
 // yet is parsed in the background (see [Commands.ParseAll]).
 func Open(filename string) *Commands {
+	cs := open(filename)
+	go cs.ParseAll()
+	return cs
+}
+
+// open is [Open] without parsing the commands in the background, which
+// writes the file: it is used in tests, whose directory is removed at the
+// end.
+func open(filename string) *Commands {
 	cs := &Commands{file: sharedfile.File[commandsData]{Path: filename}, Parsed: map[string]*Cmd{}}
 	cs.mu.Lock()
 	cs.syncLocked()
@@ -197,7 +206,6 @@ func Open(filename string) *Commands {
 		args = strings.TrimSuffix(filename, ".json") + "-args.json"
 	}
 	cs.Args = OpenArgs(args)
-	go cs.ParseAll()
 	return cs
 }
 

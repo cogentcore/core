@@ -374,7 +374,7 @@ func TestCommands(t *testing.T) {
 
 	// a file of the first version has standard entries
 	require.NoError(t, os.WriteFile(file, []byte(`{"Entries": [{"Name": "Git", "Children": [{"Command": "git status"}]}], "Parsed": {"git status": {"Cmd": "git status"}}}`), 0o644))
-	cs3 := Open(file)
+	cs3 := open(file)
 	assert.Equal(t, Standard()[0].Command, cs3.Entries[0].Command)
 	assert.Nil(t, cs3.cached("git status"))
 }

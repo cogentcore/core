@@ -138,7 +138,7 @@ func TestEditCommands(t *testing.T) {
 		click(findButton(sc, "Add command"))
 		assert.Len(t, cs.Entries, n+2)
 		assert.Equal(t, "New command", cs.Entries[n+1].Name)
-		saved := Open(file)
+		saved := open(file)
 		assert.Len(t, saved.Entries, n+2, "saved")
 
 		click(findButton(sc, "Edit script")) // nothing selected: a snackbar

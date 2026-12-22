@@ -167,7 +167,7 @@ func TestScripts(t *testing.T) {
 	assert.Error(t, cs.SaveScript("", &Script{}, nil), "no name")
 
 	// another process
-	cs2 := Open(file)
+	cs2 := open(file)
 	gp := cs2.Script("git", "gitprune")
 	require.NotNil(t, gp)
 	assert.Equal(t, gitprune(), gp)
