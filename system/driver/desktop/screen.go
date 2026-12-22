@@ -5,13 +5,12 @@
 package desktop
 
 import (
+	"fmt"
 	"image"
-	"log"
-	"os"
 	"slices"
+	"strings"
 	"time"
 
-	"cogentcore.org/core/base/reflectx"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/system"
@@ -19,11 +18,6 @@ import (
 )
 
 var (
-	// ScreenDebug turns on various debugging statements about monitor changes
-	// and updates from glfw. It is on when the COGENT_SCREEN_DEBUG
-	// environment variable is set.
-	ScreenDebug = os.Getenv("COGENT_SCREEN_DEBUG") != ""
-
 	// ScreenPollInterval is the time between checking if screens have changed.
 	// This is primarily for detecting changes after sleep, in which case
 	// the interval has likely been much longer than a few seconds.
@@ -37,7 +31,7 @@ var (
 // MonitorChange is called when a monitor is connected to or
 // disconnected from the system.
 func (a *App) MonitorChange(monitor *glfw.Monitor, event glfw.PeripheralEvent) {
-	if ScreenDebug {
+	if system.ScreenDebug {
 		var enm string
 		if event == glfw.Connected {
 			enm = "Connected"
@@ -48,7 +42,7 @@ func (a *App) MonitorChange(monitor *glfw.Monitor, event glfw.PeripheralEvent) {
 		if monitor != nil {
 			name = monitor.GetName()
 		}
-		log.Printf("ScreenDebug: monitorChange: %v event: %v\n", name, enm)
+		system.ScreenLogf("monitorChange: %v event: %v", name, enm)
 	}
 	// glfw is used on the main thread, where this callback runs
 	a.GetScreens()
@@ -59,7 +53,7 @@ func (a *App) MonitorChange(monitor *glfw.Monitor, event glfw.PeripheralEvent) {
 // [App.GetScreens]): the logical DPI and device pixel ratio of each window
 // from the screen it is now on, and then sends
 // an [events.ScreenUpdate] event, which updates all of the windows.
-// The from argument says what found the change, for [ScreenDebug].
+// The from argument says what found the change, for [system.ScreenDebug].
 func (a *App) screensChanged(from string) {
 	// the windows are updated on another goroutine, as they lock App.Mu
 	go func() {
@@ -67,33 +61,68 @@ func (a *App) screensChanged(from string) {
 		wins := slices.Clone(a.Windows) // (windows can close meanwhile)
 		a.Mu.Unlock()
 		if len(wins) == 0 {
-			if ScreenDebug {
-				log.Printf("ScreenDebug: %s: no windows, NOT sending screen update\n", from)
-			}
+			system.ScreenLogf("%s: no windows, NOT sending screen update", from)
 			return
 		}
 		for _, w := range wins {
+			w.logState(from + ": before")
 			sc := w.Screen() // (also sets its device pixel ratio)
 			if sc == nil {
 				continue
 			}
 			w.SetLogicalDPI(sc.LogicalDPI)
-			if ScreenDebug {
-				w.Mu.Lock()
-				scn := w.ScreenWindow
-				w.Mu.Unlock()
-				w.GeomMu.Lock()
-				dpr := w.DevicePixelRatio
-				w.GeomMu.Unlock()
-				log.Printf("ScreenDebug: %s: window %q is on screen %q: logical DPI %g, device pixel ratio %g, pixel size %v\n", from, w.Nm, scn, w.LogicalDPI(), dpr, w.Size())
+			w.logState(from + ": after")
+		}
+		system.ScreenLogf("%s: sending screen update to window %q only (of %d)", from, wins[0].Titl, len(wins))
+		wins[0].Event.Window(events.ScreenUpdate)
+		if system.ScreenDebug {
+			// the system can move and resize the windows meanwhile
+			time.Sleep(3 * time.Second)
+			for _, w := range wins {
+				w.logState(from + ": 3 seconds later")
 			}
 		}
-		if ScreenDebug {
-			log.Printf("ScreenDebug: %s: sending screen update\n", from)
-		}
-		wins[0].Event.Window(events.ScreenUpdate)
 	}()
 }
+
+// logState logs the geometry of the window, as it is known to the driver
+// and as glfw has it now, for [system.ScreenDebug].
+func (w *Window) logState(from string) {
+	if !system.ScreenDebug || w.IsClosed() {
+		return
+	}
+	var pos, size, fb image.Point
+	var scale float32
+	get := func() {
+		if w.Glw == nil {
+			return
+		}
+		pos.X, pos.Y = w.Glw.GetPos()
+		size.X, size.Y = w.Glw.GetSize()
+		fb.X, fb.Y = w.Glw.GetFramebufferSize()
+		scale, _ = w.Glw.GetContentScale()
+	}
+	if onMainThread() {
+		get()
+	} else {
+		w.App.RunOnMain(get)
+	}
+	w.Mu.Lock()
+	scn := w.ScreenWindow
+	w.Mu.Unlock()
+	w.GeomMu.Lock()
+	dpos, dsize, dpx, dpr, dpi := w.Pos, w.WnSize, w.PixelSize, w.DevicePixelRatio, w.LogDPI
+	w.GeomMu.Unlock()
+	system.ScreenLogf("%s: window %q on screen %q, maximized %v, fullscreen %v, minimized %v\n\tdriver: pos %v size %v pixels %v pixel ratio %g logical DPI %g\n\tglfw:   pos %v size %v pixels %v scale %g", from, w.Titl, scn, w.Is(system.Maximized), w.Is(system.Fullscreen), w.Is(system.Minimized), dpos, dsize, dpx, dpr, dpi, pos, size, fb, scale)
+}
+
+// screenString returns the main properties of the given screen.
+func screenString(sc *system.Screen) string {
+	return fmt.Sprintf("%q geometry %v pixels %v pixel ratio %g logical DPI %g physical DPI %g", sc.Name, sc.Geometry, sc.PixelSize, sc.DevicePixelRatio, sc.LogicalDPI, sc.PhysicalDPI)
+}
+
+// lastScreensLog is what [App.GetScreens] last logged.
+var lastScreensLog string
 
 var lastScreenPoll time.Time
 
@@ -121,9 +150,7 @@ func (a *App) PollScreenChanges() {
 	// of a monitor that was unplugged, with a screen update every second)
 	a.GetScreens()
 	if !a.screensEqual(old) {
-		if ScreenDebug {
-			log.Printf("ScreenDebug: PollScreenChanges: screens changed: %d screens (was %d)\n", a.NScreens(), len(old))
-		}
+		system.ScreenLogf("PollScreenChanges: screens changed: %d screens (was %d)", a.NScreens(), len(old))
 		a.screensChanged("PollScreenChanges")
 	}
 }
@@ -150,49 +177,56 @@ func (a *App) GetScreens() {
 	a.Mu.Lock()
 	defer a.Mu.Unlock()
 
+	// the screens are read every [ScreenPollInterval], so what is logged
+	// is only shown when it has changed
+	var logs strings.Builder
+	logf := func(format string, args ...any) {
+		if system.ScreenDebug {
+			fmt.Fprintf(&logs, "\n\t"+format, args...)
+		}
+	}
+	defer func() {
+		if str := logs.String(); str != lastScreensLog {
+			lastScreensLog = str
+			system.ScreenLogf("%s", strings.TrimSpace(str))
+		}
+	}()
+
 	mons := glfw.GetMonitors()
 	sz := len(mons)
 	if sz == 0 {
 		// The screens can be gone for a while, as when switching remote
 		// desktop sessions on Windows, so the last ones are kept (#1467).
-		if ScreenDebug {
-			log.Printf("ScreenDebug: getScreens: no screens found, keeping the last ones\n")
-		}
+		logf("getScreens: no screens found, keeping the last ones")
 		return
 	}
 	// The new screens are made in a new list, set at the end, as the
 	// list is read from other goroutines.
 	monitors := slices.Clone(mons)
 	var screens []*system.Screen
-	if ScreenDebug {
+	if system.ScreenDebug {
 		pm := glfw.GetPrimaryMonitor()
-		log.Printf("ScreenDebug: Primary monitor: %s   first monitor: %s\n", pm.GetName(), mons[0].GetName())
+		logf("Primary monitor: %s   first monitor: %s", pm.GetName(), mons[0].GetName())
 	}
 	screens = make([]*system.Screen, 0, sz)
 	scNo := 0
 	for i := range sz {
 		mon := mons[i]
-		if ScreenDebug {
-			log.Printf("ScreenDebug: getScreens: mon number: %v name: %v\n", i, mon.GetName())
-		}
+		logf("getScreens: mon number: %v name: %v", i, mon.GetName())
 		for len(screens) <= scNo {
 			screens = append(screens, &system.Screen{})
 		}
 		sc := screens[scNo]
 		vm := mon.GetVideoMode()
 		if vm == nil || vm.Width == 0 || vm.Height == 0 {
-			if ScreenDebug {
-				log.Printf("ScreenDebug: getScreens: screen %v has no size!\n", sc.Name)
-			}
+			logf("getScreens: screen %v has no size!", sc.Name)
 			if a.Platform() == system.MacOS {
 				si, has := a.FindScreenInfo(MacOsBuiltinMonitor)
 				if has {
 					*sc = *si
 					sc.ScreenNumber = scNo
 					sc.UpdateLogicalDPI()
-					if ScreenDebug {
-						log.Printf("ScreenDebug: getScreens: MacOS recovered screen info from %v\n", sc.Name)
-					}
+					logf("getScreens: MacOS recovered screen info from %v", sc.Name)
 					scNo++
 					continue
 				}
@@ -207,9 +241,7 @@ func (a *App) GetScreens() {
 				sc.RefreshRate = 60
 				sc.UpdatePhysicalDPI()
 				sc.UpdateLogicalDPI()
-				if ScreenDebug {
-					log.Printf("ScreenDebug: getScreens: MacOS unknown display set to Built-in Retina Display %d:\n%s\n", i, reflectx.StringJSON(sc))
-				}
+				logf("getScreens: MacOS unknown display set to Built-in Retina Display %d: %s", i, screenString(sc))
 				scNo++
 				continue
 			}
@@ -219,9 +251,7 @@ func (a *App) GetScreens() {
 		}
 		pw, ph := mon.GetPhysicalSize()
 		if pw == 0 {
-			if ScreenDebug {
-				log.Printf("ScreenDebug: physical size %s returned 0 -- bailing\n", mon.GetName())
-			}
+			logf("physical size %s returned 0 -- bailing", mon.GetName())
 			screens = slices.Delete(screens, scNo, scNo+1)
 			monitors = slices.Delete(monitors, scNo, scNo+1)
 			continue
@@ -229,20 +259,14 @@ func (a *App) GetScreens() {
 		x, y := mon.GetPos()
 		cscx, _ := mon.GetContentScale() // note: requires glfw 3.3
 		if math32.IsNaN(cscx) {
-			if ScreenDebug {
-				log.Printf("ScreenDebug: GetContentScale on %s returned NaN -- trying saved info..\n", mon.GetName())
-			}
+			logf("GetContentScale on %s returned NaN -- trying saved info..", mon.GetName())
 			si, has := a.FindScreenInfo(mon.GetName())
 			if has {
 				cscx = si.DevicePixelRatio
-				if ScreenDebug {
-					log.Printf("ScreenDebug: recovered value of: %g for screen: %s\n", cscx, si.Name)
-				}
+				logf("recovered value of: %g for screen: %s", cscx, si.Name)
 			} else {
 				cscx = 1
-				if ScreenDebug {
-					log.Printf("ScreenDebug: using default of 1 -- may not be correct!\n")
-				}
+				logf("using default of 1 -- may not be correct!")
 			}
 		}
 		if cscx < 1 {
@@ -267,9 +291,7 @@ func (a *App) GetScreens() {
 		sc.UpdatePhysicalDPI()
 		sc.UpdateLogicalDPI()
 		sc.RefreshRate = float32(vm.RefreshRate)
-		if ScreenDebug {
-			log.Printf("ScreenDebug: screen %d:\n%s\n", scNo, reflectx.StringJSON(sc))
-		}
+		logf("screen %d: %s", scNo, screenString(sc))
 		a.SaveScreenInfo(sc)
 		scNo++
 	}
@@ -279,9 +301,7 @@ func (a *App) GetScreens() {
 	if len(screens) > 1 && a.Platform() == system.MacOS && screens[0].Name == MacOsBuiltinMonitor {
 		fss := a.AllScreens[0]
 		if fss.Name != MacOsBuiltinMonitor {
-			if ScreenDebug {
-				log.Printf("ScreenDebug: getScreens: MacOs, builtin is currently primary, but was not originally -- restoring primary monitor as: %s\n", screens[1].Name)
-			}
+			logf("getScreens: MacOs, builtin is currently primary, but was not originally -- restoring primary monitor as: %s", screens[1].Name)
 			// assume 2nd one is good..
 			screens[0], screens[1] = screens[1], screens[0] // swap
 			screens[0].ScreenNumber = 0
@@ -289,9 +309,7 @@ func (a *App) GetScreens() {
 		}
 	}
 	if len(screens) == 0 { // (no monitor had a size: kept, as above)
-		if ScreenDebug {
-			log.Printf("ScreenDebug: getScreens: no screens with a size, keeping the last ones\n")
-		}
+		logf("getScreens: no screens with a size, keeping the last ones")
 		return
 	}
 	a.ScreensMu.Lock()

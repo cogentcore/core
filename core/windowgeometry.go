@@ -82,6 +82,42 @@ type windowGeometrySaver struct {
 	saveTimer *time.Timer
 }
 
+// windowGeometryLogf logs the given message about the geometry of windows if
+// [DebugSettingsData.WindowGeometryTrace] or [system.ScreenDebug] is on.
+func windowGeometryLogf(format string, args ...any) {
+	switch {
+	case system.ScreenDebug:
+		system.ScreenLogf("WindowGeometry: "+format, args...)
+	case DebugSettings.WindowGeometryTrace:
+		log.Printf("WindowGeometry: "+format, args...)
+	}
+}
+
+// logScreenUpdate logs the state of all of the windows after a change of
+// the screens, and the geometry that is saved for each of them with the
+// current screens, for [system.ScreenDebug].
+func (ws *windowGeometrySaver) logScreenUpdate(from string) {
+	if !system.ScreenDebug {
+		return
+	}
+	system.ScreenLogf("core: %s: screens: %q", from, screenConfig())
+	for _, w := range AllRenderWindows.windows() {
+		scn := ""
+		if sc := w.SystemWindow.Screen(); sc != nil {
+			scn = sc.Name
+		}
+		saved := "none"
+		if wg, sc := ws.get(w.title, ""); wg != nil {
+			saved = fmt.Sprintf("screen %q %s", sc.Name, wg.String())
+		}
+		rc := w.renderContext()
+		rc.Lock()
+		geom, dpi, last, known := rc.geom, rc.logicalDPI, w.screenName, w.screenKnown
+		rc.Unlock()
+		system.ScreenLogf("core: %s: window %q on screen %q (last known: %q, %v)\n\trendered: %v logical DPI %g; window: %v logical DPI %g\n\tsaved geometry for these screens: %s", from, w.title, scn, last, known, geom, dpi, w.SystemWindow.Size(), w.logicalDPI(), saved)
+	}
+}
+
 // init does initialization if not yet initialized
 func (ws *windowGeometrySaver) init() {
 	if ws.inited {
@@ -147,24 +183,18 @@ func (ws *windowGeometrySaver) record(win *renderWindow) {
 	wsz := win.SystemWindow.Size()
 	win.SystemWindow.Unlock()
 	if wsz == (image.Point{}) {
-		if DebugSettings.WindowGeometryTrace {
-			log.Printf("WindowGeometry: Record: NOT storing null size for win: %v\n", win.name)
-		}
+		windowGeometryLogf("Record: NOT storing null size for win: %v", win.name)
 		return
 	}
 	sc := win.SystemWindow.Screen()
 	pos := win.SystemWindow.Position(sc)
 	if TheApp.Platform() == system.Windows && (pos.X == -32000 || pos.Y == -32000) { // windows badness
-		if DebugSettings.WindowGeometryTrace {
-			log.Printf("WindowGeometry: Record: NOT storing very negative pos: %v for win: %v\n", pos, win.name)
-		}
+		windowGeometryLogf("Record: NOT storing very negative pos: %v for win: %v", pos, win.name)
 		return
 	}
 	ws.mu.Lock()
 	if ws.settingNoSave {
-		if DebugSettings.WindowGeometryTrace {
-			log.Printf("WindowGeometry: Record: SettingNoSave so NOT storing for win: %v\n", win.name)
-		}
+		windowGeometryLogf("Record: SettingNoSave so NOT storing for win: %v", win.name)
 		ws.mu.Unlock()
 		return
 	}
@@ -180,9 +210,7 @@ func (ws *windowGeometrySaver) record(win *renderWindow) {
 	wgs.set(sc.Name, wgr)
 	ws.setCache(cfg, winName, wgs)
 
-	if DebugSettings.WindowGeometryTrace {
-		log.Printf("WindowGeometry: Record win: %q screen: %q cfg: %q geom: %s", winName, sc.Name, cfg, wgr.String())
-	}
+	windowGeometryLogf("Record win: %q screen: %q cfg: %q geom: %s", winName, sc.Name, cfg, wgr.String())
 
 	ws.saveLater()
 	ws.mu.Unlock()
@@ -280,9 +308,7 @@ func (ws *windowGeometrySaver) setDialogNewWindow(name string, newWindow bool) {
 // under the Mu.Lock. The file is locked while it is saved, after reading
 // the changes of other apps, which the cached geometries are merged into.
 func (ws *windowGeometrySaver) saveCached() {
-	if DebugSettings.WindowGeometryTrace {
-		log.Println("WindowGeometry: saveCached")
-	}
+	windowGeometryLogf("saveCached")
 	errors.Log(ws.geometries.Update(func(geoms *screenConfigGeometries) {
 		if *geoms == nil {
 			*geoms = make(screenConfigGeometries)
@@ -340,9 +366,7 @@ func (ws *windowGeometrySaver) get(winName, screenName string) (*windowGeometry,
 	wgr, sc := wgs.getForScreen(screenName)
 	if wgr != nil {
 		wgr.constrainGeom(sc)
-		if DebugSettings.WindowGeometryTrace {
-			log.Printf("WindowGeometry: Got geom for window: %q screen: %q lastScreen: %q cfg: %q geom: %s fromMain: %v\n", winName, sc.Name, wgs.Last, cfg, wgr.String(), fromMain)
-		}
+		windowGeometryLogf("Got geom for window: %q screen: %q lastScreen: %q cfg: %q geom: %s fromMain: %v", winName, sc.Name, wgs.Last, cfg, wgr.String(), fromMain)
 		return wgr, sc
 	}
 	return nil, nil
@@ -368,23 +392,17 @@ func (ws *windowGeometrySaver) restoreAll() {
 	}
 	renderWindowGlobalMu.Lock()
 	defer renderWindowGlobalMu.Unlock()
-	if DebugSettings.WindowGeometryTrace {
-		log.Printf("WindowGeometry: RestoreAll: starting\n")
-	}
+	windowGeometryLogf("RestoreAll: starting")
 	ws.settingStart()
 	for _, w := range AllRenderWindows {
 		wgp, sc := ws.get(w.title, "")
 		if wgp != nil && !w.SystemWindow.Is(system.Fullscreen) {
-			if DebugSettings.WindowGeometryTrace {
-				log.Printf("WindowGeometry: RestoreAll: restoring geom for window: %v screen: %s geom: %s\n", w.name, sc.Name, wgp.String())
-			}
+			windowGeometryLogf("RestoreAll: restoring geom for window: %v screen: %s geom: %s", w.name, sc.Name, wgp.String())
 			w.SystemWindow.SetGeometry(false, wgp.Pos, wgp.Size, sc)
 		}
 	}
 	ws.settingEnd()
-	if DebugSettings.WindowGeometryTrace {
-		log.Printf("WindowGeometry: RestoreAll: done\n")
-	}
+	windowGeometryLogf("RestoreAll: done")
 }
 
 // windowGeometries holds the window geometries for a given window

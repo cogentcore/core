@@ -11,7 +11,6 @@ package desktop
 
 import (
 	"image"
-	"log"
 	"math"
 	"sync/atomic"
 	"time"
@@ -270,12 +269,10 @@ func (w *Window) Screen() *system.Screen {
 		w.App.RunOnMain(getScreen)
 	}
 	if monName != "" {
-		if ScreenDebug {
-			log.Printf("ScreenDebug: desktop.Window.Screen: %v: got screen: %v\n", w.Nm, monName)
-		}
+		system.ScreenLogf("desktop.Window.Screen: %v: got screen: %v", w.Nm, monName)
 		sc = TheApp.ScreenByName(monName)
 		if sc == nil {
-			log.Printf("ScreenDebug: desktop.Window.Screen: could not find screen of name: %v\n", monName)
+			system.ScreenLogf("desktop.Window.Screen: could not find screen of name: %v", monName)
 			sc = scs[0]
 		}
 		goto setScreen
@@ -284,7 +281,7 @@ func (w *Window) Screen() *system.Screen {
 		return w.lastScreen()
 	}
 	// if monitorDebug {
-	// 	log.Printf("ScreenDebug: desktop.Window.GetScreenOverlap: %v: got screen: %v\n", w.Nm, sc.Name)
+	// 	log.Printf("ScreenDebug: desktop.Window.GetScreenOverlap: %v: got screen: %v", w.Nm, sc.Name)
 	// }
 setScreen:
 	sc = w.scaledScreen(sc)
@@ -734,7 +731,9 @@ func (w *Window) Moved(gw *glfw.Window, x, y int) {
 		w.Mu.Lock()
 		cursc := w.ScreenWindow
 		w.Mu.Unlock()
-		if sc := w.Screen(); sc.Name != cursc { // (Screen sets ScreenWindow)
+		sc := w.Screen() // (sets ScreenWindow)
+		system.ScreenLogf("desktop.Window.Moved: %q: %v, screen %q (was %q)", w.Titl, image.Pt(x, y), sc.Name, cursc)
+		if sc.Name != cursc {
 			w.updateGeometry() // critical to update size etc here.
 		}
 		w.Event.Window(events.WinMove)
@@ -745,9 +744,7 @@ func (w *Window) WinResized(gw *glfw.Window, width, height int) {
 	w.restoreOpenSize()
 	go func() {
 		// w.app.GetScreens()  // this can crash here on win disconnect..
-		if ScreenDebug {
-			log.Printf("desktop.Window.WinResized: %v: %v (was: %v)\n", w.Nm, image.Pt(width, height), w.Size())
-		}
+		system.ScreenLogf("desktop.Window.WinResized: %v: %v (was: %v)", w.Nm, image.Pt(width, height), w.Size())
 		w.updateGeometry()
 	}()
 }
@@ -894,9 +891,7 @@ func (w *Window) updateGeometry() {
 	w.Mu.Unlock()
 	w.updateShadow()
 	if cursc != newsc {
-		if ScreenDebug {
-			log.Printf("desktop.Window.updateGeometry: %v: got new screen: %v (was: %v)\n", w.Nm, newsc, cursc)
-		}
+		system.ScreenLogf("desktop.Window.updateGeometry: %v: got new screen: %v (was: %v)", w.Nm, newsc, cursc)
 	}
 	w.Event.WindowResize()
 }
@@ -915,9 +910,7 @@ func (w *Window) FbResized(gw *glfw.Window, width, height int) {
 		}
 		fbsz := image.Point{width, height}
 		if cur := w.Size(); cur != fbsz {
-			if ScreenDebug {
-				log.Printf("desktop.Window.FbResized: %v: %v (was: %v)\n", w.Nm, fbsz, cur)
-			}
+			system.ScreenLogf("desktop.Window.FbResized: %v: %v (was: %v)", w.Nm, fbsz, cur)
 			w.updateGeometry()
 		}
 	}()

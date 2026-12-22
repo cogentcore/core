@@ -6,7 +6,6 @@ package desktop
 
 import (
 	"image"
-	"log"
 	"math"
 
 	"cogentcore.org/core/math32"
@@ -66,9 +65,7 @@ func probeWaylandScale() float32 {
 	defer w.Destroy()
 	w.Show()
 	s, _ := w.GetContentScale()
-	if ScreenDebug {
-		log.Printf("ScreenDebug: probeWaylandScale: %g\n", s)
-	}
+	system.ScreenLogf("probeWaylandScale: %g", s)
 	return s
 }
 
@@ -95,9 +92,7 @@ func (w *Window) contentScaleChanged(gw *glfw.Window, x, y float32) {
 	if x <= 0 {
 		return
 	}
-	if ScreenDebug {
-		log.Printf("ScreenDebug: window %q has content scale %g\n", w.Nm, x)
-	}
+	system.ScreenLogf("window %q has content scale %g", w.Nm, x)
 	w.contentScale.Store(math.Float32bits(x))
 	if ms := math32.Ceil(x); waylandScales[ms] != x {
 		waylandScales[ms] = x

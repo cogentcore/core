@@ -178,9 +178,7 @@ func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 		setAppUserModelID()
 	}
 	if len(a.Windows) == 0 && system.UpdateLogicalDPIScaleFunc != nil {
-		if ScreenDebug {
-			log.Println("app first new window calling UpdateLogicalDPIScaleFunc")
-		}
+		system.ScreenLogf("app first new window calling UpdateLogicalDPIScaleFunc")
 		system.UpdateLogicalDPIScaleFunc()
 	}
 

@@ -276,9 +276,7 @@ func (w *renderWindow) setName(name string) {
 		if wgp != nil {
 			theWindowGeometrySaver.settingStart()
 			if w.SystemWindow.Size() != wgp.Size || w.SystemWindow.Position(sc) != wgp.Pos {
-				if DebugSettings.WindowGeometryTrace {
-					log.Printf("WindowGeometry: SetName setting geom for window: %v pos: %v size: %v\n", w.name, wgp.Pos, wgp.Size)
-				}
+				windowGeometryLogf("SetName setting geom for window: %v pos: %v size: %v", w.name, wgp.Pos, wgp.Size)
 				w.SystemWindow.SetGeometry(false, wgp.Pos, wgp.Size, sc)
 				system.TheApp.SendEmptyEvent()
 			}
@@ -346,6 +344,7 @@ func (w *renderWindow) checkScreen() {
 	}
 	old, known := w.screenName, w.screenKnown
 	w.screenName, w.screenKnown = sc.Name, true
+	system.ScreenLogf("core: checkScreen: window %q on screen %q (was %q, %v), sends ScreenChange: %v", w.title, sc.Name, old, known, known && old != sc.Name)
 	if known && old != sc.Name {
 		w.sendToWidgets(events.ScreenChange)
 	}
@@ -413,6 +412,7 @@ func (w *renderWindow) resized() {
 
 	curRg := rc.geom
 	curDPI := w.logicalDPI()
+	system.ScreenLogf("core: resized: window %q from %v logical DPI %g to %v logical DPI %g", w.title, curRg, rc.logicalDPI, rg, curDPI)
 	if curRg == rg {
 		newDPI := false
 		if rc.logicalDPI != curDPI {
@@ -456,9 +456,7 @@ func (w *renderWindow) resized() {
 			}
 		}
 	}
-	if DebugSettings.WindowGeometryTrace {
-		log.Printf("WindowGeometry: recording from Resize\n")
-	}
+	windowGeometryLogf("recording from Resize")
 	theWindowGeometrySaver.record(w)
 }
 
@@ -667,9 +665,7 @@ func (w *renderWindow) handleWindowEvents(e events.Event) {
 		case events.WinMove:
 			e.SetHandled()
 			// fmt.Printf("win move: %v\n", w.SystemWin.Position())
-			if DebugSettings.WindowGeometryTrace {
-				log.Printf("WindowGeometry: recording from Move\n")
-			}
+			windowGeometryLogf("recording from Move")
 			w.SystemWindow.ConstrainFrame(true) // top only
 			theWindowGeometrySaver.record(w)
 			w.checkScreen()
@@ -715,6 +711,14 @@ func (w *renderWindow) handleWindowEvents(e events.Event) {
 					UpdateAll()
 				}
 				w.checkScreen() // (as when the screen it was on is disconnected)
+				if system.ScreenDebug {
+					go func() { // (it locks each of the windows)
+						theWindowGeometrySaver.logScreenUpdate("ScreenUpdate")
+						// the system can move and resize the windows meanwhile
+						time.Sleep(3 * time.Second)
+						theWindowGeometrySaver.logScreenUpdate("3 seconds after ScreenUpdate")
+					}()
+				}
 			} else {
 				if themeChanged {
 					UpdateAll()

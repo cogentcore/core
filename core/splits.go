@@ -204,7 +204,9 @@ func (sl *Splits) Init() {
 	})
 	// restores the layout for the screen
 	restore := func(e events.Event) {
-		if sl.layoutScreenChanged() {
+		changed := sl.layoutScreenChanged()
+		system.ScreenLogf("core: splits %q: got %v, screen of layout changed: %v", sl.SaveName, e.Type(), changed)
+		if changed {
 			sl.Update()
 		}
 	}

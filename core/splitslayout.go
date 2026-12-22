@@ -6,6 +6,7 @@ package core
 
 import (
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -13,6 +14,7 @@ import (
 
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/base/sharedfile"
+	"cogentcore.org/core/system"
 )
 
 // SplitsLayout is a layout of a [Splits]: its [SplitsTiles] and the
@@ -295,6 +297,7 @@ func (sl *Splits) saveLayout() {
 	}
 	sl.layoutScreen = &scr
 	l := sl.Layout()
+	system.ScreenLogf("core: splits %q: saved layout %q for screen %q", sl.SaveName, l.Name, scr)
 	sl.updateSaved(func(s *savedSplits) {
 		if s.Screens == nil {
 			s.Screens = map[string]SplitsLayout{}
@@ -345,6 +348,7 @@ func (sl *Splits) restoreLayout() {
 	if !ok && first && s.Screens != nil {
 		l, ok = s.Screens[s.Last]
 	}
+	system.ScreenLogf("core: splits %q: restore for screen %q, saved for: %q (last %q), restored: %v", sl.SaveName, scr, slices.Sorted(maps.Keys(s.Screens)), s.Last, ok)
 	if ok {
 		sl.SetLayout(l)
 		sl.Defer(func() { sl.SendChange() })
