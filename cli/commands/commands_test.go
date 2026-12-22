@@ -5,6 +5,7 @@
 package commands
 
 import (
+	"cmp"
 	"image"
 	"os"
 	"os/exec"
@@ -450,7 +451,7 @@ func TestStandard(t *testing.T) {
 	assert.Equal(t, "Files", cmds["ls"])
 	assert.Equal(t, "Text", cmds["sed"])
 	for _, c := range []string{"apt", "zypper", "winget"} {
-		if runtime.GOOS != "linux" || c == "winget" {
+		if goos := map[string]string{"winget": "windows"}[c]; runtime.GOOS != cmp.Or(goos, "linux") {
 			assert.NotContains(t, cmds, c, "not on this platform")
 		}
 	}

@@ -379,7 +379,7 @@ func (cs *Commands) NewScriptDialog(ctx core.Widget, root string, s, old *Script
 		d.AddCancel(bar)
 		d.AddOK(bar).SetText("Save").SetIcon(icons.Save).OnClick(func(e events.Event) {
 			es.Name = strings.TrimSpace(es.Name)
-			es.Code = ed.Lines.String()
+			es.Code = trimNewScript(ed.Lines.String())
 			if err := cs.SaveScript(root, es, old); err != nil {
 				core.ErrorSnackbar(ctx, err, "Error saving the script")
 				return

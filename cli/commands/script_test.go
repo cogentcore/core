@@ -54,6 +54,9 @@ for _, b := range goalib.SplitLines($git branch --merged main$) {
 func runScriptLine(t *testing.T, cmdline, dir string) string {
 	t.Helper()
 	cmd := exec.Command("/bin/sh", "-c", cmdline)
+	if runtime.GOOS == "windows" {
+		cmd = exec.Command("cmd", "/C", cmdline)
+	}
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
 	require.NoError(t, err, string(out))
@@ -279,4 +282,72 @@ func TestCachedAfterDelete(t *testing.T) {
 	for _, sc := range cm.Scripts {
 		assert.NotNil(t, sc, "the copy is not changed")
 	}
+}
+
+// TestTrimNewScript tests that a script pasted after the #! line of a new
+// script is run by the program of its own.
+func TestTrimNewScript(t *testing.T) {
+	s := &Script{Code: NewScriptCode + "#!/usr/bin/env goal\n\nx := 1\n"}
+	assert.Equal(t, fileinfo.Goal, s.Language())
+	assert.Equal(t, "#!/usr/bin/env goal\n\nx := 1\n", trimNewScript(s.Code))
+	for _, code := range []string{NewScriptCode + "echo hi\n", "#!/usr/bin/env nix-shell\n#!nix-shell -i bash\n", "echo\n", ""} {
+		assert.Equal(t, code, trimNewScript(code))
+	}
+}
+
+// TestWindowsLauncher tests the parts of the launcher of Windows that do
+// not need it.
+func TestWindowsLauncher(t *testing.T) {
+	assert.Equal(t, []string{"goal"}, windowsProgram([]string{"/usr/bin/env", "goal"}))
+	assert.Equal(t, []string{"perl", "-w"}, windowsProgram([]string{"/usr/bin/perl", "-w"}))
+	assert.Equal(t, `^"a b^"`, batchQuote("a b"))
+	assert.Equal(t, `^"^"`, batchQuote(""))
+	assert.Equal(t, `^"100%% \^"x\^" ^& y\\^"`, batchQuote(`100% "x" & y\`))
+	assert.Equal(t, "@echo off\r\n\"goal\" ^\"x^\"\r\n", batchFile([]string{"goal", "x"}))
+	assert.Contains(t, batchFile([]string{"é"}), "chcp 65001")
+}
+
+// TestScriptRunWindows tests running scripts on Windows, with cmd and
+// PowerShell, whose arguments have any characters, and may be empty.
+func TestScriptRunWindows(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("for Windows")
+	}
+	cs := testCommands(t, filepath.Join(t.TempDir(), "my commands", "commands.json"))
+	s := &Script{
+		Name: "zz test args",
+		Code: "#!/bin/bash\nfor a in \"$@\"; do echo \"[$a]\"; done | cat",
+		Args: []ScriptArg{{Name: "Message"}, {Name: "Force", Kind: ArgSwitch, On: "--force"}, {Name: "All", Kind: ArgSwitch}, {Name: "File", Kind: ArgFile}},
+	}
+	if gitShell("bash") == "" {
+		t.Skip("Git for Windows is not installed")
+	}
+	msg := `it's "a & b" $HOME %PATH% ^ (é) | <x> * !y!`
+	cmdline, err := cs.ScriptCommandLine("git", s, map[string]string{"Message": msg, "All": "true", "File": `C:\a b\`})
+	require.NoError(t, err)
+	t.Cleanup(func() { os.Remove(cmdline) })
+	assert.NotContains(t, cmdline, " ")
+	for _, shell := range [][]string{{"cmd", "/C"}, {"powershell", "-NoProfile", "-Command"}} {
+		out, err := exec.Command(shell[0], append(shell[1:], cmdline)...).CombinedOutput()
+		require.NoError(t, err, string(out))
+		assert.Equal(t, "["+msg+"]\n[]\n[true]\n[C:\\a b\\]\n", strings.ReplaceAll(string(out), "\r\n", "\n"), shell[0])
+	}
+}
+
+// TestScriptGoalWindows tests running a Goal script on Windows, with the
+// #! line of a new script before its own.
+func TestScriptGoalWindows(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("for Windows")
+	}
+	if _, err := exec.LookPath("goal"); err != nil {
+		t.Skip("goal is not installed")
+	}
+	cs := testCommands(t, filepath.Join(t.TempDir(), "my commands", "commands.json"))
+	cmdline, err := cs.ScriptCommandLine("go", &Script{Name: "zz test goal", Code: NewScriptCode + "#!/usr/bin/env goal\n\nx := []string{\"a\", \"b\"}\nfmt.Println(\"goal\", len(x))\n"}, nil)
+	require.NoError(t, err)
+	t.Cleanup(func() { os.Remove(cmdline) })
+	out, err := exec.Command("powershell", "-NoProfile", "-Command", cmdline).CombinedOutput()
+	require.NoError(t, err, string(out))
+	assert.Contains(t, string(out), "goal 2")
 }
