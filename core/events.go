@@ -1680,6 +1680,9 @@ func (em *Events) activateStartFocus() bool {
 	case em.startFocusQuiet:
 		em.setFocusQuiet(sf)
 		em.revealFocus = sf
+		// as for a focus that is shown, so that a long menu opens at its
+		// selected item, such as the current one of a chooser
+		sf.AsWidget().ScrollToThis()
 	default:
 		em.setFocus(sf)
 	}
