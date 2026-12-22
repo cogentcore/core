@@ -50,6 +50,12 @@ type Toolbar struct {
 	// functions, not counting the overflow menu), to move whatever the
 	// items are made from accordingly, as the toolbar is then updated.
 	MoveFunc func(from, to int) `set:"-" json:"-" xml:"-"`
+
+	// CanMove, if set, returns whether the given item can be moved with the
+	// [Toolbar.MoveFunc], and other items to its place. Dragging the items
+	// that cannot be moved does what it does without a MoveFunc, as moving
+	// the window from its top bar. By default, all of the items can be moved.
+	CanMove func(w Widget) bool `set:"-" json:"-" xml:"-"`
 }
 
 // ToolbarMaker is an interface that types can implement to make a toolbar plan.
@@ -395,6 +401,12 @@ func (tb *Toolbar) itemIndex(w Widget) int {
 	return w.AsTree().IndexInParent()
 }
 
+// canMove returns whether the given item of the toolbar can be moved
+// (see [Toolbar.MoveFunc] and [Toolbar.CanMove]).
+func (tb *Toolbar) canMove(w Widget) bool {
+	return tb.MoveFunc != nil && tb.itemIndex(w) >= 0 && (tb.CanMove == nil || tb.CanMove(w))
+}
+
 // initItemDrag makes the given new item of the toolbar draggable to other
 // places in it, and a target of drops of its other items, if the toolbar
 // has a [Toolbar.MoveFunc].
@@ -405,7 +417,7 @@ func (tb *Toolbar) initItemDrag(n tree.Node) {
 	}
 	wb := w.AsWidget()
 	wb.FinalStyler(func(s *styles.Style) {
-		if tb.MoveFunc != nil {
+		if tb.canMove(w) {
 			s.SetAbilities(true, abilities.Draggable, abilities.Droppable)
 		}
 	})
@@ -417,7 +429,7 @@ func (tb *Toolbar) initItemDrag(n tree.Node) {
 		return td
 	}
 	wb.On(events.DragStart, func(e events.Event) {
-		if tb.MoveFunc == nil || tb.itemIndex(w) < 0 {
+		if !tb.canMove(w) {
 			return
 		}
 		e.SetHandled()
@@ -436,7 +448,7 @@ func (tb *Toolbar) initItemDrag(n tree.Node) {
 	})
 	wb.On(events.Drop, func(e events.Event) {
 		td, ok := e.(*events.DragDrop).Data.(*toolbarDrag)
-		if !ok || td.toolbar != tb || tb.MoveFunc == nil {
+		if !ok || td.toolbar != tb || !tb.canMove(w) {
 			return
 		}
 		e.SetHandled()

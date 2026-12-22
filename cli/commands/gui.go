@@ -77,6 +77,10 @@ func (cs *Commands) Bar(parent core.Widget, run RunFunc) *core.Toolbar {
 	tb.Styler(func(s *styles.Style) {
 		s.Grow.Set(1, 0)
 	})
+	// (dragging the items of the app moves the window, as in other top bars)
+	tb.CanMove = func(w core.Widget) bool {
+		return strings.HasPrefix(w.AsTree().Name, "entry-")
+	}
 	tb.MoveFunc = func(from, to int) {
 		ens := cs.Entries
 		// the indexes of the items in the bar are those of the entries

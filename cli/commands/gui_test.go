@@ -14,6 +14,7 @@ import (
 	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
+	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -481,6 +482,12 @@ func TestBarAppItems(t *testing.T) {
 	core.RenderImage(b, core.Locked(b, func() {
 		require.Equal(t, "app", tb.Child(0).AsTree().Name, "the item of the app first")
 		e0, e1 := cs.Entries[0], cs.Entries[1]
+		draggable := func(name string) bool {
+			return core.AsWidget(tb.ChildByName(name)).AbilityIs(abilities.Draggable)
+		}
+		assert.True(t, draggable(entryName(e0)))
+		assert.False(t, draggable("app"), "it moves the window")
+		assert.False(t, draggable("edit-commands"))
 		tb.MoveFunc(2, 1) // the second entry before the first
 		assert.Equal(t, []*Entry{e1, e0}, cs.Entries[:2])
 		n := len(cs.Entries)

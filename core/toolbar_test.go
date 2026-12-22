@@ -326,6 +326,14 @@ func TestToolbarMoveFunc(t *testing.T) {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
 		assert.False(t, AsWidget(tb.Child(0)).AbilityIs(abilities.Draggable), "not without a MoveFunc")
+		tb.MoveFunc = func(from, to int) {}
+		tb.CanMove = func(w Widget) bool { return w != tb.Child(0) }
+		tb.Restyle()
+	}, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		assert.False(t, AsWidget(tb.Child(0)).AbilityIs(abilities.Draggable), "not without CanMove")
+		assert.True(t, AsWidget(tb.Child(1)).AbilityIs(abilities.Draggable))
 	})
 }
 
