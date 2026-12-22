@@ -160,14 +160,14 @@ func (gp *GPU) init(_ *wgpu.Surface) error {
 			return errors.New("WebGPU is not supported on this machine: no adapters available")
 		}
 		gpIndex = gp.SelectComputeGPU(gpus)
-		gp.GPU = gpus[gpIndex]
+		gp.setAdapter(gpus, gpIndex)
 	} else {
 		gpus := inst.EnumerateAdapters(nil)
 		if len(gpus) == 0 {
 			return errors.New("WebGPU is not supported on this machine: no adapters available")
 		}
 		gpIndex = gp.SelectGraphicsGPU(gpus)
-		gp.GPU = gpus[gpIndex]
+		gp.setAdapter(gpus, gpIndex)
 		// note: below is a more standard way of doing it, but until we fix the issues
 		// with NVIDIA adapters on linux (#1247), we are using our custom logic.
 		//
@@ -208,6 +208,19 @@ func (gp *GPU) init(_ *wgpu.Surface) error {
 	// note: if known to be higher for any specific case, please file an issue or PR
 	// todo: where are the errors!?
 	return nil
+}
+
+// setAdapter sets the adapter to that at the given index of the given ones,
+// and releases the others now, instead of when they are garbage collected,
+// which is on another thread: the OpenGL adapters use the same EGL context,
+// which crashes if it is then in use here, as when making a device.
+func (gp *GPU) setAdapter(gpus []*wgpu.Adapter, idx int) {
+	gp.GPU = gpus[idx]
+	for i, ad := range gpus {
+		if i != idx {
+			ad.Release()
+		}
+	}
 }
 
 // actualVendorName returns the actual vendor name from the coded
