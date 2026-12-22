@@ -18,7 +18,7 @@ require (
 	github.com/charmbracelet/x/xpty v0.1.4
 	github.com/chewxy/math32 v1.11.2
 	github.com/clipperhouse/displaywidth v0.11.0
-	github.com/cogentcore/glfw4/v3.4/glfw v0.1.0-pre.2.0.20261222104230-ad4c7f5debf9
+	github.com/cogentcore/glfw4/v3.4/glfw v0.1.0-pre.2.0.20261222180635-3397b178a569
 	github.com/cogentcore/mvm v0.0.0-20261128220831-b69c3e55c816
 	github.com/cogentcore/star-tex v0.7.2-0.20260625151004-a16970c7d698
 	github.com/cogentcore/typesetting v0.0.0-20261221124845-e2dff77898c1
