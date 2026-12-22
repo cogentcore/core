@@ -29,7 +29,8 @@ type Language struct {
 
 	// Words returns the words of the given text, in order. If it is nil,
 	// they are its [SplitWords]. Languages that are written without spaces
-	// between words can find them in a better way.
+	// between words can find them in a better way, but search.js always
+	// uses the same way as SplitWords.
 	Words func(text string) []Word
 }
 
@@ -69,16 +70,23 @@ type Word struct {
 
 // SplitWords returns the words of the given text, in lower case: its runs of
 // letters, digits, and underscores, and each character of Chinese and
-// Japanese, which have no spaces between words. It is the default
-// for [Language.Words].
+// Japanese, which have no spaces between words. An s after an apostrophe
+// is left out, as in user's. It is the default for [Language.Words].
 func SplitWords(text string) []Word {
 	var ws []Word
 	start := -1
 	add := func(end int) {
-		if start >= 0 {
-			ws = append(ws, Word{strings.ToLower(text[start:end]), start, end})
+		if start < 0 {
+			return
 		}
+		w := Word{strings.ToLower(text[start:end]), start, end}
 		start = -1
+		if w.Word == "s" && len(ws) > 0 {
+			if between := text[ws[len(ws)-1].End:w.Start]; between == "'" || between == "\u2019" {
+				return
+			}
+		}
+		ws = append(ws, w)
 	}
 	for i, r := range text {
 		switch {

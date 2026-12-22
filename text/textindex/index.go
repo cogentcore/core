@@ -14,6 +14,7 @@ package textindex
 
 import (
 	"cmp"
+	"maps"
 	"math"
 	"slices"
 	"strconv"
@@ -44,8 +45,19 @@ type Index struct {
 	// They are strings because each is only decoded when it is searched for.
 	Postings []string
 
+	// Forms are the words in the sections that differ from their terms, so
+	// that search.js can find the term of a word without the rules of the
+	// [Language]. Each line has a term and then its words, separated by
+	// spaces. The first line has no term, and has all of the
+	// [Language.StopWords]. It is one string so that it is fast to load
+	// where it is not used.
+	Forms string `json:",omitempty"`
+
 	// postings are the weights of the terms in each section, while indexing.
 	postings map[string][]posting
+
+	// words are the terms of the words in the sections, while indexing.
+	words map[string]string
 
 	// meanLen is the mean of [Section.Len].
 	meanLen float64
@@ -106,7 +118,7 @@ const (
 // NewIndex returns a new empty index for documents in the given
 // language (see [Index.Language]).
 func NewIndex(language string) *Index {
-	return &Index{Language: language, postings: map[string][]posting{}}
+	return &Index{Language: language, postings: map[string][]posting{}, words: map[string]string{}}
 }
 
 // lang returns the rules for the [Index.Language].
@@ -117,10 +129,27 @@ func (ix *Index) lang() *Language {
 	return ix.language
 }
 
+// addTerms returns the [Language.Terms] of the given text,
+// adding its words to the index.
+func (ix *Index) addTerms(text string) []string {
+	lang := ix.lang()
+	var ts []string
+	for _, w := range lang.words(text) {
+		t, ok := ix.words[w.Word]
+		if !ok {
+			t = lang.term(w.Word)
+			ix.words[w.Word] = t
+		}
+		if t != "" {
+			ts = append(ts, t)
+		}
+	}
+	return ts
+}
+
 // AddDoc adds the document with the given name and URL, and the given
 // sections, of which the [Section.Doc] and [Section.Len] are set here.
 func (ix *Index) AddDoc(name, url string, sections []Section) {
-	lang := ix.lang()
 	doc := len(ix.Docs)
 	ix.Docs = append(ix.Docs, Doc{Name: name, URL: url})
 	if len(sections) == 0 || sections[0].Heading != "" {
@@ -128,11 +157,11 @@ func (ix *Index) AddDoc(name, url string, sections []Section) {
 	}
 	for i, sec := range sections {
 		weights := map[string]int{}
-		for _, t := range lang.Terms(sec.Text) {
+		for _, t := range ix.addTerms(sec.Text) {
 			weights[t]++
 			sec.Len++
 		}
-		for _, t := range lang.Terms(sec.Heading) {
+		for _, t := range ix.addTerms(sec.Heading) {
 			weights[t] += headingWeight
 			sec.Len++
 		}
@@ -140,7 +169,7 @@ func (ix *Index) AddDoc(name, url string, sections []Section) {
 		if i == 0 {
 			nw = nameWeight
 		}
-		for _, t := range lang.Terms(name) {
+		for _, t := range ix.addTerms(name) {
 			weights[t] += nw
 			sec.Len++
 		}
@@ -176,7 +205,30 @@ func (ix *Index) Finish() {
 		}
 		ix.Postings[i] = b.String()
 	}
-	ix.postings = nil
+	ix.Forms = ix.encodeForms()
+	ix.postings, ix.words = nil, nil
+}
+
+// encodeForms returns the [Index.Forms] for the words of the index.
+func (ix *Index) encodeForms() string {
+	forms := map[string][]string{}
+	for w, t := range ix.words {
+		if t != w && t != "" {
+			forms[t] = append(forms[t], w)
+		}
+	}
+	for w := range ix.lang().StopWords {
+		forms[""] = append(forms[""], w)
+	}
+	var b strings.Builder
+	for i, t := range slices.Sorted(maps.Keys(forms)) {
+		if i > 0 {
+			b.WriteByte('\n')
+		}
+		slices.Sort(forms[t])
+		b.WriteString(t + " " + strings.Join(forms[t], " "))
+	}
+	return b.String()
 }
 
 // decodePostings returns the postings encoded in the given string

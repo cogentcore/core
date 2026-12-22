@@ -7,7 +7,7 @@ package textindex
 import "strings"
 
 func init() {
-	AddLanguage(&Language{Tag: "en", Stem: stemEnglish, StopWords: englishStopWords(), Words: englishWords})
+	AddLanguage(&Language{Tag: "en", Stem: stemEnglish, StopWords: englishStopWords()})
 }
 
 // englishStopWords returns the common English words that are not indexed,
@@ -22,22 +22,6 @@ func englishStopWords() map[string]bool {
 		m[string(c)] = true
 	}
 	return m
-}
-
-// englishWords returns the [SplitWords] of the given text,
-// without a possessive 's.
-func englishWords(text string) []Word {
-	ws := SplitWords(text)
-	res := ws[:0]
-	for _, w := range ws {
-		if w.Word == "s" && len(res) > 0 {
-			if between := text[res[len(res)-1].End:w.Start]; between == "'" || between == "\u2019" {
-				continue
-			}
-		}
-		res = append(res, w)
-	}
-	return res
 }
 
 // stemEnglish returns the stem of the given English word, in lower case, with the

@@ -3,167 +3,54 @@
 // page search is first used. It searches in the same way as the textindex
 // package (text/textindex), which makes the index and is documented there;
 // a change to either must also be made to the other. It does not match the case.
+// It has no rules for languages: the index has the words of the pages with their
+// terms, and a word that is not in the pages is only found by how it starts.
 
 (function () {
   "use strict";
 
   const wordRE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|(?:(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])[\p{L}\p{N}_])(?:(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}])[\p{L}\p{N}\p{M}_])*/gu;
 
-  // splitWords returns the words of the given text, with their ranges.
-  function splitWords(text) {
-    return Array.from(text.matchAll(wordRE), (m) =>
-      ({ word: m[0].toLowerCase(), start: m.index, end: m.index + m[0].length }));
-  }
-
-  // languageFor returns the rules of the language with the given tag, as
-  // LanguageFor of the textindex package does, for the languages below.
-  function languageFor(tag) {
-    let rules = {};
-    for (let t = (tag || "").toLowerCase().replaceAll("_", "-"); t; t = t.slice(0, Math.max(t.lastIndexOf("-"), 0))) {
-      if (Object.hasOwn(languages, t)) {
-        rules = languages[t];
-        break;
-      }
-    }
-    const lang = { words: splitWords, stem: (w) => w, stopWords: new Set(), ...rules };
-    lang.term = (w) => (lang.stopWords.has(w) ? "" : lang.stem(w));
-    return lang;
-  }
-
-  ////////  English
-
-  const englishStopWords = new Set([..."abcdefghijklmnopqrstuvwxyz0123456789_",
-    ..."a an and are as at be but by for if in into is it its no not of on or".split(" "),
-    ..."such that the their then there these they this to was will with".split(" ")]);
-
-  // englishWords returns the words of the given text, without a possessive 's.
-  function englishWords(text) {
+  // words returns the words of the given text, with their ranges.
+  function words(text) {
     const ws = [];
-    for (const w of splitWords(text)) {
+    for (const m of text.matchAll(wordRE)) {
+      const word = m[0].toLowerCase();
       const last = ws[ws.length - 1];
-      if (w.word !== "s" || !last || !/^['\u2019]$/.test(text.slice(last.end, w.start))) {
-        ws.push(w);
+      if (word === "s" && last && /^['\u2019]$/.test(text.slice(last.end, m.index))) {
+        continue;
       }
+      ws.push({ word, start: m.index, end: m.index + m[0].length });
     }
     return ws;
   }
 
-  // Stemming, with the Porter algorithm:
-
-  function isConsonant(w, i) {
-    const c = w[i];
-    if ("aeiou".includes(c)) {
-      return false;
+  // termsOf returns the terms of the words of the given index that differ from
+  // them, from its Forms: the term is "" for common words that are not indexed.
+  function termsOf(ix) {
+    if (!ix.terms) {
+      ix.terms = new Map();
+      for (const line of (ix.Forms || "").split("\n")) {
+        const [t, ...ws] = line.split(" ");
+        ws.forEach((w) => ix.terms.set(w, t));
+      }
     }
-    return c !== "y" || i === 0 || !isConsonant(w, i - 1);
+    return ix.terms;
   }
 
-  function measure(w) {
-    let n = 0;
-    for (let i = 1; i < w.length; i++) {
-      if (isConsonant(w, i) && !isConsonant(w, i - 1)) {
-        n++;
-      }
-    }
-    return n;
-  }
+  // term returns the term of the given word, or "" if it is not indexed.
+  const term = (ix, w) => termsOf(ix).get(w) ?? w;
 
-  function hasVowel(w) {
-    for (let i = 0; i < w.length; i++) {
-      if (!isConsonant(w, i)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  function endsCVC(w) {
-    const n = w.length;
-    return n >= 3 && isConsonant(w, n - 3) && !isConsonant(w, n - 2) && isConsonant(w, n - 1) && !"wxy".includes(w[n - 1]);
-  }
-
-  const step2 = [["ational", "ate"], ["tional", "tion"], ["enci", "ence"], ["anci", "ance"], ["izer", "ize"],
-    ["abli", "able"], ["alli", "al"], ["entli", "ent"], ["eli", "e"], ["ousli", "ous"], ["ization", "ize"],
-    ["ation", "ate"], ["ator", "ate"], ["alism", "al"], ["iveness", "ive"], ["fulness", "ful"],
-    ["ousness", "ous"], ["aliti", "al"], ["iviti", "ive"], ["biliti", "ble"]];
-  const step3 = [["icate", "ic"], ["ative", ""], ["alize", "al"], ["iciti", "ic"], ["ical", "ic"], ["ful", ""], ["ness", ""]];
-  const step4 = ["al", "ance", "ence", "er", "ic", "able", "ible", "ant", "ement", "ment", "ent", "ion",
-    "ou", "ism", "ate", "iti", "ous", "ive", "ize"];
-
-  function replaceSuffix(w, suffixes) {
-    const suf = suffixes.find((s) => w.endsWith(s[0]));
-    if (suf) {
-      const s = w.slice(0, -suf[0].length);
-      if (measure(s) > 0) {
-        return s + suf[1];
-      }
-    }
-    return w;
-  }
-
-  function stemEnglish(w) {
-    if (!/^[a-z]{3,}$/.test(w)) {
-      return w;
-    }
-    if (w.endsWith("sses") || w.endsWith("ies")) {
-      w = w.slice(0, -2);
-    } else if (w.endsWith("s") && !w.endsWith("ss")) {
-      w = w.slice(0, -1);
-    }
-
-    if (w.endsWith("eed")) {
-      if (measure(w.slice(0, -3)) > 0) {
-        w = w.slice(0, -1);
-      }
-    } else {
-      const s = w.replace(/(ed|ing)$/, "");
-      if (s !== w && hasVowel(s)) {
-        w = s;
-        if (/(at|bl|iz)$/.test(w)) {
-          w += "e";
-        } else if (/([^aeiou])\1$/.test(w) && isConsonant(w, w.length - 1) && !/[lsz]$/.test(w)) {
-          w = w.slice(0, -1);
-        } else if (measure(w) === 1 && endsCVC(w)) {
-          w += "e";
-        }
-      }
-    }
-
-    if (w.endsWith("y") && hasVowel(w.slice(0, -1))) {
-      w = w.slice(0, -1) + "i";
-    }
-    w = replaceSuffix(replaceSuffix(w, step2), step3);
-
-    const suf = step4.find((s) => w.endsWith(s));
-    if (suf) {
-      const s = w.slice(0, -suf.length);
-      if (measure(s) > 1 && (suf !== "ion" || /[st]$/.test(s))) {
-        w = s;
-      }
-    }
-
-    if (w.endsWith("e")) {
-      const s = w.slice(0, -1);
-      const m = measure(s);
-      if (m > 1 || (m === 1 && !endsCVC(s))) {
-        w = s;
-      }
-    }
-    if (w.endsWith("ll") && measure(w) > 1) {
-      w = w.slice(0, -1);
-    }
-    return w;
-  }
-
-  const languages = { en: { words: englishWords, stem: stemEnglish, stopWords: englishStopWords } };
+  // stem returns what is compared for the given word in a phrase.
+  const stem = (ix, w) => term(ix, w) || w;
 
   ////////  Queries
 
-  function parseQuery(lang, search) {
+  function parseQuery(ix, search) {
     const q = { terms: [], phrases: [], exclude: [], openWord: "" };
     const add = (s, phrase, not, last) => {
-      const ws = lang.words(s);
-      const stems = ws.map((w) => lang.stem(w.word));
+      const ws = words(s);
+      const stems = ws.map((w) => stem(ix, w.word));
       if (ws.length === 0) {
         return;
       }
@@ -178,7 +65,7 @@
         }
       }
       ws.forEach((w, i) => {
-        const t = lang.term(w.word);
+        const t = term(ix, w.word);
         if (t) {
           q.terms.push({ term: t, word: w.word, prefix: last && i === ws.length - 1 });
         }
@@ -227,11 +114,11 @@
     if (ix.Terms[i] === qt.term) {
       res.set(i, true);
     }
-    if (!qt.prefix) {
-      return res;
+    if (!qt.prefix && (res.size > 0 || termsOf(ix).has(qt.word))) {
+      return res; // (a word that is not in the pages can start with a term)
     }
     for (const pre of [qt.word, qt.term]) {
-      if (pre.length < 2) {
+      if (!qt.prefix || pre.length < 2) {
         continue;
       }
       for (let i = lowerBound(ix.Terms, pre); i < ix.Terms.length && ix.Terms[i].startsWith(pre); i++) {
@@ -258,13 +145,13 @@
     });
   }
 
-  function matchPhrases(ix, lang, section, q) {
+  function matchPhrases(ix, section, q) {
     if (q.phrases.length === 0 && q.exclude.length === 0) {
       return true;
     }
     const sec = ix.Sections[section];
     const texts = [sec.Text, sec.Heading || "", ix.Docs[sec.Doc].Name].map(
-      (s) => lang.words(s).map((w) => lang.stem(w.word)));
+      (s) => words(s).map((w) => stem(ix, w.word)));
     const has = (phrase, prefix) => {
       const n = phrase.length - 1;
       return texts.some((stems) => stems.some((_, i) => i + n < stems.length &&
@@ -281,8 +168,7 @@
   // search, the best first, up to the given maximum number, each as
   // { doc, section, score, snippet }, with the snippet as HTML.
   function search(ix, text, limit) {
-    const lang = (ix.lang ||= languageFor(ix.Language));
-    const q = parseQuery(lang, text);
+    const q = parseQuery(ix, text);
     q.terms = q.terms.slice(0, 64);
     const n = ix.Sections.length;
     if (q.terms.length === 0 || n === 0) {
@@ -330,7 +216,7 @@
     const hits = [];
     for (const [si, s] of scores) {
       const doc = ix.Sections[si].Doc;
-      if (docFound.get(doc).size !== all || (hasAll.has(doc) && found.get(si) !== all) || !matchPhrases(ix, lang, si, q)) {
+      if (docFound.get(doc).size !== all || (hasAll.has(doc) && found.get(si) !== all) || !matchPhrases(ix, si, q)) {
         continue;
       }
       hits.push({ section: si, score: hasAll.has(doc) ? s : s / 2 });
@@ -349,7 +235,7 @@
         continue;
       }
       docHits.set(sec.Doc, n + 1);
-      res.push({ doc: ix.Docs[sec.Doc], section: sec, score: h.score, snippet: snippet(lang, sec.Text, shown) });
+      res.push({ doc: ix.Docs[sec.Doc], section: sec, score: h.score, snippet: snippet(ix, sec.Text, shown) });
     }
     return res;
   }
@@ -362,10 +248,10 @@
   const snippetSize = 180;
   const snippetBefore = 50;
 
-  function snippet(lang, text, terms) {
-    const ws = lang.words(text);
+  function snippet(ix, text, terms) {
+    const ws = words(text);
     const matches = ws.filter((w) => {
-      w.term = lang.term(w.word);
+      w.term = term(ix, w.word);
       return w.term && terms.has(w.term);
     });
     let start = 0;
@@ -400,5 +286,5 @@
     return html + (end < text.length ? "…" : "");
   }
 
-  globalThis.ccSearch = { search, languageFor };
+  globalThis.ccSearch = { search, terms: (ix, text) => words(text).map((w) => term(ix, w.word)).filter((t) => t) };
 })();

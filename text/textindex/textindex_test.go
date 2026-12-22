@@ -179,3 +179,14 @@ func TestLanguage(t *testing.T) {
 	assert.Equal(t, bold("Häusern"), search("x-test-DE", "häus "))
 	assert.Equal(t, "", search("x-test", "der "))
 }
+
+func TestForms(t *testing.T) {
+	AddLanguage(&Language{Tag: "x-test", StopWords: map[string]bool{"der": true, "a": true},
+		Stem: func(w string) string { return strings.TrimSuffix(w, "s") }})
+	defer delete(languages, "x-test")
+	ix := NewIndex("x-test")
+	ix.AddDoc("Tests", "t", []Section{{Text: "der Autos auto cats"}, {Heading: "Dogs", Text: "one"}})
+	ix.Finish()
+	assert.Equal(t, " a der\nauto autos\ncat cats\ndog dogs\ntest tests", ix.Forms)
+	assert.Equal(t, []string{"auto", "cat", "dog", "one", "test"}, ix.Terms)
+}
