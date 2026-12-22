@@ -5,8 +5,11 @@
 package commands
 
 import (
+	"bytes"
 	"cmp"
+	"errors"
 	"image"
+	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -291,6 +294,31 @@ func TestParse(t *testing.T) {
 		assert.Equal(t, MainName, cm.SubCmds[0].Name)
 		assert.True(t, cm.SubCmds[0].IsParsed())
 	}
+}
+
+// TestParseAllNoHelp tests that [Commands.ParseAll] does not log errors for
+// commands without help, as those that are not installed, but does others.
+func TestParseAllNoHelp(t *testing.T) {
+	var buf bytes.Buffer
+	prev := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
+	t.Cleanup(func() { slog.SetDefault(prev) })
+	t.Setenv("PATH", t.TempDir()) // (man and the shell answer for what is not installed)
+	t.Setenv("SHELL", "")
+	_, err := Parse("zz-not-installed")
+	assert.ErrorIs(t, err, errNoHelp)
+
+	cs := testCommands(t, filepath.Join(t.TempDir(), "commands.json"))
+	cs.Entries = []*Entry{{Command: "zz-not-installed"}, {Command: "git gui"}}
+	cs.Parsed = map[string]*Cmd{"git": {Cmd: "git", SubCmds: []*SubCmd{{Name: "gui", Cmd: "git gui"}}}}
+	cs.ParseAll()
+	assert.Empty(t, buf.String())
+
+	prevSub := parseSub
+	parseSub = func(cmd string) (*SubCmd, error) { return nil, errors.New("other error") }
+	t.Cleanup(func() { parseSub = prevSub })
+	cs.ParseAll()
+	assert.Contains(t, buf.String(), "other error")
 }
 
 // testCommands returns commands saved in the given file, with git and its

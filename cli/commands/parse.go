@@ -50,6 +50,10 @@ func ParseCmd(cmd string) (*Cmd, error) {
 	return cm, nil
 }
 
+// errNoHelp is the error of [Parse] for a command without help to parse,
+// as those that are not installed.
+var errNoHelp = errors.New("no help to parse")
+
 // Parse returns the [SubCmd] for the given command, such as "git commit",
 // parsed from the output of its help commands: those of -h, --help, help,
 // and man, as the commands have them. The flags are those of the output
@@ -61,7 +65,7 @@ func Parse(cmd string) (*SubCmd, error) {
 		return nil, errors.New("commands: no command to parse")
 	}
 	if isGUICommand(words) {
-		return nil, fmt.Errorf("commands: %q is a GUI app, whose help is not parsed", cmd)
+		return nil, fmt.Errorf("commands: %q is a GUI app: %w", cmd, errNoHelp)
 	}
 	dir, err := os.MkdirTemp("", "commands-help")
 	if err != nil {
@@ -98,7 +102,7 @@ func Parse(cmd string) (*SubCmd, error) {
 		usage = cmp.Or(usage, cm.Usage)
 	}
 	if best == nil {
-		return nil, fmt.Errorf("commands: no help found for %q", cmd)
+		return nil, fmt.Errorf("commands: %q: %w", cmd, errNoHelp)
 	}
 	if !noSubCmds[words[0]] {
 		best.Cmds = cmds.Cmds

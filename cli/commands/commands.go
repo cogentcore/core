@@ -517,8 +517,15 @@ func copiedSubCmds(sc *SubCmd, cm *Cmd) bool {
 // yet, and of their subcommands, and then of the subcommands of those, such
 // as git stash list, saving them, and updating the command bars. It is
 // called in the background by [Open], so that the help is cached when the
-// commands are used.
+// commands are used. Commands without help are skipped, without an error:
+// many of the [Standard] ones are not installed on Windows, for example.
 func (cs *Commands) ParseAll() {
+	logErr := func(err error) error {
+		if !errors.Is(err, errNoHelp) {
+			errors.Log(err)
+		}
+		return err
+	}
 	var cmds []string
 	var add func(ens []*Entry)
 	add = func(ens []*Entry) {
@@ -535,7 +542,7 @@ func (cs *Commands) ParseAll() {
 			return sc
 		}
 		sc, err := cs.SubCmd(full, NoReparse)
-		errors.Log(err)
+		logErr(err)
 		return sc
 	}
 	// the subcommands first, and then the nested ones
@@ -543,7 +550,7 @@ func (cs *Commands) ParseAll() {
 	for _, cmd := range cmds {
 		root, name := splitCmd(cmd)
 		cm, err := cs.Cmd(root, NoReparse)
-		if errors.Log(err) != nil {
+		if logErr(err) != nil {
 			continue
 		}
 		subs := []string{name}
