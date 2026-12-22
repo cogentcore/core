@@ -36,17 +36,21 @@ That code is for the main window. For a secondary window, you would replace `Run
 
 ## Borderless windows
 
-On desktop platforms, a window can have no decorations of the window manager (no border, title bar, or buttons to close it) with [[doc:core.Stage.Borderless]], as for a splash screen or an app that draws its own title bar. Dragging a widget with the [[doc:styles/abilities.WindowDrag]] ability moves the window, as with a title bar, and double clicking it maximizes or restores the window. The texts in it, as its title, are part of it, while buttons in it work as usual. The top bar of a window ([[doc:core.Body.AddTopBar]]) has this ability by default, in all windows, and in a borderless window, it has buttons to close, minimize, and maximize the window, on the left on macOS and on the right elsewhere. If the window is [[doc:core.Stage.Resizable]] (the default), dragging its edges resizes it. On macOS, a borderless window is a normal window whose content fills all of it, under a hidden title bar, so that it keeps the rounded corners, shadow, and native resizing and maximizing of macOS windows, and its window buttons are the colored circles of macOS. On Linux with Wayland, the compositor moves and resizes the window, as apps cannot set the positions of their windows there. The top corners of the window are rounded there, and it has a shadow, unless it is maximized or fullscreen.
+On desktop platforms, a window with a top bar ([[doc:core.Body.AddTopBar]]) has no decorations of the window manager (no border, title bar, or buttons to close it), as its top bar is its title bar. This is [[doc:core.Stage.Borderless]], which [[doc:core.Body.NewWindow]] sets if the body has a top bar at that point, so add the top bar before making the window. As such a window does not show its title, [[doc:core.Body.RunWindow]], which is for secondary windows, shows it in the top bar ([[doc:core.Stage.DisplayTitle]]).
+
+For a window with the decorations of the window manager, turn it off:
 
 ```go
-b := core.NewBody("Borderless")
+b := core.NewBody("Decorated")
 b.AddTopBar(func(bar *core.Frame) {
     core.NewToolbar(bar).Maker(myToolbar)
 })
-b.NewWindow().SetBorderless(true).RunMain()
+b.NewWindow().SetBorderless(false).RunMain()
 ```
 
-Any other widget can be such a title bar too:
+Dragging a widget with the [[doc:styles/abilities.WindowDrag]] ability moves the window, as with a title bar, and double clicking it maximizes or restores the window. The texts in it, as its title, are part of it, while buttons in it work as usual. The top bar of a window has this ability by default, in all windows, and in a borderless window, it has buttons to close, minimize, and maximize the window, on the left on macOS and on the right elsewhere. If the window is [[doc:core.Stage.Resizable]] (the default), dragging its edges resizes it. On macOS, a borderless window is a normal window whose content fills all of it, under a hidden title bar, so that it keeps the rounded corners, shadow, and native resizing and maximizing of macOS windows, and its window buttons are the colored circles of macOS. On Linux with Wayland, the compositor moves and resizes the window, as apps cannot set the positions of their windows there. The top corners of the window are rounded there, and it has a shadow, unless it is maximized or fullscreen.
+
+A window without a top bar can be borderless too, as for a splash screen, or with any other widget as its title bar:
 
 ```go
 b := core.NewBody("Borderless")
@@ -61,8 +65,6 @@ core.NewButton(bar).SetIcon(icons.Close).OnClick(func(e events.Event) {
 })
 b.NewWindow().SetBorderless(true).RunMain()
 ```
-
-See the `examples/borderless` example for a complete title bar, with buttons to minimize and maximize the window.
 
 ## Methods
 

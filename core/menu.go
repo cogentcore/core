@@ -267,7 +267,7 @@ func newWindowFrom(sc *Scene) {
 	if bd == nil {
 		return
 	}
-	bd.RunWindow()
+	bd.NewWindow().Run()
 	src := sc.RenderWindow()
 	win := bd.Scene.RenderWindow()
 	if src == nil || src.SystemWindow == nil || win == nil || win.SystemWindow == nil {

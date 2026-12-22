@@ -108,13 +108,7 @@ func (sc *Scene) hasOwnWindow() bool {
 
 func (sc *Scene) addDefaultBars() {
 	st := sc.Stage
-	if st.Borderless && sc.hasOwnWindow() {
-		if isMacWindowButtons() {
-			sc.Bars.Top = slices.Insert(sc.Bars.Top, 0, sc.makeWindowButtons)
-		} else {
-			sc.Bars.Top.Add(sc.makeWindowButtons)
-		}
-	}
+	titleBar := st.Borderless && sc.hasOwnWindow() // the top bar is one
 	addBack := st.hasBackButton(st.Mains == nil || st.Mains.stack.Len() != 0)
 	if addBack || st.DisplayTitle {
 		sc.Bars.Top = slices.Insert(sc.Bars.Top, 0, func(bar *Frame) {
@@ -127,11 +121,28 @@ func (sc *Scene) addDefaultBars() {
 			}
 			if st.DisplayTitle {
 				title := NewText(bar).SetType(TextHeadlineSmall)
+				if titleBar {
+					title.SetType(TextTitleMedium)
+					title.Styler(func(s *styles.Style) {
+						s.SetTextWrap(false)
+						s.Margin.SetHorizontal(units.Dp(8))
+						// leaves room for the toolbar
+						s.Max.X.Em(24)
+						s.Text.Ellipsis = true
+					})
+				}
 				title.Updater(func() {
 					title.SetText(sc.Body.Title)
 				})
 			}
 		})
+	}
+	if titleBar { // after the above, so that they are at the edge
+		if isMacWindowButtons() {
+			sc.Bars.Top = slices.Insert(sc.Bars.Top, 0, sc.makeWindowButtons)
+		} else {
+			sc.Bars.Top.Add(sc.makeWindowButtons)
+		}
 	}
 }
 

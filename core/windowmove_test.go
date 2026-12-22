@@ -122,7 +122,7 @@ func TestBorderlessTopBar(t *testing.T) {
 	})
 	NewText(d).SetText("Content")
 	b.AsyncLock()
-	d.NewWindow().SetBorderless(true).Run()
+	d.RunWindow() // borderless by default, as it has a top bar
 	b.AsyncUnlock()
 	b.waitNoEvents(rw)
 	time.Sleep(200 * time.Millisecond)
@@ -134,8 +134,33 @@ func TestBorderlessTopBar(t *testing.T) {
 	assert.Equal(t, 3, wb.NumChildren())
 	assert.NotEqual(t, styles.DisplayNone, wb.Styles.Display)
 	assert.True(t, wb == bar.Child(bar.NumChildren()-1), "the window buttons are on the right")
+	title, ok := bar.Child(0).(*Text)
+	if assert.True(t, ok, "a secondary window shows its title") {
+		assert.Equal(t, "Borderless", title.Text)
+	}
 	d.Scene.SetMaximized(false) // (does nothing offscreen)
 	d.Close()
+}
+
+// TestBorderlessDefault tests that a window is [Stage.Borderless] by default
+// if it has a top bar, and that only secondary ones display their title.
+func TestBorderlessDefault(t *testing.T) {
+	topBar := func() *Body {
+		b := NewBody("Title")
+		b.AddTopBar(func(bar *Frame) {})
+		return b
+	}
+	assert.False(t, NewBody().NewWindow().Borderless)
+	st := topBar().NewWindow()
+	assert.True(t, st.Borderless)
+	assert.False(t, st.DisplayTitle)
+	assert.False(t, st.displayBorderlessTitle().DisplayTitle, "only on desktop platforms")
+
+	movablePlatforms[system.Offscreen] = true
+	defer delete(movablePlatforms, system.Offscreen)
+	assert.True(t, topBar().NewWindow().displayBorderlessTitle().DisplayTitle)
+	assert.False(t, topBar().NewWindow().SetBorderless(false).displayBorderlessTitle().DisplayTitle)
+	assert.False(t, NewBody().NewWindow().displayBorderlessTitle().DisplayTitle)
 }
 
 // TestMacWindowButtons tests that the window buttons of macOS show
@@ -159,7 +184,7 @@ func TestMacWindowButtons(t *testing.T) {
 	})
 	NewText(d).SetText("Content")
 	b.AsyncLock()
-	d.NewWindow().SetBorderless(true).Run()
+	d.RunWindow() // (with its title, as a secondary window)
 	b.AsyncUnlock()
 	b.waitNoEvents(rw)
 	time.Sleep(200 * time.Millisecond)
@@ -167,6 +192,8 @@ func TestMacWindowButtons(t *testing.T) {
 	bar := d.Scene.ChildByName("top-bar").(*Frame)
 	wb := bar.ChildByName("window-buttons").(*Frame)
 	assert.True(t, wb == bar.Child(0), "the window buttons are on the left")
+	_, ok := bar.Child(1).(*Text)
+	assert.True(t, ok, "the title is after them")
 	close := wb.Child(0).(*Button)
 	iconAlpha := func() uint8 {
 		_, _, _, a := close.Styles.Color.At(0, 0).RGBA()

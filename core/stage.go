@@ -184,7 +184,10 @@ type Stage struct { //types:add -setters
 	// and maximize it, as for a splash screen or an app that draws its own
 	// title bar. Widgets with [abilities.WindowDrag] move the window when
 	// they are dragged, and, if it is [Stage.Resizable], its edges resize
-	// it. It has no effect on other platforms.
+	// it. It has no effect on other platforms. It defaults to true if the
+	// body has a top bar when [Body.NewWindow] is called, as the top bar is
+	// then the title bar, with buttons to close, minimize and maximize the
+	// window; set it to false for the decorations of the window manager.
 	Borderless bool
 
 	// HideOnClose is whether closing the window of a [WindowStage] with

@@ -301,7 +301,7 @@ func InspectorWindow(n tree.Node) {
 	}
 	d := NewBody("Inspector")
 	makeInspector(d, n)
-	st := d.NewWindow()
+	st := d.NewWindow() // (it shows its title above the tree)
 	if w := AsWidget(n); w != nil && w.Scene != nil {
 		st.shareLockOf = w.Scene
 	}

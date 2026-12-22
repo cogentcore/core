@@ -1133,7 +1133,7 @@ func (tb *Tab) droppedNowhere(e events.Event, screen image.Point) {
 	if ts.MoveTabTo(idx, nt, nt.NumTabs()) < 0 {
 		return
 	}
-	bd.RunWindow()
+	bd.NewWindow().Run()
 	if win := bd.Scene.RenderWindow(); win != nil && win.SystemWindow != nil {
 		// of the size of the window of the tabs, as in web browsers
 		pos := screen.Sub(scalePoint(start.Add(in), 1/dpr))
