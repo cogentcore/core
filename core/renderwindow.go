@@ -262,27 +262,28 @@ func RecycleMainWindow(data any) bool {
 	return true
 }
 
-// setName sets name of this window and also the RenderWindow, and applies any window
-// geometry settings associated with the new name if it is different from before
-func (w *renderWindow) setName(name string) {
-	curnm := w.name
-	isdif := curnm != name
-	w.name = name
+// setNameTitle sets the name and title of this window, and of its underlying
+// SystemWindow. As the geometry of a window is saved for its title, the window
+// gets the one saved for the new title, as when another project is opened in it.
+// If there is none, its current one is saved for the new title.
+func (w *renderWindow) setNameTitle(title string) {
+	ws := &theWindowGeometrySaver
+	isdif := ws.windowName(w.title) != ws.windowName(title)
+	w.name = title
 	if w.SystemWindow != nil {
-		w.SystemWindow.SetName(name)
+		w.SystemWindow.SetName(title)
 	}
-	if isdif && w.SystemWindow != nil && !w.SystemWindow.Is(system.Fullscreen) {
-		wgp, sc := theWindowGeometrySaver.get(w.title, "")
-		if wgp != nil {
-			theWindowGeometrySaver.settingStart()
-			if w.SystemWindow.Size() != wgp.Size || w.SystemWindow.Position(sc) != wgp.Pos {
-				windowGeometryLogf("SetName setting geom for window: %v pos: %v size: %v", w.name, wgp.Pos, wgp.Size)
-				w.SystemWindow.SetGeometry(false, wgp.Pos, wgp.Size, sc)
-				system.TheApp.SendEmptyEvent()
-			}
-			theWindowGeometrySaver.settingEnd()
-		}
+	w.setTitle(title)
+	if !isdif || w.SystemWindow == nil || w.SystemWindow.Is(system.Fullscreen) {
+		return
 	}
+	wg, sc := ws.get(title, "")
+	if wg == nil {
+		ws.record(w)
+		return
+	}
+	ws.setGeometry(w, wg, sc)
+	system.TheApp.SendEmptyEvent()
 }
 
 // setTitle sets title of this window and its underlying SystemWin.

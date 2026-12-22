@@ -73,8 +73,7 @@ func (bd *Body) SetTitle(title string) *Body {
 		bd.Scene.Stage.Title = title
 		win := bd.Scene.RenderWindow()
 		if win != nil {
-			win.setName(title)
-			win.setTitle(title)
+			win.setNameTitle(title)
 		}
 	}
 	// title widget is contained within the top bar

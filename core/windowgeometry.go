@@ -505,22 +505,29 @@ func (ws *windowGeometrySaver) restoreWindows() {
 			wg.Pos = wg.Pos.Add(image.Pt(20, 20))
 		}
 		taken[place{sc.Name, wg.Pos}] = true
-		cur := sw.Screen()
-		if sw.Is(system.Maximized) {
-			if wg.Max && cur != nil && cur.Name == sc.Name {
-				continue
-			}
-			sw.SetMaximized(false) // it is moved first
-		} else if !wg.Max && sw.Size() == wg.Size && sw.Position(sc) == wg.Pos {
-			continue
-		}
-		windowGeometryLogf("restoreWindows: restoring window: %q screen: %q geom: %s", w.title, sc.Name, wg.String())
-		sw.SetGeometry(false, wg.Pos, wg.Size, sc)
-		if wg.Max {
-			sw.SetMaximized(true)
-		}
+		ws.setGeometry(w, wg, sc)
 	}
 	windowGeometryLogf("restoreWindows: done")
+}
+
+// setGeometry sets the geometry of the given window to the given saved one,
+// if it is another.
+func (ws *windowGeometrySaver) setGeometry(w *renderWindow, wg *windowGeometry, sc *system.Screen) {
+	sw := w.SystemWindow
+	cur := sw.Screen()
+	if sw.Is(system.Maximized) {
+		if wg.Max && cur != nil && cur.Name == sc.Name {
+			return
+		}
+		sw.SetMaximized(false) // it is moved first
+	} else if !wg.Max && sw.Size() == wg.Size && sw.Position(sc) == wg.Pos {
+		return
+	}
+	windowGeometryLogf("setting window: %q screen: %q geom: %s", w.title, sc.Name, wg.String())
+	sw.SetGeometry(false, wg.Pos, wg.Size, sc)
+	if wg.Max {
+		sw.SetMaximized(true)
+	}
 }
 
 // fitWindow makes the given window fit in the screen that it is on.

@@ -108,6 +108,48 @@ func TestWindowGeometryScreensChanged(t *testing.T) {
 	})
 }
 
+// TestWindowGeometryTitle tests that a window gets the geometry saved for
+// its new title when that changes, as when a project is opened in it, and that
+// otherwise its current one is saved for the new title.
+func TestWindowGeometryTitle(t *testing.T) {
+	ws := useWindowGeometry(t, 100*time.Millisecond)
+	id := time.Now().UnixNano()
+	setScreenName(t, fmt.Sprintf("title %d", id))
+	blank, project := fmt.Sprintf("Title blank %d", id), fmt.Sprintf("Title project %d", id)
+	b := NewBody(blank)
+	NewButton(b).SetText("Test")
+	RenderImage(b, func() {
+		setTitle := func(title string) {
+			b.AsyncLock()
+			b.SetTitle(title)
+			b.AsyncUnlock()
+			time.Sleep(100 * time.Millisecond)
+		}
+		blankPos, blankSize := image.Pt(20, 30), image.Pt(700, 500)
+		systemGeometry(b, blankPos, blankSize)
+
+		// nothing is saved for the project yet
+		setTitle(project)
+		wg, _ := ws.get(project, "")
+		if assert.NotNil(t, wg) {
+			assert.Equal(t, blankPos, wg.Pos)
+			assert.Equal(t, blankSize, wg.Size)
+		}
+		projectPos, projectSize := image.Pt(5, 8), image.Pt(400, 300)
+		systemGeometry(b, projectPos, projectSize)
+
+		setTitle(blank)
+		pos, size := restoredGeometry(b)
+		assert.Equal(t, blankPos, pos)
+		assert.Equal(t, blankSize, size)
+
+		setTitle(project)
+		pos, size = restoredGeometry(b)
+		assert.Equal(t, projectPos, pos)
+		assert.Equal(t, projectSize, size)
+	})
+}
+
 // TestScreenChangeAllWindows tests that the widgets of all windows get
 // [events.ScreenChange] when the screens change, for which only the first
 // window gets an event, and also for the first change.

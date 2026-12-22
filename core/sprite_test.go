@@ -122,9 +122,9 @@ func TestWindowZoomTitle(t *testing.T) {
 
 		w.setTitle("New Title")
 		assert.Equal(t, "New Title", w.title)
-		w.setName("newname")
+		w.setNameTitle("newname")
 		assert.Equal(t, "newname", w.name)
-		assert.Equal(t, "newname", w.name)
+		assert.Equal(t, "newname", w.title)
 	}))
 }
 
