@@ -6,6 +6,7 @@ package core
 
 import (
 	"path/filepath"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -188,4 +189,55 @@ func TestSplitsHandleMenu(t *testing.T) {
 	assert.Equal(t, []string{"Expand left", "Collapse right", "Even sizes", "-", "Wide", "Save layout as"}, items())
 	sp.SaveLayoutAs("Mine")
 	assert.Equal(t, []string{"Expand left", "Collapse right", "Even sizes", "-", "Wide", "Mine", "Save layout as", "Delete layout"}, items())
+}
+
+// TestSplitsNewWindow tests that the saved layout is restored in a new
+// window, whose scene is first updated before there is a window, and that a
+// change is sent for it. The scene is updated again once there is a window on
+// the offscreen platform, unlike on desktop, so the first update is tested.
+func TestSplitsNewWindow(t *testing.T) {
+	skipOnWeb(t, "there is one window")
+	tempSplitsFile(t)
+	setScreenName(t, "laptop")
+	first := "" // the layout at the first update
+	run := func() (*Body, *Splits, *atomic.Int32) {
+		first = ""
+		b, sp := makeSplits(3, 40, 20)
+		sp.SaveName = "main"
+		sp.Layouts = []SplitsLayout{
+			{Name: "Wide", Splits: []float32{0.2, 0.4, 0.4}},
+			{Name: "Compact", Tiles: []SplitsTiles{TileSpan, TileSplit}, Splits: []float32{0.3, 0.6, 0.4}},
+		}
+		sp.SetLayout(sp.Layouts[0])
+		changes := &atomic.Int32{}
+		sp.OnChange(func(e events.Event) { changes.Add(1) })
+		sp.Parts.Updater(func() { // (after that of the splits)
+			if first == "" {
+				first = sp.LayoutName()
+				assert.Nil(t, sp.Scene.RenderWindow())
+			}
+		})
+		b.NewWindow().Run()
+		b.AsyncLock() // (once it is shown)
+		b.AsyncUnlock()
+		return b, sp, changes
+	}
+	b, sp, changes := run()
+	b.AsyncLock()
+	assert.Equal(t, "Wide", sp.LayoutName(), "nothing is saved")
+	assert.Zero(t, changes.Load())
+	sp.ApplyLayout("Compact")
+	sw := b.Scene.RenderWindow().SystemWindow
+	b.AsyncUnlock()
+	sw.CloseReq()
+
+	b, sp, changes = run()
+	assert.Eventually(t, func() bool { return changes.Load() == 1 }, 5*time.Second, 10*time.Millisecond)
+	b.AsyncLock()
+	assert.Equal(t, "Compact", sp.LayoutName())
+	assert.Equal(t, "Compact", first)
+	assertSplits(t, sp, 0.3, 0.6, 0.4)
+	sw = b.Scene.RenderWindow().SystemWindow
+	b.AsyncUnlock()
+	sw.CloseReq()
 }

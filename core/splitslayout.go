@@ -304,18 +304,40 @@ func (sl *Splits) saveLayout() {
 	})
 }
 
+// restoreScreenName returns the [Splits.screenName], or that of the
+// screen that the window will be on, before there is one: the scene of a
+// new window is first updated before its window is made, and is not
+// necessarily updated again after that.
+func (sl *Splits) restoreScreenName() (string, bool) {
+	if scr, ok := sl.screenName(); ok {
+		return scr, true
+	}
+	if sl.Scene == nil || sl.Scene.Stage == nil {
+		return "", false
+	}
+	if sc := sl.Scene.Stage.targetScreen(); sc != nil {
+		return sc.Name, true
+	}
+	return "", false
+}
+
+// layoutScreenChanged returns whether the layout of the splits is not
+// that of the screen of the window.
+func (sl *Splits) layoutScreenChanged() bool {
+	scr, ok := sl.restoreScreenName()
+	return sl.SaveName != "" && ok && (sl.layoutScreen == nil || scr != *sl.layoutScreen)
+}
+
 // restoreLayout restores the layout saved for the screen of the window,
 // if there is a [Splits.SaveName] and the screen has changed since the
-// layout was last restored or saved. The first time, the layout that was
-// last saved is used if there is none for the screen.
+// layout was last restored or saved, and sends a change event for it once
+// it is shown. The first time, the layout that was last saved is used if
+// there is none for the screen.
 func (sl *Splits) restoreLayout() {
-	if sl.SaveName == "" {
+	if !sl.layoutScreenChanged() {
 		return
 	}
-	scr, ok := sl.screenName()
-	if !ok || (sl.layoutScreen != nil && scr == *sl.layoutScreen) {
-		return
-	}
+	scr, _ := sl.restoreScreenName()
 	first := sl.layoutScreen == nil
 	sl.layoutScreen = &scr
 	s := sl.savedSplits()
@@ -325,5 +347,6 @@ func (sl *Splits) restoreLayout() {
 	}
 	if ok {
 		sl.SetLayout(l)
+		sl.Defer(func() { sl.SendChange() })
 	}
 }

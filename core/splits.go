@@ -108,7 +108,8 @@ type Splits struct {
 	// SaveName, if set, is the name with which the layout of the splits is
 	// saved for each screen (as the user changes it) in the data directory
 	// of the app, and restored for the screen that the window is on, when
-	// it is shown and when it moves to another screen (see [SplitsLayout]).
+	// it is shown and when it moves to another screen (see [SplitsLayout]),
+	// with a change event.
 	// It must be unique among the splits of the app. The user can also save
 	// named layouts then.
 	SaveName string
@@ -201,11 +202,14 @@ func (sl *Splits) Init() {
 		sl.restoreLayout()
 		sl.updateSplits()
 	})
-	sl.OnScreenChange(func(e events.Event) {
-		if sl.SaveName != "" {
-			sl.Update() // restores the layout for the screen
+	// restores the layout for the screen
+	restore := func(e events.Event) {
+		if sl.layoutScreenChanged() {
+			sl.Update()
 		}
-	})
+	}
+	sl.OnScreenChange(restore)
+	sl.OnShow(restore) // the window can be on another screen than expected
 	parts := sl.newParts()
 	parts.Maker(func(p *tree.Plan) {
 		// The tiles are updated for the children, which are made after the
