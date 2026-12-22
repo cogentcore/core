@@ -15,3 +15,11 @@ import "os/exec"
 // from a terminal, shares it with its commands, which is unchanged. It only
 // does something on Windows.
 func HideConsole(cmd *exec.Cmd) {}
+
+// CloseOwnConsole closes the console window of this process if it is the
+// only process in it: the one that Windows opens for a program that is not
+// built with -H windowsgui, as with a plain go install, when it is started
+// from the Start menu, the taskbar, or Explorer. GUI apps call this when
+// they start. It returns whether it closed the console, and only does
+// something on Windows.
+func CloseOwnConsole() bool { return false }

@@ -20,6 +20,7 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"cogentcore.org/core/base/exec"
 	"cogentcore.org/core/gpu"
 	"cogentcore.org/core/gpu/gpudraw"
 	"cogentcore.org/core/gpu/wgpuglfw"
@@ -92,6 +93,7 @@ func (a *App) initGUI() {
 		if !onMainThread() {
 			panic("system/driver/desktop: the GUI must first be used on the main goroutine, as for the first window or screen information, before the main loop runs")
 		}
+		exec.CloseOwnConsole() // (of an app built without windowsgui)
 		a.guiInitializing.Store(true)
 		defer a.guiInitializing.Store(false)
 		a.InitGPU()
