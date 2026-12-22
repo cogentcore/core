@@ -49,9 +49,38 @@ func TestWorkingDir(t *testing.T) {
 	require.NoError(t, chdirSaved(saved))
 	assert.Equal(t, proj, getwd(), "restored")
 
+	require.NoError(t, os.Chdir(start)) // (Windows does not remove the current directory)
 	require.NoError(t, os.RemoveAll(proj))
 	require.NoError(t, chdirSaved(saved))
 	home, _ := os.UserHomeDir()
 	home, _ = filepath.EvalSymlinks(home)
 	assert.Equal(t, home, getwd(), "the home directory, when it is gone")
+}
+
+// TestIsLauncherDir tests that the working directory is only taken as that
+// of a desktop launcher in the directories that they use.
+func TestIsLauncherDir(t *testing.T) {
+	skipOnWeb(t, "uses temporary directories of the operating system")
+	tmp := t.TempDir()
+	mk := func(elems ...string) string {
+		dir := filepath.Join(append([]string{tmp}, elems...)...)
+		require.NoError(t, os.MkdirAll(dir, 0755))
+		return dir
+	}
+	home, src := mk("home"), mk("home", "src", "video")
+	bin, bundle := mk("home", "go", "bin"), mk("Video.app", "Contents", "MacOS")
+	win, prog := mk("Windows", "System32"), mk("Program Files", "Video")
+	t.Setenv("SystemRoot", filepath.Dir(win))
+	t.Setenv("ProgramFiles", filepath.Dir(prog))
+	t.Setenv("ProgramFiles(x86)", "")
+	exe := filepath.Join(bin, "video")
+
+	root := filepath.VolumeName(tmp) + string(filepath.Separator)
+	for _, dir := range []string{root, home, bin, bundle, win, prog} {
+		assert.True(t, isLauncherDir(dir, exe, home), dir)
+	}
+	assert.False(t, isLauncherDir(src, exe, home), "a command run in another directory")
+	assert.False(t, isLauncherDir(src, filepath.Join(src, "video"), home), "core run")
+	assert.False(t, isLauncherDir(bin, filepath.Join(src, "video"), home), "a bin directory of another executable")
+	assert.False(t, isLauncherDir(mk("Program Files 2"), exe, home))
 }
