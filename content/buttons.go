@@ -72,15 +72,22 @@ func (ct *Content) MakeToolbar(p *tree.Plan) {
 		})
 	}
 	tree.Add(p, func(w *core.Button) {
-		find := keymap.Find.Chord().Label()
-		w.SetText("Search").SetIcon(icons.Search).SetKey(keymap.Menu).
-			SetTooltip("Search for pages by name (use " + find + " or context menu to search within current page)")
+		w.SetText("Page search").SetIcon(icons.Search).SetKey(keymap.Menu).
+			SetTooltip("Search for pages by name (use Find to search the text of all of the pages)")
 		w.Styler(func(s *styles.Style) {
 			s.Background = colors.Scheme.SurfaceVariant
 			s.Padding.Right.Em(5)
 		})
 		w.OnClick(func(e events.Event) {
 			ct.Scene.MenuSearchDialog("Page search", "Search "+core.TheApp.Name())
+		})
+	})
+	tree.Add(p, func(w *core.Button) {
+		w.SetText("Find").SetIcon(icons.FindInPage).SetKey(keymap.Find).
+			SetTooltip("Find text in all of the pages")
+		w.OnClick(func(e events.Event) {
+			e.SetHandled()
+			ct.OpenFind()
 		})
 	})
 }
@@ -96,10 +103,11 @@ func (ct *Content) MakeToolbarPDF(p *tree.Plan) {
 }
 
 // MakeToolbarSearch adds a within-page search button to the toolbar.
-// This is optional.
+// This is optional: the Find button of [Content.MakeToolbar] finds text in
+// all of the pages, highlighting it in the page that is opened.
 func (ct *Content) MakeToolbarSearch(p *tree.Plan) {
 	tree.Add(p, func(w *core.Button) {
-		w.SetText("Search").SetIcon(icons.Search).SetKey(keymap.Find).
+		w.SetText("Search in page").SetIcon(icons.Search).
 			SetTooltip("Search within content of current page")
 		w.Styler(func(s *styles.Style) {
 			s.Background = colors.Scheme.SurfaceVariant

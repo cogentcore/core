@@ -4,6 +4,8 @@
 
 package bcontent
 
+import "cogentcore.org/core/content/pagesearch"
+
 // Site contains the data printed in JSON by a content app run with
 // the -generatehtml argument, which is then used by the core build tool
 // to make the website for the content, consisting of static HTML pages
@@ -19,6 +21,10 @@ type Site struct {
 	// Categories are the page categories, in the order they are displayed
 	// in the categories tree (most pages first, with "Other" last).
 	Categories []*Category
+
+	// Search is the full-text search index of the pages, which is loaded
+	// when the search is first used.
+	Search *pagesearch.Index `json:",omitempty"`
 
 	// CSS is additional CSS needed for the pre-rendered HTML,
 	// such as the styles for code syntax highlighting.

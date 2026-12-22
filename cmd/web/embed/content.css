@@ -473,11 +473,28 @@ a {
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 40px;
-  padding: 0 12px;
-  border-radius: 9999px;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 6px 12px;
+  border-radius: 12px;
   color: var(--on-surface);
   text-decoration: none;
+}
+
+.cc-result-icon {
+  display: flex;
+}
+
+.cc-result-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cc-snippet {
+  font-size: 0.8em;
+  color: var(--on-surface-variant);
 }
 
 .cc-result svg {

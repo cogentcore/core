@@ -1800,8 +1800,12 @@ func (em *Events) managerKeyChordEvents(e events.Event) {
 			e.SetHandled()
 		}
 	case keymap.Find:
-		Search(sc, LastSearch, LastUseCase)
-		e.SetHandled()
+		// a button with this key, as for the find of an app in its toolbar,
+		// takes the place of the default search
+		if !em.triggerShortcut(cs, e) {
+			Search(sc, LastSearch, LastUseCase)
+			e.SetHandled()
+		}
 	case keymap.ContextMenu:
 		// at the widget: the key event has no position (see [Widget.ContextMenuPos])
 		if !tree.IsNil(em.focus) {

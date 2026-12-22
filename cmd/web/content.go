@@ -25,6 +25,7 @@ import (
 	"cogentcore.org/core/base/iox/jsonx"
 	"cogentcore.org/core/cmd/config"
 	"cogentcore.org/core/content/bcontent"
+	"cogentcore.org/core/content/pagesearch"
 	strip "github.com/grokify/html-strip-tags-go"
 )
 
@@ -152,6 +153,22 @@ func makeContentSite(c *config.Config, site *bcontent.Site, wasm bool, indexPage
 	err = os.WriteFile(filepath.Join(odir, "nav.js"), nav, 0666)
 	if err != nil {
 		return err
+	}
+
+	// The search is only loaded when it is first used, by content.js and the app.
+	err = os.WriteFile(filepath.Join(odir, "search.js"), []byte(searchJS), 0666)
+	if err != nil {
+		return err
+	}
+	if site.Search != nil { // (not with an older version of content)
+		b, err := json.Marshal(site.Search)
+		if err != nil {
+			return err
+		}
+		err = os.WriteFile(filepath.Join(odir, pagesearch.Filename), b, 0666)
+		if err != nil {
+			return err
+		}
 	}
 
 	// The content files that a js app loads as external embedded files are

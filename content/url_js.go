@@ -14,6 +14,7 @@ import (
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/base/strcase"
 	"cogentcore.org/core/content/bcontent"
+	"cogentcore.org/core/content/pagesearch"
 )
 
 var (
@@ -91,6 +92,19 @@ func (ct *Content) pageURL(pg *bcontent.Page, heading string) (current, nw *url.
 	cur.Fragment = heading
 	nw = base.ResolveReference(cur)
 	return
+}
+
+// searchIndexURL returns the URL of the search index of the website (see
+// [pagesearch.Filename]), or "" if the content is not that of the website.
+func (ct *Content) searchIndexURL() string {
+	if ct.noWebURL || firstContent != ct {
+		return ""
+	}
+	_, base, err := getURL()
+	if errors.Log(err) != nil {
+		return ""
+	}
+	return base.JoinPath(pagesearch.Filename).String()
 }
 
 // handleWebPopState adds a JS event listener to handle user navigation in the browser.

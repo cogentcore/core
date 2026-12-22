@@ -2,8 +2,8 @@
 // content websites, using Vue.js. The website is either the preview shown
 // while the app is loading, or a freestanding website without the
 // app (core build js -htmlonly).
-// It replicates the table of contents and categories trees and the page
-// search of the content package. The site navigation data is in
+// It replicates the table of contents and categories trees of the content
+// package, and has its page search and its find in all pages in one search. The site navigation data is in
 // window.ccSite (from nav.js), and the current page data is in window.ccPage.
 // Without JavaScript, the static navigation links in the page are used instead.
 
@@ -18,6 +18,7 @@
     down: "M480-344 240-584l43-43 197 197 197-197 43 43-240 240Z",
     right: "M530-481 332-679l43-43 241 241-241 241-43-43 198-198Z",
     search: "M796-121 533-384q-30 26-69.959 40.5T378-329q-108.162 0-183.081-75Q120-479 120-585t75-181q75-75 181.5-75t181 75Q632-691 632-584.85 632-542 618-502q-14 40-42 75l264 262-44 44ZM377-389q81.25 0 138.125-57.5T572-585q0-81-56.875-138.5T377-781q-82.083 0-139.542 57.5Q180-666 180-585t57.458 138.5Q294.917-389 377-389Z",
+    tag: "m262-160 45-180H140l15-60h167l40-160H195l15-60h167l45-180h60l-45 180h160l45-180h60l-45 180h167l-15 60H642l-40 160h167l-15 60H587l-45 180h-60l45-180H367l-45 180h-60Zm120-240h160l40-160H422l-40 160Z",
     article: "M277-279h275v-60H277v60Zm0-171h406v-60H277v60Zm0-171h406v-60H277v60Zm-97 501q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm0-60h600v-600H180v600Zm0-600v600-600Z",
   };
   const icon = (name) => `<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="${iconPaths[name]}"/></svg>`;
@@ -291,19 +292,64 @@
 
   ////////  Search
 
+  // loadSearch returns a promise of the function that searches the text of the
+  // pages (see search.js), loading it and the search index the first time, or
+  // of null if they can not be loaded, as with a file: URL.
+  let searchLoaded = null;
+
+  function loadSearch() {
+    searchLoaded ||= Promise.all([
+      fetch(base + "search.json").then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.statusText)))),
+      new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = base + "search.js";
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("could not load search.js"));
+        document.head.append(script);
+      }),
+    ]).then(([index]) => (query) => window.ccSearch.search(index, query, 20)).catch((e) => {
+      console.error("error loading the search index:", e);
+      return null;
+    });
+    return searchLoaded;
+  }
+
   function mountSearch() {
     Vue.createApp({
       data() {
-        return { visible: false, query: "", index: 0, siteName: site.Name };
+        return { visible: false, query: "", index: 0, siteName: site.Name, loading: true, searchText: null };
       },
       computed: {
+        // results are the pages by name, as many as fit with a search, and
+        // the sections of pages with the text of the search.
         results() {
           const q = this.query.trim().toLowerCase();
-          const pages = (site.Pages || []).filter((p) => p.Name.toLowerCase().includes(q));
+          let pages = (site.Pages || []).filter((p) => p.Name.toLowerCase().includes(q));
+          const text = q && this.searchText ? this.searchText(this.query.trimStart()) : [];
           if (q) { // prefix matches first
             pages.sort((a, b) => b.Name.toLowerCase().startsWith(q) - a.Name.toLowerCase().startsWith(q));
           }
-          return pages;
+          if (text.length > 0) {
+            pages = pages.slice(0, 5);
+          }
+          const res = pages.map((p) => {
+            const start = text.find((r) => r.page.URL === p.URL && !r.section.Heading);
+            return { key: p.URL, icon: "article", title: p.Name, href: pageHref(p.URL), snippet: start && start.snippet };
+          });
+          for (const r of text) {
+            const heading = r.section.Heading;
+            if (!heading && pages.some((p) => p.URL === r.page.URL)) {
+              continue;
+            }
+            res.push({
+              key: r.page.URL + "#" + (r.section.ID || heading || ""),
+              icon: heading ? "tag" : "article",
+              title: r.page.Name + (heading ? " › " + heading : ""),
+              href: pageHref(r.page.URL) + (heading ? "#" + encodeURIComponent(r.section.ID || heading) : ""),
+              snippet: r.snippet,
+            });
+          }
+          return res;
         },
       },
       watch: {
@@ -322,10 +368,14 @@
         });
       },
       methods: {
-        href: pageHref,
+        svg: icon,
         show() {
           this.visible = true;
           this.query = "";
+          loadSearch().then((search) => {
+            this.loading = false;
+            this.searchText = search && Vue.markRaw(search);
+          });
           this.$nextTick(() => this.$refs.input.focus());
         },
         hide() {
@@ -344,7 +394,8 @@
             this.index = (this.index - 1 + n) % n;
             this.scrollToIndex();
           } else if (e.key === "Enter" && n) {
-            location.href = pageHref(this.results[this.index].URL);
+            this.hide(); // the link can be to a heading of this page
+            location.href = this.results[this.index].href;
           }
         },
         scrollToIndex() {
@@ -357,20 +408,23 @@
         },
       },
       template: `
-        <button type="button" class="cc-search-button" title="Search for pages by name (/)" @click="show">
-          ${icon("search")}<span>Search</span>
+        <button type="button" class="cc-search-button" title="Search for pages by their names and text (/)" @click="show">
+          ${icon("search")}<span>Page search</span>
         </button>
         <teleport to=".cc-site">
           <div v-if="visible" class="cc-scrim" @mousedown.self="hide">
             <div class="cc-dialog" role="dialog" aria-modal="true" aria-label="Page search">
               <input ref="input" v-model="query" type="search" :placeholder="'Search ' + siteName"
-                  aria-label="Search for pages by name" @keydown="key">
+                  aria-label="Search for pages" @keydown="key">
               <div class="cc-results" role="listbox">
-                <a v-for="(r, i) in results" :key="r.URL" class="cc-result" :class="{'cc-selected': i === index}"
-                    :href="href(r.URL)" role="option" :aria-selected="String(i === index)" @mousemove="index = i">
-                  ${icon("article")}<span>{{ r.Name }}</span>
+                <a v-for="(r, i) in results" :key="r.key" class="cc-result" :class="{'cc-selected': i === index}"
+                    :href="r.href" role="option" :aria-selected="String(i === index)" @mousemove="index = i" @click="hide">
+                  <span class="cc-result-icon" v-html="svg(r.icon)"></span>
+                  <span class="cc-result-text"><span>{{ r.title }}</span>
+                    <span v-if="r.snippet" class="cc-snippet" v-html="r.snippet"></span></span>
                 </a>
-                <div v-if="results.length === 0" class="cc-no-results">No pages found</div>
+                <div v-if="loading && query.trim()" class="cc-no-results">Loading the text of the pages…</div>
+                <div v-else-if="results.length === 0" class="cc-no-results">No pages found</div>
               </div>
             </div>
           </div>
