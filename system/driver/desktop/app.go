@@ -243,6 +243,9 @@ func (a *App) NewWindow(opts *system.NewWindowOptions) (system.Window, error) {
 	w.Glw.SetPosCallback(w.Moved)
 	w.Glw.SetSizeCallback(w.WinResized)
 	w.Glw.SetFramebufferSizeCallback(w.FbResized)
+	if isWayland() {
+		w.Glw.SetContentScaleCallback(w.contentScaleChanged)
+	}
 	w.Glw.SetCloseCallback(w.OnCloseReq)
 	// w.Glw.SetRefreshCallback(w.refresh)
 	w.Glw.SetFocusCallback(w.Focused)

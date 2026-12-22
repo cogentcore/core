@@ -13,6 +13,7 @@ import (
 	"image"
 	"log"
 	"math"
+	"sync/atomic"
 
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/events"
@@ -54,6 +55,10 @@ type Window struct {
 	// transparent is whether the surface of the window is transparent, for
 	// its rounded corners (see [Window.updateCorners]).
 	transparent bool
+
+	// contentScale has the bits of a float32 of the scale of the window on
+	// Wayland, or 0 if it is not known yet (see [Window.contentScaleChanged]).
+	contentScale atomic.Uint32
 }
 
 func (w *Window) IsVisible() bool {
@@ -104,11 +109,8 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 		glfw.WindowHintString(glfw.X11InstanceName, system.AppID)
 	}
 	// todo: glfw.Floating for always-on-top -- could set for modal
-	sz := opts.Size
-	if TheApp.Platform() == system.MacOS {
-		// on macOS, the size we pass to glfw must be in window manager units
-		sz = sc.WindowSizeFromPixels(opts.Size)
-	}
+	// the size we pass to glfw must be in window manager units
+	sz := sc.WindowSizeFromPixels(opts.Size)
 	fullscreen := opts.Flags.HasFlag(system.Fullscreen)
 	// on macOS, the window goes into the fullscreen of the system once it
 	// is made (see [Window.setNativeFullscreen])
@@ -205,6 +207,7 @@ func (w *Window) Screen() *system.Screen {
 	// 	log.Printf("ScreenDebug: desktop.Window.GetScreenOverlap: %v: got screen: %v\n", w.Nm, sc.Name)
 	// }
 setScreen:
+	sc = w.scaledScreen(sc)
 	w.Mu.Lock()
 	defer w.Mu.Unlock()
 	w.ScreenWindow = sc.Name
@@ -595,12 +598,8 @@ func (w *Window) SetMousePos(x, y float64) {
 	}
 	w.Mu.Lock()
 	defer w.Mu.Unlock()
-	if TheApp.Platform() == system.MacOS {
-		dpr := float64(w.pixelRatio())
-		w.Glw.SetCursorPos(x/dpr, y/dpr)
-	} else {
-		w.Glw.SetCursorPos(x, y)
-	}
+	r := float64(w.windowPixelRatio())
+	w.Glw.SetCursorPos(x/r, y/r)
 }
 
 func (w *Window) SetCursorEnabled(enabled, raw bool) {
@@ -822,4 +821,14 @@ func (w *Window) Iconify(gw *glfw.Window, iconified bool) {
 func (w *Window) pixelRatio() float32 {
 	_, dpr := w.ScaleDPI()
 	return dpr
+}
+
+// windowPixelRatio returns the number of pixels in a unit of the window
+// manager for the window, in which glfw gives the positions of the mouse
+// (see [system.Screen.WindowScale]).
+func (w *Window) windowPixelRatio() float32 {
+	if r := windowScale(w.pixelRatio()); r > 0 {
+		return r
+	}
+	return 1
 }

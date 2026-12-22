@@ -145,6 +145,8 @@ func (a *App) screensEqual(old []system.Screen) bool {
 
 // GetScreens gets the current screens from glfw, on the main thread.
 func (a *App) GetScreens() {
+	probeWaylandScales()
+
 	a.Mu.Lock()
 	defer a.Mu.Unlock()
 
@@ -252,6 +254,13 @@ func (a *App) GetScreens() {
 		sc.DevicePixelRatio = cscx
 		sc.WindowScale = windowScale(cscx)
 		sc.PixelSize = sc.WindowSizeToPixels(image.Point{vm.Width, vm.Height})
+		if isWayland() { // the video mode is in pixels
+			sc.PixelSize = image.Point{vm.Width, vm.Height}
+			if s, ok := waylandScales[cscx]; ok {
+				cscx = s
+			}
+			setScreenScale(sc, cscx)
+		}
 		depth := vm.RedBits + vm.GreenBits + vm.BlueBits
 		sc.Depth = depth
 		sc.PhysicalSize = image.Point{pw, ph}
@@ -298,7 +307,7 @@ func (a *App) GetScreens() {
 // content scale of a monitor: glfw sizes and positions are in points on
 // macOS and Wayland, and in pixels on Windows and X11 (#1458).
 func windowScale(contentScale float32) float32 {
-	if TheApp.Platform() == system.MacOS || glfw.GetPlatform() == glfw.PlatformWayland {
+	if TheApp.Platform() == system.MacOS || isWayland() {
 		return contentScale
 	}
 	return 1
