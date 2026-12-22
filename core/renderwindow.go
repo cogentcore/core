@@ -622,6 +622,9 @@ func (w *renderWindow) handleWindowEvents(e events.Event) {
 		e.SetHandled()
 		w.resized()
 		w.redrawAll()
+		if !w.screenKnown { // the screen that it opens on
+			w.checkScreen()
+		}
 
 	case events.Window:
 		ev := e.(*events.WindowEvent)
@@ -710,7 +713,10 @@ func (w *renderWindow) handleWindowEvents(e events.Event) {
 					}
 					UpdateAll()
 				}
-				w.checkScreen() // (as when the screen it was on is disconnected)
+				// Only this window gets the event, for all of them (as when
+				// the screen that they were on is disconnected).
+				theWindowGeometrySaver.screensChanged()
+				runInEachWindow(func(w *renderWindow, rc *renderContext) { w.checkScreen() })
 				if system.ScreenDebug {
 					go func() { // (it locks each of the windows)
 						theWindowGeometrySaver.logScreenUpdate("ScreenUpdate")
