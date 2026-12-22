@@ -119,23 +119,27 @@ func (tb *Toolbar) SizeDown(iter int) bool {
 	return redo
 }
 
+// SizeFromChildren presents the minimum size of the toolbar along its
+// direction to its parent, that of its overflow button, as the items that do
+// not fit go to the overflow menu. It then grows from that into the space that
+// its parent has for it, among its other children, as any other widget.
 func (tb *Toolbar) SizeFromChildren(iter int, pass LayoutPasses) math32.Vector2 {
 	csz := tb.Frame.SizeFromChildren(iter, pass)
-	if pass == SizeUpPass || (pass == SizeDownPass && iter == 0) {
-		dim := tb.Styles.Direction.Dim()
-		ovsz := tb.Styles.UnitContext.FontEm * 2
-		if tb.overflowButton != nil {
-			ovsz = tb.overflowButton.Geom.Size.Actual.Total.Dim(dim)
-		}
-		csz.SetDim(dim, ovsz) // present the minimum size initially
+	if pass == SizeFinalPass || (tb.Styles.Wrap && pass == SizeDownPass && iter > 0) {
 		return csz
 	}
+	dim := tb.Styles.Direction.Dim()
+	ovsz := tb.Styles.UnitContext.FontEm * 2
+	if tb.overflowButton != nil {
+		ovsz = tb.overflowButton.Geom.Size.Actual.Total.Dim(dim)
+	}
+	csz.SetDim(dim, ovsz)
 	return csz
 }
 
 // SizeDownSetAllocs grows the items that grow from the size of the items
 // before they grow, when they fit at that size, not from the size of the
-// overflow button that [Toolbar.SizeFromChildren] presents at first, nor
+// overflow button that [Toolbar.SizeFromChildren] presents, nor
 // from the sizes that they grew to in an earlier iteration (with items
 // that have since been moved to the overflow menu), so that they take only
 // the space that is left, as a [Stretch] before items at the right end.
@@ -206,36 +210,6 @@ func (tb *Toolbar) allItemsToChildren() {
 	}
 }
 
-// parentSize returns the size available for the content of the toolbar
-// along its direction: that of the content of its parent, limited by the
-// Max size of the toolbar, if it has one (s.Max.X.Em(10)).
-func (tb *Toolbar) parentSize() float32 {
-	ma := tb.Styles.Direction.Dim()
-	pw := tb.parentWidget()
-	psz := pw.Geom.Size.Alloc.Content.Sub(tb.Geom.Size.Space)
-	avail := psz.Dim(ma)
-	// in a row (or column) with other widgets, as with the window buttons
-	// in the top bar of a borderless window, they and the gaps between
-	// them take their space
-	if pf := AsFrame(pw.This); pf != nil && pf.Styles.Display == styles.Flex && pf.Styles.Direction.Dim() == ma && !pf.Styles.Wrap {
-		pf.ForWidgetChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-			if cwb.This == tb.This || cwb.displayNone || !cwb.IsDisplayable() {
-				return tree.Continue
-			}
-			sz := cwb.Geom.Size.Actual.Total.Dim(ma)
-			if cwb.Styles.Grow.Dim(ma) > 0 { // only its size before growing
-				sz = min(sz, cwb.Geom.Size.preferred.Dim(ma))
-			}
-			avail -= sz + pf.layout.Gap.Dim(ma)
-			return tree.Continue
-		})
-	}
-	if mx := tb.Geom.Size.Max.Dim(ma); mx > 0 {
-		avail = min(avail, mx)
-	}
-	return avail
-}
-
 func (tb *Toolbar) getOverflowButton() {
 	tb.overflowButton = nil
 	li := tb.Children[tb.NumChildren()-1]
@@ -247,23 +221,21 @@ func (tb *Toolbar) getOverflowButton() {
 	}
 }
 
-// moveToOverflow moves overflow out of children to the OverflowItems list,
-// returning whether it moved any.
+// moveToOverflow moves the items that do not fit in the space that the
+// layout has allocated to the toolbar to the overflowItems list, returning
+// whether it moved any.
 func (tb *Toolbar) moveToOverflow() bool {
 	if !tb.HasChildren() {
 		return false
 	}
 	ma := tb.Styles.Direction.Dim()
-	avail := tb.parentSize()
 	tb.getOverflowButton()
 	if tb.overflowButton == nil {
 		return false
 	}
 	ovsz := tb.overflowButton.Geom.Size.Actual.Total.Dim(ma)
-	avsz := avail - ovsz
-	sz := &tb.Geom.Size
-	sz.Alloc.Total.SetDim(ma, avail)
-	sz.SetContentFromTotal(&sz.Alloc)
+	avsz := tb.Geom.Size.Alloc.Content.Dim(ma) - ovsz
+	gap := tb.layout.Gap.Dim(ma)
 	n := len(tb.Children)
 	pn := len(tb.allItemsPlan.Children)
 	ovidx := n - 1
@@ -279,7 +251,7 @@ func (tb *Toolbar) moveToOverflow() bool {
 			// nothing for a [Stretch] with no minimum size
 			ksz = min(ksz, cwb.Geom.Size.preferred.Dim(ma))
 		}
-		szsum += ksz
+		szsum += ksz + gap
 		if szsum > avsz {
 			if !hasOv {
 				ovidx = i

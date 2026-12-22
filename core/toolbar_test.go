@@ -530,6 +530,65 @@ func TestToolbarOverflowSiblings(t *testing.T) {
 	}
 }
 
+// TestToolbarOverflowLayouts tests that toolbars get their size from the
+// layout of their parent, whatever it is, and stay within it: in a row with
+// another widget that grows, with another toolbar, and in a grid.
+func TestToolbarOverflowLayouts(t *testing.T) {
+	toolbar := func(row *Frame) {
+		NewToolbar(row).Maker(func(p *tree.Plan) {
+			for i := range 10 {
+				tree.AddAt(p, "button-"+strconv.Itoa(i), func(w *Button) {
+					w.SetText("Button " + strconv.Itoa(i))
+				})
+			}
+		})
+	}
+	box := func(row *Frame, grow float32) {
+		NewFrame(row).Styler(func(s *styles.Style) {
+			s.Min.Set(units.Dp(80), units.Dp(20))
+			s.Grow.Set(grow, 0)
+		})
+	}
+	layouts := map[string]func(row *Frame){
+		"grows":    func(row *Frame) { box(row, 1); toolbar(row) },
+		"toolbars": func(row *Frame) { toolbar(row); toolbar(row) },
+		"grid": func(row *Frame) {
+			row.Styler(func(s *styles.Style) {
+				s.Display = styles.Grid
+				s.Columns = 2
+			})
+			box(row, 0)
+			toolbar(row)
+		},
+	}
+	for name, layout := range layouts {
+		b := NewBody()
+		b.Styler(func(s *styles.Style) {
+			s.Min.X.Dp(500)
+			s.Max.X.Dp(500)
+		})
+		row := NewFrame(b)
+		row.Styler(func(s *styles.Style) { s.Grow.Set(1, 0) })
+		layout(row)
+		RenderImage(b, func() {
+			b.AsyncLock()
+			defer b.AsyncUnlock()
+			end := row.Geom.ContentBBox.Min.X
+			row.ForWidgetChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
+				tot := cwb.Geom.totalRect() // (the bounding box is clipped)
+				assert.GreaterOrEqual(t, tot.Min.X, end, "%s: after the last one", name)
+				end = tot.Max.X
+				if tb, ok := cw.(*Toolbar); ok {
+					assertOverflowShown(t, tb, name)
+				}
+				return tree.Continue
+			})
+			// (equal shares are each rounded)
+			assert.LessOrEqual(t, end, row.Geom.ContentBBox.Max.X+1, "%s: within the parent", name)
+		})
+	}
+}
+
 // assertSiblings asserts that the toolbar in the given row has overflow
 // items and that it and the last widget of the row are within the row.
 func assertSiblings(t *testing.T, row *Frame, tb *Toolbar, before bool) {
