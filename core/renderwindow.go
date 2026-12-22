@@ -503,12 +503,14 @@ func (w *renderWindow) closed() {
 	}
 }
 
-// isClosed reports if the window has been closed
+// isClosed reports if the window has been closed.
+// It must be called with the [renderContext] locked.
 func (w *renderWindow) isClosed() bool {
 	return w.SystemWindow.IsClosed() || w.mains.stack.Len() == 0
 }
 
 // isVisible is the main visibility check; don't do any window updates if not visible!
+// It must be called with the [renderContext] locked.
 func (w *renderWindow) isVisible() bool {
 	if w == nil || w.SystemWindow == nil || w.isClosed() || w.flags.HasFlag(winClosing) || !w.SystemWindow.IsVisible() {
 		return false
@@ -879,17 +881,18 @@ func (w *renderWindow) renderWindow() {
 	// at once (taking minutes, for an app updated for hours while hidden).
 	// The updates stay pending (in the flags of the scenes and widgets)
 	// until it is shown again.
+	rc := w.renderContext()
+	rc.Lock() // (also for isVisible, which reads the stages)
 	if !w.isVisible() || w.SystemWindow.Is(system.Minimized) {
 		if DebugSettings.WindowRenderTrace {
 			log.Printf("RenderWindow: skipping update on inactive / minimized window: %v\n", w.name)
 		}
 		// it is woken by the events of being shown again
 		w.goIdle()
+		rc.Unlock() // (keeping its rebuild and restyle until then)
 		return
 	}
 
-	rc := w.renderContext()
-	rc.Lock()
 	defer func() {
 		rc.rebuild = false
 		rc.restyle = false

@@ -492,7 +492,7 @@ func (ws *windowGeometrySaver) restoreWindows() {
 	taken := map[place]bool{}
 	for _, w := range AllRenderWindows.windows() {
 		sw := w.SystemWindow
-		if w.isClosed() || sw.Is(system.Fullscreen) {
+		if sw.IsClosed() || sw.Is(system.Fullscreen) {
 			continue
 		}
 		wg, sc := ws.get(w.title, "")
