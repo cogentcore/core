@@ -14,6 +14,7 @@ import (
 	"log"
 	"math"
 	"sync/atomic"
+	"time"
 
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/events"
@@ -52,6 +53,15 @@ type Window struct {
 	restorePos    image.Point
 	restoreSize   image.Point
 
+	// openSize is the size in window manager units that a window that was
+	// opened maximized on Wayland gets when it is first restored, or 0
+	// (see [Window.restoreOpenSize]). It is only used on the main thread.
+	openSize image.Point
+
+	// openLimited is whether the size of the window is fixed while it
+	// opens (see [Window.limitOpenSize]). It is only used on the main thread.
+	openLimited bool
+
 	// transparent is whether the surface of the window is transparent, for
 	// its rounded corners (see [Window.updateCorners]).
 	transparent bool
@@ -89,6 +99,8 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 	// glfw.WindowHint(glfw.Samples, 0) // don't do multisampling for main window -- only in sub-render
 	if opts.Flags.HasFlag(system.Maximized) {
 		glfw.WindowHint(glfw.Maximized, glfw.True)
+	} else {
+		glfw.WindowHint(glfw.Maximized, glfw.False) // the hints are kept for the next window
 	}
 	if opts.Flags.HasFlag(system.Borderless) && !borderlessDecorated {
 		glfw.WindowHint(glfw.Decorated, glfw.False)
@@ -139,19 +151,83 @@ func (w *Window) newGlfwWindow(opts *system.NewWindowOptions, sc *system.Screen)
 		glw.SetIcon(opts.Icon)
 		setAppIcon(opts.Icon)
 	}
-	if opts.Flags.HasFlag(system.Borderless) && glfw.GetPlatform() == glfw.PlatformWayland {
-		// the compositor resizes the window (see [Window.StartResize])
-		glw.SetSizeLimits(borderlessMinSize, borderlessMinSize, glfw.DontCare, glfw.DontCare)
-		// the compositor does not draw a shadow; it is fine if it is not supported
-		glw.SetShadow(true)
-	}
 	w.Glw = glw
+	if isWayland() {
+		if opts.Flags.HasFlag(system.Borderless) {
+			// the compositor does not draw a shadow; it is fine if it is not supported
+			glw.SetShadow(true)
+		}
+		w.setSizeLimits()
+		switch {
+		case fullscreen || opts.Flags.HasFlag(system.FixedSize):
+		case opts.Flags.HasFlag(system.Maximized):
+			w.openSize = sz
+		default:
+			w.limitOpenSize(sz)
+		}
+	}
 	w.initDrag()
 	w.initIME()
 	if nativeFullscreen {
 		w.setNativeFullscreen(true)
 	}
 	return nil
+}
+
+// setSizeLimits sets the limits of the size of the window on Wayland, on
+// the main thread.
+func (w *Window) setSizeLimits() {
+	if w.Is(system.Borderless) {
+		// the compositor resizes the window (see [Window.StartResize])
+		w.Glw.SetSizeLimits(borderlessMinSize, borderlessMinSize, glfw.DontCare, glfw.DontCare)
+	} else {
+		w.Glw.SetSizeLimits(glfw.DontCare, glfw.DontCare, glfw.DontCare, glfw.DontCare)
+	}
+}
+
+// openLimitDelay is the longest time that the size of a window is fixed
+// while it opens (see [Window.limitOpenSize]).
+const openLimitDelay = 2 * time.Second
+
+// limitOpenSize fixes the size of a new window on Wayland to the given one,
+// on the main thread, until the window has the focus, or for
+// [openLimitDelay] if it does not get it. GNOME maximizes a window that
+// covers most of the screen when it first appears, but not one of a
+// fixed size, so that the window has the size that it was given, as that
+// of the last time.
+func (w *Window) limitOpenSize(sz image.Point) {
+	w.openLimited = true
+	w.Glw.SetSizeLimits(sz.X, sz.Y, sz.X, sz.Y)
+	time.AfterFunc(openLimitDelay, func() {
+		if !w.IsClosed() {
+			w.App.RunOnMain(w.endOpenLimit)
+		}
+	})
+}
+
+// endOpenLimit ends [Window.limitOpenSize], on the main thread.
+func (w *Window) endOpenLimit() {
+	if w.Glw == nil || !w.openLimited {
+		return
+	}
+	w.openLimited = false
+	w.setSizeLimits()
+}
+
+// restoreOpenSize sets the size of a window that was opened maximized on
+// Wayland when it is first restored, on the main thread: the compositor does
+// not know the size from before that, and makes one up.
+func (w *Window) restoreOpenSize() {
+	if w.openSize == (image.Point{}) || w.Glw.GetAttrib(glfw.Maximized) == glfw.True {
+		return
+	}
+	sz := w.openSize
+	w.openSize = image.Point{}
+	max := w.WinSize() // (still that of the maximized window)
+	if sz.X >= max.X && sz.Y >= max.Y {
+		return // it would still fill the screen
+	}
+	w.Glw.SetSize(sz.X, sz.Y)
 }
 
 // Screen gets the screen of the window, computing various window parameters.
@@ -477,6 +553,11 @@ func (w *Window) Raise() {
 		case w.hidden:
 			// it is only drawn once it is shown (see [Window.Hide])
 			w.hidden = false
+			if isWayland() && !w.Is(system.FixedSize) && !w.Is(system.Fullscreen) && w.Glw.GetAttrib(glfw.Maximized) != glfw.True {
+				// it is a new window for the compositor
+				wd, ht := w.Glw.GetSize()
+				w.limitOpenSize(image.Pt(wd, ht))
+			}
 			w.Glw.Show()
 			w.Flgs.SetFlag(false, system.Minimized)
 			w.Glw.Focus()
@@ -643,6 +724,7 @@ func (w *Window) Moved(gw *glfw.Window, x, y int) {
 }
 
 func (w *Window) WinResized(gw *glfw.Window, width, height int) {
+	w.restoreOpenSize()
 	go func() {
 		// w.app.GetScreens()  // this can crash here on win disconnect..
 		if ScreenDebug {
@@ -805,6 +887,9 @@ func (w *Window) OnCloseReq(gw *glfw.Window) {
 
 func (w *Window) Focused(gw *glfw.Window, focused bool) {
 	w.imeFocus(focused)
+	if focused {
+		w.endOpenLimit()
+	}
 	// w.Flgs.SetFlag(focused, system.Focused)
 	if focused {
 		w.Event.Window(events.WinFocus)

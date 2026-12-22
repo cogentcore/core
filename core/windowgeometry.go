@@ -177,8 +177,7 @@ func (ws *windowGeometrySaver) record(win *renderWindow) {
 	wgr.Size = wsz
 
 	wgs := ws.current(cfg, winName)
-	wgs.Screens[sc.Name] = wgr
-	wgs.Last = sc.Name
+	wgs.set(sc.Name, wgr)
 	ws.setCache(cfg, winName, wgs)
 
 	if DebugSettings.WindowGeometryTrace {
@@ -401,6 +400,17 @@ type windowGeometries struct {
 	Dialog bool `json:",omitempty"`
 }
 
+// set sets the geometry for the given screen, which is then the last one.
+// That of a maximized window keeps the previous position and size, as those
+// to restore it to from being maximized.
+func (wgs *windowGeometries) set(screenName string, wgr windowGeometry) {
+	if last, ok := wgs.Screens[screenName]; ok && wgr.Max {
+		wgr.Pos, wgr.Size = last.Pos, last.Size
+	}
+	wgs.Screens[screenName] = wgr
+	wgs.Last = screenName
+}
+
 // getForScreen returns saved geometry for an active (connected) Screen,
 // searching in order of: last screen saved, given screen name, and then
 // going through the list of available screens in order.
@@ -436,7 +446,10 @@ type windowGeometry struct {
 	DPR  float32 // Device Pixel Ratio
 	Size image.Point
 	Pos  image.Point
-	Max  bool // Maximized
+
+	// Max is whether the window is maximized: Size and Pos are then
+	// those from before that, if they are known.
+	Max bool
 }
 
 func (wg *windowGeometry) String() string {
