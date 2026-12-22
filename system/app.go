@@ -169,7 +169,7 @@ type App interface {
 
 	// SetShowInTaskbar sets whether the app has an icon in the taskbar,
 	// or in the dock on macOS, as for an app that is used from its icon in
-	// the system tray (see the core/systray package): on macOS, the app
+	// the system tray (see the system/systray package): on macOS, the app
 	// then has no icon in the dock and no menu bar (its windows can still
 	// be shown); on Windows, its windows are tool windows, with no buttons
 	// in the taskbar and Alt+Tab, and smaller title bars; on Linux with

@@ -544,7 +544,7 @@ func (sc *Scene) Minimize() {
 
 // Hide hides the window of this [Scene], on desktop platforms, without an
 // icon in the taskbar or dock, until [Scene.Show] shows it again, as for
-// an app that stays in the system tray (see the core/systray package).
+// an app that stays in the system tray (see the system/systray package).
 func (sc *Scene) Hide() {
 	if rw := sc.RenderWindow(); rw != nil {
 		rw.SystemWindow.Hide()

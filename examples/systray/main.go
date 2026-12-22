@@ -13,13 +13,13 @@ import (
 	"time"
 
 	"cogentcore.org/core/core"
-	"cogentcore.org/core/core/systray"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/system"
+	"cogentcore.org/core/system/systray"
 )
 
 func main() {
