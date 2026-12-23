@@ -1299,8 +1299,8 @@ func (tf *TextField) completeText(s string) {
 	txt := string(tf.editText) // Reminder: do NOT call tf.Text() in an active editing context!
 	c := tf.complete.GetCompletion(s)
 	ed := tf.complete.EditFunc(tf.complete.Context, txt, tf.cursorPos, c, tf.complete.Seed)
-	st := tf.cursorPos - utf8.RuneCountInString(tf.complete.Seed)
-	tf.cursorPos = st
+	// (the text can have been reset since the completions were shown)
+	tf.cursorPos = max(tf.cursorPos-utf8.RuneCountInString(tf.complete.Seed), 0)
 	tf.cursorDelete(ed.ForwardDelete)
 	tf.insertAtCursor(ed.NewText)
 	tf.editDone()
