@@ -55,6 +55,12 @@ func main() {
 }`
 
 func main() {
+	b, _ := newDocs()
+	b.RunMainWindow()
+}
+
+// newDocs returns the body and the content of the docs.
+func newDocs() (*core.Body, *content.Content) {
 	core.AppIcon = icon
 	b := core.NewBody("Cogent Core Docs")
 	highlighting.AddLexers(lexers.Bash, lexers.TOML)
@@ -171,7 +177,7 @@ func main() {
 		return true
 	})
 
-	b.RunMainWindow()
+	return b, ct
 }
 
 func homePage(ctx *htmlcore.Context) bool {

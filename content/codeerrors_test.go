@@ -80,3 +80,33 @@ func TestShowCodeErrors(t *testing.T) {
 		assert.Equal(t, "", tip)
 	}))
 }
+
+// TestAddCodeErrors tests that errors of functions of the code that run
+// after it are added to those shown, once each, below its widgets.
+func TestAddCodeErrors(t *testing.T) {
+	b := core.NewBody()
+	ed := textcore.NewEditor(b)
+	ed.Lines.SetString("x := 1\ny := x + zz\nfmt.Println(y)\n")
+	parent := core.NewFrame(b)
+	core.NewButton(parent)
+	msgs := func() []string {
+		var s []string
+		for _, c := range parent.Child(1).AsTree().Children {
+			s = append(s, c.(*core.Text).Text)
+		}
+		return s
+	}
+	AddCodeErrors(ed, parent, nil)
+	assert.Equal(t, 1, parent.NumChildren())
+	err := &testCodeError{2, 10, "panic: one"}
+	for range 3 {
+		AddCodeErrors(ed, parent, err)
+	}
+	assert.Equal(t, 2, parent.NumChildren())
+	assert.Equal(t, []string{"2:10: panic: one"}, msgs())
+	assert.Len(t, ed.CodeErrors(), 1)
+	AddCodeErrors(ed, parent, &testCodeError{1, 1, "panic: two"})
+	AddCodeErrors(nil, parent, errors.New("three"))
+	assert.Equal(t, []string{"2:10: panic: one", "1:1: panic: two", "three"}, msgs())
+	assert.Len(t, ed.CodeErrors(), 2)
+}

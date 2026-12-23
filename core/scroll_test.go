@@ -307,3 +307,24 @@ func TestScrollKeysUnfocused(t *testing.T) {
 		assert.Zero(t, value(), "the start")
 	})
 }
+
+// TestScrollbarStart tests that the scrollbar of a frame starts at the
+// position of its content, at the top, instead of at the default value of a
+// slider, which drew it half a pixel down until its next layout.
+func TestScrollbarStart(t *testing.T) {
+	b := NewBody()
+	fr := NewFrame(b)
+	fr.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Overflow.Set(styles.OverflowAuto)
+		s.Max.Y.Dp(100)
+	})
+	for range 20 {
+		NewText(fr).SetText("Text")
+	}
+	RenderImage(b, func() {
+		require.True(t, fr.HasScroll[math32.Y])
+		assert.Zero(t, fr.Geom.Scroll.Y)
+		assert.Zero(t, fr.Scrolls[math32.Y].Value)
+	})
+}

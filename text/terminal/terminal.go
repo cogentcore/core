@@ -45,7 +45,7 @@ import (
 // Terminal is a terminal widget that runs a program, typically a shell,
 // in a pseudo-terminal: a command, or a function of this process, such
 // as an interpreter of the app (see [Terminal.Func]). It starts the
-// program when it is first shown,
+// program when it is first shown, once its size has settled,
 // unless it has been started already with [Terminal.Start]. It has a
 // lines view of the scrollback and the screen, and a grid view of the
 // alternate screen used by full-screen programs, in a stack, with the
@@ -109,6 +109,27 @@ type Terminal struct {
 	// size is the size of the terminal, from the lines view.
 	size image.Point
 
+	// programSize is the size that the program has been given, which
+	// is set to size once that has settled (see [Terminal.viewSized]).
+	programSize image.Point
+
+	// sizeDelay is how long the size must stay the same to be settled.
+	sizeDelay time.Duration
+
+	// sizeChanged is when the size last changed.
+	sizeChanged time.Time
+
+	// sizeTimer calls [Terminal.sizeSettled] after the sizeDelay.
+	sizeTimer *time.Timer
+
+	// started is set when the program has been started,
+	// even if that failed.
+	started bool
+
+	// earlyInput is the input from the user before the program has been
+	// started, which is sent to it when it is.
+	earlyInput [][]byte
+
 	// altShown is whether the alternate screen is shown.
 	altShown bool
 
@@ -170,6 +191,7 @@ func (tm *Terminal) Init() {
 	tm.inputStart.Line = -1
 	tm.MaxScrollback = 10000
 	tm.AltAsMeta = true
+	tm.sizeDelay = 50 * time.Millisecond
 	tm.emulator = vt.NewEmulator(80, 24)
 	tm.emulator.Reply = func(b []byte) { tm.send(b, false) }
 	tm.emulator.Changed = func() {
@@ -194,6 +216,7 @@ func (tm *Terminal) Init() {
 		s.Font.Family = rich.Monospace
 	})
 	tm.OnShow(func(e events.Event) {
+		tm.scheduleSize() // could not be done before it is shown
 		tm.sync()
 	})
 	tree.AddChildAt(tm, "lines", func(w *View) {
@@ -211,6 +234,9 @@ func (tm *Terminal) Init() {
 
 // Destroy stops the program, if it is running.
 func (tm *Terminal) Destroy() {
+	if tm.sizeTimer != nil {
+		tm.sizeTimer.Stop()
+	}
 	tm.Stop()
 	tm.Frame.Destroy()
 }
@@ -266,7 +292,10 @@ func (tm *Terminal) IsRunning() bool {
 }
 
 // Start starts the program, if it is not already running.
-// It is called automatically when the terminal is first shown.
+// It is called automatically when the terminal is first shown, once its
+// size has settled. If it is called before then, the program starts right
+// away, with the current size, or 80 x 24 if there is none yet, and it is
+// resized when the size has settled.
 func (tm *Terminal) Start() error {
 	if tm.IsRunning() {
 		return nil
@@ -275,6 +304,10 @@ func (tm *Terminal) Start() error {
 	if tm.size.X > 0 && tm.size.Y > 0 {
 		cols, rows = tm.size.X, tm.size.Y
 	}
+	tm.programSize = image.Pt(cols, rows)
+	tm.started = true
+	early := tm.earlyInput
+	tm.earlyInput = nil
 	tm.emulator.Lock()
 	tm.emulator.Resize(cols, rows)
 	tm.emulator.Unlock()
@@ -308,7 +341,11 @@ func (tm *Terminal) Start() error {
 	tm.exitSent = false
 	tm.exited.Store(false)
 	tm.exitErr = nil
-	tm.input.Store(newInputQueue(p))
+	iq := newInputQueue(p)
+	for _, b := range early {
+		iq.send(b)
+	}
+	tm.input.Store(iq)
 	go tm.readOutput(p)
 	return nil
 }
@@ -389,9 +426,13 @@ func (tm *Terminal) readOutput(p *pty.Pty) {
 
 // send sends the given input to the program. If user is set,
 // it is input from the user, after which the lines view scrolls
-// to the end.
+// to the end, and which is kept until the program is started.
 func (tm *Terminal) send(b []byte, user bool) {
 	if len(b) == 0 {
+		return
+	}
+	if user && !tm.started {
+		tm.earlyInput = append(tm.earlyInput, b)
 		return
 	}
 	if user {
@@ -666,15 +707,63 @@ func (tm *Terminal) focusChanged(focused bool) {
 
 // viewSized is called when the lines view has been sized,
 // with the number of columns and rows that it shows.
+// The size can change in several layouts in a row, as when a window is
+// first shown or is being resized, so the program is only started, or told
+// about the new size, once the size has settled: a shell that is resized
+// while it starts can overwrite its first lines of output, for example.
 func (tm *Terminal) viewSized(sz image.Point) {
-	if sz.X <= 0 || sz.Y <= 0 || sz == tm.size {
+	if sz.X <= 0 || sz.Y <= 0 {
 		return
 	}
-	tm.size = sz
+	if sz != tm.size {
+		tm.size = sz
+		if !tm.started { // the blank screen fits the view until then
+			tm.emulator.Lock()
+			tm.emulator.Resize(sz.X, sz.Y)
+			tm.emulator.Unlock()
+		}
+		tm.scheduleSize()
+	} else if time.Since(tm.sizeChanged) > 2*tm.sizeDelay {
+		tm.scheduleSize() // if it could not be done
+	}
+}
+
+// scheduleSize schedules [Terminal.sizeSettled] after the sizeDelay from
+// now, if the program does not have the current size.
+func (tm *Terminal) scheduleSize() {
+	if tm.size == (image.Point{}) || tm.size == tm.programSize {
+		return
+	}
+	tm.sizeChanged = time.Now()
+	if tm.sizeTimer != nil {
+		tm.sizeTimer.Reset(tm.sizeDelay)
+		return
+	}
+	tm.sizeTimer = time.AfterFunc(tm.sizeDelay, func() {
+		if !tm.AsyncLockIfShown() {
+			return // scheduled again when shown
+		}
+		// the size can have changed while waiting for the lock,
+		// in which case the timer has been reset
+		if time.Since(tm.sizeChanged) >= tm.sizeDelay {
+			tm.sizeSettled()
+		}
+		tm.AsyncUnlock()
+	})
+}
+
+// sizeSettled starts the program with the current size if it has not
+// been started, and otherwise resizes it, if its size is different.
+func (tm *Terminal) sizeSettled() {
+	if tm.size == tm.programSize {
+		return
+	}
 	if tm.pty == nil {
 		tm.Start()
 		return
 	}
+	sz := tm.size
+	tm.programSize = sz
 	tm.emulator.Lock()
 	tm.emulator.Resize(sz.X, sz.Y)
 	tm.emulator.Unlock()
