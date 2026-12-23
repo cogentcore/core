@@ -492,6 +492,7 @@ func TestTerminalFunc(t *testing.T) {
 	b.AsyncLock()
 	viewSize := tm.size
 	tm.viewSized(image.Pt(50, 12))
+	tm.sizeSettled()
 	assert.Equal(t, image.Pt(50, 12), resized)
 	tm.Run("size")
 	b.AsyncUnlock()
