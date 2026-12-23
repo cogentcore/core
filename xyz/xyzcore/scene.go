@@ -104,6 +104,14 @@ func (sw *Scene) OnAdd() {
 
 func (sw *Scene) Destroy() {
 	sw.Scene.DeleteDirectRender(sw.This.(core.Widget))
+	sw.LeaveWindow()
+	sw.WidgetBase.Destroy()
+}
+
+// LeaveWindow releases the GPU resources of the scene, which are those of the
+// device of its window, for [core.WindowLeaver]. They are made again when it
+// is next rendered, as in another window that it has moved into.
+func (sw *Scene) LeaveWindow() {
 	// A composite of the window that is being drawn in another goroutine
 	// can use the frame texture of the scene after its source is drawn
 	// (see [xyzSource.Draw]), so the scene is destroyed under the lock of
@@ -115,7 +123,6 @@ func (sw *Scene) Destroy() {
 		sw.XYZ.Destroy()
 	}
 	sw.destroyFrame()
-	sw.WidgetBase.Destroy()
 }
 
 // SceneXYZ returns the xyz.Scene

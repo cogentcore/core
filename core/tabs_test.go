@@ -15,6 +15,7 @@ import (
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/states"
+	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -660,4 +661,77 @@ func TestTabKeys(t *testing.T) {
 func keyEventOf(kf keymap.Functions) *events.Key {
 	rn, code, mods, _ := kf.Chord().Decode()
 	return events.NewKey(events.KeyChord, rn, code, mods)
+}
+
+// directWidget is a widget that renders directly to the window, and counts
+// the calls of its LeaveWindow.
+type directWidget struct {
+	WidgetBase
+	left int
+}
+
+func (dw *directWidget) LeaveWindow() { dw.left++ }
+
+// TestTabsMoveDirectRender tests that a widget that renders directly to the
+// window moves to the scene of the tabs that its tab moves into, and that it
+// only leaves its window when those are in another one.
+func TestTabsMoveDirectRender(t *testing.T) {
+	skipOnWeb(t, "there is one window")
+	b := NewBody()
+	ts := newDragTabs(b, "A", "B")
+	same := newDragTabs(b, "X")
+	fr, _ := ts.TabAtIndex(0)
+	dw := &directWidget{}
+	fr.AddChild(dw)
+	b.runAndShowNewWindow()
+	b.AsyncLock()
+	b.Scene.AddDirectRender(dw)
+	other := NewText(b)
+	b.Scene.AddDirectRender(other)
+
+	assert.Equal(t, 1, ts.MoveTabTo(0, same, 1))
+	assert.Equal(t, []Widget{other, dw}, b.Scene.directRenders)
+	assert.Equal(t, 0, dw.left, "in the same window")
+
+	nb := NewBody()
+	nt := newDragTabs(nb)
+	assert.Equal(t, 0, same.MoveTabTo(1, nt, 0))
+	assert.Equal(t, []Widget{other}, b.Scene.directRenders)
+	assert.Equal(t, []Widget{dw}, nb.Scene.directRenders)
+	assert.Same(t, nb.Scene, dw.Scene)
+	assert.Equal(t, 1, dw.left)
+	b.Scene.DeleteDirectRender(other)
+	b.Close()
+	b.AsyncUnlock()
+}
+
+// embedTabs is a type that embeds [Tabs], as those of Cogent Lab.
+type embedTabs struct{ Tabs }
+
+// TestTabsDropInSceneEmbedded is as [TestTabsDropInScene], for tabs of a type
+// that embeds [Tabs].
+func TestTabsDropInSceneEmbedded(t *testing.T) {
+	skipOnWeb(t, "there is one window")
+	b1 := NewBody("one")
+	src := newDragTabs(b1, "A", "B")
+	b2 := NewBody("two")
+	dst := tree.New[embedTabs](b2)
+	dst.SetType(FunctionalTabs)
+	dst.DragToWindow = func(b *Body) *Tabs { return nil }
+	b1.runAndShowNewWindow()
+	b2.runAndShowNewWindow()
+	b2.AsyncLock()
+	_, tab := src.TabAtIndex(1)
+	(&tabDrag{tabs: src, tab: tab}).dropInScene(b2.Scene)
+	b2.AsyncUnlock()
+	assert.Eventually(t, func() bool {
+		b2.AsyncLock()
+		defer b2.AsyncUnlock()
+		return dst.NumTabs() == 1
+	}, 5*time.Second, 10*time.Millisecond)
+	for _, b := range []*Body{b1, b2} {
+		b.AsyncLock()
+		b.Close()
+		b.AsyncUnlock()
+	}
 }

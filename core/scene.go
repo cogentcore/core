@@ -641,13 +641,53 @@ func (sc *Scene) ApplyScenePos() {
 	rsz.setBBoxesFromAllocs()
 }
 
+// AddDirectRender adds the given widget to those that render directly to
+// the window of the scene, with their [Widget.RenderSource], instead of
+// into the image of the scene. See also [WindowLeaver].
 func (sc *Scene) AddDirectRender(w Widget) {
 	sc.directRenders = append(sc.directRenders, w)
 }
 
+// DeleteDirectRender removes the given widget from those of
+// [Scene.AddDirectRender].
 func (sc *Scene) DeleteDirectRender(w Widget) {
 	idx := slices.Index(sc.directRenders, w)
 	if idx >= 0 {
 		sc.directRenders = slices.Delete(sc.directRenders, idx, idx+1)
 	}
+}
+
+// WindowLeaver is an interface for widgets of [Scene.AddDirectRender] that
+// have resources of the window that they are in, such as those of its GPU
+// device, which each window has its own of.
+type WindowLeaver interface {
+
+	// LeaveWindow is called before the widget moves from its window into
+	// another one, as when its tab is dragged there (see
+	// [Tabs.DragToWindow]), in the event loop of its window. It releases
+	// the resources of the window, which are made again in the other one.
+	LeaveWindow()
+}
+
+// takeDirectRenders removes the widgets within the given widget from those of
+// [Scene.AddDirectRender], and returns them, to be added to the given other
+// scene, into which the widget moves. If that is in another window, or is not
+// yet in one, their [WindowLeaver.LeaveWindow] is called.
+func (sc *Scene) takeDirectRenders(within Widget, to *Scene) []Widget {
+	var took []Widget
+	sc.directRenders = slices.DeleteFunc(sc.directRenders, func(w Widget) bool {
+		if w != within && !isParentOf(within, w) {
+			return false
+		}
+		took = append(took, w)
+		return true
+	})
+	if to == nil || sc.RenderWindow() != to.RenderWindow() {
+		for _, w := range took {
+			if wl, ok := w.(WindowLeaver); ok {
+				wl.LeaveWindow()
+			}
+		}
+	}
+	return took
 }
