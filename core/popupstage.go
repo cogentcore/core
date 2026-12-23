@@ -362,6 +362,17 @@ func (sm *stages) pressOpenedEvent(top *Stage, e events.Event) bool {
 	if root.Context != nil {
 		ctx = root.Context.AsWidget()
 	}
+	// which is that of a submenu if it was opened by pressing its item,
+	// with the menus below it already open
+	for _, s := range chain {
+		if tree.IsNil(s.Context) {
+			continue
+		}
+		if cw := s.Context.AsWidget(); cw.Scene != nil && cw.Scene.Events.press == cw.This {
+			ctx = cw
+			break
+		}
+	}
 	if ctx != nil && ctx.Scene != nil && ctx.Scene.Stage != nil {
 		ctx.Scene.Stage.popupHandleEvent(mouseClone(e, events.MouseUp))
 	}
@@ -437,6 +448,9 @@ func (sm *stages) parentMenuPress(top *Stage, e events.Event) bool {
 		for _, a := range chain[:i] {
 			sm.deleteStage(a)
 		}
+		// it did not get the moves of the mouse while they were open, so
+		// that the item of the closed submenu would stay hovered
+		s.popupHandleEvent(mouseClone(e, events.MouseMove))
 		s.popupHandleEvent(e)
 		return true
 	}
