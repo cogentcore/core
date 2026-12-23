@@ -19,6 +19,7 @@ import (
 func TestCompiledCode(t *testing.T) {
 	b := core.NewBody("code blocks")
 	parent := core.NewFrame(b)
+	defer func() { core.ExternalParent = nil }() // or the windows of other tests go in it
 	ok, failed, blocked := 0, 0, 0
 blocks:
 	for key, f := range content.CompiledCode {

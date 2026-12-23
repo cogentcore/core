@@ -7,6 +7,7 @@ package content
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"unicode"
 
 	"cogentcore.org/core/colors"
@@ -41,8 +42,86 @@ func ShowCodeErrors(ed *textcore.Editor, parent *core.Frame, err error) {
 		ed.SetCodeErrors()
 		return
 	}
-	var marks []textcore.CodeError
-	var msgs []string
+	marks, msgs := codeErrors(ed, err)
+	ed.SetCodeErrors(marks...)
+	fr := codeErrorsFrame(parent)
+	for _, msg := range msgs {
+		addCodeErrorText(fr, msg)
+	}
+}
+
+// AddCodeErrors adds the given error of the code of the given text editor to
+// those that [ShowCodeErrors] shows, for an error of a function of the code
+// that runs after it, such as an event handler, updater, or styler of a
+// widget that the code made. The widgets of the code remain. An error that is
+// already shown is not added again, as a function can have it every time that
+// it runs. If the editor is nil, the error is not marked in it. It updates
+// the parent, so it must not be called while the widgets are being updated or
+// styled: [cogentcore.org/core/mvmcore.ErrorFunc] takes care of that.
+func AddCodeErrors(ed *textcore.Editor, parent *core.Frame, err error) {
+	if err == nil {
+		return
+	}
+	marks, msgs := codeErrors(ed, err)
+	fr, _ := parent.ChildByName(codeErrorsName).(*core.Frame)
+	shown := map[string]bool{}
+	if fr != nil {
+		for _, c := range fr.Children {
+			if tx, ok := c.(*core.Text); ok {
+				shown[tx.Text] = true
+			}
+		}
+	}
+	added := false
+	for _, msg := range msgs {
+		if shown[msg] {
+			continue
+		}
+		if fr == nil {
+			fr = codeErrorsFrame(parent)
+		}
+		addCodeErrorText(fr, msg)
+		added = true
+	}
+	if !added {
+		return
+	}
+	if ed != nil && len(marks) > 0 {
+		ed.SetCodeErrors(append(slices.Clone(ed.CodeErrors()), marks...)...)
+	}
+	// Not the parent, whose updaters could be what has the error.
+	fr.Update()
+	parent.Restyle() // it can be hidden when it is empty
+	parent.NeedsLayout()
+}
+
+// codeErrorsName is the name of the frame of the messages of the errors.
+const codeErrorsName = "code-errors"
+
+// codeErrorsFrame adds a frame for the messages of errors to the parent.
+func codeErrorsFrame(parent *core.Frame) *core.Frame {
+	fr := core.NewFrame(parent)
+	fr.SetName(codeErrorsName)
+	fr.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Grow.Set(1, 0)
+	})
+	return fr
+}
+
+// addCodeErrorText adds the message of an error to the given frame.
+func addCodeErrorText(fr *core.Frame, msg string) {
+	tx := core.NewText(fr).SetText(msg)
+	tx.Styler(func(s *styles.Style) {
+		s.Color = colors.Scheme.Error.Base
+		s.Font.Family = rich.Monospace
+		s.Grow.Set(1, 0)
+	})
+}
+
+// codeErrors returns the marks in the given editor, if non-nil, and the
+// messages, of the errors of the given error.
+func codeErrors(ed *textcore.Editor, err error) (marks []textcore.CodeError, msgs []string) {
 	for _, e := range splitErrors(err) {
 		pe, ok := e.(positionedError)
 		if !ok {
@@ -55,24 +134,14 @@ func ShowCodeErrors(ed *textcore.Editor, parent *core.Frame, err error) {
 			continue
 		}
 		msgs = append(msgs, fmt.Sprintf("%d:%d: %s", line, col, pe.CodeMessage()))
+		if ed == nil {
+			continue
+		}
 		if reg, ok := errorRegion(ed, line, col); ok {
 			marks = append(marks, textcore.CodeError{Region: reg, Msg: pe.CodeMessage()})
 		}
 	}
-	ed.SetCodeErrors(marks...)
-	fr := core.NewFrame(parent)
-	fr.Styler(func(s *styles.Style) {
-		s.Direction = styles.Column
-		s.Grow.Set(1, 0)
-	})
-	for _, msg := range msgs {
-		tx := core.NewText(fr).SetText(msg)
-		tx.Styler(func(s *styles.Style) {
-			s.Color = colors.Scheme.Error.Base
-			s.Font.Family = rich.Monospace
-			s.Grow.Set(1, 0)
-		})
-	}
+	return marks, msgs
 }
 
 // splitErrors returns the errors of the given error, which are the

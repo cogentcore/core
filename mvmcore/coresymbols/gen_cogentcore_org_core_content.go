@@ -10,6 +10,7 @@ import (
 var _ = register(func() {
 	add(map[string]map[string]reflect.Value{
 		"cogentcore.org/core/content": {
+			"AddCodeErrors":   reflect.ValueOf(p_cogentcore_org_core_content.AddCodeErrors),
 			"AddCompiledCode": reflect.ValueOf(p_cogentcore_org_core_content.AddCompiledCode),
 			"AddCompiledGoal": reflect.ValueOf(p_cogentcore_org_core_content.AddCompiledGoal),
 			"BindCode":        reflect.ValueOf(p_cogentcore_org_core_content.BindCode),
@@ -38,6 +39,7 @@ var _ = register(func() {
 			"Settings":        reflect.ValueOf(&p_cogentcore_org_core_content.Settings),
 			"SettingsData":    reflect.ValueOf((*p_cogentcore_org_core_content.SettingsData)(nil)),
 			"ShowCodeErrors":  reflect.ValueOf(p_cogentcore_org_core_content.ShowCodeErrors),
+			"TestPages":       reflect.ValueOf(p_cogentcore_org_core_content.TestPages),
 		},
 	})
 })

@@ -12,7 +12,9 @@ import (
 	"fmt"
 	"io"
 	"reflect"
+	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
 
 	"cogentcore.org/core/base/errors"
@@ -41,6 +43,22 @@ type Interpreter interface {
 
 	// Eval runs the given code.
 	Eval(src string) (reflect.Value, error)
+}
+
+// CallbackInterpreter is an [Interpreter] that handles the panics of the
+// functions of the code that run after Eval returned, such as the event
+// handlers, updaters, and stylers of the widgets that it made, which would
+// otherwise crash the app.
+type CallbackInterpreter interface {
+	Interpreter
+
+	// OnCallbackError sets the function that is called with the error of a
+	// function of the code of the following calls of Eval that panics after
+	// Eval returned. The function returns zero values to its caller. The error
+	// has its position in that code, as the errors of Eval do. fun can be
+	// called on any goroutine, and while widgets are being updated or styled
+	// (see [ErrorFunc]).
+	OnCallbackError(fun func(err error))
 }
 
 // DotPackage is the import path of the package of the names that code can
@@ -87,6 +105,27 @@ func Load() {
 // Go is an mvm interpreter of Go code.
 type Go struct {
 	*interp.Interp
+
+	// callbackError is the function of the next Eval (see [Go.OnCallbackError]).
+	callbackError func(err error)
+
+	// evals are the calls of Eval, for the errors of their functions, which
+	// can run on any goroutine.
+	evals   []goEval
+	evalsMu sync.Mutex
+}
+
+// goEval is a call of [Go.Eval].
+type goEval struct {
+
+	// source is the index of its first source in those of the interpreter.
+	source int
+
+	// lines is the number of lines added before the code.
+	lines int
+
+	// callbackError is the function for the errors of its functions.
+	callbackError func(err error)
 }
 
 // NewGo returns a new interpreter of Go code, writing its output to out,
@@ -98,7 +137,9 @@ func NewGo(out io.Writer) (*Go, error) {
 	in := interp.NewInterpreter(golang.GoSpec)
 	in.SetIO(strings.NewReader(""), out, out)
 	basesymbols.Import(in, stdlib.Values, basesymbols.Values, coresymbols.Values, map[string]map[string]reflect.Value{DotPackage: DotValues()})
-	return &Go{in}, nil
+	g := &Go{Interp: in}
+	in.SetPanicFunc(g.panicFunc)
+	return g, nil
 }
 
 // DotValues returns the values of the names of [DotPackage].
@@ -128,6 +169,9 @@ func (g *Go) Eval(src string) (reflect.Value, error) {
 		src = "func main() {\n" + src + "\n}"
 		lines++
 	}
+	g.evalsMu.Lock()
+	g.evals = append(g.evals, goEval{source: len(g.Sources), lines: lines, callbackError: g.callbackError})
+	g.evalsMu.Unlock()
 	v, err := g.Interp.Eval("code", fmt.Sprintf("import . %q\n", DotPackage)+src)
 	if err == nil {
 		return v, nil
@@ -136,6 +180,78 @@ func (g *Go) Eval(src string) (reflect.Value, error) {
 		return v, &Error{Line: d.Line - lines, Col: d.Col, Msg: d.Msg, Err: err}
 	}
 	return v, err
+}
+
+// OnCallbackError implements [CallbackInterpreter].
+func (g *Go) OnCallbackError(fun func(err error)) { g.callbackError = fun }
+
+// panicFunc handles the error of a function of the code that ran after
+// Eval returned (see [interp.Interp.SetPanicFunc]), if there is a
+// function for it: that of the Eval of the outermost function of the calls
+// that panicked, with the innermost position in its code.
+func (g *Go) panicFunc(err error) bool {
+	g.evalsMu.Lock()
+	evals := g.evals // only appended to
+	g.evalsMu.Unlock()
+	if len(evals) == 0 {
+		return false
+	}
+	evalOf := func(p interp.Position) int {
+		if p.Source != "code" {
+			return -1
+		}
+		for i := len(evals) - 1; i >= 0; i-- {
+			if evals[i].source <= p.Index {
+				return i
+			}
+		}
+		return -1
+	}
+	ei := -1
+	var at interp.Position
+	for _, p := range slices.Backward(g.PanicPositions(err)) {
+		i := evalOf(p)
+		if i >= 0 && ei < 0 {
+			ei = i
+		}
+		if i >= 0 && i == ei && p.Line > evals[i].lines {
+			at = p
+		}
+	}
+	if ei < 0 {
+		ei = len(evals) - 1
+	}
+	ev := &evals[ei]
+	if ev.callbackError == nil {
+		return false
+	}
+	if at.Line > 0 {
+		d, _ := g.Diagnose(err)
+		err = &Error{Line: at.Line - ev.lines, Col: at.Col, Msg: d.Msg, Err: err}
+	}
+	ev.callbackError(err)
+	return true
+}
+
+// ErrorFunc returns a function for [CallbackInterpreter.OnCallbackError]
+// that adds the errors to those of the code that is now in the given text
+// editor, in the given parent widget of the code (see [content.AddCodeErrors]).
+// The error is added later, with the lock of the parent, as the function that
+// has it can run while the widgets are being updated, or on any goroutine.
+func ErrorFunc(ed *textcore.Editor, parent *core.Frame) func(err error) {
+	src := ed.Lines.String()
+	return func(err error) {
+		go func() {
+			parent.AsyncLock()
+			defer parent.AsyncUnlock()
+			if ed.This == nil || ed.Lines == nil || ed.Lines.String() != src {
+				// The code was edited, so the position is not in it.
+				content.AddCodeErrors(nil, parent, fmt.Errorf("%v (in the code before it was edited)", err))
+				return
+			}
+			content.AddCodeErrors(ed, parent, err)
+		}()
+	}
 }
 
 // Error is an error of Go code at a position in it, which
@@ -229,6 +345,9 @@ func BindTextEditor(ed *textcore.Editor, parent *core.Frame, language string) {
 		}
 		parent.DeleteChildren()
 
+		if ci, ok := in.(CallbackInterpreter); ok {
+			ci.OnCallbackError(ErrorFunc(ed, parent))
+		}
 		interpOutput.Reset()
 		err = evalRecover(in, ed.Lines.String())
 		if ostr := interpOutput.String(); len(ostr) > 0 {
