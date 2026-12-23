@@ -345,7 +345,11 @@ func (ch *Chooser) Init() {
 					if w.error != nil {
 						return // don't override anything when we have an invalid value
 					}
-					w.SetText(ch.CurrentItem.GetText()).SetLeadingIcon(ch.Icon).
+					// text being typed is kept, unless the value has changed
+					if txt := ch.CurrentItem.GetText(); !w.edited || txt != w.text {
+						w.SetText(txt)
+					}
+					w.SetLeadingIcon(ch.Icon).
 						SetTrailingIcon(ch.Indicator, func(e events.Event) {
 							ch.openMenu(e)
 						})

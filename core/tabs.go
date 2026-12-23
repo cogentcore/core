@@ -852,6 +852,10 @@ type detachedTab struct {
 	frame                *Frame
 	label, text, tooltip string
 	icon                 icons.Icon
+
+	// directRenders are the widgets in the frame that render directly to
+	// the window, which go to the scene of the other tabs.
+	directRenders []Widget
 }
 
 // detachTab removes the tab at the given index, which moves to the given
@@ -866,6 +870,7 @@ func (ts *Tabs) detachTab(idx int, other *Tabs, at int) *detachedTab {
 	if f := ts.Scene.Events.focus; f != nil && (tree.Node(f) == frame || isParentOf(frame, f)) {
 		ts.Scene.Events.focusClear() // (not to send events to it here)
 	}
+	dt.directRenders = ts.Scene.takeDirectRenders(frame, other.Scene)
 	ts.mu.Lock()
 	fr := ts.getFrame()
 	nidx := -1
@@ -910,6 +915,9 @@ func (ts *Tabs) attachTab(dt *detachedTab, at int) int {
 	dt.label = label
 	dt.frame.SetName(label)
 	fr.AddChild(dt.frame) // (in the scene of these tabs)
+	for _, w := range dt.directRenders {
+		ts.Scene.AddDirectRender(w)
+	}
 	moveChild(fr, len(fr.Children)-1, at)
 	nt := ts.insertTabButtonAt(dt.label, at)
 	if dt.text != "" { // (as shown, which may have changed from its label)
@@ -1152,7 +1160,11 @@ func (td *tabDrag) dropInScene(sc *Scene) {
 	}
 	var dst *Tabs
 	for cw := range sc.AllWidgets() {
-		if ts, ok := cw.(*Tabs); ok && ts.DragToWindow != nil && ts.Type.effective(ts) == FunctionalTabs {
+		tbr, ok := cw.(Tabber) // (also a type that embeds Tabs)
+		if !ok {
+			continue
+		}
+		if ts := tbr.AsCoreTabs(); ts.DragToWindow != nil && ts.Type.effective(ts) == FunctionalTabs {
 			dst = ts
 			break
 		}

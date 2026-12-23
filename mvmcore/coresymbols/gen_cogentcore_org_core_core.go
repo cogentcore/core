@@ -445,6 +445,7 @@ func RecycleTabWidget[T tree.NodeValue](ts *Tabs, name string) *T {
 			"Wait":                          reflect.ValueOf(p_cogentcore_org_core_core.Wait),
 			"Widget":                        reflect.ValueOf((*p_cogentcore_org_core_core.Widget)(nil)),
 			"WidgetBase":                    reflect.ValueOf((*p_cogentcore_org_core_core.WidgetBase)(nil)),
+			"WindowLeaver":                  reflect.ValueOf((*p_cogentcore_org_core_core.WindowLeaver)(nil)),
 			"WindowStage":                   reflect.ValueOf(p_cogentcore_org_core_core.WindowStage),
 		},
 	})

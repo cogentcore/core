@@ -396,6 +396,49 @@ func TestSubmenuParentClick(t *testing.T) {
 	})
 }
 
+// TestSubmenuParentHighlight tests that only the item of the open submenu
+// is highlighted in the parent menu, after clicking on those of other
+// submenus, and on moving from one submenu to another item.
+func TestSubmenuParentHighlight(t *testing.T) {
+	mt := newMenuTest(t, func(mt *menuTest, m *Scene) {
+		mt.item(m, "Sub1", func(m *Scene) { mt.item(m, "X", nil) })
+		mt.item(m, "Sub2", func(m *Scene) { mt.item(m, "Y", nil) })
+		mt.item(m, "Sub3", func(m *Scene) { mt.item(m, "Z", nil) })
+	})
+	RenderImage(mt.b, func() {
+		src := mt.b.Scene.RenderWindow().SystemWindow.Events()
+		highlighted := func() []string {
+			mt.b.AsyncLock()
+			defer mt.b.AsyncUnlock()
+			var res []string
+			for _, kid := range mt.b.Scene.Stage.popups.stack.Values[0].Scene.Children {
+				if bt := AsButton(kid); bt != nil && bt.Styles.State.StateLayer() > 0 {
+					res = append(res, bt.Text)
+					t.Log(bt.Text, bt.Styles.State)
+				}
+			}
+			return res
+		}
+		click := func(text string) {
+			p := mt.center(text)
+			src.MouseMove(p)
+			src.MouseButton(events.MouseDown, events.Left, p, 0)
+			src.MouseButton(events.MouseUp, events.Left, p, 0)
+		}
+		click("Menu")
+		mt.wait("Sub1")
+		for _, it := range [][2]string{{"Sub1", "X"}, {"Sub2", "Y"}, {"Sub3", "Z"}, {"Sub1", "X"}} {
+			click(it[0])
+			mt.wait("Sub1", it[1])
+			time.Sleep(50 * time.Millisecond)
+			assert.Equal(t, []string{it[0]}, highlighted())
+			src.MouseMove(mt.center(it[1])) // to the submenu, and back
+			time.Sleep(50 * time.Millisecond)
+			assert.Equal(t, []string{it[0]}, highlighted())
+		}
+	})
+}
+
 // TestMenuPressDragSubmenu tests dragging through submenus with the mouse
 // button pressed on the menu button: dragging over an item with a submenu
 // opens it, in place of another, and releasing over an item of a submenu,

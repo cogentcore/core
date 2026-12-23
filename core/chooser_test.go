@@ -205,3 +205,26 @@ func TestChooserMenuScroll(t *testing.T) {
 		}
 	}))
 }
+
+// TestChooserEditableUpdate tests that an update of an editable chooser
+// keeps the text being typed, as when the window of the menu search is
+// updated just after it is shown, and that a change of its value is shown.
+func TestChooserEditableUpdate(t *testing.T) {
+	b := NewBody()
+	ch := NewChooser(b).SetEditable(true).SetStrings("Newest", "Oldest", "Popular")
+	RenderImage(b, Locked(b, func() {
+		tf := ch.textField
+		tf.SetFocus()
+		TypeText(tf, "Old")
+		ch.Update()
+		assert.Equal(t, "Old", string(tf.editText))
+		assert.Equal(t, 3, tf.CursorPos())
+		assert.True(t, tf.Edited())
+
+		ch.selectItemEvent(2)
+		assert.Equal(t, "Popular", string(tf.editText), "chosen")
+		TypeText(tf, "x")
+		ch.selectItemEvent(2)
+		assert.Equal(t, "Popular", string(tf.editText), "the same one chosen again")
+	}))
+}

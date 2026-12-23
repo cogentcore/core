@@ -151,3 +151,25 @@ func TestCompleteLabelText(t *testing.T) {
 		assert.Equal(t, "Alice <alice@x.test>", string(tx.PaintText().Source.Join()), "all of it shown")
 	}))
 }
+
+// TestTextFieldCompleteReset tests choosing a completion after the text of
+// the text field was reset while the completions were shown, which moved
+// the cursor to before the start of the text, for a panic.
+func TestTextFieldCompleteReset(t *testing.T) {
+	wait := TimingSettings.CompleteWaitDuration
+	TimingSettings.CompleteWaitDuration = 0 // shows at once
+	defer func() { TimingSettings.CompleteWaitDuration = wait }()
+
+	b, tf := newEditTextField("")
+	tf.SetCompleter(testLanguages, testMatch, testEdit)
+	RenderImage(b, Locked(b, func() {
+		tf.SetFocus()
+		TypeText(tf, "Go")
+		tf.offerComplete()
+		require.NotNil(t, tf.complete.stage, "the popup is shown")
+		tf.SetText("")
+		tf.completeText("Gopher")
+		assert.Equal(t, "Gopher", string(tf.editText))
+		assert.Equal(t, len("Gopher"), tf.CursorPos())
+	}))
+}
