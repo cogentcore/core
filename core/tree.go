@@ -446,6 +446,7 @@ func (tr *Tree) Init() {
 	})
 	tree.AddChildAt(parts, "branch", func(w *Switch) {
 		tr.Branch = w
+		w.Styles.SetInherited(false, abilities.Editable) // it opens read-only ones too
 		w.SetType(SwitchCheckbox)
 		w.SetIconOn(tr.IconOpen).SetIconOff(tr.IconClosed).SetIconIndeterminate(tr.IconLeaf)
 		w.Styler(func(s *styles.Style) {

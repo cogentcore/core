@@ -91,7 +91,7 @@ func TestVisibilityHidden(t *testing.T) {
 				assert.Zero(t, ws[id].Styles.Opacity, id)
 				// no abilities, and no events (but the children that are
 				// visible get them; see TestVisibleInHidden)
-				var hidden abilities.Abilities
+				hidden := abilities.Defaults // (inherited by the visible ones)
 				hidden.SetFlag(true, abilities.NoPointerEvents)
 				assert.Equal(t, hidden, ws[id].Styles.Abilities, id)
 			}

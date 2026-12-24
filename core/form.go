@@ -341,7 +341,7 @@ func (fm *Form) Init() {
 					})
 				}
 				wb.Updater(func() {
-					wb.SetReadOnly(fm.IsReadOnly() || readOnlyTag)
+					wb.SetReadOnly(readOnlyTag)
 					f := fm.structFields.At(fieldPath)
 					Bind(bindPointer(f.value).Interface(), w)
 					vc := joinValueTitle(fm.ValueTitle, label)

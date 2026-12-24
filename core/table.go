@@ -621,7 +621,7 @@ func (tb *Table) makeFieldValue(p *tree.Plan, i, fli int) {
 				}
 			}
 			wb.ValueTitle = vc + " (" + wb.ValueTitle + ")"
-			wb.SetReadOnly(tb.IsReadOnly() || readOnlyTag)
+			wb.SetReadOnly(readOnlyTag)
 			wb.SetState(!invis, states.Displayable)
 			if svi.HasStyler() {
 				w.Style()

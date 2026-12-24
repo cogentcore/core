@@ -13,6 +13,7 @@ import (
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/tree"
@@ -71,6 +72,7 @@ func (fr *Frame) configScroll(d math32.Dims) {
 	tree.SetParent(sb, fr)
 	// sr.SetFlag(true, tree.Field) // note: do not turn on -- breaks pos
 	sb.SetType(SliderScrollbar)
+	sb.Styles.SetInherited(false, abilities.Enabled, abilities.Editable) // it only scrolls
 	sb.InputThreshold = 1
 	sb.Min = 0.0
 	sb.Value = 0 // not the default of a slider, which is the middle of 0 to 1

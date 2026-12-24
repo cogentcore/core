@@ -87,9 +87,7 @@ func (il *InlineList) Init() {
 				wb.OnInput(func(e events.Event) {
 					il.Send(events.Input, e)
 				})
-				if il.IsReadOnly() {
-					wb.SetReadOnly(true)
-				} else {
+				if !il.IsReadOnly() {
 					menu := func(m *Scene, pos image.Point) {
 						il.contextMenu(m, i)
 					}
@@ -111,7 +109,6 @@ func (il *InlineList) Init() {
 					// We need to get the current value each time:
 					sl := reflectx.Underlying(reflect.ValueOf(il.Slice))
 					Bind(bindPointer(sl.Index(i)).Interface(), w)
-					wb.SetReadOnly(il.IsReadOnly())
 				})
 			})
 		}

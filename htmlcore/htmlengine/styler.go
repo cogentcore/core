@@ -460,8 +460,9 @@ func isButtonNode(n *html.Node) bool {
 // visibility: hidden, which gets no events, but whose children get them
 // when they are visible (visibility: visible), as in CSS (as the items of
 // a hidden list with visible items, which could not be clicked), unlike those of an element that is clipped
-// out or not rendered at all (no abilities).
+// out or not rendered at all (no abilities). It is still enabled, for them
+// to be, as that is inherited.
 func setHiddenAbilities(s *styles.Style) {
-	s.Abilities = 0
+	s.Abilities &= abilities.Defaults
 	s.SetAbilities(true, abilities.NoPointerEvents)
 }
