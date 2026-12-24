@@ -45,3 +45,21 @@ core.NewTextField(b).SetText("Read-only").SetReadOnly(true)
 ```
 
 Unlike the other abilities, `Enabled` and `Editable` are kept when a widget is styled again, so you can set them with `SetEnabled` and `SetReadOnly` outside of a styler (then call `Restyle`), or with `s.SetEnabled` and `s.SetReadOnly` in a styler.
+
+## Inheritance
+
+`Enabled` and `Editable` are inherited: when a widget is disabled or read-only, so are all of the widgets in it, whatever their own setting is, which applies again when the widget that they are in is enabled or editable again. For example, you can disable a whole group of widgets at once:
+
+```Go
+on := true
+sw := core.NewSwitch(b).SetText("Enabled")
+fr := core.NewFrame(b)
+core.NewTextField(fr).SetText("Name")
+core.NewButton(fr).SetText("Send")
+core.Bind(&on, sw)
+sw.OnChange(func(e events.Event) {
+    fr.SetEnabled(on).Restyle()
+})
+```
+
+Controls that do not change the content of what they are in, such as scrollbars, the handles of [[splits]], and the buttons that open and close the items of a [[tree]], still work when it is read-only. You can do the same for your own controls with `w.Styles.SetInherited(false, abilities.Editable)`.

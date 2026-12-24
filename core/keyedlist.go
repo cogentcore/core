@@ -84,15 +84,12 @@ func (kl *KeyedList) Init() {
 			}, func(w Value) {
 				bindMapKey(mapv, key, w)
 				wb := w.AsWidget()
-				wb.SetReadOnly(kl.IsReadOnly())
 				wb.Styler(func(s *styles.Style) {
-					s.SetReadOnly(kl.IsReadOnly())
 					s.SetTextWrap(false)
 				})
 				wb.OnChange(func(e events.Event) {
 					kl.UpdateChange(e)
 				})
-				wb.SetReadOnly(kl.IsReadOnly())
 				wb.OnInput(kl.HandleEvent)
 				if !kl.IsReadOnly() {
 					wb.AddContextMenu(func(m *Scene, pos image.Point) {
@@ -101,7 +98,6 @@ func (kl *KeyedList) Init() {
 				}
 				wb.Updater(func() {
 					bindMapKey(curMap(), key, w)
-					wb.SetReadOnly(kl.IsReadOnly())
 				})
 			})
 			tree.AddNew(p, valnm, func() Value {
@@ -110,11 +106,9 @@ func (kl *KeyedList) Init() {
 				return bindMapValue(mapv, key, w)
 			}, func(w Value) {
 				wb := w.AsWidget()
-				wb.SetReadOnly(kl.IsReadOnly())
 				wb.OnChange(func(e events.Event) { kl.SendChange(e) })
 				wb.OnInput(kl.HandleEvent)
 				wb.Styler(func(s *styles.Style) {
-					s.SetReadOnly(kl.IsReadOnly())
 					s.SetTextWrap(false)
 				})
 				if !kl.IsReadOnly() {
@@ -124,7 +118,6 @@ func (kl *KeyedList) Init() {
 				}
 				wb.Updater(func() {
 					bindMapValue(curMap(), key, w)
-					wb.SetReadOnly(kl.IsReadOnly())
 				})
 			})
 
@@ -142,7 +135,6 @@ func (kl *KeyedList) Init() {
 						kl.Update()
 					})
 					w.Updater(func() {
-						w.SetReadOnly(kl.IsReadOnly())
 						vtyp := types.TypeByValue(curMap().MapIndex(key).Interface())
 						if vtyp == nil {
 							vtyp = types.TypeByName("string") // default to string

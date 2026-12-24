@@ -48,13 +48,16 @@ func (wb *WidgetBase) CanFocus() bool {
 // SetEnabled sets the [abilities.Enabled] ability to the given value:
 // a widget that is not enabled (disabled) displays grayed out, and the
 // user cannot interact with it. It is kept as the widget is styled again.
+// The widgets in it are not enabled either, whatever their own setting is,
+// once they are styled, as with [WidgetBase.Update] or [WidgetBase.Restyle].
 func (wb *WidgetBase) SetEnabled(enabled bool) *WidgetBase {
 	wb.Styles.SetEnabled(enabled)
 	return wb
 }
 
 // IsDisabled returns whether this widget does not have the
-// [abilities.Enabled] ability. If so, behave and style appropriately.
+// [abilities.Enabled] ability, itself or because a widget that it is in
+// does not. If so, behave and style appropriately.
 func (wb *WidgetBase) IsDisabled() bool {
 	return !wb.Styles.IsEnabled()
 }
@@ -68,6 +71,9 @@ func (wb *WidgetBase) IsReadOnly() bool {
 
 // SetReadOnly turns off the [abilities.Editable] ability if the given
 // value is true, and on otherwise. It is kept as the widget is styled again.
+// The widgets in it are read-only too, whatever their own setting is,
+// once they are styled, as with [WidgetBase.Update] or [WidgetBase.Restyle],
+// except for those that do not inherit it (see [styles.Style.SetInherited]).
 func (wb *WidgetBase) SetReadOnly(ro bool) *WidgetBase {
 	wb.Styles.SetReadOnly(ro)
 	return wb
