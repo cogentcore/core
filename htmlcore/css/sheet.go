@@ -154,7 +154,9 @@ var groupingRules = []string{"@media", "@supports", "@layer", "@container", "@do
 // but are not at-rules (as "a;b{...}"), and blocks without a selector
 // (as "{a:b}", which CSS-in-JS libraries can make). It also removes blocks
 // in declarations (nested rules, as made by an @media rule cut short by a
-// semicolon in its condition). The parser does not support any of these,
+// semicolon in its condition), and what is not a declaration among them, as
+// an empty one (of two semicolons in a row), for which the parser fails on
+// all of the declarations. The parser does not support any of these,
 // and loops forever on a semicolon where a rule is expected. The style
 // sheet is read in the tokens of the parser's own scanner, so that what
 // is in a string, a comment, a url or an escape is never taken for the
@@ -213,6 +215,9 @@ func RemoveStray(style string) string {
 			if lv.rules && strings.TrimSpace(string(lv.stmt)) != "" {
 				out = out[:lv.stmtOut] // a rule without a block
 			}
+			if !lv.rules && strings.TrimSpace(string(lv.stmt)) != "" && !isDeclaration(string(lv.stmt)) {
+				out = out[:lv.stmtOut]
+			}
 			if len(levels) == 1 { // a stray brace
 				lv.stmtOut, lv.stmt = len(out), lv.stmt[:0]
 				continue
@@ -224,6 +229,8 @@ func RemoveStray(style string) string {
 		case ";":
 			if lv.rules && !isAtRule(string(lv.stmt)) {
 				out = out[:lv.stmtOut] // a stray statement
+			} else if !lv.rules && !isDeclaration(string(lv.stmt)) {
+				out = out[:lv.stmtOut] // only it is ignored, as in CSS
 			} else {
 				out = append(out, tok.Value...)
 			}
@@ -242,6 +249,29 @@ func RemoveStray(style string) string {
 // followed by a name, as the parser's scanner reads it.
 func isAtRule(stmt string) bool {
 	return scanner.New(strings.TrimSpace(stmt)).Next().Type == scanner.TokenAtKeyword
+}
+
+// isDeclaration returns whether the given CSS statement is a declaration:
+// a property, a colon, and a value.
+func isDeclaration(stmt string) bool {
+	prop, _, ok := strings.Cut(stmt, ":")
+	return ok && strings.TrimSpace(prop) != ""
+}
+
+// ParseDeclarations parses the given declarations, as of a style attribute,
+// whose last one needs no semicolon. What is not a declaration among them is
+// ignored, as in CSS (see [RemoveStray]).
+func ParseDeclarations(style string) ([]*douceur.Declaration, error) {
+	if !strings.HasSuffix(strings.TrimSpace(style), ";") {
+		style += ";"
+	}
+	decls, err := parser.ParseDeclarations(style)
+	if err == nil {
+		return decls, nil
+	}
+	clean := RemoveStray("a{" + style + "}")
+	clean = strings.TrimSuffix(strings.TrimPrefix(clean, "a{"), "}")
+	return parser.ParseDeclarations(clean)
 }
 
 // topLevelBlocks splits the given style sheet into its top-level rules,

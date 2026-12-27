@@ -233,15 +233,22 @@ func (im *Image) SizeUp() {
 			}
 		}
 		csz := sz.Actual.Content
+		minX, minY := im.Styles.Min.X, im.Styles.Min.Y
+		// A width that is exactly relative to the parent (both Min and Max)
+		// is set in SizeDown: until then, the image is of its own size, for
+		// the size of a parent that is sized by it, unless its height is
+		// relative to the parent too: it then fills the parent.
+		relX := relativeToParent(minX) && relativeToParent(im.Styles.Max.X) && !relativeToParent(minY)
+		noX := minX.Value == 0 || relX
 		// if only one min size is specified, then allow the other to expand
-		if im.Styles.Min.Y.Value != 0 && im.Styles.Min.X.Value == 0 {
+		if minY.Value != 0 && noX {
 			csz.X = math32.Floor((im.Styles.Min.Y.Dots / obj.Y) * obj.X)
-		} else if im.Styles.Min.X.Value != 0 && im.Styles.Min.Y.Value == 0 {
+		} else if !noX && minY.Value == 0 {
 			csz.Y = im.roundHeight((im.Styles.Min.X.Dots / obj.X) * obj.Y)
-		} else if im.Styles.Min.X.Value == 0 && im.Styles.Min.Y.Value == 0 {
+		} else if noX && minY.Value == 0 {
 			pwd := float32(0)
 			pwb := im.parentWidget()
-			if pwb != nil {
+			if pwb != nil && !relX { // (it fits in the parent in SizeDown)
 				psz := pwb.Geom.Size.Alloc.Content.Sub(pwb.Geom.Size.InnerSpace)
 				pwd = 0.95 * psz.X
 			}
@@ -259,8 +266,12 @@ func (im *Image) SizeUp() {
 			}
 			// a max of a fixed size (as max-width: 200px), while one
 			// relative to the parent is applied in [Image.SizeDown]
-			if mx := im.Styles.Max.X; mx.Dots > 0 && mx.Unit != units.UnitPw && mx.Unit != units.UnitPh && mx.Custom == nil {
+			if mx := im.Styles.Max.X; mx.Dots > 0 && !relativeToParent(mx) {
 				w = min(w, mx.Dots)
+			} else if relX && mx.Custom != nil { // its limit in any parent
+				uc := im.Styles.UnitContext
+				uc.Paw, uc.Pah = math32.MaxFloat32/1000, math32.MaxFloat32/1000
+				w = min(w, mx.Custom(&uc))
 			}
 			im.fitWidth = w
 			if w == obj.X {
@@ -274,7 +285,7 @@ func (im *Image) SizeUp() {
 		sz.Actual.Content = osz
 		sz.SetTotalFromContent(&sz.Actual)
 	}
-	if mx := im.Styles.Max.X; mx.Unit == units.UnitPw || mx.Unit == units.UnitPh || mx.Custom != nil {
+	if mx := im.Styles.Max.X; relativeToParent(mx) {
 		// an image whose max width is relative to its parent
 		// (as the responsive images of max-width: 100% in web pages) can be as
 		// narrow as its parent, however wide it is, as its min-content
@@ -308,6 +319,12 @@ func (im *Image) roundHeight(h float32) float32 {
 	return math32.Floor(h)
 }
 
+// relativeToParent returns whether the given length is relative to the size
+// of the parent (a custom length can be too, as min(2rem, 100%)).
+func relativeToParent(v units.Value) bool {
+	return v.Unit == units.UnitPw || v.Unit == units.UnitPh || v.Custom != nil
+}
+
 // SizeDown sets the height of an image whose width is relative
 // to its parent, or is limited by a Max relative to it (as an image of
 // max-width: 100% in web pages), and whose height is not set, from that
@@ -315,9 +332,7 @@ func (im *Image) roundHeight(h float32) float32 {
 func (im *Image) SizeDown(iter int) bool {
 	redo := im.WidgetBase.SizeDown(iter)
 	minX, minY, maxX := im.Styles.Min.X, im.Styles.Min.Y, im.Styles.Max.X
-	// (a custom length is of the parent too, as min(2rem, 100%))
-	relative := func(v units.Value) bool { return v.Unit == units.UnitPw || v.Unit == units.UnitPh || v.Custom != nil }
-	if im.Image == nil || minY.Value != 0 || (!relative(minX) && !relative(maxX)) {
+	if im.Image == nil || minY.Value != 0 || (!relativeToParent(minX) && !relativeToParent(maxX)) {
 		return redo
 	}
 	sz := &im.Geom.Size

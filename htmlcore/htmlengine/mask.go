@@ -155,11 +155,18 @@ func (mf *maskFill) ColorModel() color.Model { return color.RGBAModel }
 func (mf *maskFill) Bounds() image.Rectangle { return image.Rect(-1e9, -1e9, 1e9, 1e9) }
 
 // Update places the mask in the given box (in pixels), rendering its image
-// at the size that it is placed at.
+// at the size that it is placed at, unless it is already placed in the box of
+// its element (see [gradient.Place]).
 func (mf *maskFill) Update(opacity float32, box math32.Box2, objTransform math32.Matrix2) {
 	mf.mu.Lock()
 	defer mf.mu.Unlock()
 	mf.opacity = opacity
+	if gradient.IsPlaced(mf) {
+		// by the element that has it: the elements in it, which draw it as
+		// their background, draw the part of it that is behind them
+		return
+	}
+	mf.base.Box = box
 	// the rotation (and skew) of the transform, without its translation
 	// and scale, which the box already has
 	rot := objTransform

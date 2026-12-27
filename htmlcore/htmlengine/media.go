@@ -166,6 +166,9 @@ func (c *Context) mediaFeatureMatches(f string) bool {
 		}
 		return v <= l
 	case "prefers-color-scheme":
+		if c.DarkMode {
+			return value == "dark"
+		}
 		return value == "light"
 	case "prefers-reduced-motion":
 		// CSS animations and transitions are not run, so pages show the

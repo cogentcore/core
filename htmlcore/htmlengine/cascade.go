@@ -14,7 +14,6 @@ import (
 	"cogentcore.org/core/htmlcore/css"
 	"github.com/andybalholm/cascadia"
 	douceur "github.com/aymerick/douceur/css"
-	"github.com/aymerick/douceur/parser"
 	"golang.org/x/net/html"
 )
 
@@ -331,12 +330,7 @@ func (c *Context) ComputedValue(n *html.Node, prop string) string {
 
 // addInline adds the declarations of the given style attribute.
 func (c *Context) addInline(n *html.Node, style string) {
-	// our CSS parser is strict about semicolons, but
-	// they aren't needed in normal inline styles in HTML
-	if !strings.HasSuffix(strings.TrimSpace(style), ";") {
-		style += ";"
-	}
-	decls, err := parser.ParseDeclarations(style)
+	decls, err := css.ParseDeclarations(style)
 	if err != nil {
 		return
 	}
@@ -346,10 +340,7 @@ func (c *Context) addInline(n *html.Node, style string) {
 // SetStyleAttr adds the declarations of the given style attribute
 // string to the styles of the current node.
 func (c *Context) SetStyleAttr(node *html.Node, style string) error {
-	if !strings.HasSuffix(strings.TrimSpace(style), ";") {
-		style += ";"
-	}
-	decls, err := parser.ParseDeclarations(style)
+	decls, err := css.ParseDeclarations(style)
 	if err != nil {
 		return err
 	}

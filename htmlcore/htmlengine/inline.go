@@ -463,6 +463,18 @@ func (c *Context) nodeMarkup(n *xhtml.Node, pre bool) (start, end string) {
 		}
 		vals[prop] = val
 	}
+	if c.DarkMode && (vals["color"] != "" || vals["background-color"] != "") {
+		clr, bg := c.darkMarkup(n, vals["color"], vals["background-color"])
+		if _, ok := vals["color"]; !ok && clr != "" {
+			props = append(props, "color")
+		}
+		if clr != "" {
+			vals["color"] = clr
+		}
+		if bg != "" {
+			vals["background-color"] = bg
+		}
+	}
 	var style strings.Builder
 	for _, prop := range props {
 		val := vals[prop]

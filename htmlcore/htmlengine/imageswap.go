@@ -28,6 +28,7 @@ type imageSwap struct {
 	w       *core.Image
 	src     string
 	density float32
+	dark    darkState // of the img
 	im      image.Image
 
 	// restyle is whether its class or style changed too, for which it is
@@ -110,7 +111,7 @@ func (c *Context) imageChange(n *html.Node, srcRules *int) (*imageSwap, bool) {
 	if *srcRules > 0 {
 		return nil, false // (selected by them, which are not matched again)
 	}
-	return &imageSwap{n: n, img: img, w: w, src: src, density: density, restyle: restyle && n == img}, !restyle || n == img
+	return &imageSwap{n: n, img: img, w: w, src: src, density: density, dark: c.darkNode(img).darkState, restyle: restyle && n == img}, !restyle || n == img
 }
 
 // load gets the image of the swap, and records the state of its element,
@@ -118,7 +119,8 @@ func (c *Context) imageChange(n *html.Node, srcRules *int) (*imageSwap, bool) {
 func (sw *imageSwap) load(c *Context) {
 	// (from the image cache, if it has been gotten, as for the image of
 	// its noscript; the widget is not read here, without its lock)
-	sw.im, _ = readImage(c, sw.src) // (none if it can not be gotten, as for an error)
+	im, _ := readImage(c, sw.src) // (none if it can not be gotten, as for an error)
+	sw.im = c.darkImage(sw.dark, im)
 	if !sw.restyle {
 		c.resnap(sw.n) // (as updateDecls does for those that it styles again)
 	}

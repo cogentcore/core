@@ -320,6 +320,7 @@ func (u *declUpdate) apply(c *Context) {
 // their widgets can not be styled again for, and otherwise the widgets to
 // style again.
 func (c *Context) updateDecls(changed, whole []*html.Node, free func(n *html.Node) bool) (*declUpdate, bool) {
+	c.darkNodes = nil // (of the declarations before)
 	isFree := func(n *html.Node) bool { return free != nil && free(n) }
 	var root *html.Node
 	if len(changed) > 0 {

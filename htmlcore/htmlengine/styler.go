@@ -85,6 +85,9 @@ type blockState struct {
 	// style of a browser).
 	marginTop, marginBottom float32
 
+	// dark has the colors of the element in the page, in dark mode.
+	dark *darkBlock
+
 	// noPointer is whether the element has pointer-events: none (which is
 	// inherited), unlike the widgets that get no events as they are hidden.
 	noPointer bool
@@ -137,6 +140,9 @@ type cssState struct {
 	borderCollapse bool
 	legacyCenter   bool
 	verticalAlign  string
+
+	// dark is the dark mode of the element, if it is on.
+	dark *darkStyle
 
 	// overflowHidden is whether the overflow in each dimension is hidden.
 	overflowHidden [2]bool
@@ -290,6 +296,9 @@ func (c *Context) browserStyler(node *html.Node, w core.Widget, decls []*cssDecl
 		} else if ps != nil {
 			s.SetAbilities(ps.Abilities.HasFlag(abilities.NoPointerEvents), abilities.NoPointerEvents)
 		}
+		if c.DarkMode {
+			st.dark = c.startDark(pw, s, plain)
+		}
 		for _, op := range bs.inherit {
 			op(st, s, ps)
 		}
@@ -368,6 +377,9 @@ func (c *Context) browserStyler(node *html.Node, w core.Widget, decls []*cssDecl
 		}
 		if tag == "body" && st.hasBg && pw != nil { // the canvas has the background of the body
 			pw.AsWidget().Styles.Background = st.background
+			if c.DarkMode {
+				pw.AsWidget().Styles.Background = s.Background
+			}
 		}
 	})
 }

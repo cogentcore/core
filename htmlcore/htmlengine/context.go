@@ -73,6 +73,18 @@ type Context struct {
 	// the viewport divided by it, as its CSS px are larger (or smaller).
 	Zoom float32
 
+	// DarkMode is whether the page is shown on a dark background, as for an
+	// app with a dark theme: its dark styles (of prefers-color-scheme: dark)
+	// are used, and plain light backgrounds are inverted, with the text on
+	// them, while colored ones and images are kept (see darkmode.go). The
+	// page must be read again for a change of it to apply.
+	DarkMode bool
+
+	// darkCanvas is whether the page supports a dark color scheme, in dark
+	// mode, and darkNodes are the colors of elements (see Context.darkNode).
+	darkCanvas bool
+	darkNodes  map[*html.Node]darkBlock
+
 	// WebFonts is whether the web fonts of the @font-face rules of the
 	// style sheets of pages are loaded (once for each URL, for all pages),
 	// and used for the font families that they are for (see
@@ -716,6 +728,7 @@ func (c *Context) NewPage() *Context {
 	n.AsyncImages = c.AsyncImages
 	n.StageSize = c.StageSize
 	n.Style = c.Style
+	n.DarkMode = c.DarkMode
 	return n
 }
 

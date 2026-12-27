@@ -114,6 +114,9 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 			if ps != nil {
 				bg = ps.Background
 			}
+			if st.dark != nil { // that of the page
+				bg = st.dark.parent.background
+			}
 			st.background, st.hasBg, st.bgCurrentColor = bg, true, false
 		})
 	}
@@ -124,6 +127,14 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 	}
 	if lval == "inherit" || lval == "initial" {
 		return op(func(st *cssState, s, ps *styles.Style) {
+			if prop == "color" && st.dark != nil { // that of the page
+				if lval == "initial" {
+					s.Color = colors.Uniform(colors.Black)
+				} else if s.Color = st.dark.parent.color; st.dark.parent.auto {
+					s.Color = colors.Uniform(st.dark.parent.defaultColor())
+				}
+				return
+			}
 			s.FromProperty(ps, prop, lval, colors.BaseContext(colors.ToUniform(s.Color)))
 		})
 	}
