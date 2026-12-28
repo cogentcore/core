@@ -117,22 +117,38 @@ type contentGrower interface {
 // items, as the children can change between them.
 func (fr *Frame) setLayoutItems() {
 	li := &fr.layout
+	li.OnlyFloats = fr.gatherItems(false) && len(li.Items) == 0 && fr.isBlockColumn()
+}
+
+// setFloatItems is as [Frame.setLayoutItems], but the items also include the
+// children that float, for the methods for floats.
+func (fr *Frame) setFloatItems() {
+	fr.gatherItems(true)
+}
+
+// gatherItems sets the properties and the items of the layout container of
+// the frame, with the children that float if floats is true, and returns
+// whether there are any that do.
+func (fr *Frame) gatherItems(floats bool) bool {
+	li := &fr.layout
 	li.Style, li.Geom, li.Label = &fr.Styles, &fr.Geom, fr
 	li.FrColumns, li.FrLastRow, li.TableSpans = fr.FrColumns, fr.FrLastRow, fr.TableSpans
 	li.ContentSizing = fr.Scene != nil && fr.Scene.hasFlag(sceneContentSizing)
 	li.Trace, li.TraceDetail = DebugSettings.LayoutTrace, DebugSettings.LayoutTraceDetail
-	li.HasFloats = false
 	li.Items = li.Items[:0]
-	column := fr.Styles.Display == styles.Flex && fr.Styles.Direction == styles.Column && !fr.Styles.Wrap
+	hasFloats := false
 	fr.forVisibleChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
 		if cwb.outOfFlow() {
 			return tree.Continue
 		}
 		if cwb.isFloat() {
-			li.HasFloats = column
-			return tree.Continue
+			hasFloats = true
+			if !floats {
+				return tree.Continue
+			}
 		}
 		_, frame := cw.(Layouter)
+		_, text := cw.(*Text)
 		cg, ok := cw.(contentGrower)
 		li.Items = append(li.Items, layout.Item{
 			Style:            &cwb.Styles,
@@ -140,11 +156,13 @@ func (fr *Frame) setLayoutItems() {
 			Index:            i,
 			HasChildren:      cwb.HasChildren(),
 			IsFrame:          frame,
+			IsText:           text,
 			GrowsFromContent: ok && cg.growsFromContent(),
 		})
 		return tree.Continue
 	})
 	clear(li.Items[len(li.Items):cap(li.Items)]) // (not keeping deleted widgets)
+	return hasFloats
 }
 
 // StackTopWidget returns the [Frame.StackTop] element as a [WidgetBase].
@@ -1156,7 +1174,9 @@ func (fr *Frame) Position() {
 // positionItems sets the positions of the children of the frame that are
 // in the flow of its layout, or float in it.
 func (fr *Frame) positionItems() {
-	if fr.Styles.Display == styles.Flex && fr.Styles.Direction == styles.Column && fr.positionFloats() {
+	if fr.Styles.Display == styles.Flex && fr.Styles.Direction == styles.Column && fr.layout.Floats != nil {
+		fr.setFloatItems()
+		fr.layout.PositionFloats()
 		return
 	}
 	fr.setLayoutItems()

@@ -38,7 +38,7 @@ func (fr *Frame) sizeUpIntrinsicFrame() {
 		sz.Actual.Content.X = max(sz.Actual.Content.X, math32.Ceil(prefw))
 		sz.SetTotalFromContent(&sz.Actual)
 	}
-	if fr.onlyFloats() && !fr.sizeAsEmpty(math32.X) {
+	if fr.layout.OnlyFloats && !fr.sizeAsEmpty(math32.X) {
 		// the floats are its content, of which its width is (as the buttons
 		// of the bar of google.com, floats in boxes in a row, which were
 		// as wide as nothing)
@@ -115,7 +115,7 @@ func (fr *Frame) childrenIntrinsicWidths() (minw, prefw float32) {
 		minw = max(minw, fl.Size.X)
 		prefw = max(prefw, fl.Size.X)
 	}
-	if fr.onlyFloats() {
+	if fr.layout.OnlyFloats {
 		// A column that only has floats is as wide as the widest one at
 		// least, and has them side by side when there is room for all of
 		// them (as in CSS, in which the max-content width of a block has

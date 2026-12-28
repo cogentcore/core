@@ -27,6 +27,10 @@ type Item struct {
 	// whether it lays them out.
 	HasChildren, IsFrame bool
 
+	// IsText is whether the item is text, which is inline content that a
+	// float after it can be beside.
+	IsText bool
+
 	// Baseline is the distance from the top of the item to the baseline of
 	// its first line of text, if HasBaseline. It is only set for positioning
 	// the items that are aligned on their baselines (see
@@ -53,12 +57,14 @@ type Container struct {
 	// Geom is the geometry of the container.
 	Geom *GeomState
 
-	// Items are the elements in the flow of the layout, in order.
+	// Items are the elements in the flow of the layout, in order. Those that
+	// float ([styles.Style.Float]) are only among them for the methods for
+	// floats, such as [Container.LayoutFloats].
 	Items []Item
 
-	// HasFloats is whether the container is a column with floating children,
-	// which are not in the flow of the layout.
-	HasFloats bool
+	// OnlyFloats is whether the container is a column with floating children
+	// and no others in the flow of the layout.
+	OnlyFloats bool
 
 	// ContentSizing is whether the container is being sized to fit its
 	// content, whatever the size that it is allocated.
@@ -86,12 +92,6 @@ type Container struct {
 	// Trace is whether to print a trace of the layout, and TraceDetail
 	// whether to print the details of it.
 	Trace, TraceDetail bool
-}
-
-// OnlyFloats returns whether the container is a column with floating children
-// and no items in the flow of its layout.
-func (ct *Container) OnlyFloats() bool {
-	return ct.HasFloats && len(ct.Items) == 0
 }
 
 // ColSpan returns the number of the columns of a grid that the item spans,

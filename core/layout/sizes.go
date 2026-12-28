@@ -99,7 +99,7 @@ func (ct *Container) SizeCells(iter int, pass Passes) math32.Vector2 {
 	csz := ct.CellsSize()
 	if fl := ct.Floats; fl != nil { // the column is as tall as its floats
 		csz.Y = max(csz.Y, fl.Size.Y-ct.GapSize.Y)
-		if ct.OnlyFloats() { // and as wide, when it only has floats
+		if ct.OnlyFloats { // and as wide, when it only has floats
 			csz.X = max(csz.X, fl.FloatsWidth)
 		}
 	}
