@@ -35,6 +35,7 @@ type Handle struct {
 
 func (hl *Handle) Init() {
 	hl.WidgetBase.Init()
+	hl.Styles.SetInherited(false, abilities.Editable) // it does not change the content of what it is in
 	hl.Styler(func(s *styles.Style) {
 		s.SetAbilities(true, abilities.Clickable, abilities.DoubleClickable, abilities.Focusable, abilities.Hoverable, abilities.Slideable, abilities.SlidePriority, abilities.ScrollableUnattended)
 

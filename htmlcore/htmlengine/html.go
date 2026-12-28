@@ -149,6 +149,7 @@ func readOneNode(ctx *Context, parent core.Widget, n *html.Node) {
 		if reuse && !ctx.reuseMatches(n, prev) {
 			ctx.applyRules()
 		}
+		ctx.setDarkCanvas(n)
 		if ctx.snaps == nil || !reuse {
 			ctx.snapshot(n)
 		}

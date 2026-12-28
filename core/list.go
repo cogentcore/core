@@ -830,7 +830,6 @@ func (lb *ListBase) MakeValue(w Value, i int) {
 		if lb.IsReadOnly() {
 			s.SetAbilities(true, abilities.DoubleClickable)
 			s.SetAbilities(false, abilities.Hoverable, abilities.Focusable, abilities.Activatable, abilities.TripleClickable)
-			s.SetReadOnly(true)
 		}
 		row, col := lb.widgetIndex(w)
 		row += lb.StartSliceRow
@@ -923,7 +922,6 @@ func (lb *ListBase) MakeRow(p *tree.Plan, i int) {
 			_, vi, invis := ls.GridSliceRow(i)
 			val := lb.sliceElementValue(vi)
 			Bind(val.Addr().Interface(), w)
-			wb.SetReadOnly(lb.IsReadOnly())
 			wb.SetState(!invis, states.Displayable)
 			if lb.This.(Lister).HasStyler() {
 				w.Style()
@@ -977,7 +975,6 @@ func (lb *ListBase) MakeGridIndex(p *tree.Plan, i, si int, itxt string, invis bo
 			si, _, invis := ls.GridSliceRow(i)
 			sitxt := strconv.Itoa(lb.SliceIndex(si)) // (-1 if invisible)
 			w.SetText(sitxt)
-			w.SetReadOnly(lb.IsReadOnly())
 			w.SetState(!invis, states.Displayable)
 			if invis {
 				w.SetSelected(false)

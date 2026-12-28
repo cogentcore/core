@@ -22,6 +22,7 @@ func handleTable(ctx *Context) core.Widget {
 	if ctx.tables == nil {
 		ctx.tables = map[*html.Node]*core.Frame{}
 	}
+	w.TableSpans = true
 	ctx.tables[ctx.Node] = w
 	ctx.TableParent = w
 	cols := ctx.tableColumns(ctx.Node)

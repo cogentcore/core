@@ -35,6 +35,14 @@ type AppMulti[W system.Window] struct {
 	// ScreensMu protects the Screens slice (not the screens).
 	ScreensMu sync.Mutex `display:"-"`
 
+	// ScreenChanges is the number of times that the screens have changed
+	// (see [system.App.ScreensState]). It is protected by ScreensMu.
+	ScreenChanges int `display:"-"`
+
+	// ScreensGone is whether there are no screens now, when the last ones
+	// are kept in Screens. It is protected by ScreensMu.
+	ScreensGone bool `display:"-"`
+
 	// AllScreens is a unique list of all screens ever seen, from which
 	// information can be got if something is missing in [AppMulti.Screens]
 	AllScreens []*system.Screen
@@ -61,6 +69,41 @@ func (a *AppMulti[W]) ScreenList() []*system.Screen {
 func (a *AppMulti[W]) SetScreens(screens []*system.Screen) {
 	a.ScreensMu.Lock()
 	defer a.ScreensMu.Unlock()
+	a.Screens = screens
+}
+
+// ScreensState returns the number of changes of the screens, and whether
+// there are any now (see [system.App.ScreensState]).
+func (a *AppMulti[W]) ScreensState() (changes int, available bool) {
+	a.ScreensMu.Lock()
+	defer a.ScreensMu.Unlock()
+	return a.ScreenChanges, !a.ScreensGone
+}
+
+// SetScreensGone records that there are no screens now, keeping the last
+// ones. The next [AppMulti.SetScreensChanged] ends this.
+func (a *AppMulti[W]) SetScreensGone() {
+	a.ScreensMu.Lock()
+	defer a.ScreensMu.Unlock()
+	if !a.ScreensGone {
+		a.ScreensGone = true
+		a.ScreenChanges++
+	}
+}
+
+// SetScreensChanged sets the current screens to the given new list, and
+// counts it as a change if any screen has another name, place, or size
+// than before, or if there were none.
+func (a *AppMulti[W]) SetScreensChanged(screens []*system.Screen) {
+	a.ScreensMu.Lock()
+	defer a.ScreensMu.Unlock()
+	same := slices.EqualFunc(a.Screens, screens, func(o, n *system.Screen) bool {
+		return o.Name == n.Name && o.Geometry == n.Geometry && o.DevicePixelRatio == n.DevicePixelRatio
+	})
+	if a.ScreensGone || !same {
+		a.ScreenChanges++
+	}
+	a.ScreensGone = false
 	a.Screens = screens
 }
 

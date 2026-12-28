@@ -62,6 +62,15 @@ type Frame struct {
 	// a story of npr.org beside its title, whose rows stay together).
 	FrLastRow bool `set:"-" display:"-"`
 
+	// TableSpans is whether the cells of a [styles.Grid] frame span its
+	// columns and rows as those of an HTML table do: a cell is placed in
+	// the first free column of its row, and the columns that it spans can
+	// overlap cells that span rows from above, over which it is painted;
+	// and the extra height of a cell that spans rows (beyond that of the
+	// rows) goes to them in proportion to their heights, or to the last
+	// of them if they are all empty.
+	TableSpans bool `set:"-" display:"-"`
+
 	// SizesAbsolute is whether the frame is the root of a document, as the
 	// frame that htmlcore reads HTML into: the containing block of its
 	// absolute widgets that are not in a positioned widget, as the viewport

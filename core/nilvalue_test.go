@@ -39,7 +39,7 @@ func TestNilValueForm(t *testing.T) {
 	b := NewBody()
 	nf := &nilFields{}
 	fm := NewForm(b).SetStruct(nf)
-	AssertRender(t, b, "nil-value/form", func() {
+	AssertRender(t, b, "nil-value/form", Locked(b, func() {
 		nvs := widgetsOf[*NilValue](fm)
 		require.Len(t, nvs, 4) // Ptr, IntPtr, Any, Err
 		// only pointers get a new button
@@ -47,14 +47,14 @@ func TestNilValueForm(t *testing.T) {
 		assert.Len(t, widgetsOf[*Button](nvs[1]), 1)
 		assert.Len(t, widgetsOf[*Button](nvs[2]), 0)
 		assert.Len(t, widgetsOf[*Button](nvs[3]), 0)
-	})
+	}))
 }
 
 func TestNilValueFormNew(t *testing.T) {
 	b := NewBody()
 	nf := &nilFields{}
 	fm := NewForm(b).SetStruct(nf)
-	AssertRender(t, b, "nil-value/form-new", func() {
+	AssertRender(t, b, "nil-value/form-new", Locked(b, func() {
 		nvs := widgetsOf[*NilValue](fm)
 		require.Len(t, nvs, 4)
 		nvs[0].New()
@@ -70,45 +70,45 @@ func TestNilValueFormNew(t *testing.T) {
 		require.Len(t, kls, 1)
 		kls[0].AddItem()
 		assert.Len(t, nf.Map, 1)
-	})
+	}))
 }
 
 func TestNilValueReadOnly(t *testing.T) {
 	b := NewBody()
 	fm := NewForm(b).SetStruct(&nilFields{}).SetReadOnly(true)
-	AssertRender(t, b, "nil-value/read-only", func() {
+	AssertRender(t, b, "nil-value/read-only", Locked(b, func() {
 		for _, nv := range widgetsOf[*NilValue](fm) {
 			assert.Len(t, widgetsOf[*Button](nv), 0)
 		}
 		assert.Len(t, widgetsOf[*KeyedList](fm)[0].Children, 0)
-	})
+	}))
 }
 
 func TestNilValueList(t *testing.T) {
 	b := NewBody()
 	sl := []*person{nil, {Name: "Go", Age: 35}}
 	ls := NewList(b).SetSlice(&sl)
-	AssertRender(t, b, "nil-value/list", func() {
+	AssertRender(t, b, "nil-value/list", Locked(b, func() {
 		nvs := widgetsOf[*NilValue](ls)
 		require.Len(t, nvs, 1)
 		nvs[0].New()
 		require.NotNil(t, sl[0])
 		assert.Len(t, widgetsOf[*NilValue](ls), 0)
-	})
+	}))
 }
 
 func TestNilValueInlineList(t *testing.T) {
 	b := NewBody()
 	sl := []*int{nil}
 	il := NewInlineList(b).SetSlice(&sl)
-	AssertRender(t, b, "nil-value/inline-list", func() {
+	AssertRender(t, b, "nil-value/inline-list", Locked(b, func() {
 		nvs := widgetsOf[*NilValue](il)
 		require.Len(t, nvs, 1)
 		nvs[0].New()
 		require.NotNil(t, sl[0])
 		assert.Len(t, widgetsOf[*NilValue](il), 0)
 		assert.Len(t, widgetsOf[*Spinner](il), 1)
-	})
+	}))
 }
 
 // TestListAny tests a list of values of type any, which had panicked for
@@ -117,7 +117,7 @@ func TestListAny(t *testing.T) {
 	b := NewBody()
 	sl := []any{nil, 1, "a"}
 	ls := NewList(b).SetSlice(&sl)
-	AssertRender(t, b, "nil-value/list-any", func() {
+	AssertRender(t, b, "nil-value/list-any", Locked(b, func() {
 		n := 0 // shown, not the blank rows after the elements
 		for _, nv := range widgetsOf[*NilValue](ls) {
 			if nv.StateIs(states.Displayable) {
@@ -126,7 +126,7 @@ func TestListAny(t *testing.T) {
 		}
 		assert.Equal(t, 1, n)
 		assert.Len(t, widgetsOf[*Spinner](ls), 1)
-	})
+	}))
 }
 
 // TestNoNewElements tests that elements are not added to lists and maps
@@ -153,8 +153,8 @@ func TestNoNewElements(t *testing.T) {
 	kla.AddItem()
 	assert.Len(t, ma, 1)
 
-	AssertRender(t, b, "nil-value/no-new", func() {
+	AssertRender(t, b, "nil-value/no-new", Locked(b, func() {
 		assert.Len(t, il.Children, 1) // no add button
 		assert.Len(t, kl.Children, 0)
-	})
+	}))
 }

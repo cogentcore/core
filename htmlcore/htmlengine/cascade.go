@@ -14,7 +14,6 @@ import (
 	"cogentcore.org/core/htmlcore/css"
 	"github.com/andybalholm/cascadia"
 	douceur "github.com/aymerick/douceur/css"
-	"github.com/aymerick/douceur/parser"
 	"golang.org/x/net/html"
 )
 
@@ -157,12 +156,46 @@ func (c *Context) addRuleList(root *html.Node, rules []*douceur.Rule, origin css
 	}
 }
 
+// validDecl returns whether a declaration of the given property and value,
+// of a style sheet or a style attribute, is valid for the given element (see
+// [css.ValidDeclaration]), which a length without a unit only is in a
+// document in quirks mode.
+func (c *Context) validDecl(n *html.Node, prop, value string) bool {
+	return css.ValidDeclaration(prop, value) && (!css.UnitlessLength(prop, value) || quirksMode(rootNode(n)))
+}
+
+// quirksMode returns whether the given document is in quirks mode, as one
+// without a doctype, or with one of early versions of HTML, as in browsers.
+// So is HTML that is not a document.
+func quirksMode(doc *html.Node) bool {
+	if doc.Type != html.DocumentNode {
+		return true
+	}
+	for n := doc.FirstChild; n != nil; n = n.NextSibling {
+		if n.Type != html.DoctypeNode {
+			continue
+		}
+		if n.Data != "html" {
+			return true
+		}
+		public, system := strings.ToLower(GetAttr(n, "public")), GetAttr(n, "system")
+		for _, p := range []string{"-//ietf//", "-//w3c//dtd html 3", "-//w3c//dtd html 4.0 transitional//", "-//w3c//dtd html 4.0 frameset//"} {
+			if strings.HasPrefix(public, p) {
+				return true
+			}
+		}
+		return system == "" && (strings.HasPrefix(public, "-//w3c//dtd html 4.01 transitional//") ||
+			strings.HasPrefix(public, "-//w3c//dtd html 4.01 frameset//"))
+	}
+	return true
+}
+
 // addDecls adds the given declarations to the given node.
 func (c *Context) addDecls(n *html.Node, decls []*douceur.Declaration, origin css.Origin, spec int) {
 	custom := false
 	for _, d := range decls {
 		prop, value := css.PropertyName(d.Property), strings.TrimSpace(d.Value)
-		if !css.ValidDeclaration(prop, value) {
+		if !css.ValidDeclaration(prop, value) || (origin != css.OriginHint && !c.validDecl(n, prop, value)) {
 			continue // dropped, so that the declaration before it applies
 		}
 		c.cssOrder++
@@ -331,12 +364,7 @@ func (c *Context) ComputedValue(n *html.Node, prop string) string {
 
 // addInline adds the declarations of the given style attribute.
 func (c *Context) addInline(n *html.Node, style string) {
-	// our CSS parser is strict about semicolons, but
-	// they aren't needed in normal inline styles in HTML
-	if !strings.HasSuffix(strings.TrimSpace(style), ";") {
-		style += ";"
-	}
-	decls, err := parser.ParseDeclarations(style)
+	decls, err := css.ParseDeclarations(style)
 	if err != nil {
 		return
 	}
@@ -346,10 +374,7 @@ func (c *Context) addInline(n *html.Node, style string) {
 // SetStyleAttr adds the declarations of the given style attribute
 // string to the styles of the current node.
 func (c *Context) SetStyleAttr(node *html.Node, style string) error {
-	if !strings.HasSuffix(strings.TrimSpace(style), ";") {
-		style += ";"
-	}
-	decls, err := parser.ParseDeclarations(style)
+	decls, err := css.ParseDeclarations(style)
 	if err != nil {
 		return err
 	}

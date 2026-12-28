@@ -24,6 +24,8 @@ func useWindowGeometry(t *testing.T, settle time.Duration) *windowGeometrySaver 
 		defer ws.mu.Unlock()
 		old := ws.settleDelay
 		ws.offscreen, ws.settleDelay, ws.config = on, delay, ""
+		ws.recentDelay, ws.recent = 0, nil
+		ws.screensGone, ws.restoring = false, false
 		return old
 	}
 	old := set(true, settle)
@@ -105,6 +107,89 @@ func TestWindowGeometryScreensChanged(t *testing.T) {
 		pos, size = restoredGeometry(b)
 		assert.Equal(t, image.Pt(7, 9), pos)
 		assert.Equal(t, image.Pt(410, 310), size)
+	})
+}
+
+// TestWindowGeometryScreensGone tests that a window gets its geometry back
+// when the only screen is there again after there were none, as when it was
+// asleep with the lid of a laptop closed, although it is the same one as
+// before: what the system does to the window meanwhile was recorded for it.
+func TestWindowGeometryScreensGone(t *testing.T) {
+	settle := 200 * time.Millisecond
+	ws := useWindowGeometry(t, settle)
+	app := offscreen.TheApp
+	id := time.Now().UnixNano()
+	screen := fmt.Sprintf("only %d", id)
+	back := func() { app.SetScreensChanged(app.ScreenList()) }
+	t.Cleanup(back)
+	setScreenName(t, screen)
+	title := fmt.Sprintf("Screens gone %d", id)
+	b := NewBody(title)
+	NewButton(b).SetText("Test")
+	RenderImage(b, func() {
+		pos, size := image.Pt(24, 62), image.Pt(700, 500)
+		sysPos, sysSize := image.Pt(0, 110), image.Pt(300, 105)
+		check := func(msg string) {
+			t.Helper()
+			gpos, gsize := restoredGeometry(b)
+			assert.Equal(t, pos, gpos, msg)
+			assert.Equal(t, size, gsize, msg)
+			wg, _ := ws.get(title, "")
+			if assert.NotNil(t, wg, msg) {
+				assert.Equal(t, pos, wg.Pos, msg)
+				assert.Equal(t, size, wg.Size, msg)
+			}
+		}
+		systemGeometry(b, pos, size)
+		check("arranged")
+
+		// the system moves it while there are none, and late after
+		app.SetScreensGone()
+		sendWindowEvent(b, events.ScreenUpdate)
+		systemGeometry(b, sysPos, sysSize)
+		back()
+		sendWindowEvent(b, events.ScreenUpdate)
+		systemGeometry(b, sysPos, sysSize)
+		time.Sleep(settle + settle/2)
+		systemGeometry(b, sysPos, sysSize)
+		time.Sleep(3 * settle)
+		check("back")
+
+		// only known after they are back
+		app.SetScreensGone()
+		back()
+		systemGeometry(b, sysPos, sysSize)
+		time.Sleep(4 * settle)
+		check("known late")
+
+		// a placeholder without a name instead of none
+		setScreenName(t, "")
+		systemGeometry(b, sysPos, sysSize)
+		time.Sleep(2 * settle)
+		setScreenName(t, screen)
+		sendWindowEvent(b, events.ScreenUpdate)
+		time.Sleep(4 * settle)
+		check("placeholder")
+
+		// the system moves it before the screens are known to be gone
+		time.Sleep(settle)
+		ws.mu.Lock()
+		ws.recentDelay, ws.recent = settle, nil
+		ws.mu.Unlock()
+		systemGeometry(b, sysPos, sysSize)
+		app.SetScreensGone()
+		sendWindowEvent(b, events.ScreenUpdate)
+		time.Sleep(2 * settle)
+		back()
+		sendWindowEvent(b, events.ScreenUpdate)
+		time.Sleep(4 * settle)
+		check("moved before")
+
+		// the user can arrange it again
+		pos, size = image.Pt(30, 40), image.Pt(600, 400)
+		systemGeometry(b, pos, size)
+		time.Sleep(2 * settle)
+		check("arranged again")
 	})
 }
 

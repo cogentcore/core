@@ -423,7 +423,7 @@ func (ti *TimeInput) Init() {
 	style := func(s *styles.Style) {
 		s.Min.X.Em(8)
 		s.Max.X.Em(10)
-		if ti.IsReadOnly() { // must inherit abilities when read only for table
+		if ti.IsReadOnly() { // has those of the cell when read only for table
 			s.Abilities = ti.Styles.Abilities
 		}
 	}
@@ -454,7 +454,6 @@ func (ti *TimeInput) Init() {
 				})
 				w.Styler(style)
 				w.Updater(func() {
-					w.SetReadOnly(ti.IsReadOnly())
 					w.SetTooltip("The date, as " + layoutText(SystemSettings.DateLayout()))
 					if ti.Time.IsZero() {
 						w.SetText("")
@@ -504,7 +503,6 @@ func (ti *TimeInput) Init() {
 				})
 				w.Styler(style)
 				w.Updater(func() {
-					w.SetReadOnly(ti.IsReadOnly())
 					w.SetTooltip("The time, as " + layoutText(SystemSettings.TimeLayout()))
 					if ti.Time.IsZero() {
 						w.SetText("")
@@ -641,7 +639,6 @@ func (di *DurationInput) Init() {
 			unit := durationUnitsMap[di.Unit]
 			di.limits(w, unit)
 			w.SetValue(float32(di.Duration) / float32(unit))
-			w.SetReadOnly(di.IsReadOnly())
 		})
 		w.OnChange(func(e events.Event) {
 			di.Duration = di.clamp(durationOf(w.Value, durationUnitsMap[di.Unit]))
@@ -658,9 +655,6 @@ func (di *DurationInput) Init() {
 
 		w.SetItems(units...)
 		w.SetTooltip("The unit of time")
-		w.Updater(func() {
-			w.SetReadOnly(di.IsReadOnly())
-		})
 		w.OnChange(func(e events.Event) {
 			di.Update()
 		})

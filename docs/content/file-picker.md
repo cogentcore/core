@@ -106,4 +106,4 @@ You can make it select a folder:
 core.NewFileButton(b).SetSelectDirs(true)
 ```
 
-In a [[form]], the `filepicker:"save"`, `filepicker:"folder"` and `extension:".json"` [[struct tags]] of a [[doc:core.Filename]] field do the same.
+In a [[form]], the `filepicker:"save"`, `filepicker:"folder"`, `filepicker:"all"` and `extension:".json"` [[struct tags]] of a [[doc:core.Filename]] field do the same.

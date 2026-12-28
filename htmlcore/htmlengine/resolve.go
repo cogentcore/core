@@ -5,6 +5,7 @@
 package htmlengine
 
 import (
+	"math"
 	"strconv"
 	"strings"
 
@@ -151,6 +152,9 @@ func (r *resolver) blockState() {
 		if st.bgCurrentColor { // the color of the element, as it is styled
 			s.Background = s.Color
 		}
+	}
+	if st.dark != nil {
+		st.dark.apply(r.c, st, s, bs)
 	}
 	r.c.applyMask(st, s)
 	r.c.applyBackgroundImage(st, s)
@@ -436,10 +440,11 @@ func (r *resolver) flow() {
 		}
 	}
 	bs.block = isBlockDisplay(st.display) || st.display == anonymousInline
-	if s.Position != styles.PositionInParent {
-		// positioned elements are painted after the others, which the
-		// background of the parent in their margins would cover (margins
-		// are transparent in CSS)
+	if s.Position != styles.PositionInParent || frameOf(wb.This) != nil {
+		// margins are transparent in CSS: the background of the parent in
+		// them would cover what overflows into them (as the descenders of
+		// text with a small line height above), and what positioned
+		// elements, which are painted after the others, are over
 		s.FillMargin = false
 	}
 	outOfFlow := s.Position == styles.PositionContainer || s.Position == styles.PositionScene
@@ -1123,6 +1128,7 @@ func (r *resolver) sizes() {
 	_, isImage := wb.This.(*core.Image)
 	_, isSVG := wb.This.(*core.SVG)
 	switch {
+	case isImage && r.percentImageWidth():
 	case st.maxWidth == nil:
 	case (isImage || isSVG) && st.width != nil && st.maxWidth.Unit == units.UnitPw:
 		// an image is the smaller of its width and its percentage
@@ -1157,6 +1163,48 @@ func (r *resolver) sizes() {
 		// as wide as its width (its Min), or its cells (see layoutDisplay)
 		s.Max.X = units.Content()
 	}
+}
+
+// percentImageWidth sets the width of an image whose width is a percentage,
+// up to any max-width (as width: 100% and max-width: 200px, for one that
+// shrinks on small screens), as both its Min and its Max: it is exactly of
+// that width (a Max is at least the Min in core, so that a smaller Max does
+// not limit it), and until the size of its container is known, it is of its
+// own size (see [core.Image.SizeUp]), as in CSS. It returns false for an
+// image of another width, or with limits that can not be combined with it.
+func (r *resolver) percentImageWidth() bool {
+	st, s := r.st, r.s
+	percent := func(v *units.Value) bool { return v.Custom == nil && v.Unit == units.UnitPw }
+	fixed := func(v *units.Value) bool {
+		return v.Custom == nil && v.Unit != units.UnitPw && v.Unit != units.UnitPh
+	}
+	if st.width == nil || !percent(st.width) || st.width.Value <= 0 {
+		return false
+	}
+	mn, mx := st.minWidth, st.maxWidth
+	if (mn != nil && !fixed(mn)) || (mx != nil && !fixed(mx) && !percent(mx)) {
+		return false
+	}
+	w := *st.width
+	if mx != nil && percent(mx) {
+		w.Value = min(w.Value, mx.Value)
+		mx = nil
+	}
+	if mn != nil || mx != nil {
+		px := func(v *units.Value) css.Linear {
+			return css.Linear{Px: float64(r.dots(v) / r.uc.Dots(units.UnitDp))}
+		}
+		vals := []css.Linear{{}, {Pct: float64(w.Value)}, {Px: math.MaxFloat32}}
+		if mn != nil {
+			vals[0] = px(mn)
+		}
+		if mx != nil {
+			vals[2] = px(mx)
+		}
+		w = css.CustomLength("clamp", vals, units.UnitPw)
+	}
+	s.Min.X, s.Max.X = w, w
+	return true
 }
 
 // containingBlockHeight returns the height in px of the containing block

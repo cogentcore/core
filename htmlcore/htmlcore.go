@@ -103,6 +103,16 @@ func (c *Context) SetStyle(style string) *Context {
 	return c
 }
 
+// SetDarkMode sets whether the pages are shown on a dark background, as for
+// an app with a dark theme ([matcolor.SchemeIsDark]): their dark styles are
+// used, and their plain light backgrounds are inverted, with the text on
+// them, while colored ones and images are kept. It applies to the pages
+// that are read after it is set.
+func (c *Context) SetDarkMode(dark bool) *Context {
+	c.e.DarkMode = dark
+	return c
+}
+
 // SetDelayedImageLoad sets whether images are loaded with a delay,
 // rather than immediately.
 func (c *Context) SetDelayedImageLoad(delayed bool) *Context {

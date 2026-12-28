@@ -300,8 +300,7 @@ func (pc *Painter) placeGradient(st *styles.Style, g gradient.Gradient, pabg ima
 	var placed gradient.Gradient
 	if _, own := st.Background.(gradient.Gradient); own {
 		cum := pc.Cumulative()
-		box := math32.Box2{Min: cum.MulPoint(pos)}
-		box.Max = box.Min.Add(cum.MulVector(size))
+		box := math32.Box2{Min: pos, Max: pos.Add(size)}.MulMatrix2(cum) // (also if it is rotated)
 		placed = gradient.Place(g, box, cum)
 	} else {
 		pg, ok := pc.placedBackground(pabg).(gradient.Gradient)

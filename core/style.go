@@ -13,7 +13,6 @@ import (
 	"cogentcore.org/core/base/reflectx"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
-	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/text/rich"
 	"cogentcore.org/core/tree"
@@ -73,6 +72,7 @@ func (wb *WidgetBase) Style() {
 		setUnitContext(&wb.Styles, wb.Scene, wb.Geom.Size.Alloc.Content, psz)
 	}()
 
+	wb.inheritAbilities()
 	if wb.OverrideStyle {
 		return
 	}
@@ -87,19 +87,23 @@ func (wb *WidgetBase) Style() {
 	wb.styleSettings()
 }
 
+// inheritAbilities updates whether the widget is enabled and editable for
+// its parent (see [styles.Style.InheritAbilities]). It is done before
+// updating the widget too, as it can depend on them what is made in it.
+func (wb *WidgetBase) inheritAbilities() {
+	if pw := wb.parentWidget(); pw != nil {
+		wb.Styles.InheritAbilities(&pw.Styles)
+	} else {
+		wb.Styles.InheritAbilities(nil)
+	}
+}
+
 // resetStyleWidget resets the widget styles and applies the basic
-// default styles specified in [styles.Style.Defaults].
+// default styles specified in [styles.Style.Defaults]
+// (see [styles.Style.Reset]).
 func (wb *WidgetBase) resetStyleWidget() {
 	s := &wb.Styles
-
-	// need to persist the state, and the abilities that are kept
-	// (abilities.Defaults: Enabled and Editable), as set by code
-	state := s.State
-	kept := s.Abilities & abilities.Defaults
-	*s = styles.Style{}
-	s.Defaults()
-	s.State = state
-	s.Abilities = s.Abilities&^abilities.Defaults | kept
+	s.Reset()
 
 	// default to state layer associated with the state,
 	// which the developer can override in their stylers

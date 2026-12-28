@@ -314,7 +314,7 @@ var StandardMimes = []MimeType{
 	{"text/x-ada", []string{".adb", ".ads", ".ada"}, Code, Ada},
 	{"text/x-asp", []string{".aspx", ".asax", ".ascx", ".ashx", ".asmx", ".axd"}, Code, Unknown},
 
-	{"text/x-sh", []string{".bash", ".sh"}, Code, Bash},
+	{"text/x-sh", []string{".bash", ".sh", ".zsh"}, Code, Bash},
 	{"application/x-sh", nil, Code, Bash},
 
 	{"text/x-csrc", []string{".c", ".C", ".c++", ".cpp", ".cxx", ".cc", ".h", ".h++", ".hpp", ".hxx", ".hh", ".mm"}, Code, C}, // this is apparently the main one now
@@ -348,9 +348,9 @@ var StandardMimes = []MimeType{
 
 	{"text/x-java", []string{".java"}, Code, Java},
 	{"application/java-archive", []string{".jar"}, Archive, Unknown},
-	{"application/javascript", []string{".js", ".es"}, Code, JavaScript},
+	{"application/javascript", []string{".js", ".es", ".mjs", ".cjs", ".jsx"}, Code, JavaScript},
 	{"application/ecmascript", nil, Code, JavaScript},
-	{"application/typescript", []string{".ts"}, Code, TypeScript},
+	{"application/typescript", []string{".ts", ".tsx"}, Code, TypeScript},
 
 	{"text/x-common-lisp", []string{".lisp", ".cl", ".el"}, Code, Lisp},
 	{"text/elisp", nil, Code, Lisp},
@@ -383,7 +383,7 @@ var StandardMimes = []MimeType{
 	{"text/x-php", []string{".php", ".php3", ".php4", ".php5", ".inc"}, Code, PHP},
 	{"text/x-prolog", []string{".ecl", ".prolog", ".pro"}, Code, Prolog}, // note: ".pl" conflicts
 
-	{"text/x-python", []string{".py", ".pyw"}, Code, Python},
+	{"text/x-python", []string{".py", ".pyw", ".pyi"}, Code, Python},
 	{"application/x-python-code", []string{".pyc", ".pyo"}, Bin, Unknown},
 
 	{"text/x-rust", []string{".rs"}, Code, Rust},
@@ -479,7 +479,7 @@ var StandardMimes = []MimeType{
 
 	// Data
 	{"text/csv", []string{".csv"}, Data, CSV},
-	{"application/json", []string{".json"}, Data, JSON},
+	{"application/json", []string{".json", ".jsonc"}, Data, JSON},
 	{"application/xml", []string{".xml", ".xsd"}, Data, XML},
 	{"text/xml", nil, Data, XML},
 	{"text/x-protobuf", []string{".proto"}, Data, Protobuf},
@@ -489,7 +489,7 @@ var StandardMimes = []MimeType{
 	{"application/x-color", nil, Data, Color},
 	{"text/toml", []string{".toml"}, Data, TOML},
 	{"application/toml", nil, Data, TOML},
-	{"application/yaml", []string{".yaml"}, Data, YAML},
+	{"application/yaml", []string{".yaml", ".yml"}, Data, YAML},
 
 	{"application/rdf+xml", []string{".rdf"}, Data, Unknown},
 	{"application/msaccess", []string{".mdb"}, Data, Unknown},

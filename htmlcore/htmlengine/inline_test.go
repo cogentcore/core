@@ -78,3 +78,31 @@ func TestInlineRunWithAbsolute(t *testing.T) {
 		assert.Equal(t, fav.Min.Y, hide.Min.Y)
 	})
 }
+
+// TestBlockInInline tests that a block in an inline element is laid out in
+// the width of the block that the element is in, so that auto margins
+// center it, and gets the inherited styles and the opacity of the element,
+// as does the text beside it.
+func TestBlockInInline(t *testing.T) {
+	src := `<!DOCTYPE html><body style="margin:0"><div id="out" style="width:400px">
+<a href="x"><table id="tab" cellspacing="0" cellpadding="0" style="margin:0 auto"><tr><td><div style="width:60px;height:10px"></div></td></tr></table></a>
+<span><a href="x"><img id="im" style="display:block;margin:0 auto" width="100" height="20"></a></span>
+<span style="font-size:10px;opacity:0"><div id="in">one</div>, two</span></div></body>`
+	widgetsByID(t, src, func(ws map[string]*core.WidgetBase, dp float32) {
+		x := ws["out"].Geom.Pos.Total.X
+		assert.InDelta(t, 170, (ws["tab"].Geom.Pos.Total.X-x)/dp, 1)
+		assert.InDelta(t, 150, (ws["im"].Geom.Pos.Total.X-x)/dp, 1)
+		n := 0
+		ws["out"].WalkDown(func(k tree.Node) bool {
+			if tx, ok := k.(*core.Text); ok {
+				n++
+				assert.InDelta(t, 10, tx.Styles.Font.Size.Dots/dp, 0.1, tx.Text)
+			}
+			return tree.Continue
+		})
+		assert.Equal(t, 2, n)
+		assert.Equal(t, float32(0), ws["in"].Styles.Opacity)
+		last := ws["out"].Children[len(ws["out"].Children)-1].(core.Widget).AsWidget()
+		assert.Equal(t, float32(0), last.Styles.Opacity)
+	})
+}

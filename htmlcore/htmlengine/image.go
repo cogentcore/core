@@ -64,6 +64,10 @@ var svgRootSkip = map[string]bool{"display": true, "visibility": true, "opacity"
 // values of the custom properties of their elements, and the attributes
 // whose var() functions are invalid removed.
 func (c *Context) svgForRender(n *html.Node) *html.Node {
+	dark := darkState{mode: darkKeep}
+	if c.DarkMode {
+		dark = c.darkNode(n).darkState
+	}
 	var clone func(n *html.Node) *html.Node
 	clone = func(n *html.Node) *html.Node {
 		cn := &html.Node{Type: n.Type, Data: n.Data, DataAtom: n.DataAtom, Namespace: n.Namespace}
@@ -82,7 +86,17 @@ func (c *Context) svgForRender(n *html.Node) *html.Node {
 				}
 				a.Val = v
 			}
+			a.Val = darkSVG(dark, a.Key, a.Val)
 			cn.Attr = append(cn.Attr, a)
+		}
+		for p, v := range style {
+			style[p] = darkSVG(dark, p, v)
+		}
+		if n == c.Node && dark.mode != darkKeep && style["fill"] == "" && GetAttr(n, "fill") == "" {
+			if style == nil {
+				style = map[string]string{}
+			}
+			style["fill"] = darkSVG(dark, "fill", "black") // the default
 		}
 		if len(style) > 0 {
 			props := make([]string, 0, len(style))
@@ -208,6 +222,7 @@ func svgTransform(env *css.LengthEnv, v string) (string, bool) {
 
 func handleImage(ctx *Context, _ string) core.Widget {
 	n := ctx.Node
+	dark := ctx.darkNode(n).darkState  // (now, as images can be gotten in the background)
 	src, density := ctx.imageSource(n) // of its srcset or picture, or its src
 	if src == "" {
 		if n.DataAtom != atom.Img {
@@ -231,7 +246,7 @@ func handleImage(ctx *Context, _ string) core.Widget {
 			img.SetProperty("src", fsrc)
 			if ctx.AsyncImages == nil {
 				if im, err := readImage(ctx, fsrc); err == nil {
-					img.SetImage(im)
+					img.SetImage(ctx.darkImage(dark, im))
 				}
 				return img
 			}
@@ -248,7 +263,7 @@ func handleImage(ctx *Context, _ string) core.Widget {
 					if s, _ := img.Property("src").(string); s != fsrc {
 						return // (its scripts set its source)
 					}
-					img.SetImage(im)
+					img.SetImage(ctx.darkImage(dark, im))
 					img.NeedsLayout()
 				})
 			}()
@@ -356,7 +371,7 @@ func handleImage(ctx *Context, _ string) core.Widget {
 		img.Density = density // of its srcset candidate
 		img.SetTooltip(alt)
 		img.SetProperty("src", src) // for generatehtml
-		img.SetImage(im)
+		img.SetImage(ctx.darkImage(dark, im))
 		if filteredSize != (math32.Vector2{}) {
 			img.SetProperty("svg-size", filteredSize) // its intrinsic size
 		}
@@ -373,7 +388,7 @@ func handleImage(ctx *Context, _ string) core.Widget {
 				return
 			}
 			img.AsyncLock()
-			img.SetImage(im)
+			img.SetImage(ctx.darkImage(dark, im))
 			img.Update()
 			img.AsyncUnlock()
 			return

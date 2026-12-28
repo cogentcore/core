@@ -255,6 +255,38 @@ func TestLinesIndentComment(t *testing.T) {
 	assert.Equal(t, "\tx := 1", string(lns.Line(1)))
 }
 
+// TestLinesCommentLanguages tests commenting and uncommenting lines in
+// languages with each kind of comments, and that lines that are commented
+// without the usual space are uncommented too.
+func TestLinesCommentLanguages(t *testing.T) {
+	tests := []struct {
+		ext, text, commented, other string
+	}{
+		{".toml", "a = 1 # one", "# a = 1 # one", "#a = 1 # one"},
+		{".yml", "a: 1", "# a: 1", "#a: 1"},
+		{".ini", "a = 1", "; a = 1", ";a = 1"},
+		{".css", "a { color: red; }", "/* a { color: red; } */", "/*a { color: red; }*/"},
+		{".xml", "<a/>", "<!-- <a/> -->", "<!--<a/>-->"},
+		{".tsx", "let a = 1", "// let a = 1", "//let a = 1"},
+		{".pas", "a := 1;", "// a := 1;", "//a := 1;"},
+		{".lua", "a = 1", "-- a = 1", "--a = 1"},
+		{".spvasm", "OpNop", "; OpNop", ";OpNop"},
+	}
+	for _, tt := range tests {
+		lns := NewLines()
+		lns.SetFileExt(tt.ext)
+		lns.SetString(tt.text + "\n" + tt.text + "\n")
+		lns.CommentRegion(0, 1)
+		assert.Equal(t, tt.commented, string(lns.Line(0)), tt.ext)
+		assert.Equal(t, tt.text, string(lns.Line(1)), tt.ext)
+		lns.CommentRegion(0, 1)
+		assert.Equal(t, tt.text, string(lns.Line(0)), tt.ext)
+		lns.SetString(tt.other + "\n")
+		lns.CommentRegion(0, 1)
+		assert.Equal(t, tt.text, string(lns.Line(0)), tt.ext)
+	}
+}
+
 // TestLinesJoinParaLines tests joining paragraphs into one line each.
 func TestLinesJoinParaLines(t *testing.T) {
 	lns, _ := newTestLines(t, "one\ntwo\n\nthree\nfour")

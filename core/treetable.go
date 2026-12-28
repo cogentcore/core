@@ -1418,6 +1418,7 @@ func (tc *treeTableCell) fitValue() bool {
 // plan, which opens and closes the item.
 func (tt *TreeTable) makeBranch(p *tree.Plan, i int) {
 	tree.AddAt(p, "branch", func(w *Switch) {
+		w.Styles.SetInherited(false, abilities.Editable) // it opens read-only ones too
 		w.SetType(SwitchCheckbox)
 		w.SetIconOn(icons.KeyboardArrowDown).SetIconOff(icons.KeyboardArrowRight).SetIconIndeterminate(icons.Blank)
 		w.Styler(func(s *styles.Style) {

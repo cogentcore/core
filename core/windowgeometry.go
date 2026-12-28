@@ -51,6 +51,14 @@ func screenConfig() string {
 	return strings.Join(scs, "|")
 }
 
+// placeholderScreens returns whether there are no real screens in the given
+// screen configuration: none, or only ones without a name, as the one of
+// 1920 x 1080 that macOS makes while the only monitor is asleep or unplugged,
+// with the lid of the laptop closed.
+func placeholderScreens(cfg string) bool {
+	return cfg == "none" || strings.Trim(cfg, "|") == ""
+}
+
 // windowGeometrySaver records window geometries in a persistent file,
 // which is then used when opening new windows to restore.
 type windowGeometrySaver struct {
@@ -76,6 +84,24 @@ type windowGeometrySaver struct {
 	// when the current one is another, their geometries saved for that one are
 	// restored (see [windowGeometrySaver.screensChanged]).
 	config string
+
+	// screenChanges is the number of changes of the screens (see
+	// [system.App.ScreensState]) that the windows are arranged for, as the
+	// same screens can be back after the system has moved the windows.
+	screenChanges int
+
+	// screensGone is whether there are no real screens now, when the system
+	// moves and resizes the windows, which are not recorded. They are restored
+	// when there are screens again.
+	screensGone bool
+
+	// recent has what was replaced by the records made within the last
+	// recentDelay, which are undone when the screens change: the system can
+	// move the windows before it is known here that the screens have changed.
+	recent []recentGeometry
+
+	// recentDelay is the time for which records are in recent.
+	recentDelay time.Duration
 
 	// restoring is whether the windows are being restored after a change of
 	// the screens, when their geometries are not recorded, as the system also
@@ -114,6 +140,47 @@ func windowGeometryLogf(format string, args ...any) {
 	}
 }
 
+// recentGeometry is what was saved for a window before it was recorded.
+type recentGeometry struct {
+	time        time.Time
+	config, win string
+	old         windowGeometries
+}
+
+// addRecent adds what is saved for the given window to the recent ones,
+// before it is recorded again, and removes those that are not recent
+// any more. Call under mutex.
+func (ws *windowGeometrySaver) addRecent(cfg, winName string, old windowGeometries) {
+	now := time.Now()
+	ws.recent = slices.DeleteFunc(ws.recent, func(r recentGeometry) bool {
+		return now.Sub(r.time) > ws.recentDelay
+	})
+	if len(old.Screens) > 0 {
+		ws.recent = append(ws.recent, recentGeometry{time: now, config: cfg, win: winName, old: old})
+	}
+}
+
+// undoRecent saves what was saved before the recent records again.
+// Call under mutex, when the screens have changed.
+func (ws *windowGeometrySaver) undoRecent() {
+	now := time.Now()
+	undone := false
+	for _, r := range slices.Backward(ws.recent) {
+		if now.Sub(r.time) > ws.recentDelay {
+			break
+		}
+		old := r.old
+		old.Dialog = ws.current(r.config, r.win).Dialog // (not from the system)
+		ws.setCache(r.config, r.win, old)
+		windowGeometryLogf("undoing the record of win: %q cfg: %q from %v before the screens changed, back to: %v", r.win, r.config, now.Sub(r.time), old.Screens)
+		undone = true
+	}
+	ws.recent = nil
+	if undone {
+		ws.saveLater()
+	}
+}
+
 // logScreenUpdate logs the state of all of the windows after a change of
 // the screens, and the geometry that is saved for each of them with the
 // current screens, for [system.ScreenDebug].
@@ -121,7 +188,8 @@ func (ws *windowGeometrySaver) logScreenUpdate(from string) {
 	if !system.ScreenDebug {
 		return
 	}
-	system.ScreenLogf("core: %s: screens: %q", from, screenConfig())
+	changes, available := TheApp.ScreensState()
+	system.ScreenLogf("core: %s: screens: %q, available: %v, changes: %d", from, screenConfig(), available, changes)
 	for _, w := range AllRenderWindows.windows() {
 		scn := ""
 		if sc := w.SystemWindow.Screen(); sc != nil {
@@ -150,6 +218,7 @@ func (ws *windowGeometrySaver) init() {
 	ws.geometries.Path = filepath.Join(TheApp.CogentCoreDataDir(), ws.filename+".json")
 	ws.saveDelay = 1 * time.Second
 	ws.settleDelay = 1 * time.Second
+	ws.recentDelay = 2 * time.Second
 }
 
 // shouldSave returns whether the window geometry should be saved based on
@@ -218,6 +287,11 @@ func (ws *windowGeometrySaver) record(win *renderWindow) {
 	// often known here before the event for that: these are not recorded.
 	ws.screensChanged()
 	ws.mu.Lock()
+	if ws.screensGone {
+		windowGeometryLogf("Record: there are no real screens so NOT storing for win: %v pos: %v size: %v", win.name, pos, wsz)
+		ws.mu.Unlock()
+		return
+	}
 	if ws.restoring {
 		windowGeometryLogf("Record: restoring after a change of the screens so NOT storing for win: %v", win.name)
 		ws.mu.Unlock()
@@ -236,6 +310,7 @@ func (ws *windowGeometrySaver) record(win *renderWindow) {
 	wgr.Pos = pos
 	wgr.Size = wsz
 
+	ws.addRecent(cfg, winName, ws.current(cfg, winName))
 	wgs := ws.current(cfg, winName)
 	wgs.set(sc.Name, wgr)
 	ws.setCache(cfg, winName, wgs)
@@ -424,50 +499,69 @@ func (ws *windowGeometrySaver) restoreAll() {
 	ws.settingEnd()
 }
 
-// screensChanged restores the windows, in the background, if the screen
-// configuration has changed since this was last called, as when a monitor
-// is plugged in or unplugged: they get the geometries that they last had with
-// the current screens, and otherwise fit in the screen they are on.
+// screensChanged restores the windows, in the background, if the screens
+// have changed since this was last called, as when a monitor is unplugged or
+// plugged in again, or when the same ones are back after there were none,
+// as when the only monitor was asleep. The windows get the geometry that is
+// saved for the current screens, and otherwise fit in the screen they are on.
 func (ws *windowGeometrySaver) screensChanged() {
 	if !ws.shouldSave() {
 		return
 	}
 	cfg := screenConfig()
-	if cfg == "none" { // for a while, as on Windows
-		return
-	}
+	changes, available := TheApp.ScreensState()
+	gone := !available || placeholderScreens(cfg)
 	ws.mu.Lock()
 	defer ws.mu.Unlock()
 	ws.init()
-	old := ws.config
-	if cfg == old {
+	if gone {
+		// nothing is recorded or restored until there are screens again
+		if !ws.screensGone {
+			windowGeometryLogf("screens gone from: %q (now: %q, available: %v)", ws.config, cfg, available)
+			ws.screensGone = true
+			ws.restoreCount++ // ends any restoring
+			ws.undoRecent()
+		}
 		return
 	}
-	ws.config = cfg
-	if old == "" { // the first one
+	old, wasGone := ws.config, ws.screensGone
+	if cfg == old && changes == ws.screenChanges && !wasGone {
 		return
 	}
-	windowGeometryLogf("screens changed from: %q to: %q", old, cfg)
+	ws.config, ws.screenChanges, ws.screensGone = cfg, changes, false
+	if old == "" && !wasGone { // the first one
+		return
+	}
+	windowGeometryLogf("screens changed from: %q to: %q (gone before: %v, changes: %d)", old, cfg, wasGone, changes)
+	ws.undoRecent()
 	ws.restoring = true
 	ws.restoreCount++
 	count := ws.restoreCount
-	delay := ws.settleDelay
+
+	// The windows are restored again for what the system has changed
+	// meanwhile, which takes longer when the system wakes from sleep.
+	delays := []time.Duration{ws.settleDelay}
+	if wasGone {
+		delays = append(delays, 2*ws.settleDelay)
+	}
 	go func() {
 		ws.restoreWindows()
-		// again for what the system has changed meanwhile, unless the
-		// screens have changed again
-		time.Sleep(delay)
-		if !ws.isRestoring(count) {
-			return
+		for _, delay := range delays {
+			time.Sleep(delay)
+			if !ws.isRestoring(count) { // the screens have changed again
+				return
+			}
+			ws.restoreWindows()
 		}
-		ws.restoreWindows()
 		ws.mu.Lock()
 		done := ws.restoreCount == count
 		if done {
 			ws.restoring = false
 		}
 		ws.mu.Unlock()
-		if done {
+		// With the same screens, what is saved is still right, and the windows
+		// can be smaller than that now if a screen has another size.
+		if done && cfg != old {
 			runInEachWindow(func(w *renderWindow, rc *renderContext) { ws.record(w) })
 		}
 	}()

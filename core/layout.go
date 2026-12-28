@@ -462,6 +462,10 @@ type layoutState struct {
 	// rowSpans is whether a grid has cells that span rows.
 	rowSpans bool
 
+	// overlaps is whether a grid has cells that span columns over cells
+	// that span rows from above (see [Frame.TableSpans]).
+	overlaps bool
+
 	// floats is the layout of a column with floating children, if it has any.
 	floats *floatLayout
 
@@ -1239,6 +1243,7 @@ func (fr *Frame) setInitCellsGrid() {
 	ri := 0
 	fr.layout.spans = false
 	fr.layout.rowSpans = false
+	fr.layout.overlaps = false
 	// occupied has the cells occupied by cells that span rows from above,
 	// which the cells after them are placed after.
 	occupied := map[image.Point]bool{}
@@ -1260,7 +1265,20 @@ func (fr *Frame) setInitCellsGrid() {
 		if rs > 1 {
 			fr.layout.rowSpans = true
 		}
-		for {
+		if fr.TableSpans {
+			for occupied[image.Point{ci, ri}] {
+				ci++
+				if ci >= cols {
+					ci = 0
+					ri++
+				}
+			}
+			cs = min(cs, cols-ci)
+			if !free(ci, ri, cs) {
+				fr.layout.overlaps = true
+			}
+		}
+		for !fr.TableSpans {
 			if ci > 0 && ci+cs > cols { // a spanning cell that does not fit starts a new row
 				ci = 0
 				ri++
@@ -1331,6 +1349,32 @@ func (fr *Frame) rowSpan(cwb *WidgetBase) int {
 		return 1
 	}
 	return min(max(cwb.Styles.RowSpan, 1), fr.layout.Shape.Y-cwb.Geom.Cell.Y)
+}
+
+// fitRowSpan heightens the given heights of the rows that a cell of the
+// given height spans to fit it: evenly, or the last one for
+// [Frame.FrLastRow], or as in a table for [Frame.TableSpans].
+func (fr *Frame) fitRowSpan(rows []float32, height float32) {
+	sum := float32(0)
+	for _, h := range rows {
+		sum += h
+	}
+	extra := height - sum - fr.layout.Gap.Y*float32(len(rows)-1)
+	if extra <= 0 {
+		return
+	}
+	switch {
+	case fr.FrLastRow || (fr.TableSpans && sum <= 0):
+		rows[len(rows)-1] += extra
+	case fr.TableSpans:
+		for r, h := range rows {
+			rows[r] += extra * h / sum
+		}
+	default:
+		for r := range rows {
+			rows[r] += extra / float32(len(rows))
+		}
+	}
 }
 
 // rowSpanAlloc returns the allocated height of a grid cell at the given
@@ -1525,21 +1569,15 @@ func (fr *Frame) sizeFromChildrenCells(iter int, pass LayoutPasses) math32.Vecto
 			}
 		}
 	}
-	// The rows that a cell spans are heightened evenly to fit it.
+	// The rows that a cell spans are heightened to fit it.
 	for _, sp := range rowSpans {
-		sum := li.Gap.Y * float32(sp.span-1)
-		for r := range sp.span {
-			sum += li.cell(math32.Y, sp.cell.Y+r, sp.cell.X).Size.Y
+		hts := make([]float32, sp.span)
+		for r := range hts {
+			hts[r] = li.cell(math32.Y, sp.cell.Y+r, sp.cell.X).Size.Y
 		}
-		if extra := sp.width - sum; extra > 0 {
-			if fr.FrLastRow { // all in the last one (see Frame.FrLastRow)
-				li.cell(math32.Y, sp.cell.Y+sp.span-1, sp.cell.X).Size.Y += extra
-				continue
-			}
-			for r := range sp.span {
-				cd := li.cell(math32.Y, sp.cell.Y+r, sp.cell.X)
-				cd.Size.Y += extra / float32(sp.span)
-			}
+		fr.fitRowSpan(hts, sp.width)
+		for r, h := range hts {
+			li.cell(math32.Y, sp.cell.Y+r, sp.cell.X).Size.Y = h
 		}
 	}
 	if DebugSettings.LayoutTraceDetail {
@@ -3006,6 +3044,15 @@ func (fr *Frame) positionCellsGrid() {
 			for k := range span {
 				colW[c+k] += extra / float32(span)
 			}
+		}
+		return tree.Continue
+	})
+	// and the rows that cells span are heightened to fit them, as when a
+	// row has no cells but those that span it
+	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
+		r, span := cwb.Geom.Cell.Y, fr.rowSpan(cwb)
+		if span > 1 && r+span <= len(rowH) {
+			fr.fitRowSpan(rowH[r:r+span], cwb.Geom.Size.Alloc.Total.Y)
 		}
 		return tree.Continue
 	})

@@ -105,6 +105,7 @@ const (
 	// events and cannot be focused or selected. It is set by default
 	// (see [Defaults]), and kept as the widget is styled again, so it can be
 	// set by code (as with core.WidgetBase.SetEnabled) or in a styler.
+	// It is inherited: a widget is not Enabled if one that it is in is not.
 	Enabled
 
 	// Editable means that the user can change the value or the content of
@@ -112,7 +113,9 @@ const (
 	// (read-only) can still be selected, and a button that is not Editable
 	// can still be pressed. It is set by default (see [Defaults]), and kept
 	// as the widget is styled again, so it can be set by code (as with
-	// core.WidgetBase.SetReadOnly) or in a styler.
+	// core.WidgetBase.SetReadOnly) or in a styler. It is inherited: a widget
+	// is not Editable if one that it is in is not, except for controls that
+	// do not change its content, as those for scrolling it.
 	Editable
 
 	// WindowDrag means that dragging it moves its window, on desktop
@@ -123,8 +126,8 @@ const (
 )
 
 // Defaults are the abilities that all widgets have unless they are turned
-// off, and that are kept as a widget is styled again: [Enabled] and
-// [Editable].
+// off, that are kept as a widget is styled again, and that are inherited:
+// [Enabled] and [Editable].
 const Defaults = Abilities(1<<Enabled | 1<<Editable)
 
 var (

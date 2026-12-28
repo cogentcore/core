@@ -8,6 +8,7 @@ import (
 	_ "embed"
 	"fmt"
 	"image"
+	"strconv"
 	"strings"
 
 	"cogentcore.org/core/htmlcore/css"
@@ -33,6 +34,10 @@ type blockState struct {
 	// and inherit those of the inherited properties of the inline
 	// elements that it is in (see [Context.inlineInheritedOps]).
 	ops, inherit []styleOp
+
+	// inlineOpacity is the opacity of those inline elements, which applies
+	// to the widget with its own.
+	inlineOpacity float32
 
 	// display is the CSS display of the element.
 	display string
@@ -84,6 +89,9 @@ type blockState struct {
 	// of the element in dots, before they collapse (as in the computed
 	// style of a browser).
 	marginTop, marginBottom float32
+
+	// dark has the colors of the element in the page, in dark mode.
+	dark *darkBlock
 
 	// noPointer is whether the element has pointer-events: none (which is
 	// inherited), unlike the widgets that get no events as they are hidden.
@@ -138,6 +146,9 @@ type cssState struct {
 	legacyCenter   bool
 	verticalAlign  string
 
+	// dark is the dark mode of the element, if it is on.
+	dark *darkStyle
+
 	// overflowHidden is whether the overflow in each dimension is hidden.
 	overflowHidden [2]bool
 }
@@ -172,7 +183,10 @@ func (c *Context) browserStyler(node *html.Node, w core.Widget, decls []*cssDecl
 	// (in the state of the block, as they are compiled again when the
 	// declarations of the element change; see Context.Restyle)
 	bs.ops = c.compileDecls(decls)
-	bs.inherit = c.inlineInheritedOps(node, wb)
+	bs.inlineOpacity = 1
+	if node != nil && node.Type == html.ElementNode {
+		bs.setInherit(c, node.Parent, wb)
+	}
 	wb.FinalStyler(func(s *styles.Style) {
 		if bs.hidden { // after the abilities of the widget (as scrolling)
 			setHiddenAbilities(s)
@@ -290,12 +304,16 @@ func (c *Context) browserStyler(node *html.Node, w core.Widget, decls []*cssDecl
 		} else if ps != nil {
 			s.SetAbilities(ps.Abilities.HasFlag(abilities.NoPointerEvents), abilities.NoPointerEvents)
 		}
+		if c.DarkMode {
+			st.dark = c.startDark(pw, s, plain)
+		}
 		for _, op := range bs.inherit {
 			op(st, s, ps)
 		}
 		for _, op := range bs.ops {
 			op(st, s, ps)
 		}
+		s.Opacity *= bs.inlineOpacity
 		if isCell && s.Float != styles.FloatNone {
 			// A floated cell of a row is made a block in an anonymous cell
 			// in browsers, which contains it, so it stays in the row with
@@ -368,6 +386,9 @@ func (c *Context) browserStyler(node *html.Node, w core.Widget, decls []*cssDecl
 		}
 		if tag == "body" && st.hasBg && pw != nil { // the canvas has the background of the body
 			pw.AsWidget().Styles.Background = st.background
+			if c.DarkMode {
+				pw.AsWidget().Styles.Background = s.Background
+			}
 		}
 	})
 }
@@ -400,23 +421,29 @@ func isBlockDisplay(d string) bool {
 	return false
 }
 
+// setInherit sets the styles that the given widget gets from the inline
+// elements that it is in, from the given one up (see
+// [Context.inlineInheritedOps]).
+func (bs *blockState) setInherit(c *Context, in *html.Node, wb *core.WidgetBase) {
+	bs.inherit, bs.inlineOpacity = c.inlineInheritedOps(in, wb)
+}
+
 // inlineInheritedOps returns the style operations of the inherited
-// properties of the inline elements that the given element is in, between
-// it and the element of its parent widget, outermost first. These have no
+// properties of the inline elements that the given widget is in, from the
+// given element up to that of its parent widget, outermost first, and the
+// opacity of them all. These have no
 // widgets of their own (they are in the text of a run), but their
 // inherited properties apply to the widgets of their children, as the font
 // size of links that are inline blocks.
-func (c *Context) inlineInheritedOps(node *html.Node, wb *core.WidgetBase) []styleOp {
-	if node == nil || node.Type != html.ElementNode {
-		return nil
-	}
+func (c *Context) inlineInheritedOps(in *html.Node, wb *core.WidgetBase) ([]styleOp, float32) {
+	opacity := float32(1)
 	pw, _ := wb.Parent.(core.Widget)
 	if pw == nil {
-		return nil
+		return nil, opacity
 	}
 	pn := NodeOf(pw)
 	var chain []*html.Node
-	for p := node.Parent; p != nil && p != pn && p.Type == html.ElementNode; p = p.Parent {
+	for p := in; p != nil && p != pn && p.Type == html.ElementNode; p = p.Parent {
 		switch c.displayOf(p) {
 		case "", "inline", "contents":
 			chain = append(chain, p)
@@ -433,9 +460,12 @@ func (c *Context) inlineInheritedOps(node *html.Node, wb *core.WidgetBase) []sty
 				inh = append(inh, d)
 			}
 		}
+		if f, err := strconv.ParseFloat(strings.TrimSpace(c.declaration(c0, "opacity")), 32); err == nil {
+			opacity *= min(max(float32(f), 0), 1)
+		}
 		ops = append(ops, c.compileDecls(inh)...)
 	}
-	return ops
+	return ops, opacity
 }
 
 // isButtonNode returns whether the given node is a button: a button element,
@@ -460,8 +490,9 @@ func isButtonNode(n *html.Node) bool {
 // visibility: hidden, which gets no events, but whose children get them
 // when they are visible (visibility: visible), as in CSS (as the items of
 // a hidden list with visible items, which could not be clicked), unlike those of an element that is clipped
-// out or not rendered at all (no abilities).
+// out or not rendered at all (no abilities). It is still enabled, for them
+// to be, as that is inherited.
 func setHiddenAbilities(s *styles.Style) {
-	s.Abilities = 0
+	s.Abilities &= abilities.Defaults
 	s.SetAbilities(true, abilities.NoPointerEvents)
 }

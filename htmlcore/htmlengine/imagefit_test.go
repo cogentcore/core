@@ -7,6 +7,7 @@ package htmlengine
 import (
 	"bytes"
 	"encoding/base64"
+	"fmt"
 	"image"
 	"image/png"
 	"strings"
@@ -164,5 +165,52 @@ func TestImageBlockAutoInWideCell(t *testing.T) {
 				}
 			})
 		})
+	}
+}
+
+// TestPercentImageWidth tests the size of images of a percentage width, up
+// to a max-width, in containers of a set width and those sized by the image:
+// they are as in browsers, with the aspect ratio of the image unless its
+// height is set.
+func TestPercentImageWidth(t *testing.T) {
+	var pb bytes.Buffer
+	require.NoError(t, png.Encode(&pb, image.NewRGBA(image.Rect(0, 0, 300, 150))))
+	src := "data:image/png;base64," + base64.StdEncoding.EncodeToString(pb.Bytes())
+	block := `<div style="width:400px">%s</div>`
+	inline := `<div style="width:400px"><div style="display:inline-block">%s</div></div>`
+	cell := `<table width="400" cellpadding="0" cellspacing="0"><tr><td>%s</td><td>some text</td></tr></table>`
+	for _, tt := range []struct {
+		in, attrs string
+		w, h      float32
+	}{
+		{block, `width="200" height="200" style="width:100%;max-width:200px"`, 200, 200},
+		{block, `style="width:100%;max-width:200px"`, 200, 100},
+		{block, `style="width:100%;max-width:600px"`, 400, 200},
+		{block, `style="width:100%"`, 400, 200},
+		{block, `style="width:50%;max-width:100%"`, 200, 100},
+		{block, `style="width:100%;max-width:50%"`, 200, 100},
+		{block, `style="width:10%;min-width:100px;max-width:200px"`, 100, 50},
+		{block, `style="width:10%;min-width:100px"`, 100, 50},
+		{inline, `style="width:100%;max-width:200px"`, 200, 100},
+		{inline, `style="width:100%"`, 300, 150},
+		{cell, `style="width:100%;max-width:200px"`, 200, 100},
+		{cell, `height="75" style="width:100%;max-width:150px"`, 150, 75},
+	} {
+		b := core.NewBody()
+		b.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(700), units.Dp(400)) })
+		require.NoError(t, ReadHTMLString(NewContext(), b, fmt.Sprintf(tt.in, `<img src="`+src+`" `+tt.attrs+`>`)))
+		core.RenderImage(b, core.Locked(b, func() {
+			n := 0
+			for w := range b.AllWidgets() {
+				if im, ok := w.(*core.Image); ok {
+					n++
+					dp := im.Styles.UnitContext.Dots(units.UnitDp)
+					sz := im.Geom.Size.Actual.Content.DivScalar(dp)
+					assert.InDelta(t, tt.w, sz.X, 1.5, "width of %s in %s", tt.attrs, tt.in)
+					assert.InDelta(t, tt.h, sz.Y, 1.5, "height of %s in %s", tt.attrs, tt.in)
+				}
+			}
+			assert.Equal(t, 1, n)
+		}))
 	}
 }

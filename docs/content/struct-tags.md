@@ -27,6 +27,7 @@ A cheat sheet of all possible **struct tags** and their meanings. See the linked
     - `display:"{date|time}"` — only display the date or time of a [[time picker#time input]]
 * `filepicker` — customize the [[file picker#file button]] of a [[doc:core.Filename]] field
     - `filepicker:"folder"` — select a folder instead of a file
+    - `filepicker:"all"` — show all of the files at first, instead of only those with the extension of the current file
     - `filepicker:"save"` — choose a file to save to, which can be a new one, asking whether to overwrite an existing file
 * `extension:"{.ext,...}"` — show only the files with the given extensions (and the folders) in the [[file picker#file button]] of a [[doc:core.Filename]] field
 * `table` — override the value of `display` in a [[table]]

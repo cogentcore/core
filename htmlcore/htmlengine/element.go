@@ -200,7 +200,7 @@ func handleInlineElement(ctx *Context, tag, display string) {
 			// of inline content that it is in; those of a link open it
 			// (as an image in a link, or a block in it that is a button,
 			// as in emails)
-			ctx.NewParent = ctx.Parent()
+			ctx.inlineContent()
 			if href := GetAttr(ctx.Node, "href"); tag == "a" && href != "" {
 				ctx.addLink(href)
 			}
@@ -250,9 +250,22 @@ func handleBox(ctx *Context, tag, display string) core.Widget {
 		ctx.NewParent = w
 		return w
 	default:
-		ctx.NewParent = ctx.Parent()
+		ctx.inlineContent()
 	}
 	return nil
+}
+
+// inlineContent sets the parent of the widgets of the content of the
+// inline element being read, which has no widget of its own: the line that
+// it is in, or the block that it is in if it has a block in it (see
+// [Context.blockInInline]).
+func (c *Context) inlineContent() {
+	if c.blockInInline(c.Node) {
+		c.NewParent = c.BlockParent
+		c.inlineParent = nil
+		return
+	}
+	c.NewParent = c.Parent()
 }
 
 // arrange arranges the widgets of the children of the given element in

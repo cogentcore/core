@@ -254,3 +254,19 @@ func TestSaveOpenParser(t *testing.T) {
 	assert.Error(t, pr.SaveGrammar(filepath.Join(dir, "no", "such", "dir")))
 	assert.Error(t, npr.OpenJSON(filepath.Join(dir, "nope.parse")))
 }
+
+// TestCommentSyntax tests that the languages have comment syntax: all of the
+// known kinds of code do, except for those that have no comments.
+func TestCommentSyntax(t *testing.T) {
+	for _, kn := range fileinfo.KnownValues() {
+		lp, has := parse.StandardLanguageProperties[kn]
+		if !has {
+			none := kn == fileinfo.AnyCode || kn == fileinfo.Diff
+			assert.False(t, kn.Cat() == fileinfo.Code && !none, "no comment syntax for %v", kn)
+			continue
+		}
+		assert.Equal(t, kn, lp.Known)
+		assert.False(t, lp.CommentLn == "" && lp.CommentSt == "", "%v", kn)
+		assert.Equal(t, lp.CommentSt == "", lp.CommentEd == "", "%v", kn)
+	}
+}

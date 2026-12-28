@@ -613,7 +613,11 @@ func (wb *WidgetBase) StartRender() bool {
 			bb.Max = bb.Max.Add(image.Pt(int(math32.Ceil(m.Right)), int(math32.Ceil(m.Bottom))))
 			pc.PushContext(nil, render.NewBoundsRect(bb, sides.Floats{}))
 		} else {
-			pc.PushContext(nil, render.NewBoundsRect(wb.Geom.TotalBBox, wb.Styles.Border.Radius.Dots()))
+			bb := wb.Geom.TotalBBox
+			if tx, ok := wb.This.(*Text); ok {
+				bb = tx.inkBBox()
+			}
+			pc.PushContext(nil, render.NewBoundsRect(bb, wb.Styles.Border.Radius.Dots()))
 		}
 	}
 	pc.Defaults() // start with default style values
@@ -1073,7 +1077,8 @@ func (wb *WidgetBase) inTransparentOutOfFlow() bool {
 
 // overlapsPrevious returns whether the widget can overlap the widget
 // before it in its parent, by a negative top or left margin of its own, or
-// a negative bottom or right margin of that one, as in CSS.
+// a negative bottom or right margin of that one, as in CSS, or as a cell of
+// a table with cells that overlap (see [Frame.TableSpans]).
 func (wb *WidgetBase) overlapsPrevious() bool {
 	m := &wb.Styles.Margin
 	if m.Top.Dots < 0 || m.Left.Dots < 0 {
@@ -1082,6 +1087,9 @@ func (wb *WidgetBase) overlapsPrevious() bool {
 	p := wb.parentWidget()
 	if p == nil {
 		return false
+	}
+	if fr := AsFrame(p.This); fr != nil && fr.layout.overlaps {
+		return true
 	}
 	i := wb.IndexInParent()
 	if i <= 0 {

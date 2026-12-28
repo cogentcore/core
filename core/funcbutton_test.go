@@ -208,6 +208,7 @@ func TestCallFuncFilenameMenu(t *testing.T) {
 }
 
 func testCallFuncFilename(t *testing.T, menu bool) {
+	defer TrackWindows()()
 	a := NewBody()
 	want := filepath.Join(t.TempDir(), "weights.wts.gz")
 	got := make(chan string, 1)

@@ -5,9 +5,11 @@
 package css
 
 import (
+	"strings"
 	"testing"
 	"time"
 
+	douceur "github.com/aymerick/douceur/css"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -102,4 +104,36 @@ func FuzzParseCSS(f *testing.F) {
 	}
 	f.Add("a{b:'x;y'}/*c;*/@import url(x);@media (x){.c{d:e}}")
 	f.Fuzz(parseQuick)
+}
+
+// TestStrayDeclarations tests that what is not a declaration among others,
+// as an empty one, is ignored alone, in style attributes and style sheets.
+func TestStrayDeclarations(t *testing.T) {
+	for style, want := range map[string]string{
+		"color:red;;width:1px":                       "color=red width=1px",
+		";color:red; ;; width:1px;;":                 "color=red width=1px",
+		"color:red;foo;width:1px":                    "color=red width=1px",
+		"color:red;:x;width:1px;foo":                 "color=red width=1px",
+		"color:red;;background:url(a:b;c) no-repeat": "color=red background=url(a:b;c) no-repeat",
+		"color:red;;content:\";;\"":                  "color=red content=\";;\"",
+		"color:red":                                  "color=red",
+		"":                                           "",
+		";;":                                         "",
+	} {
+		str := func(decls []*douceur.Declaration) string {
+			var ds []string
+			for _, d := range decls {
+				ds = append(ds, d.Property+"="+d.Value)
+			}
+			return strings.Join(ds, " ")
+		}
+		decls, err := ParseDeclarations(style)
+		assert.NoError(t, err, style)
+		assert.Equal(t, want, str(decls), style)
+		ss := Parse("@media all{.a{" + style + "}.b{color:blue}}")
+		if assert.Len(t, ss.Rules, 1, style) && assert.Len(t, ss.Rules[0].Rules, 2, style) {
+			assert.Equal(t, want, str(ss.Rules[0].Rules[0].Declarations), style)
+			assert.Equal(t, "color=blue", str(ss.Rules[0].Rules[1].Declarations), style)
+		}
+	}
 }

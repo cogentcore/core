@@ -5,6 +5,7 @@
 package base
 
 import (
+	"image"
 	"testing"
 
 	"cogentcore.org/core/system"
@@ -24,4 +25,31 @@ func TestAppMultiScreen(t *testing.T) {
 	assert.Same(t, sc1, a.Screen(1))
 	assert.Same(t, sc0, a.Screen(5), "the first one for a screen that is not there")
 	assert.Same(t, sc1, a.ScreenByName("b"))
+}
+
+// TestAppMultiScreensState tests that the changes of the screens are
+// counted, also when the same ones are back after there were none.
+func TestAppMultiScreensState(t *testing.T) {
+	a := NewAppMulti[system.Window]()
+	check := func(changes int, available bool) {
+		t.Helper()
+		c, av := a.ScreensState()
+		assert.Equal(t, changes, c)
+		assert.Equal(t, available, av)
+	}
+	list := func(width int) []*system.Screen {
+		return []*system.Screen{{Name: "a", Geometry: image.Rect(0, 0, width, 100)}}
+	}
+	a.SetScreensChanged(list(200))
+	check(1, true)
+	a.SetScreensChanged(list(200))
+	check(1, true)
+	a.SetScreensGone()
+	a.SetScreensGone()
+	check(2, false)
+	assert.Equal(t, 1, a.NScreens(), "the last ones are kept")
+	a.SetScreensChanged(list(200))
+	check(3, true)
+	a.SetScreensChanged(list(100))
+	check(4, true)
 }

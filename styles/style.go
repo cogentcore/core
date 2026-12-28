@@ -48,7 +48,22 @@ type Style struct { //types:add
 	//
 	// CSS: none (determined by the type of an element in HTML, as a link
 	// or a button being clickable and focusable).
+	//
+	// [abilities.Enabled] and [abilities.Editable] are inherited: an element
+	// only has them if its parent does (see [Style.InheritAbilities]).
 	Abilities abilities.Abilities
+
+	// ownOff has those of [abilities.Defaults] that are turned off for this
+	// element itself, as with [Style.SetEnabled], as opposed to its parent.
+	ownOff abilities.Abilities
+
+	// inheritedOff has those of [abilities.Defaults] that are turned off
+	// because the parent does not have them (see [Style.InheritAbilities]).
+	inheritedOff abilities.Abilities
+
+	// notInherited has those of [abilities.Defaults] that do not depend on
+	// the parent (see [Style.SetInherited]).
+	notInherited abilities.Abilities
 
 	// Display is how the element lays out its children (as a [Flex] row
 	// or column, a [Grid], or [Stacked] on top of each other), or
@@ -502,6 +517,19 @@ func (s *Style) Defaults() {
 	s.Text.Defaults()
 }
 
+// Reset resets the style to the default values (see [Style.Defaults]), as
+// before styling an element again, keeping what is not set anew each time:
+// the State, and the [abilities.Defaults] abilities ([abilities.Enabled] and
+// [abilities.Editable]), as set for the element and inherited by it.
+func (s *Style) Reset() {
+	state, ownOff, inheritedOff, notInherited := s.State, s.ownOff, s.inheritedOff, s.notInherited
+	*s = Style{}
+	s.Defaults()
+	s.State = state
+	s.ownOff, s.inheritedOff, s.notInherited = ownOff, inheritedOff, notInherited
+	s.Abilities &^= ownOff | inheritedOff
+}
+
 // ShouldDisplay returns whether the given field of the style is shown in
 // the editor of the style (see core.ShouldDisplayer): only those that
 // apply, given its other settings.
@@ -632,10 +660,60 @@ func (s *Style) SetState(on bool, state ...states.States) *Style {
 	return s
 }
 
-// SetEnabled sets the [abilities.Enabled] ability to the given value.
+// SetEnabled sets the [abilities.Enabled] ability to the given value for
+// this element. It is still not enabled if its parent is not
+// (see [Style.InheritAbilities]).
 func (s *Style) SetEnabled(on bool) *Style {
-	s.Abilities.SetFlag(on, abilities.Enabled)
+	s.setOwn(on, 1<<abilities.Enabled)
 	return s
+}
+
+// setOwn sets the given [abilities.Defaults] to the given value for this
+// element, which has those turned on that its parent does not turn off.
+func (s *Style) setOwn(on bool, able abilities.Abilities) {
+	if on {
+		s.ownOff &^= able
+		s.Abilities |= able &^ s.inheritedOff
+	} else {
+		s.ownOff |= able
+		s.Abilities &^= able
+	}
+}
+
+// InheritAbilities updates the [abilities.Defaults] ([abilities.Enabled] and
+// [abilities.Editable]) of this element for those of the given parent (nil if
+// it has none): an element does not have those that its parent does not have,
+// whatever its own setting is (as with [Style.SetEnabled]), which applies
+// again once the parent has them, except for those that are not inherited
+// (see [Style.SetInherited]).
+func (s *Style) InheritAbilities(parent *Style) {
+	var off abilities.Abilities
+	if parent != nil {
+		off = abilities.Defaults &^ parent.Abilities &^ s.notInherited
+	}
+	if off == s.inheritedOff {
+		return
+	}
+	on := s.inheritedOff &^ off
+	s.inheritedOff = off
+	s.Abilities |= on &^ s.ownOff
+	s.Abilities &^= off
+}
+
+// SetInherited sets whether the given abilities, of [abilities.Enabled] and
+// [abilities.Editable], are inherited from the parent, which they are by
+// default (see [Style.InheritAbilities]). It is for controls that do not
+// change the content of what they are in, and thus work if it is read-only,
+// as those that scroll it or open and close its parts. It is kept as the
+// element is styled again, and applies the next time that it is.
+func (s *Style) SetInherited(on bool, able ...abilities.Abilities) {
+	for _, ab := range able {
+		if on {
+			s.notInherited &^= 1 << ab
+		} else {
+			s.notInherited |= 1 << ab & abilities.Defaults
+		}
+	}
 }
 
 // IsEnabled returns whether this style has the [abilities.Enabled]
@@ -657,13 +735,20 @@ func (s *Style) IsReadOnly() bool {
 	return !s.IsEditable() || !s.IsEnabled()
 }
 
-// SetAbilities sets the given [states.State] flags to the given value
+// SetAbilities sets the given [abilities.Abilities] flags to the given value.
+// [abilities.Enabled] and [abilities.Editable] are set for this element, as
+// with [Style.SetEnabled] and [Style.SetReadOnly].
 func (s *Style) SetAbilities(on bool, able ...abilities.Abilities) {
-	bfs := make([]enums.BitFlag, len(able))
-	for i, st := range able {
-		bfs[i] = st
+	var m abilities.Abilities
+	for _, ab := range able {
+		m |= 1 << ab
 	}
-	s.Abilities.SetFlag(on, bfs...)
+	s.setOwn(on, m&abilities.Defaults)
+	if m &^= abilities.Defaults; on {
+		s.Abilities |= m
+	} else {
+		s.Abilities &^= m
+	}
 }
 
 // InheritFields from parent
@@ -824,9 +909,11 @@ func (s *Style) IsFlexWrap() bool {
 	return s.Wrap && s.Display == Flex
 }
 
-// SetReadOnly turns off the [abilities.Editable] ability if the given value is true.
+// SetReadOnly turns off the [abilities.Editable] ability for this element if
+// the given value is true, and on otherwise. It is still read-only if its
+// parent is (see [Style.InheritAbilities]).
 func (s *Style) SetReadOnly(ro bool) {
-	s.Abilities.SetFlag(!ro, abilities.Editable)
+	s.setOwn(!ro, 1<<abilities.Editable)
 }
 
 // CenterAll sets all of the alignment properties to [Center]

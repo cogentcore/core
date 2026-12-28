@@ -310,15 +310,16 @@ func (wb *WidgetBase) Init() {
 		s.MaxBorder.Width.Set(units.Dp(1))
 
 		// if we are disabled, we do not react to any state changes,
-		// and instead always have the same gray colors
+		// and instead always have the same gray colors, other than showing
+		// what is selected, as the current one of disabled tabs
 		if !s.IsEnabled() {
 			s.Cursor = cursors.NotAllowed
 			s.Opacity = 0.38
-			return
+		} else {
+			// TODO(kai): what about context menus on mobile?
+			tt, _ := wb.This.(Widget).WidgetTooltip(image.Pt(-1, -1))
+			s.SetAbilities(tt != "", abilities.LongHoverable, abilities.LongPressable)
 		}
-		// TODO(kai): what about context menus on mobile?
-		tt, _ := wb.This.(Widget).WidgetTooltip(image.Pt(-1, -1))
-		s.SetAbilities(tt != "", abilities.LongHoverable, abilities.LongPressable)
 
 		if s.Is(states.Selected) {
 			s.Background = colors.Scheme.Select.Container

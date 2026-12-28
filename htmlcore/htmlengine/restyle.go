@@ -170,7 +170,7 @@ func (c *Context) matchDecls(n *html.Node) []*cssDecl {
 		c.cssBase = r.cssBase // for its URLs
 		for _, d := range r.decls {
 			prop, value := css.PropertyName(d.Property), strings.TrimSpace(d.Value)
-			if !css.ValidDeclaration(prop, value) {
+			if !c.validDecl(n, prop, value) {
 				continue
 			}
 			c.cssOrder++
@@ -297,7 +297,9 @@ func (u *declUpdate) apply(c *Context) {
 			wb := w.AsWidget()
 			n := NodeOf(w)
 			bs.ops = c.compileDecls(c.declarations(n))
-			bs.inherit = c.inlineInheritedOps(n, wb)
+			if n != nil {
+				bs.setInherit(c, n.Parent, wb)
+			}
 		}
 	}
 	for _, w := range u.widgets {
@@ -320,6 +322,7 @@ func (u *declUpdate) apply(c *Context) {
 // their widgets can not be styled again for, and otherwise the widgets to
 // style again.
 func (c *Context) updateDecls(changed, whole []*html.Node, free func(n *html.Node) bool) (*declUpdate, bool) {
+	c.darkNodes = nil // (of the declarations before)
 	isFree := func(n *html.Node) bool { return free != nil && free(n) }
 	var root *html.Node
 	if len(changed) > 0 {
