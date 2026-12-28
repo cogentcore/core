@@ -51,7 +51,7 @@ func TestSaveSnapshot(t *testing.T) {
 		if runtime.GOOS == "js" {
 			// The browser of the tests has no files to write, so only the
 			// image that is saved is checked.
-			img := grabRenderFrom(b.Scene)
+			img := b.Scene.snapshotImage()
 			require.NotNil(t, img, "the image of the scene")
 			assert.Equal(t, b.Scene.SceneGeom.Size, img.Bounds().Size())
 			return
