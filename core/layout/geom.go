@@ -10,7 +10,8 @@
 // the rows and columns ([Container.SizeCells], [Container.FitColumns]), grow,
 // shrink and wrap the items ([Container.GrowItems], [Container.WrapItems]),
 // position them ([Container.PositionItems]), and place those that float
-// ([Container.LayoutFloats]).
+// ([Container.LayoutFloats]). Functions such as [SizeFromStyle] and
+// [OutOfFlowPos] compute the size and position of one element from its style.
 //
 // The passes of the layout over the tree of widgets are in the core package,
 // which calls these methods for each frame, along with the scrollbars, the
@@ -123,11 +124,11 @@ type GeomSize struct {
 	// PrefWidth is the max-content (preferred) width of the widget from
 	// the SizeUp pass: its total width without any wrapping, such as the
 	// width of text on one line. A widget starts at this width, and is
-	// narrowed toward its minWidth only when there is too little space.
+	// narrowed toward its MinWidth only when there is too little space.
 	PrefWidth float32 `display:"-"`
 }
 
-// SetIntrinsicWidths sets the minWidth and prefWidth from the given
+// SetIntrinsicWidths sets the MinWidth and PrefWidth from the given
 // min-content and max-content widths of the content, within the Min and
 // Max sizes, with the Space added.
 func (ls *GeomSize) SetIntrinsicWidths(minw, prefw float32) {

@@ -11,6 +11,7 @@ import (
 
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/base/reflectx"
+	"cogentcore.org/core/core/layout"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/states"
@@ -282,7 +283,7 @@ func styleFromTags(w Widget, tags reflect.StructTag) {
 func (wb *WidgetBase) percentBase(pw *WidgetBase) math32.Vector2 {
 	if wb.outOfFlow() {
 		if cb := wb.containingBlock(); cb != nil && cb != pw {
-			if _, sz := cb.paddingBox(); sz.X > 0 || sz.Y > 0 {
+			if _, sz := layout.PaddingBox(&cb.Styles, &cb.Geom); sz.X > 0 || sz.Y > 0 {
 				return sz
 			}
 		}

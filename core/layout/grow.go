@@ -14,7 +14,7 @@ import (
 )
 
 // This file has the allocation of the size of a container to its items:
-// growing and shrinking them, and wrapping them in lines.
+// growing and shrinking them.
 
 // growth is the state of [Container.GrowItems].
 type growth struct {
@@ -348,74 +348,6 @@ func (it *Item) narrowTo(alloc, width float32, block bool) float32 {
 	return max(width, min(alloc, minw))
 }
 
-// WrapItems wraps the items of the container in lines that fit in its
-// allocated size, and returns whether that changed the lines.
-func (ct *Container) WrapItems(iter int) bool {
-	d := ct.MainAxis
-	gap := ct.Gap.Dim(d)
-	fit := ct.Geom.Size.Alloc.Content.Dim(d)
-	if ct.Trace {
-		fmt.Println(ct.Label, "WrapItems fitting into:", d, fit)
-	}
-	var wraps []int
-	var sum float32 // of the line, with the gap after each item
-	n := 0
-	for i := range ct.Items {
-		size := ct.wrapSize(&ct.Items[i], fit)
-		// The sizes of the items are each rounded up to whole dots, so
-		// items whose exact sizes fit together (as widths in CSS that add
-		// up to that of their container) can be up to a dot each over it.
-		if n > 0 && sum+size > fit+float32(n+1) {
-			if ct.TraceDetail {
-				fmt.Println(ct.Label, "wrapped:", i, sum, size, fit)
-			}
-			wraps = append(wraps, n)
-			n, sum = 0, 0
-		}
-		sum += size + gap
-		n++
-	}
-	if n > 0 {
-		wraps = append(wraps, n)
-	}
-	if slices.Equal(wraps, ct.Wraps) {
-		return false
-	}
-	if ct.Trace {
-		fmt.Println(ct.Label, "wrapped:", wraps)
-	}
-	ct.Wraps = wraps
-	ct.placeLines()
-	ct.InitCells()
-	ct.setGapSize()
-	ct.SizeCells(iter, SizeDownPass)
-	return true
-}
-
-// wrapSize returns the size of the given item along the main axis that its
-// line needs room for in [Container.WrapItems], given the size to fit in.
-func (ct *Container) wrapSize(it *Item, fit float32) float32 {
-	isz := &it.Geom.Size
-	size := isz.Actual.Total.Dim(ct.MainAxis)
-	if ct.MainAxis != math32.X {
-		return size
-	}
-	if it.HasChildren {
-		// A frame in a wrapped row is as wide as it can be in it
-		// (see [Container.AllocActual]): its preferred width, within
-		// the row, which its line needs room for, as for the
-		// hypothetical main size of a flex item in CSS.
-		size = max(size, min(isz.Preferred.X, fit))
-	}
-	if fb := it.Style.Basis.X.Dots; fb > 0 {
-		// its basis, down to its min-content width (see [styles.Style.Basis]),
-		// which is of its border box for box-sizing: border-box
-		fb = max(fb-BoxSizingSpace(it.Style).X, 0)
-		size = min(max(fb+isz.Space.X, isz.MinWidth), fit)
-	}
-	return size
-}
-
 // ShrinkColumnHeights shrinks the heights allocated to the items of a
 // flex column that has a maximum height (as a max-height in CSS) whose
 // items are higher than it: those that scroll or clip their content
@@ -473,4 +405,30 @@ func (ct *Container) ShrinkColumnHeights() {
 		}
 		shrinks = left
 	}
+}
+
+// SetGrowExtra sets the GrowExtra of the container, for growing its items
+// within its own space, before [Container.GrowItems].
+func (ct *Container) SetGrowExtra() {
+	ct.GrowExtra = ct.childSpace().Sub(ct.Geom.Size.Internal)
+}
+
+// childSpace returns the content size that the container allocates to its
+// children: its allocation in the dimensions in which it grows, and
+// otherwise its actual size, which is all that it takes up even when it
+// is allocated more (for example, as the width of the column that it is
+// in), so that its children only grow within it.
+func (ct *Container) childSpace() math32.Vector2 {
+	sz := &ct.Geom.Size
+	csz := sz.Alloc.Content
+	if ct.Root || ct.ContentSizing {
+		return csz
+	}
+	for d := math32.X; d <= math32.Y; d++ {
+		grows := ct.Style.Grow.Dim(d) > 0 || (d == math32.X && ct.Style.GrowWrap)
+		if !grows && ct.Style.Overflow.Dim(d) < styles.OverflowAuto {
+			csz.SetDim(d, min(csz.Dim(d), sz.Actual.Content.Dim(d)))
+		}
+	}
+	return csz
 }

@@ -388,7 +388,7 @@ func TestLayoutMaxGrow(t *testing.T) { // issue #1557
 }
 
 // These tests are for the intrinsic widths of the layout
-// (layoutintrinsic.go), and the issues found with them.
+// ([layout.Container.IntrinsicWidths]), and the issues found with them.
 
 // layoutAtWidth lays out the scene of the body at the given width and
 // height in dp, as when its window is resized, and then calls check with

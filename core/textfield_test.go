@@ -16,6 +16,7 @@ import (
 	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/colors"
+	"cogentcore.org/core/core/layout"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/icons"
@@ -397,7 +398,7 @@ func TestTextFieldWidths(t *testing.T) {
 		tf, b := field(0, short)
 		RenderImage(b, func() {}, Locked(b, func() {
 			assert.InDelta(t, 1, lines(tf), 0.3, "one line")
-			assert.Greater(t, tf.Geom.Size.Actual.Total.X, tf.styleMinDots().X, "wider than its Min, for its text")
+			assert.Greater(t, tf.Geom.Size.Actual.Total.X, layout.StyleMin(&tf.Styles).X, "wider than its Min, for its text")
 		}))
 	})
 	t.Run("max", func(t *testing.T) {
@@ -413,7 +414,7 @@ func TestTextFieldWidths(t *testing.T) {
 		tf, b := field(120, words)
 		RenderImage(b, func() {}, Locked(b, func() {
 			w := tf.Geom.Size.Actual.Content.X
-			assert.Less(t, w, tf.styleMinDots().X, "narrower than its Min")
+			assert.Less(t, w, layout.StyleMin(&tf.Styles).X, "narrower than its Min")
 			assert.GreaterOrEqual(t, w, tf.minContentWidth(), "not narrower than its longest word")
 			assert.Greater(t, lines(tf), float32(2.5), "wrapped")
 		}))
@@ -434,7 +435,7 @@ func TestTextFieldWidths(t *testing.T) {
 			})
 			if assert.NotNil(t, tf) {
 				// (a form has no Max for its fields, which fill its width)
-				assert.Greater(t, tf.Geom.Size.Actual.Content.X, 1.5*tf.styleMinDots().X, "wider than its Min")
+				assert.Greater(t, tf.Geom.Size.Actual.Content.X, 1.5*layout.StyleMin(&tf.Styles).X, "wider than its Min")
 				assert.LessOrEqual(t, lines(tf), float32(4.3), "a few lines")
 				// a window sized to it is not as wide as its text on one line
 				assert.Greater(t, tf.Geom.Size.PrefWidth, float32(800))

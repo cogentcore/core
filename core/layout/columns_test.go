@@ -10,11 +10,8 @@ import (
 
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
-	"cogentcore.org/core/styles/units"
 	"github.com/stretchr/testify/assert"
 )
-
-//core:js-test
 
 // testItem is an item of a test container.
 type testItem struct {
@@ -29,11 +26,6 @@ type testItem struct {
 
 	// grow, basis, and max are of its style, if they are not 0.
 	grow, basis, max float32
-}
-
-// dots returns a value of the given number of dots.
-func dots(v float32) units.Value {
-	return units.Value{Value: v, Unit: units.UnitDot, Dots: v}
 }
 
 // newTestContainer returns a container with the given display and number of
@@ -231,19 +223,4 @@ func TestSpanWidth(t *testing.T) {
 	widths := []float32{10, 20, 30}
 	assert.Equal(t, float32(20), ct.spanWidth(widths, 1, 1))
 	assert.Equal(t, float32(20+30+10), ct.spanWidth(widths, 1, 2))
-}
-
-func TestBasisWidth(t *testing.T) {
-	s := &styles.Style{}
-	s.Basis.X = dots(100)
-	sz := &GeomSize{MinWidth: 50}
-	sz.Space.X = 12
-	assert.Equal(t, float32(112), BasisWidth(s, sz), "of the content")
-	s.Padding.Set(dots(6))
-	s.BorderBox = true
-	assert.Equal(t, float32(100), BasisWidth(s, sz), "of the border box")
-	sz.MinWidth = 130
-	assert.Equal(t, float32(130), BasisWidth(s, sz), "at least the min-content width")
-	sz.Max.X = 60
-	assert.Equal(t, float32(72), BasisWidth(s, sz), "at most the max")
 }

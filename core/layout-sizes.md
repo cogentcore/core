@@ -6,7 +6,7 @@ for each widget systematically. Not for the `html` PR.
 
 ## Status (2026-11-05)
 
-The first step of the design below is implemented (core/layoutintrinsic.go):
+The first step of the design below is implemented (core/layout/intrinsic.go):
 
 - `GeomSize.minWidth` and `prefWidth` are computed in `SizeUp` for every
   widget: text has the width of its longest word and its width on one line;
@@ -120,7 +120,7 @@ each approximate one of the two sizes in their own way:
   (the longest word of text, with the cached `Text.minWord`), and
   `Frame.shrinkWidths` narrows columns from their `SizeUp` widths down to
   at most those. This is the minimum, computed separately from `SizeUp`.
-- **Frames that do not grow** (`Frame.childSpace`, `layoutState.growExtra`):
+- **Frames that do not grow** (`Container.childSpace`, `State.GrowExtra`):
   children that grow only get the actual size of the frame, while wrapping
   text still gets the whole allocation to wrap in.
 - **`GrowWrap`** (styles/style.go, set by `Text`): wrapping text "grows"
@@ -144,7 +144,7 @@ each approximate one of the two sizes in their own way:
 - Smaller ones: toolbars counting the items that grow at their size before
   overflowing, `TreeTable.FitWidth` and the table column widths, the
   percentage widths of htmlcore tables, the wrapped rows that shrink
-  (`nosz` in `Frame.laySetContentFitOverflow`).
+  (`nosz` in `Container.FitContent`).
 
 ## The experiment that prompted this
 

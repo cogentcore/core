@@ -16,6 +16,7 @@ import (
 
 	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/colors"
+	"cogentcore.org/core/core/layout"
 	"cogentcore.org/core/cursors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
@@ -2027,19 +2028,19 @@ func (tf *TextField) minContentWidth() float32 {
 	}
 	floor := units.Ch(textFieldMinWidth)
 	floor.ToDots(&tf.Styles.UnitContext)
-	return min(max(tf.minWord, floor.Dots), tf.styleMinDots().X)
+	return min(max(tf.minWord, floor.Dots), layout.StyleMin(&tf.Styles).X)
 }
 
 func (tf *TextField) SizeDown(iter int) bool {
 	sz := &tf.Geom.Size
 	prevContent := sz.Actual.Content
-	sz.SetInitContentMin(tf.styleMinDots())
+	sz.SetInitContentMin(layout.StyleMin(&tf.Styles))
 	if tf.Styles.Text.WhiteSpace.HasWordWrap() && sz.Alloc.Content.X < sz.Actual.Content.X {
 		// narrower than its Min when it is given less width, down to the
 		// width of its longest word, in which it wraps (as text does)
 		sz.Actual.Content.X = max(sz.Alloc.Content.X, sz.MinWidth-sz.Space.X)
 	}
-	pgrow, _ := tf.growToAllocSize(sz.Actual.Content, sz.Alloc.Content, sz.Max) // get before update
+	pgrow, _ := layout.GrowToAlloc(&tf.Styles, sz.Actual.Content, sz.Alloc.Content, sz.Max) // get before update
 	icsz := tf.iconsSize()
 	availSz := pgrow.Sub(icsz)
 	rsz := tf.configTextSize(availSz)

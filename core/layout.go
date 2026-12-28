@@ -133,6 +133,7 @@ func (fr *Frame) gatherItems(floats bool) bool {
 	li := &fr.layout
 	li.Style, li.Geom, li.Label = &fr.Styles, &fr.Geom, fr
 	li.FrColumns, li.FrLastRow, li.TableSpans = fr.FrColumns, fr.FrLastRow, fr.TableSpans
+	li.Root = fr.Parent == nil
 	li.ContentSizing = fr.Scene != nil && fr.Scene.hasFlag(sceneContentSizing)
 	li.Trace, li.TraceDetail = DebugSettings.LayoutTrace, DebugSettings.LayoutTraceDetail
 	li.Items = li.Items[:0]
@@ -165,70 +166,38 @@ func (fr *Frame) gatherItems(floats bool) bool {
 	return hasFloats
 }
 
+// isFloat returns whether the widget floats (see [styles.Style.Float]).
+func (wb *WidgetBase) isFloat() bool {
+	return wb.Styles.Float != styles.FloatNone && !wb.outOfFlow()
+}
+
+// isBlockColumn returns whether the frame is a column that does not wrap,
+// in which children can float.
+func (fr *Frame) isBlockColumn() bool {
+	return fr.Styles.Display == styles.Flex && fr.Styles.Direction == styles.Column && !fr.Styles.Wrap
+}
+
+// layoutFloats lays out the children of the frame that float, and those
+// beside them, from their current sizes, if it has any, and returns whether
+// any of their allocations changed.
+func (fr *Frame) layoutFloats() bool {
+	if !fr.isBlockColumn() || !fr.gatherItems(true) {
+		fr.layout.Floats = nil
+		return false
+	}
+	return fr.layout.LayoutFloats()
+}
+
 // StackTopWidget returns the [Frame.StackTop] element as a [WidgetBase].
 func (fr *Frame) StackTopWidget() *WidgetBase {
 	n := fr.Child(fr.StackTop)
 	return AsWidget(n)
 }
 
-// laySetContentFitOverflow sets Internal and Actual.Content size to fit given
-// new content size, depending on the Styles Overflow: Auto and Scroll types do NOT
-// expand Actual and remain at their current styled actual values,
-// absorbing the extra content size within their own scrolling zone
-// (full size recorded in Internal).
-func (fr *Frame) laySetContentFitOverflow(nsz math32.Vector2, pass LayoutPasses) {
-	sz := &fr.Geom.Size
-	asz := &sz.Actual.Content
-	isz := &sz.Internal
-	sz.SetInitContentMin(sz.Min) // start from style
-	if fr.Styles.Basis.X.Dots > 0 && pass != SizeUpPass && sz.Alloc.Content.X > 0 {
-		// its basis, as it has in SizeUp (see [Frame.sizeUpBasis]), within
-		// the width that it is given, down to its content
-		asz.X = max(asz.X, min(layout.BasisWidth(&fr.Styles, sz)-sz.Space.X, sz.Alloc.Content.X))
-	}
-	*isz = nsz // internal is always accurate!
-	oflow := &fr.Styles.Overflow
-	// wrapped content is sized by its allocation, except that wrapped
-	// rows that shrink are as wide as they are on one line, until then
-	nosz := pass == SizeUpPass && fr.Styles.IsFlexWrap() &&
-		!(fr.Styles.Shrink.X > 0 && fr.Styles.Direction == styles.Row)
-	mx := sz.Max
-	// a grid whose number of columns is automatic is as wide as it is
-	// allocated (as many columns as fit in it)
-	autoX := pass == SizeUpPass && fr.Styles.AutoColumns()
-	for d := math32.X; d <= math32.Y; d++ {
-		if nosz || fr.sizeAsEmpty(d) || (autoX && d == math32.X) {
-			continue // (contained: as if it had no content)
-		}
-		// a frame that scrolls is as large as its style, unless it shrinks
-		// in width (as in CSS, where it starts at the width of its content,
-		// and is narrowed to fit, down to nothing: see sizeUpIntrinsicFrame),
-		// which is then as wide as its content up to its allocation
-		shrinks := d == math32.X && fr.Styles.Shrink.X > 0
-		scrolls := (fr.Scene == nil || !fr.Scene.hasFlag(sceneContentSizing)) && oflow.Dim(d) >= styles.OverflowAuto && fr.Parent != nil
-		switch {
-		case scrolls && shrinks && pass != SizeUpPass:
-			w := nsz.X
-			if al := sz.Alloc.Content.X; al > 0 {
-				w = min(w, al)
-			}
-			asz.X = styles.ClampMin(asz.X, w)
-		case scrolls && !shrinks:
-			if mx.Dim(d) > 0 {
-				asz.SetDim(d, styles.ClampMax(styles.ClampMin(asz.Dim(d), nsz.Dim(d)), mx.Dim(d)))
-			}
-		default:
-			asz.SetDim(d, styles.ClampMin(asz.Dim(d), nsz.Dim(d)))
-		}
-	}
-	styles.SetClampMaxVector(asz, mx)
-	sz.SetTotalFromContent(&sz.Actual)
-}
-
 // SizeUp (bottom-up) gathers Actual sizes from our Children & Parts,
 // based on Styles.Min / Max sizes and actual content sizing
 // (e.g., text size), along with the intrinsic min-content and preferred
-// widths (see layoutintrinsic.go). Wrapping [Text] starts out at its
+// widths (see [layout.Container.IntrinsicWidths]). Wrapping [Text] starts out at its
 // preferred width (on one line), and is re-wrapped to its allocated width
 // in SizeDown; flex wrap layouts are wrapped in SizeDown.
 func (wb *WidgetBase) SizeUp() {
@@ -237,11 +206,11 @@ func (wb *WidgetBase) SizeUp() {
 
 // SizeUpWidget is the standard Widget SizeUp pass
 func (wb *WidgetBase) SizeUpWidget() {
-	wb.sizeFromStyle()
+	layout.SizeFromStyle(&wb.Styles, &wb.Geom)
 	wb.sizeUpParts()
 	sz := &wb.Geom.Size
 	sz.SetTotalFromContent(&sz.Actual)
-	wb.sizeAspect(false)
+	layout.SizeAspect(&wb.Styles, &wb.Geom.Size, false)
 	wb.sizeUpIntrinsic()
 }
 
@@ -253,53 +222,6 @@ func (wb *WidgetBase) SizeUpWidget() {
 func (wb *WidgetBase) sizeUpIntrinsic() {
 	sz := &wb.Geom.Size
 	sz.MinWidth, sz.PrefWidth = sz.Actual.Total.X, sz.Actual.Total.X
-}
-
-// spaceFromStyle sets the Space based on Style BoxSpace().Size(),
-// and the content offset from its position.
-func (wb *WidgetBase) spaceFromStyle() {
-	space := wb.Styles.BoxSpace()
-	wb.Geom.Size.Space = space.Size().Ceil()
-	wb.Geom.ContentOffset = space.Pos().Floor()
-}
-
-// sizeFromStyle sets the initial Actual Sizes from Style.Min, Max.
-// Required first call in SizeUp.
-func (wb *WidgetBase) sizeFromStyle() {
-	sz := &wb.Geom.Size
-	s := &wb.Styles
-	wb.spaceFromStyle()
-	wb.Geom.Size.InnerSpace.SetZero()
-	sz.Min = s.Min.Dots().Ceil()
-	sz.Max = s.Max.Dots().Ceil()
-	if s.Min.X.Unit == units.UnitPw || s.Min.X.Unit == units.UnitPh {
-		sz.Min.X = 0
-	}
-	if s.Min.Y.Unit == units.UnitPw || s.Min.Y.Unit == units.UnitPh {
-		sz.Min.Y = 0
-	}
-	if s.Max.X.Unit == units.UnitPw || s.Max.X.Unit == units.UnitPh {
-		sz.Max.X = 0
-	}
-	if s.Max.Y.Unit == units.UnitPw || s.Max.Y.Unit == units.UnitPh {
-		sz.Max.Y = 0
-	}
-	if bs := wb.boxSizingSpace(); bs != (math32.Vector2{}) {
-		for d := math32.X; d <= math32.Y; d++ {
-			if m := sz.Min.Dim(d); m > 0 {
-				sz.Min.SetDim(d, max(m-bs.Dim(d), 0))
-			}
-			if m := sz.Max.Dim(d); m > 0 {
-				sz.Max.SetDim(d, max(m-bs.Dim(d), 1))
-			}
-		}
-	}
-	sz.Internal.SetZero()
-	sz.SetInitContentMin(sz.Min)
-	sz.SetTotalFromContent(&sz.Actual)
-	if DebugSettings.LayoutTrace && (sz.Actual.Content.X > 0 || sz.Actual.Content.Y > 0) {
-		fmt.Println(wb, "SizeUp from Style:", sz.Actual.Content.String())
-	}
 }
 
 // specifiedHeight returns the height of the content of the widget that is
@@ -324,35 +246,9 @@ func (wb *WidgetBase) specifiedHeight() (float32, bool) {
 		if !ok {
 			return 0, false
 		}
-		return max(ph*0.01*mn.Value-wb.boxSizingSpace().Y, 0), true
+		return max(ph*0.01*mn.Value-layout.BoxSizingSpace(s).Y, 0), true
 	}
-	return math32.Ceil(mn.Dots) - wb.boxSizingSpace().Y, true
-}
-
-// styleMinDots returns the Min size of the style in dots, rounded up,
-// without the dimensions that are relative to the size of the parent
-// (pw and ph units), which are not known until the parent is sized (see
-// [WidgetBase.updateParentRelSizes]), as in [WidgetBase.sizeFromStyle]:
-// their dots are of the size of the parent when the widget was styled (as
-// the scene, for a text field of a height of 100% of the search box of
-// duckduckgo.com, which was as high as the window).
-func (wb *WidgetBase) styleMinDots() math32.Vector2 {
-	s := &wb.Styles
-	m := s.Min.Dots().Ceil()
-	if s.Min.X.Unit == units.UnitPw || s.Min.X.Unit == units.UnitPh {
-		m.X = 0
-	}
-	if s.Min.Y.Unit == units.UnitPw || s.Min.Y.Unit == units.UnitPh {
-		m.Y = 0
-	}
-	return m
-}
-
-// boxSizingSpace returns the size of the padding and border of the widget
-// if its Min and Max sizes include them ([styles.Style.BorderBox]), which is
-// subtracted from them for the size of the content, or zero otherwise.
-func (wb *WidgetBase) boxSizingSpace() math32.Vector2 {
-	return layout.BoxSizingSpace(&wb.Styles)
+	return math32.Ceil(mn.Dots) - layout.BoxSizingSpace(s).Y, true
 }
 
 // updateParentRelSizes updates any parent-relative Min, Max size values
@@ -362,133 +258,8 @@ func (wb *WidgetBase) updateParentRelSizes() bool {
 	if pwb == nil {
 		return false
 	}
-	sz := &wb.Geom.Size
-	effmin := sz.Min
-	s := &wb.Styles
-	psz := pwb.Geom.Size.Alloc.Content.Sub(pwb.Geom.Size.InnerSpace)
-	// A percentage Max width of a child of a grid that spans columns (and
-	// that is not also its Min, as for the percentage tracks of grids and
-	// the widths of the columns of tables, which are of the grid, as are
-	// those of the cells of one column of tables) is of its grid area, the
-	// columns that it spans with the gaps between them, as in CSS, not of
-	// the grid without all of its gaps (as a max-width of 100% of a child
-	// of 12 columns of nytimes.com/wirecutter, which was narrower than the
-	// grid by its 11 gaps).
-	maxBase := psz.X
-	if pwb.Styles.Display == styles.Grid && sz.Alloc.Total.X > 0 && s.Min.X.Unit != units.UnitPw && s.ColSpan > 1 {
-		maxBase = sz.Alloc.Total.X
-	}
-	if h, ok := pwb.specifiedHeight(); ok {
-		// a percentage of the height of the parent is of its specified
-		// height, as in CSS, not of the height that it is given, which can
-		// be that of its content: with that, a text field of a height of
-		// 100% in frames of 100% (as the search box of duckduckgo.com)
-		// made them higher by its padding on each pass
-		psz.Y = h
-	}
-	bs := wb.boxSizingSpace()
-	got := false
-	for d := math32.X; d <= math32.Y; d++ {
-		if s.Min.Dim(d).Unit == units.UnitPw {
-			got = true
-			effmin.SetDim(d, max(psz.X*0.01*s.Min.Dim(d).Value-bs.Dim(d), 0))
-		}
-		if s.Min.Dim(d).Unit == units.UnitPh {
-			got = true
-			effmin.SetDim(d, max(psz.Y*0.01*s.Min.Dim(d).Value-bs.Dim(d), 0))
-		}
-		if s.Max.Dim(d).Unit == units.UnitPw {
-			got = true
-			base := psz.X
-			if d == math32.X {
-				base = maxBase
-			}
-			sz.Max.SetDim(d, max(base*0.01*s.Max.Dim(d).Value-bs.Dim(d), 1))
-		}
-		if s.Max.Dim(d).Unit == units.UnitPh {
-			got = true
-			sz.Max.SetDim(d, max(psz.Y*0.01*s.Max.Dim(d).Value-bs.Dim(d), 1))
-		}
-		// custom sizes are computed with the size of the parent too (as a
-		// calc() of CSS with a percentage and a length, as the width of
-		// calc(100% - 256px) of the grids of github.com)
-		if mn := s.Min.Dim(d); mn.Custom != nil {
-			got = true
-			uc := s.UnitContext
-			uc.Paw, uc.Pah = psz.X, psz.Y
-			v := max(math32.Ceil(mn.Custom(&uc))-bs.Dim(d), 0)
-			effmin.SetDim(d, v)
-			sz.Min.SetDim(d, v)
-		}
-		if mx := s.Max.Dim(d); mx.Custom != nil {
-			got = true
-			uc := s.UnitContext
-			uc.Paw, uc.Pah = psz.X, psz.Y
-			sz.Max.SetDim(d, max(math32.Ceil(mx.Custom(&uc))-bs.Dim(d), 1))
-		}
-	}
-	if got {
-		// the min is of the content, and the total has the space around it
-		// (as the padding of the 21.5% navigation of pkg.go.dev, which was
-		// narrower by its padding)
-		effmin = effmin.Add(sz.Space)
-		sz.FitTotalMax(&sz.Actual.Total, effmin)
-		sz.FitTotalMax(&sz.Alloc.Total, effmin)
-		sz.SetContentFromTotal(&sz.Actual)
-		sz.SetContentFromTotal(&sz.Alloc)
-	}
-	return got
-}
-
-// sizeAsEmpty returns whether the size of the widget in the given dimension
-// does not depend on its content ([styles.Style.SizeAsEmpty]).
-func (wb *WidgetBase) sizeAsEmpty(d math32.Dims) bool {
-	return wb.Styles.SizeAsEmpty.Dim(d)
-}
-
-// aspectHeight returns the height of the content of the widget for its
-// [styles.Style.AspectRatio] at the given width of its content, or 0 if
-// it has none, or if its height is set (by its Min).
-func (wb *WidgetBase) aspectHeight(w float32) float32 {
-	r := wb.Styles.AspectRatio
-	if r <= 0 || w <= 0 || wb.Styles.Min.Y.Value > 0 {
-		return 0
-	}
-	if wb.Styles.BorderBox {
-		bs := wb.boxSizingSpace()
-		return max(math32.Ceil((w+bs.X)/r-bs.Y), 0)
-	}
-	return math32.Ceil(w / r)
-}
-
-// sizeAspect makes the actual height of the content of the widget at
-// least the height for its aspect ratio at its actual width (see
-// [WidgetBase.aspectHeight]), and its allocated height too if alloc,
-// for its children (in SizeDown). It returns whether the actual height
-// changed.
-func (wb *WidgetBase) sizeAspect(alloc bool) bool {
-	sz := &wb.Geom.Size
-	w := sz.Actual.Content.X
-	if alloc && wb.Styles.Grow.X > 0 && sz.Alloc.Content.X > w {
-		w = sz.Alloc.Content.X // as wide as its allocation (as a block)
-		if sz.Max.X > 0 {
-			w = min(w, sz.Max.X)
-		}
-	}
-	h := wb.aspectHeight(w)
-	if h <= 0 {
-		return false
-	}
-	if alloc && sz.Alloc.Content.Y < h {
-		sz.Alloc.Content.Y = h
-		sz.SetTotalFromContent(&sz.Alloc)
-	}
-	if sz.Actual.Content.Y >= h {
-		return false
-	}
-	sz.Actual.Content.Y = h
-	sz.SetTotalFromContent(&sz.Actual)
-	return true
+	h, ok := pwb.specifiedHeight()
+	return layout.SizeFromParent(&wb.Styles, &wb.Geom.Size, &pwb.Styles, &pwb.Geom.Size, h, ok)
 }
 
 // sizeUpParts adjusts the Content size to hold the Parts layout if present
@@ -506,7 +277,7 @@ func (fr *Frame) SizeUp() {
 		fr.SizeUpWidget() // behave like a widget
 		return
 	}
-	fr.sizeFromStyle()
+	layout.SizeFromStyle(&fr.Styles, &fr.Geom)
 	fr.layout.ScrollSize.SetZero() // we don't know yet
 	fr.layout.OutOfFlowExtent.SetZero()
 	fr.setInitCells()
@@ -514,11 +285,30 @@ func (fr *Frame) SizeUp() {
 	fr.sizeUpChildren() // kids do their own thing
 	fr.sizeUpBasis()
 	fr.sizeFromChildrenFit(0, SizeUpPass)
-	fr.sizeUpIntrinsicFrame()
-	fr.sizeAspect(false)
+	fr.layout.SetIntrinsicWidths(fr.childrenIntrinsicWidths())
+	layout.SizeAspect(&fr.Styles, &fr.Geom.Size, false)
 	if fr.Parts != nil {
 		fr.Parts.SizeUp() // just to get sizes -- no std role in layout
 	}
+}
+
+// childrenIntrinsicWidths returns the min-content and max-content widths
+// of the content of the frame, from its children in the layout.
+func (fr *Frame) childrenIntrinsicWidths() (minw, prefw float32) {
+	if fr.Styles.Display == styles.Stacked {
+		if kwb := fr.StackTopWidget(); kwb != nil {
+			return kwb.Geom.Size.MinWidth, kwb.Geom.Size.PrefWidth
+		}
+		return 0, 0
+	}
+	fr.setLayoutItems()
+	minw, prefw = fr.layout.IntrinsicWidths()
+	if fr.layout.OnlyFloats {
+		fr.setFloatItems()
+		fmin, fpref := fr.layout.FloatIntrinsicWidths()
+		minw, prefw = max(minw, fmin), max(prefw, fpref)
+	}
+	return minw, prefw
 }
 
 // sizeUpBasis sets the width of the children that have a
@@ -548,7 +338,7 @@ func (fr *Frame) sizeUpBasis() {
 // LayoutSpace sets our Space based on Styles and Scroll.
 // Other layout types can change this if they want to.
 func (fr *Frame) LayoutSpace() {
-	fr.spaceFromStyle()
+	layout.SetSpace(&fr.Styles, &fr.Geom)
 	fr.Geom.Size.Space.SetAdd(fr.layout.ScrollSize)
 }
 
@@ -588,7 +378,7 @@ func (fr *Frame) UpdateStackedVisibility() {
 	})
 }
 
-// sizeFromChildrenFit gathers Actual size from kids, and calls LaySetContentFitOverflow
+// sizeFromChildrenFit gathers Actual size from kids, and calls [layout.Container.FitContent]
 // to update Actual and Internal size based on this.
 func (fr *Frame) sizeFromChildrenFit(iter int, pass LayoutPasses) {
 	ksz := fr.This.(Layouter).SizeFromChildren(iter, pass)
@@ -600,8 +390,8 @@ func (fr *Frame) sizeFromChildrenFit(iter int, pass LayoutPasses) {
 			}
 		}
 	}
-	fr.laySetContentFitOverflow(ksz, pass)
 	fr.setLayoutItems()
+	fr.layout.FitContent(ksz, pass)
 	fr.layout.SizeOverflow()
 	if DebugSettings.LayoutTrace {
 		sz := &fr.Geom.Size
@@ -657,7 +447,7 @@ func (fr *Frame) sizeFromChildrenStacked() math32.Vector2 {
 // Returns true if any change in Actual size occurred.
 func (wb *WidgetBase) SizeDown(iter int) bool {
 	wb.updateParentRelSizes()
-	aspect := wb.sizeAspect(true)
+	aspect := layout.SizeAspect(&wb.Styles, &wb.Geom.Size, true)
 	redo := wb.sizeDownParts(iter)
 	return redo || aspect
 }
@@ -668,7 +458,7 @@ func (wb *WidgetBase) sizeDownParts(iter int) bool {
 	}
 	sz := &wb.Geom.Size
 	psz := &wb.Parts.Geom.Size
-	pgrow, _ := wb.growToAllocSize(sz.Actual.Content, sz.Alloc.Content, sz.Max)
+	pgrow, _ := layout.GrowToAlloc(&wb.Styles, sz.Actual.Content, sz.Alloc.Content, sz.Max)
 	psz.Alloc.Total = pgrow // parts = content
 	psz.SetContentFromTotal(&psz.Alloc)
 	redo := wb.Parts.SizeDown(iter)
@@ -714,32 +504,6 @@ func (fr *Frame) sizeDownChildren(iter int) bool {
 	return fr.WidgetBase.sizeDownChildren(iter)
 }
 
-// growToAllocSize returns the potential size that widget could grow,
-// for any dimension with a non-zero Grow factor.
-// If Grow is < 1, then the size is increased in proportion, but
-// any factor > 1 produces a full fill along that dimension.
-// Returns true if this resulted in a change.
-// The given max is the Max size for the given sizes, which are both either
-// Content or Total sizes, with 0 for no Max.
-func (wb *WidgetBase) growToAllocSize(act, alloc, mx math32.Vector2) (math32.Vector2, bool) {
-	change := false
-	for d := math32.X; d <= math32.Y; d++ {
-		grw := wb.Styles.Grow.Dim(d)
-		allocd := alloc.Dim(d)
-		actd := act.Dim(d)
-		if grw > 0 && allocd > actd {
-			grw := min(1, grw)
-			nsz := math32.Ceil(actd + grw*(allocd-actd))
-			styles.SetClampMax(&nsz, mx.Dim(d))
-			if nsz != actd {
-				change = true
-			}
-			act.SetDim(d, nsz)
-		}
-	}
-	return act.Ceil(), change
-}
-
 func (fr *Frame) SizeDown(iter int) bool {
 	redo := fr.sizeDownFrame(iter)
 	if redo && DebugSettings.LayoutTrace {
@@ -773,7 +537,7 @@ func (fr *Frame) sizeDownFrame(iter int) bool {
 	styles.SetClampMaxVector(&sz.Alloc.Content, sz.Max) // can't be more than max..
 	sz.SetTotalFromContent(&sz.Alloc)
 	// as high as its aspect ratio makes it, for its children too
-	aspect := fr.sizeAspect(true)
+	aspect := layout.SizeAspect(&fr.Styles, &fr.Geom.Size, true)
 	if DebugSettings.LayoutTrace {
 		fmt.Println(fr, "Managing Alloc:", sz.Alloc.Content)
 	}
@@ -797,8 +561,8 @@ func (fr *Frame) sizeDownFrame(iter int) bool {
 	if redo || wrapped {
 		fr.sizeFromChildrenFit(iter, SizeDownPass)
 	}
-	fr.sizeDownParts(iter)    // no std role, just get sizes
-	if fr.sizeAspect(false) { // after its content (which can make it higher)
+	fr.sizeDownParts(iter)                                   // no std role, just get sizes
+	if layout.SizeAspect(&fr.Styles, &fr.Geom.Size, false) { // after its content (which can make it higher)
 		aspect = true
 	}
 	return chg || wrapped || redo || aspect
@@ -813,7 +577,7 @@ func (fr *Frame) SizeDownSetAllocs(iter int) {
 	extra := sz.Alloc.Content.Sub(sz.Internal) // note: critical to use internal to be accurate
 	// Children that grow only grow within the space of the frame.
 	fr.setLayoutItems()
-	fr.layout.GrowExtra = fr.childSpace().Sub(sz.Internal)
+	fr.layout.SetGrowExtra()
 	if extra.X > 0 || extra.Y > 0 {
 		if DebugSettings.LayoutTrace {
 			fmt.Println(fr, "SizeDown extra:", extra, "Internal:", sz.Internal, "Alloc:", sz.Alloc.Content)
@@ -823,26 +587,6 @@ func (fr *Frame) SizeDownSetAllocs(iter int) {
 		fr.sizeDownAllocActual() // set allocations as is
 	}
 	fr.layout.ShrinkColumnHeights()
-}
-
-// childSpace returns the content size that the frame allocates to its
-// children: its allocation in the dimensions in which it grows, and
-// otherwise its actual size, which is all that it takes up even when it
-// is allocated more (for example, as the width of the column that it is
-// in), so that its children only grow within it.
-func (fr *Frame) childSpace() math32.Vector2 {
-	sz := &fr.Geom.Size
-	csz := sz.Alloc.Content
-	if fr.Parent == nil || (fr.Scene != nil && fr.Scene.hasFlag(sceneContentSizing)) {
-		return csz
-	}
-	for d := math32.X; d <= math32.Y; d++ {
-		grows := fr.Styles.Grow.Dim(d) > 0 || (d == math32.X && fr.Styles.GrowWrap)
-		if !grows && fr.Styles.Overflow.Dim(d) < styles.OverflowAuto {
-			csz.SetDim(d, min(csz.Dim(d), sz.Actual.Content.Dim(d)))
-		}
-	}
-	return csz
 }
 
 // ManageOverflow uses overflow settings to determine if scrollbars
@@ -913,6 +657,21 @@ func (fr *Frame) ManageOverflow(iter int, updateSize bool) bool {
 	return change
 }
 
+// overflowWidth returns the width of the content of the frame that it
+// would overflow in, for deciding whether it needs to scroll in width:
+// in the first SizeDown iteration, the children still have their
+// preferred widths from SizeUp, which they are narrowed from to fit, so
+// the frame only overflows its min-content width, plus any content that
+// overflows its children visibly beyond their Max (see [layout.Container.SizeOverflow]);
+// afterward, it is the actual width of its content, as given.
+func (fr *Frame) overflowWidth(iter int, maxSize float32) float32 {
+	if iter > 0 || !fr.HasChildren() {
+		return maxSize
+	}
+	excess := max(fr.layout.Overflow.X-fr.Geom.Size.Internal.X, 0)
+	return min(maxSize, fr.layout.MinContent+excess)
+}
+
 // sizeDownGrow grows the element sizes based on total extra and Grow
 func (fr *Frame) sizeDownGrow(iter int, extra math32.Vector2) {
 	// The Max of a child relative to the size of this frame (a percentage
@@ -922,7 +681,7 @@ func (fr *Frame) sizeDownGrow(iter int, extra math32.Vector2) {
 	// parties of the election results of nytimes.com, of 55% and 44%, which
 	// were halves of the width up to the 44%).
 	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		if relativeMax(&cwb.Styles) {
+		if layout.RelativeMax(&cwb.Styles) {
 			cwb.updateParentRelSizes()
 		}
 		return tree.Continue
@@ -999,8 +758,8 @@ func (wb *WidgetBase) SizeFinal() {
 	sz := &wb.Geom.Size
 	sz.Internal = sz.Actual.Content // keep it before we grow
 	wb.growToAlloc()
-	wb.sizeAspect(false) // for its final width
-	wb.styleSizeUpdate() // now that sizes are stable, ensure styling based on size is updated
+	layout.SizeAspect(&wb.Styles, &wb.Geom.Size, false) // for its final width
+	wb.styleSizeUpdate()                                // now that sizes are stable, ensure styling based on size is updated
 	wb.sizeFinalParts()
 	sz.SetTotalFromContent(&sz.Actual)
 }
@@ -1015,7 +774,7 @@ func (wb *WidgetBase) growToAlloc() bool {
 		return false
 	}
 	sz := &wb.Geom.Size
-	act, change := wb.growToAllocSize(sz.Actual.Total, sz.Alloc.Total, sz.MaxTotal())
+	act, change := layout.GrowToAlloc(&wb.Styles, sz.Actual.Total, sz.Alloc.Total, sz.MaxTotal())
 	if change {
 		if DebugSettings.LayoutTrace {
 			fmt.Println(wb, "GrowToAlloc:", sz.Alloc.Total, "from actual:", sz.Actual.Total)
@@ -1048,8 +807,8 @@ func (fr *Frame) SizeFinal() {
 	fr.sizeFromChildrenFit(0, SizeFinalPass)
 	fr.growToAlloc()
 	fr.dropFittingScroll()
-	fr.sizeAspect(false) // for its final width
-	fr.styleSizeUpdate() // now that sizes are stable, ensure styling based on size is updated
+	layout.SizeAspect(&fr.Styles, &fr.Geom.Size, false) // for its final width
+	fr.styleSizeUpdate()                                // now that sizes are stable, ensure styling based on size is updated
 	fr.sizeFinalParts()
 }
 
@@ -1306,23 +1065,7 @@ func (fr *Frame) rowBaseline() (float32, bool) {
 func (fr *Frame) positionStacked() {
 	avail := fr.Geom.Size.Alloc.Content.Sub(fr.Geom.Size.InnerSpace)
 	fr.ForWidgetChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		cwb.Geom.RelPos.SetZero()
-		// a child that is smaller than the stack is aligned in it by its
-		// Justify.Self and Align.Self, if they are set (as the logo of
-		// Google, in a grid cell that it is centered in)
-		for d, al := range []styles.Aligns{cwb.Styles.Justify.Self, cwb.Styles.Align.Self} {
-			dim := math32.Dims(d)
-			extra := avail.Dim(dim) - cwb.Geom.Size.Actual.Total.Dim(dim)
-			if extra <= 0 {
-				continue
-			}
-			switch al {
-			case styles.Center:
-				cwb.Geom.RelPos.SetDim(dim, math32.Floor(extra/2))
-			case styles.End:
-				cwb.Geom.RelPos.SetDim(dim, extra)
-			}
-		}
+		cwb.Geom.RelPos = layout.StackedPos(&cwb.Styles, cwb.Geom.Size.Actual.Total, avail)
 		if !fr.LayoutStackTopOnly || i == fr.StackTop {
 			cw.Position()
 		}
@@ -1359,13 +1102,13 @@ func (wb *WidgetBase) setPosFromParent() {
 	case pwb != nil && wb.outOfFlow():
 		wb.setPosOutOfFlow(parPos)
 	case wb.Styles.Position == styles.PositionRelative:
-		wb.Geom.Pos.Total = wb.Geom.RelPos.Add(parPos).Add(wb.relativeOffset())
+		wb.Geom.Pos.Total = wb.Geom.RelPos.Add(parPos).Add(layout.RelativeOffset(&wb.Styles))
 	case pwb != nil && wb.Styles.Position == styles.PositionSticky:
 		wb.Geom.Pos.Total = wb.Geom.RelPos.Add(parPos).Add(wb.stickyOffset(pwb, wb.Geom.RelPos.Add(parPos)))
 	default:
 		wb.Geom.Pos.Total = wb.Geom.RelPos.Add(parPos)
 	}
-	wb.Geom.Pos.Total.SetAdd(wb.translateOffset())
+	wb.Geom.Pos.Total.SetAdd(layout.TranslateOffset(&wb.Styles, wb.Geom.Size.Actual.Total))
 	wb.setContentPosFromPos()
 	if DebugSettings.LayoutTrace {
 		fmt.Println(wb, "pos:", wb.Geom.Pos.Total, "parPos:", parPos)
@@ -1532,16 +1275,4 @@ func (wb *WidgetBase) DirectRenderDrawBBoxes(srcFullBBox image.Rectangle) (destB
 		empty = true
 	}
 	return
-}
-
-// relativeMax returns whether the Max size of the given style is relative
-// to the size of the parent (a percentage of it, or a calc of one).
-func relativeMax(s *styles.Style) bool {
-	for d := math32.X; d <= math32.Y; d++ {
-		mx := s.Max.Dim(d)
-		if mx.Custom != nil || mx.Unit == units.UnitPw || mx.Unit == units.UnitPh {
-			return true
-		}
-	}
-	return false
 }

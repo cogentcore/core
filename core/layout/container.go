@@ -7,7 +7,6 @@ package layout
 import (
 	"fmt"
 
-	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
 )
 
@@ -66,6 +65,10 @@ type Container struct {
 	// and no others in the flow of the layout.
 	OnlyFloats bool
 
+	// Root is whether the container is the root of the layout, which has no
+	// parent.
+	Root bool
+
 	// ContentSizing is whether the container is being sized to fit its
 	// content, whatever the size that it is allocated.
 	ContentSizing bool
@@ -110,28 +113,4 @@ func (ct *Container) rowSpan(it *Item) int {
 		return 1
 	}
 	return min(max(it.Style.RowSpan, 1), ct.Shape.Y-it.Geom.Cell.Y)
-}
-
-// BoxSizingSpace returns the size of the padding and border of an element
-// with the given style if its Min and Max sizes include them
-// ([styles.Style.BorderBox]), which is subtracted from them for the size of
-// the content, or zero otherwise.
-func BoxSizingSpace(s *styles.Style) math32.Vector2 {
-	if !s.BorderBox {
-		return math32.Vector2{}
-	}
-	return s.Padding.Dots().Size().Add(s.Border.Width.Dots().Size())
-}
-
-// BasisWidth returns the total width of an element with the given style and
-// size from its [styles.Style.Basis] (which must be positive): the basis,
-// which is of its border box for box-sizing: border-box, down to its
-// min-content width, and up to its Max.
-func BasisWidth(s *styles.Style, sz *GeomSize) float32 {
-	fb := max(s.Basis.X.Dots-BoxSizingSpace(s).X, 0)
-	w := math32.Ceil(max(fb+sz.Space.X, sz.MinWidth))
-	if mx := sz.Max.X; mx > 0 {
-		w = min(w, mx+sz.Space.X)
-	}
-	return w
 }

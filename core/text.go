@@ -17,6 +17,7 @@ import (
 	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/colors/matcolor"
+	"cogentcore.org/core/core/layout"
 	"cogentcore.org/core/cursors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
@@ -720,7 +721,7 @@ func (tx *Text) SizeDown(iter int) bool {
 	rsz := tx.configTextAlloc(asz) // use allocation
 	prevContent := sz.Actual.Content
 	// start over so we don't reflect hysteresis of prior guess
-	sz.SetInitContentMin(tx.styleMinDots())
+	sz.SetInitContentMin(layout.StyleMin(&tx.Styles))
 	sz.FitSizeMax(&sz.Actual.Content, rsz)
 	sz.SetTotalFromContent(&sz.Actual)
 	chg := prevContent != sz.Actual.Content
