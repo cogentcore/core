@@ -5,11 +5,8 @@
 package core
 
 import (
-	"slices"
-
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
-	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/tree"
 )
 
@@ -75,7 +72,8 @@ func (fr *Frame) childrenIntrinsicWidths() (minw, prefw float32) {
 		}
 		return 0, 0
 	case s.AutoColumns(): // one column at its narrowest
-		_, prefw = fr.gridIntrinsicWidths()
+		fr.setLayoutItems()
+		_, prefw = fr.layout.GridIntrinsicWidths()
 		minw = s.ColumnMin.Dots
 		fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
 			minw = max(minw, cwb.Geom.Size.MinWidth)
@@ -83,7 +81,8 @@ func (fr *Frame) childrenIntrinsicWidths() (minw, prefw float32) {
 		})
 		return minw, prefw
 	case s.Display == styles.Grid:
-		return fr.gridIntrinsicWidths()
+		fr.setLayoutItems()
+		return fr.layout.GridIntrinsicWidths()
 	case s.Display != styles.Flex:
 		w := fr.Geom.Size.Actual.Content.X
 		return w, w
@@ -135,56 +134,6 @@ func (fr *Frame) childrenIntrinsicWidths() (minw, prefw float32) {
 	return minw, prefw
 }
 
-// gridIntrinsicWidths returns the intrinsic widths of the content of a grid
-// frame, as the sums of those of its columns: the largest of the cells in
-// each, with the cells that span columns widening them evenly as needed.
-func (fr *Frame) gridIntrinsicWidths() (minw, prefw float32) {
-	li := &fr.layout
-	n := li.Shape.X
-	if n <= 0 {
-		return 0, 0
-	}
-	mins := make([]float32, n)
-	prefs := make([]float32, n)
-	var spans []columnSpan
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		c := cwb.Geom.Cell.X
-		if c >= n {
-			return tree.Continue
-		}
-		ksz := &cwb.Geom.Size
-		if span := fr.colSpan(cwb); span > 1 {
-			spans = append(spans, columnSpan{c, span, ksz.MinWidth, ksz.PrefWidth})
-			return tree.Continue
-		}
-		mins[c] = max(mins[c], ksz.MinWidth)
-		prefs[c] = max(prefs[c], ksz.PrefWidth)
-		return tree.Continue
-	})
-	widen := func(ws []float32, col, span int, w float32) {
-		sum := li.Gap.X * float32(span-1)
-		for c := col; c < col+span; c++ {
-			sum += ws[c]
-		}
-		if extra := w - sum; extra > 0 {
-			for c := col; c < col+span; c++ {
-				ws[c] += extra / float32(span)
-			}
-		}
-	}
-	for _, sp := range spans {
-		widen(mins, sp.col, sp.span, sp.minw)
-		widen(prefs, sp.col, sp.span, sp.prefw)
-	}
-	gaps := float32(n-1) * li.Gap.X
-	minw, prefw = gaps, gaps
-	for c := range n {
-		minw += mins[c]
-		prefw += max(prefs[c], mins[c])
-	}
-	return minw, prefw
-}
-
 // narrowTo returns the given allocated width of the given child, narrowed
 // to the given width if that is less. In a column (block is true), a frame
 // with children is narrowed to the width, as a block is in CSS, so that its
@@ -220,36 +169,6 @@ func (fr *Frame) overflowWidth(iter int, maxSize float32) float32 {
 	}
 	excess := max(fr.layout.Overflow.X-fr.Geom.Size.Internal.X, 0)
 	return min(maxSize, fr.layout.MinContent+excess)
-}
-
-// contentGrower is a widget whose Max width is only the most that it grows
-// to, not a width that it starts from when it shrinks (see
-// [Frame.shrinkWidths]): it starts from its preferred width, as wide as its
-// content, as a text field does, so that the one with the longer text is
-// the wider one in a row of them.
-type contentGrower interface {
-	growsFromContent() bool
-}
-
-// growMaxWidth returns the total width of the Max of the given child
-// (with its Space), as it is (or will be) for the content width of the
-// frame, which a parent-relative Max is relative to, or 0 if it has none.
-func (fr *Frame) growMaxWidth(cwb *WidgetBase) float32 {
-	ksz := &cwb.Geom.Size
-	mx := cwb.Styles.Max.X
-	w := ksz.Max.X
-	switch mx.Unit {
-	case units.UnitPw:
-		w = (fr.Geom.Size.Alloc.Content.X - fr.Geom.Size.InnerSpace.X) * 0.01 * mx.Value
-		w = max(w-cwb.boxSizingSpace().X, 1)
-	case units.UnitPh:
-		w = (fr.Geom.Size.Alloc.Content.Y - fr.Geom.Size.InnerSpace.Y) * 0.01 * mx.Value
-		w = max(w-cwb.boxSizingSpace().X, 1)
-	}
-	if w <= 0 {
-		return 0
-	}
-	return w + ksz.Space.X
 }
 
 // sizeOverflow sets the overflow size of the content of the frame
@@ -331,67 +250,4 @@ func (fr *Frame) overflowRoom() func(cwb *WidgetBase) math32.Vector2 {
 		pos += size.Dim(ma) + gap
 		return room
 	}
-}
-
-// growWidths returns the given widths of the columns of the frame (from
-// [Frame.shrinkWidths], when they fit), grown into the rest of the given
-// width by the columns that grow, in proportion to their Grow, up to their
-// Max: the width that a column cannot take beyond its Max goes to the others.
-func (fr *Frame) growWidths(widths []float32, width float32) []float32 {
-	li := &fr.layout
-	n := len(widths)
-	grow := make([]float32, n)
-	maxw := make([]float32, n) // 0 for none
-	hasMax := make([]bool, n)
-	for c := range n {
-		grow[c] = li.Cell(math32.X, c, 0).Grow.X
-		hasMax[c] = true
-	}
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		c := cwb.Geom.Cell.X
-		if c >= n || fr.colSpan(cwb) > 1 {
-			return tree.Continue
-		}
-		if mx := cwb.Geom.Size.MaxTotal().X; mx > 0 && cwb.Geom.Size.Max.X > 0 {
-			maxw[c] = max(maxw[c], mx)
-		} else {
-			hasMax[c] = false
-		}
-		return tree.Continue
-	})
-	left := width
-	for _, w := range widths {
-		left -= w
-	}
-	grown := slices.Clone(widths)
-	for range n { // again when some reach their Max
-		if left < 0.5 {
-			break
-		}
-		gsum := float32(0)
-		for c := range n {
-			gsum += grow[c]
-		}
-		if gsum <= 0 {
-			break
-		}
-		used := float32(0)
-		for c := range n {
-			if grow[c] == 0 {
-				continue
-			}
-			nw := grown[c] + left*grow[c]/gsum
-			if hasMax[c] && maxw[c] > 0 && nw >= maxw[c] {
-				nw = max(grown[c], maxw[c])
-				grow[c] = 0 // at its Max
-			}
-			used += nw - grown[c]
-			grown[c] = nw
-		}
-		left -= used
-	}
-	for c := range n {
-		grown[c] = math32.Floor(grown[c])
-	}
-	return grown
 }

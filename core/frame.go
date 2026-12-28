@@ -85,7 +85,7 @@ type Frame struct {
 	SizesAbsolute bool `set:"-" display:"-"`
 
 	// layout contains implementation state info for doing layout
-	layout layout.State
+	layout layout.Container
 
 	// HasScroll is whether scrollbars exist for each dimension.
 	HasScroll [2]bool `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
