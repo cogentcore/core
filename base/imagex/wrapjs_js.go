@@ -27,9 +27,10 @@ type gradient interface {
 }
 
 // WrapJS returns a JavaScript optimized wrapper around the given
-// [image.Image] on web, and just returns the image otherwise.
+// [image.Image] on web, and just returns the image otherwise, including
+// for JavaScript runtimes that are not browsers.
 func WrapJS(src image.Image) image.Image {
-	if src == nil {
+	if src == nil || !hasBrowserImages() {
 		return src
 	}
 	switch x := src.(type) {
