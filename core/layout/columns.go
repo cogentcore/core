@@ -37,11 +37,11 @@ func (cs *columnSpan) widen(widths []float32, gap, width float32) {
 	}
 }
 
-// GridIntrinsicWidths returns the min-content and max-content widths of the
+// gridIntrinsicWidths returns the min-content and max-content widths of the
 // content of a grid, as the sums of those of its columns: the largest of the
 // items in each, with the items that span columns widening them evenly as
 // needed.
-func (ct *Container) GridIntrinsicWidths() (minw, prefw float32) {
+func (ct *Container) gridIntrinsicWidths() (minw, prefw float32) {
 	n := ct.Shape.X
 	if n <= 0 {
 		return 0, 0
@@ -56,7 +56,7 @@ func (ct *Container) GridIntrinsicWidths() (minw, prefw float32) {
 			continue
 		}
 		sz := &it.Geom.Size
-		if span := ct.ColSpan(it); span > 1 {
+		if span := ct.colSpan(it); span > 1 {
 			spans = append(spans, columnSpan{c, span, sz.MinWidth, sz.PrefWidth})
 			continue
 		}
@@ -76,13 +76,13 @@ func (ct *Container) GridIntrinsicWidths() (minw, prefw float32) {
 	return minw, prefw
 }
 
-// ShrinkWidths returns the widths of the columns of a row or grid, narrowed
+// shrinkWidths returns the widths of the columns of a row or grid, narrowed
 // to fit within its allocated width, in proportion to their width and the
 // [styles.Style.Shrink] of the items in them, or nil if it fits or none
 // shrink. It is not for wrapped layouts. shrunk is whether they were
 // narrowed to fit, in which case their widths are final (they do not also
 // grow), as in CSS.
-func (ct *Container) ShrinkWidths() (widths []float32, shrunk bool) {
+func (ct *Container) shrinkWidths() (widths []float32, shrunk bool) {
 	sz := &ct.Geom.Size
 	rowOrGrid := ct.Style.Display == styles.Grid || (ct.Style.Display == styles.Flex && ct.Style.Direction == styles.Row)
 	if ct.Wraps != nil || len(ct.Cells) == 0 || !rowOrGrid || ct.Style.Min.X.IsContent() {
@@ -101,7 +101,7 @@ func (ct *Container) ShrinkWidths() (widths []float32, shrunk bool) {
 			continue
 		}
 		isz := &it.Geom.Size
-		span := ct.ColSpan(it)
+		span := ct.colSpan(it)
 		if span > 1 {
 			// an item that spans columns (as a footer over the columns of a
 			// grid) shrinks with them: they shrink when it can, down to
@@ -199,7 +199,7 @@ func (ct *Container) growMaxWidth(it *Item) float32 {
 }
 
 // shrinkMinWidths returns the minimum widths of the columns that shrink
-// for [Container.ShrinkWidths]: the largest min-content width of the items
+// for [Container.shrinkWidths]: the largest min-content width of the items
 // in each, with the given items that span columns widening those that they
 // span.
 func (ct *Container) shrinkMinWidths(shrink, widths []float32, spans []columnSpan) []float32 {
@@ -207,7 +207,7 @@ func (ct *Container) shrinkMinWidths(shrink, widths []float32, spans []columnSpa
 	minw := make([]float32, n)
 	for i := range ct.Items {
 		it := &ct.Items[i]
-		if c := it.Geom.Cell.X; c < n && ct.ColSpan(it) == 1 && shrink[c] > 0 {
+		if c := it.Geom.Cell.X; c < n && ct.colSpan(it) == 1 && shrink[c] > 0 {
 			minw[c] = max(minw[c], it.Geom.Size.MinWidth)
 		}
 	}
@@ -238,7 +238,7 @@ func (ct *Container) shrinkMinWidths(shrink, widths []float32, spans []columnSpa
 }
 
 // basisMinWidths returns the minimum widths of the columns of a grid for
-// [Container.ShrinkWidths] in which the columns of items with a
+// [Container.shrinkWidths] in which the columns of items with a
 // [styles.Style.Basis] are at least as wide as it, which are shrunk to
 // before shrinking those columns, or nil if it is not a grid or none have
 // one. An item that spans columns widens the columns that shrink evenly.
@@ -258,7 +258,7 @@ func (ct *Container) basisMinWidths(shrink, minw, widths []float32) []float32 {
 			bmin = slices.Clone(minw)
 		}
 		w := BasisWidth(it.Style, &it.Geom.Size)
-		end := c + ct.ColSpan(it)
+		end := c + ct.colSpan(it)
 		if end-c == 1 {
 			if shrink[c] > 0 {
 				bmin[c] = max(bmin[c], min(w, widths[c]))
@@ -324,14 +324,14 @@ func shrinkTo(widths, shrink, minw []float32, deficit float32) float32 {
 	return deficit
 }
 
-// FrWidths returns the widths of the columns of a grid whose columns all
+// frWidths returns the widths of the columns of a grid whose columns all
 // grow, from the given width of its content, as the fr tracks of CSS: each
 // is its share of the width by its grow, or its minimum (the min-content
 // width of the items in it) when that is more, with the others sharing the
 // rest, or nil if it is not such a grid. Their preferred widths do not
 // count (as the columns of the top stories of bbc.com, whose wider photos
 // made their columns wider).
-func (ct *Container) FrWidths(width float32) []float32 {
+func (ct *Container) frWidths(width float32) []float32 {
 	auto := ct.Style.AutoColumns() // its columns are all 1fr
 	if !(ct.FrColumns || auto) || ct.Style.Display != styles.Grid || ct.Wraps != nil || ct.Style.Min.X.IsContent() {
 		return nil
@@ -352,7 +352,7 @@ func (ct *Container) FrWidths(width float32) []float32 {
 		if c >= n {
 			continue
 		}
-		if span := ct.ColSpan(it); span > 1 {
+		if span := ct.colSpan(it); span > 1 {
 			spans = append(spans, columnSpan{col: c, span: span, minw: it.Geom.Size.MinWidth})
 		} else {
 			minw[c] = max(minw[c], it.Geom.Size.MinWidth)
@@ -364,7 +364,7 @@ func (ct *Container) FrWidths(width float32) []float32 {
 	return shareWidth(width, grow, minw)
 }
 
-// frGrow returns the grow of the columns of a grid for [Container.FrWidths],
+// frGrow returns the grow of the columns of a grid for [Container.frWidths],
 // which are all 1 if auto, or nil if one of the columns that has items does
 // not grow.
 func (ct *Container) frGrow(auto bool) []float32 {
@@ -376,7 +376,7 @@ func (ct *Container) frGrow(auto bool) []float32 {
 	filled := make([]bool, n)
 	for i := range ct.Items {
 		it := &ct.Items[i]
-		for c := it.Geom.Cell.X; c < min(it.Geom.Cell.X+max(ct.ColSpan(it), 1), n); c++ {
+		for c := it.Geom.Cell.X; c < min(it.Geom.Cell.X+max(ct.colSpan(it), 1), n); c++ {
 			filled[c] = true
 		}
 	}
@@ -447,11 +447,11 @@ func shareWidth(width float32, grow, minw []float32) []float32 {
 	return minw
 }
 
-// GrowWidths returns the given widths of the columns of a row or grid (from
-// [Container.ShrinkWidths], when they fit), grown into the rest of the given
+// growWidths returns the given widths of the columns of a row or grid (from
+// [Container.shrinkWidths], when they fit), grown into the rest of the given
 // width by the columns that grow, in proportion to their Grow, up to their
 // Max: the width that a column cannot take beyond its Max goes to the others.
-func (ct *Container) GrowWidths(widths []float32, width float32) []float32 {
+func (ct *Container) growWidths(widths []float32, width float32) []float32 {
 	n := len(widths)
 	grow := make([]float32, n)
 	maxw := make([]float32, n) // 0 for none
@@ -463,7 +463,7 @@ func (ct *Container) GrowWidths(widths []float32, width float32) []float32 {
 	for i := range ct.Items {
 		it := &ct.Items[i]
 		c := it.Geom.Cell.X
-		if c >= n || ct.ColSpan(it) > 1 {
+		if c >= n || ct.colSpan(it) > 1 {
 			continue
 		}
 		isz := &it.Geom.Size
@@ -510,9 +510,9 @@ func (ct *Container) GrowWidths(widths []float32, width float32) []float32 {
 	return grown
 }
 
-// SpanWidth returns the total of the given widths of the columns that an
+// spanWidth returns the total of the given widths of the columns that an
 // item in the given column spans, and the gaps between them.
-func (ct *Container) SpanWidth(widths []float32, col, span int) float32 {
+func (ct *Container) spanWidth(widths []float32, col, span int) float32 {
 	if span <= 1 {
 		return widths[col]
 	}

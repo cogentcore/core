@@ -18,7 +18,7 @@ import (
 // the container, from its final size and those that it allocated to them.
 func (ct *Container) PositionItems() {
 	switch {
-	case ct.Style.Display == styles.Grid && ct.RowSpans:
+	case ct.Style.Display == styles.Grid && ct.rowSpans:
 		ct.positionGrid()
 	case ct.Style.Display == styles.Flex && ct.Style.Direction == styles.Column:
 		ct.positionColumns()
@@ -31,7 +31,7 @@ func (ct *Container) PositionItems() {
 // its allocation, or the slot that its Max size limited it within.
 func (it *Item) alignSize() math32.Vector2 {
 	sz := &it.Geom.Size
-	return sz.Alloc.Total.Max(sz.Slot)
+	return sz.Alloc.Total.Max(sz.slot)
 }
 
 // Align positions the item at the given position, aligned within its
@@ -73,7 +73,7 @@ func (ct *Container) positionGrid() {
 	heights := make([]float32, ct.Shape.Y)
 	for i := range ct.Items {
 		it := &ct.Items[i]
-		if r := it.Geom.Cell.Y; ct.RowSpan(it) == 1 && r < len(heights) {
+		if r := it.Geom.Cell.Y; ct.rowSpan(it) == 1 && r < len(heights) {
 			heights[r] = max(heights[r], it.Geom.Size.Alloc.Total.Y)
 		}
 	}
@@ -82,7 +82,7 @@ func (ct *Container) positionGrid() {
 	// the stories of npr.org, of 8 and 4 of 12 columns)
 	for i := range ct.Items {
 		it := &ct.Items[i]
-		sp := columnSpan{col: it.Geom.Cell.X, span: ct.ColSpan(it)}
+		sp := columnSpan{col: it.Geom.Cell.X, span: ct.colSpan(it)}
 		if sp.span > 1 && sp.col+sp.span <= len(widths) {
 			sp.widen(widths, ct.Gap.X, it.Geom.Size.Alloc.Total.X)
 		}
@@ -91,7 +91,7 @@ func (ct *Container) positionGrid() {
 	// row has no items but those that span it
 	for i := range ct.Items {
 		it := &ct.Items[i]
-		r, span := it.Geom.Cell.Y, ct.RowSpan(it)
+		r, span := it.Geom.Cell.Y, ct.rowSpan(it)
 		if span > 1 && r+span <= len(heights) {
 			ct.fitRowSpan(heights[r:r+span], it.Geom.Size.Alloc.Total.Y)
 		}
@@ -114,7 +114,7 @@ func (ct *Container) columnAllocs() []float32 {
 	widths := make([]float32, ct.Shape.X)
 	for i := range ct.Items {
 		it := &ct.Items[i]
-		if c := it.Geom.Cell.X; c < len(widths) && ct.ColSpan(it) == 1 {
+		if c := it.Geom.Cell.X; c < len(widths) && ct.colSpan(it) == 1 {
 			widths[c] = max(widths[c], it.Geom.Size.Alloc.Total.X)
 		}
 	}
@@ -202,7 +202,7 @@ func (ct *Container) positionRows() {
 		}
 		last = it.Geom.Size.Alloc.Total
 		width := last.X
-		if col < len(widths) && ct.ColSpan(it) == 1 {
+		if col < len(widths) && ct.colSpan(it) == 1 {
 			width = max(width, widths[col])
 		}
 		pos.X += width + gap.X

@@ -79,16 +79,16 @@ func (ct *Container) GrowItems(iter int, extra math32.Vector2) {
 	gr.within, gr.block = ct.withinWidth()
 	// columns that shrink are narrowed to fit, or widened back to their
 	// widths from SizeUp after they were narrower
-	widths, shrunk := ct.ShrinkWidths()
-	if fw := ct.FrWidths(gr.alloc.X); fw != nil { // (as fr tracks)
+	widths, shrunk := ct.shrinkWidths()
+	if fw := ct.frWidths(gr.alloc.X); fw != nil { // (as fr tracks)
 		widths, shrunk = fw, true
 	}
-	// When the columns fit at the widths of ShrinkWidths (widened back to
+	// When the columns fit at the widths of shrinkWidths (widened back to
 	// their preferred widths), those are their base widths, and the columns
 	// that grow share the width that is left, not the extra width from
 	// their earlier (narrower) sizes, which would make them overflow.
 	if widths != nil && !shrunk {
-		widths = ct.GrowWidths(widths, gr.alloc.X)
+		widths = ct.growWidths(widths, gr.alloc.X)
 	}
 	gr.columns = widths
 	gr.lines = ct.growthLines()
@@ -163,7 +163,7 @@ func (ct *Container) growItem(gr *growth, it *Item, ma math32.Dims) {
 		extra = max(gr.alloc.X-line.used, 0)
 		gsum = line.grow
 	}
-	if (ct.Spans || ct.Style.Display == styles.Grid) && ma == math32.X {
+	if (ct.spans || ct.Style.Display == styles.Grid) && ma == math32.X {
 		// the columns of a grid grow consistently in every row,
 		// by the grow of the column, also with spanning items
 		// (and in a last row that is not full, whose items took
@@ -175,7 +175,7 @@ func (ct *Container) growItem(gr *growth, it *Item, ma math32.Dims) {
 		}
 	}
 	alloc := size
-	isz.Slot.SetDim(ma, 0)
+	isz.slot.SetDim(ma, 0)
 	if gsum > 0 && extra > 0 {
 		if grow > gsum {
 			fmt.Println(ct.Label, "GrowItems error: grow > grow sum:", grow, gsum)
@@ -186,7 +186,7 @@ func (ct *Container) growItem(gr *growth, it *Item, ma math32.Dims) {
 			fmt.Println(ct.Label, "GrowItems error: sub alloc > total to alloc:", alloc, gr.alloc.Dim(ma))
 			fmt.Println("ma:", ma, "mi:", mi, "ci:", ci, "size:", size, "gsum:", gsum, "grow:", grow, "extra:", extra, "par act:", ct.Geom.Size.Actual.Content.Dim(ma))
 			fmt.Println(ct.String())
-			fmt.Println(ct.CellsSize())
+			fmt.Println(ct.cellsSize())
 		}
 	}
 	alloc = ct.itemAlloc(&gr.itemWidths, it, ma, alloc, extra)
@@ -205,7 +205,7 @@ func (gr *growth) share(isz *GeomSize, ma math32.Dims, line *growthLine, size, e
 	alloc := full
 	styles.SetClampMax(&alloc, isz.MaxTotal().Dim(ma))
 	if alloc < full { // didn't consume its full amount
-		isz.Slot.SetDim(ma, full)
+		isz.slot.SetDim(ma, full)
 		if gr.again {
 			return alloc
 		}
@@ -244,7 +244,7 @@ func (ct *Container) AllocActual() {
 	// wrap in it.
 	var iw itemWidths
 	iw.within, iw.block = ct.withinWidth()
-	iw.columns, _ = ct.ShrinkWidths()
+	iw.columns, _ = ct.shrinkWidths()
 	for i := range ct.Items {
 		it := &ct.Items[i]
 		isz := &it.Geom.Size
@@ -266,16 +266,16 @@ func (ct *Container) AllocActual() {
 // width that it is within.
 func (ct *Container) itemAlloc(iw *itemWidths, it *Item, ma math32.Dims, alloc, extra float32) float32 {
 	if ma == math32.Y {
-		if span := ct.RowSpan(it); span > 1 {
+		if span := ct.rowSpan(it); span > 1 {
 			return ct.spanAlloc(it, ma, span, extra)
 		}
 		return alloc
 	}
-	span := ct.ColSpan(it)
+	span := ct.colSpan(it)
 	if iw.columns != nil {
-		// from the widths of ShrinkWidths, which those that grow
+		// from the widths of shrinkWidths, which those that grow
 		// grow from into the width that is left (see GrowItems)
-		alloc = ct.SpanWidth(iw.columns, it.Geom.Cell.X, span)
+		alloc = ct.spanWidth(iw.columns, it.Geom.Cell.X, span)
 	} else if span > 1 {
 		alloc = ct.spanAlloc(it, ma, span, extra)
 	}

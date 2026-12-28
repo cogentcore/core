@@ -68,9 +68,9 @@ func (lc *Cells) init(shape image.Point) {
 	}
 }
 
-// CellsSize returns the total Size represented by the current Cells,
+// cellsSize returns the total Size represented by the current Cells,
 // which is the Sum of the Max values along each dimension.
-func (lc *Cells) CellsSize() math32.Vector2 {
+func (lc *Cells) cellsSize() math32.Vector2 {
 	var ksz math32.Vector2
 	for ma := math32.X; ma <= math32.Y; ma++ { // main axis = X then Y
 		n := math32.PointDim(lc.Shape, ma) // cols, rows
@@ -122,10 +122,10 @@ type State struct {
 	// MainAxis cached here from Styles, to enable Wrap-based access.
 	MainAxis math32.Dims
 
-	// AutoColumns is the number of columns of a grid whose number of
+	// autoColumns is the number of columns of a grid whose number of
 	// columns is automatic, from its width (see [styles.Style.ColumnMin]),
 	// as of its last layout, or 0 before it.
-	AutoColumns int
+	autoColumns int
 
 	// Wraps is the number of actual items in each Wrap for Wrap case:
 	// MainAxis X: Len = Rows, Val = Cols; MainAxis Y: Len = Cols, Val = Rows.
@@ -146,11 +146,11 @@ type State struct {
 	// Gap is the Styles.Gap size
 	Gap math32.Vector2
 
-	// Spans is whether a grid has cells that span columns.
-	Spans bool
+	// spans is whether a grid has cells that span columns.
+	spans bool
 
-	// RowSpans is whether a grid has cells that span rows.
-	RowSpans bool
+	// rowSpans is whether a grid has cells that span rows.
+	rowSpans bool
 
 	// Overlaps is whether a grid has cells that span columns over cells
 	// that span rows from above, as those of an HTML table can.
@@ -258,19 +258,19 @@ func (ls *State) wrapIndexToCoord(idx int) image.Point {
 	return image.Point{x, y}
 }
 
-// CellsSize returns the total Size represented by the current Cells,
+// cellsSize returns the total Size represented by the current Cells,
 // which is the Sum of the Max values along each dimension within each Cell,
 // Maxed over cross-axis dimension for Wrap case, plus GapSize.
-func (ls *State) CellsSize() math32.Vector2 {
+func (ls *State) cellsSize() math32.Vector2 {
 	if ls.Wraps == nil {
-		return ls.Cells[0].CellsSize().Add(ls.GapSize)
+		return ls.Cells[0].cellsSize().Add(ls.GapSize)
 	}
 	var ksz math32.Vector2
 	d := ls.MainAxis
 	od := d.Other()
 	gap := ls.Gap.Dim(d)
 	for wi := range ls.Wraps {
-		wsz := ls.Cells[wi].CellsSize()
+		wsz := ls.Cells[wi].cellsSize()
 		wsz.SetDim(d, wsz.Dim(d)+ls.Cells[wi].gapSizeDim(d, gap))
 		if wi == 0 {
 			ksz = wsz

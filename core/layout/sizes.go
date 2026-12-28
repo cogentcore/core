@@ -43,8 +43,8 @@ func (ct *Container) SizeCells(iter int, pass Passes) math32.Vector2 {
 		cidx := it.Geom.Cell
 		sz := it.Geom.Size.Actual.Total
 		grw := it.Style.Grow
-		span := ct.ColSpan(it)
-		rspan := ct.RowSpan(it)
+		span := ct.colSpan(it)
+		rspan := ct.rowSpan(it)
 		if pass == SizeFinalPass {
 			// the cell is the allocation of the item, unless its content
 			// overflows it (as a frame narrowed below its minimum), which
@@ -96,7 +96,7 @@ func (ct *Container) SizeCells(iter int, pass Passes) math32.Vector2 {
 		fmt.Println(ct.Label, "SizeFromChildren")
 		fmt.Println(ct.State.String())
 	}
-	csz := ct.CellsSize()
+	csz := ct.cellsSize()
 	if fl := ct.Floats; fl != nil { // the column is as tall as its floats
 		csz.Y = max(csz.Y, fl.Size.Y-ct.GapSize.Y)
 		if ct.OnlyFloats { // and as wide, when it only has floats

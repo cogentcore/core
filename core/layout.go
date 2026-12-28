@@ -601,7 +601,8 @@ func (fr *Frame) sizeFromChildrenFit(iter int, pass LayoutPasses) {
 		}
 	}
 	fr.laySetContentFitOverflow(ksz, pass)
-	fr.sizeOverflow()
+	fr.setLayoutItems()
+	fr.layout.SizeOverflow()
 	if DebugSettings.LayoutTrace {
 		sz := &fr.Geom.Size
 		fmt.Println(fr, pass, "FromChildren:", ksz, "Content:", sz.Actual.Content, "Internal:", sz.Internal)

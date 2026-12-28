@@ -40,7 +40,7 @@ type Item struct {
 
 	// GrowsFromContent is whether the Max width of the item is only the
 	// most that it grows to, not a width that it starts from when it
-	// shrinks (see [Container.ShrinkWidths]): it starts from its preferred
+	// shrinks (see [Container.shrinkWidths]): it starts from its preferred
 	// width, as wide as its content, as a text field does, so that the one
 	// with the longer text is the wider one in a row of them.
 	GrowsFromContent bool
@@ -71,7 +71,7 @@ type Container struct {
 	ContentSizing bool
 
 	// FrColumns is whether the columns of a grid whose columns all grow
-	// are sized as the fr tracks of CSS (see [Container.FrWidths]).
+	// are sized as the fr tracks of CSS (see [Container.frWidths]).
 	FrColumns bool
 
 	// FrLastRow is whether the extra height of an item that spans rows of a
@@ -94,18 +94,18 @@ type Container struct {
 	Trace, TraceDetail bool
 }
 
-// ColSpan returns the number of the columns of a grid that the item spans,
+// colSpan returns the number of the columns of a grid that the item spans,
 // which is 1 if the container is not a grid.
-func (ct *Container) ColSpan(it *Item) int {
+func (ct *Container) colSpan(it *Item) int {
 	if ct.Style.Display != styles.Grid {
 		return 1
 	}
 	return min(max(it.Style.ColSpan, 1), ct.Shape.X-it.Geom.Cell.X)
 }
 
-// RowSpan returns the number of the rows of a grid that the item spans,
+// rowSpan returns the number of the rows of a grid that the item spans,
 // which is 1 if the container is not a grid.
-func (ct *Container) RowSpan(it *Item) int {
+func (ct *Container) rowSpan(it *Item) int {
 	if ct.Style.Display != styles.Grid {
 		return 1
 	}

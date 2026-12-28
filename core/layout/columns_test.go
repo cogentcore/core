@@ -61,7 +61,7 @@ func newTestContainer(display styles.Displays, cols int, width float32, items ..
 	ct.InitCells()
 	for i := range ct.Items {
 		it := &ct.Items[i]
-		if ct.ColSpan(it) > 1 {
+		if ct.colSpan(it) > 1 {
 			continue
 		}
 		cd := ct.Cell(math32.X, it.Geom.Cell.X, 0)
@@ -71,7 +71,7 @@ func newTestContainer(display styles.Displays, cols int, width float32, items ..
 	ct.GapSize.X = ct.Gap.X * float32(cols-1)
 	sz := &ct.Geom.Size
 	sz.InnerSpace.X = ct.GapSize.X
-	sz.Internal.X = ct.CellsSize().X
+	sz.Internal.X = ct.cellsSize().X
 	sz.Alloc.Content.X = width
 	return ct
 }
@@ -98,7 +98,7 @@ func TestGridIntrinsicWidths(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			minw, prefw := newTestContainer(styles.Grid, tt.cols, 0, tt.items...).GridIntrinsicWidths()
+			minw, prefw := newTestContainer(styles.Grid, tt.cols, 0, tt.items...).gridIntrinsicWidths()
 			assert.Equal(t, tt.min, minw)
 			assert.Equal(t, tt.pref, prefw)
 		})
@@ -144,7 +144,7 @@ func TestShrinkWidths(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			widths, shrunk := newTestContainer(tt.display, tt.cols, tt.width, tt.items...).ShrinkWidths()
+			widths, shrunk := newTestContainer(tt.display, tt.cols, tt.width, tt.items...).shrinkWidths()
 			assert.Equal(t, tt.widths, widths)
 			assert.Equal(t, tt.shrunk, shrunk)
 		})
@@ -157,7 +157,7 @@ func TestShrinkWidthsWiden(t *testing.T) {
 	ct := newTestContainer(styles.Flex, 2, 210, testItem{min: 20, pref: 100}, testItem{min: 20, pref: 100, col: 1})
 	ct.Cell(math32.X, 0, 0).Size.X = 60
 	ct.Geom.Size.Internal.X = 160
-	widths, shrunk := ct.ShrinkWidths()
+	widths, shrunk := ct.shrinkWidths()
 	assert.Equal(t, []float32{100, 100}, widths)
 	assert.False(t, shrunk)
 }
@@ -195,9 +195,9 @@ func TestFrWidths(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			ct := newTestContainer(styles.Grid, tt.cols, tt.width, tt.items...)
-			assert.Nil(t, ct.FrWidths(tt.width), "without FrColumns")
+			assert.Nil(t, ct.frWidths(tt.width), "without FrColumns")
 			ct.FrColumns = true
-			assert.Equal(t, tt.widths, ct.FrWidths(tt.width))
+			assert.Equal(t, tt.widths, ct.frWidths(tt.width))
 		})
 	}
 }
@@ -221,7 +221,7 @@ func TestGrowWidths(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			ct := newTestContainer(styles.Flex, 2, 0, tt.items...)
-			assert.Equal(t, tt.grown, ct.GrowWidths(tt.widths, tt.width))
+			assert.Equal(t, tt.grown, ct.growWidths(tt.widths, tt.width))
 		})
 	}
 }
@@ -229,8 +229,8 @@ func TestGrowWidths(t *testing.T) {
 func TestSpanWidth(t *testing.T) {
 	ct := newTestContainer(styles.Grid, 3, 0)
 	widths := []float32{10, 20, 30}
-	assert.Equal(t, float32(20), ct.SpanWidth(widths, 1, 1))
-	assert.Equal(t, float32(20+30+10), ct.SpanWidth(widths, 1, 2))
+	assert.Equal(t, float32(20), ct.spanWidth(widths, 1, 1))
+	assert.Equal(t, float32(20+30+10), ct.spanWidth(widths, 1, 2))
 }
 
 func TestBasisWidth(t *testing.T) {

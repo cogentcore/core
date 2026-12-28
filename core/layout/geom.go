@@ -3,10 +3,18 @@
 // license that can be found in the LICENSE file.
 
 // Package layout has the parts of the layout of [Cogent Core] widgets that
-// do not depend on widgets: the geometry of a widget ([GeomState]), and the
-// state of the layout of a frame ([State]).
+// do not depend on widgets. A [Container] is a flex row or column, or a grid,
+// and its [Item] elements are what it lays out. Both are plain data: they
+// have the style of an element and a pointer to its geometry ([GeomState]),
+// which the methods of the container read and set. They compute the sizes of
+// the rows and columns ([Container.SizeCells], [Container.FitColumns]), grow,
+// shrink and wrap the items ([Container.GrowItems], [Container.WrapItems]),
+// position them ([Container.PositionItems]), and place those that float
+// ([Container.LayoutFloats]).
 //
-// The passes of the layout over the tree of widgets are in the core package.
+// The passes of the layout over the tree of widgets are in the core package,
+// which calls these methods for each frame, along with the scrollbars, the
+// parts of widgets, stacked frames, and the positions in the scene.
 //
 // [Cogent Core]: https://cogentcore.org/core
 package layout
@@ -89,16 +97,16 @@ type GeomSize struct {
 	// Max is the Styles.Max.Dots() (Ceil int) that constrains the Actual.Content size
 	Max math32.Vector2
 
-	// Slot is the size that the parent layout would have allocated
+	// slot is the size that the parent layout would have allocated
 	// to a growing widget whose allocation is limited by its Max size,
 	// which it is aligned within, and 0 otherwise.
-	Slot math32.Vector2 `display:"-"`
+	slot math32.Vector2
 
-	// Extent is the total size of the widget including any content of it
+	// extent is the total size of the widget including any content of it
 	// that overflows it visibly (as for a frame with a Max narrower than
 	// its content), which is beyond its Actual size; it is zero or Actual
 	// when there is none.
-	Extent math32.Vector2 `display:"-"`
+	extent math32.Vector2
 
 	// Preferred is the actual total size of the widget from the SizeUp
 	// pass, before its parent allocates it less, which is its max-content

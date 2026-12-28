@@ -168,7 +168,7 @@ func (gp *gridPlacer) occupy(cols, rows int) {
 func (ct *Container) placeGrid(numChildren int) {
 	cols := ct.Style.Columns
 	if cols == 0 && ct.Style.AutoColumns() {
-		cols = ct.AutoColumns
+		cols = ct.autoColumns
 		if cols == 0 {
 			cols = ct.autoColumnCount(ct.Geom.Size.Alloc.Content.X)
 		}
@@ -180,7 +180,7 @@ func (ct *Container) placeGrid(numChildren int) {
 		fmt.Println(ct.Label, "no cols:", cols)
 	}
 	cols = max(cols, 1)
-	ct.Spans, ct.RowSpans, ct.Overlaps = false, false, false
+	ct.spans, ct.rowSpans, ct.Overlaps = false, false, false
 	gp := gridPlacer{cols: cols, occupied: map[image.Point]bool{}}
 	rows := 1
 	for i := range ct.Items {
@@ -188,10 +188,10 @@ func (ct *Container) placeGrid(numChildren int) {
 		cs := min(max(it.Style.ColSpan, 1), cols)
 		rs := max(it.Style.RowSpan, 1)
 		if cs > 1 {
-			ct.Spans = true
+			ct.spans = true
 		}
 		if rs > 1 {
-			ct.RowSpans = true
+			ct.rowSpans = true
 		}
 		if ct.TableSpans {
 			for !gp.free(1) {
@@ -230,10 +230,10 @@ func (ct *Container) autoColumnCount(width float32) int {
 // row (see [Container.WrapItems]), returning whether it did.
 func (ct *Container) FitColumns(iter int) bool {
 	cols := ct.autoColumnCount(ct.Geom.Size.Alloc.Content.X)
-	if cols == 0 || (cols == ct.AutoColumns && ct.Shape.X == cols) {
+	if cols == 0 || (cols == ct.autoColumns && ct.Shape.X == cols) {
 		return false
 	}
-	ct.AutoColumns = cols
+	ct.autoColumns = cols
 	ct.placeGrid(0)
 	ct.InitCells()
 	ct.setGapSize()
