@@ -731,3 +731,27 @@ func TestMenuQuietFocus(t *testing.T) {
 		assert.Equal(t, []string{"B"}, mt.clicked)
 	})
 }
+
+// TestContextMenuSeparators tests that a context menu function that adds
+// no items does not add a separator.
+func TestContextMenuSeparators(t *testing.T) {
+	b := NewBody()
+	b.Scene.ContextMenus = nil
+	fr := NewFrame(b)
+	add := func(text string) {
+		fr.AddContextMenu(func(m *Scene, pos image.Point) {
+			if text != "" {
+				NewButton(m).SetText(text)
+			}
+		})
+	}
+	for _, text := range []string{"", "Two", "", "One", ""} { // in reverse order
+		add(text)
+	}
+	m := NewScene()
+	fr.applyContextMenus(m, image.Point{})
+	require.Equal(t, 3, m.NumChildren())
+	assert.Equal(t, "One", m.Child(0).(*Button).Text)
+	assert.IsType(t, &Separator{}, m.Child(1))
+	assert.Equal(t, "Two", m.Child(2).(*Button).Text)
+}
