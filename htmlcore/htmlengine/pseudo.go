@@ -172,6 +172,13 @@ func (c *Context) pseudoDecls(n *html.Node, kind string) map[string]*cssDecl {
 	return win
 }
 
+// pseudoSide is the value of the margin or padding of a side of a pseudo
+// element, with the order of its declaration in the cascade.
+type pseudoSide struct {
+	v     string
+	order int
+}
+
 // pseudoMarkup returns the rich text markup of the given pseudo-element
 // ("before" or "after") of the given element: its text, in its color, with
 // its horizontal margins and padding as spaces of their widths (as the
@@ -184,14 +191,10 @@ func (c *Context) pseudoMarkup(n *html.Node, kind string) string {
 	win := c.pseudoDecls(n, kind)
 	// the margin and padding of each side: the declaration of it that is
 	// last in the cascade (as margin-inline after margin-right)
-	type side struct {
-		v     string
-		order int
-	}
-	sides := map[string]side{} // margin-left, padding-right, ...
+	sides := map[string]pseudoSide{} // margin-left, padding-right, ...
 	set := func(d *cssDecl, prop, v string) {
 		if s, ok := sides[prop]; !ok || d.order > s.order {
-			sides[prop] = side{v, d.order}
+			sides[prop] = pseudoSide{v, d.order}
 		}
 	}
 	for _, pre := range []string{"margin", "padding"} {

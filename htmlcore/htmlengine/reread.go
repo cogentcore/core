@@ -218,6 +218,14 @@ func (c *Context) PrepareReread(self, children []*html.Node) func() {
 	return apply
 }
 
+// rereadRoot is an element that is read again: its old widget, the parent of
+// that, and the frame that its new widgets are read into.
+type rereadRoot struct {
+	r       *html.Node
+	old, pw core.Widget
+	tmp     *core.Frame
+}
+
 // prepareReread is [Context.PrepareReread], setting the function that
 // applies it, if any, and returning whether it can.
 func (c *Context) prepareReread(self, children []*html.Node, apply *func()) bool {
@@ -501,12 +509,7 @@ func (c *Context) prepareReread(self, children []*html.Node, apply *func()) bool
 	defer func() { c.keepRead = nil }()
 	// the elements are read into new widgets (here, without the lock of
 	// the widgets of the page), which are put in the page by apply
-	type read struct {
-		r       *html.Node
-		old, pw core.Widget
-		tmp     *core.Frame
-	}
-	var reads []read
+	var reads []rereadRoot
 	for _, r := range roots {
 		old := c.elementWidgets[r][0]
 		pw := old.AsTree().Parent.(core.Widget)
@@ -515,7 +518,7 @@ func (c *Context) prepareReread(self, children []*html.Node, apply *func()) bool
 		c.inlineParent = nil
 		readOneNode(c, tmp, r)
 		c.lockStylesOf(tmp)
-		reads = append(reads, read{r, old, pw, tmp})
+		reads = append(reads, rereadRoot{r, old, pw, tmp})
 	}
 	var applyHTML func()
 	if htmlChildren != nil {
@@ -801,20 +804,23 @@ func newWidgetName(names map[string]bool, name string, reread int) string {
 	return name
 }
 
+// widgetKey identifies a child widget, for [reconciler.planChildren]: its
+// element, its type, and its index among those with the same ones.
+type widgetKey struct {
+	n   *html.Node
+	typ string
+	i   int
+}
+
 // planChildren adds to the given plan the given new children, each as
 // the old one of the same element and type (among the given old ones)
 // where it can be kept, reconciling the children of those kept for
 // changes in them; the old ones that are not kept are removed. The new
 // ones get names that are not in names (of the children of the parent).
 func (rc *reconciler) planChildren(p *tree.Plan, olds, news []tree.Node, names map[string]bool) {
-	type key struct {
-		n   *html.Node
-		typ string
-		i   int
-	}
-	keyOf := func(k tree.Node, counts map[key]int) key {
+	keyOf := func(k tree.Node, counts map[widgetKey]int) widgetKey {
 		w, _ := k.(core.Widget)
-		kk := key{typ: k.AsTree().NodeType().Name}
+		kk := widgetKey{typ: k.AsTree().NodeType().Name}
 		if w != nil {
 			kk.n = ownNode(w)
 		}
@@ -822,15 +828,15 @@ func (rc *reconciler) planChildren(p *tree.Plan, olds, news []tree.Node, names m
 		counts[kk]++
 		return kk
 	}
-	oldBy := map[key]tree.Node{}
-	counts := map[key]int{}
+	oldBy := map[widgetKey]tree.Node{}
+	counts := map[widgetKey]int{}
 	for _, k := range olds {
 		if kk := keyOf(k, counts); kk.n != nil {
 			oldBy[kk] = k
 		}
 	}
 	kept := map[tree.Node]bool{}
-	counts = map[key]int{}
+	counts = map[widgetKey]int{}
 	for _, nk := range news {
 		if kn := keptPlaceholderNode(nk); kn != nil {
 			// an element kept as it is, without being read again
@@ -1285,6 +1291,13 @@ func (c *Context) verticalMargins(n *html.Node) (top, bottom bool) {
 	return
 }
 
+// addedRule is the selector of a rule that was added, and whether its
+// declarations have custom properties, for [Context.addedRuleTargets].
+type addedRule struct {
+	cs   *css.CompiledSelector
+	vars bool
+}
+
 // addedRuleTargets returns the elements in the given root element that the
 // rules added to the style sheets since the elements were matched select
 // (see [Context.addedStyle]): those whose declarations of the rules have
@@ -1297,25 +1310,21 @@ func (c *Context) addedRuleTargets(root *html.Node) (shallow, deep []*html.Node,
 	if root == nil || c.matchedRules > len(c.rules) || c.matchedPseudo > len(c.pseudoRules) {
 		return nil, nil, false
 	}
-	type added struct {
-		cs   *css.CompiledSelector
-		vars bool
-	}
-	byKey := map[string][]added{} // by "#id", ".class", or "tag"
-	var keyless []added           // matched against all of the elements
+	byKey := map[string][]addedRule{} // by "#id", ".class", or "tag"
+	var keyless []addedRule           // matched against all of the elements
 	addRule := func(cs *css.CompiledSelector, text string, decls []*douceur.Declaration) bool {
 		if cs == nil || strings.Contains(text, ":has(") {
 			return false
 		}
 		if cs.KeyKind == 0 {
-			keyless = append(keyless, added{cs, hasCustomProps(decls)})
+			keyless = append(keyless, addedRule{cs, hasCustomProps(decls)})
 			return true
 		}
 		key := cs.Key
 		if cs.KeyKind != 't' {
 			key = string(cs.KeyKind) + key
 		}
-		byKey[key] = append(byKey[key], added{cs, hasCustomProps(decls)})
+		byKey[key] = append(byKey[key], addedRule{cs, hasCustomProps(decls)})
 		return true
 	}
 	for _, r := range c.rules[c.matchedRules:] {
