@@ -138,7 +138,8 @@ func TestInspectorSelectElement(t *testing.T) {
 // recycled for the same tree, and toggling profiling.
 func TestInspectorWindowProfile(t *testing.T) {
 	skipOnWeb(t, "it opens an inspector window, and profiles in files")
-	defer TrackWindows()()
+	closeWindows := TrackWindows()
+	defer closeWindows()
 	b := NewBody("inspected")
 	NewText(b).SetText("Inspect me")
 	// inspectors returns the number of inspector windows of the body (by
@@ -163,6 +164,7 @@ func TestInspectorWindowProfile(t *testing.T) {
 		assert.Equal(t, 1, inspectors(), "recycled")
 	})
 
+	closeWindows() // rendering uses the state of profiling
 	t.Chdir(t.TempDir())
 	ProfileToggle()
 	assert.True(t, profile.Profiling)
