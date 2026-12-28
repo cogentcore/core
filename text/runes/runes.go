@@ -442,6 +442,14 @@ func Fields(s []rune) [][]rune {
 	return FieldsFunc(s, unicode.IsSpace)
 }
 
+// fieldSpan is used to record a slice of s of the form s[start:end],
+// for [FieldsFunc]. The start index is inclusive and the end index is
+// exclusive.
+type fieldSpan struct {
+	start int
+	end   int
+}
+
 // FieldsFunc interprets s as a sequence of UTF-8-encoded code points.
 // It splits the slice s at each run of code points c satisfying f(c) and
 // returns a slice of subslices of s. If all code points in s satisfy f(c), or
@@ -450,13 +458,7 @@ func Fields(s []rune) [][]rune {
 // FieldsFunc makes no guarantees about the order in which it calls f(c)
 // and assumes that f always returns the same value for a given c.
 func FieldsFunc(s []rune, f func(rune) bool) [][]rune {
-	// A span is used to record a slice of s of the form s[start:end].
-	// The start index is inclusive and the end index is exclusive.
-	type span struct {
-		start int
-		end   int
-	}
-	spans := make([]span, 0, 32)
+	spans := make([]fieldSpan, 0, 32)
 
 	// Find the field start and end indices.
 	// Doing this in a separate pass (rather than slicing the string s
@@ -466,7 +468,7 @@ func FieldsFunc(s []rune, f func(rune) bool) [][]rune {
 	for end, rune := range s {
 		if f(rune) {
 			if start >= 0 {
-				spans = append(spans, span{start, end})
+				spans = append(spans, fieldSpan{start, end})
 				// Set start to a negative value.
 				// Note: using -1 here consistently and reproducibly
 				// slows down this code by a several percent on amd64.
@@ -481,7 +483,7 @@ func FieldsFunc(s []rune, f func(rune) bool) [][]rune {
 
 	// Last field might end at EOF.
 	if start >= 0 {
-		spans = append(spans, span{start, len(s)})
+		spans = append(spans, fieldSpan{start, len(s)})
 	}
 
 	// Create strings from recorded field indices.

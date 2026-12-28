@@ -82,17 +82,19 @@ func (em *Emulator) resizeRows(sc *screen, cur *Cursor, scrollback bool) {
 	sc.lines = lns
 }
 
+// logicalLine is the rows of a line joined at soft wraps,
+// for [Emulator.reflow].
+type logicalLine struct {
+	cells     []Cell
+	cursorOff int // offset of the cursor in the cells, or -1
+}
+
 // reflow rewraps the lines of the primary screen to em.Cols columns,
 // keeping the cursor at the same place in the text.
 func (em *Emulator) reflow(cur *Cursor) {
 	lns := em.primary.lines
-	// logical lines: rows joined at soft wraps
-	type logical struct {
-		cells     []Cell
-		cursorOff int // offset of the cursor in the cells, or -1
-	}
-	var lls []logical
-	var ll logical
+	var lls []logicalLine
+	var ll logicalLine
 	ll.cursorOff = -1
 	last := 0 // last row with text, or the cursor
 	for r, ln := range lns {
@@ -105,7 +107,7 @@ func (em *Emulator) reflow(cur *Cursor) {
 		}
 		if !ln.Wrapped || r == len(lns)-1 {
 			lls = append(lls, ll)
-			ll = logical{cursorOff: -1}
+			ll = logicalLine{cursorOff: -1}
 		}
 	}
 	lls = lls[:last+1]
