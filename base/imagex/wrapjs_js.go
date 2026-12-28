@@ -223,6 +223,7 @@ func (im *JSRGBA) ensureRGBA() {
 		return
 	}
 	im.RGBA = readBitmapPixels(im.JS.Bitmap, im.JS.Bounds)
+	im.RGBA.Rect = im.JS.Bounds
 }
 
 // JSImageData has JavaScript pointers to the image bytes and an ImageBitmap
@@ -234,7 +235,9 @@ type JSImageData struct {
 	// Bitmap is the result of createImageBitmap on ImageData; a gpu texture basically.
 	Bitmap js.Value
 
-	// Bounds is the size of the image: keep updated.
+	// Bounds are the bounds of the image, as of the source image, whose
+	// origin is not (0, 0) for an image placed elsewhere, as a background
+	// image is (its Data and Bitmap start at Min): keep updated.
 	Bounds image.Rectangle
 }
 
@@ -245,7 +248,7 @@ func (im *JSImageData) SetImageData(src []byte, sbb image.Rectangle, options map
 	// createImageBitmap fails, and so would drawing the ImageData later.
 	jsBuf := jscp.StableBytesToJS(src)
 	imageData := js.Global().Get("ImageData").New(jsBuf, sbb.Dx(), sbb.Dy())
-	im.Bounds = image.Rectangle{Max: sbb.Size()}
+	im.Bounds = sbb
 	im.Data = imageData
 	im.Bitmap = logBitmap(createImageBitmap(imageData, options))
 }

@@ -49,3 +49,31 @@ func TestImageTransformClip(t *testing.T) {
 	assert.Zero(t, alpha(10, 25), "outside of the clip")
 	assert.Zero(t, alpha(30, 30), "outside of the clip")
 }
+
+// TestImageDrawSourcePos tests that an image is drawn from the position in
+// its source, for a source whose bounds start elsewhere than at (0, 0), as a
+// background image placed in its box does, and one that does not cover all
+// of the rectangle, with each draw operation.
+func TestImageDrawSourcePos(t *testing.T) {
+	red, blue := color.RGBA{255, 0, 0, 255}, color.RGBA{0, 0, 255, 255}
+	for _, op := range []draw.Op{draw.Over, draw.Src} {
+		for _, min := range []image.Point{{}, {10, 15}, {-5, -3}} {
+			// the left half of the source is red and the right is blue
+			src := image.NewRGBA(image.Rectangle{Max: image.Pt(20, 10)}.Add(min))
+			draw.Draw(src, src.Rect, image.NewUniform(blue), image.Point{}, draw.Src)
+			draw.Draw(src, image.Rectangle{Min: min, Max: min.Add(image.Pt(10, 10))}, image.NewUniform(red), image.Point{}, draw.Src)
+
+			size := math32.Vec2(40, 40)
+			pc := paint.NewPainter(size)
+			pc.DrawImage(src, nil, image.Rect(12, 20, 38, 38), min.Add(image.Pt(5, 2)), op)
+			img := NewImage(size).Render(pc.RenderDone()).Image().(*image.RGBA)
+			assert.Equal(t, red, img.RGBAAt(12, 20), "%v %v: the start", op, min)
+			assert.Equal(t, red, img.RGBAAt(16, 27), "%v %v", op, min)
+			assert.Equal(t, blue, img.RGBAAt(17, 20), "%v %v", op, min)
+			assert.Equal(t, blue, img.RGBAAt(26, 27), "%v %v: the end of the source", op, min)
+			assert.Zero(t, img.RGBAAt(27, 27).A, "%v %v: after the source", op, min)
+			assert.Zero(t, img.RGBAAt(20, 28).A, "%v %v: below the source", op, min)
+			assert.Zero(t, img.RGBAAt(11, 19).A, "%v %v: before the rectangle", op, min)
+		}
+	}
+}
