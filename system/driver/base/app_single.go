@@ -94,6 +94,11 @@ func (a *AppSingle[C, W]) Screen(n int) *system.Screen {
 	return a.Scrn
 }
 
+// ScreensState returns that the single screen never changes.
+func (a *AppSingle[C, W]) ScreensState() (changes int, available bool) {
+	return 0, true
+}
+
 func (a *AppSingle[C, W]) ScreenByName(name string) *system.Screen {
 	if a.Scrn.Name == name {
 		return a.Scrn

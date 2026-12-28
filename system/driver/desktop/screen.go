@@ -66,6 +66,7 @@ func (a *App) screensChanged(from string) {
 		}
 		for _, w := range wins {
 			w.logState(from + ": before")
+			w.updatePosition()
 			sc := w.Screen() // (also sets its device pixel ratio)
 			if sc == nil {
 				continue
@@ -83,6 +84,25 @@ func (a *App) screensChanged(from string) {
 			}
 		}
 	}()
+}
+
+// updatePosition gets the position of the window from the system. Positions
+// are relative to the main screen, so when that changes, a window can have
+// another one without being moved, for which there is no [Window.Moved]:
+// on macOS, they are measured from the bottom of the screen.
+func (w *Window) updatePosition() {
+	if w.IsClosed() {
+		return
+	}
+	w.App.RunOnMain(func() {
+		if w.Glw == nil {
+			return
+		}
+		x, y := w.Glw.GetPos()
+		w.GeomMu.Lock()
+		w.Pos = image.Pt(x, y)
+		w.GeomMu.Unlock()
+	})
 }
 
 // logState logs the geometry of the window, as it is known to the driver
@@ -137,8 +157,9 @@ func (a *App) PollScreenChanges() {
 	}
 	lastScreenPoll = now
 
-	if len(glfw.GetMonitors()) == 0 {
-		return
+	changes, available := a.ScreensState()
+	if len(glfw.GetMonitors()) == 0 && !available {
+		return // still none
 	}
 	scs := a.ScreenList()
 	old := make([]system.Screen, len(scs))
@@ -149,8 +170,10 @@ func (a *App) PollScreenChanges() {
 	// change of their number (they were not, so the windows kept the DPI
 	// of a monitor that was unplugged, with a screen update every second)
 	a.GetScreens()
-	if !a.screensEqual(old) {
-		system.ScreenLogf("PollScreenChanges: screens changed: %d screens (was %d)", a.NScreens(), len(old))
+	// (the same screens can be back after there were none)
+	nchanges, available := a.ScreensState()
+	if nchanges != changes || !a.screensEqual(old) {
+		system.ScreenLogf("PollScreenChanges: screens changed: %d screens (was %d), available: %v", a.NScreens(), len(old), available)
 		a.screensChanged("PollScreenChanges")
 	}
 }
@@ -198,6 +221,7 @@ func (a *App) GetScreens() {
 		// The screens can be gone for a while, as when switching remote
 		// desktop sessions on Windows, so the last ones are kept (#1467).
 		logf("getScreens: no screens found, keeping the last ones")
+		a.SetScreensGone()
 		return
 	}
 	// The new screens are made in a new list, set at the end, as the
@@ -310,10 +334,11 @@ func (a *App) GetScreens() {
 	}
 	if len(screens) == 0 { // (no monitor had a size: kept, as above)
 		logf("getScreens: no screens with a size, keeping the last ones")
+		a.SetScreensGone()
 		return
 	}
+	a.SetScreensChanged(screens)
 	a.ScreensMu.Lock()
-	a.Screens = screens
 	a.Monitors = monitors
 	a.ScreensMu.Unlock()
 	if system.UpdateLogicalDPIScaleFunc != nil {

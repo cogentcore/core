@@ -97,6 +97,12 @@ type App interface {
 	// screen if the number is out of range.
 	Screen(n int) *Screen
 
+	// ScreensState returns the number of times that the screens have changed,
+	// and whether there are any now. The last screens are kept while there
+	// are none, as when the only monitor is asleep, so this is how to know
+	// about that, and that the same screens are there again after it.
+	ScreensState() (changes int, available bool)
+
 	// ScreenByName returns screen for given screen name, or nil if not a
 	// valid screen name.
 	ScreenByName(name string) *Screen
