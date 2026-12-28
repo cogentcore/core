@@ -172,8 +172,10 @@ func (hi *Highlighter) MarkupTagsAll(txt []byte) ([]lexer.Line, error) {
 	}
 	if hi.parseLanguage != nil {
 		hi.parseLanguage.ParseFile(hi.parseState, txt) // processes in Proc(), does Switch()
-		lex := hi.parseState.Done().Src.Lexs
-		return lex, nil // Done() is results of above
+		pfs := hi.parseState.Done()                    // is results of above
+		pfs.SymsMu.Lock()                              // edits can already insert and delete lines in it
+		defer pfs.SymsMu.Unlock()
+		return pfs.Src.Lexs, nil
 	} else if hi.lexer != nil {
 		return hi.chromaTagsAll(txt)
 	}

@@ -35,6 +35,7 @@ func TestDialogMessage(t *testing.T) {
 // TestDialogMinSize tests that the [Stage.MinSize] of a dialog sets its
 // minimum initial size, in dp, larger than its content.
 func TestDialogMinSize(t *testing.T) {
+	defer TrackWindows()()
 	b := NewBody()
 	b.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(1000), units.Dp(800)) })
 	b.runAndShowNewWindow()
@@ -65,6 +66,7 @@ func TestDialogMinSize(t *testing.T) {
 // the size of its content, so that a text field that grows is only as wide
 // as the other content, a grid of buttons (#1326).
 func TestDialogNoMinSize(t *testing.T) {
+	defer TrackWindows()()
 	b := NewBody()
 	b.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(1000), units.Dp(800)) })
 	b.runAndShowNewWindow()
