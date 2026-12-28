@@ -27,6 +27,13 @@ type Item struct {
 	// whether it lays them out.
 	HasChildren, IsFrame bool
 
+	// Baseline is the distance from the top of the item to the baseline of
+	// its first line of text, if HasBaseline. It is only set for positioning
+	// the items that are aligned on their baselines (see
+	// [Container.AlignsBaseline]).
+	Baseline    float32
+	HasBaseline bool
+
 	// GrowsFromContent is whether the Max width of the item is only the
 	// most that it grows to, not a width that it starts from when it
 	// shrinks (see [Container.ShrinkWidths]): it starts from its preferred

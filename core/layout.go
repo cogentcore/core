@@ -570,48 +570,6 @@ func (fr *Frame) UpdateStackedVisibility() {
 	})
 }
 
-// colSpan returns the number of grid columns that the widget spans.
-func (fr *Frame) colSpan(cwb *WidgetBase) int {
-	if fr.Styles.Display != styles.Grid {
-		return 1
-	}
-	return min(max(cwb.Styles.ColSpan, 1), fr.layout.Shape.X-cwb.Geom.Cell.X)
-}
-
-// rowSpan returns the number of grid rows that the widget spans.
-func (fr *Frame) rowSpan(cwb *WidgetBase) int {
-	if fr.Styles.Display != styles.Grid {
-		return 1
-	}
-	return min(max(cwb.Styles.RowSpan, 1), fr.layout.Shape.Y-cwb.Geom.Cell.Y)
-}
-
-// fitRowSpan heightens the given heights of the rows that a cell of the
-// given height spans to fit it: evenly, or the last one for
-// [Frame.FrLastRow], or as in a table for [Frame.TableSpans].
-func (fr *Frame) fitRowSpan(rows []float32, height float32) {
-	sum := float32(0)
-	for _, h := range rows {
-		sum += h
-	}
-	extra := height - sum - fr.layout.Gap.Y*float32(len(rows)-1)
-	if extra <= 0 {
-		return
-	}
-	switch {
-	case fr.FrLastRow || (fr.TableSpans && sum <= 0):
-		rows[len(rows)-1] += extra
-	case fr.TableSpans:
-		for r, h := range rows {
-			rows[r] += extra * h / sum
-		}
-	default:
-		for r := range rows {
-			rows[r] += extra / float32(len(rows))
-		}
-	}
-}
-
 // sizeFromChildrenFit gathers Actual size from kids, and calls LaySetContentFitOverflow
 // to update Actual and Internal size based on this.
 func (fr *Frame) sizeFromChildrenFit(iter int, pass LayoutPasses) {
@@ -1151,43 +1109,6 @@ func (wb *WidgetBase) Position() {
 	wb.positionParts()
 }
 
-// alignSize returns the size that the widget is aligned within:
-// its allocation, or the slot that its Max size limited it within.
-func (wb *WidgetBase) alignSize() math32.Vector2 {
-	sz := &wb.Geom.Size
-	return sz.Alloc.Total.Max(sz.Slot)
-}
-
-// positionWithinAllocMainX positions the widget within its allocation,
-// in a row (main axis X), and within the given cross size (the height
-// of its line), if larger, for its alignment on the cross axis.
-func (wb *WidgetBase) positionWithinAllocMainX(pos math32.Vector2, parJustify, parAlign styles.Aligns, cross float32) {
-	sz := &wb.Geom.Size
-	asz := wb.alignSize()
-	asz.Y = max(asz.Y, cross)
-	pos.X += styles.AlignPos(styles.ItemAlign(parJustify, wb.Styles.Justify.Self), sz.Actual.Total.X, asz.X)
-	pos.Y += styles.AlignPos(styles.ItemAlign(parAlign, wb.Styles.Align.Self), sz.Actual.Total.Y, asz.Y)
-	wb.Geom.RelPos = pos
-	if DebugSettings.LayoutTrace {
-		fmt.Println(wb, "Position within Main=X:", pos)
-	}
-}
-
-// positionWithinAllocMainY positions the widget within its allocation,
-// in a column (main axis Y), and within the given cross size (the width
-// of its line), if larger, for its alignment on the cross axis.
-func (wb *WidgetBase) positionWithinAllocMainY(pos math32.Vector2, parJustify, parAlign styles.Aligns, cross float32) {
-	sz := &wb.Geom.Size
-	asz := wb.alignSize()
-	asz.X = max(asz.X, cross)
-	pos.Y += styles.AlignPos(styles.ItemAlign(parJustify, wb.Styles.Justify.Self), sz.Actual.Total.Y, asz.Y)
-	pos.X += styles.AlignPos(styles.ItemAlign(parAlign, wb.Styles.Align.Self), sz.Actual.Total.X, asz.X)
-	wb.Geom.RelPos = pos
-	if DebugSettings.LayoutTrace {
-		fmt.Println(wb, "Position within Main=Y:", pos)
-	}
-}
-
 func (wb *WidgetBase) positionParts() {
 	if wb.Parts == nil {
 		return
@@ -1218,17 +1139,35 @@ func (fr *Frame) Position() {
 		return
 	}
 	if fr.Parent == nil {
-		fr.positionWithinAllocMainY(math32.Vector2{}, fr.Styles.Justify.Items, fr.Styles.Align.Items, 0)
+		root := layout.Item{Style: &fr.Styles, Geom: &fr.Geom}
+		root.Align(&fr.Styles, math32.Y, math32.Vector2{}, 0)
 	}
 	fr.ConfigScrolls() // and configure the scrolls
 	if fr.Styles.Display == styles.Stacked {
 		fr.positionStacked()
 	} else {
-		fr.positionCells()
+		fr.positionItems()
 		fr.positionStatic()
 		fr.positionChildren()
 	}
 	fr.positionParts()
+}
+
+// positionItems sets the positions of the children of the frame that are
+// in the flow of its layout, or float in it.
+func (fr *Frame) positionItems() {
+	if fr.Styles.Display == styles.Flex && fr.Styles.Direction == styles.Column && fr.positionFloats() {
+		return
+	}
+	fr.setLayoutItems()
+	li := &fr.layout
+	for i := range li.Items {
+		it := &li.Items[i]
+		if li.AlignsBaseline(it) {
+			it.Baseline, it.HasBaseline = AsWidget(fr.Child(it.Index)).firstBaseline()
+		}
+	}
+	li.PositionItems()
 }
 
 // positionStatic sets the positions in the layout of the children of the
@@ -1261,270 +1200,6 @@ func (fr *Frame) positionStatic() {
 		cwb.Geom.RelPos = pos
 		return tree.Continue
 	})
-}
-
-func (fr *Frame) positionCells() {
-	if fr.Styles.Display == styles.Grid && fr.layout.RowSpans {
-		fr.positionCellsGrid()
-		return
-	}
-	if fr.Styles.Display == styles.Flex && fr.Styles.Direction == styles.Column {
-		fr.positionCellsMainY()
-		return
-	}
-	fr.positionCellsMainX()
-}
-
-// Main axis = X
-// positionCellsGrid positions the cells of a grid that has cells that
-// span rows, at the positions of their columns and rows, which are as wide
-// and high as the widest and highest of their cells that do not span.
-func (fr *Frame) positionCellsGrid() {
-	li := &fr.layout
-	gap := li.Gap
-	sz := &fr.Geom.Size
-	colW := make([]float32, li.Shape.X)
-	rowH := make([]float32, li.Shape.Y)
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		c := cwb.Geom.Cell
-		alloc := cwb.Geom.Size.Alloc.Total
-		if fr.colSpan(cwb) == 1 && c.X < len(colW) {
-			colW[c.X] = max(colW[c.X], alloc.X)
-		}
-		if fr.rowSpan(cwb) == 1 && c.Y < len(rowH) {
-			rowH[c.Y] = max(rowH[c.Y], alloc.Y)
-		}
-		return tree.Continue
-	})
-	// the columns that cells span are widened evenly to fit them (as for
-	// the sizes of the cells), as when all of the cells span columns (as
-	// the stories of npr.org, of 8 and 4 of 12 columns)
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		c, span := cwb.Geom.Cell.X, fr.colSpan(cwb)
-		if span <= 1 || c+span > len(colW) {
-			return tree.Continue
-		}
-		sum := gap.X * float32(span-1)
-		for k := range span {
-			sum += colW[c+k]
-		}
-		if extra := cwb.Geom.Size.Alloc.Total.X - sum; extra > 0 {
-			for k := range span {
-				colW[c+k] += extra / float32(span)
-			}
-		}
-		return tree.Continue
-	})
-	// and the rows that cells span are heightened to fit them, as when a
-	// row has no cells but those that span it
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		r, span := cwb.Geom.Cell.Y, fr.rowSpan(cwb)
-		if span > 1 && r+span <= len(rowH) {
-			fr.fitRowSpan(rowH[r:r+span], cwb.Geom.Size.Alloc.Total.Y)
-		}
-		return tree.Continue
-	})
-	var stPos math32.Vector2
-	stPos.X = styles.AlignPos(fr.Styles.Justify.Content, sz.Internal.X, sz.Actual.Content.X)
-	stPos.Y = styles.AlignPos(fr.Styles.Align.Content, sz.Internal.Y, sz.Actual.Content.Y)
-	colX := make([]float32, li.Shape.X)
-	rowY := make([]float32, li.Shape.Y)
-	for c := range colX {
-		if c > 0 {
-			colX[c] = colX[c-1] + colW[c-1] + gap.X
-		}
-	}
-	for r := range rowY {
-		if r > 0 {
-			rowY[r] = rowY[r-1] + rowH[r-1] + gap.Y
-		}
-	}
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		c := cwb.Geom.Cell
-		pos := stPos.Add(math32.Vec2(colX[min(c.X, len(colX)-1)], rowY[min(c.Y, len(rowY)-1)]))
-		cwb.positionWithinAllocMainX(pos, fr.Styles.Justify.Items, fr.Styles.Align.Items, 0)
-		return tree.Continue
-	})
-}
-
-// fixedSingleLine returns whether the frame is a row of one line (of the
-// given number of lines) whose height is fixed, so that its items that are
-// higher are aligned in it as they overflow it: its overflow is hidden in
-// the layout but not clipped (as a box of a fixed height in CSS).
-func (fr *Frame) fixedSingleLine(lines int) bool {
-	return lines <= 1 && fr.Styles.Overflow.Y == styles.OverflowHidden && fr.Styles.NoClip && fr.Styles.Max.Y.Dots > 0
-}
-
-func (fr *Frame) positionCellsMainX() {
-	// todo: can break apart further into Flex rows
-	gap := fr.layout.Gap
-	sz := &fr.Geom.Size
-	if DebugSettings.LayoutTraceDetail {
-		fmt.Println(fr, "PositionCells Main X, actual:", sz.Actual.Content, "internal:", sz.Internal)
-	}
-	var stPos math32.Vector2
-	stPos.X = styles.AlignPos(fr.Styles.Justify.Content, sz.Internal.X, sz.Actual.Content.X)
-	spaces := fr.lineSpaces(math32.X, sz.Actual.Content.X)
-	crosses := fr.lineCrosses(math32.X)
-	stPos.Y = styles.AlignPos(fr.Styles.Align.Content, max(sz.Internal.Y, linesSize(crosses, gap.Y)), sz.Actual.Content.Y)
-	baselines := fr.lineBaselines()
-	// the cells of a grid are at the positions of their columns, which a
-	// cell narrower than its column (as one with a max width) does not move
-	var colW []float32
-	if fr.Styles.Display == styles.Grid && fr.layout.Shape.X > 0 {
-		colW = make([]float32, fr.layout.Shape.X)
-		fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-			if c := cwb.Geom.Cell.X; c < len(colW) && fr.colSpan(cwb) == 1 {
-				colW[c] = max(colW[c], cwb.Geom.Size.Alloc.Total.X)
-			}
-			return tree.Continue
-		})
-	}
-	pos := stPos
-	var lastSz math32.Vector2
-	idx := 0
-	line := 0
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		cidx := cwb.Geom.Cell
-		if cidx.X == 0 && idx > 0 {
-			// the next line is after the height of this one, not of its
-			// last item (as the actions beside a title of two lines in
-			// the page headers of github.com, which the line under it
-			// overlapped)
-			pos.X = stPos.X
-			pos.Y += max(lastSz.Y, crosses[min(line, len(crosses)-1)]) + gap.Y
-			line++
-		}
-		if spaces != nil && line < len(spaces) {
-			if cidx.X == 0 {
-				pos.X += spaces[line].X
-			} else {
-				pos.X += spaces[line].Y
-			}
-		}
-		cwb.positionWithinAllocMainX(pos, fr.Styles.Justify.Items, fr.Styles.Align.Items, crosses[min(line, len(crosses)-1)])
-		if fr.fixedSingleLine(len(crosses)) {
-			// an item higher than a row of a fixed height (its overflow is
-			// hidden in the layout, but not clipped) is aligned in the row,
-			// out of it, as in CSS (as the edition bar of nytimes.com, of a
-			// height of 0, with its content at its end, above it)
-			if extra := sz.Actual.Content.Y - cwb.Geom.Size.Actual.Total.Y; extra < 0 {
-				f := styles.AlignFactor(styles.ItemAlign(fr.Styles.Align.Items, cwb.Styles.Align.Self))
-				cwb.Geom.RelPos.Y = pos.Y + math32.Floor(f*extra)
-			}
-		}
-		if baselines != nil && styles.ItemAlign(fr.Styles.Align.Items, cwb.Styles.Align.Self) == styles.Baseline {
-			// the baselines of the items of the line with text are at the
-			// same place, within the line; the others are at its end
-			cross := crosses[min(line, len(crosses)-1)]
-			h := cwb.Geom.Size.Actual.Total.Y
-			if b, ok := cwb.firstBaseline(); ok {
-				off := min(cross-baselines[min(line, len(baselines)-1)]-b, cross-h)
-				cwb.Geom.RelPos.Y = pos.Y + math32.Floor(max(off, 0))
-			} else {
-				cwb.Geom.RelPos.Y = pos.Y + math32.Floor(max(cross-h, 0))
-			}
-		}
-		alloc := cwb.Geom.Size.Alloc.Total
-		if c := cidx.X; colW != nil && c < len(colW) && fr.colSpan(cwb) == 1 {
-			pos.X += max(alloc.X, colW[c]) + gap.X
-		} else {
-			pos.X += alloc.X + gap.X
-		}
-		lastSz = alloc
-		idx++
-		return tree.Continue
-	})
-}
-
-// lineCrosses returns, for each line of the children along the given main
-// axis, its size on the cross axis: the largest allocation of its children,
-// within which they are aligned on the cross axis (as a child that is
-// centered in a column next to a child that grows to its width). A column
-// of one line (see [Frame.singleLineColumn]) is at least as wide as its
-// content (as a table that is centered in a column by itself, as with
-// align="center" in HTML). It has one line if there are no children.
-func (fr *Frame) lineCrosses(ma math32.Dims) []float32 {
-	ca := ma.Other()
-	crosses := []float32{0}
-	idx := 0
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		if math32.PointDim(cwb.Geom.Cell, ma) == 0 && idx > 0 {
-			crosses = append(crosses, 0)
-		}
-		ln := len(crosses) - 1
-		// the size it is aligned in (see [WidgetBase.alignSize]), as its
-		// slot, which can be wider than its allocation (as a table of
-		// 600px centered in a cell), so that it is not offset twice: as
-		// a line (by Align.Content) and in its line (by Align.Items)
-		crosses[ln] = max(crosses[ln], cwb.alignSize().Dim(ca))
-		idx++
-		return tree.Continue
-	})
-	if ma == math32.Y && len(crosses) == 1 && fr.singleLineColumn() {
-		crosses[0] = max(crosses[0], fr.Geom.Size.Actual.Content.Dim(ca))
-	}
-	return crosses
-}
-
-// linesSize returns the total size of lines of the given sizes on the
-// cross axis (see [Frame.lineCrosses]), with the given gap between them,
-// which the lines are aligned as a group by (with Align.Content): their
-// items may have grown wider than the internal size of the frame (as a
-// line of text before a table, both centered in a column, which the text
-// made as wide as the column, and the table was off to its end).
-func linesSize(crosses []float32, gap float32) float32 {
-	var sz float32
-	for i, c := range crosses {
-		if i > 0 {
-			sz += gap
-		}
-		sz += c
-	}
-	return sz
-}
-
-// singleLineColumn returns whether the frame is a column of one line, a
-// flex one that does not wrap, whose line is the width of its content, in
-// which its children are aligned (see [Frame.lineCrosses]), as in CSS. Its
-// Align.Content must be Start: otherwise it places its children as a group,
-// of the width of the widest, in which they are aligned.
-func (fr *Frame) singleLineColumn() bool {
-	st := &fr.Styles
-	return st.Direction == styles.Column && !st.Wrap && st.Display == styles.Flex &&
-		(st.Align.Content == styles.Start || st.Align.Content == styles.Auto)
-}
-
-// lineBaselines returns, for each line of the children of the frame in
-// a row, the largest distance from the baselines of its children that are
-// aligned on their baselines (see [styles.Baseline]) and have text to
-// their bottoms: they are aligned on a baseline that far from the end of
-// the line (and the children without text are at the end of the line, as
-// with [styles.End]). It returns nil if no children are aligned on their
-// baselines.
-func (fr *Frame) lineBaselines() []float32 {
-	var bases []float32
-	any := false
-	idx := 0
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		if cwb.Geom.Cell.X == 0 || idx == 0 {
-			bases = append(bases, 0)
-		}
-		idx++
-		if styles.ItemAlign(fr.Styles.Align.Items, cwb.Styles.Align.Self) != styles.Baseline {
-			return tree.Continue
-		}
-		any = true
-		if b, ok := cwb.firstBaseline(); ok {
-			ln := len(bases) - 1
-			bases[ln] = max(bases[ln], cwb.Geom.Size.Actual.Total.Y-b)
-		}
-		return tree.Continue
-	})
-	if !any {
-		return nil
-	}
-	return bases
 }
 
 // firstBaseline returns the distance from the top of the widget to the
@@ -1576,7 +1251,7 @@ func (wb *WidgetBase) firstBaseline() (float32, bool) {
 }
 
 // rowBaseline returns the baseline of the first line of a frame that is
-// a row aligned on baselines (see [Frame.lineBaselines]), from the top of
+// a row aligned on baselines (see [layout.Container.AlignsBaseline]), from the top of
 // its content, and whether it has one: where its items with text are
 // aligned, in the line of the size of its largest item.
 func (fr *Frame) rowBaseline() (float32, bool) {
@@ -1605,98 +1280,6 @@ func (fr *Frame) rowBaseline() (float32, bool) {
 		return 0, false
 	}
 	return cross - desc, true
-}
-
-// lineSpaces returns, for each line of the children along the given main
-// axis, the space before the first child (X) and between the children (Y)
-// for the distributed [styles.Style.Justify] Content values (SpaceBetween,
-// SpaceAround, SpaceEvenly) of the frame, given its content size along
-// the axis. It returns nil for the other values, which position all of
-// the children as a block.
-func (fr *Frame) lineSpaces(ma math32.Dims, size float32) []math32.Vector2 {
-	jc := fr.Styles.Justify.Content
-	if jc != styles.SpaceBetween && jc != styles.SpaceAround && jc != styles.SpaceEvenly {
-		return nil
-	}
-	gap := fr.layout.Gap.Dim(ma)
-	var widths []float32
-	var counts []int
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		if math32.PointDim(cwb.Geom.Cell, ma) == 0 || len(widths) == 0 {
-			widths = append(widths, 0)
-			counts = append(counts, 0)
-		}
-		ln := len(widths) - 1
-		if counts[ln] > 0 {
-			widths[ln] += gap
-		}
-		widths[ln] += cwb.Geom.Size.Alloc.Total.Dim(ma)
-		counts[ln]++
-		return tree.Continue
-	})
-	spaces := make([]math32.Vector2, len(widths))
-	for ln, w := range widths {
-		extra := size - w
-		n := float32(counts[ln])
-		if extra <= 0 || n == 0 {
-			continue
-		}
-		switch jc {
-		case styles.SpaceBetween:
-			if n > 1 {
-				spaces[ln].Y = extra / (n - 1)
-			}
-		case styles.SpaceAround:
-			spaces[ln].Y = extra / n
-			spaces[ln].X = spaces[ln].Y / 2
-		case styles.SpaceEvenly:
-			spaces[ln].Y = extra / (n + 1)
-			spaces[ln].X = spaces[ln].Y
-		}
-	}
-	return spaces
-}
-
-// Main axis = Y
-func (fr *Frame) positionCellsMainY() {
-	if fr.positionFloats() {
-		return
-	}
-	gap := fr.layout.Gap
-	sz := &fr.Geom.Size
-	if DebugSettings.LayoutTraceDetail {
-		fmt.Println(fr, "PositionCells, actual", sz.Actual.Content, "internal:", sz.Internal)
-	}
-	var lastSz math32.Vector2
-	var stPos math32.Vector2
-	stPos.Y = styles.AlignPos(fr.Styles.Justify.Content, sz.Internal.Y, sz.Actual.Content.Y)
-	spaces := fr.lineSpaces(math32.Y, sz.Actual.Content.Y)
-	crosses := fr.lineCrosses(math32.Y)
-	stPos.X = styles.AlignPos(fr.Styles.Align.Content, max(sz.Internal.X, linesSize(crosses, gap.X)), sz.Actual.Content.X)
-	pos := stPos
-	idx := 0
-	line := 0
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		cidx := cwb.Geom.Cell
-		if cidx.Y == 0 && idx > 0 {
-			pos.Y = stPos.Y
-			pos.X += lastSz.X + gap.X
-			line++
-		}
-		if spaces != nil && line < len(spaces) {
-			if cidx.Y == 0 {
-				pos.Y += spaces[line].X
-			} else {
-				pos.Y += spaces[line].Y
-			}
-		}
-		cwb.positionWithinAllocMainY(pos, fr.Styles.Justify.Items, fr.Styles.Align.Items, crosses[min(line, len(crosses)-1)])
-		alloc := cwb.Geom.Size.Alloc.Total
-		pos.Y += alloc.Y + gap.Y
-		lastSz = alloc
-		idx++
-		return tree.Continue
-	})
 }
 
 func (fr *Frame) positionStacked() {
