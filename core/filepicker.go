@@ -848,12 +848,12 @@ func (fp *FilePicker) editRecentPaths() {
 // It results in a [FileButton] [Value].
 type Filename = fsx.Filename
 
-// FileButton represents a [Filename] value with a button
-// that opens a [FilePicker].
 // fileButtonChars is the most characters of the name of the file of a
 // [FileButton], which is elided in the middle to it.
 const fileButtonChars = 38
 
+// FileButton represents a [Filename] value with a button
+// that opens a [FilePicker].
 type FileButton struct {
 	Button
 	Filename string
@@ -871,6 +871,11 @@ type FileButton struct {
 	// be a new one, asking whether to overwrite an existing one (see
 	// [FilePicker.SaveMode]). It is set by the filepicker:"save" struct tag.
 	SaveMode bool
+
+	// ShowAllFiles makes the file picker show all of the files at first,
+	// instead of only those with the extension of the current one (see
+	// [FilePicker.ShowAllFiles]). It is set by the filepicker:"all" struct tag.
+	ShowAllFiles bool
 
 	// ConfigFunc, if set, configures the file picker of the dialog,
 	// after it is made with the Filename and Extensions, such as to
@@ -918,6 +923,8 @@ func (fb *FileButton) OnBind(value any, tags reflect.StructTag) {
 		fb.SelectDirs = true
 	case "save":
 		fb.SaveMode = true
+	case "all":
+		fb.ShowAllFiles = true
 	}
 }
 
@@ -936,7 +943,7 @@ func (fb *FileButton) Init() {
 		d.Title = "Select file"
 		d.DeleteChildByName("body-title") // file picker has its own title
 		fp = NewFilePicker(d).SetFilename(fb.Filename).SetExtensions(fb.Extensions)
-		fp.SetSelectDirs(fb.SelectDirs).SetSaveMode(fb.SaveMode)
+		fp.SetSelectDirs(fb.SelectDirs).SetSaveMode(fb.SaveMode).SetShowAllFiles(fb.ShowAllFiles)
 		fb.picker = fp
 		if fb.ConfigFunc != nil {
 			fb.ConfigFunc(fp)

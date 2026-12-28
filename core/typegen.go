@@ -261,9 +261,11 @@ func (t *FilePicker) SetShowAllFiles(v bool) *FilePicker { t.ShowAllFiles = v; r
 // file when it is accepted.
 func (t *FilePicker) SetSaveMode(v bool) *FilePicker { t.SaveMode = v; return t }
 
-var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.FileButton", IDName: "file-button", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "Filename"}, {Name: "Extensions", Doc: "Extensions are the extensions of the files that the file picker\nshows (see [FilePicker.SetExtensions])."}, {Name: "SelectDirs", Doc: "SelectDirs makes the file picker select a directory (folder)\ninstead of a file (see [FilePicker.SelectDirs]). It is set by the\nfilepicker:\"folder\" struct tag."}, {Name: "SaveMode", Doc: "SaveMode makes the file picker choose a file to save to, which can\nbe a new one, asking whether to overwrite an existing one (see\n[FilePicker.SaveMode]). It is set by the filepicker:\"save\" struct tag."}, {Name: "ConfigFunc", Doc: "ConfigFunc, if set, configures the file picker of the dialog,\nafter it is made with the Filename and Extensions, such as to\nselect a directory ([FilePicker.SelectDirs]), filter the files\n([FilePicker.Filterer]), or add to its toolbar\n([FilePicker.ToolbarMaker])."}, {Name: "picker", Doc: "picker is the file picker of the open dialog."}}})
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.FileButton", IDName: "file-button", Doc: "FileButton represents a [Filename] value with a button\nthat opens a [FilePicker].", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "Filename"}, {Name: "Extensions", Doc: "Extensions are the extensions of the files that the file picker\nshows (see [FilePicker.SetExtensions])."}, {Name: "SelectDirs", Doc: "SelectDirs makes the file picker select a directory (folder)\ninstead of a file (see [FilePicker.SelectDirs]). It is set by the\nfilepicker:\"folder\" struct tag."}, {Name: "SaveMode", Doc: "SaveMode makes the file picker choose a file to save to, which can\nbe a new one, asking whether to overwrite an existing one (see\n[FilePicker.SaveMode]). It is set by the filepicker:\"save\" struct tag."}, {Name: "ShowAllFiles", Doc: "ShowAllFiles makes the file picker show all of the files at first,\ninstead of only those with the extension of the current one (see\n[FilePicker.ShowAllFiles]). It is set by the filepicker:\"all\" struct tag."}, {Name: "ConfigFunc", Doc: "ConfigFunc, if set, configures the file picker of the dialog,\nafter it is made with the Filename and Extensions, such as to\nselect a directory ([FilePicker.SelectDirs]), filter the files\n([FilePicker.Filterer]), or add to its toolbar\n([FilePicker.ToolbarMaker])."}, {Name: "picker", Doc: "picker is the file picker of the open dialog."}}})
 
 // NewFileButton returns a new [FileButton] with the given optional parent:
+// FileButton represents a [Filename] value with a button
+// that opens a [FilePicker].
 func NewFileButton(parent ...tree.Node) *FileButton { return tree.New[FileButton](parent...) }
 
 // SetFilename sets the [FileButton.Filename]
@@ -285,6 +287,12 @@ func (t *FileButton) SetSelectDirs(v bool) *FileButton { t.SelectDirs = v; retur
 // be a new one, asking whether to overwrite an existing one (see
 // [FilePicker.SaveMode]). It is set by the filepicker:"save" struct tag.
 func (t *FileButton) SetSaveMode(v bool) *FileButton { t.SaveMode = v; return t }
+
+// SetShowAllFiles sets the [FileButton.ShowAllFiles]:
+// ShowAllFiles makes the file picker show all of the files at first,
+// instead of only those with the extension of the current one (see
+// [FilePicker.ShowAllFiles]). It is set by the filepicker:"all" struct tag.
+func (t *FileButton) SetShowAllFiles(v bool) *FileButton { t.ShowAllFiles = v; return t }
 
 // SetConfigFunc sets the [FileButton.ConfigFunc]:
 // ConfigFunc, if set, configures the file picker of the dialog,

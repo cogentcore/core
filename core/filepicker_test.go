@@ -568,6 +568,7 @@ func TestFileButtonTags(t *testing.T) {
 	type files struct {
 		Dir  Filename `filepicker:"folder"`
 		Save Filename `filepicker:"save" extension:".txt"`
+		All  Filename `filepicker:"all"`
 	}
 	b := NewBody()
 	f := &files{}
@@ -580,12 +581,43 @@ func TestFileButtonTags(t *testing.T) {
 			}
 			return tree.Continue
 		})
-		require.Len(t, buttons, 2)
+		require.Len(t, buttons, 3)
+		assert.False(t, buttons[0].ShowAllFiles)
+		assert.True(t, buttons[2].ShowAllFiles)
 		assert.True(t, buttons[0].SelectDirs)
 		assert.False(t, buttons[0].SaveMode)
 		assert.True(t, buttons[1].SaveMode)
 		assert.Equal(t, ".txt", buttons[1].Extensions)
 	}))
+}
+
+// TestFileButtonShowAll tests that the dialog of a file button that shows
+// all files shows those with another extension than the current one.
+func TestFileButtonShowAll(t *testing.T) {
+	skipOnWeb(t, "uses temporary directories of the operating system")
+	dir := newPickerDir(t)
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "other.toml"), []byte("a = 1"), 0o644))
+	for _, all := range []bool{false, true} {
+		b := NewBody()
+		fb := NewFileButton(b).SetFilename(filepath.Join(dir, "b.txt")).SetShowAllFiles(all)
+		RenderImage(b, func() {
+			fb.AsyncLock()
+			fb.Send(events.Click)
+			fb.AsyncUnlock()
+			time.Sleep(300 * time.Millisecond)
+			fp := fb.picker // (in its own window)
+			require.NotNil(t, fp)
+			fp.AsyncLock()
+			defer fp.AsyncUnlock()
+			names := map[string]bool{}
+			for _, fi := range fp.files {
+				names[fi.Name] = true
+			}
+			assert.True(t, names["b.txt"])
+			assert.Equal(t, all, names["other.toml"])
+			fp.Scene.Body.Close()
+		})
+	}
 }
 
 // TestFileButtonSaveMode tests that the dialog of a file button in save

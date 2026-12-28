@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"os"
 	"strings"
+	"unicode"
 
 	"cogentcore.org/core/base/indent"
 	"cogentcore.org/core/text/highlighting"
@@ -287,7 +288,7 @@ func (ls *Lines) commentRegion(start, end int) {
 	ncom := 0
 	nln := eln - start
 	for ln := start; ln < eln; ln++ {
-		if ls.lineCommented(ln) {
+		if _, n := leadingMarker(ls.lines[ln], comst); n > 0 || ls.lineCommented(ln) {
 			ncom++
 		}
 	}
@@ -310,18 +311,48 @@ func (ls *Lines) commentRegion(start, end int) {
 				}
 			}
 		} else {
-			idx := ls.commentStart(ln)
-			if idx >= 0 {
-				ls.deleteText(textpos.Pos{Line: ln, Char: idx}, textpos.Pos{Line: ln, Char: idx + len(comst)})
+			// (only a marker that starts the line, not that of a comment after code)
+			idx, n := leadingMarker(ls.lines[ln], comst)
+			if n == 0 {
+				continue
 			}
+			ls.deleteText(textpos.Pos{Line: ln, Char: idx}, textpos.Pos{Line: ln, Char: idx + n})
 			if comed != "" {
-				idx := runes.IndexFold(ls.lines[ln], []rune(comed))
-				if idx >= 0 {
-					ls.deleteText(textpos.Pos{Line: ln, Char: idx}, textpos.Pos{Line: ln, Char: idx + len(comed)})
+				idx, n := trailingMarker(ls.lines[ln], comed)
+				if n > 0 {
+					ls.deleteText(textpos.Pos{Line: ln, Char: idx}, textpos.Pos{Line: ln, Char: idx + n})
 				}
 			}
 		}
 	}
+}
+
+// leadingMarker returns the position and length of the given comment marker,
+// such as "# ", if the given line starts with it after its indent, also if
+// it is without the spaces of the marker, as in "#text". The length is 0 if not.
+func leadingMarker(line []rune, marker string) (pos, n int) {
+	for pos < len(line) && unicode.IsSpace(line[pos]) {
+		pos++
+	}
+	for _, m := range [][]rune{[]rune(marker), []rune(strings.TrimSpace(marker))} {
+		if len(m) > 0 && runes.HasPrefix(line[pos:], m) {
+			return pos, len(m)
+		}
+	}
+	return pos, 0
+}
+
+// trailingMarker returns the position and length of the given comment marker,
+// such as " */", if the given line ends with it before any spaces, also if
+// it is without the spaces of the marker. The length is 0 if not.
+func trailingMarker(line []rune, marker string) (pos, n int) {
+	line = runes.TrimRight(line, " \t")
+	for _, m := range [][]rune{[]rune(marker), []rune(strings.TrimSpace(marker))} {
+		if len(m) > 0 && runes.HasSuffix(line, m) {
+			return len(line) - len(m), len(m)
+		}
+	}
+	return len(line), 0
 }
 
 // joinParaLines merges sequences of lines with hard returns forming paragraphs,
