@@ -29,6 +29,12 @@ func (sc *Scene) SaveSnapshot(format string) (string, error) {
 	fnm := filepath.Join(TheApp.AppDataDir(), "screenshot-"+scnm+"-"+dstr+"."+format)
 	if format == "png" {
 		img := sc.Renderer.Image()
+		if img == nil { // on the web, where the scene is drawn directly in the page
+			if gi := grabRenderFrom(sc); gi != nil {
+				img = gi
+			}
+			sc.Update()
+		}
 		if img == nil {
 			return "", errors.New("Save snapshot: no render image")
 		}

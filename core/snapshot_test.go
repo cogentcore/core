@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"image"
 	"os"
+	"runtime"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -47,6 +48,14 @@ func TestSaveSnapshot(t *testing.T) {
 		}
 		assert.Equal(t, []string{"PNG", "PDF", "SVG"}, items)
 
+		if runtime.GOOS == "js" {
+			// The browser of the tests has no files to write, so only the
+			// image that is saved is checked.
+			img := grabRenderFrom(b.Scene)
+			require.NotNil(t, img, "the image of the scene")
+			assert.Equal(t, b.Scene.SceneGeom.Size, img.Bounds().Size())
+			return
+		}
 		magic := map[string]string{"png": "\x89PNG", "pdf": "%PDF", "svg": "<svg"}
 		for format, start := range magic {
 			fnm, err := b.Scene.SaveSnapshot(format)
