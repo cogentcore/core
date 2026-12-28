@@ -6,9 +6,10 @@ cd "$(dirname "$0")"
 /bin/rm -f gen_*.go
 
 # The standard library image packages, then the Cogent Core packages of the
-# GUI.
+# GUI, including those that the generic functions of the packages use, as
+# those of keymap use events/key.
 std="image image/color image/draw"
-core="base/imagex colors colors/gradient content core cursors events filetree htmlcore keymap paint styles styles/abilities styles/states styles/styleprops styles/units text/lines text/rich text/text text/textcore tree"
+core="base/imagex colors colors/gradient content core cursors events events/key filetree htmlcore keymap paint styles styles/abilities styles/states styles/styleprops styles/units text/lines text/rich text/text text/textcore tree"
 
 pkgs="$std"
 for p in $core; do pkgs="$pkgs cogentcore.org/core/$p"; done

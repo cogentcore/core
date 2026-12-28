@@ -4,10 +4,47 @@ package coresymbols
 
 import (
 	p_cogentcore_org_core_keymap "cogentcore.org/core/keymap"
+	"github.com/cogentcore/mvm/genshim"
 	"reflect"
 )
 
 var _ = register(func() {
+	genshim.Register("cogentcore.org/core/keymap", `package keymap
+
+import key "cogentcore.org/core/events/key"
+import maps "maps"
+import slices "slices"
+
+func ApplyKeyChanges[M ~map[key.Chord]F, F comparable](defaults, changed M, removed []key.Chord) M {
+	keys := maps.Clone(defaults)
+	if keys == nil {
+		keys = M{}
+	}
+	for _, c := range removed {
+		delete(keys, c)
+	}
+	maps.Copy(keys, changed)
+	return keys
+}
+
+func KeyChanges[M ~map[key.Chord]F, F comparable](keys, defaults M) (changed M, removed []key.Chord) {
+	for c, f := range keys {
+		if df, ok := defaults[c]; !ok || df != f {
+			if changed == nil {
+				changed = M{}
+			}
+			changed[c] = f
+		}
+	}
+	for c := range defaults {
+		if _, ok := keys[c]; !ok {
+			removed = append(removed, c)
+		}
+	}
+	slices.Sort(removed)
+	return changed, removed
+}
+`, []string(nil))
 	add(map[string]map[string]reflect.Value{
 		"cogentcore.org/core/keymap": {
 			"Abort":             reflect.ValueOf(p_cogentcore_org_core_keymap.Abort),
