@@ -110,8 +110,7 @@ func (rs *Renderer) TextRun(ctx *render.Context, run *shapedgt.Run, ln *shaped.L
 	lineW := max(fsz/16, 1) // 1 at 16, bigger if biggerr
 	if run.Math.Path != nil {
 		m := ctx.Cumulative
-		ctx.Cumulative.X0 += off.X
-		ctx.Cumulative.Y0 += off.Y
+		ctx.Cumulative = m.Mul(math32.Translate2D(off.X, off.Y)) // off is in the coordinates of the text
 		rs.setTransform(ctx)
 		rs.writePath(run.Math.Path)
 		rs.setFill(fill)

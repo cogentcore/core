@@ -140,6 +140,7 @@ func (rs *Renderer) TextRun(ctx *render.Context, run *shapedgt.Run, ln *shaped.L
 		rs.Path.AddTo(rf)
 		rf.Draw()
 		rf.Clear()
+		rs.Path.Clear() // else it is part of the next path, and stroked with it
 		return
 	}
 
