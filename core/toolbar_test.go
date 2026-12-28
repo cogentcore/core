@@ -575,7 +575,7 @@ func TestToolbarOverflowLayouts(t *testing.T) {
 			defer b.AsyncUnlock()
 			end := row.Geom.ContentBBox.Min.X
 			row.ForWidgetChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-				tot := cwb.Geom.totalRect() // (the bounding box is clipped)
+				tot := cwb.Geom.TotalRect() // (the bounding box is clipped)
 				assert.GreaterOrEqual(t, tot.Min.X, end, "%s: after the last one", name)
 				end = tot.Max.X
 				if tb, ok := cw.(*Toolbar); ok {

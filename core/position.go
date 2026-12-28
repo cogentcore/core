@@ -87,7 +87,7 @@ func (wb *WidgetBase) containingBlock() *WidgetBase {
 
 // addOutOfFlowExtent adds the extent of the widget, after its SizeUp, to
 // that of the out of flow widgets of its containing block, if it is
-// absolute (see [layoutState.outOfFlowExtent]): from the top left of the
+// absolute (see [layout.State.OutOfFlowExtent]): from the top left of the
 // block to its far side, by its inset, or from the start for an inset that
 // is not set, as its static position is not known yet. As in CSS, the
 // absolute widgets of a box that scrolls extend the area that it scrolls,
@@ -108,7 +108,7 @@ func (wb *WidgetBase) addOutOfFlowExtent() {
 	in := wb.Styles.Inset.Dots()
 	set := wb.Styles.InsetSet()
 	sz := wb.Geom.Size.Actual.Total
-	ext := &fr.layout.outOfFlowExtent
+	ext := &fr.layout.OutOfFlowExtent
 	switch {
 	case set.Left:
 		ext.X = max(ext.X, in.Left+sz.X)

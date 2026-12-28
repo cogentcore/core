@@ -1988,10 +1988,10 @@ func (tf *TextField) SizeUp() {
 	sz.FitSizeMax(&sz.Actual.Content, rsz)
 	sz.SetTotalFromContent(&sz.Actual)
 	if wraps {
-		sz.setIntrinsicWidths(tf.minContentWidth()+icsz.X, sz.Actual.Content.X)
+		sz.SetIntrinsicWidths(tf.minContentWidth()+icsz.X, sz.Actual.Content.X)
 		// its Min is the width that it prefers to be at least, not one
 		// that it is never narrower than, which is that of its longest word
-		sz.minWidth = min(sz.minWidth, math32.Ceil(tf.minContentWidth()+icsz.X+sz.Space.X))
+		sz.MinWidth = min(sz.MinWidth, math32.Ceil(tf.minContentWidth()+icsz.X+sz.Space.X))
 	}
 	tf.lineHeight = tf.Styles.LineHeightDots()
 	if DebugSettings.LayoutTrace {
@@ -2033,11 +2033,11 @@ func (tf *TextField) minContentWidth() float32 {
 func (tf *TextField) SizeDown(iter int) bool {
 	sz := &tf.Geom.Size
 	prevContent := sz.Actual.Content
-	sz.setInitContentMin(tf.styleMinDots())
+	sz.SetInitContentMin(tf.styleMinDots())
 	if tf.Styles.Text.WhiteSpace.HasWordWrap() && sz.Alloc.Content.X < sz.Actual.Content.X {
 		// narrower than its Min when it is given less width, down to the
 		// width of its longest word, in which it wraps (as text does)
-		sz.Actual.Content.X = max(sz.Alloc.Content.X, sz.minWidth-sz.Space.X)
+		sz.Actual.Content.X = max(sz.Alloc.Content.X, sz.MinWidth-sz.Space.X)
 	}
 	pgrow, _ := tf.growToAllocSize(sz.Actual.Content, sz.Alloc.Content, sz.Max) // get before update
 	icsz := tf.iconsSize()

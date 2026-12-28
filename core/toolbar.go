@@ -8,6 +8,7 @@ import (
 	"image"
 
 	"cogentcore.org/core/colors"
+	"cogentcore.org/core/core/layout"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/math32"
@@ -141,7 +142,7 @@ func (tb *Toolbar) SizeFromChildren(iter int, pass LayoutPasses) math32.Vector2 
 // [Toolbar.SizeDownSetAllocs] changes it.
 type toolbarGrow struct {
 	ksz    *GeomSize
-	actual geomCT
+	actual layout.GeomCT
 }
 
 // SizeDownSetAllocs grows the items that grow from the size of the items
@@ -163,11 +164,11 @@ func (tb *Toolbar) SizeDownSetAllocs(iter int) {
 	var grows []toolbarGrow
 	tb.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
 		ksz := &cwb.Geom.Size
-		if cwb.Styles.Grow.Dim(ma) == 0 || ksz.Actual.Total.Dim(ma) <= ksz.preferred.Dim(ma) {
+		if cwb.Styles.Grow.Dim(ma) == 0 || ksz.Actual.Total.Dim(ma) <= ksz.Preferred.Dim(ma) {
 			return tree.Continue
 		}
 		grows = append(grows, toolbarGrow{ksz, ksz.Actual})
-		ksz.Actual.Total.SetDim(ma, ksz.preferred.Dim(ma))
+		ksz.Actual.Total.SetDim(ma, ksz.Preferred.Dim(ma))
 		ksz.SetContentFromTotal(&ksz.Actual)
 		return tree.Continue
 	})
@@ -252,7 +253,7 @@ func (tb *Toolbar) moveToOverflow() bool {
 		if cwb.Styles.Grow.Dim(ma) > 0 {
 			// one that grows takes only its size before growing, which is
 			// nothing for a [Stretch] with no minimum size
-			ksz = min(ksz, cwb.Geom.Size.preferred.Dim(ma))
+			ksz = min(ksz, cwb.Geom.Size.Preferred.Dim(ma))
 		}
 		szsum += ksz + gap
 		if szsum > avsz {

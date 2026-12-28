@@ -170,7 +170,7 @@ func (fr *Frame) applyPendingScroll() {
 func (fr *Frame) ScrollValues(d math32.Dims) (maxSize, visSize, visPct float32) {
 	sz := &fr.Geom.Size
 	// all of the content, including any that overflows children visibly
-	maxSize = max(sz.Internal.Dim(d), fr.layout.overflow.Dim(d))
+	maxSize = max(sz.Internal.Dim(d), fr.layout.Overflow.Dim(d))
 	visSize = sz.Alloc.Content.Dim(d)
 	visPct = visSize / maxSize
 	return
@@ -419,7 +419,7 @@ func (wb *WidgetBase) ScrollThisToTop() bool {
 	if fr == nil {
 		return false
 	}
-	box := wb.AsWidget().Geom.totalRect()
+	box := wb.AsWidget().Geom.TotalRect()
 	return fr.ScrollDimToStart(math32.Y, box.Min.Y)
 }
 
@@ -427,7 +427,7 @@ func (wb *WidgetBase) ScrollThisToTop() bool {
 // It returns whether scrolling was needed.
 func (fr *Frame) scrollToWidget(w Widget) bool {
 	// note: critical to NOT use BBox b/c it is zero for invisible items!
-	box := w.AsWidget().Geom.totalRect()
+	box := w.AsWidget().Geom.TotalRect()
 	if box.Size() == (image.Point{}) {
 		return false
 	}
@@ -501,7 +501,7 @@ func (fr *Frame) scrollToBoxDim(d math32.Dims, tmini, tmaxi int) bool {
 		return false
 	}
 	tmin, tmax := float32(tmini), float32(tmaxi)
-	cmin, cmax := fr.Geom.contentRangeDim(d)
+	cmin, cmax := fr.Geom.ContentRangeDim(d)
 	if tmin >= cmin && tmax <= cmax {
 		return false
 	}
@@ -555,7 +555,7 @@ func (fr *Frame) ScrollDimToStart(d math32.Dims, posi int) bool {
 		return false
 	}
 	pos := float32(posi)
-	cmin, _ := fr.Geom.contentRangeDim(d)
+	cmin, _ := fr.Geom.ContentRangeDim(d)
 	if pos == cmin {
 		return false
 	}
@@ -595,7 +595,7 @@ func (fr *Frame) ScrollDimToEnd(d math32.Dims, posi int) bool {
 		return false
 	}
 	pos := float32(posi)
-	_, cmax := fr.Geom.contentRangeDim(d)
+	_, cmax := fr.Geom.ContentRangeDim(d)
 	if pos == cmax {
 		return false
 	}
@@ -635,7 +635,7 @@ func (fr *Frame) ScrollDimToCenter(d math32.Dims, posi int) bool {
 		return false
 	}
 	pos := float32(posi)
-	cmin, cmax := fr.Geom.contentRangeDim(d)
+	cmin, cmax := fr.Geom.ContentRangeDim(d)
 	mid := 0.5 * (cmin + cmax)
 	if pos == mid {
 		return false

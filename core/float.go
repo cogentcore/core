@@ -5,6 +5,7 @@
 package core
 
 import (
+	"cogentcore.org/core/core/layout"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/units"
@@ -23,30 +24,6 @@ import (
 // isFloat returns whether the widget floats (see [styles.Style.Float]).
 func (wb *WidgetBase) isFloat() bool {
 	return wb.Styles.Float != styles.FloatNone && !wb.outOfFlow()
-}
-
-// floatPlace is the place of a child in a column with floats.
-type floatPlace struct {
-	// pos is the position of the child relative to the content of the column.
-	pos math32.Vector2
-
-	// width is the width allocated to the child.
-	width float32
-}
-
-// floatLayout is the layout of a column that has floats.
-type floatLayout struct {
-	// places has the place of each child, by its index.
-	places map[int]floatPlace
-
-	// size is the size of the content of the column,
-	// with the floats and the space that clearing them adds.
-	size math32.Vector2
-
-	// floatsWidth is the width that the floats take, on the left and the
-	// right side, which is the width of a column that only has floats
-	// (see [Frame.onlyFloats]).
-	floatsWidth float32
 }
 
 // hasFloats returns whether the frame is a column with floating children.
@@ -86,18 +63,18 @@ type floatRect struct {
 	x, y, w, h float32
 }
 
-// layoutFloats computes the [floatLayout] of the frame from the current
+// layoutFloats computes the [layout.FloatLayout] of the frame from the current
 // sizes of its children, sets the allocations of the children from it,
 // and returns whether any of them changed.
 func (fr *Frame) layoutFloats() bool {
 	if !fr.hasFloats() {
-		fr.layout.floats = nil
+		fr.layout.Floats = nil
 		return false
 	}
 	var floats []floatRect
 	width := fr.Geom.Size.Alloc.Content.X - fr.Geom.Size.InnerSpace.X
 	gap := fr.layout.Gap.Y
-	fl := &floatLayout{places: map[int]floatPlace{}}
+	fl := &layout.FloatLayout{Places: map[int]layout.FloatPlace{}}
 	// edges returns the edges of the space beside the floats at y.
 	edges := func(y float32) (left, right float32) {
 		left, right = 0, width
@@ -155,7 +132,7 @@ func (fr *Frame) layoutFloats() bool {
 				w = width
 				if mx := cwb.Styles.Max.X; mx.Unit == units.UnitPw && mx.Value > 0 {
 					w = min(w, width*mx.Value/100+ksz.Space.X-cwb.boxSizingSpace().X)
-				} else if mt := ksz.maxTotal().X; mt > 0 {
+				} else if mt := ksz.MaxTotal().X; mt > 0 {
 					w = min(w, mt)
 				}
 			} else if AsFrame(cw) != nil {
@@ -165,7 +142,7 @@ func (fr *Frame) layoutFloats() bool {
 				// a block of floats (as the breadcrumbs of the header of
 				// craigslist.org, a list of floats in a floating nav, which
 				// had no width, so its crumbs were each on a line).
-				w = min(max(w, ksz.prefWidth), width)
+				w = min(max(w, ksz.PrefWidth), width)
 			}
 			h := ksz.Actual.Total.Y
 			left := cwb.Styles.Float == styles.FloatLeft
@@ -222,8 +199,8 @@ func (fr *Frame) layoutFloats() bool {
 				ksz.Actual.Total.X = w
 				ksz.SetContentFromTotal(&ksz.Actual)
 			}
-			fl.places[i] = floatPlace{pos: math32.Vec2(x, fy), width: w}
-			fl.size.Y = max(fl.size.Y, fy+h)
+			fl.Places[i] = layout.FloatPlace{Pos: math32.Vec2(x, fy), Width: w}
+			fl.Size.Y = max(fl.Size.Y, fy+h)
 			if left { // the widths that the floats take on each side
 				maxLeft = max(maxLeft, x+w)
 			} else {
@@ -242,40 +219,40 @@ func (fr *Frame) layoutFloats() bool {
 			ksz.Alloc.Total.X = w
 			ksz.SetContentFromTotal(&ksz.Alloc)
 		}
-		fl.places[i] = floatPlace{pos: math32.Vec2(l, y), width: w}
+		fl.Places[i] = layout.FloatPlace{Pos: math32.Vec2(l, y), Width: w}
 		// only inline content (a text, or a row of inline content that
 		// wraps), not a block, which a float after it is below in CSS
 		_, isText := cw.(*Text)
 		inline := isText || cwb.Styles.Direction == styles.Row && cwb.Styles.Wrap
-		lastFlow, lastFlowY, lastFlowPref = inline, y, ksz.prefWidth
+		lastFlow, lastFlowY, lastFlowPref = inline, y, ksz.PrefWidth
 		y += ksz.Actual.Total.Y + gap
 		return tree.Continue
 	})
-	fl.size.Y = max(fl.size.Y, y-gap)
-	fl.size.X = width
-	fl.floatsWidth = maxLeft + maxRight
-	fr.layout.floats = fl
+	fl.Size.Y = max(fl.Size.Y, y-gap)
+	fl.Size.X = width
+	fl.FloatsWidth = maxLeft + maxRight
+	fr.layout.Floats = fl
 	return changed
 }
 
-// positionFloats positions the children of the frame from its [floatLayout],
+// positionFloats positions the children of the frame from its [layout.FloatLayout],
 // returning false if it has none.
 func (fr *Frame) positionFloats() bool {
-	fl := fr.layout.floats
+	fl := fr.layout.Floats
 	if fl == nil {
 		return false
 	}
 	sz := &fr.Geom.Size
 	var stPos math32.Vector2
-	stPos.Y = styles.AlignPos(fr.Styles.Justify.Content, fl.size.Y, sz.Actual.Content.Y)
+	stPos.Y = styles.AlignPos(fr.Styles.Justify.Content, fl.Size.Y, sz.Actual.Content.Y)
 	fr.forVisibleChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		pl, ok := fl.places[i]
+		pl, ok := fl.Places[i]
 		if !ok {
 			return tree.Continue
 		}
-		pos := stPos.Add(pl.pos)
+		pos := stPos.Add(pl.Pos)
 		ksz := &cwb.Geom.Size
-		pos.X += styles.AlignPos(styles.ItemAlign(fr.Styles.Align.Items, cwb.Styles.Align.Self), ksz.Actual.Total.X, pl.width)
+		pos.X += styles.AlignPos(styles.ItemAlign(fr.Styles.Align.Items, cwb.Styles.Align.Self), ksz.Actual.Total.X, pl.Width)
 		cwb.Geom.RelPos = pos
 		return tree.Continue
 	})

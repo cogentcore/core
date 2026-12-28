@@ -624,9 +624,9 @@ func (tx *Text) SizeUp() {
 	sz.FitSizeMax(&sz.Actual.Content, rsz)
 	sz.SetTotalFromContent(&sz.Actual)
 	if wraps {
-		sz.setIntrinsicWidths(tx.minContentWidth(), sz.Actual.Content.X)
+		sz.SetIntrinsicWidths(tx.minContentWidth(), sz.Actual.Content.X)
 	} else {
-		sz.minWidth, sz.prefWidth = sz.Actual.Total.X, sz.Actual.Total.X
+		sz.MinWidth, sz.PrefWidth = sz.Actual.Total.X, sz.Actual.Total.X
 	}
 	if DebugSettings.LayoutTrace {
 		fmt.Println(tx, "Text SizeUp:", rsz, "Actual:", sz.Actual.Content)
@@ -711,7 +711,7 @@ func (tx *Text) SizeDown(iter int) bool {
 		return false
 	}
 	tx.wrapWidth = asz.X
-	if pw := sz.prefWidth - sz.Space.X; asz.X < pw && pw-asz.X <= 1 {
+	if pw := sz.PrefWidth - sz.Space.X; asz.X < pw && pw-asz.X <= 1 {
 		// its preferred width (on one line) is rounded up, so it fits on
 		// one line in a width that is less than 1 dot narrower than that
 		// (as the menu items of pkg.go.dev, with an icon after the text)
@@ -720,7 +720,7 @@ func (tx *Text) SizeDown(iter int) bool {
 	rsz := tx.configTextAlloc(asz) // use allocation
 	prevContent := sz.Actual.Content
 	// start over so we don't reflect hysteresis of prior guess
-	sz.setInitContentMin(tx.styleMinDots())
+	sz.SetInitContentMin(tx.styleMinDots())
 	sz.FitSizeMax(&sz.Actual.Content, rsz)
 	sz.SetTotalFromContent(&sz.Actual)
 	chg := prevContent != sz.Actual.Content

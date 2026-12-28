@@ -1088,7 +1088,7 @@ func (wb *WidgetBase) overlapsPrevious() bool {
 	if p == nil {
 		return false
 	}
-	if fr := AsFrame(p.This); fr != nil && fr.layout.overlaps {
+	if fr := AsFrame(p.This); fr != nil && fr.layout.Overlaps {
 		return true
 	}
 	i := wb.IndexInParent()

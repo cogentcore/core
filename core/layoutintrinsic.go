@@ -14,8 +14,8 @@ import (
 )
 
 // This file has the intrinsic widths of the layout, as in CSS: the
-// min-content width ([GeomSize.minWidth]) and the max-content (preferred)
-// width ([GeomSize.prefWidth]) of each widget, computed in SizeUp. Widths
+// min-content width ([GeomSize.MinWidth]) and the max-content (preferred)
+// width ([GeomSize.PrefWidth]) of each widget, computed in SizeUp. Widths
 // are intrinsic and heights follow: a widget starts at its preferred width,
 // within the width allocated to it, is narrowed toward its minimum only
 // when there is too little width, and its height is that of its content
@@ -27,7 +27,7 @@ import (
 // the sum of the preferred widths, and a grid does each per column.
 func (fr *Frame) sizeUpIntrinsicFrame() {
 	minw, prefw := fr.childrenIntrinsicWidths()
-	fr.layout.minContent = minw
+	fr.layout.MinContent = minw
 	sz := &fr.Geom.Size
 	if fr.Styles.Overflow.X >= styles.OverflowAuto {
 		minw = 0 // its content scrolls
@@ -60,7 +60,7 @@ func (fr *Frame) sizeUpIntrinsicFrame() {
 		sz.Actual.Content.X = max(sz.Actual.Content.X, sz.Max.X)
 		sz.SetTotalFromContent(&sz.Actual)
 	}
-	sz.setIntrinsicWidths(minw, prefw)
+	sz.SetIntrinsicWidths(minw, prefw)
 }
 
 // childrenIntrinsicWidths returns the min-content and max-content widths
@@ -71,14 +71,14 @@ func (fr *Frame) childrenIntrinsicWidths() (minw, prefw float32) {
 	switch {
 	case s.Display == styles.Stacked:
 		if kwb := fr.StackTopWidget(); kwb != nil {
-			return kwb.Geom.Size.minWidth, kwb.Geom.Size.prefWidth
+			return kwb.Geom.Size.MinWidth, kwb.Geom.Size.PrefWidth
 		}
 		return 0, 0
 	case s.AutoColumns(): // one column at its narrowest
 		_, prefw = fr.gridIntrinsicWidths()
 		minw = s.ColumnMin.Dots
 		fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-			minw = max(minw, cwb.Geom.Size.minWidth)
+			minw = max(minw, cwb.Geom.Size.MinWidth)
 			return tree.Continue
 		})
 		return minw, prefw
@@ -94,14 +94,14 @@ func (fr *Frame) childrenIntrinsicWidths() (minw, prefw float32) {
 		ksz := &cwb.Geom.Size
 		switch {
 		case row && !s.Wrap:
-			minw += ksz.minWidth
-			prefw += ksz.prefWidth
+			minw += ksz.MinWidth
+			prefw += ksz.PrefWidth
 		case row: // wrapped: one item per line at its narrowest
-			minw = max(minw, ksz.minWidth)
-			prefw += ksz.prefWidth
+			minw = max(minw, ksz.MinWidth)
+			prefw += ksz.PrefWidth
 		default:
-			minw = max(minw, ksz.minWidth)
-			prefw = max(prefw, ksz.prefWidth)
+			minw = max(minw, ksz.MinWidth)
+			prefw = max(prefw, ksz.PrefWidth)
 		}
 		n++
 		return tree.Continue
@@ -112,9 +112,9 @@ func (fr *Frame) childrenIntrinsicWidths() (minw, prefw float32) {
 			minw += float32(n-1) * gap
 		}
 	}
-	if fl := fr.layout.floats; fl != nil {
-		minw = max(minw, fl.size.X)
-		prefw = max(prefw, fl.size.X)
+	if fl := fr.layout.Floats; fl != nil {
+		minw = max(minw, fl.Size.X)
+		prefw = max(prefw, fl.Size.X)
 	}
 	if fr.onlyFloats() {
 		// A column that only has floats is as wide as the widest one at
@@ -124,8 +124,8 @@ func (fr *Frame) childrenIntrinsicWidths() (minw, prefw float32) {
 		var fmin, fpref float32
 		fr.forVisibleChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
 			if cwb.isFloat() {
-				fmin = max(fmin, cwb.Geom.Size.minWidth)
-				fpref += cwb.Geom.Size.prefWidth
+				fmin = max(fmin, cwb.Geom.Size.MinWidth)
+				fpref += cwb.Geom.Size.PrefWidth
 			}
 			return tree.Continue
 		})
@@ -154,11 +154,11 @@ func (fr *Frame) gridIntrinsicWidths() (minw, prefw float32) {
 		}
 		ksz := &cwb.Geom.Size
 		if span := fr.colSpan(cwb); span > 1 {
-			spans = append(spans, columnSpan{c, span, ksz.minWidth, ksz.prefWidth})
+			spans = append(spans, columnSpan{c, span, ksz.MinWidth, ksz.PrefWidth})
 			return tree.Continue
 		}
-		mins[c] = max(mins[c], ksz.minWidth)
-		prefs[c] = max(prefs[c], ksz.prefWidth)
+		mins[c] = max(mins[c], ksz.MinWidth)
+		prefs[c] = max(prefs[c], ksz.PrefWidth)
 		return tree.Continue
 	})
 	widen := func(ws []float32, col, span int, w float32) {
@@ -197,14 +197,14 @@ func narrowTo(cwb *WidgetBase, alloc, width float32, block bool) float32 {
 		return alloc
 	}
 	if cwb.Styles.Min.X.IsContent() { // not narrowed: it overflows
-		return max(alloc, cwb.Geom.Size.minWidth)
+		return max(alloc, cwb.Geom.Size.MinWidth)
 	}
 	if block && cwb.HasChildren() {
 		if _, ok := cwb.This.(Layouter); ok {
 			return width
 		}
 	}
-	return max(width, min(alloc, cwb.Geom.Size.minWidth))
+	return max(width, min(alloc, cwb.Geom.Size.MinWidth))
 }
 
 // overflowWidth returns the width of the content of the frame that it
@@ -218,8 +218,8 @@ func (fr *Frame) overflowWidth(iter int, maxSize float32) float32 {
 	if iter > 0 || !fr.HasChildren() {
 		return maxSize
 	}
-	excess := max(fr.layout.overflow.X-fr.Geom.Size.Internal.X, 0)
-	return min(maxSize, fr.layout.minContent+excess)
+	excess := max(fr.layout.Overflow.X-fr.Geom.Size.Internal.X, 0)
+	return min(maxSize, fr.layout.MinContent+excess)
 }
 
 // contentGrower is a widget whose Max width is only the most that it grows
@@ -253,7 +253,7 @@ func (fr *Frame) growMaxWidth(cwb *WidgetBase) float32 {
 }
 
 // sizeOverflow sets the overflow size of the content of the frame
-// (layoutState.overflow), and its own extent ([GeomSize.extent]), from the
+// ([layout.State.Overflow]), and its own extent ([GeomSize.Extent]), from the
 // visible overflow of its children: the content that overflows a child
 // (which is beyond its Actual size, as for a frame with a Max narrower
 // than its content) is still shown, and the frame that scrolls around it
@@ -271,7 +271,7 @@ func (fr *Frame) sizeOverflow() {
 	room := fr.overflowRoom()
 	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
 		ksz := &cwb.Geom.Size
-		over := ksz.extent.Sub(ksz.Actual.Total)
+		over := ksz.Extent.Sub(ksz.Actual.Total)
 		if r := room(cwb); over.X > 0 || over.Y > 0 {
 			over = over.Sub(r)
 		}
@@ -281,23 +281,23 @@ func (fr *Frame) sizeOverflow() {
 	// the room of the children is in its actual content, which can be
 	// larger than the size of its content, as for a frame that scrolls
 	// taller than its content, which then scrolled short of an overflowing child
-	fr.layout.overflow = sz.Internal.Max(sz.Actual.Content).Add(excess)
+	fr.layout.Overflow = sz.Internal.Max(sz.Actual.Content).Add(excess)
 	// its absolute widgets overflow it (see [Frame.addOutOfFlowExtent])
-	fr.layout.overflow.SetMax(fr.layout.outOfFlowExtent)
-	sz.extent = sz.Actual.Total
+	fr.layout.Overflow.SetMax(fr.layout.OutOfFlowExtent)
+	sz.Extent = sz.Actual.Total
 	for d := math32.X; d <= math32.Y; d++ {
 		// Its own content only overflows it beyond a Max (otherwise its
 		// actual size fits its content), while that of its children
 		// overflows it in any case.
 		ov := sz.Actual.Content.Dim(d) + excess.Dim(d)
 		if sz.Max.Dim(d) > 0 {
-			ov = max(ov, fr.layout.overflow.Dim(d))
+			ov = max(ov, fr.layout.Overflow.Dim(d))
 		}
-		ov = max(ov, fr.layout.outOfFlowExtent.Dim(d)) // they overflow it in any case
+		ov = max(ov, fr.layout.OutOfFlowExtent.Dim(d)) // they overflow it in any case
 		if fr.Styles.Overflow.Dim(d) != styles.OverflowVisible {
 			continue
 		}
-		sz.extent.SetDim(d, max(sz.extent.Dim(d), ov+sz.Space.Dim(d)))
+		sz.Extent.SetDim(d, max(sz.Extent.Dim(d), ov+sz.Space.Dim(d)))
 	}
 }
 
@@ -344,7 +344,7 @@ func (fr *Frame) growWidths(widths []float32, width float32) []float32 {
 	maxw := make([]float32, n) // 0 for none
 	hasMax := make([]bool, n)
 	for c := range n {
-		grow[c] = li.cell(math32.X, c, 0).Grow.X
+		grow[c] = li.Cell(math32.X, c, 0).Grow.X
 		hasMax[c] = true
 	}
 	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
@@ -352,7 +352,7 @@ func (fr *Frame) growWidths(widths []float32, width float32) []float32 {
 		if c >= n || fr.colSpan(cwb) > 1 {
 			return tree.Continue
 		}
-		if mx := cwb.Geom.Size.maxTotal().X; mx > 0 && cwb.Geom.Size.Max.X > 0 {
+		if mx := cwb.Geom.Size.MaxTotal().X; mx > 0 && cwb.Geom.Size.Max.X > 0 {
 			maxw[c] = max(maxw[c], mx)
 		} else {
 			hasMax[c] = false

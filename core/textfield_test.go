@@ -437,7 +437,7 @@ func TestTextFieldWidths(t *testing.T) {
 				assert.Greater(t, tf.Geom.Size.Actual.Content.X, 1.5*tf.styleMinDots().X, "wider than its Min")
 				assert.LessOrEqual(t, lines(tf), float32(4.3), "a few lines")
 				// a window sized to it is not as wide as its text on one line
-				assert.Greater(t, tf.Geom.Size.prefWidth, float32(800))
+				assert.Greater(t, tf.Geom.Size.PrefWidth, float32(800))
 				m := units.Ch(contentSizingMeasure)
 				m.ToDots(&tf.Styles.UnitContext)
 				// (as wide as the measure, within which its text wraps, not as
@@ -565,7 +565,7 @@ func TestTextFieldScrollCursorIntoView(t *testing.T) {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
 		y := tf.charRenderPos(tf.cursorPos).Y - float32(b.Scene.SceneGeom.Pos.Y)
-		cmin, cmax := b.Geom.contentRangeDim(math32.Y)
+		cmin, cmax := b.Geom.ContentRangeDim(math32.Y)
 		return y >= cmin && y+tf.lineHeight <= cmax
 	}
 	b.AsyncLock()

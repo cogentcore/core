@@ -103,14 +103,14 @@ func TestSwipeTabsScroll(t *testing.T) {
 		wait()
 		assert.Equal(t, 0, currentTab(b, ts), "a short swipe does not change the tab")
 		b.AsyncLock()
-		assert.Zero(t, ts.getFrame().Geom.swipe.X, "the content is back in place")
+		assert.Zero(t, ts.getFrame().Geom.Swipe.X, "the content is back in place")
 		b.AsyncUnlock()
 
 		sendScrolls(src, pt, math32.Vec2(30, 1), 6)
 		wait()
 		assert.Equal(t, 1, currentTab(b, ts), "the next tab")
 		b.AsyncLock()
-		assert.Zero(t, ts.getFrame().Geom.swipe.X, "the content is back in place")
+		assert.Zero(t, ts.getFrame().Geom.Swipe.X, "the content is back in place")
 		b.AsyncUnlock()
 
 		sendScrolls(src, pt, math32.Vec2(-30, 0), 6)
@@ -158,7 +158,7 @@ func TestSwipeTabsSlide(t *testing.T) {
 		wait()
 		assert.Equal(t, 1, currentTab(b, ts), "the next tab")
 		b.AsyncLock()
-		assert.Zero(t, ts.getFrame().Geom.swipe.X, "the content is back in place")
+		assert.Zero(t, ts.getFrame().Geom.Swipe.X, "the content is back in place")
 		b.AsyncUnlock()
 
 		sendSlide(src, image.Pt(bb.Min.X+20, pt.Y), image.Pt(30, 0), 3)
@@ -226,7 +226,7 @@ func TestRefreshScroll(t *testing.T) {
 			offset := func() float32 {
 				b.AsyncLock()
 				defer b.AsyncUnlock()
-				return fr.Geom.swipe.Y
+				return fr.Geom.Swipe.Y
 			}
 
 			sendScrolls(src, pt, math32.Vec2(0, -5), 3)
@@ -277,7 +277,7 @@ func TestRefreshSlide(t *testing.T) {
 			wait()
 			assert.Equal(t, 1, count, "a pull refreshes it")
 			b.AsyncLock()
-			assert.Zero(t, fr.Geom.swipe.Y, "the content is back in place")
+			assert.Zero(t, fr.Geom.Swipe.Y, "the content is back in place")
 			b.AsyncUnlock()
 			if !tall {
 				return

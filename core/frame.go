@@ -10,6 +10,7 @@ import (
 	"unicode"
 
 	"cogentcore.org/core/base/labels"
+	"cogentcore.org/core/core/layout"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/keymap"
@@ -84,7 +85,7 @@ type Frame struct {
 	SizesAbsolute bool `set:"-" display:"-"`
 
 	// layout contains implementation state info for doing layout
-	layout layoutState
+	layout layout.State
 
 	// HasScroll is whether scrollbars exist for each dimension.
 	HasScroll [2]bool `edit:"-" copier:"-" json:"-" xml:"-" set:"-"`
