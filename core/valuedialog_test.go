@@ -20,6 +20,7 @@ import (
 // saved by the title of the dialog, so that the dialogs of the values
 // with that title open there after it, as in another run of the app (#1554).
 func TestValueDialogNewWindowSaved(t *testing.T) {
+	skipOnWeb(t, "there is one window")
 	title := fmt.Sprintf("Dialog test %d", time.Now().UnixNano())
 	ws := &theWindowGeometrySaver
 	_, ok := ws.dialogNewWindow(title)

@@ -25,7 +25,11 @@ func TestCopySelectionNoFocus(t *testing.T) {
 	focus := NewTextField(b).SetText("focused")
 	other := NewTextField(b).SetText("other field")
 	var meta key.Modifiers
-	meta.SetFlag(true, key.Control) // Copy in the keymap of the tests
+	copyMod := key.Control             // for Copy in the keymap of the tests
+	if key.SystemPlatform == "MacOS" { // as on the web in a Mac
+		copyMod = key.Meta
+	}
+	meta.SetFlag(true, copyMod)
 	copyKey := func() string {
 		src := b.Scene.RenderWindow().SystemWindow.Events()
 		src.Key(events.KeyDown, 'c', key.CodeC, meta)

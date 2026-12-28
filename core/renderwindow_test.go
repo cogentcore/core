@@ -23,6 +23,7 @@ func (cc *countComposer) Redraw()                        {}
 // was hidden does not draw to it, which is an error on Wayland, and that the
 // window is drawn again when it is shown.
 func TestRenderHidden(t *testing.T) {
+	skipOnWeb(t, "the window is the page, which cannot be hidden")
 	b := NewBody()
 	NewText(b).SetText("hidden")
 	RenderImage(b, func() {

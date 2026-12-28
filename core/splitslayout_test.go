@@ -17,6 +17,8 @@ import (
 // tempSplitsFile makes the splits be saved in a temporary file
 // for the test.
 func tempSplitsFile(t *testing.T) {
+	t.Helper()
+	skipOnWeb(t, "uses temporary directories of the operating system")
 	path := filepath.Join(t.TempDir(), "splits.json")
 	old := splitsFilePath
 	splitsFilePath = func() string { return path }

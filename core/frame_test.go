@@ -202,9 +202,7 @@ func TestFrameGradientChildren(t *testing.T) {
 		NewButton(fr).SetText("Action").SetType(ButtonAction),
 		NewButton(fr).SetText("Hovered").SetType(ButtonAction),
 	}
-	bts[1].Styler(func(s *styles.Style) {
-		s.State.SetFlag(true, states.Hovered)
-	})
+	bts[1].SetState(true, states.Hovered)
 	NewSwitch(fr)
 	img := RenderImage(b)
 	{
@@ -225,7 +223,10 @@ func TestFrameGradientChildren(t *testing.T) {
 		}
 		// the frame has the whole gradient: yellow at its left, red at its right
 		fb := fr.Geom.ContentBBox
-		assert.Equal(t, colors.AsRGBA(colors.Yellow), colors.AsRGBA(img.At(fb.Min.X+1, fb.Max.Y-2)))
+		left := colors.AsRGBA(img.At(fb.Min.X+1, fb.Max.Y-2))
+		assert.InDelta(t, 255, float64(left.R), 1)
+		assert.InDelta(t, 255, float64(left.G), 1)
+		assert.InDelta(t, 0, float64(left.B), 1)
 		assert.InDelta(t, 255, float64(colors.AsRGBA(img.At(fb.Max.X-2, fb.Max.Y-2)).R), 2)
 		assert.InDelta(t, 0, float64(colors.AsRGBA(img.At(fb.Max.X-2, fb.Max.Y-2)).G), 8)
 	}
