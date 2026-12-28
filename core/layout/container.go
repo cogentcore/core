@@ -5,6 +5,8 @@
 package layout
 
 import (
+	"fmt"
+
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
 )
@@ -16,6 +18,14 @@ type Item struct {
 
 	// Geom is the geometry of the item, which the layout sets.
 	Geom *GeomState
+
+	// Index is the index of the item among all of the children of the
+	// container, including those that are not items.
+	Index int
+
+	// HasChildren is whether the item has children of its own, and IsFrame
+	// whether it lays them out.
+	HasChildren, IsFrame bool
 
 	// GrowsFromContent is whether the Max width of the item is only the
 	// most that it grows to, not a width that it starts from when it
@@ -39,9 +49,42 @@ type Container struct {
 	// Items are the elements in the flow of the layout, in order.
 	Items []Item
 
+	// HasFloats is whether the container is a column with floating children,
+	// which are not in the flow of the layout.
+	HasFloats bool
+
+	// ContentSizing is whether the container is being sized to fit its
+	// content, whatever the size that it is allocated.
+	ContentSizing bool
+
 	// FrColumns is whether the columns of a grid whose columns all grow
 	// are sized as the fr tracks of CSS (see [Container.FrWidths]).
 	FrColumns bool
+
+	// FrLastRow is whether the extra height of an item that spans rows of a
+	// grid is in the last of them, not evenly in all of them.
+	FrLastRow bool
+
+	// TableSpans is whether the items of a grid span its columns and rows as
+	// the cells of an HTML table do: an item is placed in the first free
+	// column of its row, and the columns that it spans can overlap items
+	// that span rows from above; and the extra height of an item that spans
+	// rows goes to them in proportion to their heights, or to the last of
+	// them if they are all empty.
+	TableSpans bool
+
+	// Label is the name of the container for trace and error messages.
+	Label fmt.Stringer
+
+	// Trace is whether to print a trace of the layout, and TraceDetail
+	// whether to print the details of it.
+	Trace, TraceDetail bool
+}
+
+// OnlyFloats returns whether the container is a column with floating children
+// and no items in the flow of its layout.
+func (ct *Container) OnlyFloats() bool {
+	return ct.HasFloats && len(ct.Items) == 0
 }
 
 // ColSpan returns the number of the columns of a grid that the item spans,
@@ -51,6 +94,15 @@ func (ct *Container) ColSpan(it *Item) int {
 		return 1
 	}
 	return min(max(it.Style.ColSpan, 1), ct.Shape.X-it.Geom.Cell.X)
+}
+
+// RowSpan returns the number of the rows of a grid that the item spans,
+// which is 1 if the container is not a grid.
+func (ct *Container) RowSpan(it *Item) int {
+	if ct.Style.Display != styles.Grid {
+		return 1
+	}
+	return min(max(it.Style.RowSpan, 1), ct.Shape.Y-it.Geom.Cell.Y)
 }
 
 // BoxSizingSpace returns the size of the padding and border of an element

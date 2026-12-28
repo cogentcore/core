@@ -134,28 +134,6 @@ func (fr *Frame) childrenIntrinsicWidths() (minw, prefw float32) {
 	return minw, prefw
 }
 
-// narrowTo returns the given allocated width of the given child, narrowed
-// to the given width if that is less. In a column (block is true), a frame
-// with children is narrowed to the width, as a block is in CSS, so that its
-// content then overflows it, while other widgets are not narrowed below
-// their min-content width, which keeps the words of text whole (the shaper
-// would otherwise break them). The items of a wrapped row (block is false)
-// are not narrowed below their min-content width, as flex items in CSS.
-func narrowTo(cwb *WidgetBase, alloc, width float32, block bool) float32 {
-	if alloc <= width {
-		return alloc
-	}
-	if cwb.Styles.Min.X.IsContent() { // not narrowed: it overflows
-		return max(alloc, cwb.Geom.Size.MinWidth)
-	}
-	if block && cwb.HasChildren() {
-		if _, ok := cwb.This.(Layouter); ok {
-			return width
-		}
-	}
-	return max(width, min(alloc, cwb.Geom.Size.MinWidth))
-}
-
 // overflowWidth returns the width of the content of the frame that it
 // would overflow in, for deciding whether it needs to scroll in width:
 // in the first SizeDown iteration, the children still have their

@@ -231,8 +231,8 @@ func (ls *State) Cell(d math32.Dims, dIndex, odIndex int) *Cell {
 	return ls.Cells[dIndex].Cell(d, 0)
 }
 
-// WrapIndexToCoord returns the X,Y coordinates in Wrap case for given sequential idx
-func (ls *State) WrapIndexToCoord(idx int) image.Point {
+// wrapIndexToCoord returns the X,Y coordinates in Wrap case for given sequential idx
+func (ls *State) wrapIndexToCoord(idx int) image.Point {
 	y := 0
 	x := 0
 	sum := 0

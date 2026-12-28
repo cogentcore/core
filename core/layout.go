@@ -7,8 +7,6 @@ package core
 import (
 	"fmt"
 	"image"
-	"log/slog"
-	"slices"
 
 	"cogentcore.org/core/core/layout"
 	"cogentcore.org/core/math32"
@@ -113,16 +111,37 @@ type contentGrower interface {
 	growsFromContent() bool
 }
 
-// setLayoutItems sets the items of the layout container of the frame to its
-// children that are in the flow of its layout.
+// setLayoutItems sets the properties of the layout container of the frame,
+// and its items to the children of the frame that are in the flow of its
+// layout. It is called before each of the steps of the layout that use the
+// items, as the children can change between them.
 func (fr *Frame) setLayoutItems() {
 	li := &fr.layout
-	li.Style, li.Geom = &fr.Styles, &fr.Geom
-	li.FrColumns = fr.FrColumns
+	li.Style, li.Geom, li.Label = &fr.Styles, &fr.Geom, fr
+	li.FrColumns, li.FrLastRow, li.TableSpans = fr.FrColumns, fr.FrLastRow, fr.TableSpans
+	li.ContentSizing = fr.Scene != nil && fr.Scene.hasFlag(sceneContentSizing)
+	li.Trace, li.TraceDetail = DebugSettings.LayoutTrace, DebugSettings.LayoutTraceDetail
+	li.HasFloats = false
 	li.Items = li.Items[:0]
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
+	column := fr.Styles.Display == styles.Flex && fr.Styles.Direction == styles.Column && !fr.Styles.Wrap
+	fr.forVisibleChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
+		if cwb.outOfFlow() {
+			return tree.Continue
+		}
+		if cwb.isFloat() {
+			li.HasFloats = column
+			return tree.Continue
+		}
+		_, frame := cw.(Layouter)
 		cg, ok := cw.(contentGrower)
-		li.Items = append(li.Items, layout.Item{Style: &cwb.Styles, Geom: &cwb.Geom, GrowsFromContent: ok && cg.growsFromContent()})
+		li.Items = append(li.Items, layout.Item{
+			Style:            &cwb.Styles,
+			Geom:             &cwb.Geom,
+			Index:            i,
+			HasChildren:      cwb.HasChildren(),
+			IsFrame:          frame,
+			GrowsFromContent: ok && cg.growsFromContent(),
+		})
 		return tree.Continue
 	})
 	clear(li.Items[len(li.Items):cap(li.Items)]) // (not keeping deleted widgets)
@@ -534,114 +553,11 @@ func (fr *Frame) sizeUpChildren() {
 // setInitCells sets the initial default assignment of cell indexes
 // to each widget, based on layout type.
 func (fr *Frame) setInitCells() {
-	switch fr.Styles.Display {
-	case styles.Flex:
-		if fr.Styles.Wrap {
-			fr.setInitCellsWrap()
-		} else {
-			fr.setInitCellsFlex()
-		}
-	case styles.Stacked:
-		fr.setInitCellsStacked()
-	case styles.Grid:
-		fr.setInitCellsGrid()
-	default:
-		fr.setInitCellsStacked() // whatever
+	if fr.Styles.Display != styles.Flex && fr.Styles.Display != styles.Grid {
+		fr.UpdateStackedVisibility()
 	}
-	fr.layout.InitCells()
-	fr.setGapSizeFromCells()
-	// fmt.Println(ly, "SzUp Init", ly.Layout.Shape)
-}
-
-func (fr *Frame) setGapSizeFromCells() {
-	li := &fr.layout
-	li.Gap = fr.Styles.Gap.Dots().Floor()
-	// note: this is not accurate for flex
-	li.GapSize.X = max(float32(li.Shape.X-1)*li.Gap.X, 0)
-	li.GapSize.Y = max(float32(li.Shape.Y-1)*li.Gap.Y, 0)
-	fr.Geom.Size.InnerSpace = li.GapSize
-}
-
-func (fr *Frame) setInitCellsFlex() {
-	li := &fr.layout
-	li.MainAxis = math32.Dims(fr.Styles.Direction)
-	ca := li.MainAxis.Other()
-	li.Wraps = nil
-	idx := 0
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		math32.SetPointDim(&cwb.Geom.Cell, li.MainAxis, idx)
-		math32.SetPointDim(&cwb.Geom.Cell, ca, 0)
-		idx++
-		return tree.Continue
-	})
-	if idx == 0 {
-		if DebugSettings.LayoutTrace {
-			fmt.Println(fr, "no items:", idx)
-		}
-	}
-	math32.SetPointDim(&li.Shape, li.MainAxis, max(idx, 1)) // must be at least 1
-	math32.SetPointDim(&li.Shape, ca, 1)
-}
-
-func (fr *Frame) setInitCellsWrap() {
-	li := &fr.layout
-	li.MainAxis = math32.Dims(fr.Styles.Direction)
-	ni := 0
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		ni++
-		return tree.Continue
-	})
-	if ni == 0 {
-		li.Shape = image.Point{1, 1}
-		li.Wraps = nil
-		li.GapSize.SetZero()
-		fr.Geom.Size.InnerSpace.SetZero()
-		if DebugSettings.LayoutTrace {
-			fmt.Println(fr, "no items:", ni)
-		}
-		return
-	}
-	if fr.Styles.Shrink.X > 0 && li.MainAxis == math32.X {
-		// all on one line, its widest, which wraps in its allocation
-		li.Wraps = []int{ni}
-		fr.setWrapIndexes()
-		return
-	}
-	nm := max(int(math32.Sqrt(float32(ni))), 1)
-	nc := max(ni/nm, 1)
-	for nm*nc < ni {
-		nm++
-	}
-	li.Wraps = make([]int, nc)
-	sum := 0
-	for i := range li.Wraps {
-		n := min(ni-sum, nm)
-		li.Wraps[i] = n
-		sum += n
-	}
-	fr.setWrapIndexes()
-}
-
-// setWrapIndexes sets indexes for Wrap case
-func (fr *Frame) setWrapIndexes() {
-	li := &fr.layout
-	idx := 0
-	var maxc image.Point
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		ic := li.WrapIndexToCoord(idx)
-		cwb.Geom.Cell = ic
-		if ic.X > maxc.X {
-			maxc.X = ic.X
-		}
-		if ic.Y > maxc.Y {
-			maxc.Y = ic.Y
-		}
-		idx++
-		return tree.Continue
-	})
-	maxc.X++
-	maxc.Y++
-	li.Shape = maxc
+	fr.setLayoutItems()
+	fr.layout.PlaceItems(len(fr.Children))
 }
 
 // UpdateStackedVisibility updates the visibility for Stacked layouts
@@ -652,123 +568,6 @@ func (fr *Frame) UpdateStackedVisibility() {
 		cwb.Geom.Cell = image.Point{0, 0}
 		return tree.Continue
 	})
-}
-
-func (fr *Frame) setInitCellsStacked() {
-	fr.UpdateStackedVisibility()
-	fr.layout.Shape = image.Point{1, 1}
-}
-
-func (fr *Frame) setInitCellsGrid() {
-	n := len(fr.Children)
-	cols := fr.Styles.Columns
-	if cols == 0 && fr.Styles.AutoColumns() {
-		cols = fr.layout.AutoColumns
-		if cols == 0 {
-			cols = fr.autoColumnCount(fr.Geom.Size.Alloc.Content.X)
-		}
-	}
-	if cols == 0 {
-		cols = int(math32.Sqrt(float32(n)))
-	}
-	if cols == 0 {
-		fmt.Println(fr, "no cols:", cols)
-	}
-	cols = max(cols, 1)
-	ci := 0
-	ri := 0
-	fr.layout.Spans = false
-	fr.layout.RowSpans = false
-	fr.layout.Overlaps = false
-	// occupied has the cells occupied by cells that span rows from above,
-	// which the cells after them are placed after.
-	occupied := map[image.Point]bool{}
-	free := func(c, r, cs int) bool {
-		for x := c; x < c+cs; x++ {
-			if occupied[image.Point{x, r}] {
-				return false
-			}
-		}
-		return true
-	}
-	rows := 0
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		cs := min(max(cwb.Styles.ColSpan, 1), cols)
-		rs := max(cwb.Styles.RowSpan, 1)
-		if cs > 1 {
-			fr.layout.Spans = true
-		}
-		if rs > 1 {
-			fr.layout.RowSpans = true
-		}
-		if fr.TableSpans {
-			for occupied[image.Point{ci, ri}] {
-				ci++
-				if ci >= cols {
-					ci = 0
-					ri++
-				}
-			}
-			cs = min(cs, cols-ci)
-			if !free(ci, ri, cs) {
-				fr.layout.Overlaps = true
-			}
-		}
-		for !fr.TableSpans {
-			if ci > 0 && ci+cs > cols { // a spanning cell that does not fit starts a new row
-				ci = 0
-				ri++
-			}
-			if free(ci, ri, cs) {
-				break
-			}
-			ci++
-		}
-		cwb.Geom.Cell = image.Point{ci, ri}
-		for r := ri + 1; r < ri+rs; r++ {
-			for x := ci; x < ci+cs; x++ {
-				occupied[image.Point{x, r}] = true
-			}
-		}
-		rows = max(rows, ri+rs)
-		ci += cs
-		if ci >= cols {
-			ci = 0
-			ri++
-		}
-		return tree.Continue
-	})
-	fr.layout.Shape = image.Point{cols, max(rows, 1)}
-}
-
-// autoColumnCount returns the number of the columns of a grid whose number
-// of columns is automatic that fit in the given width (see
-// [styles.Style.ColumnMin]): at least 1, or 0 if the width is not known.
-func (fr *Frame) autoColumnCount(width float32) int {
-	if width <= 0 {
-		return 0
-	}
-	gap := math32.Floor(fr.Styles.Gap.X.Dots)
-	cmin := max(fr.Styles.ColumnMin.Dots, 1)
-	return max(int((width+gap+0.5)/(cmin+gap)), 1)
-}
-
-// sizeDownAutoColumns sets the number of columns of a grid whose number of
-// columns is automatic from its allocated width (see
-// [styles.Style.ColumnMin]), placing its elements again if it changes, as
-// the wrapping of a [styles.Style.Wrap] row, returning whether it did.
-func (fr *Frame) sizeDownAutoColumns(iter int) bool {
-	li := &fr.layout
-	cols := fr.autoColumnCount(fr.Geom.Size.Alloc.Content.X)
-	if cols == 0 || (cols == li.AutoColumns && li.Shape.X == cols) {
-		return false
-	}
-	li.AutoColumns = cols
-	fr.setInitCellsGrid()
-	li.InitCells()
-	fr.setGapSizeFromCells()
-	fr.sizeFromChildrenCells(iter, SizeDownPass)
-	return true
 }
 
 // colSpan returns the number of grid columns that the widget spans.
@@ -813,55 +612,11 @@ func (fr *Frame) fitRowSpan(rows []float32, height float32) {
 	}
 }
 
-// rowSpanAlloc returns the allocated height of a grid cell at the given
-// cell that spans the given number of rows: the total of the heights of
-// the rows and the gaps between them, with the given extra height that
-// the rows grow into, in proportion to their grow factors.
-func (fr *Frame) rowSpanAlloc(cidx image.Point, span int, extra float32) float32 {
-	li := &fr.layout
-	gsum := float32(0)
-	for r := range li.Shape.Y {
-		gsum += li.Cell(math32.Y, r, cidx.X).Grow.Y
-	}
-	sum := li.Gap.Y * float32(span-1)
-	for r := range span {
-		cd := li.Cell(math32.Y, cidx.Y+r, cidx.X)
-		sum += cd.Size.Y
-		if gsum > 0 && extra > 0 {
-			sum += math32.Round(extra * cd.Grow.Y / gsum)
-		}
-	}
-	return sum
-}
-
-// fitRounding sets the given size of the content of the frame to its Max,
-// in each dimension, where it is larger by no more than 1 dot per cell:
-// that is from the rounding up of the sizes of the cells, each to whole
-// dots, as for columns that are each a width in mm that add up to the
-// width of their table (as the tables of the emails of SAP, which
-// scrolled by a few dots, in a box as wide as them).
-func (fr *Frame) fitRounding(ksz *math32.Vector2) {
-	sz := &fr.Geom.Size
-	for d := math32.X; d <= math32.Y; d++ {
-		mx := sz.Max.Dim(d)
-		if mx <= 0 {
-			continue
-		}
-		n := float32(fr.layout.Shape.X)
-		if d == math32.Y {
-			n = float32(fr.layout.Shape.Y)
-		}
-		if ex := ksz.Dim(d) - mx; ex > 0 && n > 1 && ex <= n {
-			ksz.SetDim(d, mx)
-		}
-	}
-}
-
 // sizeFromChildrenFit gathers Actual size from kids, and calls LaySetContentFitOverflow
 // to update Actual and Internal size based on this.
 func (fr *Frame) sizeFromChildrenFit(iter int, pass LayoutPasses) {
 	ksz := fr.This.(Layouter).SizeFromChildren(iter, pass)
-	fr.fitRounding(&ksz)
+	fr.layout.FitRounding(&ksz)
 	if fr.SizesAbsolute {
 		for d := math32.X; d <= math32.Y; d++ {
 			if fr.Styles.Overflow.Dim(d) < styles.OverflowAuto { // (scrolls to them otherwise)
@@ -886,168 +641,8 @@ func (fr *Frame) SizeFromChildren(iter int, pass LayoutPasses) math32.Vector2 {
 	if fr.Styles.Display == styles.Stacked {
 		ksz = fr.sizeFromChildrenStacked()
 	} else {
-		ksz = fr.sizeFromChildrenCells(iter, pass)
-	}
-	return ksz
-}
-
-// The types for the steps of the layout are not declared in the functions that
-// use them, because goscript makes the class of such a type again on each call,
-// which makes the layout slower on the web.
-
-// cellSpan is a child that spans several columns or rows of a grid,
-// for [Frame.sizeFromChildrenCells].
-type cellSpan struct {
-	cell image.Point
-
-	// span is the number of columns or rows.
-	span int
-
-	// size and grow are those along the dimension that it spans.
-	size, grow float32
-}
-
-// sizeFromChildrenCells for Flex, Grid
-func (fr *Frame) sizeFromChildrenCells(iter int, pass LayoutPasses) math32.Vector2 {
-	// r   0   1   col X = max(X over rows), Y = sum(Y over rows)
-	//   +--+--+
-	// 0 |  |  |   row X = sum(X over cols), Y = max(Y over cols)
-	//   +--+--+
-	// 1 |  |  |
-	//   +--+--+
-	li := &fr.layout
-	li.InitCells()
-	var spans, rowSpans []cellSpan
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		cidx := cwb.Geom.Cell
-		sz := cwb.Geom.Size.Actual.Total
-		grw := cwb.Styles.Grow
-		span := fr.colSpan(cwb)
-		rspan := fr.rowSpan(cwb)
-		if pass == SizeFinalPass {
-			// the cell is the allocation of the child, unless its content
-			// overflows it (as a frame narrowed below its minimum), which
-			// then counts for the frame to scroll
-			if grw.X == 0 && !cwb.Styles.GrowWrap {
-				sz.X = max(sz.X, cwb.Geom.Size.Alloc.Total.X)
-			}
-			if grw.Y == 0 {
-				sz.Y = max(sz.Y, cwb.Geom.Size.Alloc.Total.Y)
-			}
-		}
-		if pass <= SizeDownPass && iter == 0 && cwb.Styles.GrowWrap {
-			grw.Set(1, 0)
-		}
-		if DebugSettings.LayoutTraceDetail {
-			fmt.Println("SzUp i:", i, cwb, "cidx:", cidx, "sz:", sz, "grw:", grw)
-		}
-		for ma := math32.X; ma <= math32.Y; ma++ { // main axis = X then Y
-			ca := ma.Other()                // cross axis = Y then X
-			mi := math32.PointDim(cidx, ma) // X, Y
-			ci := math32.PointDim(cidx, ca) // Y, X
-
-			md := li.Cell(ma, mi, ci) // X, Y
-			cd := li.Cell(ca, ci, mi) // Y, X
-			if md == nil || cd == nil {
-				continue
-			}
-			msz := sz.Dim(ma) // main axis size dim: X, Y
-			mx := md.Size.Dim(ma)
-			if ma == math32.X && span > 1 { // sized below, over its columns
-				spans = append(spans, cellSpan{cidx, span, msz, grw.X})
-			} else if ma == math32.Y && rspan > 1 { // sized below, over its rows
-				rowSpans = append(rowSpans, cellSpan{cidx, rspan, msz, grw.Y})
-			} else {
-				mx = max(mx, msz) // Col, max widths of all elements; Row, max heights of all elements
-			}
-			md.Size.SetDim(ma, mx)
-			sm := cd.Size.Dim(ma)
-			sm += msz
-			cd.Size.SetDim(ma, sm) // Row, sum widths of all elements; Col, sum heights of all elements
-			gsz := grw.Dim(ma)
-			if ma != math32.X || span == 1 { // (the grow of spans is below)
-				md.Grow.SetDim(ma, max(md.Grow.Dim(ma), gsz))
-			}
-			sm = cd.Grow.Dim(ma)
-			sm += gsz
-			cd.Grow.SetDim(ma, sm)
-		}
-		return tree.Continue
-	})
-	// A growing cell that spans columns of which none grow makes them
-	// all grow (as the columns of a grid of 1fr that cells span), not
-	// only the first, but not columns that do not grow when others of
-	// them do: the grow of a span goes to the flexible columns, as in
-	// CSS (the empty auto columns of the page headers of github.com
-	// beside a title in minmax(0, 1fr), which were as wide as it).
-	growing := func(sp cellSpan) int {
-		n := 0
-		for c := range sp.span {
-			if li.Cell(math32.X, sp.cell.X+c, sp.cell.Y).Grow.X > 0 {
-				n++
-			}
-		}
-		return n
-	}
-	for _, sp := range spans {
-		if sp.grow > 0 && growing(sp) == 0 {
-			for c := range sp.span {
-				li.Cell(math32.X, sp.cell.X+c, sp.cell.Y).Grow.X = sp.grow
-			}
-		}
-	}
-	// The columns that a cell spans are widened to fit it: those of
-	// them that grow, or all of them evenly when none do.
-	for _, sp := range spans {
-		sum := li.Gap.X * float32(sp.span-1)
-		for c := range sp.span {
-			sum += li.Cell(math32.X, sp.cell.X+c, sp.cell.Y).Size.X
-		}
-		if extra := sp.size - sum; extra > 0 {
-			n := growing(sp)
-			for c := range sp.span {
-				cd := li.Cell(math32.X, sp.cell.X+c, sp.cell.Y)
-				if n == 0 {
-					cd.Size.X += extra / float32(sp.span)
-				} else if cd.Grow.X > 0 {
-					cd.Size.X += extra / float32(n)
-				}
-			}
-		}
-	}
-	// The rows that a cell spans are heightened to fit it.
-	for _, sp := range rowSpans {
-		hts := make([]float32, sp.span)
-		for r := range hts {
-			hts[r] = li.Cell(math32.Y, sp.cell.Y+r, sp.cell.X).Size.Y
-		}
-		fr.fitRowSpan(hts, sp.size)
-		for r, h := range hts {
-			li.Cell(math32.Y, sp.cell.Y+r, sp.cell.X).Size.Y = h
-		}
-	}
-	if DebugSettings.LayoutTraceDetail {
-		fmt.Println(fr, "SizeFromChildren")
-		fmt.Println(li.String())
-	}
-	ksz := li.CellsSize()
-	if fl := li.Floats; fl != nil { // the column is as tall as its floats
-		ksz.Y = max(ksz.Y, fl.Size.Y-li.GapSize.Y)
-		if fr.onlyFloats() { // and as wide, when it only has floats
-			ksz.X = max(ksz.X, fl.FloatsWidth)
-		}
-	}
-	sizing := fr.Scene != nil && fr.Scene.hasFlag(sceneContentSizing)
-	if pass > SizeUpPass && li.Wraps != nil && li.MainAxis == math32.X && !sizing {
-		// The lines of a wrapped row whose items are wider than it only by
-		// the rounding of their sizes to whole dots, which sizeDownWrap
-		// allows, fit it (as their exact sizes do), so that it does not
-		// overflow by those dots (except when the scene is sized to fit
-		// its content, which it is then as wide as).
-		fit := fr.Geom.Size.Alloc.Content.X
-		if over := ksz.X - fit; over > 0 && over <= float32(slices.Max(li.Wraps)) {
-			ksz.X = fit
-		}
+		fr.setLayoutItems()
+		ksz = fr.layout.SizeCells(iter, pass)
 	}
 	return ksz
 }
@@ -1208,13 +803,15 @@ func (fr *Frame) sizeDownFrame(iter int) bool {
 	chg := fr.This.(Layouter).ManageOverflow(iter, true) // this must go first.
 	wrapped := false
 	if iter <= 1 && fr.Styles.IsFlexWrap() {
-		wrapped = fr.sizeDownWrap(iter) // first recompute wrap
+		fr.setLayoutItems()
+		wrapped = fr.layout.WrapItems(iter) // first recompute wrap
 		if iter == 0 {
 			wrapped = true // always update
 		}
 	}
 	if iter <= 1 && fr.Styles.AutoColumns() {
-		wrapped = fr.sizeDownAutoColumns(iter) || iter == 0
+		fr.setLayoutItems()
+		wrapped = fr.layout.FitColumns(iter) || iter == 0
 	}
 	fr.This.(Layouter).SizeDownSetAllocs(iter)
 	fr.sizeDownOutOfFlow()
@@ -1238,6 +835,7 @@ func (fr *Frame) SizeDownSetAllocs(iter int) {
 	sz := &fr.Geom.Size
 	extra := sz.Alloc.Content.Sub(sz.Internal) // note: critical to use internal to be accurate
 	// Children that grow only grow within the space of the frame.
+	fr.setLayoutItems()
 	fr.layout.GrowExtra = fr.childSpace().Sub(sz.Internal)
 	if extra.X > 0 || extra.Y > 0 {
 		if DebugSettings.LayoutTrace {
@@ -1245,9 +843,9 @@ func (fr *Frame) SizeDownSetAllocs(iter int) {
 		}
 		fr.sizeDownGrow(iter, extra)
 	} else {
-		fr.sizeDownAllocActual(iter) // set allocations as is
+		fr.sizeDownAllocActual() // set allocations as is
 	}
-	fr.shrinkColumnHeights()
+	fr.layout.ShrinkColumnHeights()
 }
 
 // childSpace returns the content size that the frame allocates to its
@@ -1339,8 +937,7 @@ func (fr *Frame) ManageOverflow(iter int, updateSize bool) bool {
 }
 
 // sizeDownGrow grows the element sizes based on total extra and Grow
-func (fr *Frame) sizeDownGrow(iter int, extra math32.Vector2) bool {
-	redo := false
+func (fr *Frame) sizeDownGrow(iter int, extra math32.Vector2) {
 	// The Max of a child relative to the size of this frame (a percentage
 	// or a calc of one), which its SizeUp could not know, is of the size
 	// allocated to this frame before its children grow, so that the width
@@ -1354,464 +951,41 @@ func (fr *Frame) sizeDownGrow(iter int, extra math32.Vector2) bool {
 		return tree.Continue
 	})
 	if fr.Styles.Display == styles.Stacked {
-		redo = fr.sizeDownGrowStacked(iter, extra)
+		fr.sizeDownGrowStacked()
 	} else {
-		redo = fr.sizeDownGrowCells(iter, extra)
+		fr.layout.GrowItems(iter, extra)
 	}
-	return redo
-}
-
-// wrapLines returns, for a row that wraps (of [Frame.layout] Wraps, with
-// X as its main axis), the width that the widgets of each of its lines
-// use (without the gaps between them) and the sum of their grow in X, by
-// line, or nils if it does not wrap.
-func (fr *Frame) wrapLines() (used, grow []float32) {
-	li := &fr.layout
-	if li.Wraps == nil || li.MainAxis != math32.X {
-		return nil, nil
-	}
-	n := len(li.Wraps)
-	used, grow = make([]float32, n), make([]float32, n)
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		if r := cwb.Geom.Cell.Y; r >= 0 && r < n {
-			used[r] += cwb.Geom.Size.Actual.Total.X
-			grow[r] += cwb.Styles.Grow.X
-		}
-		return tree.Continue
-	})
-	return used, grow
-}
-
-func (fr *Frame) sizeDownGrowCells(iter int, extra math32.Vector2) bool {
-	redo := false
-	sz := &fr.Geom.Size
-	alloc := sz.Alloc.Content.Sub(sz.InnerSpace) // inner is fixed
-	// todo: use max growth values instead of individual ones to ensure consistency!
-	li := &fr.layout
-	if len(li.Cells) == 0 {
-		slog.Error("unexpected error: layout has not been initialized", "layout", fr.String())
-		return false
-	}
-	var maxExtra, exn math32.Vector2
-	colWidth, colBlock := fr.columnWidth()
-	// columns that shrink are narrowed to fit, or widened back to their
-	// widths from SizeUp after they were narrower
-	fr.setLayoutItems()
-	widths, shrunk := li.ShrinkWidths()
-	if fw := li.FrWidths(alloc.X); fw != nil { // (as fr tracks)
-		widths, shrunk = fw, true
-	}
-	// When the columns fit at the widths of ShrinkWidths (widened back to
-	// their preferred widths), those are their base widths, and the columns
-	// that grow share the width that is left, not the extra width from
-	// their earlier (narrower) sizes, which would make them overflow.
-	if widths != nil && !shrunk {
-		widths = li.GrowWidths(widths, alloc.X)
-	}
-	lineUsed, lineGrow := fr.wrapLines()
-	// the width that the widgets of each line of a wrapped row could not
-	// take, and their grow, which the others of the same line get, not
-	// those of other lines, which have their own widths
-	lineExtra, lineExn := make([]float32, len(lineUsed)), make([]float32, len(lineUsed))
-	for exitr := range 2 {
-		fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-			cidx := cwb.Geom.Cell
-			ksz := &cwb.Geom.Size
-			grw := cwb.Styles.Grow
-			if iter == 0 && cwb.Styles.GrowWrap {
-				grw.Set(1, 0)
-			}
-			// if DebugSettings.LayoutTrace {
-			// 	fmt.Println("szdn i:", i, kwb, "cidx:", cidx, "sz:", sz, "grw:", grw)
-			// }
-			for ma := math32.X; ma <= math32.Y; ma++ { // main axis = X then Y
-				gr := grw.Dim(ma)
-				ca := ma.Other()     // cross axis = Y then X
-				exd := extra.Dim(ma) // row.X = extra width for cols; col.Y = extra height for rows in this col
-				if cwb.Styles.Grow.Dim(ma) > 0 {
-					exd = min(exd, li.GrowExtra.Dim(ma))
-				}
-				if exd < 0 {
-					exd = 0
-				}
-				mi := math32.PointDim(cidx, ma) // X, Y
-				ci := math32.PointDim(cidx, ca) // Y, X
-				md := li.Cell(ma, mi, ci)       // X, Y
-				cd := li.Cell(ca, ci, mi)       // Y, X
-				if md == nil || cd == nil {
-					continue
-				}
-				mx := md.Size.Dim(ma)
-				asz := mx
-				gsum := cd.Grow.Dim(ma)
-				wrapLine := lineUsed != nil && ma == math32.X && ci < len(lineUsed)
-				if wrapLine {
-					// a line of a wrapped row grows into the width that is
-					// left in it (not by the widest widgets in its column
-					// across the lines, as the first of two items of width
-					// 100% on lines of their own, which did not grow)
-					mx = ksz.Actual.Total.X
-					asz = mx
-					exd = max(alloc.X-lineUsed[ci], 0)
-					gsum = lineGrow[ci]
-				}
-				if (li.Spans || fr.Styles.Display == styles.Grid) && ma == math32.X {
-					// the columns of a grid grow consistently in every row,
-					// by the grow of the column, also with spanning cells
-					// (and in a last row that is not full, whose cells took
-					// all of the width of the row)
-					gr = md.Grow.X
-					gsum = 0
-					for c := range li.Shape.X {
-						gsum += li.Cell(math32.X, c, ci).Grow.X
-					}
-				}
-				ksz.Slot.SetDim(ma, 0)
-				if gsum > 0 && exd > 0 {
-					if gr > gsum {
-						fmt.Println(fr, "SizeDownGrowCells error: grow > grow sum:", gr, gsum)
-						gr = gsum
-					}
-					redo = true
-					share := mx + exd*(gr/gsum)
-					asz = math32.Round(share)
-					oasz := asz
-					styles.SetClampMax(&asz, ksz.MaxTotal().Dim(ma))
-					if asz < oasz { // didn't consume its full amount
-						ksz.Slot.SetDim(ma, oasz)
-						if exitr == 0 { // (of its share as it is, not rounded)
-							if wrapLine {
-								lineExtra[ci] += share - asz
-								lineExn[ci] += gr
-							} else {
-								maxExtra.SetDim(ma, maxExtra.Dim(ma)+(share-asz))
-								exn.SetDim(ma, exn.Dim(ma)+gr)
-							}
-						}
-					} else {
-						if exitr == 1 { // get more!
-							more, nsum := maxExtra.Dim(ma), gsum-exn.Dim(ma)
-							if wrapLine {
-								more, nsum = lineExtra[ci], gsum-lineExn[ci]
-							}
-							if nsum > 0 {
-								// (rounded with its share, rather than each
-								// rounded up, which overflowed by a pixel)
-								asz = math32.Round(share + more*(gr/nsum))
-							}
-						}
-					}
-					if asz > math32.Ceil(alloc.Dim(ma))+1 { // bug!
-						if DebugSettings.LayoutTrace {
-							fmt.Println(fr, "SizeDownGrowCells error: sub alloc > total to alloc:", asz, alloc.Dim(ma))
-							fmt.Println("ma:", ma, "mi:", mi, "ci:", ci, "mx:", mx, "gsum:", gsum, "gr:", gr, "ex:", exd, "par act:", sz.Actual.Content.Dim(ma))
-							fmt.Println(fr.layout.String())
-							fmt.Println(fr.layout.CellsSize())
-						}
-					}
-				}
-				if span := fr.colSpan(cwb); ma == math32.X && span > 1 {
-					asz = fr.spanAlloc(cidx, span, exd)
-				}
-				if span := fr.rowSpan(cwb); ma == math32.Y && span > 1 {
-					asz = fr.rowSpanAlloc(cidx, span, exd)
-				}
-				if ma == math32.X && widths != nil {
-					// from the widths of ShrinkWidths, which those that grow
-					// grow from into the width that is left (see above)
-					asz = li.SpanWidth(widths, cidx.X, fr.colSpan(cwb))
-				}
-				if ma == math32.X && colWidth > 0 {
-					// as wide as it can be (see sizeDownAllocActualCells)
-					asz = max(asz, ksz.Preferred.X)
-					asz = narrowTo(cwb, asz, colWidth, colBlock)
-				}
-				if DebugSettings.LayoutTraceDetail {
-					fmt.Println(cwb, ma, "alloc:", asz, "was act:", sz.Actual.Total.Dim(ma), "mx:", mx, "gsum:", gsum, "gr:", gr, "ex:", exd)
-				}
-				ksz.Alloc.Total.SetDim(ma, asz)
-			}
-			ksz.SetContentFromTotal(&ksz.Alloc)
-			return tree.Continue
-		})
-		if exn.X == 0 && exn.Y == 0 && !slices.ContainsFunc(lineExn, func(n float32) bool { return n > 0 }) {
-			break
-		}
-	}
-	return redo
-}
-
-// spanAlloc returns the allocated width of a grid cell at the given cell
-// that spans the given number of columns, given the extra width that the
-// columns grow into: the total of the widths of the columns and the gaps
-// between them.
-func (fr *Frame) spanAlloc(cidx image.Point, span int, extra float32) float32 {
-	li := &fr.layout
-	gsum := float32(0)
-	for c := range li.Shape.X {
-		gsum += li.Cell(math32.X, c, cidx.Y).Grow.X
-	}
-	sum := li.Gap.X * float32(span-1)
-	for c := range span {
-		cd := li.Cell(math32.X, cidx.X+c, cidx.Y)
-		sum += cd.Size.X
-		if gsum > 0 && extra > 0 {
-			sum += math32.Round(extra * cd.Grow.X / gsum)
-		}
-	}
-	return sum
-}
-
-// columnWidth returns the width of the content of the frame if it is a
-// column (block is true) or a wrapped row, within which each of its
-// children is allocated at most that width (see [narrowTo]), so that its
-// content (such as text) can wrap in it, or -1 otherwise.
-func (fr *Frame) columnWidth() (width float32, block bool) {
-	s := &fr.Styles
-	if s.Display != styles.Flex {
-		return -1, false
-	}
-	if s.Direction == styles.Column && !s.Wrap {
-		return fr.Geom.Size.Alloc.Content.X - fr.Geom.Size.InnerSpace.X, true
-	}
-	if s.Direction == styles.Row && s.Wrap {
-		return fr.Geom.Size.Alloc.Content.X, false
-	}
-	return -1, false
-}
-
-func (fr *Frame) sizeDownWrap(iter int) bool {
-	wrapped := false
-	li := &fr.layout
-	sz := &fr.Geom.Size
-	d := li.MainAxis
-	alloc := sz.Alloc.Content
-	gap := li.Gap.Dim(d)
-	fit := alloc.Dim(d)
-	if DebugSettings.LayoutTrace {
-		fmt.Println(fr, "SizeDownWrap fitting into:", d, fit)
-	}
-	first := true
-	var sum float32
-	var n int
-	var wraps []int
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		ksz := cwb.Geom.Size.Actual.Total
-		if d == math32.X && cwb.HasChildren() {
-			// A frame in a wrapped row is as wide as it can be in it
-			// (see sizeDownAllocActualCells): its preferred width, within
-			// the row, which its line needs room for, as for the
-			// hypothetical main size of a flex item in CSS.
-			ksz.X = max(ksz.X, min(cwb.Geom.Size.Preferred.X, fit))
-		}
-		if fb := cwb.Styles.Basis.X.Dots; d == math32.X && fb > 0 {
-			// its basis, down to its min-content width (see [styles.Style.Basis]),
-			// which is of its border box for box-sizing: border-box
-			fb = max(fb-cwb.boxSizingSpace().X, 0)
-			ksz.X = min(max(fb+cwb.Geom.Size.Space.X, cwb.Geom.Size.MinWidth), fit)
-		}
-		if first {
-			n = 1
-			sum = ksz.Dim(d) + gap
-			first = false
-			return tree.Continue
-		}
-		// The sizes of the items are each rounded up to whole dots, so
-		// items whose exact sizes fit together (as widths in CSS that add
-		// up to that of their container) can be up to a dot each over it.
-		if sum+ksz.Dim(d) > fit+float32(n+1) { // sum has the gap before it
-			if DebugSettings.LayoutTraceDetail {
-				fmt.Println(fr, "wrapped:", i, sum, ksz.Dim(d), fit)
-			}
-			wraps = append(wraps, n)
-			sum = ksz.Dim(d) + gap
-			n = 1 // this guy is on next line
-		} else {
-			sum += ksz.Dim(d) + gap
-			n++
-		}
-		return tree.Continue
-	})
-	if n > 0 {
-		wraps = append(wraps, n)
-	}
-	wrapped = false
-	if len(wraps) != len(li.Wraps) {
-		wrapped = true
-	} else {
-		for i := range wraps {
-			if wraps[i] != li.Wraps[i] {
-				wrapped = true
-				break
-			}
-		}
-	}
-	if !wrapped {
-		return false
-	}
-	if DebugSettings.LayoutTrace {
-		fmt.Println(fr, "wrapped:", wraps)
-	}
-	li.Wraps = wraps
-	fr.setWrapIndexes()
-	li.InitCells()
-	fr.setGapSizeFromCells()
-	fr.sizeFromChildrenCells(iter, SizeDownPass)
-	return wrapped
-}
-
-func (fr *Frame) sizeDownGrowStacked(_ int, _ math32.Vector2) bool {
-	// stack just gets everything from us
-	chg := false
-	asz := fr.Geom.Size.Alloc.Content
-	// todo: could actually use the grow factors to decide if growing here?
-	if fr.LayoutStackTopOnly {
-		kwb := fr.StackTopWidget()
-		if kwb != nil {
-			ksz := &kwb.Geom.Size
-			if ksz.Alloc.Total != asz {
-				chg = true
-			}
-			ksz.Alloc.Total = asz
-			ksz.SetContentFromTotal(&ksz.Alloc)
-		}
-		return chg
-	}
-	// note: allocate everyone in case they are flipped to top
-	// need a new layout if size is actually different
-	fr.ForWidgetChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		ksz := &cwb.Geom.Size
-		if ksz.Alloc.Total != asz {
-			chg = true
-		}
-		ksz.Alloc.Total = asz
-		ksz.SetContentFromTotal(&ksz.Alloc)
-		return tree.Continue
-	})
-	return chg
 }
 
 // sizeDownAllocActual sets Alloc to Actual for no-extra case.
-func (fr *Frame) sizeDownAllocActual(iter int) {
+func (fr *Frame) sizeDownAllocActual() {
 	if fr.Styles.Display == styles.Stacked {
-		fr.sizeDownAllocActualStacked(iter)
+		fr.sizeDownAllocActualStacked()
 		return
 	}
 	// todo: wrap needs special case
-	fr.sizeDownAllocActualCells(iter)
+	fr.layout.AllocActual()
 }
 
-// sizeDownAllocActualCells sets Alloc to Actual for no-extra case.
-// Note however that due to max sizing for row / column,
-// this size can actually be different than original actual.
-func (fr *Frame) sizeDownAllocActualCells(_ int) {
-	// In a column that is narrower than its content, the children get at
-	// most its width (but not less than their minimum), so that text can
-	// wrap in it.
-	colWidth, colBlock := fr.columnWidth()
-	fr.setLayoutItems()
-	widths, _ := fr.layout.ShrinkWidths()
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		ksz := &cwb.Geom.Size
-		cidx := cwb.Geom.Cell
-		for ma := math32.X; ma <= math32.Y; ma++ { // main axis = X then Y
-			ca := ma.Other()                 // cross axis = Y then X
-			mi := math32.PointDim(cidx, ma)  // X, Y
-			ci := math32.PointDim(cidx, ca)  // Y, X
-			md := fr.layout.Cell(ma, mi, ci) // X, Y
-			if md == nil {
-				continue
-			}
-			asz := md.Size.Dim(ma)
-			if span := fr.colSpan(cwb); ma == math32.X && span > 1 {
-				asz = fr.spanAlloc(cidx, span, 0)
-			}
-			if span := fr.rowSpan(cwb); ma == math32.Y && span > 1 {
-				asz = fr.rowSpanAlloc(cidx, span, 0)
-			}
-			if ma == math32.X && widths != nil {
-				asz = fr.layout.SpanWidth(widths, cidx.X, fr.colSpan(cwb))
-			}
-			if ma == math32.X && colWidth > 0 {
-				// as wide as it can be: its preferred width, within the
-				// column, even after it was narrower in an earlier iteration
-				asz = max(asz, cwb.Geom.Size.Preferred.X)
-				asz = narrowTo(cwb, asz, colWidth, colBlock)
-			}
-			ksz.Alloc.Total.SetDim(ma, asz)
-		}
-		ksz.SetContentFromTotal(&ksz.Alloc)
-		return tree.Continue
-	})
-}
-
-// shrinkColumnHeights shrinks the heights allocated to the children of a
-// flex column that has a maximum height (as a max-height in CSS) whose
-// children are higher than it: those that scroll or clip their content
-// (whose minimum height is not that of their content, as in CSS) shrink in
-// proportion to their heights, down to their Min, so that the others fit
-// (as the content of the cookie dialog of reddit.com, which scrolls above
-// its buttons, which were below the dialog).
-func (fr *Frame) shrinkColumnHeights() {
-	s := &fr.Styles
-	if s.Display != styles.Flex || s.Direction != styles.Column || s.Wrap || s.Max.Y.Dots <= 0 {
-		return
-	}
-	sz := &fr.Geom.Size
-	avail := sz.Alloc.Content.Y - sz.InnerSpace.Y
-	used := float32(0)
-	var shrinks []*WidgetBase
-	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		used += cwb.Geom.Size.Alloc.Total.Y
-		if cwb.Styles.Overflow.Y != styles.OverflowVisible && cwb.Geom.Size.Alloc.Total.Y > cwb.Styles.Min.Y.Dots {
-			shrinks = append(shrinks, cwb)
-		}
-		return tree.Continue
-	})
-	deficit := used - avail
-	for range 4 { // (those at their Min do not shrink more)
-		if deficit <= 0.5 || len(shrinks) == 0 {
-			return
-		}
-		total := float32(0)
-		for _, cwb := range shrinks {
-			total += cwb.Geom.Size.Alloc.Total.Y
-		}
-		if total <= 0 {
-			return
-		}
-		var left []*WidgetBase
-		for _, cwb := range shrinks {
-			ksz := &cwb.Geom.Size
-			h := ksz.Alloc.Total.Y
-			nh := max(h-deficit*h/total, cwb.Styles.Min.Y.Dots)
-			ksz.Alloc.Total.Y = nh
-			ksz.SetContentFromTotal(&ksz.Alloc)
-			if ksz.Actual.Total.Y > nh { // (it scrolls or clips the rest)
-				ksz.Actual.Total.Y = nh
-				ksz.SetContentFromTotal(&ksz.Actual)
-			}
-			// (its content size, which its final size fits, up to this; it
-			// is that of its styles again at the next layout, see SizeUp)
-			ksz.Max.Y = ksz.Alloc.Content.Y
-			deficit -= h - nh
-			if nh > cwb.Styles.Min.Y.Dots {
-				left = append(left, cwb)
-			}
-		}
-		shrinks = left
-	}
-}
-
-func (fr *Frame) sizeDownAllocActualStacked(_ int) {
-	// stack just gets everything from us
-	asz := fr.Geom.Size.Actual.Content
+// sizeDownGrowStacked allocates all of the allocation of a stacked frame to
+// its children.
+func (fr *Frame) sizeDownGrowStacked() {
 	// todo: could actually use the grow factors to decide if growing here?
+	fr.allocStacked(fr.Geom.Size.Alloc.Content)
+}
+
+// sizeDownAllocActualStacked allocates all of the actual size of a stacked
+// frame to its children.
+func (fr *Frame) sizeDownAllocActualStacked() {
+	fr.allocStacked(fr.Geom.Size.Actual.Content)
+}
+
+// allocStacked allocates the given size to the children of a stacked frame.
+func (fr *Frame) allocStacked(size math32.Vector2) {
 	if fr.LayoutStackTopOnly {
-		kwb := fr.StackTopWidget()
-		if kwb != nil {
+		if kwb := fr.StackTopWidget(); kwb != nil {
 			ksz := &kwb.Geom.Size
-			ksz.Alloc.Total = asz
+			ksz.Alloc.Total = size
 			ksz.SetContentFromTotal(&ksz.Alloc)
 		}
 		return
@@ -1820,7 +994,7 @@ func (fr *Frame) sizeDownAllocActualStacked(_ int) {
 	// need a new layout if size is actually different
 	fr.ForWidgetChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
 		ksz := &cwb.Geom.Size
-		ksz.Alloc.Total = asz
+		ksz.Alloc.Total = size
 		ksz.SetContentFromTotal(&ksz.Alloc)
 		return tree.Continue
 	})
