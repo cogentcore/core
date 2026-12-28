@@ -84,8 +84,14 @@ func inspectTestWindow(b *Body, rw *renderWindow) {
 // A testdata directory and png file extension are automatically added to
 // the the filename, and forward slashes are automatically replaced with
 // backslashes on Windows. On the web, the images are in testdata/js, as
-// the browser renders text and paths differently (see [testImageName]).
+// the browser renders text and paths differently (see [testImageName]), and
+// the image is also compared with that of the other platforms, if there is
+// one, in a window of its size (see [assertNativeRender]).
 func AssertRender(t imagex.TestingT, b *Body, filename string, fun ...func()) {
+	native := nativeTestImage(filename)
+	if native != nil {
+		defer setTestWindowSize(native.Bounds().Size())()
+	}
 	img := RenderImage(b, fun...)
 	if testInspect {
 		return // the image of a real window is not that of the tests
@@ -95,6 +101,9 @@ func AssertRender(t imagex.TestingT, b *Body, filename string, fun ...func()) {
 		return
 	}
 	imagex.Assert(t, img, testImageName(filename))
+	if native != nil {
+		assertNativeRender(t, img, native, filename)
+	}
 }
 
 // RenderImage makes a new window from the given body, waits until it is shown

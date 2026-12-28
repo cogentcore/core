@@ -114,6 +114,81 @@ func ImagesEqual(a, b image.Image, tol int) (bounds, content bool, ac, bc color.
 	return
 }
 
+// DifferentPixels returns the number of pixels of the two images, which must
+// be of the same size, that differ from all the pixels of the other image up
+// to the given distance away by more than tol in any color component. Thus,
+// unlike [ImagesEqual], it ignores differences in the antialiasing of edges
+// and small shifts, as those between images drawn by different renderers.
+func DifferentPixels(a, b image.Image, dist, tol int) int {
+	ra, rb := CloneAsRGBA(a), CloneAsRGBA(b)
+	sz := ra.Bounds().Size()
+
+	// different returns whether the pixel of p at the given position differs
+	// from all of those of q near it.
+	different := func(p, q *image.RGBA, x, y int) bool {
+		pc := p.RGBAAt(p.Rect.Min.X+x, p.Rect.Min.Y+y)
+		if ColorsEqual(pc, q.RGBAAt(q.Rect.Min.X+x, q.Rect.Min.Y+y), tol) {
+			return false // (most of them)
+		}
+		for qy := max(0, y-dist); qy <= min(sz.Y-1, y+dist); qy++ {
+			for qx := max(0, x-dist); qx <= min(sz.X-1, x+dist); qx++ {
+				if ColorsEqual(pc, q.RGBAAt(q.Rect.Min.X+qx, q.Rect.Min.Y+qy), tol) {
+					return false
+				}
+			}
+		}
+		return true
+	}
+	n := 0
+	for y := range sz.Y {
+		for x := range sz.X {
+			if different(ra, rb, x, y) || different(rb, ra, x, y) {
+				n++
+			}
+		}
+	}
+	return n
+}
+
+// DifferentBlocks returns the number of square blocks of the given size, in
+// pixels, each half over the next one, whose average colors in the two
+// images, which must be of the same size, differ by more than tol in any
+// color component. Unlike [DifferentPixels], it finds small differences in
+// the colors of larger areas, as those of shadows, but not of thin lines.
+func DifferentBlocks(a, b image.Image, size, tol int) int {
+	ra, rb := CloneAsRGBA(a), CloneAsRGBA(b)
+	sz := ra.Bounds().Size()
+
+	// different returns whether the averages of the block at the given
+	// position differ.
+	different := func(x, y int) bool {
+		var sums [4]int
+		for by := y; by < y+size; by++ {
+			ao := ra.PixOffset(ra.Rect.Min.X+x, ra.Rect.Min.Y+by)
+			bo := rb.PixOffset(rb.Rect.Min.X+x, rb.Rect.Min.Y+by)
+			for i := range 4 * size {
+				sums[i%4] += int(ra.Pix[ao+i]) - int(rb.Pix[bo+i])
+			}
+		}
+		for _, s := range sums {
+			if num.Abs(s) > tol*size*size {
+				return true
+			}
+		}
+		return false
+	}
+	step := max(1, size/2)
+	n := 0
+	for y := 0; y+size <= sz.Y; y += step {
+		for x := 0; x+size <= sz.X; x += step {
+			if different(x, y) {
+				n++
+			}
+		}
+	}
+	return n
+}
+
 // Assert asserts that the given image is equivalent
 // to the image stored at the given filename in the testdata directory,
 // with ".png" added to the filename if there is no extension

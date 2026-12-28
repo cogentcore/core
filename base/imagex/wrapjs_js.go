@@ -10,6 +10,7 @@ import (
 	"image"
 	"image/color"
 	"image/draw"
+	"slices"
 	"syscall/js"
 
 	"cogentcore.org/core/base/errors"
@@ -132,7 +133,7 @@ func NewJSRGBA(src image.Image, options map[string]any) *JSRGBA {
 		return im
 	case *image.RGBA:
 		im.RGBA = x
-		im.JS.SetImageData(x.Pix, src.Bounds(), options)
+		im.JS.SetImageData(straightAlpha(x), src.Bounds(), options)
 	case *image.NRGBA:
 		if options == nil {
 			options = map[string]any{}
@@ -142,7 +143,7 @@ func NewJSRGBA(src image.Image, options map[string]any) *JSRGBA {
 		// todo: get RGBA back from web
 	default:
 		im.RGBA = AsRGBA(src)
-		im.JS.SetImageData(im.Pix, im.RGBA.Bounds(), options)
+		im.JS.SetImageData(straightAlpha(im.RGBA), im.RGBA.Bounds(), options)
 	}
 	return im
 }
@@ -241,7 +242,31 @@ type JSImageData struct {
 	Bounds image.Rectangle
 }
 
-// SetImageData sets the JavaScript pointers from given bytes.
+// straightAlpha returns the bytes of the given image, whose colors are
+// multiplied by their alpha, with colors that are not, as an ImageData has:
+// otherwise, its transparent pixels are drawn darker than they are. The
+// bytes of an image with no such pixels are returned as they are.
+func straightAlpha(src *image.RGBA) []byte {
+	pix := src.Pix
+	copied := false
+	for i := 3; i < len(pix); i += 4 {
+		a := uint32(pix[i])
+		if a == 255 || a == 0 {
+			continue
+		}
+		if !copied {
+			pix = slices.Clone(pix)
+			copied = true
+		}
+		for j := i - 3; j < i; j++ {
+			pix[j] = uint8(min(255, (uint32(pix[j])*255+a/2)/a))
+		}
+	}
+	return pix
+}
+
+// SetImageData sets the JavaScript pointers from given bytes, of 4 for each
+// pixel, with colors that are not multiplied by their alpha.
 func (im *JSImageData) SetImageData(src []byte, sbb image.Rectangle, options map[string]any) {
 	// The ImageData keeps its bytes, so they must not be a view of the
 	// wasm memory, which is detached when that memory grows: then
@@ -285,7 +310,7 @@ func logBitmap(bitmap js.Value, err error) js.Value {
 
 // SetRGBA sets the JavaScript pointers from given image.RGBA.
 func (im *JSImageData) SetRGBA(src *image.RGBA) {
-	im.SetImageData(src.Pix, src.Bounds(), nil)
+	im.SetImageData(straightAlpha(src), src.Bounds(), nil)
 }
 
 func (im *JSImageData) SetNRGBA(src *image.NRGBA) {

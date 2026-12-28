@@ -87,4 +87,4 @@ These environment variables change how tests run:
 
 ## Other platforms
 
-The tests normally run on the desktop platforms. The tests of the packages that opt in with a `//core:js-test` line run on the [[web]] with `core test js ./...`, compiled to JavaScript, in bun or in Chrome, with their own images in `testdata/js`. Apps can be run on [[mobile]] simulators and emulators with `core run iossimulator` and `core run android`. See [TESTING.md](https://github.com/cogentcore/core/blob/main/TESTING.md) for more.
+The tests normally run on the desktop platforms. The tests of the packages that opt in with a `//core:js-test` line run on the [[web]] with `core test js ./...`, compiled to JavaScript, in bun or in Chrome, with their own images in `testdata/js`. These are also compared, with some tolerance, with those of the desktop platforms in `testdata`. Apps can be run on [[mobile]] simulators and emulators with `core run iossimulator` and `core run android`. See [TESTING.md](https://github.com/cogentcore/core/blob/main/TESTING.md) for more.

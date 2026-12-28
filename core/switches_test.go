@@ -8,7 +8,10 @@ import (
 	"testing"
 
 	"cogentcore.org/core/events"
+	"cogentcore.org/core/icons"
+	"cogentcore.org/core/styles"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestSwitches(t *testing.T) {
@@ -104,4 +107,18 @@ func TestSwitchesMutexDeselect(t *testing.T) {
 		}
 		assert.True(t, sw.Child(0).(*Switch).IsChecked(), "still shown as selected")
 	}))
+}
+
+// TestSwitchesSegmentedColumn tests that the buttons of a column of
+// segmented buttons have a blank icon when off, so that they are all of the
+// same width, from their first update.
+func TestSwitchesSegmentedColumn(t *testing.T) {
+	b := NewBody()
+	sw := NewSwitches(b).SetType(SwitchSegmentedButton).SetStrings("AM", "PM")
+	sw.Styler(func(s *styles.Style) { s.Direction = styles.Column })
+	b.UpdateTree()
+	require.Equal(t, 2, sw.NumChildren())
+	for i := range 2 {
+		assert.Equal(t, icons.Blank, sw.Child(i).(*Switch).IconOff)
+	}
 }

@@ -268,7 +268,8 @@ func (rs *Renderer) setStrokeXf(stroke *styles.Stroke, xf math32.Matrix2) {
 	rs.ctx.Call("setLineDash", jsDashes)
 	rs.ctx.Set("lineDashOffset", stroke.DashOffset/scale)
 	rs.ctx.Set("lineWidth", stroke.Width.Dots/scale)
-	rs.setStrokeStyle(rs.imageToStyle(stroke.Color))
+	style, _ := rs.imageToStyleXf(stroke.Color, stroke.Opacity)
+	rs.setStrokeStyle(style)
 }
 
 // toJSer is satisfied by [gradient.Gradient] on JS.
@@ -279,18 +280,19 @@ type toJSer interface {
 // imageToStyle returns the canvas fill or stroke style for the given
 // image, for a gradient in the coordinates of the drawing.
 func (rs *Renderer) imageToStyle(clr image.Image) any {
-	style, _ := rs.imageToStyleXf(clr)
+	style, _ := rs.imageToStyleXf(clr, 1)
 	return style
 }
 
 // imageToStyleXf returns the canvas fill or stroke style for the given
-// image, and the transform from its coordinates to those of the drawing,
+// image with the given opacity (of the fill or stroke), and the transform
+// from its coordinates to those of the drawing,
 // which is the identity except for elliptical radial gradients: the
 // canvas transform must include it to fill or stroke with them.
-func (rs *Renderer) imageToStyleXf(clr image.Image) (any, math32.Matrix2) {
+func (rs *Renderer) imageToStyleXf(clr image.Image, opacity float32) (any, math32.Matrix2) {
 	if g, ok := clr.(gradient.Gradient); ok {
 		if tj, ok := g.(toJSer); ok {
-			g.Update(1, math32.B2FromRect(rs.curRect), math32.Identity2()) // TODO: opacity?
+			g.Update(opacity, math32.B2FromRect(rs.curRect), math32.Identity2())
 			return tj.ToJS(rs.ctx)
 		}
 		// others (as SVG patterns) are not supported yet: their uniform color
@@ -298,6 +300,9 @@ func (rs *Renderer) imageToStyleXf(clr image.Image) (any, math32.Matrix2) {
 	// TODO: handle more cases for things like pattern functions and [image.RGBA] images?
 	// The strings of the colors are kept, as there are only a few of them.
 	u := colors.ToUniform(clr)
+	if opacity < 1 {
+		u = colors.ApplyOpacity(u, opacity)
+	}
 	key := uint32(u.R)<<24 | uint32(u.G)<<16 | uint32(u.B)<<8 | uint32(u.A)
 	if hex, ok := rs.hexes[key]; ok {
 		return hex, math32.Identity2()

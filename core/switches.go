@@ -153,6 +153,11 @@ func (sw *Switches) Init() {
 		}
 	})
 
+	sw.Updater(func() {
+		if sw.Type == SwitchSegmentedButton {
+			sw.Style() // the updaters of the switches use the direction
+		}
+	})
 	sw.Maker(func(p *tree.Plan) {
 		for i, item := range sw.Items {
 			tree.AddAt(p, strconv.Itoa(i), func(w *Switch) {
