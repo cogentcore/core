@@ -328,6 +328,13 @@ func (wb *WidgetBase) stacked() bool {
 	return wb.Styles.Position != styles.PositionInParent || wb.Styles.ZIndex != 0
 }
 
+// renderItem is a child widget to sort for [WidgetBase.renderOrder].
+type renderItem struct {
+	w     Widget
+	layer int // -1: negative z-index; 0: static; 1: float; 2: positioned
+	z     int
+}
+
 // renderOrder returns the children of the widget in the order that they are
 // rendered: those that float after the others (over their backgrounds),
 // and those that are positioned (not static) after them,
@@ -345,14 +352,9 @@ func (wb *WidgetBase) renderOrder() []Widget {
 	if !positioned {
 		return nil
 	}
-	type item struct {
-		w     Widget
-		layer int // -1: negative z-index; 0: static; 1: float; 2: positioned
-		z     int
-	}
-	var items []item
+	var items []renderItem
 	wb.ForWidgetChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		it := item{w: cw}
+		it := renderItem{w: cw}
 		switch {
 		case cwb.stacked():
 			it.layer, it.z = 2, cwb.Styles.ZIndex
@@ -365,7 +367,7 @@ func (wb *WidgetBase) renderOrder() []Widget {
 		items = append(items, it)
 		return tree.Continue
 	})
-	slices.SortStableFunc(items, func(a, b item) int {
+	slices.SortStableFunc(items, func(a, b renderItem) int {
 		if a.layer != b.layer {
 			return cmp.Compare(a.layer, b.layer)
 		}
