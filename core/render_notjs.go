@@ -153,3 +153,15 @@ func testImageName(name string) string {
 // does nothing elsewhere, where the windows of tests are closed with all
 // of their stages.
 func clearTestWindow() {}
+
+// nativeTestImage is for the tests on the web (see the web version), and
+// returns nil elsewhere.
+func nativeTestImage(name string) image.Image { return nil }
+
+// setTestWindowSize is for the tests on the web (see the web version), and
+// does nothing elsewhere.
+func setTestWindowSize(size image.Point) func() { return func() {} }
+
+// assertNativeRender is for the tests on the web (see the web version), and
+// does nothing elsewhere.
+func assertNativeRender(t imagex.TestingT, img, native image.Image, name string) {}

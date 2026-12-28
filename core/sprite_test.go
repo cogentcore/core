@@ -101,6 +101,7 @@ func TestWindowZoomTitle(t *testing.T) {
 	defer func() {
 		AppearanceSettings.Zoom = zoom
 		AppearanceSettings.Apply()
+		UpdateAll() // (on the web, the next tests use the same window)
 	}()
 	data := &struct{ X int }{}
 	b := NewBody("zoom").SetData(data)

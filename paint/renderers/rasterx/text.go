@@ -25,8 +25,16 @@ import (
 	_ "golang.org/x/image/tiff" // load image formats for users of the API
 )
 
+// TextRenderer, if set, renders the given text onto the given image,
+// returning false if it cannot, in which case the text is rasterized here.
+// It is set on the web, where the browser has the fonts of the text.
+var TextRenderer func(img *image.RGBA, txt *render.Text) bool
+
 // RenderText rasterizes the given Text
 func (rs *Renderer) RenderText(txt *render.Text) {
+	if TextRenderer != nil && TextRenderer(rs.image, txt) {
+		return
+	}
 	// pr := profile.Start("RenderText")
 	rs.TextLines(&txt.Context, txt.Text, txt.Position)
 	// pr.End()
@@ -132,6 +140,7 @@ func (rs *Renderer) TextRun(ctx *render.Context, run *shapedgt.Run, ln *shaped.L
 		rs.Path.AddTo(rf)
 		rf.Draw()
 		rf.Clear()
+		rs.Path.Clear() // else it is part of the next path, and stroked with it
 		return
 	}
 

@@ -15,6 +15,7 @@ import (
 	"encoding/json"
 	"image"
 	"image/color"
+	"image/draw"
 	"io"
 	"strings"
 	"testing"
@@ -117,4 +118,42 @@ func TestReadOtherFormat(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, None, f)
 	assert.Equal(t, image.Pt(3, 2), im.Bounds().Size())
+}
+
+// TestDifferentPixels tests that the shift of a shape by up to the distance
+// does not count, and that a larger one, a different color, and a missing
+// shape do, in either order of the images.
+func TestDifferentPixels(t *testing.T) {
+	box := func(x int, c color.Color) image.Image {
+		img := image.NewRGBA(image.Rect(0, 0, 40, 40))
+		draw.Draw(img, img.Bounds(), image.White, image.Point{}, draw.Src)
+		draw.Draw(img, image.Rect(x, 10, x+10, 20), image.NewUniform(c), image.Point{}, draw.Src)
+		return img
+	}
+	ref, none := box(10, color.Black), box(10, color.White)
+	assert.Zero(t, DifferentPixels(ref, ref, 0, 0))
+	assert.Zero(t, DifferentPixels(ref, box(12, color.Black), 2, 10), "shifted within the distance")
+	assert.Equal(t, 32, DifferentPixels(ref, box(13, color.Black), 2, 10), "the last column of each box, and the inside of the first one next to it")
+	assert.Zero(t, DifferentPixels(ref, box(10, color.Gray{8}), 2, 10), "within the tolerance")
+	assert.Equal(t, 100, DifferentPixels(ref, box(10, color.Gray{100}), 2, 10), "another color")
+	assert.Equal(t, 100, DifferentPixels(ref, none, 2, 10), "missing")
+	assert.Equal(t, 100, DifferentPixels(none, ref, 2, 10), "added")
+}
+
+// TestDifferentBlocks tests that a small difference in the color of an area
+// counts, which [DifferentPixels] with a larger tolerance ignores, and that
+// one within the tolerance, or of a thin line, does not.
+func TestDifferentBlocks(t *testing.T) {
+	fill := func(r image.Rectangle, c color.Color) image.Image {
+		img := image.NewRGBA(image.Rect(0, 0, 40, 40))
+		draw.Draw(img, img.Bounds(), image.White, image.Point{}, draw.Src)
+		draw.Draw(img, r, image.NewUniform(c), image.Point{}, draw.Src)
+		return img
+	}
+	ref, area := fill(image.Rectangle{}, color.White), image.Rect(0, 0, 40, 20)
+	shadow := fill(area, color.Gray{235})
+	assert.Zero(t, DifferentPixels(ref, shadow, 3, 40))
+	assert.Equal(t, 8, DifferentBlocks(ref, shadow, 16, 8), "two rows of four blocks")
+	assert.Zero(t, DifferentBlocks(ref, fill(area, color.Gray{250}), 16, 8), "within the tolerance")
+	assert.Zero(t, DifferentBlocks(ref, fill(image.Rect(0, 10, 40, 11), color.Gray{150}), 16, 8), "a thin line")
 }

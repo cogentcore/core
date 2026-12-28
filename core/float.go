@@ -79,6 +79,13 @@ func (fr *Frame) onlyFloats() bool {
 	return !flow
 }
 
+// floatRect is the place of a float among the others of its frame,
+// for [Frame.layoutFloats].
+type floatRect struct {
+	left       bool
+	x, y, w, h float32
+}
+
 // layoutFloats computes the [floatLayout] of the frame from the current
 // sizes of its children, sets the allocations of the children from it,
 // and returns whether any of them changed.
@@ -87,11 +94,7 @@ func (fr *Frame) layoutFloats() bool {
 		fr.layout.floats = nil
 		return false
 	}
-	type rect struct {
-		left       bool
-		x, y, w, h float32
-	}
-	var floats []rect
+	var floats []floatRect
 	width := fr.Geom.Size.Alloc.Content.X - fr.Geom.Size.InnerSpace.X
 	gap := fr.layout.Gap.Y
 	fl := &floatLayout{places: map[int]floatPlace{}}
@@ -204,7 +207,7 @@ func (fr *Frame) layoutFloats() bool {
 			if !left {
 				x = r - w
 			}
-			floats = append(floats, rect{left, x, fy, w, h})
+			floats = append(floats, floatRect{left, x, fy, w, h})
 			floatTop = fy
 			if ksz.Alloc.Total.X != w {
 				changed = true

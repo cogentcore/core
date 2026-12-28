@@ -165,15 +165,19 @@ func (wb *WidgetBase) AddContextMenu(menu func(m *Scene, pos image.Point)) {
 
 // applyContextMenus adds the [WidgetBase.ContextMenus] and [Scene.ContextMenus]
 // to the given menu scene in reverse order. It also adds separators between each
-// context menu function.
+// context menu function that adds any items.
 func (wb *WidgetBase) applyContextMenus(m *Scene, pos image.Point) {
 	do := func(cms []func(m *Scene, pos image.Point)) {
 		for ri := len(cms) - 1; ri >= 0; ri-- {
 			cm := cms[ri]
-			if m.NumChildren() > 0 {
+			n := m.NumChildren()
+			if n > 0 {
 				NewSeparator(m)
 			}
 			cm(m, pos)
+			if n > 0 && m.NumChildren() == n+1 { // it has no items here
+				m.DeleteChildAt(n)
+			}
 		}
 	}
 	do(wb.ContextMenus)

@@ -69,15 +69,21 @@ func (rs *Renderer) RenderImage(pr *pimage.Params) {
 		return
 	}
 
+	// The part of the rectangle that the source covers is drawn: SourcePos,
+	// in the coordinates of the source, is drawn at the start of the
+	// rectangle, and the bitmap and the data start at the start of the bounds
+	// of the source.
 	sbb := pr.Source.Bounds()
-	sw := min(pr.Rect.Dx(), sbb.Dx())
-	sh := min(pr.Rect.Dy(), sbb.Dy())
-	// fmt.Println(pr.Cmd, pr.Rect, pr.Op, pr.SourcePos, sw, sh, sbb)
-
+	r := pr.Rect.Intersect(sbb.Add(pr.Rect.Min.Sub(pr.SourcePos)))
+	if r.Empty() {
+		return
+	}
+	sp := pr.SourcePos.Add(r.Min.Sub(pr.Rect.Min)).Sub(sbb.Min)
 	if pr.Op == draw.Over || (ji.JS.Data.IsUndefined() || ji.JS.Data.IsNull()) {
-		rs.ctx.Call("drawImage", ji.JS.Bitmap, pr.SourcePos.X, pr.SourcePos.Y, sw, sh, pr.Rect.Min.X, pr.Rect.Min.Y, sw, sh)
+		rs.ctx.Call("drawImage", ji.JS.Bitmap, sp.X, sp.Y, r.Dx(), r.Dy(), r.Min.X, r.Min.Y, r.Dx(), r.Dy())
 	} else {
-		rs.ctx.Call("putImageData", ji.JS.Data, pr.Rect.Min.X, pr.Rect.Min.Y, pr.SourcePos.X, pr.SourcePos.Y, sw, sh)
+		// (the position is that of the start of all of the data)
+		rs.ctx.Call("putImageData", ji.JS.Data, r.Min.X-sp.X, r.Min.Y-sp.Y, sp.X, sp.Y, r.Dx(), r.Dy())
 	}
 }
 

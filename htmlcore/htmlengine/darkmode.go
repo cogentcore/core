@@ -124,6 +124,9 @@ func withTone(c color.RGBA, h hct.HCT, tone float32) color.RGBA {
 // pages have few colors, for many elements.
 var invertedTones sync.Map
 
+// toneKey is the key of [invertedTones]: a color and the dark surface.
+type toneKey struct{ c, surface color.RGBA }
+
 // invertTone returns the given color with its tone inverted, for dark
 // mode: white is the [darkSurface], and black a light gray, and grays
 // between them that are readable on white are on the dark surface.
@@ -132,8 +135,7 @@ func invertTone(c color.RGBA) color.RGBA {
 		return c
 	}
 	surface := darkSurface()
-	type key struct{ c, surface color.RGBA }
-	k := key{c, surface}
+	k := toneKey{c, surface}
 	if r, ok := invertedTones.Load(k); ok {
 		return r.(color.RGBA)
 	}

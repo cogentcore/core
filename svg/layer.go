@@ -198,6 +198,13 @@ func (sv *SVG) pushTransform(xf math32.Matrix2) {
 	sv.painter.PushContext(sty, nil)
 }
 
+// savedPaint is what [ClipPath.renderClip] changes in a node, to restore it.
+type savedPaint struct {
+	nb    *NodeBase
+	paint styles.Paint
+	isDef bool
+}
+
 // renderClip renders the shapes of the clip path, for the clip mask of
 // the given target node (in its user space, as its context is pushed):
 // as opaque fills (with their clip-rule), whatever their fill and stroke.
@@ -205,19 +212,14 @@ func (g *ClipPath) renderClip(sv *SVG, target *NodeBase) {
 	xf := sv.unitsTransform(&g.NodeBase, "clipPathUnits", false, target).Mul(g.Paint.Transform)
 	sv.pushTransform(xf)
 	defer sv.painter.PopContext()
-	type saved struct {
-		nb    *NodeBase
-		paint styles.Paint
-		isDef bool
-	}
-	var restore []saved
+	var restore []savedPaint
 	white := colors.Uniform(color.RGBA{255, 255, 255, 255})
 	rule := clipRule(g.Properties, ppath.NonZero)
 	var setRules func(n tree.Node, rule ppath.FillRules)
 	setRules = func(n tree.Node, rule ppath.FillRules) {
 		nb := n.(Node).AsNodeBase()
 		rule = clipRule(nb.Properties, rule)
-		restore = append(restore, saved{nb, nb.Paint, nb.isDef})
+		restore = append(restore, savedPaint{nb, nb.Paint, nb.isDef})
 		pc := &nb.Paint
 		pc.Fill.Color, pc.Fill.Opacity, pc.Fill.Rule = white, 1, rule
 		pc.Stroke.Color = nil

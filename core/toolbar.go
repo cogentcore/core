@@ -137,6 +137,13 @@ func (tb *Toolbar) SizeFromChildren(iter int, pass LayoutPasses) math32.Vector2 
 	return csz
 }
 
+// toolbarGrow is an item that grows, with its actual size before
+// [Toolbar.SizeDownSetAllocs] changes it.
+type toolbarGrow struct {
+	ksz    *GeomSize
+	actual geomCT
+}
+
 // SizeDownSetAllocs grows the items that grow from the size of the items
 // before they grow, when they fit at that size, not from the size of the
 // overflow button that [Toolbar.SizeFromChildren] presents, nor
@@ -153,17 +160,13 @@ func (tb *Toolbar) SizeDownSetAllocs(iter int) {
 
 	// the items that grow are put back to their sizes before growing,
 	// for the cells of the layout to have the sizes of the items
-	type growing struct {
-		ksz    *GeomSize
-		actual geomCT
-	}
-	var grows []growing
+	var grows []toolbarGrow
 	tb.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
 		ksz := &cwb.Geom.Size
 		if cwb.Styles.Grow.Dim(ma) == 0 || ksz.Actual.Total.Dim(ma) <= ksz.preferred.Dim(ma) {
 			return tree.Continue
 		}
-		grows = append(grows, growing{ksz, ksz.Actual})
+		grows = append(grows, toolbarGrow{ksz, ksz.Actual})
 		ksz.Actual.Total.SetDim(ma, ksz.preferred.Dim(ma))
 		ksz.SetContentFromTotal(&ksz.Actual)
 		return tree.Continue

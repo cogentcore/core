@@ -148,6 +148,14 @@ const ContainerMark = "--container:"
 // groupingRules are the at-rules whose blocks have rules (not declarations).
 var groupingRules = []string{"@media", "@supports", "@layer", "@container", "@document", "@-moz-document", "@scope", "@starting-style"}
 
+// blockLevel is a level of the nested blocks of a style sheet,
+// for [RemoveStray].
+type blockLevel struct {
+	rules   bool   // whether rules are expected (not declarations)
+	stmtOut int    // the start of the current statement in the output
+	stmt    []byte // the current statement, without comments
+}
+
 // RemoveStray returns the given style sheet without what cannot be a
 // rule where rules are expected (at the top level and in the blocks of
 // grouping at-rules such as @media): statements that end with a semicolon
@@ -166,13 +174,8 @@ func RemoveStray(style string) string {
 	if !strings.ContainsAny(style, ";{") {
 		return style
 	}
-	type level struct {
-		rules   bool   // whether rules are expected (not declarations)
-		stmtOut int    // the start of the current statement in out
-		stmt    []byte // the current statement, without comments
-	}
 	out := make([]byte, 0, len(style))
-	levels := []level{{rules: true}}
+	levels := []blockLevel{{rules: true}}
 	skip := 0 // the depth in a block being removed
 	sc := scanner.New(style)
 	for {
@@ -210,7 +213,7 @@ func RemoveStray(style string) string {
 				}
 			}
 			out = append(out, tok.Value...)
-			levels = append(levels, level{rules: rules, stmtOut: len(out)})
+			levels = append(levels, blockLevel{rules: rules, stmtOut: len(out)})
 		case "}":
 			if lv.rules && strings.TrimSpace(string(lv.stmt)) != "" {
 				out = out[:lv.stmtOut] // a rule without a block

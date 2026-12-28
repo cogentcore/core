@@ -35,6 +35,7 @@ func TestIconChoices(t *testing.T) {
 // TestIconButtonAll tests that the dialog of an IconButton offers all of
 // the icons once they are gotten, which can be searched and selected.
 func TestIconButtonAll(t *testing.T) {
+	skipOnWeb(t, "uses temporary directories of the operating system")
 	dir := t.TempDir()
 	t.Setenv("HOME", dir)
 	t.Setenv("XDG_CACHE_HOME", dir)

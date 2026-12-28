@@ -7,6 +7,7 @@ package core
 import (
 	"errors"
 	"fmt"
+	"image"
 	"os"
 	"path/filepath"
 	"strings"
@@ -28,7 +29,7 @@ func (sc *Scene) SaveSnapshot(format string) (string, error) {
 	dstr := time.Now().Format(time.DateOnly + "-" + "15-04-05")
 	fnm := filepath.Join(TheApp.AppDataDir(), "screenshot-"+scnm+"-"+dstr+"."+format)
 	if format == "png" {
-		img := sc.Renderer.Image()
+		img := sc.snapshotImage()
 		if img == nil {
 			return "", errors.New("Save snapshot: no render image")
 		}
@@ -70,4 +71,19 @@ func (sc *Scene) snapshotMenu(m *Scene) {
 				}
 			})
 	}
+}
+
+// snapshotImage returns the image of the scene as it is rendered, or nil if
+// there is none.
+func (sc *Scene) snapshotImage() image.Image {
+	if img := sc.Renderer.Image(); img != nil {
+		return img
+	}
+	// On the web, the scene is drawn directly in the page.
+	img := grabRenderFrom(sc)
+	sc.Update()
+	if img == nil { // not a nil pointer in the interface
+		return nil
+	}
+	return img
 }

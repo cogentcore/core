@@ -137,3 +137,15 @@ func TestEvalIncomplete(t *testing.T) {
 		}
 	}
 }
+
+// TestKeymapChanges tests the generic functions of keymap, which use a map
+// of a type parameter and import the maps and events/key packages.
+func TestKeymapChanges(t *testing.T) {
+	_, out := run(t, `
+defaults := map[key.Chord]int{"A": 1, "B": 2}
+changed, removed := keymap.KeyChanges(map[key.Chord]int{"A": 3}, defaults)
+fmt.Println(changed, removed, keymap.ApplyKeyChanges(defaults, changed, removed))`)
+	if want := "map[A:3] [B] map[A:3]\n"; out != want {
+		t.Errorf("got %q, want %q", out, want)
+	}
+}

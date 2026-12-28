@@ -696,6 +696,12 @@ func (c *Context) columnFlowOrder(auto []tree.Node, ncols, nrows int, names grid
 	return append(kids, rest...)
 }
 
+// gridPlaced is a child placed in an area of a grid, for [Context.arrangeGrid].
+type gridPlaced struct {
+	w    core.Widget
+	area gridArea
+}
+
 // arrangeGrid places the children of the given grid container widget for
 // its node by its grid template (see the comment at the top of grid.go).
 func (c *Context) arrangeGrid(n *html.Node, w core.Widget) {
@@ -736,11 +742,7 @@ func (c *Context) arrangeGrid(n *html.Node, w core.Widget) {
 		}
 		return ts
 	}
-	type placed struct {
-		w    core.Widget
-		area gridArea
-	}
-	var items []placed
+	var items []gridPlaced
 	var auto []tree.Node
 	// Children with a column and an auto row are placed only with others
 	// placed in rows (or areas), as otherwise they are in the order of the
@@ -768,19 +770,19 @@ func (c *Context) arrangeGrid(n *html.Node, w core.Widget) {
 			name, _, _ = css.CutTopLevel(c.declaration(kn, "grid-area"), '/')
 		}
 		if a, ok := areas[name]; ok && name != "" {
-			items = append(items, placed{kw, a})
+			items = append(items, gridPlaced{kw, a})
 		} else if a, ok := c.gridPlacement(kn, ncols, len(rowTracks), names); ok && (a.row >= 0 || explicitRow) {
-			items = append(items, placed{kw, a})
+			items = append(items, gridPlaced{kw, a})
 		} else {
 			auto = append(auto, k)
 		}
 	}
-	placeAutoRows(items, func(p *placed) *gridArea { return &p.area })
+	placeAutoRows(items, func(p *gridPlaced) *gridArea { return &p.area })
 	// An empty item whose area has others in it is not shown, as core grids
 	// do not overlap their cells (as an empty decoration element of
 	// grid-area: 1 / decoration / -1, which draws side borders, and would
 	// otherwise take the cells of the content).
-	items = slices.DeleteFunc(items, func(it placed) bool {
+	items = slices.DeleteFunc(items, func(it gridPlaced) bool {
 		kn, _ := it.w.AsWidget().Property("node").(*html.Node)
 		if kn == nil || hasContent(kn) {
 			return false
@@ -886,7 +888,7 @@ func (c *Context) arrangeGrid(n *html.Node, w core.Widget) {
 		}
 		return
 	}
-	slices.SortStableFunc(items, func(a, b placed) int {
+	slices.SortStableFunc(items, func(a, b gridPlaced) int {
 		if a.area.row != b.area.row {
 			return a.area.row - b.area.row
 		}

@@ -25,16 +25,17 @@ func (it *item) String() string {
 	return core.AsWidget(it.w).String()
 }
 
+// posn is a position in the children of a widget, for [pager.extract].
+type posn struct {
+	w core.Widget
+	i int
+}
+
 // extract returns the widget chunks to actually paginate.
 func (p *pager) extract() []*item {
 	widg := core.AsWidget
 
 	ii := 0
-	type posn struct {
-		w core.Widget
-		i int
-	}
-
 	pars := stack.Stack[*posn]{} // stack of parents that we are iterating
 	pars.Push(&posn{p.ins[ii], 0})
 	atEnd := false

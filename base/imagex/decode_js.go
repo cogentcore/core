@@ -10,6 +10,7 @@ import (
 	"bytes"
 	"image"
 	"io"
+	"sync"
 	"syscall/js"
 
 	"cogentcore.org/core/base/jscp"
@@ -38,11 +39,22 @@ func decode(r io.Reader) (image.Image, string, error) {
 	return decodeOriented(b)
 }
 
+// hasBrowserImages returns whether the JavaScript runtime has the image
+// functions of browsers. Others, such as bun, which runs tests, do not (recent
+// versions of it only have createImageBitmap), so images are handled in Go.
+var hasBrowserImages = sync.OnceValue(func() bool {
+	for _, name := range []string{"createImageBitmap", "ImageData", "OffscreenCanvas"} {
+		if js.Global().Get(name).IsUndefined() {
+			return false
+		}
+	}
+	return true
+})
+
 // decodeBrowser decodes the given encoded image bytes with the browser's
 // createImageBitmap, returning nil if that fails.
 func decodeBrowser(b []byte, cfg image.Config) *JSRGBA {
-	// Runtimes without createImageBitmap, such as bun, decode in Go.
-	if js.Global().Get("createImageBitmap").IsUndefined() {
+	if !hasBrowserImages() {
 		return nil
 	}
 	blob := js.Global().Get("Blob").New([]any{jscp.BytesToJS(b)})

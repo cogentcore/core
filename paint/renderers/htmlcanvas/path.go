@@ -54,12 +54,12 @@ func (rs *Renderer) RenderPath(pt *render.Path) {
 	rs.curRect = p.FastBounds().ToRect() // TODO: more performance optimized approach (such as only computing for gradients)?
 	cum := pt.Context.Cumulative
 	if style.HasFill() {
-		fill, xf := rs.imageToStyleXf(style.Fill.Color)
+		fill, xf := rs.imageToStyleXf(style.Fill.Color, style.Fill.Opacity)
 		rs.setFillStyle(fill)
 		rs.withMatrix(cum, xf, func() { rs.ctx.Call("fill", style.Fill.Rule.String()) })
 	}
 	if style.HasStroke() {
-		_, xf := rs.imageToStyleXf(style.Stroke.Color)
+		_, xf := rs.imageToStyleXf(style.Stroke.Color, style.Stroke.Opacity)
 		stk := style.Stroke
 		scale := math32.Sqrt(math32.Abs(cum.Det()))
 		if scale != 1 {

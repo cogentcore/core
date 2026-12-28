@@ -61,6 +61,7 @@ func TestSizeClassMaker(t *testing.T) {
 // when it is first shown, which is not known when its widgets are first
 // made (#1037).
 func TestSizeClassMakerShown(t *testing.T) {
+	skipOnWeb(t, "the window is the page, whose size does not depend on its contents")
 	for _, dp := range []float32{1000, 700, 400} {
 		b := NewBody()
 		b.Styler(func(s *styles.Style) {

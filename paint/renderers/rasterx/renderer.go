@@ -114,21 +114,25 @@ func (rs *Renderer) RenderPath(pt *render.Path) {
 	rs.Raster.Clear()
 }
 
+// PathToRasterx adds the given path to the given [Adder], translated by the
+// given offset, which is in the coordinates of the path, and then
+// transformed by the given matrix.
 func PathToRasterx(rs Adder, p ppath.Path, m math32.Matrix2, off math32.Vector2) {
+	m = m.Mul(math32.Translate2D(off.X, off.Y))
 	for s := p.Scanner(); s.Scan(); {
 		cmd := s.Cmd()
-		end := m.MulPoint(s.End()).Add(off)
+		end := m.MulPoint(s.End())
 		switch cmd {
 		case ppath.MoveTo:
 			rs.Start(end.ToFixed())
 		case ppath.LineTo:
 			rs.Line(end.ToFixed())
 		case ppath.QuadTo:
-			cp1 := m.MulPoint(s.CP1()).Add(off)
+			cp1 := m.MulPoint(s.CP1())
 			rs.QuadBezier(cp1.ToFixed(), end.ToFixed())
 		case ppath.CubeTo:
-			cp1 := m.MulPoint(s.CP1()).Add(off)
-			cp2 := m.MulPoint(s.CP2()).Add(off)
+			cp1 := m.MulPoint(s.CP1())
+			cp2 := m.MulPoint(s.CP2())
 			rs.CubeBezier(cp1.ToFixed(), cp2.ToFixed(), end.ToFixed())
 		case ppath.Close:
 			rs.Stop(true)

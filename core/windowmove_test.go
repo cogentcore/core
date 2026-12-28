@@ -25,6 +25,7 @@ import (
 // which would otherwise select the text, while a button in it still gets
 // its clicks.
 func TestWindowDragTitle(t *testing.T) {
+	skipOnWeb(t, "the window is the page, which cannot be moved")
 	movablePlatforms[system.Offscreen] = true
 	defer delete(movablePlatforms, system.Offscreen)
 	b := NewBody()
@@ -73,6 +74,7 @@ func TestWindowDragTitle(t *testing.T) {
 // TestBorderlessEdges tests the edges of a resizable [Stage.Borderless]
 // window, which resize it, and the cursors for them.
 func TestBorderlessEdges(t *testing.T) {
+	skipOnWeb(t, "the window is the page, which cannot be moved")
 	movablePlatforms[system.Offscreen] = true
 	defer delete(movablePlatforms, system.Offscreen)
 	b := NewBody()
@@ -108,6 +110,7 @@ func TestBorderlessEdges(t *testing.T) {
 // that that of a [Stage.Borderless] window has the buttons to close,
 // minimize, and maximize it.
 func TestBorderlessTopBar(t *testing.T) {
+	skipOnWeb(t, "the window is the page, which cannot be moved")
 	movablePlatforms[system.Offscreen] = true
 	defer delete(movablePlatforms, system.Offscreen)
 	b := NewBody()
@@ -145,6 +148,7 @@ func TestBorderlessTopBar(t *testing.T) {
 // TestBorderlessDefault tests that a window is [Stage.Borderless] by default
 // if it has a top bar, and that only secondary ones display their title.
 func TestBorderlessDefault(t *testing.T) {
+	skipOnWeb(t, "the window is the page, which cannot be moved")
 	topBar := func() *Body {
 		b := NewBody("Title")
 		b.AddTopBar(func(bar *Frame) {})
@@ -182,6 +186,7 @@ func TestBorderlessDialogDefault(t *testing.T) {
 // TestMacWindowButtons tests that the window buttons of macOS show
 // their icons when the mouse is over them.
 func TestMacWindowButtons(t *testing.T) {
+	skipOnWeb(t, "the window is the page, which cannot be moved")
 	movablePlatforms[system.Offscreen] = true
 	macWindowButtons = true
 	defer func() {

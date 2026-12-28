@@ -13,6 +13,7 @@ import (
 	"testing"
 	"testing/fstest"
 
+	"cogentcore.org/core/base/goscript"
 	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/math32"
@@ -276,6 +277,9 @@ func TestGlyphImagesTransformed(t *testing.T) {
 		t.Run(f.name, func(t *testing.T) {
 			if f.data == nil {
 				t.Skip("Apple Color Emoji is not installed")
+			}
+			if f.svg {
+				goscript.Skip(t, "SVG glyphs use the text shaper of the web, which needs a browser canvas")
 			}
 			SetNoColrGlyphs(f.svg)
 			defer SetNoColrGlyphs(false)

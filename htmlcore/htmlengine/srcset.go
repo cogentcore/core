@@ -62,6 +62,12 @@ func imageTypeSupported(typ string) bool {
 	return false
 }
 
+// srcsetItem is an image of a srcset, for [Context.srcsetCandidate].
+type srcsetItem struct {
+	url     string
+	density float32
+}
+
 // srcsetCandidate returns the URL and density of the candidate of the
 // given srcset that is best for the pixel ratio of the screen: the one of
 // the least density that is at least that ratio, or else the one of the
@@ -70,18 +76,14 @@ func imageTypeSupported(typ string) bool {
 // candidate of 1x if the srcset has density descriptors and none of 1x, as
 // in browsers (as for images with a src and a srcset of 2x).
 func (c *Context) srcsetCandidate(srcset, sizes, src string) (string, float32) {
-	type candidate struct {
-		url     string
-		density float32
-	}
-	var cands []candidate
+	var cands []srcsetItem
 	var slot float32
 	for _, item := range splitSrcset(srcset) {
 		f := strings.Fields(item)
 		if len(f) == 0 {
 			continue
 		}
-		cd := candidate{url: f[0], density: 1}
+		cd := srcsetItem{url: f[0], density: 1}
 		if len(f) > 1 {
 			d := strings.ToLower(f[1])
 			x, err := strconv.ParseFloat(d[:len(d)-1], 32)
@@ -105,10 +107,10 @@ func (c *Context) srcsetCandidate(srcset, sizes, src string) (string, float32) {
 	if len(cands) == 0 {
 		return "", 0
 	}
-	if src != "" && slot == 0 && !slices.ContainsFunc(cands, func(cd candidate) bool { return cd.density == 1 }) {
-		cands = append(cands, candidate{url: src, density: 1})
+	if src != "" && slot == 0 && !slices.ContainsFunc(cands, func(cd srcsetItem) bool { return cd.density == 1 }) {
+		cands = append(cands, srcsetItem{url: src, density: 1})
 	}
-	slices.SortStableFunc(cands, func(a, b candidate) int {
+	slices.SortStableFunc(cands, func(a, b srcsetItem) int {
 		switch {
 		case a.density < b.density:
 			return -1

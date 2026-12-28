@@ -8,8 +8,8 @@ package svgrender
 import (
 	"bytes"
 	"image"
-	"maps"
 	"reflect"
+	"strings"
 
 	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/base/reflectx"
@@ -22,7 +22,10 @@ import (
 	"cogentcore.org/core/paint/render"
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/svg"
+	"cogentcore.org/core/text/rich"
+	"cogentcore.org/core/text/shaped"
 	"cogentcore.org/core/text/shaped/shapers/shapedgt"
+	"cogentcore.org/core/text/text"
 )
 
 // Renderer is the SVG renderer.
@@ -112,7 +115,19 @@ func (rs *Renderer) RenderPath(pt *render.Path) {
 	sp := svg.NewPath(cg)
 	sp.Data = p.Clone()
 	props := map[string]any{}
-	pt.Context.Style.GetProperties(props)
+	pc.Style.GetProperties(props)
+	if pc.Style.Stroke.Color != nil {
+		// the document is in dots, for which px is the unit, and not at
+		// the DPI of the painter, as for a width in pt
+		props["stroke-width"] = units.Px(pc.Style.Stroke.Width.Dots).StringCSS()
+		if len(pc.Style.Stroke.Dashes) > 0 { // also in dots
+			ds := make([]string, len(pc.Style.Stroke.Dashes))
+			for i, d := range pc.Style.Stroke.Dashes {
+				ds[i] = reflectx.ToString(d)
+			}
+			props["stroke-dasharray"] = strings.Join(ds, ",")
+		}
+	}
 	if !pc.Transform.IsIdentity() {
 		props["transform"] = pc.Transform.String()
 	}
@@ -134,16 +149,12 @@ func (rs *Renderer) RenderText(pt *render.Text) {
 	pc := &pt.Context
 	cg := rs.gpStack.Peek()
 	tg := svg.NewGroup(cg)
-	props := map[string]any{}
-	pt.Context.Style.GetProperties(props)
-	if !pc.Transform.IsIdentity() {
-		props["transform"] = pc.Transform.String()
-	}
 	pos := pt.Position
-	tx := pt.Text.Source
+	lns := pt.Text
+	tx := lns.Source
 	txt := tx.Join()
-	for li := range pt.Text.Lines {
-		ln := &pt.Text.Lines[li]
+	for li := range lns.Lines {
+		ln := &lns.Lines[li]
 		lpos := pos.Add(ln.Offset)
 		rpos := lpos
 		for ri := range ln.Runs {
@@ -154,21 +165,69 @@ func (rs *Renderer) RenderText(pt *render.Text) {
 			sty, _ := tx.Span(si)
 			rtxt := txt[rs:re]
 
+			if run.Math.Path != nil {
+				m := pc.Transform.Mul(math32.Translate2D(rpos.X, rpos.Y))
+				mp := svg.NewPath(tg)
+				mp.Data = run.Math.Path.Clone()
+				mp.Properties = map[string]any{
+					"fill":      textProperties(run, sty, lns, &pc.Style.Text)["fill"],
+					"stroke":    "none",
+					"transform": m.String(),
+				}
+				rpos.X += run.Advance()
+				continue
+			}
+
 			st := svg.NewText(tg)
 			st.Text = string(rtxt)
-			rprops := maps.Clone(props)
-			if pc.Style.UnitContext.DPI != 160 {
-				sty.Size *= pc.Style.UnitContext.DPI / 160
+			props := textProperties(run, sty, lns, &pc.Style.Text)
+			if !pc.Style.Display {
+				props["display"] = "none"
 			}
-			pt.Context.Style.Text.ToProperties(sty, rprops)
-			rprops["x"] = reflectx.ToString(rpos.X)
-			rprops["y"] = reflectx.ToString(rpos.Y)
-			st.Pos = rpos
-			st.Properties = rprops
+			if !pc.Transform.IsIdentity() {
+				props["transform"] = pc.Transform.String()
+			}
+			props["x"] = reflectx.ToString(rpos.X)
+			spos := rpos
+			switch sty.Special { // as in the other renderers
+			case rich.Super:
+				spos.Y -= 0.25 * run.Font.Size
+			case rich.Sub:
+				spos.Y += 0.14 * run.Font.Size
+			}
+			props["y"] = reflectx.ToString(spos.Y)
+			st.Pos = spos
+			st.Properties = props
 
 			rpos.X += run.Advance()
 		}
 	}
+}
+
+// textProperties returns the style properties of the given run of text,
+// which has the given style in its source. They are those that the text was
+// shaped with: the style of the painter (of which ctsty is the text style)
+// has the stroke and fill of the last path, and not the font of the text.
+func textProperties(run *shapedgt.Run, sty *rich.Style, lns *shaped.Lines, ctsty *text.Style) map[string]any {
+	tsty := text.NewStyle()
+	tsty.SelectColor, tsty.HighlightColor = nil, nil // not SVG properties
+	if lns.Color != nil {
+		tsty.Color = lns.Color
+	}
+	// the document is in dots, for which px is the unit: the size of the
+	// font has the DPI and the relative size of the style already
+	tsty.FontSize.Px(run.Font.Size)
+	sty.Size = 1
+
+	props := map[string]any{}
+	tsty.ToProperties(sty, props)
+	props["font-family"] = run.Font.FamilyString(ctsty)
+	delete(props, "stroke-color") // it is stroke in SVG
+	props["stroke"] = "none"
+	if sc := sty.StrokeColor(); sc != nil {
+		props["stroke"] = colors.AsHex(sc)
+	}
+	return props
 }
 
 func (rs *Renderer) RenderImage(pr *pimage.Params) {

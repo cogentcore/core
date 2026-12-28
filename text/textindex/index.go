@@ -273,6 +273,12 @@ type Result struct {
 // results of a search, so that a long one does not hide the others.
 const maxDocSections = 3
 
+// searchHit is a section that matches a query, for [Index.Search].
+type searchHit struct {
+	section int
+	score   float64
+}
+
 // Search returns the sections that match the given search, the best first,
 // up to the given maximum number. All of the words of the search must be in
 // the section, or else in the document, of which the best section is then found.
@@ -328,11 +334,7 @@ func (ix *Index) Search(search string, limit int, matchCase bool) []Result {
 		}
 	}
 
-	type hit struct {
-		section int
-		score   float64
-	}
-	var hits []hit
+	var hits []searchHit
 	for si, s := range scores {
 		doc := ix.Sections[si].Doc
 		if docFound[doc] != all || (hasAll[doc] && found[si] != all) || !ix.matchPhrases(si, q) {
@@ -341,9 +343,9 @@ func (ix *Index) Search(search string, limit int, matchCase bool) []Result {
 		if !hasAll[doc] {
 			s /= 2
 		}
-		hits = append(hits, hit{si, s})
+		hits = append(hits, searchHit{si, s})
 	}
-	slices.SortFunc(hits, func(a, b hit) int {
+	slices.SortFunc(hits, func(a, b searchHit) int {
 		return cmp.Or(cmp.Compare(b.score, a.score), cmp.Compare(a.section, b.section))
 	})
 

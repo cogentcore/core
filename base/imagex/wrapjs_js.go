@@ -10,6 +10,7 @@ import (
 	"image"
 	"image/color"
 	"image/draw"
+	"slices"
 	"syscall/js"
 
 	"cogentcore.org/core/base/errors"
@@ -27,9 +28,10 @@ type gradient interface {
 }
 
 // WrapJS returns a JavaScript optimized wrapper around the given
-// [image.Image] on web, and just returns the image otherwise.
+// [image.Image] on web, and just returns the image otherwise, including
+// for JavaScript runtimes that are not browsers.
 func WrapJS(src image.Image) image.Image {
-	if src == nil {
+	if src == nil || !hasBrowserImages() {
 		return src
 	}
 	switch x := src.(type) {
@@ -131,7 +133,7 @@ func NewJSRGBA(src image.Image, options map[string]any) *JSRGBA {
 		return im
 	case *image.RGBA:
 		im.RGBA = x
-		im.JS.SetImageData(x.Pix, src.Bounds(), options)
+		im.JS.SetImageData(straightAlpha(x), src.Bounds(), options)
 	case *image.NRGBA:
 		if options == nil {
 			options = map[string]any{}
@@ -141,7 +143,7 @@ func NewJSRGBA(src image.Image, options map[string]any) *JSRGBA {
 		// todo: get RGBA back from web
 	default:
 		im.RGBA = AsRGBA(src)
-		im.JS.SetImageData(im.Pix, im.RGBA.Bounds(), options)
+		im.JS.SetImageData(straightAlpha(im.RGBA), im.RGBA.Bounds(), options)
 	}
 	return im
 }
@@ -222,6 +224,7 @@ func (im *JSRGBA) ensureRGBA() {
 		return
 	}
 	im.RGBA = readBitmapPixels(im.JS.Bitmap, im.JS.Bounds)
+	im.RGBA.Rect = im.JS.Bounds
 }
 
 // JSImageData has JavaScript pointers to the image bytes and an ImageBitmap
@@ -233,18 +236,44 @@ type JSImageData struct {
 	// Bitmap is the result of createImageBitmap on ImageData; a gpu texture basically.
 	Bitmap js.Value
 
-	// Bounds is the size of the image: keep updated.
+	// Bounds are the bounds of the image, as of the source image, whose
+	// origin is not (0, 0) for an image placed elsewhere, as a background
+	// image is (its Data and Bitmap start at Min): keep updated.
 	Bounds image.Rectangle
 }
 
-// SetImageData sets the JavaScript pointers from given bytes.
+// straightAlpha returns the bytes of the given image, whose colors are
+// multiplied by their alpha, with colors that are not, as an ImageData has:
+// otherwise, its transparent pixels are drawn darker than they are. The
+// bytes of an image with no such pixels are returned as they are.
+func straightAlpha(src *image.RGBA) []byte {
+	pix := src.Pix
+	copied := false
+	for i := 3; i < len(pix); i += 4 {
+		a := uint32(pix[i])
+		if a == 255 || a == 0 {
+			continue
+		}
+		if !copied {
+			pix = slices.Clone(pix)
+			copied = true
+		}
+		for j := i - 3; j < i; j++ {
+			pix[j] = uint8(min(255, (uint32(pix[j])*255+a/2)/a))
+		}
+	}
+	return pix
+}
+
+// SetImageData sets the JavaScript pointers from given bytes, of 4 for each
+// pixel, with colors that are not multiplied by their alpha.
 func (im *JSImageData) SetImageData(src []byte, sbb image.Rectangle, options map[string]any) {
 	// The ImageData keeps its bytes, so they must not be a view of the
 	// wasm memory, which is detached when that memory grows: then
 	// createImageBitmap fails, and so would drawing the ImageData later.
 	jsBuf := jscp.StableBytesToJS(src)
 	imageData := js.Global().Get("ImageData").New(jsBuf, sbb.Dx(), sbb.Dy())
-	im.Bounds = image.Rectangle{Max: sbb.Size()}
+	im.Bounds = sbb
 	im.Data = imageData
 	im.Bitmap = logBitmap(createImageBitmap(imageData, options))
 }
@@ -281,7 +310,7 @@ func logBitmap(bitmap js.Value, err error) js.Value {
 
 // SetRGBA sets the JavaScript pointers from given image.RGBA.
 func (im *JSImageData) SetRGBA(src *image.RGBA) {
-	im.SetImageData(src.Pix, src.Bounds(), nil)
+	im.SetImageData(straightAlpha(src), src.Bounds(), nil)
 }
 
 func (im *JSImageData) SetNRGBA(src *image.NRGBA) {

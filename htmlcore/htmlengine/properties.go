@@ -49,6 +49,13 @@ func (c *Context) compileDecls(decls []*cssDecl) []styleOp {
 	return ops
 }
 
+// dimOverflow is the overflow of a dimension, from the overflow properties.
+type dimOverflow struct {
+	dim    math32.Dims
+	ov     styles.Overflows
+	hidden bool
+}
+
 // compileCSS compiles the declaration of the given CSS property with the
 // given value into the operations that apply it to a style. The parts of
 // the value that are the same for every element, as keywords, numbers and
@@ -660,11 +667,6 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 		}
 		if len(vals) == 1 {
 			vals = append(vals, vals[0])
-		}
-		type dimOverflow struct {
-			dim    math32.Dims
-			ov     styles.Overflows
-			hidden bool
 		}
 		var dims []dimOverflow
 		for d, v := range vals[:2] {

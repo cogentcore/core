@@ -1455,6 +1455,29 @@ func (fr *Frame) SizeFromChildren(iter int, pass LayoutPasses) math32.Vector2 {
 	return ksz
 }
 
+// The types for the steps of the layout are not declared in the functions that
+// use them, because goscript makes the class of such a type again on each call,
+// which makes the layout slower on the web.
+
+// cellSpan is a child that spans several columns or rows of a grid,
+// for [Frame.sizeFromChildrenCells].
+type cellSpan struct {
+	cell image.Point
+
+	// span is the number of columns or rows.
+	span int
+
+	// size and grow are those along the dimension that it spans.
+	size, grow float32
+}
+
+// columnSpan is a child that spans several columns of a grid, with the
+// intrinsic widths of it that are needed.
+type columnSpan struct {
+	col, span   int
+	minw, prefw float32
+}
+
 // sizeFromChildrenCells for Flex, Grid
 func (fr *Frame) sizeFromChildrenCells(iter int, pass LayoutPasses) math32.Vector2 {
 	// r   0   1   col X = max(X over rows), Y = sum(Y over rows)
@@ -1465,13 +1488,7 @@ func (fr *Frame) sizeFromChildrenCells(iter int, pass LayoutPasses) math32.Vecto
 	//   +--+--+
 	li := &fr.layout
 	li.initCells()
-	type spanning struct {
-		cell  image.Point
-		span  int
-		width float32
-		grow  float32
-	}
-	var spans, rowSpans []spanning
+	var spans, rowSpans []cellSpan
 	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
 		cidx := cwb.Geom.Cell
 		sz := cwb.Geom.Size.Actual.Total
@@ -1508,9 +1525,9 @@ func (fr *Frame) sizeFromChildrenCells(iter int, pass LayoutPasses) math32.Vecto
 			msz := sz.Dim(ma) // main axis size dim: X, Y
 			mx := md.Size.Dim(ma)
 			if ma == math32.X && span > 1 { // sized below, over its columns
-				spans = append(spans, spanning{cidx, span, msz, grw.X})
+				spans = append(spans, cellSpan{cidx, span, msz, grw.X})
 			} else if ma == math32.Y && rspan > 1 { // sized below, over its rows
-				rowSpans = append(rowSpans, spanning{cidx, rspan, msz, grw.Y})
+				rowSpans = append(rowSpans, cellSpan{cidx, rspan, msz, grw.Y})
 			} else {
 				mx = max(mx, msz) // Col, max widths of all elements; Row, max heights of all elements
 			}
@@ -1534,7 +1551,7 @@ func (fr *Frame) sizeFromChildrenCells(iter int, pass LayoutPasses) math32.Vecto
 	// them do: the grow of a span goes to the flexible columns, as in
 	// CSS (the empty auto columns of the page headers of github.com
 	// beside a title in minmax(0, 1fr), which were as wide as it).
-	growing := func(sp spanning) int {
+	growing := func(sp cellSpan) int {
 		n := 0
 		for c := range sp.span {
 			if li.cell(math32.X, sp.cell.X+c, sp.cell.Y).Grow.X > 0 {
@@ -1557,7 +1574,7 @@ func (fr *Frame) sizeFromChildrenCells(iter int, pass LayoutPasses) math32.Vecto
 		for c := range sp.span {
 			sum += li.cell(math32.X, sp.cell.X+c, sp.cell.Y).Size.X
 		}
-		if extra := sp.width - sum; extra > 0 {
+		if extra := sp.size - sum; extra > 0 {
 			n := growing(sp)
 			for c := range sp.span {
 				cd := li.cell(math32.X, sp.cell.X+c, sp.cell.Y)
@@ -1575,7 +1592,7 @@ func (fr *Frame) sizeFromChildrenCells(iter int, pass LayoutPasses) math32.Vecto
 		for r := range hts {
 			hts[r] = li.cell(math32.Y, sp.cell.Y+r, sp.cell.X).Size.Y
 		}
-		fr.fitRowSpan(hts, sp.width)
+		fr.fitRowSpan(hts, sp.size)
 		for r, h := range hts {
 			li.cell(math32.Y, sp.cell.Y+r, sp.cell.X).Size.Y = h
 		}
@@ -2135,11 +2152,7 @@ func (fr *Frame) shrinkWidths() (widths []float32, shrunk bool) {
 	minw := make([]float32, n)
 	pref := make([]float32, n) // the widths of the columns from SizeUp
 	any := false
-	type spanning struct {
-		col, span int
-		minw      float32
-	}
-	var spans []spanning
+	var spans []columnSpan
 	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
 		c := cwb.Geom.Cell.X
 		if c >= n {
@@ -2150,7 +2163,7 @@ func (fr *Frame) shrinkWidths() (widths []float32, shrunk bool) {
 			// a cell that spans columns (as a footer over the columns of a
 			// grid) shrinks with them: they shrink when it can, down to
 			// the widths that it needs (see below)
-			spans = append(spans, spanning{c, span, ksz.minWidth})
+			spans = append(spans, columnSpan{col: c, span: span, minw: ksz.minWidth})
 			if ksz.minWidth < ksz.preferred.X {
 				sh := cwb.Styles.Shrink.X
 				if sh == 0 {
@@ -2391,18 +2404,14 @@ func (fr *Frame) frWidths(width float32) []float32 {
 		}
 	}
 	minw := make([]float32, n)
-	type spanning struct {
-		col, span int
-		minw      float32
-	}
-	var spans []spanning
+	var spans []columnSpan
 	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
 		c := cwb.Geom.Cell.X
 		if c >= n {
 			return tree.Continue
 		}
 		if span := fr.colSpan(cwb); span > 1 {
-			spans = append(spans, spanning{c, span, cwb.Geom.Size.minWidth})
+			spans = append(spans, columnSpan{col: c, span: span, minw: cwb.Geom.Size.minWidth})
 		} else {
 			minw[c] = max(minw[c], cwb.Geom.Size.minWidth)
 		}

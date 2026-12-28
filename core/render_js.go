@@ -8,7 +8,11 @@ package core
 
 import (
 	"image"
+	"path/filepath"
+	"strconv"
+	"syscall/js"
 
+	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/paint/renderers/htmlcanvas"
@@ -104,4 +108,68 @@ func clearTestWindow() {
 		}
 		cw.mains.deleteStage(st) // (with its popups)
 	}
+}
+
+// nativeImagesDiffer are the names of the test images (see [AssertRender])
+// that differ on the web from those of the other platforms, as they should,
+// with the reason for it.
+var nativeImagesDiffer = map[string]string{}
+
+// nativeTestImage returns the test image of the given name in testdata of
+// the other platforms, which that of the web is compared with, or nil if
+// there is none, if it is one of [nativeImagesDiffer], or if the images are
+// only updated and not compared.
+func nativeTestImage(name string) image.Image {
+	if imagex.UpdateTestImages || nativeImagesDiffer[name] != "" {
+		return nil
+	}
+	img, _, err := imagex.Open(filepath.Join("testdata", name+".png"))
+	if err != nil {
+		return nil
+	}
+	return img
+}
+
+// setTestWindowSize sets the size of the window of the tests, which is the
+// frame of the tests in the page of the test runner, and updates the app for
+// it. It returns a function that restores the previous size.
+func setTestWindowSize(size image.Point) func() {
+	fe := js.Global().Get("frameElement")
+	if !fe.Truthy() {
+		return func() {}
+	}
+	set := func(size image.Point) {
+		// (important, as the test runner sets the size of the frame again)
+		style := fe.Get("style")
+		style.Call("setProperty", "width", strconv.Itoa(size.X)+"px", "important")
+		style.Call("setProperty", "height", strconv.Itoa(size.Y)+"px", "important")
+		// The browser only sends the event with its next frame, so it is sent
+		// here for the app to have the size now.
+		js.Global().Get("visualViewport").Call("dispatchEvent", js.Global().Get("Event").New("resize"))
+	}
+	prev := image.Pt(js.Global().Get("innerWidth").Int(), js.Global().Get("innerHeight").Int())
+	set(size)
+	return func() { set(prev) }
+}
+
+// assertNativeRender asserts that the given image of a test on the web is
+// similar to that of the other platforms of the given name: apart from the
+// edges of text and paths, which the browser draws differently, and the few
+// pixels that it can place them at a different position.
+func assertNativeRender(t imagex.TestingT, img, native image.Image, name string) {
+	sz, nsz := img.Bounds().Size(), native.Bounds().Size()
+	if sz != nsz {
+		t.Errorf("AssertRender: the image of %s on the web has a size of %v, and that of the other platforms %v", name, sz, nsz)
+		return
+	}
+	// The limits are above the differences of the images that look the same,
+	// which are mostly in large text and in the widths of columns of text.
+	total := sz.X * sz.Y
+	differs := func(n, limit int, what string) {
+		if n > limit {
+			t.Errorf("AssertRender: the image of %s on the web, in testdata/%s, differs from that of the other platforms, in testdata/%s, in %d %s, more than the limit of %d", name, testImageName(name), name, n, what, limit)
+		}
+	}
+	differs(imagex.DifferentPixels(native, img, 3, 40), min(200+total/1000, total/50), "pixels")
+	differs(imagex.DifferentBlocks(native, img, 16, 8), 20+total/10000, "blocks of pixels")
 }

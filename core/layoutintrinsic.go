@@ -146,12 +146,7 @@ func (fr *Frame) gridIntrinsicWidths() (minw, prefw float32) {
 	}
 	mins := make([]float32, n)
 	prefs := make([]float32, n)
-	type spanning struct {
-		col, span int
-		minw      float32
-		prefw     float32
-	}
-	var spans []spanning
+	var spans []columnSpan
 	fr.forFlowChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
 		c := cwb.Geom.Cell.X
 		if c >= n {
@@ -159,7 +154,7 @@ func (fr *Frame) gridIntrinsicWidths() (minw, prefw float32) {
 		}
 		ksz := &cwb.Geom.Size
 		if span := fr.colSpan(cwb); span > 1 {
-			spans = append(spans, spanning{c, span, ksz.minWidth, ksz.prefWidth})
+			spans = append(spans, columnSpan{c, span, ksz.minWidth, ksz.prefWidth})
 			return tree.Continue
 		}
 		mins[c] = max(mins[c], ksz.minWidth)

@@ -21,6 +21,8 @@ var _ = register(func() {
 			"Crop":                reflect.ValueOf(p_cogentcore_org_core_base_imagex.Crop),
 			"DecodeAnimated":      reflect.ValueOf(p_cogentcore_org_core_base_imagex.DecodeAnimated),
 			"DiffImage":           reflect.ValueOf(p_cogentcore_org_core_base_imagex.DiffImage),
+			"DifferentBlocks":     reflect.ValueOf(p_cogentcore_org_core_base_imagex.DifferentBlocks),
+			"DifferentPixels":     reflect.ValueOf(p_cogentcore_org_core_base_imagex.DifferentPixels),
 			"ExtToFormat":         reflect.ValueOf(p_cogentcore_org_core_base_imagex.ExtToFormat),
 			"Formats":             reflect.ValueOf((*p_cogentcore_org_core_base_imagex.Formats)(nil)),
 			"FormatsN":            reflect.ValueOf(p_cogentcore_org_core_base_imagex.FormatsN),

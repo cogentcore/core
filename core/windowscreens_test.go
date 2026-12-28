@@ -18,6 +18,8 @@ import (
 // useWindowGeometry makes the window geometries saved and restored in the
 // test, with the given delay for the system to move the windows.
 func useWindowGeometry(t *testing.T, settle time.Duration) *windowGeometrySaver {
+	t.Helper()
+	skipOnWeb(t, "the window is the page, whose geometry is not saved")
 	ws := &theWindowGeometrySaver
 	set := func(on bool, delay time.Duration) time.Duration {
 		ws.mu.Lock()
@@ -239,6 +241,7 @@ func TestWindowGeometryTitle(t *testing.T) {
 // [events.ScreenChange] when the screens change, for which only the first
 // window gets an event, and also for the first change.
 func TestScreenChangeAllWindows(t *testing.T) {
+	skipOnWeb(t, "there is one window")
 	setScreenName(t, "laptop")
 	b := NewBody("Screens first")
 	first, second := 0, 0

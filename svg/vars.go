@@ -16,16 +16,18 @@ import (
 // style="fill:var(--primary, #000)", with --primary set for :root in a
 // style element of some, which failed to parse as colors).
 
+// customProp is a custom property that a node sets, for [NodeBase.customVars].
+type customProp struct{ name, value string }
+
 // customVars returns the custom properties of the node: those of its
 // parent, with those that it sets (for :root, in a CSS rule of its type,
 // class or name, or in its properties) over them.
 func (g *NodeBase) customVars(parent map[string]string) map[string]string {
-	type custom struct{ name, value string }
-	var own []custom
+	var own []customProp
 	add := func(props map[string]any) {
 		for k, v := range props {
 			if strings.HasPrefix(k, "--") {
-				own = append(own, custom{k, fmt.Sprint(v)})
+				own = append(own, customProp{k, fmt.Sprint(v)})
 			}
 		}
 	}
