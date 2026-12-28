@@ -8,6 +8,7 @@ import (
 	"image"
 	"testing"
 
+	"cogentcore.org/core/base/goscript"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/paint"
@@ -20,8 +21,11 @@ import (
 )
 
 // mathLines returns text that is only math, with the given path, as from
-// TeX, which needs its packages to be installed.
-func mathLines(pc *paint.Painter, path ppath.Path) *shaped.Lines {
+// TeX, which needs its packages to be installed. It skips the test on the
+// web, where that of htmlcanvas tests the drawing of math.
+func mathLines(t *testing.T, pc *paint.Painter, path ppath.Path) *shaped.Lines {
+	t.Helper()
+	goscript.Skip(t, "the text shaper of the web needs a browser canvas")
 	fsty, tsty := rich.NewStyle(), text.NewStyle()
 	tsty.ToDots(&pc.UnitContext)
 	tx := rich.NewText(fsty, []rune("x"))
@@ -52,7 +56,7 @@ func inkBounds(img image.Image) image.Rectangle {
 // of the path that is drawn after it, which made it look bold.
 func TestMathThenStroke(t *testing.T) {
 	pc := paint.NewPainter(math32.Vec2(100, 100))
-	pc.DrawText(mathLines(pc, *ppath.New().Rectangle(0, -10, 20, 10)), math32.Vec2(30, 40))
+	pc.DrawText(mathLines(t, pc, *ppath.New().Rectangle(0, -10, 20, 10)), math32.Vec2(30, 40))
 	pc.Fill.Color = nil
 	pc.Stroke.Color = colors.Uniform(colors.Red)
 	pc.Stroke.Width.Dot(6)
@@ -80,7 +84,7 @@ func TestMathTransform(t *testing.T) {
 	} {
 		pc := paint.NewPainter(math32.Vec2(100, 100))
 		pc.Transform = test.xf
-		pc.DrawText(mathLines(pc, *ppath.New().Rectangle(0, -10, 20, 10)), pos)
+		pc.DrawText(mathLines(t, pc, *ppath.New().Rectangle(0, -10, 20, 10)), pos)
 		got := inkBounds(paint.RenderToImage(pc))
 		// rounding can add a faint pixel at the edges
 		assert.InDelta(t, test.want.Min.X, got.Min.X, 1, "%s: %v", test.name, got)
