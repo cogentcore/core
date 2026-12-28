@@ -732,6 +732,27 @@ func (tx *Text) SizeDown(iter int) bool {
 	return chg
 }
 
+// inkBBox returns the bounding box that the text is rendered in, which is
+// higher than its box when its line height is less than the height of its
+// font, so that the descenders of its last line and the ascenders of its
+// first one, which are then outside of the box, are not cut off. The box
+// of selected text is not extended, as its selection would remain there.
+func (tx *Text) inkBBox() image.Rectangle {
+	bb := tx.Geom.TotalBBox
+	s := &tx.Styles
+	if bb.Empty() || tx.hasSelection() || len(tx.highlights) > 0 || s.Text.Ellipsis || s.Text.LineClamp > 0 {
+		return bb
+	}
+	const fontHeight = 1.5 // at most, of usual fonts, relative to their size
+	out := int(math32.Ceil((fontHeight*s.Font.Size.Dots - s.LineHeightDots()) / 2))
+	pwb := tx.parentWidget()
+	if out <= 0 || pwb == nil {
+		return bb
+	}
+	ext := image.Rect(bb.Min.X, bb.Min.Y-out, bb.Max.X, bb.Max.Y+out)
+	return ext.Intersect(pwb.childClipBBox()).Union(bb)
+}
+
 func (tx *Text) Render() {
 	tx.WidgetBase.Render()
 	tx.paintText.SelectReset()

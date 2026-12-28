@@ -6,6 +6,7 @@ package css
 
 import (
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -59,6 +60,28 @@ func ValidDeclaration(prop, value string) bool {
 		}
 	}
 	return true
+}
+
+// UnitlessLength returns whether the given value of the given property has a
+// length without a unit (other than 0), which is only valid in the
+// attributes of HTML, and in style sheets in quirks mode.
+func UnitlessLength(prop, value string) bool {
+	switch prop {
+	case "width", "height", "min-width", "min-height", "max-width", "max-height", "top", "right", "bottom", "left", "font-size":
+	default:
+		if !strings.HasPrefix(prop, "margin") && !strings.HasPrefix(prop, "padding") {
+			return false
+		}
+	}
+	if strings.Contains(value, "(") {
+		return false // (as the factors of a calc)
+	}
+	for _, f := range strings.Fields(value) {
+		if n, err := strconv.ParseFloat(f, 32); err == nil && n != 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // LegacyDisplay returns the display for the given value of the display

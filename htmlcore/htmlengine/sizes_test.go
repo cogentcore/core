@@ -1661,3 +1661,37 @@ func TestWrapPercentWidth(t *testing.T) {
 		assert.InDelta(t, 400*dp, a.Geom.Size.Actual.Total.X, float64(2*dp), "a fills its line")
 	})
 }
+
+// TestUnitlessLength tests that a length without a unit is only valid in
+// the attributes of HTML, and in style sheets in quirks mode.
+func TestUnitlessLength(t *testing.T) {
+	page := `<body style="margin:0"><div id="out" style="width:400px"><div id="a" style="width:50px;width:220">a</div><table id="b" width="150" cellspacing="0" cellpadding="0"><tr><td>b</td></tr></table><div id="c" style="width:calc(100% - 2 * 50px)">c</div></div></body>`
+	for doctype, want := range map[string]float32{
+		"<!DOCTYPE html>": 50,
+		"":                220,
+		`<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">`:                                        220,
+		`<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">`: 50,
+	} {
+		widgetsByID(t, doctype+page, func(ws map[string]*core.WidgetBase, dp float32) {
+			assert.InDelta(t, want, ws["a"].Geom.Size.Actual.Total.X/dp, 1, doctype)
+			assert.InDelta(t, 150, ws["b"].Geom.Size.Actual.Total.X/dp, 1, doctype)
+			assert.InDelta(t, 300, ws["c"].Geom.Size.Actual.Total.X/dp, 2, doctype)
+		})
+	}
+}
+
+// TestTableSpanOverlap tests that a cell that spans columns can overlap one
+// that spans rows from above, and that the height of a cell that spans rows
+// goes to the rows that are not empty.
+func TestTableSpanOverlap(t *testing.T) {
+	src := `<!DOCTYPE html><body style="margin:0"><table cellspacing="0" cellpadding="0"><tr><td id="a"></td>
+<td id="b" rowspan="2"><div style="width:44px;height:50px"></div></td></tr>
+<tr><td id="c" colspan="2"><div style="width:44px;height:30px"></div></td></tr>
+<tr><td id="d">d</td></tr></table></body>`
+	widgetsByID(t, src, func(ws map[string]*core.WidgetBase, dp float32) {
+		y := func(id string) float32 { return (ws[id].Geom.Pos.Total.Y - ws["b"].Geom.Pos.Total.Y) / dp }
+		assert.InDelta(t, 0, y("c"), 1)
+		assert.InDelta(t, 50, y("d"), 1)
+		assert.InDelta(t, 0, (ws["c"].Geom.Pos.Total.X-ws["a"].Geom.Pos.Total.X)/dp, 1)
+	})
+}

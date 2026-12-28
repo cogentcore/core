@@ -440,10 +440,11 @@ func (r *resolver) flow() {
 		}
 	}
 	bs.block = isBlockDisplay(st.display) || st.display == anonymousInline
-	if s.Position != styles.PositionInParent {
-		// positioned elements are painted after the others, which the
-		// background of the parent in their margins would cover (margins
-		// are transparent in CSS)
+	if s.Position != styles.PositionInParent || frameOf(wb.This) != nil {
+		// margins are transparent in CSS: the background of the parent in
+		// them would cover what overflows into them (as the descenders of
+		// text with a small line height above), and what positioned
+		// elements, which are painted after the others, are over
 		s.FillMargin = false
 	}
 	outOfFlow := s.Position == styles.PositionContainer || s.Position == styles.PositionScene

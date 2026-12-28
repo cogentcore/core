@@ -621,7 +621,7 @@ func (c *Context) setMatched(n *html.Node, ds []*cssDecl) {
 // ruleDecls returns the declarations of the given rules (indexes in the
 // rules of the context, in order) for the given element, which they
 // select, as [Context.matchDecls] does.
-func (c *Context) ruleDecls(_ *html.Node, ids []int) []*cssDecl {
+func (c *Context) ruleDecls(n *html.Node, ids []int) []*cssDecl {
 	var ds []*cssDecl
 	base := c.cssBase
 	defer func() { c.cssBase = base }()
@@ -630,7 +630,7 @@ func (c *Context) ruleDecls(_ *html.Node, ids []int) []*cssDecl {
 		c.cssBase = r.cssBase // for its URLs
 		for _, d := range r.decls {
 			prop, value := css.PropertyName(d.Property), strings.TrimSpace(d.Value)
-			if !css.ValidDeclaration(prop, value) {
+			if !c.validDecl(n, prop, value) {
 				continue
 			}
 			c.cssOrder++

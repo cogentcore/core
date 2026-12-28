@@ -54,11 +54,58 @@ func (c *Context) isInlineLevel(n *xhtml.Node) bool {
 			return true
 		}
 		switch c.displayOf(n) {
-		case "", "inline", "inline-block", "inline-flex", "inline-grid", "inline-table":
+		case "", "inline":
+			return !c.blockInInline(n)
+		case "inline-block", "inline-flex", "inline-grid", "inline-table":
 			return true
 		}
 	}
 	return false
+}
+
+// blockInInline returns whether the given element is an inline element with
+// a block in it, in the flow (as a table in a link). As in CSS, the block
+// breaks the line that the element is in, and it is laid out as a block of
+// the block that the element is in, in its width, as are the lines of the
+// content of the element before and after it.
+func (c *Context) blockInInline(n *xhtml.Node) bool {
+	if n.Type != xhtml.ElementNode || replacedTags[n.Data] {
+		return false
+	}
+	if _, ok := c.ElementHandlers[n.Data]; ok {
+		return false
+	}
+	switch c.displayOf(n) {
+	case "", "inline":
+	default:
+		return false
+	}
+	for ch := n.FirstChild; ch != nil; ch = ch.NextSibling {
+		if ch.Type != xhtml.ElementNode {
+			continue
+		}
+		if isBlockDisplay(c.displayOf(ch)) {
+			if f := strings.TrimSpace(c.declaration(ch, "float")); f != "" && f != "none" {
+				continue
+			}
+			switch strings.TrimSpace(c.declaration(ch, "position")) {
+			case "absolute", "fixed":
+				continue
+			}
+			return true
+		}
+		if c.blockInInline(ch) {
+			return true
+		}
+	}
+	return false
+}
+
+// replacedTags are the tags of elements whose content is not laid out in
+// the lines that they are in, but in the element, if at all.
+var replacedTags = map[string]bool{
+	"img": true, "button": true, "input": true, "select": true, "textarea": true, "svg": true, "video": true,
+	"audio": true, "iframe": true, "canvas": true, "object": true, "embed": true, "math": true,
 }
 
 // isInlineBox returns whether the given inline element is a box of its
@@ -179,8 +226,7 @@ func (c *Context) isTextElement(n *xhtml.Node) bool {
 		if _, ok := c.ElementHandlers[n.Data]; ok {
 			return false
 		}
-		switch n.Data {
-		case "img", "button", "input", "select", "textarea", "svg", "video", "audio", "iframe", "canvas", "object", "embed", "math":
+		if replacedTags[n.Data] {
 			return false
 		}
 		switch c.displayOf(n) {
@@ -277,6 +323,7 @@ func (c *Context) readInlineRun(parent core.Widget, first, last *xhtml.Node) {
 			c.OpenURL(tl.URL, e)
 		})
 		c.handleWidget(nil, tx)
+		c.blocks[tx].setInherit(c, first.Parent, tx.AsWidget())
 		c.handleInLink(first.Parent, tx) // the element that the run is in
 		if container != parent || c.display(parent) == anonymousInline {
 			c.blocks[tx].display = "inline"
