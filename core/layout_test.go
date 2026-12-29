@@ -13,11 +13,14 @@ import (
 	"testing"
 
 	"cogentcore.org/core/base/errors"
+	"cogentcore.org/core/base/goscript"
 	"cogentcore.org/core/base/strcase"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/styles/units"
+	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -388,7 +391,7 @@ func TestLayoutMaxGrow(t *testing.T) { // issue #1557
 }
 
 // These tests are for the intrinsic widths of the layout
-// (layoutintrinsic.go), and the issues found with them.
+// ([layout.Container.IntrinsicWidths]), and the issues found with them.
 
 // layoutAtWidth lays out the scene of the body at the given width and
 // height in dp, as when its window is resized, and then calls check with
@@ -508,8 +511,8 @@ func TestLayoutPartsNotNarrowed(t *testing.T) {
 		b.AsyncLock()
 		b.Scene.LayoutFrame(math32.Vec2(400*dp, 400*dp))
 		sz := &tr.Geom.Size
-		assert.Equal(t, sz.prefWidth, sz.minWidth, "its minimum is its preferred width")
-		assert.Greater(t, sz.minWidth, 100*dp, "which is wider than the frame")
+		assert.Equal(t, sz.PrefWidth, sz.MinWidth, "its minimum is its preferred width")
+		assert.Greater(t, sz.MinWidth, 100*dp, "which is wider than the frame")
 		assert.True(t, label.Styles.Text.WhiteSpace.HasWordWrap())
 		assert.Len(t, label.paintText.Lines, 1, "its label is on one line")
 		assert.True(t, col.HasScroll[math32.X], "the frame scrolls to it")
@@ -551,8 +554,8 @@ func TestLayoutShrinkToMin(t *testing.T) {
 	tx := NewText(row).SetText("Some text with an extraordinarily long word in it, " + wrapText)
 	layoutAtWidth(b, 400, 400, func(dp float32) {
 		sz := &tx.Geom.Size
-		assert.Less(t, sz.minWidth, sz.prefWidth)
-		assert.InDelta(t, sz.minWidth, sz.Alloc.Total.X, 1, "it shrinks to its min-content width")
+		assert.Less(t, sz.MinWidth, sz.PrefWidth)
+		assert.InDelta(t, sz.MinWidth, sz.Alloc.Total.X, 1, "it shrinks to its min-content width")
 		assert.Greater(t, sz.Actual.Total.Y, 5*tx.paintText.LineHeight, "and wraps in it")
 		assert.True(t, row.HasScroll[math32.X], "the row scrolls to the long word")
 	})
@@ -1428,49 +1431,49 @@ func TestLayoutRowHeightColWidth(t *testing.T) {
 			assert.InDelta(t, want*dp, got, 1, msg)
 		}
 		gl := &grid.layout
-		h, err := gl.rowHeight(0, 0)
+		h, err := gl.RowHeight(0, 0)
 		near(20, h, err, "grid row 0")
-		h, err = gl.rowHeight(1, 0)
+		h, err = gl.RowHeight(1, 0)
 		near(40, h, err, "grid row 1")
-		w, err := gl.colWidth(0, 1)
+		w, err := gl.ColWidth(0, 1)
 		near(40, w, err, "grid column 1")
-		_, err = gl.rowHeight(2, 0)
+		_, err = gl.RowHeight(2, 0)
 		assert.Error(t, err)
-		_, err = gl.colWidth(0, 2)
+		_, err = gl.ColWidth(0, 2)
 		assert.Error(t, err)
 
 		rl := &rows.layout
 		require.Len(t, rl.Wraps, 2, "two rows")
-		h, err = rl.rowHeight(0, 0)
+		h, err = rl.RowHeight(0, 0)
 		near(30, h, err, "wrapped row 0")
-		h, err = rl.rowHeight(1, 1)
+		h, err = rl.RowHeight(1, 1)
 		near(50, h, err, "wrapped row 1")
-		w, err = rl.colWidth(1, 0)
+		w, err = rl.ColWidth(1, 0)
 		near(50, w, err, "a column of wrapped row 1")
-		_, err = rl.rowHeight(2, 0)
+		_, err = rl.RowHeight(2, 0)
 		assert.Error(t, err)
-		_, err = rl.rowHeight(0, 2)
+		_, err = rl.RowHeight(0, 2)
 		assert.Error(t, err)
-		_, err = rl.colWidth(2, 0)
+		_, err = rl.ColWidth(2, 0)
 		assert.Error(t, err)
-		_, err = rl.colWidth(0, 2)
+		_, err = rl.ColWidth(0, 2)
 		assert.Error(t, err)
 
 		cl := &cols.layout
 		require.Len(t, cl.Wraps, 2, "two columns")
-		w, err = cl.colWidth(0, 0)
+		w, err = cl.ColWidth(0, 0)
 		near(30, w, err, "wrapped column 0")
-		w, err = cl.colWidth(0, 1)
+		w, err = cl.ColWidth(0, 1)
 		near(50, w, err, "wrapped column 1")
-		h, err = cl.rowHeight(1, 1)
+		h, err = cl.RowHeight(1, 1)
 		near(50, h, err, "a row of wrapped column 1")
-		_, err = cl.rowHeight(0, 2)
+		_, err = cl.RowHeight(0, 2)
 		assert.Error(t, err)
-		_, err = cl.rowHeight(2, 0)
+		_, err = cl.RowHeight(2, 0)
 		assert.Error(t, err)
-		_, err = cl.colWidth(0, 2)
+		_, err = cl.ColWidth(0, 2)
 		assert.Error(t, err)
-		_, err = cl.colWidth(2, 0)
+		_, err = cl.ColWidth(2, 0)
 		assert.Error(t, err)
 
 		assert.NotEmpty(t, gl.String())
@@ -1501,8 +1504,8 @@ func TestLayoutFlexBasis(t *testing.T) {
 	}
 	a, c := item(0), item(60)
 	layoutAtWidth(b, 800, 600, func(dp float32) {
-		assert.InDelta(t, 100*dp, a.Geom.Size.preferred.X, 2, "the flex basis")
-		assert.InDelta(t, 60*dp, c.Geom.Size.preferred.X, 2, "limited by the max")
+		assert.InDelta(t, 100*dp, a.Geom.Size.Preferred.X, 2, "the flex basis")
+		assert.InDelta(t, 60*dp, c.Geom.Size.Preferred.X, 2, "limited by the max")
 	})
 }
 
@@ -1808,4 +1811,341 @@ func TestGridAutoColumns(t *testing.T) {
 	}), Locked(b, func() {
 		check(2)
 	}))
+}
+
+// TestPreLayout tests that a widget laid out by [Scene.PreLayout] in
+// another goroutine (while the scene renders) is laid out as one that is
+// not once it is added to its parent, and that its texts are then laid
+// out from the caches of the text shaper.
+func TestPreLayout(t *testing.T) {
+	makeContent := func() *Frame {
+		fr := NewFrame()
+		fr.Styler(func(s *styles.Style) {
+			s.Direction = styles.Column
+			s.Grow.Set(1, 0)
+		})
+		for i := range 20 {
+			tx := NewText(fr).SetText(strings.Repeat("words that wrap in the width of the frame ", 5+i%3))
+			tx.SetName("text" + string(rune('a'+i)))
+		}
+		row := NewFrame(fr)
+		NewButton(row).SetText("button")
+		NewTextField(row).SetText("field")
+		return fr
+	}
+	b := NewBody()
+	b.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(400), units.Dp(300))
+	})
+	host := NewFrame(b)
+	host.Styler(func(s *styles.Style) {
+		s.Grow.Set(1, 1)
+		s.Direction = styles.Column
+		s.Overflow.Set(styles.OverflowAuto)
+	})
+	// geoms returns the positions and sizes of the widgets in the content,
+	// relative to it, in their order
+	geoms := func(fr *Frame) []string {
+		var gs []string
+		origin := fr.Geom.Pos.Total
+		fr.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {
+			p := cwb.Geom.Pos.Total.Sub(origin)
+			sz := cwb.Geom.Size.Actual.Total
+			gs = append(gs, cwb.Name+" "+p.String()+" "+sz.String())
+			return tree.Continue
+		})
+		return gs
+	}
+	pre, plain := makeContent(), makeContent()
+	var preGeoms []string
+	RenderImage(b, func() {
+		b.AsyncLock()
+		pl := b.Scene.PreLayout(host)
+		b.AsyncUnlock()
+		require.NotNil(t, pl)
+		done := make(chan bool)
+		go func() {
+			pl(pre)
+			done <- true
+		}()
+		for range 5 { // the scene is laid out meanwhile
+			b.AsyncLock()
+			b.Scene.LayoutScene()
+			b.AsyncUnlock()
+		}
+		<-done
+		assert.Nil(t, pre.Parent, "it is in no scene")
+		b.AsyncLock()
+		host.AddChild(pre)
+		host.Update()
+		b.AsyncUnlock()
+	}, func() {
+		b.AsyncLock()
+		preGeoms = geoms(pre)
+		pre.Delete()
+		host.AddChild(plain)
+		host.Update()
+		b.AsyncUnlock()
+	}, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		assert.Same(t, b.Scene, pre.Scene, "it was in the scene")
+		assert.Equal(t, geoms(plain), preGeoms, "laid out as without PreLayout")
+		assert.Greater(t, len(preGeoms), 20)
+	})
+}
+
+// TestAlignItemsWithGrowingSibling tests that a child is aligned on the
+// cross axis within the size of its line, which a sibling that grows can
+// make larger than the children (as the sign up form of github.com, next
+// to its heading, in a column whose items are centered).
+func TestAlignItemsWithGrowingSibling(t *testing.T) {
+	b := NewBody()
+	fr := NewFrame(b)
+	fr.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Align.Items = styles.Center
+		s.Min.X.Dp(600)
+	})
+	wide := NewFrame(fr)
+	wide.Styler(func(s *styles.Style) { s.Grow.Set(1, 0); s.Min.Y.Dp(10) })
+	small := NewFrame(fr)
+	small.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(100), units.Dp(10)) })
+	RenderImage(b, Locked(b, func() {
+		wpos, wsz := wide.Geom.Pos.Total.X, wide.Geom.Size.Actual.Total.X
+		spos, ssz := small.Geom.Pos.Total.X, small.Geom.Size.Actual.Total.X
+		assert.Greater(t, wsz, 2*ssz)
+		assert.InDelta(t, wpos+wsz/2, spos+ssz/2, 1, "centered within the width of the line")
+	}))
+}
+
+// TestLayoutGrowBasisVisibility tests that frames that grow share the
+// extra space on top of their content (as flex-grow with an automatic
+// basis in CSS), so that showing an invisible widget in one changes its
+// width, and that with the same Basis they keep equal widths (#1549).
+func TestLayoutGrowBasisVisibility(t *testing.T) {
+	for _, basis := range []bool{false, true} {
+		b := NewBody()
+		b.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(1100), units.Dp(600)) })
+		center := NewFrame(b)
+		center.Styler(func(s *styles.Style) {
+			s.Grow.Set(1, 1)
+			s.Max.X = units.Dp(1000)
+			s.Border.Width.Set(units.Dp(1))
+		})
+		half := func() *Frame {
+			fr := NewFrame(center)
+			fr.Styler(func(s *styles.Style) {
+				s.Grow.Set(1, 1)
+				s.Border.Width.Set(units.Dp(1))
+				if basis {
+					s.Basis.X.Dp(1000)
+				}
+			})
+			return fr
+		}
+		first, second := half(), half()
+		show := false
+		NewButton(first).SetText("toggle")
+		txt := NewText(first).SetText("unsaved changes")
+		txt.Styler(func(s *styles.Style) {
+			s.Font.Size.Dp(20)
+			s.SetState(show, states.Displayable)
+		})
+		NewText(second).SetText("Example Text")
+		var hidden, shown float32
+		RenderImage(b, Locked(b, func() {
+			hidden = first.Geom.Size.Actual.Total.X
+			show = true
+			txt.Update()
+		}), Locked(b, func() {
+			shown = first.Geom.Size.Actual.Total.X
+			if basis {
+				assert.Equal(t, hidden, shown, "the same width")
+				assert.Equal(t, shown, second.Geom.Size.Actual.Total.X, "equal widths")
+			} else {
+				assert.Greater(t, shown, hidden+50, "wider for the text")
+			}
+		}))
+	}
+}
+
+func TestFloat(t *testing.T) {
+	b := NewBody()
+	col := NewFrame(b)
+	col.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Min.X.Dp(400)
+		s.Gap.Zero()
+		s.Padding.Zero()
+	})
+	block := func(h float32) *Frame {
+		fr := NewFrame(col)
+		fr.Styler(func(s *styles.Style) {
+			s.Min.Y.Dp(h)
+			s.Grow.X = 1
+		})
+		return fr
+	}
+	first := block(30)
+	float := fixedFrame(col, 100, 100)
+	float.Styler(func(s *styles.Style) { s.Float = styles.FloatRight })
+	beside := block(40)
+	cleared := block(20)
+	cleared.Styler(func(s *styles.Style) { s.Clear = styles.ClearBoth })
+	layoutGeom(b, func() {
+		dp := col.Styles.UnitContext.Dots(units.UnitDp)
+		x0, y0 := col.Geom.Pos.Content.X, col.Geom.Pos.Content.Y
+		w := col.Geom.Size.Actual.Content.X
+		// the float is at the right, where it is in the column
+		assert.InDelta(t, x0+w-100*dp, float.Geom.Pos.Total.X, 1.5)
+		assert.InDelta(t, first.Geom.Pos.Total.Y+first.Geom.Size.Actual.Total.Y, float.Geom.Pos.Total.Y, 1.5)
+		// the block after it is beside it, and the one before is not narrowed
+		assert.InDelta(t, w, first.Geom.Size.Actual.Total.X, 1.5)
+		assert.InDelta(t, w-100*dp, beside.Geom.Size.Actual.Total.X, 1.5)
+		assert.InDelta(t, float.Geom.Pos.Total.Y, beside.Geom.Pos.Total.Y, 1.5)
+		// the cleared block is below the float, at the full width
+		assert.InDelta(t, float.Geom.Pos.Total.Y+100*dp, cleared.Geom.Pos.Total.Y, 1.5)
+		assert.InDelta(t, w, cleared.Geom.Size.Actual.Total.X, 1.5)
+		// the column is as tall as its content with the float
+		assert.InDelta(t, cleared.Geom.Pos.Total.Y+20*dp-y0, col.Geom.Size.Actual.Content.Y, 2)
+		_ = x0
+	})
+}
+
+// TestFloatClearFlow tests that a float that clears the floats before it
+// is below them, but the widgets after it are still beside them.
+func TestFloatClearFlow(t *testing.T) {
+	b := NewBody()
+	col := NewFrame(b)
+	col.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Min.X.Dp(400)
+		s.Gap.Zero()
+		s.Padding.Zero()
+	})
+	first := fixedFrame(col, 100, 100)
+	first.Styler(func(s *styles.Style) { s.Float = styles.FloatRight })
+	second := fixedFrame(col, 100, 50)
+	second.Styler(func(s *styles.Style) { s.Float = styles.FloatRight; s.Clear = styles.ClearRight })
+	beside := NewFrame(col)
+	beside.Styler(func(s *styles.Style) { s.Min.Y.Dp(20); s.Grow.X = 1 })
+	layoutGeom(b, func() {
+		dp := col.Styles.UnitContext.Dots(units.UnitDp)
+		y0 := col.Geom.Pos.Content.Y
+		assert.InDelta(t, y0+100*dp, second.Geom.Pos.Total.Y, 2)
+		assert.InDelta(t, y0, beside.Geom.Pos.Total.Y, 2)
+		assert.InDelta(t, 300*dp, beside.Geom.Size.Alloc.Total.X, 2)
+	})
+}
+
+// TestFloatNotHigher tests that a float is not placed higher than the
+// floats before it, even where there is room above.
+func TestFloatNotHigher(t *testing.T) {
+	b := NewBody()
+	col := NewFrame(b)
+	col.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Min.X.Dp(300)
+		s.Gap.Zero()
+		s.Padding.Zero()
+	})
+	tall := fixedFrame(col, 100, 200)
+	tall.Styler(func(s *styles.Style) { s.Float = styles.FloatLeft })
+	short := fixedFrame(col, 100, 50)
+	short.Styler(func(s *styles.Style) { s.Float = styles.FloatLeft })
+	cleared := fixedFrame(col, 100, 50) // below both, at the left
+	cleared.Styler(func(s *styles.Style) { s.Float = styles.FloatLeft; s.Clear = styles.ClearBoth })
+	next := fixedFrame(col, 100, 50) // beside it, not in the room below the short one
+	next.Styler(func(s *styles.Style) { s.Float = styles.FloatLeft })
+	layoutGeom(b, func() {
+		dp := col.Styles.UnitContext.Dots(units.UnitDp)
+		y0 := col.Geom.Pos.Content.Y
+		assert.InDelta(t, y0+200*dp, cleared.Geom.Pos.Total.Y, 2)
+		assert.InDelta(t, y0+200*dp, next.Geom.Pos.Total.Y, 2)
+	})
+}
+
+// TestFloatNegativeMargin tests the layout of a sidebar beside a main
+// column, as on slashdot.org: the main column is a float that grows to
+// the whole width, with a right margin inside it for the sidebar, which
+// is a float after it pulled back beside it by a negative left margin
+// (that makes its total width 0). The sidebar is visible, though its
+// total box is empty, and it clips its content to its own box.
+func TestFloatNegativeMargin(t *testing.T) {
+	b := NewBody()
+	col := NewFrame(b)
+	col.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Min.X.Dp(500)
+		s.Gap.Zero()
+		s.Padding.Zero()
+	})
+	main := NewFrame(col)
+	main.Styler(func(s *styles.Style) {
+		s.Float = styles.FloatLeft
+		s.Grow.Set(1, 0)
+		s.Padding.Zero()
+		s.Margin.Zero()
+	})
+	content := fixedFrame(main, 100, 50)
+	content.Styler(func(s *styles.Style) { s.Margin.Right.Dp(200) })
+	rail := NewFrame(col)
+	rail.Styler(func(s *styles.Style) {
+		s.Float = styles.FloatLeft
+		s.Min.X.Dp(200)
+		s.Max.X.Dp(200)
+		s.Margin.Zero()
+		s.Margin.Left.Dp(-200)
+		s.Padding.Zero()
+		s.Overflow.Set(styles.OverflowHidden)
+	})
+	inRail := fixedFrame(rail, 200, 50)
+	layoutGeom(b, func() {
+		dp := col.Styles.UnitContext.Dots(units.UnitDp)
+		x0 := col.Geom.Pos.Content.X
+		assert.InDelta(t, 500*dp, main.Geom.Size.Actual.Total.X, 2, "the main column grows to the whole width")
+		assert.InDelta(t, x0+300*dp, rail.Geom.Pos.Content.X, 2, "the sidebar is beside it")
+		assert.InDelta(t, col.Geom.Pos.Content.Y, rail.Geom.Pos.Content.Y, 2)
+		assert.False(t, rail.Geom.TotalBBox.Empty(), "the sidebar is visible")
+		assert.False(t, inRail.Geom.TotalBBox.Empty(), "its content is visible")
+	})
+}
+
+// TestGatherItems tests that the items of the layout of a frame are those of
+// its visible children, using the same memory again, and that none are kept
+// of children that it does not have anymore.
+func TestGatherItems(t *testing.T) {
+	b := NewBody()
+	fr := NewFrame(b)
+	for range 6 {
+		NewFrame(fr)
+	}
+	hidden := fr.Child(1).(Widget).AsWidget()
+	hidden.SetState(false, states.Displayable)
+	check := func(want ...int) {
+		t.Helper()
+		assert.False(t, fr.gatherItems(false))
+		got := []int{}
+		for _, it := range fr.layout.Items {
+			got = append(got, it.Index)
+			assert.Same(t, &fr.Child(it.Index).(Widget).AsWidget().Styles, it.Style)
+		}
+		assert.Equal(t, want, got)
+		items := fr.layout.Items
+		for _, it := range items[len(items):cap(items)] {
+			assert.Nil(t, it.Style, "an item is kept")
+		}
+	}
+	check(0, 2, 3, 4, 5)
+	fr.DeleteChildAt(5)
+	fr.DeleteChildAt(4)
+	check(0, 2, 3)
+	hidden.SetState(true, states.Displayable)
+	check(0, 1, 2, 3)
+	NewFrame(fr)
+	check(0, 1, 2, 3, 4)
+	if !goscript.Enabled { // (it does not have AllocsPerRun)
+		assert.Zero(t, testing.AllocsPerRun(10, func() { fr.gatherItems(false) }))
+	}
 }

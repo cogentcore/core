@@ -536,7 +536,8 @@ func (p *Path) ArcTo(rx, ry, rot float32, large ArcSize, sweep ArcSweep, x, y fl
 		p.MoveTo((*p)[len(*p)-3], (*p)[len(*p)-2])
 	}
 	if ArcToCubeImmediate {
-		for _, bezier := range ellipseToCubicBeziers(start, rx, ry, phi, large, sweep, end) {
+		var buf [maxEllipseBeziers][4]math32.Vector2
+		for _, bezier := range ellipseToCubicBeziers(buf[:0], start, rx, ry, phi, large, sweep, end) {
 			p.CubeTo(bezier[1].X, bezier[1].Y, bezier[2].X, bezier[2].Y, bezier[3].X, bezier[3].Y)
 		}
 	} else {

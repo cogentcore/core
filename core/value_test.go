@@ -6,13 +6,23 @@ package core
 
 import (
 	"errors"
+	"fmt"
+	"image"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
 
+	"cogentcore.org/core/base/option"
+	"cogentcore.org/core/colors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
+	"cogentcore.org/core/icons"
+	"cogentcore.org/core/keymap"
+	"cogentcore.org/core/styles/states"
+	"cogentcore.org/core/text/rich"
 	"cogentcore.org/core/tree"
+	"cogentcore.org/core/types"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -192,4 +202,130 @@ func (nv *nilValue) WidgetValue() any { return (*int)(nil) }
 // is bound again (crashed the Tree tab of the demo).
 func TestResetWidgetValueNil(t *testing.T) {
 	ResetWidgetValue(&nilValue{})
+}
+
+func TestNewValue(t *testing.T) {
+	type test struct {
+		name  string
+		value any
+		tags  reflect.StructTag
+	}
+	values := []test{
+		{"bool", true, ""},
+		{"checkbox", true, `display:"checkbox"`},
+		{"int", 3, ""},
+		{"float", 6.7, ""},
+		{"slider", 0.4, `display:"slider"`},
+		{"enum", ButtonElevated, ""},
+		{"bitflag", states.States(0), ""},
+		{"type", types.For[Button](), ""},
+		{"byte-slice", []byte("hello"), ""},
+		{"rune-slice", []rune("hello"), ""},
+		{"nil", (*int)(nil), ""},
+		{"icon", icons.Add, ""},
+		{"font", rich.FontName("Noto Sans"), ""}, // not a setting, which may not have its default yet
+		{"file", Filename("README.md"), ""},
+		{"func", SettingsWindow, ""},
+		{"option", option.New("an option"), ""},
+		{"colormap", ColorMapName("ColdHot"), ""},
+		{"color", colors.Orange, ""},
+		{"keychord", key.CodeReturnEnter, ""},
+		{"keymap", keymap.AvailableMaps[0], ""},
+		{"tree", NewButton(NewFrame()), ""},
+		{"tree-nil", (*Button)(nil), ""},
+
+		{"map", map[string]int{"Go": 1, "C++": 3, "Python": 5}, ""},
+		{"map-inline", map[string]int{"Go": 1, "C++": 3}, ""},
+		{"slice", []int{1, 3, 5, 7, 9}, ""},
+		{"slice-inline", []int{1, 3, 5}, ""},
+		{"struct", &morePerson{Name: "Go", Age: 35, Job: "Programmer", LikesGo: true}, ""},
+		{"struct-inline", &person{Name: "Go", Age: 35}, ""},
+		{"table", &[]language{{"Go", 10}, {"Python", 5}}, ""},
+	}
+	for _, value := range values {
+		b := NewBody()
+		NewValue(value.value, value.tags, b)
+		AssertRender(t, b, "valuer/"+value.name)
+	}
+}
+
+func TestAddValueType(t *testing.T) {
+	type myType int
+	type myValue struct {
+		Text
+	}
+	AddValueType[myType, myValue]()
+	assert.IsType(t, &myValue{}, toValue(myType(0), ""))
+}
+
+// TestNewValueStructHiddenFields tests that a struct is shown inline
+// by the number of fields that are shown, not counting hidden ones (#669).
+func TestNewValueStructHiddenFields(t *testing.T) {
+	type hidden struct {
+		Name string
+		Age  int
+		A    int `display:"-"`
+		B    int `display:"-"`
+		C    int `display:"-"`
+	}
+	assert.Equal(t, 2, numFormFields(reflect.ValueOf(hidden{})))
+	fm, ok := NewValue(&hidden{}, "").(*Form)
+	if assert.True(t, ok, "inline Form") {
+		assert.True(t, fm.Inline)
+	}
+	_, ok = NewValue(&morePerson{}, "").(*FormButton)
+	assert.True(t, ok, "five shown fields")
+}
+
+// TestValueDialogNewWindowSaved tests that the choice of the user to open
+// the dialog of a value in a new window or not, with Shift-click, is
+// saved by the title of the dialog, so that the dialogs of the values
+// with that title open there after it, as in another run of the app (#1554).
+func TestValueDialogNewWindowSaved(t *testing.T) {
+	skipOnWeb(t, "there is one window")
+	title := fmt.Sprintf("Dialog test %d", time.Now().UnixNano())
+	ws := &theWindowGeometrySaver
+	_, ok := ws.dialogNewWindow(title)
+	assert.False(t, ok, "no choice yet")
+
+	// click clicks a new list button with the title, with Shift or not,
+	// and returns whether it opened its dialog in a new window.
+	click := func(shift bool) bool {
+		b := NewBody()
+		sl := []int{1, 2, 3}
+		lb := NewListButton(b).SetSlice(&sl)
+		lb.ValueTitle = title
+		var newWindow bool
+		RenderImage(b, func() {
+			b.AsyncLock()
+			pt := lb.Geom.ContentBBox.Min.Add(image.Pt(4, 4))
+			b.AsyncUnlock()
+			var mods key.Modifiers
+			mods.SetFlag(shift, key.Shift)
+			src := b.Scene.RenderWindow().SystemWindow.Events()
+			src.MouseButton(events.MouseDown, events.Left, pt, mods)
+			src.MouseButton(events.MouseUp, events.Left, pt, mods)
+			time.Sleep(300 * time.Millisecond)
+			b.AsyncLock()
+			newWindow = lb.hasFlag(widgetValueNewWindow)
+			b.AsyncUnlock()
+		})
+		return newWindow
+	}
+
+	assert.False(t, click(false), "the same window by default")
+	_, ok = ws.dialogNewWindow(title)
+	assert.False(t, ok, "a click without Shift is not a choice")
+
+	assert.True(t, click(true), "a new window with Shift")
+	nw, ok := ws.dialogNewWindow(title)
+	assert.True(t, ok)
+	assert.True(t, nw, "saved")
+	assert.True(t, click(false), "a new window, as last chosen")
+
+	assert.False(t, click(true), "the same window with Shift again")
+	nw, ok = ws.dialogNewWindow(title)
+	assert.True(t, ok)
+	assert.False(t, nw, "saved")
+	assert.False(t, click(false), "the same window, as last chosen")
 }

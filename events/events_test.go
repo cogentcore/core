@@ -242,8 +242,7 @@ func TestListeners(t *testing.T) {
 	ls.Call(NewMouse(Click, Left, image.Point{}, 0), func() bool { n++; return n < 1 })
 	assert.Empty(t, order, "shouldContinue stops the calls")
 
-	ls.Init()
-	assert.Len(t, ls[Click], 4, "Init keeps existing listeners")
+	assert.Equal(t, 4, ls.num(Click))
 }
 
 func TestListenersCopyFromExtra(t *testing.T) {
@@ -257,7 +256,7 @@ func TestListenersCopyFromExtra(t *testing.T) {
 	ls.Add(Click, func(e Event) { calls = append(calls, "ls1") })
 	ls.Add(Scroll, func(e Event) {})
 	ls.CopyFromExtra(fr)
-	require.Len(t, ls[Click], 2, "the listeners beyond those present are copied")
+	require.Equal(t, 2, ls.num(Click), "the listeners beyond those present are copied")
 	ls.Call(NewMouse(Click, Left, image.Point{}, 0))
 	assert.Equal(t, []string{"fr2", "ls1"}, calls)
 }
@@ -271,8 +270,8 @@ func TestListenersCopyFromExtraTypes(t *testing.T) {
 	var ls Listeners
 	ls.Add(Scroll, func(e Event) {})
 	ls.CopyFromExtra(fr)
-	assert.Len(t, ls[Scroll], 1, "kept")
-	assert.Len(t, ls[KeyDown], 1, "copied")
+	assert.Equal(t, 1, ls.num(Scroll), "kept")
+	assert.Equal(t, 1, ls.num(KeyDown), "copied")
 }
 
 func TestDeque(t *testing.T) {

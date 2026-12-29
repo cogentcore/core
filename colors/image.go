@@ -27,6 +27,18 @@ func ToUniform(img image.Image) color.RGBA {
 	return AsRGBA(img.At(0, 0))
 }
 
+// UniformColor returns the color of [ToUniform] as a [color.Color], which is
+// the color that an [image.Uniform] of an RGBA color already has, so that
+// nothing is allocated for it, as there would be for the converted color.
+func UniformColor(img image.Image) color.Color {
+	if u, ok := img.(*image.Uniform); ok {
+		if _, ok := u.C.(color.RGBA); ok {
+			return u.C
+		}
+	}
+	return ToUniform(img)
+}
+
 // CloneUniform returns a copy of a Uniform image color, if image is one.
 // Otherwise just returns the image back. This is useful when modifying
 // an image color, to ensure that it doesn't modify all users of this image.

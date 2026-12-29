@@ -133,6 +133,18 @@ Children are rendered in order, except that floating children are rendered after
 
 The `Gap`, `Margin` and `Padding` of widgets are scaled by the [[doc:core.AppearanceSettingsData.Spacing]] setting (60% by default on desktop platforms, and 100% on mobile), so that the overall density of the layout can be adjusted. Use [[doc:core.ConstantSpacing]] for sizes that should not be scaled.
 
+## Code
+
+The code for the layout is in two packages:
+
+* [[doc:core/layout]] has the layout algorithms, which do not depend on widgets. A [[doc:core/layout.Container]] is a flex row or column, or a grid, and each [[doc:core/layout.Item]] is an element that it lays out. Both have the [[style]] of an element and a pointer to its geometry ([[doc:core/layout.GeomState]]), which the methods of the container read and set. The files are organized by topic, such as the widths of columns, wrapping, alignment, and floats, and each can be tested with plain numbers.
+
+* [[doc:core]] has everything that depends on widgets: the passes up and down the tree of widgets, scrollbars, clipping, stacked frames, and the methods that widgets override to do their own layout, such as [[doc:core.Widget.SizeUp]] and [[doc:core.Layouter.SizeFromChildren]]. For each step of the layout, a [[frame]] makes an item for each of its children that is in the flow of the layout, and calls the methods of its container.
+
+The `Geom` field of a widget is a [[doc:core/layout.GeomState]], which core also has as [[doc:core.GeomState]].
+
+The [design notes](https://github.com/cogentcore/core/blob/main/core/layout/layout-sizes.md) in the layout package explain the minimum and preferred widths, and the special cases in the code, for anyone changing it.
+
 ## Links
 
 * [Flutter](https://docs.flutter.dev/resources/architectural-overview#rendering-and-layout) uses a similar strategy for reference.

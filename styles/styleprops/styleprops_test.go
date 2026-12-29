@@ -85,4 +85,7 @@ func TestXMLString(t *testing.T) {
 	FromXMLString("fill: red; Stroke-Width:2 ;xml:space:preserve;bad", props)
 	assert.Equal(t, map[string]any{"fill": "red", "stroke-width": "2", "xml:space": "preserve"}, props)
 	assert.Equal(t, "fill:red;", ToXMLString(map[string]any{"fill": "red", "transform": "x"}))
+	for range 20 { // map order is random: always alphabetical
+		assert.Equal(t, "fill:red;font-size:2px;stroke:none;x:1;y:3;", ToXMLString(map[string]any{"y": 3, "stroke": "none", "fill": "red", "x": 1, "font-size": "2px"}))
+	}
 }

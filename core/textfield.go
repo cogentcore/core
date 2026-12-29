@@ -16,6 +16,7 @@ import (
 
 	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/colors"
+	"cogentcore.org/core/core/layout"
 	"cogentcore.org/core/cursors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
@@ -205,7 +206,7 @@ type TextField struct { //core:embedder
 
 	// minWordKey is the text and font size that minWord is for, the
 	// cached width of its longest word (see [TextField.minContentWidth]).
-	minWordKey string
+	minWordKey minWordKey
 	minWord    float32
 
 	// undos is the undo manager for the text field.
@@ -1988,10 +1989,10 @@ func (tf *TextField) SizeUp() {
 	sz.FitSizeMax(&sz.Actual.Content, rsz)
 	sz.SetTotalFromContent(&sz.Actual)
 	if wraps {
-		sz.setIntrinsicWidths(tf.minContentWidth()+icsz.X, sz.Actual.Content.X)
+		sz.SetIntrinsicWidths(tf.minContentWidth()+icsz.X, sz.Actual.Content.X)
 		// its Min is the width that it prefers to be at least, not one
 		// that it is never narrower than, which is that of its longest word
-		sz.minWidth = min(sz.minWidth, math32.Ceil(tf.minContentWidth()+icsz.X+sz.Space.X))
+		sz.MinWidth = min(sz.MinWidth, math32.Ceil(tf.minContentWidth()+icsz.X+sz.Space.X))
 	}
 	tf.lineHeight = tf.Styles.LineHeightDots()
 	if DebugSettings.LayoutTrace {
@@ -2021,25 +2022,25 @@ func (tf *TextField) minContentWidth() float32 {
 	if tf.NoEcho {
 		txt = string(concealDots(len(tf.editText)))
 	}
-	key := fmt.Sprintf("%s\x00%g", txt, tf.Styles.Font.Size.Dots)
+	key := minWordKey{text: txt, size: tf.Styles.Font.Size.Dots}
 	if tf.minWordKey != key {
 		tf.minWordKey, tf.minWord = key, longestWordWidth(tf.Scene, &tf.Styles, txt)
 	}
 	floor := units.Ch(textFieldMinWidth)
 	floor.ToDots(&tf.Styles.UnitContext)
-	return min(max(tf.minWord, floor.Dots), tf.styleMinDots().X)
+	return min(max(tf.minWord, floor.Dots), layout.StyleMin(&tf.Styles).X)
 }
 
 func (tf *TextField) SizeDown(iter int) bool {
 	sz := &tf.Geom.Size
 	prevContent := sz.Actual.Content
-	sz.setInitContentMin(tf.styleMinDots())
+	sz.SetInitContentMin(layout.StyleMin(&tf.Styles))
 	if tf.Styles.Text.WhiteSpace.HasWordWrap() && sz.Alloc.Content.X < sz.Actual.Content.X {
 		// narrower than its Min when it is given less width, down to the
 		// width of its longest word, in which it wraps (as text does)
-		sz.Actual.Content.X = max(sz.Alloc.Content.X, sz.minWidth-sz.Space.X)
+		sz.Actual.Content.X = max(sz.Alloc.Content.X, sz.MinWidth-sz.Space.X)
 	}
-	pgrow, _ := tf.growToAllocSize(sz.Actual.Content, sz.Alloc.Content, sz.Max) // get before update
+	pgrow, _ := layout.GrowToAlloc(&tf.Styles, sz.Actual.Content, sz.Alloc.Content, sz.Max) // get before update
 	icsz := tf.iconsSize()
 	availSz := pgrow.Sub(icsz)
 	rsz := tf.configTextSize(availSz)
@@ -2341,4 +2342,52 @@ func (tf *TextField) updateTextInput() {
 		ti.Before = system.TextInputBefore(tf.editText[:min(end, len(tf.editText))])
 	}
 	tf.SetTextInput(ti)
+}
+
+// SetTextInput sets the state of text input in the window of the widget
+// for the input method (IME) of the operating system: the rectangle of the
+// text cursor, or the cursor of the input method within the text being
+// composed, in window coordinates, and the text before it (see
+// [system.TextInput] and [system.Window.SetTextInput]).
+// Focused text widgets call it when their cursor moves, and it does
+// nothing if the state has not changed. The input method then sends the
+// text being composed as [events.Composition] events.
+func (wb *WidgetBase) SetTextInput(ti system.TextInput) {
+	rw := wb.textInputWindow()
+	if rw == nil {
+		return
+	}
+	if rw.textInput != nil && *rw.textInput == ti && rw.textInputWidget == wb.This {
+		return
+	}
+	rw.textInput = &ti
+	rw.textInputWidget = wb.This.(Widget)
+	rw.SystemWindow.SetTextInput(rw.textInput)
+}
+
+// ClearTextInput clears the state of text input in the window of the
+// widget if the widget set it with [WidgetBase.SetTextInput], which
+// ends any text being composed. Text widgets call it when they lose
+// the focus.
+func (wb *WidgetBase) ClearTextInput() {
+	rw := wb.textInputWindow()
+	if rw == nil || rw.textInputWidget == nil || rw.textInputWidget.AsWidget() != wb {
+		return
+	}
+	rw.textInput = nil
+	rw.textInputWidget = nil
+	rw.SystemWindow.SetTextInput(nil)
+}
+
+// textInputWindow returns the render window of the widget,
+// or nil if it does not have a system window.
+func (wb *WidgetBase) textInputWindow() *renderWindow {
+	if wb.Scene == nil {
+		return nil
+	}
+	rw := wb.Scene.RenderWindow()
+	if rw == nil || rw.SystemWindow == nil {
+		return nil
+	}
+	return rw
 }

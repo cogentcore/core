@@ -226,10 +226,13 @@ func (ls *Lines) UpdateStyle(tx rich.Text, tsty *text.Style) {
 // in these non-layout styles.
 func (ln *Line) UpdateStyle(tx rich.Text, tsty *text.Style) {
 	ln.Source = tx
-	for ri, rn := range ln.Runs {
-		fs := ln.RunStyle(ln.Source, ri)
-		rb := rn.AsBase()
-		rb.SetFromStyle(fs, tsty)
+	for _, rn := range ln.Runs {
+		var fs rich.Style
+		if si, _, _ := tx.Index(rn.Runes().Start); si >= 0 && si < len(tx) && len(tx[si]) > 0 {
+			fs.Defaults()
+			fs.FromRunes(tx[si])
+		}
+		rn.AsBase().SetFromStyle(&fs, tsty)
 	}
 }
 

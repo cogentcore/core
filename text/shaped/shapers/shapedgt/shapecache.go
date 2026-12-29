@@ -15,6 +15,7 @@ import (
 	"github.com/cogentcore/typesetting/di"
 	"github.com/cogentcore/typesetting/segmenter"
 	"github.com/cogentcore/typesetting/shaping"
+	"golang.org/x/image/math/fixed"
 )
 
 // maxShapeCache is the number of texts that the shape cache holds at most.
@@ -95,6 +96,12 @@ type wrapEntry struct {
 	truncator     bool // whether the lines end with an ellipsis when cut
 	lines         []shaping.Line
 	truncated     int
+
+	// oneLine is whether the outputs fit on one line (see [fitsOneLine]), of
+	// the given total advance, with which they are the same for all sizes
+	// that they fit in: a text is sized and laid out in many of them.
+	oneLine bool
+	advance fixed.Int26_6
 
 	// bounds are the most recent lines with bounds of the wrapped lines.
 	bounds []boundsEntry
@@ -298,11 +305,22 @@ func (sc *shapeCache) unlink(se *shapeEntry) {
 }
 
 // copyOutputs returns a copy of the outputs with their own glyphs, as line
-// wrapping changes the glyphs at the ends of lines.
+// wrapping changes the glyphs at the ends of lines. The glyphs of all of
+// them are allocated at once.
 func copyOutputs(outs []shaping.Output) []shaping.Output {
+	n := 0
+	for i := range outs {
+		n += len(outs[i].Glyphs)
+	}
+	glyphs := make([]shaping.Glyph, 0, n)
 	cp := slices.Clone(outs)
 	for i := range cp {
-		cp[i].Glyphs = slices.Clone(cp[i].Glyphs)
+		if len(cp[i].Glyphs) == 0 {
+			continue
+		}
+		st := len(glyphs)
+		glyphs = append(glyphs, cp[i].Glyphs...)
+		cp[i].Glyphs = glyphs[st:len(glyphs):len(glyphs)]
 	}
 	return cp
 }
@@ -324,17 +342,18 @@ func cacheable(tx rich.Text) bool {
 // This should already have the mutex lock, and is used by shapedjs but is
 // not an end-user call.
 func (sh *Shaper) WrapLinesCached(tx rich.Text, defSty *rich.Style, tsty *text.Style, size math32.Vector2, adjust func(outs []shaping.Output)) ([]shaping.Line, int) {
-	lines, truncated, _, cached := sh.wrapCached(tx, defSty, tsty, size, adjust)
-	if cached {
+	lines, truncated, we := sh.wrapCached(tx, defSty, tsty, size, adjust)
+	if we != nil {
 		lines = copyLines(lines)
 	}
 	return lines, truncated
 }
 
 // wrapCached is [Shaper.WrapLinesCached], also returning the cache entry of
-// the wrapping, which is nil when it is not cached, and whether the lines are
-// those of the entry, which were wrapped before and are not the caller's to change.
-func (sh *Shaper) wrapCached(tx rich.Text, defSty *rich.Style, tsty *text.Style, size math32.Vector2, adjust func(outs []shaping.Output)) ([]shaping.Line, int, *wrapEntry, bool) {
+// the wrapping, which is nil when it is not cached. Otherwise the lines share
+// their glyphs with the entry, and are not the caller's to change, except for
+// [FixOutputZeros], which does not change glyphs that it has fixed.
+func (sh *Shaper) wrapCached(tx rich.Text, defSty *rich.Style, tsty *text.Style, size math32.Vector2, adjust func(outs []shaping.Output)) ([]shaping.Line, int, *wrapEntry) {
 	cfg, maxSize := wrapConfig(defSty, tsty, size)
 	if truncates(tsty) {
 		cfg.Truncator = sh.truncator(defSty, tsty) // (before the text is shaped)
@@ -348,7 +367,7 @@ func (sh *Shaper) wrapCached(tx rich.Text, defSty *rich.Style, tsty *text.Style,
 			adjust(outs)
 		}
 		lines, truncated := sh.wrapOutputs(outs, txt, cfg, maxSize, adjust, nil)
-		return lines, truncated, nil, false
+		return lines, truncated, nil
 	}
 
 	// The text is shaped unless it is cached, with its math spans, which its
@@ -368,13 +387,24 @@ func (sh *Shaper) wrapCached(tx rich.Text, defSty *rich.Style, tsty *text.Style,
 
 	// The text is wrapped unless it is cached wrapped to this size.
 	if we := se.wrapEntry(cfg, maxSize); we != nil {
-		return we.lines, we.truncated, we, true
+		return we.lines, we.truncated, we
 	}
 	if txt == nil {
 		txt = tx.Join()
 	}
+	if fitsOneLine(se.outs, txt, cfg, maxSize) {
+		// A text that fits on one line shares the glyphs of the entry, which
+		// is most texts. (Adjusted ones are not fixed by FixOutputZeros yet.)
+		var lines []shaping.Line
+		if adjust == nil {
+			lines = singleLine(slices.Clone(se.outs), !cfg.DisableTrailingWhitespaceTrim)
+		} else {
+			lines = singleLine(copyOutputs(se.outs), false)
+		}
+		return lines, 0, se.addOneLine(cfg, maxSize, lines)
+	}
 	lines, truncated := sh.wrapOutputs(copyOutputs(se.outs), txt, cfg, maxSize, adjust, se)
-	return lines, truncated, se.addWrap(cfg, maxSize, lines, truncated), false
+	return lines, truncated, se.addWrap(cfg, maxSize, lines, truncated)
 }
 
 // WrapLinesBoundsCached returns the lines with bounds of the text wrapped to
@@ -386,24 +416,29 @@ func (sh *Shaper) wrapCached(tx rich.Text, defSty *rich.Style, tsty *text.Style,
 // not an end-user call.
 func (sh *Shaper) WrapLinesBoundsCached(tx rich.Text, defSty *rich.Style, tsty *text.Style, size math32.Vector2, adjust func(outs []shaping.Output)) *shaped.Lines {
 	// Lines of wrappings that are not cached are made every time.
-	lines, truncated, we, cached := sh.wrapCached(tx, defSty, tsty, size, adjust)
+	lines, truncated, we := sh.wrapCached(tx, defSty, tsty, size, adjust)
 	if we == nil {
 		return sh.LinesBounds(lines, truncated, tx, defSty, tsty, size)
 	}
 
-	// Cached lines with bounds are copied.
+	// Cached lines with bounds are copied. Those of a text on one line are the
+	// same for all widths (anyWidth) that its bounds fit in, being limited to
+	// smaller ones, which the bounds can exceed even if the advance does not.
 	key := boundsKey{width: size.X, defSize: defSty.Size, lineHeight: tsty.LineHeight, whiteSpace: tsty.WhiteSpace, align: tsty.Align}
+	anyKey := key
+	anyKey.width = anyWidth
 	for i := range we.bounds {
-		if be := &we.bounds[i]; be.key == key {
+		be := &we.bounds[i]
+		if be.key == key || (be.key == anyKey && be.lines.Lines[0].Bounds.Size().X < size.X) {
 			return copyBounds(be.lines, tx, tsty)
 		}
 	}
 
 	// New bounds are kept as a copy, replacing the oldest ones when there are maxBounds.
-	if cached {
-		lines = copyLines(lines)
-	}
 	lns := sh.LinesBounds(lines, truncated, tx, defSty, tsty, size)
+	if we.oneLine && !we.direction.IsVertical() && len(lns.Lines) == 1 && lns.Lines[0].Bounds.Size().X < size.X {
+		key = anyKey
+	}
 	be := boundsEntry{key: key, lines: copyBounds(lns, nil, tsty)}
 	if len(we.bounds) < maxBounds {
 		we.bounds = append(we.bounds, be)
@@ -414,28 +449,66 @@ func (sh *Shaper) WrapLinesBoundsCached(tx rich.Text, defSty *rich.Style, tsty *
 	return lns
 }
 
-// copyBounds returns a copy of the lines with bounds, with their own runs
-// and spans, for the given source text and the colors of the given style.
-// The runs share the glyphs, which [Run.SetGlyphXAdvance] copies before
-// changing them, the only change made to the glyphs of shaped lines.
+// anyWidth is the width of a [boundsKey] for bounds that do not depend on it.
+const anyWidth = -1
+
+// lineBounds is a copy of lines with bounds that are one line with one run,
+// as most texts are, in one allocation (see [copyBounds]).
+type lineBounds struct {
+	lines shaped.Lines
+	line  [1]shaped.Line
+	spans [1][]rune
+	runs  [1]shaped.Run
+	run   Run
+}
+
+// copyBounds returns a copy of the lines with bounds, with their own runs,
+// for the given source text and the colors of the given style.
+// The lines share the runes of their spans, which are never changed in place
+// (only replaced), and the glyphs, which [Run.SetGlyphXAdvance] copies before changing them, the
+// only change made to the glyphs of shaped lines.
 func copyBounds(lns *shaped.Lines, tx rich.Text, tsty *text.Style) *shaped.Lines {
-	cp := *lns
-	cp.Source = tx
-	cp.Color, cp.SelectionColor, cp.HighlightColor = tsty.Color, tsty.SelectColor, tsty.HighlightColor
-	cp.Lines = slices.Clone(lns.Lines)
-	for li := range cp.Lines {
-		ln := &cp.Lines[li]
-		ln.Source = slices.Clone(ln.Source)
-		for si := range ln.Source {
-			ln.Source[si] = slices.Clone(ln.Source[si])
+	var cp *shaped.Lines
+	if len(lns.Lines) == 1 && len(lns.Lines[0].Runs) == 1 {
+		// One run is copied in one allocation.
+		lb := &lineBounds{lines: *lns, run: *lns.Lines[0].Runs[0].(*Run)}
+		lb.line[0] = lns.Lines[0]
+		lb.runs[0] = &lb.run
+		lb.line[0].Runs = lb.runs[:]
+		if len(lb.line[0].Source) == 1 {
+			lb.spans[0] = lb.line[0].Source[0]
+			lb.line[0].Source = lb.spans[:]
+		} else {
+			lb.line[0].Source = slices.Clone(lb.line[0].Source)
 		}
-		ln.Runs = slices.Clone(ln.Runs)
-		for ri, r := range ln.Runs {
-			run := *r.(*Run)
-			ln.Runs[ri] = &run
+		cp = &lb.lines
+		cp.Lines = lb.line[:]
+	} else {
+		// The runs of all of the lines are allocated at once.
+		cp = &shaped.Lines{}
+		*cp = *lns
+		cp.Lines = slices.Clone(lns.Lines)
+		n := 0
+		for li := range cp.Lines {
+			n += len(cp.Lines[li].Runs)
+		}
+		runs, lineRuns := make([]Run, n), make([]shaped.Run, n)
+		i := 0
+		for li := range cp.Lines {
+			ln := &cp.Lines[li]
+			st := i
+			for _, r := range ln.Runs {
+				runs[i] = *r.(*Run)
+				lineRuns[i] = &runs[i]
+				i++
+			}
+			ln.Runs = lineRuns[st:i:i]
+			ln.Source = slices.Clone(ln.Source)
 		}
 	}
-	return &cp
+	cp.Source = tx
+	cp.Color, cp.SelectionColor, cp.HighlightColor = tsty.Color, tsty.SelectColor, tsty.HighlightColor
+	return cp
 }
 
 // wrapOutputs wraps the outputs into lines, adjusting the outputs of the
@@ -444,8 +517,8 @@ func copyBounds(lns *shaped.Lines, tx rich.Text, tsty *text.Style) *shaped.Lines
 // are only valid until the next call.
 func (sh *Shaper) wrapOutputs(outs []shaping.Output, txt []rune, cfg shaping.WrapConfig, maxSize int, adjust func(outs []shaping.Output), se *shapeEntry) ([]shaping.Line, int) {
 	// Text that fits on one line does not need the line wrapper.
-	if lines, ok := singleLine(outs, txt, cfg, maxSize, adjust == nil && !cfg.DisableTrailingWhitespaceTrim); ok {
-		return lines, 0
+	if fitsOneLine(outs, txt, cfg, maxSize) {
+		return singleLine(outs, adjust == nil && !cfg.DisableTrailingWhitespaceTrim), 0
 	}
 
 	// Wrapping can cut outputs, which are adjusted again.
@@ -495,11 +568,26 @@ func (se *shapeEntry) wrapEntry(cfg shaping.WrapConfig, maxSize int) *wrapEntry 
 	return nil
 }
 
-// addWrap adds a copy of the lines of the entry wrapped with the given
+// addWrap adds a copy of the lines (sharing their glyphs) of the entry wrapped with the given
 // configuration and size, replacing the oldest one when it has maxWraps,
 // and returns it, or nil when wrappings with the configuration are not cached.
 func (se *shapeEntry) addWrap(cfg shaping.WrapConfig, maxSize int, lines []shaping.Line, truncated int) *wrapEntry {
-	we := wrapEntry{maxSize: maxSize, direction: cfg.Direction, truncateAfter: cfg.TruncateAfterLines, policy: cfg.BreakPolicy, noTrim: cfg.DisableTrailingWhitespaceTrim, truncator: len(cfg.Truncator.Glyphs) > 0, lines: copyLines(lines), truncated: truncated}
+	we := wrapEntry{maxSize: maxSize, direction: cfg.Direction, truncateAfter: cfg.TruncateAfterLines, policy: cfg.BreakPolicy, noTrim: cfg.DisableTrailingWhitespaceTrim, truncator: len(cfg.Truncator.Glyphs) > 0, lines: shareLines(lines), truncated: truncated}
+	return se.addWrapEntry(we, cfg, maxSize)
+}
+
+// addOneLine is [shapeEntry.addWrap] for the outputs of the entry as one line
+// from [singleLine], which are not shared with the line wrapper.
+func (se *shapeEntry) addOneLine(cfg shaping.WrapConfig, maxSize int, lines []shaping.Line) *wrapEntry {
+	we := wrapEntry{maxSize: maxSize, direction: cfg.Direction, truncateAfter: cfg.TruncateAfterLines, policy: cfg.BreakPolicy, noTrim: cfg.DisableTrailingWhitespaceTrim, truncator: len(cfg.Truncator.Glyphs) > 0, lines: lines, oneLine: true}
+	for i := range se.outs {
+		we.advance += se.outs[i].Advance
+	}
+	return se.addWrapEntry(we, cfg, maxSize)
+}
+
+// addWrapEntry adds the given wrapping, as for [shapeEntry.addWrap].
+func (se *shapeEntry) addWrapEntry(we wrapEntry, cfg shaping.WrapConfig, maxSize int) *wrapEntry {
 	if !we.matches(cfg, maxSize) {
 		return nil
 	}
@@ -514,7 +602,32 @@ func (se *shapeEntry) addWrap(cfg shaping.WrapConfig, maxSize int, lines []shapi
 
 // matches returns whether the wrapped lines are for the given configuration and size.
 func (we *wrapEntry) matches(cfg shaping.WrapConfig, maxSize int) bool {
+	if we.oneLine {
+		// as checked by fitsOneLine for another size: the number of lines and
+		// the truncator do not matter, and the policy only for more than one run
+		return !cfg.TextContinues && we.direction == cfg.Direction && we.noTrim == cfg.DisableTrailingWhitespaceTrim &&
+			(we.policy == cfg.BreakPolicy || (we.policy != shaping.Always && cfg.BreakPolicy != shaping.Always)) &&
+			we.advance <= maxLineWidth(maxSize)
+	}
 	return we.maxSize == maxSize && we.direction == cfg.Direction && we.truncateAfter == cfg.TruncateAfterLines && we.policy == cfg.BreakPolicy && we.noTrim == cfg.DisableTrailingWhitespaceTrim && !cfg.TextContinues && we.truncator == (len(cfg.Truncator.Glyphs) > 0)
+}
+
+// shareLines returns a copy of the lines with their own outputs, which share
+// their glyphs, as the outputs of the line wrapper are only valid until the
+// next wrapping, but their glyphs are not used again.
+func shareLines(lines []shaping.Line) []shaping.Line {
+	n := 0
+	for _, ln := range lines {
+		n += len(ln)
+	}
+	outs := make([]shaping.Output, 0, n)
+	cp := make([]shaping.Line, len(lines))
+	for i, ln := range lines {
+		st := len(outs)
+		outs = append(outs, ln...)
+		cp[i] = outs[st:len(outs):len(outs)]
+	}
+	return cp
 }
 
 // copyLines returns a copy of the lines with their own outputs and glyphs.

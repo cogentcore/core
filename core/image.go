@@ -294,7 +294,7 @@ func (im *Image) SizeUp() {
 		// it is within the cell (as the ad of width="970" atop a
 		// newsletter in a table of 600px, which overflowed it), also before
 		// it is loaded
-		im.Geom.Size.minWidth = math32.Ceil(im.Geom.Size.Space.X)
+		im.Geom.Size.MinWidth = math32.Ceil(im.Geom.Size.Space.X)
 	}
 }
 

@@ -304,7 +304,8 @@ func (p *Path) Grid(w, h float32, nx, ny int, r float32) *Path {
 func ArcToQuad(start math32.Vector2, rx, ry, phi float32, large ArcSize, sweep ArcSweep, end math32.Vector2) Path {
 	p := Path{}
 	p.MoveTo(start.X, start.Y)
-	for _, bezier := range ellipseToQuadraticBeziers(start, rx, ry, phi, large, sweep, end) {
+	var buf [maxEllipseBeziers][3]math32.Vector2
+	for _, bezier := range ellipseToQuadraticBeziers(buf[:0], start, rx, ry, phi, large, sweep, end) {
 		p.QuadTo(bezier[1].X, bezier[1].Y, bezier[2].X, bezier[2].Y)
 	}
 	return p
@@ -313,7 +314,8 @@ func ArcToQuad(start math32.Vector2, rx, ry, phi float32, large ArcSize, sweep A
 func ArcToCube(start math32.Vector2, rx, ry, phi float32, large ArcSize, sweep ArcSweep, end math32.Vector2) Path {
 	p := Path{}
 	p.MoveTo(start.X, start.Y)
-	for _, bezier := range ellipseToCubicBeziers(start, rx, ry, phi, large, sweep, end) {
+	var buf [maxEllipseBeziers][4]math32.Vector2
+	for _, bezier := range ellipseToCubicBeziers(buf[:0], start, rx, ry, phi, large, sweep, end) {
 		p.CubeTo(bezier[1].X, bezier[1].Y, bezier[2].X, bezier[2].Y, bezier[3].X, bezier[3].Y)
 	}
 	return p

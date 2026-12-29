@@ -178,8 +178,6 @@ func RecycleTabWidget[T tree.NodeValue](ts *Tabs, name string) *T {
 			"LastSearch":                    reflect.ValueOf(&p_cogentcore_org_core_core.LastSearch),
 			"LastUseCase":                   reflect.ValueOf(&p_cogentcore_org_core_core.LastUseCase),
 			"LayoutPasses":                  reflect.ValueOf((*p_cogentcore_org_core_core.LayoutPasses)(nil)),
-			"LayoutPassesN":                 reflect.ValueOf(p_cogentcore_org_core_core.LayoutPassesN),
-			"LayoutPassesValues":            reflect.ValueOf(p_cogentcore_org_core_core.LayoutPassesValues),
 			"Layouter":                      reflect.ValueOf((*p_cogentcore_org_core_core.Layouter)(nil)),
 			"List":                          reflect.ValueOf((*p_cogentcore_org_core_core.List)(nil)),
 			"ListBase":                      reflect.ValueOf((*p_cogentcore_org_core_core.ListBase)(nil)),

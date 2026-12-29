@@ -7,6 +7,7 @@ package rasterx
 
 import (
 	"image"
+	"image/color"
 	"slices"
 
 	"cogentcore.org/core/colors/gradient"
@@ -40,6 +41,10 @@ type Renderer struct {
 
 	// freeLayers are the images of layers that can be used again.
 	freeLayers []*image.RGBA
+
+	// textColor is the last uniform text color, of textRGBA (see uniform).
+	textColor image.Image
+	textRGBA  color.RGBA
 }
 
 func New(size math32.Vector2) render.Renderer {

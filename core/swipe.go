@@ -240,10 +240,10 @@ func (sw *Swipe) offset() float32 {
 // setOffset sets the offset of the content of the frame.
 func (sw *Swipe) setOffset(off float32) {
 	fr := sw.frame
-	if fr.Geom.swipe.Dim(sw.Dim) == off {
+	if fr.Geom.Swipe.Dim(sw.Dim) == off {
 		return
 	}
-	fr.Geom.swipe.SetDim(sw.Dim, off)
+	fr.Geom.Swipe.SetDim(sw.Dim, off)
 	fr.This.(Layouter).ApplyScenePos()
 	fr.NeedsRender()
 }
@@ -321,7 +321,7 @@ func (sw *Swipe) end() {
 // calls the given function, if any.
 func (sw *Swipe) animateTo(to float32, done func()) {
 	fr := sw.frame
-	from := fr.Geom.swipe.Dim(sw.Dim)
+	from := fr.Geom.Swipe.Dim(sw.Dim)
 	sw.done = done
 	sw.anim++
 	anim := sw.anim
@@ -462,7 +462,7 @@ func (fr *Frame) renderSwipe() {
 	if sw == nil || !sw.Pull {
 		return
 	}
-	off := fr.Geom.swipe.Y
+	off := fr.Geom.Swipe.Y
 	if off <= 0 {
 		return
 	}

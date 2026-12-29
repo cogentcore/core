@@ -104,6 +104,9 @@ type cssState struct {
 	// env is the length environment of the style pass.
 	env *css.LengthEnv
 
+	// passEnv is the env of a style pass, allocated with the state.
+	passEnv css.LengthEnv
+
 	display    string
 	hideText   bool // a large negative text-indent, which moves the text out of view
 	zeroScale  bool // a transform scales the box to nothing (as scaleX(0)), so it is not shown
@@ -250,7 +253,8 @@ func (c *Context) browserStyler(node *html.Node, w core.Widget, decls []*cssDecl
 		if tag != "" && isText { // texts for elements (as pre) fill their blocks
 			s.GrowWrap = false
 		}
-		st := &cssState{display: c.displayOf(node), env: css.DefaultLengthEnv()}
+		st := &cssState{display: c.displayOf(node), passEnv: *css.DefaultLengthEnv()}
+		st.env = &st.passEnv
 		env := st.env
 		if node == nil { // anonymous text or block
 			st.display = bs.display

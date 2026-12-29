@@ -109,14 +109,15 @@ func transitionItems(decls map[string]string) []transitionItem {
 	}
 	timesOf := func(v string, from func(it transitionItem) time.Duration) []time.Duration {
 		var ds []time.Duration
-		for _, f := range SplitTopLevel(v, ',') {
-			d, _ := cssTime(strings.TrimSpace(f))
-			ds = append(ds, d)
-		}
-		if len(ds) == 0 {
+		if v == "" { // not declared: those of the shorthand
 			for _, it := range items {
 				ds = append(ds, from(it))
 			}
+			return ds
+		}
+		for _, f := range SplitTopLevel(v, ',') {
+			d, _ := cssTime(strings.TrimSpace(f))
+			ds = append(ds, d)
 		}
 		return ds
 	}

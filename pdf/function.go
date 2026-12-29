@@ -180,17 +180,8 @@ func (s *sampledFunc) sample(i int) []float64 {
 	for j := range n {
 		bit := (i*n + j) * s.bps
 		var v uint64
-		for b := 0; b < s.bps; b += 8 {
-			byteI := (bit + b) / 8
-			if byteI >= len(s.data) {
-				break
-			}
-			if s.bps < 8 {
-				shift := 8 - s.bps - (bit % 8)
-				v = uint64(s.data[byteI]>>shift) & (1<<s.bps - 1)
-				break
-			}
-			v = v<<8 | uint64(s.data[byteI])
+		for b := bit; b < bit+s.bps && b/8 < len(s.data); b++ {
+			v = v<<1 | uint64(s.data[b/8]>>(7-b%8)&1)
 		}
 		out[j] = interp(float64(v), 0, maxv, s.decode[2*j], s.decode[2*j+1])
 	}

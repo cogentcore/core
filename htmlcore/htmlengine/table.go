@@ -92,10 +92,7 @@ func (c *Context) tableColumns(table *html.Node) int {
 				n := 0
 				for cell := k.FirstChild; cell != nil; cell = cell.NextSibling {
 					if (cell.Data == "td" || cell.Data == "th") && c.displayOf(cell) != "none" {
-						span, err := strconv.Atoi(GetAttr(cell, "colspan"))
-						if err != nil || span < 1 {
-							span = 1
-						}
+						span := spanAttr(cell, "colspan")
 						n += span
 					}
 				}
@@ -107,24 +104,32 @@ func (c *Context) tableColumns(table *html.Node) int {
 	return max(cols, 1)
 }
 
+// spanAttr returns the number of columns or rows of the given span attribute
+// of the node, which is 1 if it is not there (as for most), or not valid.
+func spanAttr(n *html.Node, attr string) int {
+	v := GetAttr(n, attr)
+	if v == "" {
+		return 1 // (without the error, which allocates)
+	}
+	span, err := strconv.Atoi(v)
+	if err != nil || span < 1 {
+		return 1
+	}
+	return span
+}
+
 // handleCell handles a th or td element.
 func handleCell(ctx *Context, _ string) core.Widget {
 	ctx.BlockParent = ctx.tableFor(ctx.Node)
 	ctx.inlineParent = nil
-	span, err := strconv.Atoi(GetAttr(ctx.Node, "colspan"))
-	if err != nil || span < 1 {
-		span = 1
-	}
+	span := spanAttr(ctx.Node, "colspan")
 	w := New[core.Frame](ctx)
 	ctx.NewParent = w
 	// Columns grow by the size of their content, as in browsers, for
 	// which the length of the text is a proxy, only when the table
 	// has a width to grow into.
 	weight := float32(max(len([]rune(strings.TrimSpace(nodeText(ctx.Node)))), 1))
-	rspan, err := strconv.Atoi(GetAttr(ctx.Node, "rowspan"))
-	if err != nil || rspan < 1 {
-		rspan = 1
-	}
+	rspan := spanAttr(ctx.Node, "rowspan")
 	// a percentage width of a cell in a table that fills its width
 	// (see handleTable) is the width of its column
 	pct := float32(0)
@@ -222,10 +227,7 @@ func (c *Context) columnWidths(table *html.Node) ([]float32, []float32) {
 			case "colgroup":
 				walk(k)
 			case "col":
-				span, err := strconv.Atoi(GetAttr(k, "span"))
-				if err != nil || span < 1 {
-					span = 1
-				}
+				span := spanAttr(k, "span")
 				w := strings.TrimSpace(c.declaration(k, "width"))
 				if w == "" {
 					w = GetAttr(k, "width")
@@ -255,10 +257,7 @@ func cellColumn(cell *html.Node) int {
 	col := 0
 	for k := cell.PrevSibling; k != nil; k = k.PrevSibling {
 		if k.Type == html.ElementNode && (k.Data == "td" || k.Data == "th") {
-			span, err := strconv.Atoi(GetAttr(k, "colspan"))
-			if err != nil || span < 1 {
-				span = 1
-			}
+			span := spanAttr(k, "colspan")
 			col += span
 		}
 	}
@@ -338,14 +337,8 @@ func (c *Context) endTableRow(tr *html.Node) {
 		for col < st.cols && taken[col] {
 			col++
 		}
-		span, err := strconv.Atoi(GetAttr(cell, "colspan"))
-		if err != nil || span < 1 {
-			span = 1
-		}
-		rspan, err := strconv.Atoi(GetAttr(cell, "rowspan"))
-		if err != nil || rspan < 1 {
-			rspan = 1
-		}
+		span := spanAttr(cell, "colspan")
+		rspan := spanAttr(cell, "rowspan")
 		for k := col; k < col+span && k < st.cols; k++ {
 			taken[k] = true
 			if rspan > 1 {

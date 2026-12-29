@@ -7,10 +7,12 @@ package colors
 import (
 	"fmt"
 	"image"
+	"image/color"
 	"image/draw"
 	"testing"
 
 	"cogentcore.org/core/base/imagex"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestAlphaBlend(t *testing.T) {
@@ -63,4 +65,14 @@ func ExampleBlendRGB() {
 func ExampleAlphaBlend() {
 	fmt.Println(AlphaBlend(Wheat, WithAF32(Blue, 0.5)))
 	// Output: {123 111 217 255}
+}
+
+// TestAsRGBAValue tests that changing the color that AsRGBA returns does not
+// change the color that it is from.
+func TestAsRGBAValue(t *testing.T) {
+	var c color.Color = color.RGBA{1, 2, 3, 255}
+	r := AsRGBA(c)
+	r.A = 7
+	assert.Equal(t, color.RGBA{1, 2, 3, 255}, c)
+	assert.Equal(t, uint8(7), r.A)
 }

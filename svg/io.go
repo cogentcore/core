@@ -1128,8 +1128,8 @@ func MarshalXML(n tree.Node, enc *XMLEncoder, setName string) string {
 			}
 		}
 	} else {
-		for k, v := range properties {
-			sv := reflectx.ToString(v)
+		for _, k := range slices.Sorted(maps.Keys(properties)) {
+			sv := reflectx.ToString(properties[k])
 			if _, has := InkscapeProperties[k]; has {
 				k = "inkscape:" + k
 			} else if k == "overflow" {
@@ -1151,8 +1151,8 @@ func MarshalXML(n tree.Node, enc *XMLEncoder, setName string) string {
 		nm = "g"
 		// if strings.HasPrefix(strings.ToLower(n.AsTree().Name), "layer") {
 		// }
-		for k, v := range properties {
-			sv := reflectx.ToString(v)
+		for _, k := range slices.Sorted(maps.Keys(properties)) {
+			sv := reflectx.ToString(properties[k])
 			switch k {
 			case "opacity":
 				XMLAddAttr(&se.Attr, k, sv)

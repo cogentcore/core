@@ -845,7 +845,7 @@ func TestScrollDims(t *testing.T) {
 		assert.True(t, fr.ScrollDimToContentStart(y))
 		assert.True(t, fr.IsDimAtContentStart(y))
 
-		cmin, cmax := fr.Geom.contentRangeDim(y)
+		cmin, cmax := fr.Geom.ContentRangeDim(y)
 		assert.False(t, fr.ScrollDimToStart(y, int(cmin)), "already at the start")
 		assert.True(t, fr.ScrollDimToStart(y, int(cmin)+100))
 		assert.InDelta(t, 100, fr.Scrolls[y].Value, 1)

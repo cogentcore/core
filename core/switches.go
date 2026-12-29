@@ -353,6 +353,6 @@ func (sw *Switches) SizeUp() {
 	sz := &sw.Geom.Size
 	sz.Actual.Content.X += extra
 	sz.SetTotalFromContent(&sz.Actual)
-	sz.minWidth += extra
-	sz.prefWidth += extra
+	sz.MinWidth += extra
+	sz.PrefWidth += extra
 }

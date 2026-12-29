@@ -6,6 +6,7 @@ package styles
 
 import (
 	"image"
+	"sync/atomic"
 
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/colors/gradient"
@@ -324,30 +325,60 @@ func BoxShadow0() []Shadow {
 	return []Shadow{}
 }
 
+// shadowColors are the colors of the shadows, which are the shadow color of
+// the scheme with their opacities. They are kept while it stays the same,
+// as styling sets the shadows of all widgets that have them each time.
+type shadowColors struct {
+	base                     image.Image
+	umbra, penumbra, ambient image.Image
+}
+
+// theShadowColors are the last shadow colors that were made.
+var theShadowColors atomic.Pointer[shadowColors]
+
+// getShadowColors returns the shadow colors of the current scheme.
+func getShadowColors() *shadowColors {
+	base := colors.Scheme.Shadow
+	if sc := theShadowColors.Load(); sc != nil && sc.base == base {
+		return sc
+	}
+	sc := &shadowColors{
+		base:     base,
+		umbra:    gradient.ApplyOpacity(base, 0.2),
+		penumbra: gradient.ApplyOpacity(base, 0.14),
+		ambient:  gradient.ApplyOpacity(base, 0.12),
+	}
+	if _, ok := base.(*image.Uniform); ok { // (gradients are updated when they are drawn)
+		theShadowColors.Store(sc)
+	}
+	return sc
+}
+
 // BoxShadow1 contains the shadows
 // to be used on Elevation 1 elements.
 func BoxShadow1() []Shadow {
+	sc := getShadowColors()
 	return []Shadow{
 		{
 			OffsetX: units.Zero(),
 			OffsetY: units.Dp(3),
 			Blur:    units.Dp(1),
 			Spread:  units.Dp(-2),
-			Color:   gradient.ApplyOpacity(colors.Scheme.Shadow, 0.2),
+			Color:   sc.umbra,
 		},
 		{
 			OffsetX: units.Zero(),
 			OffsetY: units.Dp(2),
 			Blur:    units.Dp(2),
 			Spread:  units.Zero(),
-			Color:   gradient.ApplyOpacity(colors.Scheme.Shadow, 0.14),
+			Color:   sc.penumbra,
 		},
 		{
 			OffsetX: units.Zero(),
 			OffsetY: units.Dp(1),
 			Blur:    units.Dp(5),
 			Spread:  units.Zero(),
-			Color:   gradient.ApplyOpacity(colors.Scheme.Shadow, 0.12),
+			Color:   sc.ambient,
 		},
 	}
 }
@@ -355,27 +386,28 @@ func BoxShadow1() []Shadow {
 // BoxShadow2 returns the shadows
 // to be used on Elevation 2 elements.
 func BoxShadow2() []Shadow {
+	sc := getShadowColors()
 	return []Shadow{
 		{
 			OffsetX: units.Zero(),
 			OffsetY: units.Dp(2),
 			Blur:    units.Dp(4),
 			Spread:  units.Dp(-1),
-			Color:   gradient.ApplyOpacity(colors.Scheme.Shadow, 0.2),
+			Color:   sc.umbra,
 		},
 		{
 			OffsetX: units.Zero(),
 			OffsetY: units.Dp(4),
 			Blur:    units.Dp(5),
 			Spread:  units.Zero(),
-			Color:   gradient.ApplyOpacity(colors.Scheme.Shadow, 0.14),
+			Color:   sc.penumbra,
 		},
 		{
 			OffsetX: units.Zero(),
 			OffsetY: units.Dp(1),
 			Blur:    units.Dp(10),
 			Spread:  units.Zero(),
-			Color:   gradient.ApplyOpacity(colors.Scheme.Shadow, 0.12),
+			Color:   sc.ambient,
 		},
 	}
 }
@@ -385,27 +417,28 @@ func BoxShadow2() []Shadow {
 // BoxShadow3 returns the shadows
 // to be used on Elevation 3 elements.
 func BoxShadow3() []Shadow {
+	sc := getShadowColors()
 	return []Shadow{
 		{
 			OffsetX: units.Zero(),
 			OffsetY: units.Dp(5),
 			Blur:    units.Dp(5),
 			Spread:  units.Dp(-3),
-			Color:   gradient.ApplyOpacity(colors.Scheme.Shadow, 0.2),
+			Color:   sc.umbra,
 		},
 		{
 			OffsetX: units.Zero(),
 			OffsetY: units.Dp(8),
 			Blur:    units.Dp(10),
 			Spread:  units.Dp(1),
-			Color:   gradient.ApplyOpacity(colors.Scheme.Shadow, 0.14),
+			Color:   sc.penumbra,
 		},
 		{
 			OffsetX: units.Zero(),
 			OffsetY: units.Dp(3),
 			Blur:    units.Dp(14),
 			Spread:  units.Dp(2),
-			Color:   gradient.ApplyOpacity(colors.Scheme.Shadow, 0.12),
+			Color:   sc.ambient,
 		},
 	}
 }
@@ -413,27 +446,28 @@ func BoxShadow3() []Shadow {
 // BoxShadow4 returns the shadows
 // to be used on Elevation 4 elements.
 func BoxShadow4() []Shadow {
+	sc := getShadowColors()
 	return []Shadow{
 		{
 			OffsetX: units.Zero(),
 			OffsetY: units.Dp(5),
 			Blur:    units.Dp(5),
 			Spread:  units.Dp(-3),
-			Color:   gradient.ApplyOpacity(colors.Scheme.Shadow, 0.2),
+			Color:   sc.umbra,
 		},
 		{
 			OffsetX: units.Zero(),
 			OffsetY: units.Dp(8),
 			Blur:    units.Dp(10),
 			Spread:  units.Dp(1),
-			Color:   gradient.ApplyOpacity(colors.Scheme.Shadow, 0.14),
+			Color:   sc.penumbra,
 		},
 		{
 			OffsetX: units.Zero(),
 			OffsetY: units.Dp(3),
 			Blur:    units.Dp(14),
 			Spread:  units.Dp(2),
-			Color:   gradient.ApplyOpacity(colors.Scheme.Shadow, 0.12),
+			Color:   sc.ambient,
 		},
 	}
 }
@@ -441,27 +475,28 @@ func BoxShadow4() []Shadow {
 // BoxShadow5 returns the shadows
 // to be used on Elevation 5 elements.
 func BoxShadow5() []Shadow {
+	sc := getShadowColors()
 	return []Shadow{
 		{
 			OffsetX: units.Zero(),
 			OffsetY: units.Dp(8),
 			Blur:    units.Dp(10),
 			Spread:  units.Dp(-6),
-			Color:   gradient.ApplyOpacity(colors.Scheme.Shadow, 0.2),
+			Color:   sc.umbra,
 		},
 		{
 			OffsetX: units.Zero(),
 			OffsetY: units.Dp(16),
 			Blur:    units.Dp(24),
 			Spread:  units.Dp(2),
-			Color:   gradient.ApplyOpacity(colors.Scheme.Shadow, 0.14),
+			Color:   sc.penumbra,
 		},
 		{
 			OffsetX: units.Zero(),
 			OffsetY: units.Dp(6),
 			Blur:    units.Dp(30),
 			Spread:  units.Dp(5),
-			Color:   gradient.ApplyOpacity(colors.Scheme.Shadow, 0.12),
+			Color:   sc.ambient,
 		},
 	}
 }

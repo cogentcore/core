@@ -2566,7 +2566,7 @@ func (lg *ListGrid) endEdit() {
 func (lg *ListGrid) SizeFromChildren(iter int, pass LayoutPasses) math32.Vector2 {
 	lg.fixColumnWidths()
 	csz := lg.Frame.SizeFromChildren(iter, pass)
-	rht, err := lg.layout.rowHeight(0, 0)
+	rht, err := lg.layout.RowHeight(0, 0)
 	rht += lg.layout.Gap.Y
 	if err != nil {
 		// fmt.Println("ListGrid Sizing Error:", err)

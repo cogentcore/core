@@ -86,15 +86,17 @@ func (e *LengthEnv) Length(v string, pct units.Units) (units.Value, bool) {
 		}
 		return units.Value{Value: float32(f), Unit: pct}, true
 	}
-	if f, err := strconv.ParseFloat(v, 32); err == nil {
-		return units.Dp(float32(f)), true
+	if c := v[len(v)-1]; c == '.' || (c >= '0' && c <= '9') { // (the error for one with a unit allocates)
+		if f, err := strconv.ParseFloat(v, 32); err == nil {
+			return units.Dp(float32(f)), true
+		}
 	}
 	// absolute units are relative to px in CSS (96px per inch)
 	for _, u := range cssAbsoluteUnits {
 		if num, ok := strings.CutSuffix(v, u.suffix); ok {
 			f, err := strconv.ParseFloat(num, 32)
 			if err != nil {
-				return units.Value{}, false
+				break // (as vmin, which ends in in)
 			}
 			return units.Dp(float32(f) * u.px), true
 		}
@@ -429,16 +431,10 @@ func (e *LengthEnv) math(v string, pct units.Units) (units.Value, bool) {
 		if len(vals) == 0 || (name == "clamp" && len(vals) != 3) {
 			return units.Value{}, false
 		}
-		// Percentages cannot be compared with absolute lengths here, so the
-		// absolute ones (with no percentage) decide, if there are any.
+		// They are all percentages or all absolute lengths where they are
+		// compared here (see mixed).
 		pick := func(a, b Linear, less bool) Linear {
-			if a.Pct != 0 || b.Pct != 0 {
-				if a.Pct == 0 {
-					return a
-				}
-				return b
-			}
-			if (a.Px < b.Px) == less {
+			if (a.Pct+a.Px < b.Pct+b.Px) == less {
 				return a
 			}
 			return b

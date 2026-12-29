@@ -661,7 +661,7 @@ func (tr *Tree) Position() {
 	// used for this, as they are only set after this, in ApplyScenePos,
 	// and they are not set yet for new nodes.
 	if ptr := AsTree(tr.Parent); ptr != nil && tr != rn {
-		sz.Actual.Total.X = ptr.widgetSize.X - (ptr.Geom.contentOffset.X + tr.Geom.RelPos.X)
+		sz.Actual.Total.X = ptr.widgetSize.X - (ptr.Geom.ContentOffset.X + tr.Geom.RelPos.X)
 	}
 	sz.Actual.Content.X = sz.Actual.Total.X - sz.Space.X
 	tr.widgetSize.X = sz.Actual.Total.X

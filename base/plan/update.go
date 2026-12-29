@@ -38,6 +38,9 @@ type Namer interface {
 // live, which is required for init functions to run when the slice is
 // correctly updated to the current state.
 func Update[T Namer](s *[]T, n int, name func(i int) string, new func(name string, i int) T, init func(e T, i int), destroy func(e T)) bool {
+	if isCurrent(*s, n, name) {
+		return false
+	}
 	changed := false
 	// first make a map for looking up the indexes of the target names
 	names := make([]string, n)
@@ -84,4 +87,18 @@ func Update[T Namer](s *[]T, n int, name func(i int) string, new func(name strin
 		}
 	}
 	return changed
+}
+
+// isCurrent returns whether the slice already has the elements with the names
+// of the plan, in order, as for most updates, which then need nothing else.
+func isCurrent[T Namer](s []T, n int, name func(i int) string) bool {
+	if len(s) != n {
+		return false
+	}
+	for i, e := range s {
+		if e.PlanName() != name(i) {
+			return false
+		}
+	}
+	return true
 }

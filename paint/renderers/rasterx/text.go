@@ -54,11 +54,24 @@ func (rs *Renderer) TextLines(ctx *render.Context, lns *shaped.Lines, pos math32
 	rs.Scanner.SetClip(clip)
 	// tbb := lns.Bounds.Translate(off)
 	// rs.StrokeBounds(ctx, tbb, colors.Red)
-	clr := colors.Uniform(lns.Color)
+	clr := rs.uniform(lns.Color)
 	for li := range lns.Lines {
 		ln := &lns.Lines[li]
 		rs.TextLine(ctx, ln, lns, clr, off, identity)
 	}
+}
+
+// uniform returns a uniform image of the given color, using the last one if it
+// is the same, as it is for most of the texts of a scene.
+func (rs *Renderer) uniform(clr color.Color) image.Image {
+	c, ok := clr.(color.RGBA)
+	if !ok {
+		return colors.Uniform(clr)
+	}
+	if rs.textColor == nil || rs.textRGBA != c {
+		rs.textColor, rs.textRGBA = colors.Uniform(clr), c
+	}
+	return rs.textColor
 }
 
 // TextLine rasterizes the given shaped.Line.
@@ -144,10 +157,9 @@ func (rs *Renderer) TextRun(ctx *render.Context, run *shapedgt.Run, ln *shaped.L
 		return
 	}
 
-	sty := run.Font.Style(&ctx.Style.Text)
 	// https://en.wikipedia.org/wiki/Subscript_and_superscript: latex does -.14 sub, .25 super
 	// others often use -.33 and .33
-	switch sty.Special {
+	switch rich.RuneToSpecial(run.Font.StyleRune) {
 	case rich.Super:
 		off.Y -= 0.25 * fsz
 	case rich.Sub:
@@ -187,6 +199,9 @@ func (rs *Renderer) TextRun(ctx *render.Context, run *shapedgt.Run, ln *shaped.L
 			rs.GlyphSVG(ctx, run, g, data.Source, bb, pos, identity)
 		} else if data, ok := run.Face.GlyphDataBitmap(g.GlyphID); ok {
 			rs.GlyphBitmap(ctx, run, g, data, fill, stroke, bb, pos, identity)
+		} else if rs.cachedGlyphOutline(ctx, run, g, fill, stroke, bb, pos, identity) {
+			// drawn from the cache, without its outline, which is decoded from
+			// the font each time (as most of the work of drawing a text)
 		} else if data, ok := run.Face.GlyphDataOutline(g.GlyphID); ok {
 			rs.GlyphOutline(ctx, run, g, data, fill, stroke, bb, pos, identity)
 		} else {
@@ -208,6 +223,20 @@ func (rs *Renderer) TextRun(ctx *render.Context, run *shapedgt.Run, ln *shaped.L
 	}
 }
 
+// cachedGlyphOutline draws the given glyph from the glyph cache, if it is
+// used for it and has it, returning whether it did.
+func (rs *Renderer) cachedGlyphOutline(ctx *render.Context, run *shapedgt.Run, g *shaping.Glyph, fill, stroke image.Image, bb math32.Box2, pos math32.Vector2, identity bool) bool {
+	if !UseGlyphCache || !identity || stroke != nil {
+		return false
+	}
+	mask, pi := theGlyphCache.cached(run.Face, g, pos)
+	if mask == nil {
+		return false
+	}
+	rs.GlyphMask(ctx, run, g, fill, stroke, bb, pi, mask)
+	return true
+}
+
 func (rs *Renderer) GlyphOutline(ctx *render.Context, run *shapedgt.Run, g *shaping.Glyph, outline font.GlyphOutline, fill, stroke image.Image, bb math32.Box2, pos math32.Vector2, identity bool) {
 	scale := math32.FromFixed(run.Size) / float32(run.Face.Upem())
 	x := pos.X // note: has offsets already added
@@ -221,7 +250,7 @@ func (rs *Renderer) GlyphOutline(ctx *render.Context, run *shapedgt.Run, g *shap
 	// todo: should be conditional on run.Direction
 	xadv := math32.Abs(math32.FromFixed(g.Advance))
 	if wd > xadv {
-		if run.Font.Style(&ctx.Style.Text).Family == rich.Monospace {
+		if rich.RuneToFamily(run.Font.StyleRune) == rich.Monospace {
 			scale *= 0.95 * xadv / wd
 		}
 	}

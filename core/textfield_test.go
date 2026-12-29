@@ -16,6 +16,7 @@ import (
 	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/colors"
+	"cogentcore.org/core/core/layout"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/icons"
@@ -24,6 +25,7 @@ import (
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/units"
+	"cogentcore.org/core/text/spell"
 	"cogentcore.org/core/text/text"
 	"cogentcore.org/core/text/textpos"
 	"github.com/stretchr/testify/assert"
@@ -397,7 +399,7 @@ func TestTextFieldWidths(t *testing.T) {
 		tf, b := field(0, short)
 		RenderImage(b, func() {}, Locked(b, func() {
 			assert.InDelta(t, 1, lines(tf), 0.3, "one line")
-			assert.Greater(t, tf.Geom.Size.Actual.Total.X, tf.styleMinDots().X, "wider than its Min, for its text")
+			assert.Greater(t, tf.Geom.Size.Actual.Total.X, layout.StyleMin(&tf.Styles).X, "wider than its Min, for its text")
 		}))
 	})
 	t.Run("max", func(t *testing.T) {
@@ -413,7 +415,7 @@ func TestTextFieldWidths(t *testing.T) {
 		tf, b := field(120, words)
 		RenderImage(b, func() {}, Locked(b, func() {
 			w := tf.Geom.Size.Actual.Content.X
-			assert.Less(t, w, tf.styleMinDots().X, "narrower than its Min")
+			assert.Less(t, w, layout.StyleMin(&tf.Styles).X, "narrower than its Min")
 			assert.GreaterOrEqual(t, w, tf.minContentWidth(), "not narrower than its longest word")
 			assert.Greater(t, lines(tf), float32(2.5), "wrapped")
 		}))
@@ -434,10 +436,10 @@ func TestTextFieldWidths(t *testing.T) {
 			})
 			if assert.NotNil(t, tf) {
 				// (a form has no Max for its fields, which fill its width)
-				assert.Greater(t, tf.Geom.Size.Actual.Content.X, 1.5*tf.styleMinDots().X, "wider than its Min")
+				assert.Greater(t, tf.Geom.Size.Actual.Content.X, 1.5*layout.StyleMin(&tf.Styles).X, "wider than its Min")
 				assert.LessOrEqual(t, lines(tf), float32(4.3), "a few lines")
 				// a window sized to it is not as wide as its text on one line
-				assert.Greater(t, tf.Geom.Size.prefWidth, float32(800))
+				assert.Greater(t, tf.Geom.Size.PrefWidth, float32(800))
 				m := units.Ch(contentSizingMeasure)
 				m.ToDots(&tf.Styles.UnitContext)
 				// (as wide as the measure, within which its text wraps, not as
@@ -565,7 +567,7 @@ func TestTextFieldScrollCursorIntoView(t *testing.T) {
 		b.AsyncLock()
 		defer b.AsyncUnlock()
 		y := tf.charRenderPos(tf.cursorPos).Y - float32(b.Scene.SceneGeom.Pos.Y)
-		cmin, cmax := b.Geom.contentRangeDim(math32.Y)
+		cmin, cmax := b.Geom.ContentRangeDim(math32.Y)
 		return y >= cmin && y+tf.lineHeight <= cmax
 	}
 	b.AsyncLock()
@@ -1219,4 +1221,46 @@ func TestTextFieldAlign(t *testing.T) {
 			assert.Equal(t, 6, tf.pixelToCursor(mid.ToPoint()))
 		}))
 	}
+}
+
+func TestSpellWords(t *testing.T) {
+	words, ranges := spellWords([]rune("Teh quick, brwon fox's file.txt x2 snake_case end. It's “quoted” a-b"))
+	assert.Equal(t, []string{"Teh", "quick", "brwon", "fox's", "end", "It's", "quoted"}, words)
+	assert.Equal(t, textpos.Range{Start: 0, End: 3}, ranges[0])
+	assert.Equal(t, textpos.Range{Start: 11, End: 16}, ranges[2])
+}
+
+// TestTextFieldSpellCheck tests that misspelled words of a text field are
+// underlined, other than the one being typed, and that the context menu
+// corrects one (#711).
+func TestTextFieldSpellCheck(t *testing.T) {
+	InitSpell()
+	if spell.Spell == nil {
+		t.Skip("no spell checker")
+	}
+	b := NewBody()
+	tf := NewTextField(b).SetSpellCheck(true).SetText("the quick brwon fox")
+	NewTextField(b).SetText("no brwon check") // off by default
+	RenderImage(b, Locked(b, func() {
+		require.Len(t, tf.spelling.misspelled, 1)
+		assert.Equal(t, textpos.Range{Start: 10, End: 15}, tf.spelling.misspelled[0])
+		assert.Len(t, tf.misspelledShown(), 1)
+
+		tf.SetFocus()
+		tf.cursorPos = 15 // at the end of the word, as when typing it
+		assert.Len(t, tf.misspelledShown(), 0, "the word being typed")
+		tf.cursorPos = 0
+		assert.Len(t, tf.misspelledShown(), 1)
+
+		// the context menu has the corrections of the word at the position
+		m := NewScene()
+		pos := tf.charRenderPos(12).ToPoint().Add(image.Pt(1, 2))
+		tf.spellMenu(m, pos)
+		require.Greater(t, m.NumChildren(), 3, "corrections, learn, ignore, separator")
+		suggest, _ := spell.Spell.CheckWord("brwon")
+		require.Contains(t, suggest, "brown")
+		tf.replaceWord(tf.spelling.misspelled[0], "brwon", "brown")
+		assert.Equal(t, "the quick brown fox", string(tf.editText))
+		assert.Len(t, tf.misspelledShown(), 0)
+	}))
 }

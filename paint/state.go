@@ -132,10 +132,14 @@ func (rs *State) Context() *render.Context {
 // Must protect within render mutex lock (see Lock version).
 func (rs *State) PushContext(sty *styles.Paint, bounds *render.Bounds) *render.Context {
 	parent := rs.Context()
-	g := render.NewContext(sty, bounds, parent)
+	// The context of the stack is that of the item, which is not changed
+	// after this, other than by [State.SetLayer].
+	cp := &render.ContextPush{}
+	g := &cp.Context
+	g.InitChild(sty, bounds, parent)
 	rs.Stack = append(rs.Stack, g)
 	rs.pushes = append(rs.pushes, len(rs.Render))
-	rs.Render.Add(&render.ContextPush{Context: *g})
+	rs.Render.Add(cp)
 	return g
 }
 

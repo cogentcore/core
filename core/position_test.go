@@ -136,8 +136,15 @@ func TestPositionRenderOrder(t *testing.T) {
 	d := NewFrame(b)
 	e := NewFrame(b)
 	e.Styler(func(s *styles.Style) { s.Position = styles.PositionContainer; s.ZIndex = -1 })
+	f := NewFrame(b)
+	f.Styler(func(s *styles.Style) { s.Float = styles.FloatLeft })
+	g := NewFrame(b)
+	h := NewFrame(g)
 	layoutGeom(b, func() {
-		assert.Equal(t, []Widget{e, d, c, a}, b.renderOrder())
+		// floating ones are between the static and the positioned ones
+		assert.Equal(t, []Widget{e, d, g, f, c, a}, b.renderOrder())
+		assert.Nil(t, g.renderOrder(), "in order")
+		assert.Nil(t, h.renderOrder(), "no children")
 	})
 }
 

@@ -252,3 +252,20 @@ func TestWriteEllipticalRadial(t *testing.T) {
 	}
 	assert.Equal(t, uint8(255), img2.RGBAAt(100, 80).R, "beyond the short radius")
 }
+
+// TestWriteOrder tests that writing the same SVG always gives the same
+// output, with the properties in alphabetical order.
+func TestWriteOrder(t *testing.T) {
+	src := `<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" viewBox="0 0 10 10">
+<defs><marker id="m1" orient="auto" refX="1" refY="2" style="overflow:visible" inkscape:stockid="Arrow" inkscape:isstock="true"><path d="M0 0L1 1"/></marker></defs>
+<g id="layer1" inkscape:groupmode="layer" inkscape:label="One" sodipodi:insensitive="true" opacity="0.5" transform="translate(1,2)">
+<rect width="1" height="1" style="stroke:none;fill:red;stroke-width:2;opacity:0.5;fill-opacity:0.2"/></g></svg>`
+	write := func() string {
+		return openString(t, src).XMLString()
+	}
+	out := write()
+	assert.Contains(t, out, `style="fill:red;fill-opacity:0.2;opacity:0.5;stroke:none;stroke-width:2;"`)
+	for range 20 {
+		assert.Equal(t, out, write())
+	}
+}

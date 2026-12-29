@@ -94,49 +94,6 @@ func (i *ChooserTypes) UnmarshalText(text []byte) error {
 	return enums.UnmarshalText(i, text, "ChooserTypes")
 }
 
-var _LayoutPassesValues = []LayoutPasses{0, 1, 2}
-
-// LayoutPassesN is the highest valid value for type LayoutPasses, plus one.
-const LayoutPassesN LayoutPasses = 3
-
-var _LayoutPassesValueMap = map[string]LayoutPasses{`SizeUpPass`: 0, `SizeDownPass`: 1, `SizeFinalPass`: 2}
-
-var _LayoutPassesDocMap = map[LayoutPasses]string{0: ``, 1: ``, 2: ``}
-
-var _LayoutPassesMap = map[LayoutPasses]string{0: `SizeUpPass`, 1: `SizeDownPass`, 2: `SizeFinalPass`}
-
-// String returns the string representation of this LayoutPasses value.
-func (i LayoutPasses) String() string { return enums.String(i, _LayoutPassesMap) }
-
-// SetString sets the LayoutPasses value from its string representation,
-// and returns an error if the string is invalid.
-func (i *LayoutPasses) SetString(s string) error {
-	return enums.SetString(i, s, _LayoutPassesValueMap, "LayoutPasses")
-}
-
-// Int64 returns the LayoutPasses value as an int64.
-func (i LayoutPasses) Int64() int64 { return int64(i) }
-
-// SetInt64 sets the LayoutPasses value from an int64.
-func (i *LayoutPasses) SetInt64(in int64) { *i = LayoutPasses(in) }
-
-// Doc returns the description of the LayoutPasses value.
-func (i LayoutPasses) Doc() string { return enums.Doc(i, _LayoutPassesDocMap) }
-
-// LayoutPassesValues returns all possible values for the type LayoutPasses.
-func LayoutPassesValues() []LayoutPasses { return _LayoutPassesValues }
-
-// Values returns all possible values for the type LayoutPasses.
-func (i LayoutPasses) Values() []enums.Enum { return enums.Values(_LayoutPassesValues) }
-
-// MarshalText implements the [encoding.TextMarshaler] interface.
-func (i LayoutPasses) MarshalText() ([]byte, error) { return []byte(i.String()), nil }
-
-// UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *LayoutPasses) UnmarshalText(text []byte) error {
-	return enums.UnmarshalText(i, text, "LayoutPasses")
-}
-
 var _MeterTypesValues = []MeterTypes{0, 1, 2}
 
 // MeterTypesN is the highest valid value for type MeterTypes, plus one.
@@ -344,45 +301,6 @@ func (i *sceneFlags) UnmarshalText(text []byte) error {
 	return enums.UnmarshalText(i, text, "sceneFlags")
 }
 
-var _ThemesValues = []Themes{0, 1, 2}
-
-// ThemesN is the highest valid value for type Themes, plus one.
-const ThemesN Themes = 3
-
-var _ThemesValueMap = map[string]Themes{`Auto`: 0, `Light`: 1, `Dark`: 2}
-
-var _ThemesDocMap = map[Themes]string{0: `ThemeAuto indicates to use the theme specified by the operating system`, 1: `ThemeLight indicates to use a light theme`, 2: `ThemeDark indicates to use a dark theme`}
-
-var _ThemesMap = map[Themes]string{0: `Auto`, 1: `Light`, 2: `Dark`}
-
-// String returns the string representation of this Themes value.
-func (i Themes) String() string { return enums.String(i, _ThemesMap) }
-
-// SetString sets the Themes value from its string representation,
-// and returns an error if the string is invalid.
-func (i *Themes) SetString(s string) error { return enums.SetString(i, s, _ThemesValueMap, "Themes") }
-
-// Int64 returns the Themes value as an int64.
-func (i Themes) Int64() int64 { return int64(i) }
-
-// SetInt64 sets the Themes value from an int64.
-func (i *Themes) SetInt64(in int64) { *i = Themes(in) }
-
-// Doc returns the description of the Themes value.
-func (i Themes) Doc() string { return enums.Doc(i, _ThemesDocMap) }
-
-// ThemesValues returns all possible values for the type Themes.
-func ThemesValues() []Themes { return _ThemesValues }
-
-// Values returns all possible values for the type Themes.
-func (i Themes) Values() []enums.Enum { return enums.Values(_ThemesValues) }
-
-// MarshalText implements the [encoding.TextMarshaler] interface.
-func (i Themes) MarshalText() ([]byte, error) { return []byte(i.String()), nil }
-
-// UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Themes) UnmarshalText(text []byte) error { return enums.UnmarshalText(i, text, "Themes") }
-
 var _SizeClassesValues = []SizeClasses{0, 1, 2}
 
 // SizeClassesN is the highest valid value for type SizeClasses, plus one.
@@ -425,6 +343,45 @@ func (i SizeClasses) MarshalText() ([]byte, error) { return []byte(i.String()), 
 func (i *SizeClasses) UnmarshalText(text []byte) error {
 	return enums.UnmarshalText(i, text, "SizeClasses")
 }
+
+var _ThemesValues = []Themes{0, 1, 2}
+
+// ThemesN is the highest valid value for type Themes, plus one.
+const ThemesN Themes = 3
+
+var _ThemesValueMap = map[string]Themes{`Auto`: 0, `Light`: 1, `Dark`: 2}
+
+var _ThemesDocMap = map[Themes]string{0: `ThemeAuto indicates to use the theme specified by the operating system`, 1: `ThemeLight indicates to use a light theme`, 2: `ThemeDark indicates to use a dark theme`}
+
+var _ThemesMap = map[Themes]string{0: `Auto`, 1: `Light`, 2: `Dark`}
+
+// String returns the string representation of this Themes value.
+func (i Themes) String() string { return enums.String(i, _ThemesMap) }
+
+// SetString sets the Themes value from its string representation,
+// and returns an error if the string is invalid.
+func (i *Themes) SetString(s string) error { return enums.SetString(i, s, _ThemesValueMap, "Themes") }
+
+// Int64 returns the Themes value as an int64.
+func (i Themes) Int64() int64 { return int64(i) }
+
+// SetInt64 sets the Themes value from an int64.
+func (i *Themes) SetInt64(in int64) { *i = Themes(in) }
+
+// Doc returns the description of the Themes value.
+func (i Themes) Doc() string { return enums.Doc(i, _ThemesDocMap) }
+
+// ThemesValues returns all possible values for the type Themes.
+func ThemesValues() []Themes { return _ThemesValues }
+
+// Values returns all possible values for the type Themes.
+func (i Themes) Values() []enums.Enum { return enums.Values(_ThemesValues) }
+
+// MarshalText implements the [encoding.TextMarshaler] interface.
+func (i Themes) MarshalText() ([]byte, error) { return []byte(i.String()), nil }
+
+// UnmarshalText implements the [encoding.TextUnmarshaler] interface.
+func (i *Themes) UnmarshalText(text []byte) error { return enums.UnmarshalText(i, text, "Themes") }
 
 var _SliderTypesValues = []SliderTypes{0, 1}
 

@@ -82,23 +82,20 @@ func (gc *glyphCache) init() {
 	gc.scanner.SetClip(gc.image.Bounds())
 }
 
-// Glyph returns an existing cached glyph or a newly rendered one,
-// and the top-left rendering position to use, based on pos arg.
-// fractional offsets are supported to improve quality.
-func (gc *glyphCache) Glyph(face *font.Face, g *shaping.Glyph, outline font.GlyphOutline, scale float32, pos math32.Vector2) (*image.Alpha, image.Point) {
-	gc.Lock()
-	defer gc.Unlock()
-
+// glyphKeyOf returns the cache key of the given glyph at the given position,
+// the size of its mask, and the top-left rendering position to use,
+// or false if it is too small or too large to be cached.
+func glyphKeyOf(g *shaping.Glyph, pos math32.Vector2) (key glyphKey, size, pi image.Point, ok bool) {
 	fsize := image.Point{X: int(g.Width.Round()), Y: -int(g.Height.Round())}
-	size := fsize.Add(image.Point{2 * glyphMaskBorder, 2 * glyphMaskBorder})
+	size = fsize.Add(image.Point{2 * glyphMaskBorder, 2 * glyphMaskBorder})
 	if size.X <= 0 || size.X > glyphMaxSize || size.Y <= 0 || size.Y > glyphMaxSize || size.Y < glyphMinSize {
-		return nil, image.Point{}
+		return
 	}
 	// fmt.Println(face.Describe().Family, g.GlyphID, "wd, ht:", math32.FromFixed(g.Width), -math32.FromFixed(g.Height), "size:", size)
 	// fmt.Printf("g: %#v\n", g)
 
 	pf := pos.Floor()
-	pi := pf.ToPoint().Sub(image.Point{glyphMaskBorder, glyphMaskBorder})
+	pi = pf.ToPoint().Sub(image.Point{glyphMaskBorder, glyphMaskBorder})
 	pi.X += g.XBearing.Round()
 	pi.Y -= g.YBearing.Round()
 
@@ -106,8 +103,34 @@ func (gc *glyphCache) Glyph(face *font.Face, g *shaping.Glyph, outline font.Glyp
 	oi := off.Mul(math32.Vec2(glyphMaskOffsetsX, glyphMaskOffsetsY)).Round().ToPoint()
 	// fmt.Println("pos:", pos, "oi:", oi, "pi:", pi)
 
-	key := glyphKey{gid: g.GlyphID, sx: uint8(fsize.X), sy: uint8(fsize.Y), ox: uint8(oi.X), oy: uint8(oi.Y)}
+	key = glyphKey{gid: g.GlyphID, sx: uint8(fsize.X), sy: uint8(fsize.Y), ox: uint8(oi.X), oy: uint8(oi.Y)}
+	return key, size, pi, true
+}
 
+// cached returns the cached glyph as [glyphCache.Glyph] does,
+// or nil if it is not cached.
+func (gc *glyphCache) cached(face *font.Face, g *shaping.Glyph, pos math32.Vector2) (*image.Alpha, image.Point) {
+	gc.Lock()
+	defer gc.Unlock()
+
+	key, _, pi, ok := glyphKeyOf(g, pos)
+	if !ok {
+		return nil, image.Point{}
+	}
+	return gc.glyphs[face][key], pi
+}
+
+// Glyph returns an existing cached glyph or a newly rendered one,
+// and the top-left rendering position to use, based on pos arg.
+// fractional offsets are supported to improve quality.
+func (gc *glyphCache) Glyph(face *font.Face, g *shaping.Glyph, outline font.GlyphOutline, scale float32, pos math32.Vector2) (*image.Alpha, image.Point) {
+	gc.Lock()
+	defer gc.Unlock()
+
+	key, size, pi, ok := glyphKeyOf(g, pos)
+	if !ok {
+		return nil, image.Point{}
+	}
 	fc, hasfc := gc.glyphs[face]
 	if hasfc {
 		mask := fc[key]
@@ -118,7 +141,7 @@ func (gc *glyphCache) Glyph(face *font.Face, g *shaping.Glyph, outline font.Glyp
 		fc = make(map[glyphKey]*image.Alpha)
 	}
 
-	mask := gc.renderGlyph(face, g.GlyphID, g, outline, size, scale, oi.X, oi.Y)
+	mask := gc.renderGlyph(face, g.GlyphID, g, outline, size, scale, int(key.ox), int(key.oy))
 	fc[key] = mask
 	gc.glyphs[face] = fc
 	// fmt.Println(gc.CacheSize())

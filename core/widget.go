@@ -8,9 +8,12 @@ package core
 //go:generate core generate
 
 import (
+	"fmt"
 	"image"
 	"iter"
 	"log/slog"
+	"slices"
+	"time"
 
 	"cogentcore.org/core/base/tiered"
 	"cogentcore.org/core/colors"
@@ -304,6 +307,9 @@ func (wb *WidgetBase) Init() {
 	// widgets are displayable, enabled and editable unless turned off
 	wb.Styles.State.SetFlag(true, states.Displayable)
 	wb.Styles.Abilities |= abilities.Defaults
+	// (about what the widget types and their users add)
+	wb.Stylers.Normal = slices.Grow(wb.Stylers.Normal, 4)
+	wb.Stylers.Final = slices.Grow(wb.Stylers.Final, 4)
 	wb.Styler(func(s *styles.Style) {
 		s.MaxBorder.Style.Set(styles.BorderSolid)
 		s.MaxBorder.Color.Set(colors.Scheme.Primary.Base)
@@ -341,6 +347,8 @@ func (wb *WidgetBase) Init() {
 			s.MaxBorder = s.Border
 		}
 	})
+
+	wb.Listeners.Normal.Grow(32) // (about what these and the widget types add)
 
 	// TODO(kai): maybe move all of these event handling functions into one function
 	wb.handleWidgetClick()
@@ -764,4 +772,246 @@ func (wb *WidgetBase) HighlightMatches(matches []textpos.Match) bool {
 // reset = clear selection instead of selecting (does not scroll).
 func (wb *WidgetBase) SelectMatch(matches []textpos.Match, index int, scroll SelectionScroll, reset SelectionReset) {
 
+}
+
+// StateIs returns whether the widget has the given [states.States] flag set.
+func (wb *WidgetBase) StateIs(state states.States) bool {
+	// This is equivalent to [states.States.HasFlag] without converting the
+	// flag to an [enums.BitFlag], since it is called very frequently.
+	return wb.Styles.State&(1<<uint32(state)) != 0
+}
+
+// AbilityIs returns whether the widget has the given [abilities.Abilities] flag set.
+func (wb *WidgetBase) AbilityIs(able abilities.Abilities) bool {
+	return wb.Styles.Abilities.HasFlag(able)
+}
+
+// SetState sets the given [states.State] flags to the given value.
+func (wb *WidgetBase) SetState(on bool, state ...states.States) *WidgetBase {
+	bfs := make([]enums.BitFlag, len(state))
+	for i, st := range state {
+		bfs[i] = st
+	}
+	wb.Styles.State.SetFlag(on, bfs...)
+	return wb
+}
+
+// SetSelected sets the [states.Selected] flag to given value for the entire Widget
+// and calls [WidgetBase.Restyle] to apply any resultant style changes.
+func (wb *WidgetBase) SetSelected(sel bool) *WidgetBase {
+	wb.SetState(sel, states.Selected)
+	wb.Restyle()
+	return wb
+}
+
+// CanFocus returns whether this node can receive keyboard focus.
+func (wb *WidgetBase) CanFocus() bool {
+	return wb.Styles.Abilities.HasFlag(abilities.Focusable)
+}
+
+// SetEnabled sets the [abilities.Enabled] ability to the given value:
+// a widget that is not enabled (disabled) displays grayed out, and the
+// user cannot interact with it. It is kept as the widget is styled again.
+// The widgets in it are not enabled either, whatever their own setting is,
+// once they are styled, as with [WidgetBase.Update] or [WidgetBase.Restyle].
+func (wb *WidgetBase) SetEnabled(enabled bool) *WidgetBase {
+	wb.Styles.SetEnabled(enabled)
+	return wb
+}
+
+// IsDisabled returns whether this widget does not have the
+// [abilities.Enabled] ability, itself or because a widget that it is in
+// does not. If so, behave and style appropriately.
+func (wb *WidgetBase) IsDisabled() bool {
+	return !wb.Styles.IsEnabled()
+}
+
+// IsReadOnly returns whether the user cannot edit this widget: it does
+// not have the [abilities.Editable] ability, or is disabled
+// (see [WidgetBase.IsDisabled]).
+func (wb *WidgetBase) IsReadOnly() bool {
+	return wb.Styles.IsReadOnly()
+}
+
+// SetReadOnly turns off the [abilities.Editable] ability if the given
+// value is true, and on otherwise. It is kept as the widget is styled again.
+// The widgets in it are read-only too, whatever their own setting is,
+// once they are styled, as with [WidgetBase.Update] or [WidgetBase.Restyle],
+// except for those that do not inherit it (see [styles.Style.SetInherited]).
+func (wb *WidgetBase) SetReadOnly(ro bool) *WidgetBase {
+	wb.Styles.SetReadOnly(ro)
+	return wb
+}
+
+// HasStateWithin returns whether this widget or any
+// of its children have the given state flag.
+func (wb *WidgetBase) HasStateWithin(state states.States) bool {
+	got := false
+	for _, cwb := range wb.AllWidgets() {
+		if cwb.StateIs(state) {
+			got = true
+			break
+		}
+	}
+	return got
+}
+
+// UpdateWidget updates the widget by running [WidgetBase.Updaters] in
+// sequential descending (reverse) order after calling [WidgetBase.ValueUpdate].
+// This includes applying the result of [WidgetBase.Make].
+//
+// UpdateWidget differs from [WidgetBase.Update] in that it only updates the widget
+// itself and not any of its children. Also, it does not restyle the widget or trigger
+// a new layout pass, while [WidgetBase.Update] does. End-user code should typically
+// call [WidgetBase.Update], not UpdateWidget.
+func (wb *WidgetBase) UpdateWidget() *WidgetBase {
+	wb.inheritAbilities()
+	if wb.ValueUpdate != nil {
+		wb.ValueUpdate()
+	}
+	wb.RunUpdaters()
+	return wb
+}
+
+// UpdateTree calls [WidgetBase.UpdateWidget] on every widget in the tree
+// starting with this one and going down.
+func (wb *WidgetBase) UpdateTree() {
+	wb.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {
+		if cwb != wb && isHiddenStackChild(cwb) {
+			return tree.Break
+		}
+		cwb.UpdateWidget()
+		return tree.Continue
+	})
+}
+
+// Update updates the widget and all of its children by running [WidgetBase.UpdateWidget]
+// and [WidgetBase.Style] on each one, and triggering a new layout pass with
+// [WidgetBase.NeedsLayout]. It is the main way that end users should trigger widget
+// updates, and it is guaranteed to fully update a widget to the current state.
+// For example, it should be called after making any changes to the core properties
+// of a widget, such as the text of [Text], the icon of a [Button], or the slice
+// of a [Table].
+//
+// Update differs from [WidgetBase.UpdateWidget] in that it updates the widget and all
+// of its children down the tree, whereas [WidgetBase.UpdateWidget] only updates the widget
+// itself. Also, Update also calls [WidgetBase.Style] and [WidgetBase.NeedsLayout],
+// whereas [WidgetBase.UpdateWidget] does not. End-user code should typically call Update,
+// not [WidgetBase.UpdateWidget].
+//
+// If you are calling this in a separate goroutine outside of the main
+// configuration, rendering, and event handling structure, you need to
+// call [WidgetBase.AsyncLock] and [WidgetBase.AsyncUnlock] before and
+// after this, respectively.
+func (wb *WidgetBase) Update() { //types:add
+	if DebugSettings.UpdateTrace {
+		fmt.Println("\tDebugSettings.UpdateTrace Update:", wb)
+	}
+	wb.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {
+		if cwb != wb && isHiddenStackChild(cwb) {
+			return tree.Break
+		}
+		cwb.UpdateWidget()
+		cw.Style()
+		return tree.Continue
+	})
+	wb.NeedsLayout()
+}
+
+// UpdateRender is the same as [WidgetBase.Update], except that it calls
+// [WidgetBase.NeedsRender] instead of [WidgetBase.NeedsLayout].
+// This should be called when the changes made to the widget do not
+// require a new layout pass (if you change the size, spacing, alignment,
+// or other layout properties of the widget, you need a new layout pass
+// and should call [WidgetBase.Update] instead).
+func (wb *WidgetBase) UpdateRender() {
+	wb.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {
+		if cwb != wb && isHiddenStackChild(cwb) {
+			return tree.Break
+		}
+		cwb.UpdateWidget()
+		cw.Style()
+		return tree.Continue
+	})
+	wb.NeedsRender()
+}
+
+// isHiddenStackChild returns whether the given widget is a child of a frame
+// that only lays out its stack top ([Frame.LayoutStackTopOnly]) other than its
+// stack top, such as the content of a tab that is not selected. Updates and
+// styling skip it until it becomes the stack top, whose frame is then updated.
+func isHiddenStackChild(cwb *WidgetBase) bool {
+	fr := AsFrame(cwb.Parent)
+	if fr == nil || !fr.LayoutStackTopOnly {
+		return false
+	}
+	return fr.Child(fr.StackTop) != cwb.This
+}
+
+// Animation represents the data for a widget animation.
+// You can call [WidgetBase.Animate] to create a widget animation.
+// Animations are stored on the [Scene].
+type Animation struct {
+
+	// Func is the animation function, which is run every time the [Scene]
+	// receives a paint tick, which is usually at the same rate as the refresh
+	// rate of the monitor. It receives the [Animation] object so that
+	// it can references things such as [Animation.Dt] and set things such as
+	// [Animation.Done].
+	Func func(a *Animation)
+
+	// Widget is the widget associated with the animation. The animation will
+	// pause if the widget is not visible, and it will end if the widget is destroyed.
+	Widget *WidgetBase
+
+	// Dt is the amount of time in milliseconds that has passed since the
+	// last animation frame/step/tick.
+	Dt float32
+
+	// Done can be set to true to permanently stop the animation; the [Animation] object
+	// will be removed from the [Scene] at the next frame.
+	Done bool
+
+	// lastTime is the last time this animation was run.
+	lastTime time.Time
+}
+
+// Animate adds a new [Animation] to the [Scene] for the widget. The given function is run
+// at every tick, and it receives the [Animation] object so that it can reference and modify
+// things on it; see the [Animation] docs for more information on things such as [Animation.Dt]
+// and [Animation.Done].
+func (wb *WidgetBase) Animate(f func(a *Animation)) {
+	a := &Animation{
+		Func:   f,
+		Widget: wb,
+	}
+	wb.Scene.Animations = append(wb.Scene.Animations, a)
+	wb.Scene.wake() // (they run at every paint event)
+}
+
+// runAnimations runs the [Scene.Animations].
+func (sc *Scene) runAnimations() {
+	if len(sc.Animations) == 0 {
+		return
+	}
+
+	for _, a := range sc.Animations {
+		if a.Widget == nil || a.Widget.This == nil {
+			a.Done = true
+		}
+		if a.Done || !a.Widget.IsVisible() {
+			continue
+		}
+		if a.lastTime.IsZero() {
+			a.Dt = 16.66666667 // 60 FPS fallback
+		} else {
+			a.Dt = float32(time.Since(a.lastTime).Seconds()) * 1000
+		}
+		a.Func(a)
+		a.lastTime = time.Now()
+	}
+
+	sc.Animations = slices.DeleteFunc(sc.Animations, func(a *Animation) bool {
+		return a.Done
+	})
 }

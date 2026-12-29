@@ -6,6 +6,8 @@ package styleprops
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 
 	"cogentcore.org/core/base/reflectx"
@@ -30,14 +32,15 @@ func FromXMLString(style string, properties map[string]any) {
 }
 
 // ToXMLString returns an XML style string from given style properties map
-// using ';' separated name: value pairs.
+// using ';' separated name: value pairs, in alphabetical order by name,
+// so that the same properties always give the same string.
 func ToXMLString(properties map[string]any) string {
 	var sb strings.Builder
-	for k, v := range properties {
+	for _, k := range slices.Sorted(maps.Keys(properties)) {
 		if k == "transform" {
 			continue
 		}
-		fmt.Fprintf(&sb, "%s:%s;", k, reflectx.ToString(v))
+		fmt.Fprintf(&sb, "%s:%s;", k, reflectx.ToString(properties[k]))
 	}
 	return sb.String()
 }

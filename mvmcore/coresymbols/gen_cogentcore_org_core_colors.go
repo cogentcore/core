@@ -208,6 +208,7 @@ var _ = register(func() {
 			"Transparent":          reflect.ValueOf(&p_cogentcore_org_core_colors.Transparent),
 			"Turquoise":            reflect.ValueOf(&p_cogentcore_org_core_colors.Turquoise),
 			"Uniform":              reflect.ValueOf(p_cogentcore_org_core_colors.Uniform),
+			"UniformColor":         reflect.ValueOf(p_cogentcore_org_core_colors.UniformColor),
 			"Violet":               reflect.ValueOf(&p_cogentcore_org_core_colors.Violet),
 			"Wheat":                reflect.ValueOf(&p_cogentcore_org_core_colors.Wheat),
 			"White":                reflect.ValueOf(&p_cogentcore_org_core_colors.White),
