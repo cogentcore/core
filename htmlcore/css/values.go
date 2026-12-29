@@ -110,8 +110,9 @@ func ZeroAreaClip(prop, v string) bool {
 
 // ColorFunc returns a function that returns the given CSS color (or nil if
 // it is not one). A uniform color is parsed once, and is shared by the
-// styles; other colors (as gradients) are parsed for each style, so that
-// each has its own.
+// styles; other colors (as gradients) are looked up for each style, as
+// their cache is cleared when the color scheme changes (see
+// [gradient.ClearCache]).
 func ColorFunc(v string) func() image.Image {
 	cl := ParseColor(v)
 	if _, ok := cl.(*image.Uniform); ok || cl == nil {
@@ -256,10 +257,6 @@ func GridColumns(v string) int {
 	return len(SplitColors(v))
 }
 
-// cssTranslate returns the translation of the given value of the transform
-// property (the sum of its translate functions; the other functions, as
-// rotate and scale, are not supported), or of the translate property, as
-// the lengths of x and y. It returns false if it is not valid.
 // AspectRatio returns the ratio of width to height of the given value
 // of the aspect-ratio property (as 16 / 9, 1.5, or auto 4/3), or 0 for
 // none (auto).
@@ -315,6 +312,10 @@ func ZeroScale(v string) bool {
 	return false
 }
 
+// Translate returns the translation of the given value of the transform
+// property (the sum of its translate functions; the other functions, as
+// rotate and scale, are not supported), or of the translate property, as
+// the lengths of x and y. It returns false if it is not valid.
 func Translate(prop, v string) (x, y string, ok bool) {
 	x, y = "0", "0"
 	if v == "none" || v == "" {
