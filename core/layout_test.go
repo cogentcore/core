@@ -17,6 +17,7 @@ import (
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
@@ -1890,5 +1891,222 @@ func TestPreLayout(t *testing.T) {
 		assert.Same(t, b.Scene, pre.Scene, "it was in the scene")
 		assert.Equal(t, geoms(plain), preGeoms, "laid out as without PreLayout")
 		assert.Greater(t, len(preGeoms), 20)
+	})
+}
+
+// TestAlignItemsWithGrowingSibling tests that a child is aligned on the
+// cross axis within the size of its line, which a sibling that grows can
+// make larger than the children (as the sign up form of github.com, next
+// to its heading, in a column whose items are centered).
+func TestAlignItemsWithGrowingSibling(t *testing.T) {
+	b := NewBody()
+	fr := NewFrame(b)
+	fr.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Align.Items = styles.Center
+		s.Min.X.Dp(600)
+	})
+	wide := NewFrame(fr)
+	wide.Styler(func(s *styles.Style) { s.Grow.Set(1, 0); s.Min.Y.Dp(10) })
+	small := NewFrame(fr)
+	small.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(100), units.Dp(10)) })
+	RenderImage(b, Locked(b, func() {
+		wpos, wsz := wide.Geom.Pos.Total.X, wide.Geom.Size.Actual.Total.X
+		spos, ssz := small.Geom.Pos.Total.X, small.Geom.Size.Actual.Total.X
+		assert.Greater(t, wsz, 2*ssz)
+		assert.InDelta(t, wpos+wsz/2, spos+ssz/2, 1, "centered within the width of the line")
+	}))
+}
+
+// TestLayoutGrowBasisVisibility tests that frames that grow share the
+// extra space on top of their content (as flex-grow with an automatic
+// basis in CSS), so that showing an invisible widget in one changes its
+// width, and that with the same Basis they keep equal widths (#1549).
+func TestLayoutGrowBasisVisibility(t *testing.T) {
+	for _, basis := range []bool{false, true} {
+		b := NewBody()
+		b.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(1100), units.Dp(600)) })
+		center := NewFrame(b)
+		center.Styler(func(s *styles.Style) {
+			s.Grow.Set(1, 1)
+			s.Max.X = units.Dp(1000)
+			s.Border.Width.Set(units.Dp(1))
+		})
+		half := func() *Frame {
+			fr := NewFrame(center)
+			fr.Styler(func(s *styles.Style) {
+				s.Grow.Set(1, 1)
+				s.Border.Width.Set(units.Dp(1))
+				if basis {
+					s.Basis.X.Dp(1000)
+				}
+			})
+			return fr
+		}
+		first, second := half(), half()
+		show := false
+		NewButton(first).SetText("toggle")
+		txt := NewText(first).SetText("unsaved changes")
+		txt.Styler(func(s *styles.Style) {
+			s.Font.Size.Dp(20)
+			s.SetState(show, states.Displayable)
+		})
+		NewText(second).SetText("Example Text")
+		var hidden, shown float32
+		RenderImage(b, Locked(b, func() {
+			hidden = first.Geom.Size.Actual.Total.X
+			show = true
+			txt.Update()
+		}), Locked(b, func() {
+			shown = first.Geom.Size.Actual.Total.X
+			if basis {
+				assert.Equal(t, hidden, shown, "the same width")
+				assert.Equal(t, shown, second.Geom.Size.Actual.Total.X, "equal widths")
+			} else {
+				assert.Greater(t, shown, hidden+50, "wider for the text")
+			}
+		}))
+	}
+}
+
+func TestFloat(t *testing.T) {
+	b := NewBody()
+	col := NewFrame(b)
+	col.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Min.X.Dp(400)
+		s.Gap.Zero()
+		s.Padding.Zero()
+	})
+	block := func(h float32) *Frame {
+		fr := NewFrame(col)
+		fr.Styler(func(s *styles.Style) {
+			s.Min.Y.Dp(h)
+			s.Grow.X = 1
+		})
+		return fr
+	}
+	first := block(30)
+	float := fixedFrame(col, 100, 100)
+	float.Styler(func(s *styles.Style) { s.Float = styles.FloatRight })
+	beside := block(40)
+	cleared := block(20)
+	cleared.Styler(func(s *styles.Style) { s.Clear = styles.ClearBoth })
+	layoutGeom(b, func() {
+		dp := col.Styles.UnitContext.Dots(units.UnitDp)
+		x0, y0 := col.Geom.Pos.Content.X, col.Geom.Pos.Content.Y
+		w := col.Geom.Size.Actual.Content.X
+		// the float is at the right, where it is in the column
+		assert.InDelta(t, x0+w-100*dp, float.Geom.Pos.Total.X, 1.5)
+		assert.InDelta(t, first.Geom.Pos.Total.Y+first.Geom.Size.Actual.Total.Y, float.Geom.Pos.Total.Y, 1.5)
+		// the block after it is beside it, and the one before is not narrowed
+		assert.InDelta(t, w, first.Geom.Size.Actual.Total.X, 1.5)
+		assert.InDelta(t, w-100*dp, beside.Geom.Size.Actual.Total.X, 1.5)
+		assert.InDelta(t, float.Geom.Pos.Total.Y, beside.Geom.Pos.Total.Y, 1.5)
+		// the cleared block is below the float, at the full width
+		assert.InDelta(t, float.Geom.Pos.Total.Y+100*dp, cleared.Geom.Pos.Total.Y, 1.5)
+		assert.InDelta(t, w, cleared.Geom.Size.Actual.Total.X, 1.5)
+		// the column is as tall as its content with the float
+		assert.InDelta(t, cleared.Geom.Pos.Total.Y+20*dp-y0, col.Geom.Size.Actual.Content.Y, 2)
+		_ = x0
+	})
+}
+
+// TestFloatClearFlow tests that a float that clears the floats before it
+// is below them, but the widgets after it are still beside them.
+func TestFloatClearFlow(t *testing.T) {
+	b := NewBody()
+	col := NewFrame(b)
+	col.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Min.X.Dp(400)
+		s.Gap.Zero()
+		s.Padding.Zero()
+	})
+	first := fixedFrame(col, 100, 100)
+	first.Styler(func(s *styles.Style) { s.Float = styles.FloatRight })
+	second := fixedFrame(col, 100, 50)
+	second.Styler(func(s *styles.Style) { s.Float = styles.FloatRight; s.Clear = styles.ClearRight })
+	beside := NewFrame(col)
+	beside.Styler(func(s *styles.Style) { s.Min.Y.Dp(20); s.Grow.X = 1 })
+	layoutGeom(b, func() {
+		dp := col.Styles.UnitContext.Dots(units.UnitDp)
+		y0 := col.Geom.Pos.Content.Y
+		assert.InDelta(t, y0+100*dp, second.Geom.Pos.Total.Y, 2)
+		assert.InDelta(t, y0, beside.Geom.Pos.Total.Y, 2)
+		assert.InDelta(t, 300*dp, beside.Geom.Size.Alloc.Total.X, 2)
+	})
+}
+
+// TestFloatNotHigher tests that a float is not placed higher than the
+// floats before it, even where there is room above.
+func TestFloatNotHigher(t *testing.T) {
+	b := NewBody()
+	col := NewFrame(b)
+	col.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Min.X.Dp(300)
+		s.Gap.Zero()
+		s.Padding.Zero()
+	})
+	tall := fixedFrame(col, 100, 200)
+	tall.Styler(func(s *styles.Style) { s.Float = styles.FloatLeft })
+	short := fixedFrame(col, 100, 50)
+	short.Styler(func(s *styles.Style) { s.Float = styles.FloatLeft })
+	cleared := fixedFrame(col, 100, 50) // below both, at the left
+	cleared.Styler(func(s *styles.Style) { s.Float = styles.FloatLeft; s.Clear = styles.ClearBoth })
+	next := fixedFrame(col, 100, 50) // beside it, not in the room below the short one
+	next.Styler(func(s *styles.Style) { s.Float = styles.FloatLeft })
+	layoutGeom(b, func() {
+		dp := col.Styles.UnitContext.Dots(units.UnitDp)
+		y0 := col.Geom.Pos.Content.Y
+		assert.InDelta(t, y0+200*dp, cleared.Geom.Pos.Total.Y, 2)
+		assert.InDelta(t, y0+200*dp, next.Geom.Pos.Total.Y, 2)
+	})
+}
+
+// TestFloatNegativeMargin tests the layout of a sidebar beside a main
+// column, as on slashdot.org: the main column is a float that grows to
+// the whole width, with a right margin inside it for the sidebar, which
+// is a float after it pulled back beside it by a negative left margin
+// (that makes its total width 0). The sidebar is visible, though its
+// total box is empty, and it clips its content to its own box.
+func TestFloatNegativeMargin(t *testing.T) {
+	b := NewBody()
+	col := NewFrame(b)
+	col.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Min.X.Dp(500)
+		s.Gap.Zero()
+		s.Padding.Zero()
+	})
+	main := NewFrame(col)
+	main.Styler(func(s *styles.Style) {
+		s.Float = styles.FloatLeft
+		s.Grow.Set(1, 0)
+		s.Padding.Zero()
+		s.Margin.Zero()
+	})
+	content := fixedFrame(main, 100, 50)
+	content.Styler(func(s *styles.Style) { s.Margin.Right.Dp(200) })
+	rail := NewFrame(col)
+	rail.Styler(func(s *styles.Style) {
+		s.Float = styles.FloatLeft
+		s.Min.X.Dp(200)
+		s.Max.X.Dp(200)
+		s.Margin.Zero()
+		s.Margin.Left.Dp(-200)
+		s.Padding.Zero()
+		s.Overflow.Set(styles.OverflowHidden)
+	})
+	inRail := fixedFrame(rail, 200, 50)
+	layoutGeom(b, func() {
+		dp := col.Styles.UnitContext.Dots(units.UnitDp)
+		x0 := col.Geom.Pos.Content.X
+		assert.InDelta(t, 500*dp, main.Geom.Size.Actual.Total.X, 2, "the main column grows to the whole width")
+		assert.InDelta(t, x0+300*dp, rail.Geom.Pos.Content.X, 2, "the sidebar is beside it")
+		assert.InDelta(t, col.Geom.Pos.Content.Y, rail.Geom.Pos.Content.Y, 2)
+		assert.False(t, rail.Geom.TotalBBox.Empty(), "the sidebar is visible")
+		assert.False(t, inRail.Geom.TotalBBox.Empty(), "its content is visible")
 	})
 }

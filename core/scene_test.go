@@ -5,8 +5,11 @@
 package core
 
 import (
+	"bytes"
 	"fmt"
 	"image"
+	"os"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -17,7 +20,9 @@ import (
 	"cogentcore.org/core/paint/render"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/units"
+	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // imagelessRenderer is a renderer without an image, as the HTML canvas
@@ -205,4 +210,252 @@ func TestResizeToContentWrapped(t *testing.T) {
 	}
 	assert.Equal(t, sizes[0], sizes[1])
 	assert.Equal(t, sizes[0], sizes[2])
+}
+
+// TestSizeClassMaker tests that a Maker that makes children based on the
+// size class of the scene makes them for its size class when it is first
+// shown and when the window is resized to another size class (#1037).
+func TestSizeClassMaker(t *testing.T) {
+	b := NewBody()
+	fr := NewFrame(b)
+	fr.Maker(func(p *tree.Plan) {
+		tree.AddAt(p, "for-"+fr.SizeClass().String(), func(w *Text) {
+			w.SetText(fr.SizeClass().String())
+		})
+	})
+	childName := func() string {
+		if !fr.HasChildren() {
+			return ""
+		}
+		return fr.Child(0).AsTree().Name
+	}
+	RenderImage(b, func() {
+		b.AsyncLock()
+		assert.Equal(t, "for-"+fr.SizeClass().String(), childName(), "when shown")
+		b.AsyncUnlock()
+		rw := b.Scene.RenderWindow()
+		ht := b.Scene.SceneGeom.Size.Y
+		dpd := b.Scene.Styles.UnitContext.Dp(1)
+		for _, dp := range []float32{1000, 400, 700, 1000, 300} {
+			wd := int(dp * dpd)
+			b.AsyncLock()
+			b.Scene.Resize(math32.Geom2DInt{Size: image.Pt(wd, ht)})
+			b.AsyncUnlock()
+			for range 6 {
+				rw.waitRenderDone() // or the render is skipped
+				rw.renderWindow()
+			}
+			b.AsyncLock()
+			sc := fr.SizeClass()
+			assert.Equal(t, sizeClassOf(dp), sc, dp)
+			assert.Equal(t, "for-"+sc.String(), childName(), dp)
+			b.AsyncUnlock()
+		}
+	})
+}
+
+// TestSizeClassMakerShown tests that a Maker that makes children based on
+// the size class of the scene makes them for the size class of the scene
+// when it is first shown, which is not known when its widgets are first
+// made (#1037).
+func TestSizeClassMakerShown(t *testing.T) {
+	skipOnWeb(t, "the window is the page, whose size does not depend on its contents")
+	for _, dp := range []float32{1000, 700, 400} {
+		b := NewBody()
+		b.Styler(func(s *styles.Style) {
+			s.Min.X.Dp(dp)
+		})
+		fr := NewFrame(b)
+		fr.Maker(func(p *tree.Plan) {
+			tree.AddAt(p, "for-"+fr.SizeClass().String(), func(w *Text) {
+				w.SetText(fr.SizeClass().String())
+			})
+		})
+		RenderImage(b, func() {
+			sc := fr.SizeClass()
+			assert.Equal(t, sizeClassOf(dp), sc, dp)
+			assert.Equal(t, "for-"+sc.String(), fr.Child(0).AsTree().Name, dp)
+		})
+	}
+}
+
+// TestSaveSnapshot tests that a snapshot of a scene is saved in each
+// format, from the Snapshot menu of the Window menu (#1637).
+func TestSaveSnapshot(t *testing.T) {
+	b := NewBody()
+	NewText(b).SetText("Snapshot")
+	NewButton(b).SetText("A button")
+	RenderImage(b, Locked(b, func() {
+		m := NewScene()
+		b.Scene.standardContextMenu(m, image.Point{})
+		var win *Button
+		for _, c := range m.Children {
+			if bt, ok := c.(*Button); ok && bt.Text == "Window" {
+				win = bt
+			}
+		}
+		require.NotNil(t, win)
+		wm := NewScene()
+		win.Menu(wm, image.Point{})
+		var snap *Button
+		for _, c := range wm.Children {
+			if bt, ok := c.(*Button); ok && bt.Text == "Snapshot" {
+				snap = bt
+			}
+		}
+		require.NotNil(t, snap, "a Snapshot menu")
+		sm := NewScene()
+		snap.Menu(sm, image.Point{})
+		var items []string
+		for _, c := range sm.Children {
+			items = append(items, c.(*Button).Text)
+		}
+		assert.Equal(t, []string{"PNG", "PDF", "SVG"}, items)
+
+		if runtime.GOOS == "js" {
+			// The browser of the tests has no files to write, so only the
+			// image that is saved is checked.
+			img := b.Scene.snapshotImage()
+			require.NotNil(t, img, "the image of the scene")
+			assert.Equal(t, b.Scene.SceneGeom.Size, img.Bounds().Size())
+			return
+		}
+		magic := map[string]string{"png": "\x89PNG", "pdf": "%PDF", "svg": "<svg"}
+		for format, start := range magic {
+			fnm, err := b.Scene.SaveSnapshot(format)
+			require.NoError(t, err, format)
+			data, err := os.ReadFile(fnm)
+			require.NoError(t, err, format)
+			assert.True(t, bytes.Contains(data[:min(len(data), 200)], []byte(start)), "%s starts with %q", format, start)
+			os.Remove(fnm)
+		}
+		_, err := b.Scene.SaveSnapshot("gif")
+		assert.Error(t, err)
+	}))
+}
+
+// TestDeferAgain tests that a function deferred by a deferred function, as
+// to try again after the next render, runs then, instead of being dropped.
+func TestDeferAgain(t *testing.T) {
+	b := NewBody()
+	tx := NewText(b).SetText("Hi")
+	first, again := 0, 0
+	RenderImage(b, Locked(b, func() {
+		tx.Defer(func() {
+			first++
+			tx.Defer(func() { again++ })
+		})
+	}))
+	assert.Equal(t, 1, first)
+	assert.Equal(t, 1, again, "deferred again")
+}
+
+// TestHideOnClose tests that closing a window with [Stage.HideOnClose],
+// as with its close button, hides it (minimizes it on the offscreen
+// platform) instead, keeping it as it is, until it is raised again, as
+// when the dock icon is clicked, and that it closes without it.
+func TestHideOnClose(t *testing.T) {
+	skipOnWeb(t, "there is one window, which is not hidden")
+	b := NewBody("hide-on-close")
+	NewText(b).SetText("Hello")
+	b.NewWindow().SetHideOnClose(true).Run()
+	b.AsyncLock()
+	w := b.Scene.RenderWindow()
+	b.AsyncUnlock()
+	require.NotNil(t, w)
+	sw := w.SystemWindow
+	assert.True(t, sw.IsVisible(), "shown")
+
+	sw.CloseReq() // as the close button
+	assert.False(t, sw.IsClosed(), "not closed")
+	assert.False(t, sw.IsVisible(), "hidden")
+	assert.Contains(t, AllRenderWindows, w, "still a window")
+
+	sw.Raise() // as the dock icon
+	assert.True(t, sw.IsVisible(), "shown again")
+	b.AsyncLock()
+	assert.Equal(t, "Hello", b.Child(0).(*Text).Text, "as it was")
+	b.Scene.Stage.HideOnClose = false
+	b.AsyncUnlock()
+
+	sw.CloseReq()
+	deadline := time.Now().Add(5 * time.Second)
+	for !sw.IsClosed() && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	assert.True(t, sw.IsClosed(), "closed without HideOnClose")
+}
+
+// TestHideOnCloseSystem tests that a close request from the system, as that
+// of Quit in the GNOME dock, closes a borderless window with
+// [Stage.HideOnClose], whose close button is that of the app, and hides one
+// with the close button of the system.
+func TestHideOnCloseSystem(t *testing.T) {
+	skipOnWeb(t, "there is one window, which is not hidden")
+	for _, borderless := range []bool{false, true} {
+		b := NewBody("hide-on-close-system")
+		NewText(b).SetText("Hello")
+		b.NewWindow().SetHideOnClose(true).SetBorderless(borderless).Run()
+		b.AsyncLock()
+		sw := b.Scene.RenderWindow().SystemWindow
+		b.AsyncUnlock()
+
+		sw.CloseReq() // the close button of the app
+		assert.False(t, sw.IsClosed(), "not closed")
+		sw.Raise()
+
+		sw.(interface{ SystemCloseReq() }).SystemCloseReq()
+		if borderless {
+			assert.Eventually(t, sw.IsClosed, 5*time.Second, 10*time.Millisecond, "closed by the system")
+			continue
+		}
+		assert.False(t, sw.IsClosed(), "hidden by the close button of the system")
+		assert.False(t, sw.IsVisible())
+		b.AsyncLock()
+		b.Scene.Stage.HideOnClose = false
+		b.AsyncUnlock()
+		sw.CloseReq()
+	}
+}
+
+// TestHiddenNotUpdated tests that the scenes of a hidden window are not
+// updated, so that their renders do not pile up, as they are only taken
+// when the window is drawn (an app updated for hours while hidden then took
+// minutes to draw them all when it was shown, holding the window lock), and
+// that the updates are made once it is shown again.
+func TestHiddenNotUpdated(t *testing.T) {
+	skipOnWeb(t, "there is one window, which is not hidden")
+	b := NewBody("hidden-not-updated")
+	tx := NewText(b).SetText("Hello")
+	b.NewWindow().SetHideOnClose(true).Run()
+	b.AsyncLock()
+	w := b.Scene.RenderWindow()
+	b.AsyncUnlock()
+	require.NotNil(t, w)
+	sw := w.SystemWindow
+	sw.CloseReq() // hidden
+	require.False(t, sw.IsVisible(), "hidden")
+
+	for i := range 20 {
+		b.AsyncLock()
+		tx.SetText("Hello " + string(rune('a'+i))).UpdateRender()
+		b.AsyncUnlock()
+		time.Sleep(5 * time.Millisecond)
+	}
+	time.Sleep(100 * time.Millisecond)
+	b.AsyncLock()
+	assert.Empty(t, b.Scene.Painter.State.Render, "nothing rendered while hidden")
+	assert.True(t, b.Scene.hasFlag(sceneNeedsRender) || b.Scene.hasFlag(sceneNeedsLayout), "still to be rendered")
+	b.AsyncUnlock()
+
+	sw.Raise()
+	assert.Eventually(t, func() bool {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		return !b.Scene.hasFlag(sceneNeedsRender) && !b.Scene.hasFlag(sceneNeedsLayout)
+	}, 5*time.Second, 10*time.Millisecond, "rendered once shown")
+	b.AsyncLock()
+	b.Scene.Stage.HideOnClose = false
+	b.AsyncUnlock()
+	sw.CloseReq()
 }

@@ -94,49 +94,6 @@ func (i *ChooserTypes) UnmarshalText(text []byte) error {
 	return enums.UnmarshalText(i, text, "ChooserTypes")
 }
 
-var _MeterTypesValues = []MeterTypes{0, 1, 2}
-
-// MeterTypesN is the highest valid value for type MeterTypes, plus one.
-const MeterTypesN MeterTypes = 3
-
-var _MeterTypesValueMap = map[string]MeterTypes{`Linear`: 0, `Circle`: 1, `Semicircle`: 2}
-
-var _MeterTypesDocMap = map[MeterTypes]string{0: `MeterLinear indicates to render a meter that goes in a straight, linear direction, either horizontal or vertical, as specified by [styles.Style.Direction].`, 1: `MeterCircle indicates to render the meter as a circle.`, 2: `MeterSemicircle indicates to render the meter as a semicircle.`}
-
-var _MeterTypesMap = map[MeterTypes]string{0: `Linear`, 1: `Circle`, 2: `Semicircle`}
-
-// String returns the string representation of this MeterTypes value.
-func (i MeterTypes) String() string { return enums.String(i, _MeterTypesMap) }
-
-// SetString sets the MeterTypes value from its string representation,
-// and returns an error if the string is invalid.
-func (i *MeterTypes) SetString(s string) error {
-	return enums.SetString(i, s, _MeterTypesValueMap, "MeterTypes")
-}
-
-// Int64 returns the MeterTypes value as an int64.
-func (i MeterTypes) Int64() int64 { return int64(i) }
-
-// SetInt64 sets the MeterTypes value from an int64.
-func (i *MeterTypes) SetInt64(in int64) { *i = MeterTypes(in) }
-
-// Doc returns the description of the MeterTypes value.
-func (i MeterTypes) Doc() string { return enums.Doc(i, _MeterTypesDocMap) }
-
-// MeterTypesValues returns all possible values for the type MeterTypes.
-func MeterTypesValues() []MeterTypes { return _MeterTypesValues }
-
-// Values returns all possible values for the type MeterTypes.
-func (i MeterTypes) Values() []enums.Enum { return enums.Values(_MeterTypesValues) }
-
-// MarshalText implements the [encoding.TextMarshaler] interface.
-func (i MeterTypes) MarshalText() ([]byte, error) { return []byte(i.String()), nil }
-
-// UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *MeterTypes) UnmarshalText(text []byte) error {
-	return enums.UnmarshalText(i, text, "MeterTypes")
-}
-
 var _renderWindowFlagsValues = []renderWindowFlags{0, 1, 2, 3, 4}
 
 // renderWindowFlagsN is the highest valid value for type renderWindowFlags, plus one.
@@ -301,45 +258,6 @@ func (i *sceneFlags) UnmarshalText(text []byte) error {
 	return enums.UnmarshalText(i, text, "sceneFlags")
 }
 
-var _ThemesValues = []Themes{0, 1, 2}
-
-// ThemesN is the highest valid value for type Themes, plus one.
-const ThemesN Themes = 3
-
-var _ThemesValueMap = map[string]Themes{`Auto`: 0, `Light`: 1, `Dark`: 2}
-
-var _ThemesDocMap = map[Themes]string{0: `ThemeAuto indicates to use the theme specified by the operating system`, 1: `ThemeLight indicates to use a light theme`, 2: `ThemeDark indicates to use a dark theme`}
-
-var _ThemesMap = map[Themes]string{0: `Auto`, 1: `Light`, 2: `Dark`}
-
-// String returns the string representation of this Themes value.
-func (i Themes) String() string { return enums.String(i, _ThemesMap) }
-
-// SetString sets the Themes value from its string representation,
-// and returns an error if the string is invalid.
-func (i *Themes) SetString(s string) error { return enums.SetString(i, s, _ThemesValueMap, "Themes") }
-
-// Int64 returns the Themes value as an int64.
-func (i Themes) Int64() int64 { return int64(i) }
-
-// SetInt64 sets the Themes value from an int64.
-func (i *Themes) SetInt64(in int64) { *i = Themes(in) }
-
-// Doc returns the description of the Themes value.
-func (i Themes) Doc() string { return enums.Doc(i, _ThemesDocMap) }
-
-// ThemesValues returns all possible values for the type Themes.
-func ThemesValues() []Themes { return _ThemesValues }
-
-// Values returns all possible values for the type Themes.
-func (i Themes) Values() []enums.Enum { return enums.Values(_ThemesValues) }
-
-// MarshalText implements the [encoding.TextMarshaler] interface.
-func (i Themes) MarshalText() ([]byte, error) { return []byte(i.String()), nil }
-
-// UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *Themes) UnmarshalText(text []byte) error { return enums.UnmarshalText(i, text, "Themes") }
-
 var _SizeClassesValues = []SizeClasses{0, 1, 2}
 
 // SizeClassesN is the highest valid value for type SizeClasses, plus one.
@@ -383,6 +301,45 @@ func (i *SizeClasses) UnmarshalText(text []byte) error {
 	return enums.UnmarshalText(i, text, "SizeClasses")
 }
 
+var _ThemesValues = []Themes{0, 1, 2}
+
+// ThemesN is the highest valid value for type Themes, plus one.
+const ThemesN Themes = 3
+
+var _ThemesValueMap = map[string]Themes{`Auto`: 0, `Light`: 1, `Dark`: 2}
+
+var _ThemesDocMap = map[Themes]string{0: `ThemeAuto indicates to use the theme specified by the operating system`, 1: `ThemeLight indicates to use a light theme`, 2: `ThemeDark indicates to use a dark theme`}
+
+var _ThemesMap = map[Themes]string{0: `Auto`, 1: `Light`, 2: `Dark`}
+
+// String returns the string representation of this Themes value.
+func (i Themes) String() string { return enums.String(i, _ThemesMap) }
+
+// SetString sets the Themes value from its string representation,
+// and returns an error if the string is invalid.
+func (i *Themes) SetString(s string) error { return enums.SetString(i, s, _ThemesValueMap, "Themes") }
+
+// Int64 returns the Themes value as an int64.
+func (i Themes) Int64() int64 { return int64(i) }
+
+// SetInt64 sets the Themes value from an int64.
+func (i *Themes) SetInt64(in int64) { *i = Themes(in) }
+
+// Doc returns the description of the Themes value.
+func (i Themes) Doc() string { return enums.Doc(i, _ThemesDocMap) }
+
+// ThemesValues returns all possible values for the type Themes.
+func ThemesValues() []Themes { return _ThemesValues }
+
+// Values returns all possible values for the type Themes.
+func (i Themes) Values() []enums.Enum { return enums.Values(_ThemesValues) }
+
+// MarshalText implements the [encoding.TextMarshaler] interface.
+func (i Themes) MarshalText() ([]byte, error) { return []byte(i.String()), nil }
+
+// UnmarshalText implements the [encoding.TextUnmarshaler] interface.
+func (i *Themes) UnmarshalText(text []byte) error { return enums.UnmarshalText(i, text, "Themes") }
+
 var _SliderTypesValues = []SliderTypes{0, 1}
 
 // SliderTypesN is the highest valid value for type SliderTypes, plus one.
@@ -424,6 +381,49 @@ func (i SliderTypes) MarshalText() ([]byte, error) { return []byte(i.String()), 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
 func (i *SliderTypes) UnmarshalText(text []byte) error {
 	return enums.UnmarshalText(i, text, "SliderTypes")
+}
+
+var _MeterTypesValues = []MeterTypes{0, 1, 2}
+
+// MeterTypesN is the highest valid value for type MeterTypes, plus one.
+const MeterTypesN MeterTypes = 3
+
+var _MeterTypesValueMap = map[string]MeterTypes{`Linear`: 0, `Circle`: 1, `Semicircle`: 2}
+
+var _MeterTypesDocMap = map[MeterTypes]string{0: `MeterLinear indicates to render a meter that goes in a straight, linear direction, either horizontal or vertical, as specified by [styles.Style.Direction].`, 1: `MeterCircle indicates to render the meter as a circle.`, 2: `MeterSemicircle indicates to render the meter as a semicircle.`}
+
+var _MeterTypesMap = map[MeterTypes]string{0: `Linear`, 1: `Circle`, 2: `Semicircle`}
+
+// String returns the string representation of this MeterTypes value.
+func (i MeterTypes) String() string { return enums.String(i, _MeterTypesMap) }
+
+// SetString sets the MeterTypes value from its string representation,
+// and returns an error if the string is invalid.
+func (i *MeterTypes) SetString(s string) error {
+	return enums.SetString(i, s, _MeterTypesValueMap, "MeterTypes")
+}
+
+// Int64 returns the MeterTypes value as an int64.
+func (i MeterTypes) Int64() int64 { return int64(i) }
+
+// SetInt64 sets the MeterTypes value from an int64.
+func (i *MeterTypes) SetInt64(in int64) { *i = MeterTypes(in) }
+
+// Doc returns the description of the MeterTypes value.
+func (i MeterTypes) Doc() string { return enums.Doc(i, _MeterTypesDocMap) }
+
+// MeterTypesValues returns all possible values for the type MeterTypes.
+func MeterTypesValues() []MeterTypes { return _MeterTypesValues }
+
+// Values returns all possible values for the type MeterTypes.
+func (i MeterTypes) Values() []enums.Enum { return enums.Values(_MeterTypesValues) }
+
+// MarshalText implements the [encoding.TextMarshaler] interface.
+func (i MeterTypes) MarshalText() ([]byte, error) { return []byte(i.String()), nil }
+
+// UnmarshalText implements the [encoding.TextUnmarshaler] interface.
+func (i *MeterTypes) UnmarshalText(text []byte) error {
+	return enums.UnmarshalText(i, text, "MeterTypes")
 }
 
 var _SplitsTilesValues = []SplitsTiles{0, 1, 2, 3, 4}

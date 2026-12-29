@@ -10,13 +10,17 @@ import (
 	"unicode"
 
 	"cogentcore.org/core/base/labels"
+	"cogentcore.org/core/colors"
 	"cogentcore.org/core/core/layout"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
+	"cogentcore.org/core/icons"
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/abilities"
+	"cogentcore.org/core/styles/states"
+	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/text/parse/complete"
 	"cogentcore.org/core/tree"
 )
@@ -560,5 +564,94 @@ func (sp *Space) Init() {
 		s.Min.X.Ch(1)
 		s.Min.Y.Em(1)
 		s.ZeroSpace()
+	})
+}
+
+// Separator draws a separator line. It goes in the direction
+// specified by [styles.Style.Direction].
+type Separator struct {
+	WidgetBase
+}
+
+func (sp *Separator) Init() {
+	sp.WidgetBase.Init()
+	sp.Styler(func(s *styles.Style) {
+		s.Align.Self = styles.Center
+		s.Justify.Self = styles.Center
+		s.Background = colors.Scheme.OutlineVariant
+	})
+	sp.FinalStyler(func(s *styles.Style) {
+		if s.Direction == styles.Row {
+			s.Grow.Set(1, 0)
+			s.Min.Y.Dp(1)
+			s.Margin.SetHorizontal(units.Dp(6))
+		} else {
+			s.Grow.Set(0, 1)
+			s.Min.X.Dp(1)
+			s.Margin.SetVertical(units.Dp(6))
+		}
+	})
+}
+
+// Collapser is a widget that can be collapsed or expanded by a user.
+// The [Collapser.Summary] is always visible, and the [Collapser.Details]
+// are only visible when the [Collapser] is expanded with [Collapser.Open]
+// equal to true.
+//
+// You can directly add any widgets to the [Collapser.Summary] and [Collapser.Details]
+// by specifying one of them as the parent in calls to New{WidgetName}.
+// Collapser is similar to HTML's <details> and <summary> tags.
+type Collapser struct {
+	Frame
+
+	// Open is whether the collapser is currently expanded. It defaults to false.
+	Open bool
+
+	// Summary is the part of the collapser that is always visible.
+	Summary *Frame `set:"-"`
+
+	// Details is the part of the collapser that is only visible when
+	// the collapser is expanded.
+	Details *Frame `set:"-"`
+}
+
+func (cl *Collapser) Init() {
+	cl.Frame.Init()
+
+	cl.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Grow.Set(1, 0)
+	})
+}
+
+func (cl *Collapser) OnAdd() {
+	cl.Frame.OnAdd()
+
+	cl.Summary = NewFrame(cl)
+	cl.Summary.Styler(func(s *styles.Style) {
+		s.Grow.Set(1, 0)
+		s.Align.Content = styles.Center
+		s.Align.Items = styles.Center
+		s.Gap.X.Em(0.1)
+	})
+
+	toggle := NewSwitch(cl.Summary).SetType(SwitchCheckbox).SetIconOn(icons.KeyboardArrowDown).SetIconOff(icons.KeyboardArrowRight)
+	toggle.SetName("toggle")
+	Bind(&cl.Open, toggle)
+	toggle.Styler(func(s *styles.Style) {
+		s.Color = colors.Scheme.Primary.Base
+		s.Padding.Zero()
+	})
+	toggle.OnChange(func(e events.Event) {
+		cl.Update()
+	})
+
+	cl.Details = NewFrame(cl)
+	cl.Details.Styler(func(s *styles.Style) {
+		s.Grow.Set(1, 0)
+		s.Direction = styles.Column
+	})
+	cl.Details.Updater(func() {
+		cl.Details.SetState(cl.Open, states.Displayable)
 	})
 }

@@ -5,10 +5,19 @@
 package core
 
 import (
+	"fmt"
 	"image"
+	"os"
+	"path/filepath"
 	"slices"
+	"strings"
 	"sync/atomic"
+	"time"
 
+	"cogentcore.org/core/base/errors"
+	"cogentcore.org/core/base/fsx"
+	"cogentcore.org/core/base/imagex"
+	"cogentcore.org/core/base/strcase"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/cursors"
 	"cogentcore.org/core/enums"
@@ -208,7 +217,7 @@ func (sc *Scene) hasFlag(f sceneFlags) bool {
 }
 
 // setFlag sets the given flags to the given value.
-// Setting the flags that drive updates wakes the window (see idle.go).
+// Setting the flags that drive updates wakes the window (see [renderWindow.goIdle]).
 func (sc *Scene) setFlag(on bool, f ...enums.BitFlag) {
 	sc.flags.SetFlag(on, f...)
 	if on && wakeFlags(f) {
@@ -690,4 +699,213 @@ func (sc *Scene) takeDirectRenders(within Widget, to *Scene) []Widget {
 		}
 	}
 	return took
+}
+
+// Body holds the primary content of a [Scene].
+// It is the main container for app content.
+type Body struct { //core:no-new
+	Frame
+
+	// Title is the title of the body, which is also
+	// used for the window title where relevant.
+	Title string `set:"-"`
+}
+
+// NewBody creates a new [Body] that will serve as the content of a [Scene]
+// (e.g., a Window, Dialog, etc). [Body] forms the central region
+// of a [Scene], and has [styles.OverflowAuto] scrollbars by default.
+// It will create its own parent [Scene] at this point, and has wrapper
+// functions to transparently manage everything that the [Scene]
+// typically manages during configuration, so you can usually avoid
+// having to access the [Scene] directly. If a name is given, it will
+// be used for the name of the window, and a title widget will be created
+// with that text if [Stage.DisplayTitle] is true. Also, if the name of
+// [TheApp] is unset, it sets it to the given name.
+func NewBody(name ...string) *Body {
+	bd := tree.New[Body]()
+	nm := "body"
+	if len(name) > 0 {
+		nm = name[0]
+	}
+	if TheApp.Name() == "" {
+		if len(name) == 0 {
+			nm = "Cogent Core" // first one is called Cogent Core by default
+		}
+		TheApp.SetName(nm)
+	}
+	if AppearanceSettings.Zoom == 0 {
+		// we load the settings in NewBody so that people can
+		// add their own settings to AllSettings first
+		errors.Log(LoadAllSettings())
+		restoreWorkingDir()
+	}
+	bd.SetName(nm)
+	bd.Title = nm
+	bd.Scene = newBodyScene(bd)
+	return bd
+}
+
+func (bd *Body) Init() {
+	bd.Frame.Init()
+	bd.Styler(func(s *styles.Style) {
+		s.Overflow.Set(styles.OverflowAuto)
+		s.Direction = styles.Column
+		s.Grow.Set(1, 1)
+	})
+}
+
+// SetTitle sets the title in the [Body], [Scene], [Stage], [renderWindow],
+// and title widget. This is the one place to change the title for everything.
+func (bd *Body) SetTitle(title string) *Body {
+	bd.Name = title
+	bd.Title = title
+	bd.Scene.Name = title
+	if bd.Scene.Stage != nil {
+		bd.Scene.Stage.Title = title
+		win := bd.Scene.RenderWindow()
+		if win != nil {
+			win.setNameTitle(title)
+		}
+	}
+	// title widget is contained within the top bar
+	if tb, ok := bd.Scene.ChildByName("top-bar").(Widget); ok {
+		tb.AsWidget().Update()
+	}
+	return bd
+}
+
+// SetData sets the [Body]'s [Scene.Data].
+func (bd *Body) SetData(data any) *Body {
+	bd.Scene.SetData(data)
+	return bd
+}
+
+// SizeClasses are the different size classes that a window can have.
+type SizeClasses int32 //enums:enum -trim-prefix Size
+
+const (
+	// SizeCompact is the size class for windows with a width less than
+	// 600dp, which typically happens on phones.
+	SizeCompact SizeClasses = iota
+
+	// SizeMedium is the size class for windows with a width between 600dp
+	// and 840dp inclusive, which typically happens on tablets.
+	SizeMedium
+
+	// SizeExpanded is the size class for windows with a width greater than
+	// 840dp, which typically happens on desktop and laptop computers.
+	SizeExpanded
+)
+
+// SceneSize returns the effective size of the scene in which the widget is contained
+// in terms of dp (density-independent pixels).
+func (wb *WidgetBase) SceneSize() math32.Vector2 {
+	sc := wb.Scene
+	dots := sc.SceneGeom.Size
+	// While the scene is sized to its content, the size of the window that it
+	// is shown in is used, if it has one. A scene of a new window does not
+	// have one yet, so the size it is expected to have is used instead, once
+	// that is known (see [Stage.runWindow]). It is
+	// never the current window, which a new window is not shown in, and which
+	// changes as other windows are opened and closed.
+	if sc.hasFlag(sceneContentSizing) {
+		if rw := sc.RenderWindow(); rw != nil {
+			dots = rw.SystemWindow.RenderGeom().Size
+		} else if sc.sizingSize != (image.Point{}) {
+			dots = sc.sizingSize
+		}
+	}
+	return sc.dotsToDp(dots)
+}
+
+// dotsToDp converts the given size in dots to dp (density-independent pixels).
+func (sc *Scene) dotsToDp(dots image.Point) math32.Vector2 {
+	dpd := sc.Styles.UnitContext.Dp(1)           // dots per dp
+	return math32.FromPoint(dots).DivScalar(dpd) // dots / (dots / dp) = dots * (dp / dots) = dp
+}
+
+// SizeClass returns the size class of the scene in which the widget is contained
+// based on [WidgetBase.SceneSize].
+func (wb *WidgetBase) SizeClass() SizeClasses {
+	return sizeClassOf(wb.SceneSize().X)
+}
+
+// sizeClassOf returns the size class for the given width in dp.
+func sizeClassOf(dp float32) SizeClasses {
+	switch {
+	case dp < 600:
+		return SizeCompact
+	case dp > 840:
+		return SizeExpanded
+	default:
+		return SizeMedium
+	}
+}
+
+// SaveSnapshot saves a snapshot of the scene, as it is currently
+// rendered, in the given format: "png", "svg", or "pdf", to a file in
+// the app data directory ([App.AppDataDir]) named after the scene and
+// the current time. It returns the file name.
+func (sc *Scene) SaveSnapshot(format string) (string, error) {
+	scnm := strings.ReplaceAll(strings.ReplaceAll(strcase.ToKebab(sc.Name), "/", "-"), "•", "-")
+	dstr := time.Now().Format(time.DateOnly + "-" + "15-04-05")
+	fnm := filepath.Join(TheApp.AppDataDir(), "screenshot-"+scnm+"-"+dstr+"."+format)
+	if format == "png" {
+		img := sc.snapshotImage()
+		if img == nil {
+			return "", errors.New("Save snapshot: no render image")
+		}
+		return fnm, imagex.Save(img, fnm)
+	}
+	// the svg and pdf renderers render the scene again, from the start
+	sc.RenderWidget()
+	rend := sc.Painter.RenderDone()
+	var src []byte
+	switch format {
+	case "svg":
+		src = paint.NewSVGRenderer(sc.Painter.Size).Render(rend).Source()
+	case "pdf":
+		src = paint.NewPDFRenderer(sc.Painter.Size, &sc.Painter.Context().Style.UnitContext).Render(rend).Source()
+	default:
+		return "", fmt.Errorf("Save snapshot: unknown format %q", format)
+	}
+	err := os.WriteFile(fnm, src, 0666)
+	sc.SetScene(sc)
+	sc.Update()
+	return fnm, err
+}
+
+// snapshotMenu adds the buttons for saving a snapshot of the scene
+// in each format to the given menu, which open the saved file
+// (downloading it on web).
+func (sc *Scene) snapshotMenu(m *Scene) {
+	for _, format := range []string{"PNG", "PDF", "SVG"} {
+		NewButton(m).SetText(format).SetTooltip("Save a snapshot of the window as " + format + " and open it").
+			OnClick(func(e events.Event) {
+				fnm, err := sc.SaveSnapshot(strings.ToLower(format))
+				if err != nil {
+					ErrorSnackbar(sc, err, "Error saving snapshot")
+					return
+				}
+				MessageSnackbar(sc, "Saved snapshot to: "+fnm)
+				if af, err := filepath.Abs(fnm); err == nil {
+					TheApp.OpenURL(fsx.FileURL(af))
+				}
+			})
+	}
+}
+
+// snapshotImage returns the image of the scene as it is rendered, or nil if
+// there is none.
+func (sc *Scene) snapshotImage() image.Image {
+	if img := sc.Renderer.Image(); img != nil {
+		return img
+	}
+	// On the web, the scene is drawn directly in the page.
+	img := grabRenderFrom(sc)
+	sc.Update()
+	if img == nil { // not a nil pointer in the interface
+		return nil
+	}
+	return img
 }

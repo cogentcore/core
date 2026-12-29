@@ -9,22 +9,23 @@ import (
 	"image"
 	"log"
 	"reflect"
+	"slices"
 	"sync"
 	"sync/atomic"
 	"time"
 
-	"cogentcore.org/core/base/profile"
-	"cogentcore.org/core/tree"
-
 	"cogentcore.org/core/base/errors"
+	"cogentcore.org/core/base/profile"
 	"cogentcore.org/core/base/reflectx"
 	"cogentcore.org/core/colors/matcolor"
+	"cogentcore.org/core/enums"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/system"
 	"cogentcore.org/core/system/composer"
 	"cogentcore.org/core/text/shaped"
+	"cogentcore.org/core/tree"
 	"golang.org/x/image/draw"
 )
 
@@ -587,7 +588,7 @@ func (w *renderWindow) handleEvent(e events.Event) {
 		log.Println("Window got event", e)
 	}
 	if et != events.WindowPaint {
-		w.wake() // events can change anything (see idle.go)
+		w.wake() // events can change anything (see [renderWindow.goIdle])
 	}
 	if et >= events.Window && et <= events.WindowPaint {
 		w.handleWindowEvents(e)
@@ -848,7 +849,7 @@ func (w *renderWindow) renderContext() *renderContext {
 // updates through (such as in offscreen testing).
 func (w *renderWindow) renderWindow() {
 	// anything that needs an update from now on wakes the window again,
-	// if it goes idle in this pass (see idle.go)
+	// if it goes idle in this pass (see [renderWindow.goIdle])
 	w.paintWanted.Store(false)
 
 	// While the last render is still being drawn, this pass is skipped,
@@ -1119,3 +1120,279 @@ const (
 	// another update will be run to ensure full updating.
 	winRenderSkipped
 )
+
+// The following is the pausing of the paint events of a window while there is
+// nothing to update in it (see [system.Window.PaintIdle]), so that an
+// idle app does not use the CPU, as on mobile in the background (#1659).
+// The window is woken (see [renderWindow.wake]) by everything that needs
+// an update: the flags of its scenes that drive updates, changes to its
+// stages and sprites, animations, and all events.
+
+// wake resumes the paint events of the window, if they are paused, as
+// something in it needs to be updated. It can be called from any
+// goroutine, and is cheap when the window is already awake.
+func (w *renderWindow) wake() {
+	if w == nil || w.paintWanted.Swap(true) {
+		return
+	}
+	if sw := w.SystemWindow; sw != nil {
+		sw.PaintWake()
+	}
+}
+
+// goIdle pauses the paint events of the window, as there is nothing to
+// update in it, until it is woken; it is woken right away if something
+// needed an update since this render pass started.
+func (w *renderWindow) goIdle() {
+	sw := w.SystemWindow
+	if sw == nil {
+		return
+	}
+	sw.PaintIdle()
+	if w.paintWanted.Load() {
+		sw.PaintWake()
+	}
+}
+
+// redrawAll makes the next render pass draw all of the scenes of the
+// window again, even if nothing in them changed, as the window may be
+// drawn to a new surface: on mobile, the system window of an app is made
+// again when it comes back from the background, with the same size, and
+// stayed blank, as the window went idle without drawing to it.
+func (w *renderWindow) redrawAll() {
+	w.flags.SetFlag(true, winRenderSkipped)
+	w.wake()
+}
+
+// idleUntilBlink pauses the paint events of the window until the next
+// blink of its active sprites, such as the text cursor, if it has focus.
+func (w *renderWindow) idleUntilBlink(top *Stage, blink time.Duration) {
+	if w.flags.HasFlag(winGotFocus) && top.Sprites.hasActive() {
+		d := max(blink-time.Since(w.lastSpriteDraw), time.Millisecond)
+		if w.blinkTimer == nil {
+			w.blinkTimer = time.AfterFunc(d, w.wake)
+		} else {
+			w.blinkTimer.Reset(d)
+		}
+	}
+	w.goIdle()
+}
+
+// hasAnimations returns whether any scene of the main stages, or of
+// their popups, has animations, which run at every paint event.
+func (sm *stages) hasAnimations() bool {
+	for _, st := range sm.stack.Values {
+		if st.Scene != nil && len(st.Scene.Animations) > 0 {
+			return true
+		}
+		if st.Type.isMain() && st.popups != nil && st.popups != sm && st.popups.hasAnimations() {
+			return true
+		}
+	}
+	return false
+}
+
+// wake wakes the window of the stages (see [renderWindow.wake]).
+func (sm *stages) wake() {
+	if sm.renderWindow != nil {
+		sm.renderWindow.wake()
+		return
+	}
+	if sm.main != nil {
+		sm.main.wake()
+	}
+}
+
+// setModified records that the stages have been modified, waking their
+// window to update them.
+func (sm *stages) setModified() {
+	sm.modified = true
+	sm.wake()
+}
+
+// wake wakes the window of the stage (see [renderWindow.wake]).
+func (st *Stage) wake() {
+	if st == nil {
+		return
+	}
+	if sm := st.mains.Load(); sm != nil && sm.renderWindow != nil {
+		sm.renderWindow.wake()
+	}
+}
+
+// wake wakes the window of the scene (see [renderWindow.wake]).
+func (sc *Scene) wake() {
+	sc.RenderWindow().wake()
+}
+
+// wakeFlags returns whether any of the given flags drives an update of
+// a scene, for which its window is woken when one is set.
+func wakeFlags(f []enums.BitFlag) bool {
+	for _, fl := range f {
+		switch fl {
+		case sceneNeedsRender, sceneNeedsLayout, sceneHasDeferred:
+			return true
+		}
+	}
+	return false
+}
+
+// setModifiedNoLock records that the sprites have been modified, waking
+// the window of their stage to draw them.
+func (ss *Sprites) setModifiedNoLock() {
+	ss.modified = true
+	ss.stage.wake()
+}
+
+// renderWindowList is a list of [renderWindow]s.
+type renderWindowList []*renderWindow
+
+// add adds a window to the list.
+func (wl *renderWindowList) add(w *renderWindow) {
+	renderWindowGlobalMu.Lock()
+	*wl = append(*wl, w)
+	renderWindowGlobalMu.Unlock()
+}
+
+// delete removes a window from the list.
+func (wl *renderWindowList) delete(w *renderWindow) {
+	renderWindowGlobalMu.Lock()
+	defer renderWindowGlobalMu.Unlock()
+	*wl = slices.DeleteFunc(*wl, func(rw *renderWindow) bool {
+		return rw == w
+	})
+}
+
+// windows returns a copy of the list, which can be used without
+// the lock that protects the list.
+func (wl *renderWindowList) windows() []*renderWindow {
+	renderWindowGlobalMu.Lock()
+	defer renderWindowGlobalMu.Unlock()
+	return slices.Clone(*wl)
+}
+
+// Len returns the number of windows in the list.
+func (wl *renderWindowList) Len() int {
+	renderWindowGlobalMu.Lock()
+	defer renderWindowGlobalMu.Unlock()
+	return len(*wl)
+}
+
+// last returns the last window of the list, or nil if it is empty.
+func (wl *renderWindowList) last() *renderWindow {
+	renderWindowGlobalMu.Lock()
+	defer renderWindowGlobalMu.Unlock()
+	if len(*wl) == 0 {
+		return nil
+	}
+	return (*wl)[len(*wl)-1]
+}
+
+// moveToEnd moves the given window to the end of the list,
+// if it is not already the last one.
+func (wl *renderWindowList) moveToEnd(w *renderWindow) {
+	renderWindowGlobalMu.Lock()
+	defer renderWindowGlobalMu.Unlock()
+	if len(*wl) == 0 || (*wl)[len(*wl)-1] == w {
+		return
+	}
+	*wl = slices.DeleteFunc(*wl, func(rw *renderWindow) bool {
+		return rw == w
+	})
+	*wl = append(*wl, w)
+}
+
+// FindName finds the window with the given name or title
+// on the list (case sensitive).
+// It returns the window if found and nil otherwise.
+func (wl *renderWindowList) FindName(name string) *renderWindow {
+	renderWindowGlobalMu.Lock()
+	defer renderWindowGlobalMu.Unlock()
+	for _, w := range *wl {
+		if w.name == name || w.title == name {
+			return w
+		}
+	}
+	return nil
+}
+
+// findData finds window with given Data on list -- returns
+// window and true if found, nil, false otherwise.
+// data of type string works fine -- does equality comparison on string contents.
+func (wl *renderWindowList) findData(data any) (*renderWindow, bool) {
+	if reflectx.IsNil(reflect.ValueOf(data)) {
+		return nil, false
+	}
+	typ := reflect.TypeOf(data)
+	if !typ.Comparable() {
+		fmt.Printf("programmer error in RenderWinList.FindData: Scene.Data type %s not comparable (value: %v)\n", typ.String(), data)
+		return nil, false
+	}
+	renderWindowGlobalMu.Lock()
+	defer renderWindowGlobalMu.Unlock()
+	for _, wi := range *wl {
+		msc := wi.MainScene()
+		if msc == nil {
+			continue
+		}
+		if msc.Data == data {
+			return wi, true
+		}
+	}
+	return nil, false
+}
+
+// focused returns the (first) window in this list that has the WinGotFocus flag set
+// and the index in the list (nil, -1 if not present)
+func (wl *renderWindowList) focused() (*renderWindow, int) {
+	renderWindowGlobalMu.Lock()
+	defer renderWindowGlobalMu.Unlock()
+
+	for i, fw := range *wl {
+		if fw.flags.HasFlag(winGotFocus) {
+			return fw, i
+		}
+	}
+	return nil, -1
+}
+
+// focusNext focuses on the next window in the list, after the current Focused() one.
+// It skips minimized windows.
+func (wl *renderWindowList) focusNext() (*renderWindow, int) {
+	fw, i := wl.focused()
+	if fw == nil {
+		return nil, -1
+	}
+	renderWindowGlobalMu.Lock()
+	defer renderWindowGlobalMu.Unlock()
+	sz := len(*wl)
+	if sz == 1 {
+		return nil, -1
+	}
+
+	for j := 0; j < sz-1; j++ {
+		if i == sz-1 {
+			i = 0
+		} else {
+			i++
+		}
+		fw = (*wl)[i]
+		if !fw.SystemWindow.Is(system.Minimized) {
+			fw.SystemWindow.Raise()
+			break
+		}
+	}
+	return fw, i
+}
+
+// AllRenderWindows is the list of all [renderWindow]s that have been created
+// (dialogs, main windows, etc).
+var AllRenderWindows renderWindowList
+
+// dialogRenderWindows is the list of only dialog [renderWindow]s that
+// have been created.
+var dialogRenderWindows renderWindowList
+
+// mainRenderWindows is the list of main [renderWindow]s (non-dialogs) that
+// have been created.
+var mainRenderWindows renderWindowList
