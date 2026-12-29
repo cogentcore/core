@@ -22,6 +22,7 @@ func init() {
 // [core.GenerateHTML]). It exits the program if there is an error.
 func Generate(w core.Widget) string {
 	wb := w.AsWidget()
+	styleParents(wb)
 	wb.UpdateTree()
 	wb.StyleTree()
 	h, err := Widget(w)
@@ -30,4 +31,16 @@ func Generate(w core.Widget) string {
 		os.Exit(1)
 	}
 	return string(h)
+}
+
+// styleParents styles the parents of the given widget, from the root, as it
+// inherits styles from them: those of parents that have not been styled are
+// zero values, such as an opacity of 0, for which nothing is visible.
+func styleParents(wb *core.WidgetBase) {
+	pw := core.AsWidget(wb.Parent)
+	if pw == nil {
+		return
+	}
+	styleParents(pw)
+	pw.Style()
 }

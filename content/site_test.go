@@ -121,6 +121,11 @@ func TestGenerateSite(t *testing.T) {
 	// The alt text of a figure is the plain text of its markdown caption.
 	assert.Contains(t, pages["func-button"].HTML, `alt="This is the first figure. It should be clear exactly what is going on here."`)
 	assert.Empty(t, pages[""].TOC)
+	// The pages inherit the styles of their parents, which must be styled:
+	// the opacity of a style that is not is 0, and the pages were blank.
+	for _, prp := range site.Pages {
+		assert.NotContains(t, prp.HTML, "opacity:0;", prp.URL)
+	}
 
 	assert.Equal(t, []string{"Concepts", "Widgets", "Other"}, []string{site.Categories[0].Name, site.Categories[1].Name, site.Categories[2].Name})
 	assert.Equal(t, "Value binding", site.Categories[0].Pages[0].Name)
