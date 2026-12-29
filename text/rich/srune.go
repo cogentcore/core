@@ -85,8 +85,12 @@ func (s *Style) FromRunes(rs []rune) []rune {
 // including any additional colors beyond the style and size runes,
 // and the URL for a link.
 func (s *Style) ToRunes() []rune {
-	r := RuneFromStyle(s)
-	rs := []rune{r, rune(math.Float32bits(s.Size))}
+	return s.AppendRunes(nil)
+}
+
+// AppendRunes appends the runes of [Style.ToRunes] to the given ones.
+func (s *Style) AppendRunes(rs []rune) []rune {
+	rs = append(rs, RuneFromStyle(s), rune(math.Float32bits(s.Size)))
 	if s.Decoration.HasFlag(fillColor) {
 		rs = append(rs, ColorToRune(s.fillColor))
 	}

@@ -9,6 +9,7 @@ import (
 	"image"
 	"sync"
 
+	"cogentcore.org/core/base/slicesx"
 	"cogentcore.org/core/core/layout"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
@@ -137,7 +138,10 @@ func (fr *Frame) gatherItems(floats bool) bool {
 	li.Root = fr.Parent == nil
 	li.ContentSizing = fr.Scene != nil && fr.Scene.hasFlag(sceneContentSizing)
 	li.Trace, li.TraceDetail = DebugSettings.LayoutTrace, DebugSettings.LayoutTraceDetail
-	li.Items = li.Items[:0]
+	// The items are set in place, not appended, as goscript makes a new object
+	// for each struct that is appended, even if there is space for it.
+	li.Items = slicesx.SetLength(li.Items, len(fr.Children))
+	n := 0
 	hasFloats := false
 	fr.forVisibleChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
 		if cwb.outOfFlow() {
@@ -152,7 +156,7 @@ func (fr *Frame) gatherItems(floats bool) bool {
 		_, frame := cw.(Layouter)
 		_, text := cw.(*Text)
 		cg, ok := cw.(contentGrower)
-		li.Items = append(li.Items, layout.Item{
+		li.Items[n] = layout.Item{
 			Style:            &cwb.Styles,
 			Geom:             &cwb.Geom,
 			Index:            i,
@@ -160,10 +164,20 @@ func (fr *Frame) gatherItems(floats bool) bool {
 			IsFrame:          frame,
 			IsText:           text,
 			GrowsFromContent: ok && cg.growsFromContent(),
-		})
+		}
+		n++
 		return tree.Continue
 	})
-	clear(li.Items[len(li.Items):cap(li.Items)]) // (not keeping deleted widgets)
+	li.Items = li.Items[:n]
+	// The items after these are cleared, to not keep deleted widgets: those
+	// of the last time, which are up to one that is clear already.
+	rest := li.Items[n:cap(li.Items)]
+	for i := range rest {
+		if rest[i].Style == nil {
+			break
+		}
+		rest[i] = layout.Item{}
+	}
 	return hasFloats
 }
 

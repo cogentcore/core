@@ -64,9 +64,9 @@ func TestSingleLine(t *testing.T) {
 			outs := copyOutputs(sh.ShapeTextOutput(tx, tsty, txt))
 			want, wantTrunc := sh.wrapper.WrapParagraph(cfg, maxSize, txt, shaping.NewSliceIterator(copyOutputs(outs)))
 			want = copyLines(want)
-			lines, ok := singleLine(copyOutputs(outs), txt, cfg, maxSize, true)
-			if ok {
+			if fitsOneLine(outs, txt, cfg, maxSize) {
 				fast++
+				lines := singleLine(copyOutputs(outs), true)
 				if !reflect.DeepEqual(lines, want) {
 					t.Errorf("text %d width %d: single line differs from the wrapper:\n%v\n%v", ti, w, lines, want)
 				}
@@ -165,10 +165,8 @@ func TestBoundsCache(t *testing.T) {
 					ln := &got.Lines[li]
 					ln.Offset.X += 7
 					ln.Selections = append(ln.Selections, textpos.Range{Start: 0, End: 1})
-					for _, sp := range ln.Source {
-						for i := range sp {
-							sp[i] = 'x'
-						}
+					for si := range ln.Source { // (spans are replaced, not changed in place)
+						ln.Source[si] = []rune("xxxx")
 					}
 				}
 			}

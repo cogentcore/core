@@ -10,6 +10,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync"
 
 	"cogentcore.org/core/base/plan"
 	"cogentcore.org/core/base/profile"
@@ -101,6 +102,9 @@ func (n *NodeBase) Make(p *Plan) {
 
 // UpdateFromMake updates the node using [NodeBase.Make].
 func (n *NodeBase) UpdateFromMake() {
+	if len(n.Makers.First) == 0 && len(n.Makers.Normal) == 0 && len(n.Makers.Final) == 0 {
+		return // (as most nodes, without making a plan)
+	}
 	p := &Plan{}
 	n.Make(p)
 	p.Update(n)
@@ -139,11 +143,50 @@ func Add[T NodeValue](p *Plan, init func(w *T)) {
 //goscript:callsite
 func AutoPlanName(level int) string {
 	_, file, line, _ := runtime.Caller(level)
+	key := planNameKey{file, line}
+	if name, ok := planNames.get(key); ok {
+		return name
+	}
 	name := filepath.Base(file)
 	dir := filepath.Base(filepath.Dir(file))
 	path := dir + "-" + name
 	path = strings.ReplaceAll(strings.ReplaceAll(path, "/", "-"), ".", "-") + "-" + strconv.Itoa(line)
+	planNames.set(key, path)
 	return path
+}
+
+// planNames are the names of [AutoPlanName] by the file and line of the call,
+// as makers get the same ones for every update.
+var planNames planNameCache
+
+// planNameKey is the file and line of a call in a [planNameCache].
+type planNameKey struct {
+	file string
+	line int
+}
+
+// planNameCache is a cache of the names of [AutoPlanName].
+type planNameCache struct {
+	mu    sync.RWMutex
+	names map[planNameKey]string
+}
+
+// get returns the cached name of the given call, if it has one.
+func (pc *planNameCache) get(key planNameKey) (string, bool) {
+	pc.mu.RLock()
+	defer pc.mu.RUnlock()
+	name, ok := pc.names[key]
+	return name, ok
+}
+
+// set sets the cached name of the given call.
+func (pc *planNameCache) set(key planNameKey, name string) {
+	pc.mu.Lock()
+	defer pc.mu.Unlock()
+	if pc.names == nil {
+		pc.names = make(map[planNameKey]string)
+	}
+	pc.names[key] = name
 }
 
 // AddAt adds a new [PlanItem] to the given [Plan] for a [Node] with
@@ -227,7 +270,17 @@ func AddChildInit[T NodeValue](parent Node, name string, init func(w *T)) {
 // [Add], [AddAt], [AddNew], [AddChild], [AddChildAt], [AddInit], and [AddChildInit]
 // functions instead.
 func (p *Plan) Add(name string, new func() Node, init func(w Node)) {
-	p.Children = append(p.Children, &PlanItem{Name: name, New: new, Init: []func(n Node){init}})
+	it := &planItem{PlanItem: PlanItem{Name: name, New: new}}
+	it.init[0] = init
+	it.Init = it.init[:]
+	p.Children = append(p.Children, &it.PlanItem)
+}
+
+// planItem is a [PlanItem] with its first init function,
+// which is the only one of most of them, in one allocation.
+type planItem struct {
+	PlanItem
+	init [1]func(n Node)
 }
 
 // Update updates the children of the given [Node] in accordance with the [Plan].

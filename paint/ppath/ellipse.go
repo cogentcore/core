@@ -120,8 +120,15 @@ func EllipseRadiiCorrection(start math32.Vector2, rx, ry, phi float32, end math3
 	return math32.Sqrt(x1p*x1p/rx/rx + y1p*y1p/ry/ry)
 }
 
+// maxEllipseBeziers is the most Bézier curves that an ellipse usually is,
+// one for each quarter, and one more for rounding.
+const maxEllipseBeziers = 5
+
 // see Drawing and elliptical arc using polylines, quadratic or cubic Bézier curves (2003), L. Maisonobe, https://spaceroots.org/documents/ellipse/elliptical-arc.pdf
-func ellipseToCubicBeziers(start math32.Vector2, rx, ry, phi float32, large ArcSize, sweep ArcSweep, end math32.Vector2) [][4]math32.Vector2 {
+//
+// The curves are appended to the given buffer, which has space for the most
+// that there usually are ([maxEllipseBeziers]), so that they need not be allocated.
+func ellipseToCubicBeziers(beziers [][4]math32.Vector2, start math32.Vector2, rx, ry, phi float32, large ArcSize, sweep ArcSweep, end math32.Vector2) [][4]math32.Vector2 {
 	cx, cy, theta0, theta1 := EllipseToCenter(start.X, start.Y, rx, ry, phi, large, sweep, end.X, end.Y)
 
 	dtheta := float32(math32.Pi / 2.0) // TODO: use error measure to determine dtheta?
@@ -132,7 +139,6 @@ func ellipseToCubicBeziers(start math32.Vector2, rx, ry, phi float32, large ArcS
 		dtheta = -dtheta
 	}
 
-	beziers := [][4]math32.Vector2{}
 	startDeriv := EllipseDeriv(rx, ry, phi, sweep, theta0)
 	for i := 1; i < n+1; i++ {
 		theta := theta0 + float32(i)*dtheta
@@ -150,7 +156,10 @@ func ellipseToCubicBeziers(start math32.Vector2, rx, ry, phi float32, large ArcS
 }
 
 // see Drawing and elliptical arc using polylines, quadratic or cubic Bézier curves (2003), L. Maisonobe, https://spaceroots.org/documents/ellipse/elliptical-arc.pdf
-func ellipseToQuadraticBeziers(start math32.Vector2, rx, ry, phi float32, large ArcSize, sweep ArcSweep, end math32.Vector2) [][3]math32.Vector2 {
+//
+// The curves are appended to the given buffer, which has space for the most
+// that there usually are ([maxEllipseBeziers]), so that they need not be allocated.
+func ellipseToQuadraticBeziers(beziers [][3]math32.Vector2, start math32.Vector2, rx, ry, phi float32, large ArcSize, sweep ArcSweep, end math32.Vector2) [][3]math32.Vector2 {
 	cx, cy, theta0, theta1 := EllipseToCenter(start.X, start.Y, rx, ry, phi, large, sweep, end.X, end.Y)
 
 	dtheta := float32(math32.Pi / 2.0) // TODO: use error measure to determine dtheta?
@@ -161,7 +170,6 @@ func ellipseToQuadraticBeziers(start math32.Vector2, rx, ry, phi float32, large 
 		dtheta = -dtheta
 	}
 
-	beziers := [][3]math32.Vector2{}
 	startDeriv := EllipseDeriv(rx, ry, phi, sweep, theta0)
 	for i := 1; i < n+1; i++ {
 		theta := theta0 + float32(i)*dtheta

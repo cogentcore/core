@@ -57,7 +57,7 @@ type Text struct {
 	richText rich.Text
 
 	// minWordKey is the text and font size that minWord is for.
-	minWordKey string
+	minWordKey minWordKey
 
 	// minWord is the cached width of the longest word, for minContentWidth.
 	minWord float32
@@ -259,8 +259,12 @@ func (tx *Text) Init() {
 		tx.normalCursor = s.Cursor
 		tx.updateRichText() // note: critical to update with final styles
 		if tx.paintText != nil && tx.Text != "" {
-			_, tsty := s.NewRichText()
-			tx.paintText.UpdateStyle(tx.richText, tsty)
+			var sty rich.Style
+			var tsty text.Style
+			sty.Defaults()
+			tsty.Defaults()
+			s.SetRichText(&sty, &tsty)
+			tx.paintText.UpdateStyle(tx.richText, &tsty)
 		}
 	})
 
@@ -356,11 +360,13 @@ func (tx *Text) Init() {
 
 // updateRichText gets the richtext from Text, using HTML parsing.
 func (tx *Text) updateRichText() {
-	sty, tsty := tx.Styles.NewRichText()
-	src := richTextSource{text: tx.Text, pre: tsty.WhiteSpace.KeepWhiteSpace(), style: sty.ToRunes(), scheme: colors.Scheme}
-	if tx.richText != nil && src.equal(&tx.richSource) && !tx.NeedsRebuild() {
+	src := richTextSource{text: tx.Text, pre: tx.Styles.Text.WhiteSpace.KeepWhiteSpace(), scheme: colors.Scheme}
+	src.style.Defaults()
+	tx.Styles.Font.SetRich(&src.style)
+	if tx.richText != nil && src == tx.richSource && !tx.NeedsRebuild() {
 		return
 	}
+	sty := src.style.Clone()
 	tx.richSource = src
 	if src.pre {
 		tx.richText, _ = htmltext.HTMLPreToRich([]byte(tx.Text), sty, nil)
@@ -371,7 +377,7 @@ func (tx *Text) updateRichText() {
 }
 
 // richTextSource is the source of the rich text of a [Text]: its text,
-// whether its white space is kept, its encoded rich text style, and
+// whether its white space is kept, its rich text style, and
 // the color scheme, which gives the colors of links and of marked and
 // code text. [colors.SetSchemes] and [colors.SetScheme] (as in a change
 // of the color or theme settings) set a new scheme, and a full rebuild
@@ -379,13 +385,8 @@ func (tx *Text) updateRichText() {
 type richTextSource struct {
 	text   string
 	pre    bool
-	style  []rune
+	style  rich.Style
 	scheme *matcolor.Scheme
-}
-
-// equal returns whether the sources are the same.
-func (rs *richTextSource) equal(o *richTextSource) bool {
-	return rs.text == o.text && rs.pre == o.pre && rs.scheme == o.scheme && slices.Equal(rs.style, o.style)
 }
 
 // findLink finds the text link at the given scene-local position. If it
@@ -650,13 +651,20 @@ func (tx *Text) minContentWidth() float32 {
 		// about a character
 		return min(tx.Styles.Font.Size.Dots, tx.Geom.Size.Actual.Content.X)
 	}
-	key := fmt.Sprintf("%s\x00%g", tx.Text, tx.Styles.Font.Size.Dots)
+	key := minWordKey{text: tx.Text, size: tx.Styles.Font.Size.Dots}
 	if tx.minWordKey == key {
 		return tx.minWord
 	}
 	width := longestWordWidth(tx.Scene, &tx.Styles, string(tx.richText.Join()))
 	tx.minWordKey, tx.minWord = key, width
 	return width
+}
+
+// minWordKey is the text and font size that the cached width of the longest
+// word of a text is for (see [Text.minContentWidth]).
+type minWordKey struct {
+	text string
+	size float32
 }
 
 // longestWordWidth returns the width of the longest word (by its number of

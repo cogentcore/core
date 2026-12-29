@@ -316,7 +316,9 @@ func (c *Context) readInlineRun(parent core.Widget, first, last *xhtml.Node) {
 			}
 			str = lead + strings.TrimSpace(str) + trail
 			// white space at the start of a line is not shown
-			str = brSpace.ReplaceAllString(str, "$1")
+			if strings.Contains(str, "<br") {
+				str = brSpace.ReplaceAllString(str, "$1")
+			}
 		}
 		tx := core.NewText(container).SetText(str)
 		tx.HandleTextClick(func(tl *rich.Hyperlink, e events.Event) {
@@ -401,7 +403,10 @@ func hasInlineContent(markup string) bool {
 	if strings.Contains(markup, "<br") {
 		return true
 	}
-	text := html.UnescapeString(markupTag.ReplaceAllString(markup, ""))
+	text := markup
+	if strings.ContainsAny(markup, "<&") {
+		text = html.UnescapeString(markupTag.ReplaceAllString(markup, ""))
+	}
 	return strings.Trim(text, " \t\n\r\f") != ""
 }
 
@@ -409,6 +414,14 @@ func hasInlineContent(markup string) bool {
 var brSpace = regexp.MustCompile(`(<br\s*/?>)[ \t\n\r\f]+`)
 
 var spaceRun = regexp.MustCompile(`[ \t\n\r\f]+`)
+
+// collapseSpaces returns the text with each run of white space as one space.
+func collapseSpaces(t string) string {
+	if !strings.Contains(t, "  ") && !strings.ContainsAny(t, "\t\n\r\f") {
+		return t // (as most texts)
+	}
+	return spaceRun.ReplaceAllString(t, " ")
+}
 
 // lastBreak matches a line break at the end of markup, before end tags.
 var lastBreak = regexp.MustCompile(`\n((?:</[a-z0-9]+>)*)$`)
@@ -419,7 +432,7 @@ func (c *Context) inlineMarkup(n *xhtml.Node, pre bool) string {
 	case xhtml.TextNode:
 		t := n.Data
 		if !pre {
-			t = spaceRun.ReplaceAllString(t, " ")
+			t = collapseSpaces(t)
 		}
 		return html.EscapeString(c.transformText(n, t))
 	case xhtml.ElementNode:

@@ -206,7 +206,7 @@ type TextField struct { //core:embedder
 
 	// minWordKey is the text and font size that minWord is for, the
 	// cached width of its longest word (see [TextField.minContentWidth]).
-	minWordKey string
+	minWordKey minWordKey
 	minWord    float32
 
 	// undos is the undo manager for the text field.
@@ -2022,7 +2022,7 @@ func (tf *TextField) minContentWidth() float32 {
 	if tf.NoEcho {
 		txt = string(concealDots(len(tf.editText)))
 	}
-	key := fmt.Sprintf("%s\x00%g", txt, tf.Styles.Font.Size.Dots)
+	key := minWordKey{text: txt, size: tf.Styles.Font.Size.Dots}
 	if tf.minWordKey != key {
 		tf.minWordKey, tf.minWord = key, longestWordWidth(tf.Scene, &tf.Styles, txt)
 	}

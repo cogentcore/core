@@ -307,6 +307,9 @@ func (wb *WidgetBase) Init() {
 	// widgets are displayable, enabled and editable unless turned off
 	wb.Styles.State.SetFlag(true, states.Displayable)
 	wb.Styles.Abilities |= abilities.Defaults
+	// (about what the widget types and their users add)
+	wb.Stylers.Normal = slices.Grow(wb.Stylers.Normal, 4)
+	wb.Stylers.Final = slices.Grow(wb.Stylers.Final, 4)
 	wb.Styler(func(s *styles.Style) {
 		s.MaxBorder.Style.Set(styles.BorderSolid)
 		s.MaxBorder.Color.Set(colors.Scheme.Primary.Base)
@@ -344,6 +347,8 @@ func (wb *WidgetBase) Init() {
 			s.MaxBorder = s.Border
 		}
 	})
+
+	wb.Listeners.Normal.Grow(32) // (about what these and the widget types add)
 
 	// TODO(kai): maybe move all of these event handling functions into one function
 	wb.handleWidgetClick()

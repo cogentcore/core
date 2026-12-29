@@ -86,7 +86,7 @@ type RunBase struct {
 func (run *RunBase) SetFromStyle(sty *rich.Style, tsty *text.Style) {
 	run.Decoration = sty.Decoration
 	if run.Font.Size == 0 {
-		run.Font = *text.NewFont(sty, tsty)
+		run.Font.SetStyle(sty, tsty)
 	}
 	run.FillColor = colors.Uniform(sty.FillColor())
 	run.StrokeColor = colors.Uniform(sty.StrokeColor())

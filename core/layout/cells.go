@@ -9,6 +9,7 @@ import (
 	"image"
 	"strings"
 
+	"cogentcore.org/core/base/slicesx"
 	"cogentcore.org/core/math32"
 )
 
@@ -59,9 +60,7 @@ func (lc *Cells) init(shape image.Point) {
 	lc.Shape = shape
 	for d := math32.X; d <= math32.Y; d++ {
 		n := math32.PointDim(lc.Shape, d)
-		if len(lc.ColRow[d]) != n {
-			lc.ColRow[d] = make([]Cell, n)
-		}
+		lc.ColRow[d] = slicesx.SetLength(lc.ColRow[d], n)
 		for i := range n {
 			lc.ColRow[d][i].reset()
 		}
@@ -192,18 +191,14 @@ type State struct {
 // which must be set before calling.
 func (ls *State) InitCells() {
 	if ls.Wraps == nil {
-		if len(ls.Cells) != 1 {
-			ls.Cells = make([]Cells, 1)
-		}
+		ls.Cells = slicesx.SetLength(ls.Cells, 1)
 		ls.Cells[0].init(ls.Shape)
 		return
 	}
 	ma := ls.MainAxis
 	ca := ma.Other()
 	nw := len(ls.Wraps)
-	if len(ls.Cells) != nw {
-		ls.Cells = make([]Cells, nw)
-	}
+	ls.Cells = slicesx.SetLength(ls.Cells, nw)
 	for wi, wn := range ls.Wraps {
 		var shp image.Point
 		math32.SetPointDim(&shp, ma, wn)

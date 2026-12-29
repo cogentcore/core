@@ -122,9 +122,13 @@ type Fill struct {
 	Rule ppath.FillRules
 }
 
+// defaultFill is the default fill color, shared by all fills,
+// as each widget and render item starts with it.
+var defaultFill = colors.Uniform(color.Black)
+
 // Defaults initializes default values for paint fill
 func (fs *Fill) Defaults() {
-	fs.Color = colors.Uniform(color.Black)
+	fs.Color = defaultFill
 	fs.Rule = ppath.NonZero
 	fs.Opacity = 1.0
 }

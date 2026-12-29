@@ -69,52 +69,60 @@ func (sh *Shaper) WrapLinesOutput(outs []shaping.Output, txt []rune, tx rich.Tex
 		outs = slices.Clone(outs)
 		cfg.Truncator = sh.truncator(defSty, tsty)
 	}
-	if lines, ok := singleLine(outs, txt, cfg, maxSize, !cfg.DisableTrailingWhitespaceTrim); ok {
-		return lines, 0
+	if fitsOneLine(outs, txt, cfg, maxSize) {
+		return singleLine(outs, !cfg.DisableTrailingWhitespaceTrim), 0
 	}
 	return sh.wrapParagraph(cfg, maxSize, txt, outs, nil)
 }
 
-// singleLine returns the outputs as one line when they fit on one line, as
-// the line wrapper returns them, with the trailing whitespace of more than one
-// run trimmed if trim, or false when the line wrapper is needed. The wrapper
+// maxLineWidth returns the maximum width of a line for the given maximum size.
+func maxLineWidth(maxSize int) fixed.Int26_6 {
+	return fixed.I(min(maxSize, math.MaxInt32>>6))
+}
+
+// fitsOneLine returns whether the outputs fit on one line, with [singleLine]
+// for them, or false when the line wrapper is needed. The wrapper
 // returns a single run that fits as it is, when the text has no mandatory line
 // break before its end. For more than one run, the wrapper is needed when the
 // text has a line break character, may break at every opportunity, is vertical
 // or has runs in more than one direction, or does not fit.
-func singleLine(outs []shaping.Output, txt []rune, cfg shaping.WrapConfig, maxSize int, trim bool) ([]shaping.Line, bool) {
+func fitsOneLine(outs []shaping.Output, txt []rune, cfg shaping.WrapConfig, maxSize int) bool {
 	if len(outs) == 0 {
-		return nil, false
+		return false
 	}
-	maxWidth := fixed.I(min(maxSize, math.MaxInt32>>6))
+	maxWidth := maxLineWidth(maxSize)
 
 	// A single run is checked as the wrapper checks it, in any direction.
 	if len(outs) == 1 {
-		if outs[0].Advance > maxWidth || hasMandatoryBreak(txt) {
-			return nil, false
-		}
-		return []shaping.Line{outs}, true
+		return outs[0].Advance <= maxWidth && !hasMandatoryBreak(txt)
 	}
 
 	// More runs must all be in the horizontal direction of the paragraph.
 	dir := cfg.Direction
 	if cfg.BreakPolicy == shaping.Always || dir.IsVertical() || dir.Progression() != di.FromTopLeft {
-		return nil, false
+		return false
 	}
 	var adv fixed.Int26_6
 	for i := range outs {
 		if outs[i].Direction != dir {
-			return nil, false
+			return false
 		}
 		adv += outs[i].Advance
 	}
 	if adv > maxWidth {
-		return nil, false
+		return false
 	}
 
 	// Any line break character (line break classes BK, CR, LF and NL) needs the wrapper.
-	if slices.ContainsFunc(txt, isLineBreak) {
-		return nil, false
+	return !slices.ContainsFunc(txt, isLineBreak)
+}
+
+// singleLine returns the outputs, for which [fitsOneLine] is true, as one
+// line, as the line wrapper returns them, with the trailing whitespace of
+// more than one run trimmed if trim.
+func singleLine(outs []shaping.Output, trim bool) []shaping.Line {
+	if len(outs) == 1 {
+		return []shaping.Line{outs}
 	}
 
 	// The wrapper sets the visual order of the runs (logical here)
@@ -123,17 +131,19 @@ func singleLine(outs []shaping.Output, txt []rune, cfg shaping.WrapConfig, maxSi
 		outs[i].VisualIndex = int32(i)
 	}
 	if !trim {
-		return []shaping.Line{outs}, true
+		return []shaping.Line{outs}
 	}
 	last := &outs[len(outs)-1]
 	if n := len(last.Glyphs); n > 0 {
-		if g := &last.Glyphs[n-1]; g.Width == 0 {
+		if g := last.Glyphs[n-1]; g.Width == 0 && (g.XAdvance != 0 || g.Advance != 0) {
+			last.Glyphs = slices.Clone(last.Glyphs) // (the cached text shares them)
+			g := &last.Glyphs[n-1]
 			g.XAdvance = 0
 			g.Advance = 0
 		}
 		last.RecomputeAdvance()
 	}
-	return []shaping.Line{outs}, true
+	return []shaping.Line{outs}
 }
 
 // isLineBreak returns whether the rune is a line break character
@@ -252,13 +262,30 @@ func (sh *Shaper) LinesBounds(lines []shaping.Line, truncated int, tx rich.Text,
 
 	strutAsc, strutDesc := sh.strut(defSty, tsty)
 
+	// The runs, spans and runes of all of the lines are each allocated at
+	// once, as there are usually as many as there are outputs.
+	nout, nrunes := 0, 0
+	for _, lno := range lines {
+		nout += len(lno)
+	}
+	for _, s := range tx {
+		nrunes += len(s)
+	}
+	lns.Lines = make([]shaped.Line, 0, len(lines))
+	runs := make([]Run, nout)
+	lineRuns := make([]shaped.Run, 0, nout)
+	spans := make(rich.Text, 0, nout)
+	runes := make([]rune, 0, nrunes+4*max(nout-len(tx), 0)) // (with the styles of the spans that are split)
+	runi := 0
+	sty := &rich.Style{}
+
 	cspi := 0
 	cspSt, cspEd := tx.Range(cspi)
 	var off math32.Vector2
 	for li, lno := range lines {
 		// fmt.Println("line:", li, off)
 		ln := shaped.Line{}
-		var lsp rich.Text
+		spanSt, runSt := len(spans), len(lineRuns)
 		var pos fixed.Point26_6
 		setFirst := false
 		var maxAsc fixed.Int26_6
@@ -277,7 +304,9 @@ func (sh *Shaper) LinesBounds(lines []shaping.Line, truncated int, tx rich.Text,
 			if !dir.IsVertical() { // todo: vertical
 				maxAsc = max(out.LineBounds.Ascent, maxAsc)
 			}
-			run := Run{Output: *out}
+			run := &runs[runi]
+			*run = Run{Output: *out}
+			runi++
 			rns := run.Runes()
 			if !setFirst {
 				ln.SourceRange.Start = rns.Start
@@ -288,11 +317,12 @@ func (sh *Shaper) LinesBounds(lines []shaping.Line, truncated int, tx rich.Text,
 				cspi++
 				cspSt, cspEd = tx.Range(cspi)
 			}
-			sty, cr := rich.NewStyleFromRunes(tx[cspi])
+			*sty = rich.Style{}
+			sty.Defaults()
+			cr := sty.FromRunes(tx[cspi])
 			if lns.FontSize == 0 {
 				lns.FontSize = sty.Size * fsz
 			}
-			nsp := sty.ToRunes()
 			coff := rns.Start - cspSt
 			cend := coff + rns.Len()
 			crsz := len(cr)
@@ -305,8 +335,10 @@ func (sh *Shaper) LinesBounds(lines []shaping.Line, truncated int, tx rich.Text,
 				continue
 			}
 			nr := cr[coff:cend] // note: not a copy!
-			nsp = append(nsp, nr...)
-			lsp = append(lsp, nsp)
+			nst := len(runes)
+			runes = append(runes, tx[cspi][:len(tx[cspi])-crsz]...) // the style
+			runes = append(runes, nr...)
+			spans = append(spans, runes[nst:len(runes):len(runes)])
 			// fmt.Println(sty, string(nr))
 			if cend > (cspEd - cspSt) { // shouldn't happen, to combine multiple original spans
 				fmt.Println("combined original span:", cend, cspEd-cspSt, cspi, string(cr), "prev:", string(nr), "next:", string(cr[cend:]))
@@ -333,14 +365,19 @@ func (sh *Shaper) LinesBounds(lines []shaping.Line, truncated int, tx rich.Text,
 				// fmt.Println("adv:", pos, run.Output.Advance, bb.Size().X)
 				pos = DirectionAdvance(run.Direction, pos, run.Output.Advance)
 			}
-			ln.Runs = append(ln.Runs, &run)
+			lineRuns = append(lineRuns, run)
+		}
+		if n := len(lineRuns); n > runSt {
+			ln.Runs = lineRuns[runSt:n:n]
 		}
 		if li == 0 { // set offset for first line based on max ascent
 			if !dir.IsVertical() { // todo: vertical!
 				off.Y = math32.FromFixed(maxAsc)
 			}
 		}
-		ln.Source = lsp
+		if n := len(spans); n > spanSt {
+			ln.Source = spans[spanSt:n:n]
+		}
 		// offset has prior line's size built into it, but we need to also accommodate
 		// any extra size in _our_ line beyond what is expected.
 		ourOff := off
@@ -412,7 +449,7 @@ func (sh *Shaper) LinesBounds(lines []shaping.Line, truncated int, tx rich.Text,
 // CSS (see [Shaper.LinesBounds]), or zeros if it has no font. The mutex
 // should already be locked.
 func (sh *Shaper) strut(defSty *rich.Style, tsty *text.Style) (asc, desc fixed.Int26_6) {
-	sh.fontMap.SetQuery(StyleToQuery(defSty, tsty))
+	sh.fontMap.SetQuery(sh.query(defSty, tsty))
 	face := sh.fontMap.ResolveFace('x')
 	if face == nil {
 		return 0, 0

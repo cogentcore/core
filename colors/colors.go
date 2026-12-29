@@ -43,6 +43,11 @@ func AsRGBA(c color.Color) color.RGBA {
 	if c == nil {
 		return color.RGBA{}
 	}
+	if r, ok := c.(color.RGBA); ok { // (converting it allocates)
+		// A new value, as goscript returns the one in the interface itself
+		// for r, which would then change with the returned one.
+		return color.RGBA{r.R, r.G, r.B, r.A}
+	}
 	return color.RGBAModel.Convert(c).(color.RGBA)
 }
 

@@ -124,7 +124,7 @@ func (ts *Style) Defaults() {
 	ts.ParaSpacing = 1.5
 	ts.Direction = rich.LTR
 	ts.TabSize = 4
-	ts.Color = colors.ToUniform(colors.Scheme.OnSurface)
+	ts.Color = colors.UniformColor(colors.Scheme.OnSurface)
 	ts.SelectColor = colors.Scheme.Select.Container
 	ts.HighlightColor = colors.Scheme.Warn.Container
 }

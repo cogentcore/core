@@ -95,6 +95,9 @@ type Container struct {
 	// Trace is whether to print a trace of the layout, and TraceDetail
 	// whether to print the details of it.
 	Trace, TraceDetail bool
+
+	// crosses are the sizes that lineCrosses returns, used again each time.
+	crosses []float32
 }
 
 // colSpan returns the number of the columns of a grid that the item spans,

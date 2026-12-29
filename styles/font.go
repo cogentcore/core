@@ -129,7 +129,11 @@ func SetRichText(sty *rich.Style, tsty *text.Style, font *Font, txt *Text, clr i
 	tsty.FontSize = font.Size
 	tsty.CustomFont = font.CustomFont
 	if clr != nil {
-		tsty.Color = colors.ApplyOpacity(colors.ToUniform(clr), opacity)
+		if opacity >= 1 {
+			tsty.Color = colors.UniformColor(clr)
+		} else {
+			tsty.Color = colors.ApplyOpacity(colors.ToUniform(clr), opacity)
+		}
 	}
 	// note: no default background color here
 }
@@ -147,10 +151,19 @@ func (s *Style) SetRichText(sty *rich.Style, tsty *text.Style) {
 	SetRichText(sty, tsty, &s.Font, &s.Text, s.Color, s.Opacity)
 }
 
-// NewRichText sets the rich.Style and text.Style properties from the style props.
+// richTextStyles has the two styles of [Style.NewRichText], which are made
+// for every wrapping of a text, in one allocation.
+type richTextStyles struct {
+	rich rich.Style
+	text text.Style
+}
+
+// NewRichText returns a new rich.Style and text.Style with properties
+// from the style props.
 func (s *Style) NewRichText() (sty *rich.Style, tsty *text.Style) {
-	sty = rich.NewStyle()
-	tsty = text.NewStyle()
-	s.SetRichText(sty, tsty)
-	return
+	st := &richTextStyles{}
+	st.rich.Defaults()
+	st.text.Defaults()
+	s.SetRichText(&st.rich, &st.text)
+	return &st.rich, &st.text
 }

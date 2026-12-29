@@ -13,6 +13,7 @@ import (
 	"testing"
 
 	"cogentcore.org/core/base/errors"
+	"cogentcore.org/core/base/goscript"
 	"cogentcore.org/core/base/strcase"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/math32"
@@ -2109,4 +2110,42 @@ func TestFloatNegativeMargin(t *testing.T) {
 		assert.False(t, rail.Geom.TotalBBox.Empty(), "the sidebar is visible")
 		assert.False(t, inRail.Geom.TotalBBox.Empty(), "its content is visible")
 	})
+}
+
+// TestGatherItems tests that the items of the layout of a frame are those of
+// its visible children, using the same memory again, and that none are kept
+// of children that it does not have anymore.
+func TestGatherItems(t *testing.T) {
+	b := NewBody()
+	fr := NewFrame(b)
+	for range 6 {
+		NewFrame(fr)
+	}
+	hidden := fr.Child(1).(Widget).AsWidget()
+	hidden.SetState(false, states.Displayable)
+	check := func(want ...int) {
+		t.Helper()
+		assert.False(t, fr.gatherItems(false))
+		got := []int{}
+		for _, it := range fr.layout.Items {
+			got = append(got, it.Index)
+			assert.Same(t, &fr.Child(it.Index).(Widget).AsWidget().Styles, it.Style)
+		}
+		assert.Equal(t, want, got)
+		items := fr.layout.Items
+		for _, it := range items[len(items):cap(items)] {
+			assert.Nil(t, it.Style, "an item is kept")
+		}
+	}
+	check(0, 2, 3, 4, 5)
+	fr.DeleteChildAt(5)
+	fr.DeleteChildAt(4)
+	check(0, 2, 3)
+	hidden.SetState(true, states.Displayable)
+	check(0, 1, 2, 3)
+	NewFrame(fr)
+	check(0, 1, 2, 3, 4)
+	if !goscript.Enabled { // (it does not have AllocsPerRun)
+		assert.Zero(t, testing.AllocsPerRun(10, func() { fr.gatherItems(false) }))
+	}
 }

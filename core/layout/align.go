@@ -249,9 +249,10 @@ func (ct *Container) positionColumns() {
 // of one line (see [Container.singleLineColumn]) is at least as wide as its
 // content (as a table that is centered in a column by itself, as with
 // align="center" in HTML). It has one line if there are no items.
+// The sizes are only valid until the next call.
 func (ct *Container) lineCrosses(ma math32.Dims) []float32 {
 	ca := ma.Other()
-	crosses := []float32{0}
+	crosses := append(ct.crosses[:0], 0)
 	for i := range ct.Items {
 		it := &ct.Items[i]
 		if math32.PointDim(it.Geom.Cell, ma) == 0 && i > 0 {
@@ -267,6 +268,7 @@ func (ct *Container) lineCrosses(ma math32.Dims) []float32 {
 	if ma == math32.Y && len(crosses) == 1 && ct.singleLineColumn() {
 		crosses[0] = max(crosses[0], ct.Geom.Size.Actual.Content.Dim(ca))
 	}
+	ct.crosses = crosses
 	return crosses
 }
 

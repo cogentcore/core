@@ -181,7 +181,8 @@ func (tx *Text) SetSpanRunes(si int, r []rune) *Text {
 // The Text is modified for convenience in the high-frequency use-case.
 // Clone first to avoid changing the original.
 func (tx *Text) AddSpan(s *Style, r []rune) *Text {
-	nr := s.ToRunes()
+	// (the style is usually 2 runes, up to 5 with colors)
+	nr := s.AppendRunes(make([]rune, 0, 5+len(s.URL)+len(r)))
 	nr = append(nr, r...)
 	*tx = append(*tx, nr)
 	return tx

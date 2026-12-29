@@ -51,7 +51,23 @@ type Shaper struct {
 	// of shapedjs are measured by the browser.
 	SimpleSpans bool
 
+	// families are the lists of font families of [Shaper.query],
+	// for the familySettings.
+	families       map[familyKey][]string
+	familySettings rich.SettingsData
+
 	sync.Mutex
+}
+
+// maxFamilies is the number of lists of font families that a [Shaper] keeps
+// before it starts over.
+const maxFamilies = 256
+
+// familyKey is the key of a list of font families: the family of a style,
+// and the names of the custom font for the custom one.
+type familyKey struct {
+	family rich.Family
+	custom rich.FontName
 }
 
 type nilLogger struct{}
@@ -160,8 +176,7 @@ func (sh *Shaper) ShapeTextOutput(tx rich.Text, tsty *text.Style, txt []rune) []
 			sh.outBuff = append(sh.outBuff, o)
 			continue // (the end special, next, has no text)
 		}
-		q := StyleToQuery(sty, tsty)
-		sh.fontMap.SetQuery(q)
+		sh.fontMap.SetQuery(sh.query(sty, tsty))
 
 		in.Text = txt
 		in.RunStart = start
@@ -250,6 +265,28 @@ func StyleToQuery(sty *rich.Style, tsty *text.Style) fontscan.Query {
 	return q
 }
 
+// query returns [StyleToQuery] of the styles, with the list of the font
+// families kept for each family, as it is needed for every span and wrapping.
+func (sh *Shaper) query(sty *rich.Style, tsty *text.Style) fontscan.Query {
+	// The names of the families are from the settings.
+	if sh.families == nil || sh.familySettings != rich.Settings || len(sh.families) >= maxFamilies {
+		sh.families = make(map[familyKey][]string)
+		sh.familySettings = rich.Settings
+	}
+
+	// The custom font only matters for the custom family.
+	key := familyKey{family: sty.Family}
+	if sty.Family == rich.Custom {
+		key.custom = tsty.CustomFont
+	}
+	fams, ok := sh.families[key]
+	if !ok {
+		fams = rich.FamiliesToList(tsty.FontFamily(sty))
+		sh.families[key] = fams
+	}
+	return fontscan.Query{Families: fams, Aspect: StyleToAspect(sty)}
+}
+
 // StyleToAspect translates the rich.Style to go-text font.Aspect parameters.
 func StyleToAspect(sty *rich.Style) font.Aspect {
 	as := font.Aspect{}
@@ -263,12 +300,12 @@ func StyleToAspect(sty *rich.Style) font.Aspect {
 func FixOutputZeros(o *shaping.Output) {
 	for gi := range o.Glyphs {
 		g := &o.Glyphs[gi]
-		if g.Width == 0 {
-			// fmt.Println(gi, g.GlyphID, "fixed width:", g.XAdvance)
+		// (only set if changed, as the glyphs of cached texts are shared
+		// with those being rendered, once they are fixed)
+		if g.Width == 0 && g.XAdvance != 0 {
 			g.Width = g.XAdvance
 		}
-		if g.Height == 0 {
-			// fmt.Println(gi, "fixed height:", o.Size)
+		if g.Height == 0 && o.Size != 0 {
 			g.Height = o.Size
 		}
 	}

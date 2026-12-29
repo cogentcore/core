@@ -32,8 +32,7 @@ func NewBounds(x, y, w, h float32, radius sides.Floats) *Bounds {
 }
 
 func NewBoundsRect(rect image.Rectangle, radius sides.Floats) *Bounds {
-	sz := rect.Size()
-	return NewBounds(float32(rect.Min.X), float32(rect.Min.Y), float32(sz.X), float32(sz.Y), radius)
+	return &Bounds{Rect: math32.B2(float32(rect.Min.X), float32(rect.Min.Y), float32(rect.Max.X), float32(rect.Max.Y)), Radius: radius}
 }
 
 // Context contains all of the rendering constraints / filters / masks
@@ -92,11 +91,17 @@ type Context struct {
 // parent Context. See [Context.Init] for details.
 func NewContext(sty *styles.Paint, bounds *Bounds, parent *Context) *Context {
 	ctx := &Context{}
+	ctx.InitChild(sty, bounds, parent)
+	return ctx
+}
+
+// InitChild is [Context.Init], also getting the units context of the parent
+// if there is no style, as for [NewContext].
+func (ctx *Context) InitChild(sty *styles.Paint, bounds *Bounds, parent *Context) {
 	ctx.Init(sty, bounds, parent)
 	if sty == nil && parent != nil {
 		ctx.Style.UnitContext = parent.Style.UnitContext
 	}
-	return ctx
 }
 
 // Init initializes context based on given style, bounds and parent Context.

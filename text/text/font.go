@@ -24,11 +24,17 @@ type Font struct {
 }
 
 func NewFont(fsty *rich.Style, tsty *Style) *Font {
-	fn := &Font{StyleRune: rich.RuneFromStyle(fsty), Size: tsty.FontHeight(fsty)}
+	fn := &Font{}
+	fn.SetStyle(fsty, tsty)
+	return fn
+}
+
+// SetStyle sets the font to that of the given styles.
+func (fn *Font) SetStyle(fsty *rich.Style, tsty *Style) {
+	*fn = Font{StyleRune: rich.RuneFromStyle(fsty), Size: tsty.FontHeight(fsty)}
 	if fsty.Family == rich.Custom {
 		fn.Family = string(tsty.CustomFont)
 	}
-	return fn
 }
 
 // Style returns the [rich.Style] version of this Font.

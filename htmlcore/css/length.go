@@ -86,8 +86,10 @@ func (e *LengthEnv) Length(v string, pct units.Units) (units.Value, bool) {
 		}
 		return units.Value{Value: float32(f), Unit: pct}, true
 	}
-	if f, err := strconv.ParseFloat(v, 32); err == nil {
-		return units.Dp(float32(f)), true
+	if c := v[len(v)-1]; c == '.' || (c >= '0' && c <= '9') { // (the error for one with a unit allocates)
+		if f, err := strconv.ParseFloat(v, 32); err == nil {
+			return units.Dp(float32(f)), true
+		}
 	}
 	// absolute units are relative to px in CSS (96px per inch)
 	for _, u := range cssAbsoluteUnits {
