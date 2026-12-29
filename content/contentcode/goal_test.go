@@ -106,10 +106,10 @@ func TestGoalNoLab(t *testing.T) {
 	dir := newGoalApp(t)
 	pages, err := readGoalPages(dir, "content")
 	require.NoError(t, err)
-	err = transpileGoal(dir, pages, "", false)
+	err = transpileGoal(dir, pages, goalPaths(), "", false)
 	require.Error(t, err)
 	assert.True(t, errors.Is(err, errNoLab), "%v", err)
-	assert.NoError(t, transpileGoal(dir, nil, "", false), "no pages")
+	assert.NoError(t, transpileGoal(dir, nil, nil, "", false), "no pages")
 
 	c, err := App(dir)
 	require.NoError(t, err)

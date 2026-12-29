@@ -369,7 +369,7 @@ func Generate(c *Config) (bool, error) {
 			b.err = err.Error()
 		}
 	}
-	if err := transpileGoal(dir, pages, c.Tags, c.GoalRecord); err != nil {
+	if err := transpileGoal(dir, pages, goalPaths, c.Tags, c.GoalRecord); err != nil {
 		if !errors.Is(err, errNoLab) {
 			return false, err
 		}
