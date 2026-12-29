@@ -192,11 +192,20 @@ func (wb *WidgetBase) stacked() bool {
 	return wb.Styles.Position != styles.PositionInParent || wb.Styles.ZIndex != 0
 }
 
-// renderItem is a child widget to sort for [WidgetBase.renderOrder].
-type renderItem struct {
-	w     Widget
-	layer int // -1: negative z-index; 0: static; 1: float; 2: positioned
-	z     int
+// renderLayer returns the layer of the widget in the order that it is
+// rendered among its siblings (see [WidgetBase.renderOrder]): -1 for a
+// negative z-index, 0 for static, 1 for floating, and 2 for positioned.
+func (wb *WidgetBase) renderLayer() int {
+	switch {
+	case wb.stacked():
+		if wb.Styles.ZIndex < 0 {
+			return -1
+		}
+		return 2
+	case wb.isFloat():
+		return 1
+	}
+	return 0
 }
 
 // renderOrder returns the children of the widget in the order that they are
@@ -205,41 +214,26 @@ type renderItem struct {
 // in the increasing order of their ZIndex, except that those with a negative
 // ZIndex are first. It returns nil if they are rendered in order.
 func (wb *WidgetBase) renderOrder() []Widget {
-	positioned := false
+	ordered := true
 	wb.ForWidgetChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		if cwb.stacked() || cwb.isFloat() {
-			positioned = true
-			return tree.Break
-		}
-		return tree.Continue
+		ordered = cwb.renderLayer() == 0
+		return ordered
 	})
-	if !positioned {
+	if ordered {
 		return nil
 	}
-	var items []renderItem
+	ws := make([]Widget, 0, len(wb.Children))
 	wb.ForWidgetChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
-		it := renderItem{w: cw}
-		switch {
-		case cwb.stacked():
-			it.layer, it.z = 2, cwb.Styles.ZIndex
-			if it.z < 0 {
-				it.layer = -1
-			}
-		case cwb.isFloat():
-			it.layer = 1
-		}
-		items = append(items, it)
+		ws = append(ws, cw)
 		return tree.Continue
 	})
-	slices.SortStableFunc(items, func(a, b renderItem) int {
-		if a.layer != b.layer {
-			return cmp.Compare(a.layer, b.layer)
-		}
-		return cmp.Compare(a.z, b.z)
+	slices.SortStableFunc(ws, func(a, b Widget) int {
+		awb, bwb := a.AsWidget(), b.AsWidget()
+		return cmp.Or(
+			cmp.Compare(awb.renderLayer(), bwb.renderLayer()),
+			// (0 for those that are not stacked)
+			cmp.Compare(awb.Styles.ZIndex, bwb.Styles.ZIndex),
+		)
 	})
-	ws := make([]Widget, len(items))
-	for i, it := range items {
-		ws[i] = it.w
-	}
 	return ws
 }
