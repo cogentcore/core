@@ -6,10 +6,12 @@ package cmd
 
 import (
 	"cmp"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -134,23 +136,46 @@ type testPackage struct {
 // testPackageDirs returns the packages with tests of the given package
 // patterns, for js with the tags of core build js, as the tests are built:
 // the tests of a package can be only for js, as for a js renderer.
+// It is an error if any of the patterns matches no package, as otherwise
+// a mistake in a path would look like tests that pass.
 func testPackageDirs(patterns []string) ([]testPackage, error) {
 	var pkgs []testPackage
 	seen := map[string]bool{}
 	tags := "goscript," + web.JSTags
+	// the import path, directory, whether there are tests, and any error, quoted
+	format := `{{.ImportPath}}{{"\t"}}{{.Dir}}{{"\t"}}{{if or .TestGoFiles .XTestGoFiles}}tests{{end}}{{"\t"}}{{with .Error}}{{printf "%q" .Err}}{{end}}`
+	var errs []error
 	for _, pat := range patterns {
-		out, err := exec.Minor().SetEnv("GOOS", "js").SetEnv("GOARCH", "wasm").Output("go", "list", "-e", "-tags", tags, "-f", "{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}} {{.Dir}}{{end}}", pat)
+		out, err := exec.Minor().SetEnv("GOOS", "js").SetEnv("GOARCH", "wasm").Output("go", "list", "-e", "-tags", tags, "-f", format, pat)
 		if err != nil {
 			return nil, err
 		}
+		matched, reason := false, ""
 		for line := range strings.SplitSeq(out, "\n") {
-			ip, dir, ok := strings.Cut(strings.TrimSpace(line), " ")
-			if !ok || seen[dir] {
+			fields := strings.Split(strings.TrimRight(line, "\r"), "\t")
+			if len(fields) != 4 {
+				continue
+			}
+			ip, dir, hasTests, listErr := fields[0], fields[1], fields[2] != "", fields[3]
+			if listErr != "" && !hasTests {
+				if msg, err := strconv.Unquote(listErr); err == nil {
+					reason = ": " + msg
+				}
+				continue
+			}
+			matched = true
+			if !hasTests || seen[dir] {
 				continue
 			}
 			seen[dir] = true
 			pkgs = append(pkgs, testPackage{importPath: ip, dir: dir, pattern: strings.Contains(pat, "...")})
 		}
+		if !matched {
+			errs = append(errs, fmt.Errorf("no package matches %q%s", pat, reason))
+		}
+	}
+	if len(errs) > 0 {
+		return nil, errors.Join(errs...)
 	}
 	return pkgs, nil
 }
