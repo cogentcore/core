@@ -28,6 +28,8 @@ var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.App", IDName: 
 // widgets in conjunction with [Scene.WidgetInit].
 func (t *App) SetSceneInit(v func(sc *Scene)) *App { t.SceneInit = v; return t }
 
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Body", IDName: "body", Doc: "Body holds the primary content of a [Scene].\nIt is the main container for app content.", Directives: []types.Directive{{Tool: "core", Directive: "no-new"}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Title", Doc: "Title is the title of the body, which is also\nused for the window title where relevant."}}})
+
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Button", IDName: "button", Doc: "Button is an interactive button with text, an icon, an indicator, a shortcut,\nand/or a menu. The standard behavior is to register a click event handler with\n[WidgetBase.OnClick].", Directives: []types.Directive{{Tool: "core", Directive: "embedder"}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Type", Doc: "Type is the type of button."}, {Name: "Text", Doc: "Text is the text for the button.\nIf it is blank, no text is shown."}, {Name: "Icon", Doc: "Icon is the icon for the button.\nIf it is \"\" or [icons.None], no icon is shown."}, {Name: "Indicator", Doc: "Indicator is the menu indicator icon to present.\nIf it is \"\" or [icons.None],, no indicator is shown.\nIt is automatically set to [icons.KeyboardArrowDown]\nwhen there is a Menu elements present unless it is\nset to [icons.None]."}, {Name: "Shortcut", Doc: "Shortcut is an optional shortcut keyboard chord to trigger this button,\nactive in window-wide scope. Avoid conflicts with other shortcuts\n(a log message will be emitted if so). Shortcuts are processed after\nall other processing of keyboard input. Command is automatically translated\ninto Meta on macOS and Control on all other platforms. Also see [Button.SetKey]."}, {Name: "Menu", Doc: "Menu is a menu constructor function used to build and display\na menu whenever the button is clicked. There will be no menu\nif it is nil. The constructor function should add buttons\nto the Scene that it is passed. Position is mouse click position."}, {Name: "menuPressed", Doc: "menuPressed is whether the menu was opened by pressing the mouse\nbutton on the button, so that the click of releasing it on the\nbutton does not open it again."}}})
 
 // NewButton returns a new [Button] with the given optional parent:
@@ -90,6 +92,20 @@ func (t *Button) SetShortcut(v key.Chord) *Button { t.Shortcut = v; return t }
 // to the Scene that it is passed. Position is mouse click position.
 func (t *Button) SetMenu(v func(m *Scene, pos image.Point)) *Button { t.Menu = v; return t }
 
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Canvas", IDName: "canvas", Doc: "Canvas is a widget that can be arbitrarily drawn to by setting\nits Draw function using [Canvas.SetDraw].", Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "Draw", Doc: "Draw is the function used to draw the content of the\ncanvas every time that it is rendered. The paint context\nis automatically normalized to the size of the canvas,\nso you should specify points on a 0-1 scale."}, {Name: "painter", Doc: "painter is the paint painter used for drawing."}}})
+
+// NewCanvas returns a new [Canvas] with the given optional parent:
+// Canvas is a widget that can be arbitrarily drawn to by setting
+// its Draw function using [Canvas.SetDraw].
+func NewCanvas(parent ...tree.Node) *Canvas { return tree.New[Canvas](parent...) }
+
+// SetDraw sets the [Canvas.Draw]:
+// Draw is the function used to draw the content of the
+// canvas every time that it is rendered. The paint context
+// is automatically normalized to the size of the canvas,
+// so you should specify points on a 0-1 scale.
+func (t *Canvas) SetDraw(v func(pc *paint.Painter)) *Canvas { t.Draw = v; return t }
+
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Chooser", IDName: "chooser", Doc: "Chooser is a dropdown selection widget that allows users to choose\none option among a list of items.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Type", Doc: "Type is the styling type of the chooser."}, {Name: "Items", Doc: "Items are the chooser items available for selection."}, {Name: "Icon", Doc: "Icon is an optional icon displayed on the left side of the chooser."}, {Name: "Indicator", Doc: "Indicator is the icon to use for the indicator displayed on the\nright side of the chooser."}, {Name: "Editable", Doc: "Editable is whether provide a text field for editing the value,\nor just a button for selecting items."}, {Name: "AllowNew", Doc: "AllowNew is whether to allow the user to add new items to the\nchooser through the editable textfield (if Editable is set to\ntrue) and a button at the end of the chooser menu. See also [DefaultNew]."}, {Name: "DefaultNew", Doc: "DefaultNew configures the chooser to accept new items, as in\n[AllowNew], and also turns off completion popups and always\nadds new items to the list of items, without prompting.\nUse this for cases where the typical use-case is to enter new values,\nbut the history of prior values can also be useful."}, {Name: "placeholder", Doc: "placeholder, if Editable is set to true, is the text that is\ndisplayed in the text field when it is empty. It must be set\nusing [Chooser.SetPlaceholder]."}, {Name: "ItemsFuncs", Doc: "ItemsFuncs is a slice of functions to call before showing the items\nof the chooser, which is typically used to configure them\n(eg: if they are based on dynamic data). The functions are called\nin ascending order such that the items added in the first function\nwill appear before those added in the last function. Use\n[Chooser.AddItemsFunc] to add a new items function. If at least\none ItemsFunc is specified, the items of the chooser will be\ncleared before calling the functions."}, {Name: "CurrentItem", Doc: "CurrentItem is the currently selected item."}, {Name: "CurrentIndex", Doc: "CurrentIndex is the index of the currently selected item\nin [Chooser.Items]."}, {Name: "text"}, {Name: "textField"}}})
 
 // NewChooser returns a new [Chooser] with the given optional parent:
@@ -133,6 +149,36 @@ func (t *Chooser) SetAllowNew(v bool) *Chooser { t.AllowNew = v; return t }
 // but the history of prior values can also be useful.
 func (t *Chooser) SetDefaultNew(v bool) *Chooser { t.DefaultNew = v; return t }
 
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Collapser", IDName: "collapser", Doc: "Collapser is a widget that can be collapsed or expanded by a user.\nThe [Collapser.Summary] is always visible, and the [Collapser.Details]\nare only visible when the [Collapser] is expanded with [Collapser.Open]\nequal to true.\n\nYou can directly add any widgets to the [Collapser.Summary] and [Collapser.Details]\nby specifying one of them as the parent in calls to New{WidgetName}.\nCollapser is similar to HTML's <details> and <summary> tags.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Open", Doc: "Open is whether the collapser is currently expanded. It defaults to false."}, {Name: "Summary", Doc: "Summary is the part of the collapser that is always visible."}, {Name: "Details", Doc: "Details is the part of the collapser that is only visible when\nthe collapser is expanded."}}})
+
+// NewCollapser returns a new [Collapser] with the given optional parent:
+// Collapser is a widget that can be collapsed or expanded by a user.
+// The [Collapser.Summary] is always visible, and the [Collapser.Details]
+// are only visible when the [Collapser] is expanded with [Collapser.Open]
+// equal to true.
+//
+// You can directly add any widgets to the [Collapser.Summary] and [Collapser.Details]
+// by specifying one of them as the parent in calls to New{WidgetName}.
+// Collapser is similar to HTML's <details> and <summary> tags.
+func NewCollapser(parent ...tree.Node) *Collapser { return tree.New[Collapser](parent...) }
+
+// SetOpen sets the [Collapser.Open]:
+// Open is whether the collapser is currently expanded. It defaults to false.
+func (t *Collapser) SetOpen(v bool) *Collapser { t.Open = v; return t }
+
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.ColorMapButton", IDName: "color-map-button", Doc: "ColorMapButton displays a [colormap.Map] and can be clicked on\nto display a dialog for selecting different color map options.\nIt represents a [ColorMapName] value.", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "MapName"}}})
+
+// NewColorMapButton returns a new [ColorMapButton] with the given optional parent:
+// ColorMapButton displays a [colormap.Map] and can be clicked on
+// to display a dialog for selecting different color map options.
+// It represents a [ColorMapName] value.
+func NewColorMapButton(parent ...tree.Node) *ColorMapButton {
+	return tree.New[ColorMapButton](parent...)
+}
+
+// SetMapName sets the [ColorMapButton.MapName]
+func (t *ColorMapButton) SetMapName(v string) *ColorMapButton { t.MapName = v; return t }
+
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.ColorPicker", IDName: "color-picker", Doc: "ColorPicker represents a color value with an interactive color picker\ncomposed of history buttons, a hex input, three HCT sliders, and standard\nnamed color buttons.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Color", Doc: "Color is the current color."}}})
 
 // NewColorPicker returns a new [ColorPicker] with the given optional parent:
@@ -149,19 +195,6 @@ func NewColorButton(parent ...tree.Node) *ColorButton { return tree.New[ColorBut
 
 // SetColor sets the [ColorButton.Color]
 func (t *ColorButton) SetColor(v color.RGBA) *ColorButton { t.Color = v; return t }
-
-var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.ColorMapButton", IDName: "color-map-button", Doc: "ColorMapButton displays a [colormap.Map] and can be clicked on\nto display a dialog for selecting different color map options.\nIt represents a [ColorMapName] value.", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "MapName"}}})
-
-// NewColorMapButton returns a new [ColorMapButton] with the given optional parent:
-// ColorMapButton displays a [colormap.Map] and can be clicked on
-// to display a dialog for selecting different color map options.
-// It represents a [ColorMapName] value.
-func NewColorMapButton(parent ...tree.Node) *ColorMapButton {
-	return tree.New[ColorMapButton](parent...)
-}
-
-// SetMapName sets the [ColorMapButton.MapName]
-func (t *ColorMapButton) SetMapName(v string) *ColorMapButton { t.MapName = v; return t }
 
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Complete", IDName: "complete", Doc: "Complete holds the current completion data and functions to call for building\nthe list of possible completions and for editing text after a completion is selected.\nIt also holds the popup [Stage] associated with it.", Directives: []types.Directive{{Tool: "types", Directive: "add", Args: []string{"-setters"}}}, Fields: []types.Field{{Name: "MatchFunc", Doc: "function to get the list of possible completions"}, {Name: "LookupFunc", Doc: "function to get the text to show for lookup"}, {Name: "EditFunc", Doc: "function to edit text using the selected completion"}, {Name: "Context", Doc: "the context object that implements the completion functions"}, {Name: "SrcLn", Doc: "line number in source that completion is operating on, if relevant"}, {Name: "SrcCh", Doc: "character position in source that completion is operating on"}, {Name: "completions", Doc: "the list of potential completions"}, {Name: "Seed", Doc: "current completion seed"}, {Name: "Completion", Doc: "the user's completion selection"}, {Name: "listeners", Doc: "the event listeners for the completer (it sends [events.Select] events)"}, {Name: "stage", Doc: "stage is the popup [Stage] associated with the [Complete]."}, {Name: "delayTimer"}, {Name: "delayMu"}, {Name: "showMu"}}})
 
@@ -338,30 +371,6 @@ var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Space", IDName
 // It does not render anything.
 func NewSpace(parent ...tree.Node) *Space { return tree.New[Space](parent...) }
 
-var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Separator", IDName: "separator", Doc: "Separator draws a separator line. It goes in the direction\nspecified by [styles.Style.Direction].", Embeds: []types.Field{{Name: "WidgetBase"}}})
-
-// NewSeparator returns a new [Separator] with the given optional parent:
-// Separator draws a separator line. It goes in the direction
-// specified by [styles.Style.Direction].
-func NewSeparator(parent ...tree.Node) *Separator { return tree.New[Separator](parent...) }
-
-var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Collapser", IDName: "collapser", Doc: "Collapser is a widget that can be collapsed or expanded by a user.\nThe [Collapser.Summary] is always visible, and the [Collapser.Details]\nare only visible when the [Collapser] is expanded with [Collapser.Open]\nequal to true.\n\nYou can directly add any widgets to the [Collapser.Summary] and [Collapser.Details]\nby specifying one of them as the parent in calls to New{WidgetName}.\nCollapser is similar to HTML's <details> and <summary> tags.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Open", Doc: "Open is whether the collapser is currently expanded. It defaults to false."}, {Name: "Summary", Doc: "Summary is the part of the collapser that is always visible."}, {Name: "Details", Doc: "Details is the part of the collapser that is only visible when\nthe collapser is expanded."}}})
-
-// NewCollapser returns a new [Collapser] with the given optional parent:
-// Collapser is a widget that can be collapsed or expanded by a user.
-// The [Collapser.Summary] is always visible, and the [Collapser.Details]
-// are only visible when the [Collapser] is expanded with [Collapser.Open]
-// equal to true.
-//
-// You can directly add any widgets to the [Collapser.Summary] and [Collapser.Details]
-// by specifying one of them as the parent in calls to New{WidgetName}.
-// Collapser is similar to HTML's <details> and <summary> tags.
-func NewCollapser(parent ...tree.Node) *Collapser { return tree.New[Collapser](parent...) }
-
-// SetOpen sets the [Collapser.Open]:
-// Open is whether the collapser is currently expanded. It defaults to false.
-func (t *Collapser) SetOpen(v bool) *Collapser { t.Open = v; return t }
-
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.FuncButton", IDName: "func-button", Doc: "FuncButton is a button that is set up to call a function when it\nis pressed, using a dialog to prompt the user for any arguments.\nAlso, it automatically sets various properties of the button like\nthe text and tooltip based on the properties of the function,\nusing [reflect] and [types]. The function must be registered\nwith [types] to get documentation information, but that is not\nrequired; add a `//types:add` comment directive and run `core generate`\nif you want tooltips. If the function is a method, both the method and\nits receiver type must be added to [types] to get documentation.\nThe main function to call first is [FuncButton.SetFunc].", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "typesFunc", Doc: "typesFunc is the [types.Func] associated with this button.\nThis function can also be a method, but it must be\nconverted to a [types.Func] first. It should typically\nbe set using [FuncButton.SetFunc]."}, {Name: "reflectFunc", Doc: "reflectFunc is the [reflect.Value] of the function or\nmethod associated with this button. It should typically\nbet set using [FuncButton.SetFunc]."}, {Name: "funcText", Doc: "funcText is the name of the function as text, such as \"Update files\",\nwhich is the default text of the button, for [FuncButton.Label]."}, {Name: "Args", Doc: "Args are the [FuncArg] objects associated with the\narguments of the function. They are automatically set in\n[FuncButton.SetFunc], but they can be customized to configure\ndefault values and other options."}, {Name: "Returns", Doc: "Returns are the [FuncArg] objects associated with the\nreturn values of the function. They are automatically\nset in [FuncButton.SetFunc], but they can be customized\nto configure options. The [FuncArg.Value]s are not set until\nthe function is called, and are thus not typically applicable\nto access."}, {Name: "Confirm", Doc: "Confirm is whether to prompt the user for confirmation\nbefore calling the function."}, {Name: "ShowReturn", Doc: "ShowReturn is whether to display the return values of\nthe function (and a success message if there are none).\nThe way that the return values are shown is determined\nby ShowReturnAsDialog. Non-nil error return values will\nalways be shown, even if ShowReturn is set to false."}, {Name: "ShowReturnAsDialog", Doc: "ShowReturnAsDialog, if and only if ShowReturn is true,\nindicates to show the return values of the function in\na dialog, instead of in a snackbar, as they are by default.\nIf there are multiple return values from the function, or if\none of them is a complex type (pointer, struct, slice,\narray, map), then ShowReturnAsDialog will\nautomatically be set to true."}, {Name: "NewWindow", Doc: "NewWindow makes the return value dialog a NewWindow dialog."}, {Name: "WarnUnadded", Doc: "WarnUnadded is whether to log warnings when a function that\nhas not been added to [types] is used. It is on by default and\nmust be set before [FuncButton.SetFunc] is called for it to\nhave any effect. Warnings are never logged for anonymous functions."}, {Name: "Context", Doc: "Context is used for opening dialogs if non-nil."}, {Name: "AfterFunc", Doc: "AfterFunc is an optional function called after the func button\nfunction is executed."}}})
 
 // NewFuncButton returns a new [FuncButton] with the given optional parent:
@@ -436,6 +445,42 @@ func (t *FuncArg) SetTag(v reflect.StructTag) *FuncArg { t.Tag = v; return t }
 // It can be modified when creating a [FuncButton] to set a default value.
 func (t *FuncArg) SetValue(v any) *FuncArg { t.Value = v; return t }
 
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Handle", IDName: "handle", Doc: "Handle represents a draggable handle that can be used to\ncontrol the size of an element. The [styles.Style.Direction]\ncontrols the direction in which the handle moves.", Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "Min", Doc: "Min is the minimum value that the handle can go to\n(typically the lower bound of the dialog/splits)"}, {Name: "Max", Doc: "Max is the maximum value that the handle can go to\n(typically the upper bound of the dialog/splits)"}, {Name: "Pos", Doc: "Pos is the current position of the handle on the\nscale of [Handle.Min] to [Handle.Max]."}}})
+
+// NewHandle returns a new [Handle] with the given optional parent:
+// Handle represents a draggable handle that can be used to
+// control the size of an element. The [styles.Style.Direction]
+// controls the direction in which the handle moves.
+func NewHandle(parent ...tree.Node) *Handle { return tree.New[Handle](parent...) }
+
+// SetMin sets the [Handle.Min]:
+// Min is the minimum value that the handle can go to
+// (typically the lower bound of the dialog/splits)
+func (t *Handle) SetMin(v float32) *Handle { t.Min = v; return t }
+
+// SetMax sets the [Handle.Max]:
+// Max is the maximum value that the handle can go to
+// (typically the upper bound of the dialog/splits)
+func (t *Handle) SetMax(v float32) *Handle { t.Max = v; return t }
+
+// SetPos sets the [Handle.Pos]:
+// Pos is the current position of the handle on the
+// scale of [Handle.Min] to [Handle.Max].
+func (t *Handle) SetPos(v float32) *Handle { t.Pos = v; return t }
+
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Icon", IDName: "icon", Doc: "Icon renders an [icons.Icon].\nThe rendered version is cached for the current size.\nIcons do not render a background or border independent of their SVG object.\nThe size of an Icon is determined by the [styles.Font.Size] property.", Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "Icon", Doc: "Icon is the [icons.Icon] used to render the [Icon]."}, {Name: "prevIcon", Doc: "prevIcon is the previously rendered icon."}, {Name: "prevColor", Doc: "prevColor is the previously rendered color, as uniform."}, {Name: "prevOpacity", Doc: "prevOpacity is the previously rendered opacity."}, {Name: "pixels", Doc: "image representation of the icon, cached for faster drawing."}}})
+
+// NewIcon returns a new [Icon] with the given optional parent:
+// Icon renders an [icons.Icon].
+// The rendered version is cached for the current size.
+// Icons do not render a background or border independent of their SVG object.
+// The size of an Icon is determined by the [styles.Font.Size] property.
+func NewIcon(parent ...tree.Node) *Icon { return tree.New[Icon](parent...) }
+
+// SetIcon sets the [Icon.Icon]:
+// Icon is the [icons.Icon] used to render the [Icon].
+func (t *Icon) SetIcon(v icons.Icon) *Icon { t.Icon = v; return t }
+
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Image", IDName: "image", Doc: "Image is a widget that renders an [image.Image].\nSee [styles.Style.ObjectFit] to control the image rendering within\nthe allocated size. The default minimum requested size is the pixel\nsize in [units.Dp] units (1/160th of an inch).\n\nAn animated image ([imagex.Animated], as an animated GIF) shows its\nfirst frame with a play wedge over it, and plays only when the wedge\nis clicked, which pauses it again (see [Image.Play]): it does not play\nby itself, as constantly moving images are a distraction.", Methods: []types.Method{{Name: "Open", Doc: "Open sets the image to the image located at the given filename.\nAn animated GIF is an [imagex.Animated], which plays when its play\nwedge is clicked.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}}, Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "Image", Doc: "Image is the [image.Image]."}, {Name: "NaturalDp", Doc: "NaturalDp is whether the natural size of the image (when it has no\nMin size) is its size in pixels in dp, as for the CSS px of images\nin web pages, rather than in dots: on a screen with two dots per dp,\nit is twice as large, as in browsers (as the photos of the postings\nof craigslist.org, which were half their size on retina screens)."}, {Name: "Density", Doc: "Density is the number of pixels of the image per dp of its natural\nsize with NaturalDp (as of a candidate of the srcset of an img in a\nweb page, as an image of 2x is shown at half its size in pixels);\n0 is 1."}, {Name: "prevImage", Doc: "prevImage is the cached last [Image.Image]."}, {Name: "prevRenderImage", Doc: "prevRenderImage is the cached last rendered image with any transformations applied."}, {Name: "prevObjectFit", Doc: "prevObjectFit is the cached [styles.Style.ObjectFit] of the last rendered image."}, {Name: "prevSize", Doc: "prevSize is the cached allocated size for the last rendered image."}, {Name: "player", Doc: "player has the frames of an animated image, once it plays."}, {Name: "playing", Doc: "playing is whether the animated image is playing."}, {Name: "frameTime", Doc: "frameTime is the time in ms that the current frame has been shown."}, {Name: "prevFrame", Doc: "prevFrame is the [imagex.AnimationPlayer.Count] of the frame of the\nlast rendered image, -1 for an image that is not playing."}, {Name: "wedge", Doc: "wedge is the center and radius of the play wedge of an animated\nimage, as last rendered, in which a click plays or pauses it."}, {Name: "fitWidth", Doc: "fitWidth is the width that the image was last fit to in\n[Image.SizeUp], from the width of its parent, which it keeps while\nits parent has room for it."}}})
 
 // NewImage returns a new [Image] with the given optional parent:
@@ -454,33 +499,6 @@ func NewImage(parent ...tree.Node) *Image { return tree.New[Image](parent...) }
 // Image is the [image.Image].
 func (t *Image) SetImage(v image.Image) *Image { t.Image = v; return t }
 
-var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Icon", IDName: "icon", Doc: "Icon renders an [icons.Icon].\nThe rendered version is cached for the current size.\nIcons do not render a background or border independent of their SVG object.\nThe size of an Icon is determined by the [styles.Font.Size] property.", Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "Icon", Doc: "Icon is the [icons.Icon] used to render the [Icon]."}, {Name: "prevIcon", Doc: "prevIcon is the previously rendered icon."}, {Name: "prevColor", Doc: "prevColor is the previously rendered color, as uniform."}, {Name: "prevOpacity", Doc: "prevOpacity is the previously rendered opacity."}, {Name: "pixels", Doc: "image representation of the icon, cached for faster drawing."}}})
-
-// NewIcon returns a new [Icon] with the given optional parent:
-// Icon renders an [icons.Icon].
-// The rendered version is cached for the current size.
-// Icons do not render a background or border independent of their SVG object.
-// The size of an Icon is determined by the [styles.Font.Size] property.
-func NewIcon(parent ...tree.Node) *Icon { return tree.New[Icon](parent...) }
-
-// SetIcon sets the [Icon.Icon]:
-// Icon is the [icons.Icon] used to render the [Icon].
-func (t *Icon) SetIcon(v icons.Icon) *Icon { t.Icon = v; return t }
-
-var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Canvas", IDName: "canvas", Doc: "Canvas is a widget that can be arbitrarily drawn to by setting\nits Draw function using [Canvas.SetDraw].", Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "Draw", Doc: "Draw is the function used to draw the content of the\ncanvas every time that it is rendered. The paint context\nis automatically normalized to the size of the canvas,\nso you should specify points on a 0-1 scale."}, {Name: "painter", Doc: "painter is the paint painter used for drawing."}}})
-
-// NewCanvas returns a new [Canvas] with the given optional parent:
-// Canvas is a widget that can be arbitrarily drawn to by setting
-// its Draw function using [Canvas.SetDraw].
-func NewCanvas(parent ...tree.Node) *Canvas { return tree.New[Canvas](parent...) }
-
-// SetDraw sets the [Canvas.Draw]:
-// Draw is the function used to draw the content of the
-// canvas every time that it is rendered. The paint context
-// is automatically normalized to the size of the canvas,
-// so you should specify points on a 0-1 scale.
-func (t *Canvas) SetDraw(v func(pc *paint.Painter)) *Canvas { t.Draw = v; return t }
-
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.InlineList", IDName: "inline-list", Doc: "InlineList represents a slice within a single line of value widgets.\nThis is typically used for smaller slices.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Slice", Doc: "Slice is the slice that we are viewing."}, {Name: "isArray", Doc: "isArray is whether the slice is actually an array."}, {Name: "noNew", Doc: "noNew is whether new elements are not added, as their type has\nonly nil zero values (see [newableType])."}}})
 
 // NewInlineList returns a new [InlineList] with the given optional parent:
@@ -497,6 +515,26 @@ func NewInspector(parent ...tree.Node) *Inspector { return tree.New[Inspector](p
 // SetRoot sets the [Inspector.Root]:
 // Root is the root of the tree being edited.
 func (t *Inspector) SetRoot(v tree.Node) *Inspector { t.Root = v; return t }
+
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.KeyMapButton", IDName: "key-map-button", Doc: "KeyMapButton represents a [keymap.MapName] value with a button.", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "MapName"}}})
+
+// NewKeyMapButton returns a new [KeyMapButton] with the given optional parent:
+// KeyMapButton represents a [keymap.MapName] value with a button.
+func NewKeyMapButton(parent ...tree.Node) *KeyMapButton { return tree.New[KeyMapButton](parent...) }
+
+// SetMapName sets the [KeyMapButton.MapName]
+func (t *KeyMapButton) SetMapName(v keymap.MapName) *KeyMapButton { t.MapName = v; return t }
+
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.KeyChordButton", IDName: "key-chord-button", Doc: "KeyChordButton represents a [key.Chord] value with a button.", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "Chord"}}})
+
+// NewKeyChordButton returns a new [KeyChordButton] with the given optional parent:
+// KeyChordButton represents a [key.Chord] value with a button.
+func NewKeyChordButton(parent ...tree.Node) *KeyChordButton {
+	return tree.New[KeyChordButton](parent...)
+}
+
+// SetChord sets the [KeyChordButton.Chord]
+func (t *KeyChordButton) SetChord(v key.Chord) *KeyChordButton { t.Chord = v; return t }
 
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.KeyedList", IDName: "keyed-list", Doc: "KeyedList represents a map value using two columns of editable key and value widgets.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Map", Doc: "Map is the pointer to the map that we are viewing."}, {Name: "Inline", Doc: "Inline is whether to display the map in one line."}, {Name: "SortByValues", Doc: "SortByValues is whether to sort by values instead of keys."}, {Name: "ncols", Doc: "ncols is the number of columns to display if the keyed list is not inline."}}})
 
@@ -567,6 +605,59 @@ func (t *ListBase) SetReadOnlyMultiSelect(v bool) *ListBase { t.ReadOnlyMultiSel
 
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.ListGrid", IDName: "list-grid", Doc: "ListGrid handles the resizing logic for all [Lister]s.", Directives: []types.Directive{{Tool: "core", Directive: "no-new"}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "minRows", Doc: "minRows is set from parent [List]"}, {Name: "rowHeight", Doc: "height of a single row, computed during layout"}, {Name: "visibleRows", Doc: "total number of rows visible in allocated display size"}, {Name: "bgStripe", Doc: "Various computed backgrounds"}, {Name: "bgSelect", Doc: "Various computed backgrounds"}, {Name: "bgSelectStripe", Doc: "Various computed backgrounds"}, {Name: "bgHover", Doc: "Various computed backgrounds"}, {Name: "bgHoverStripe", Doc: "Various computed backgrounds"}, {Name: "bgHoverSelect", Doc: "Various computed backgrounds"}, {Name: "bgHoverSelectStripe", Doc: "Various computed backgrounds"}, {Name: "lastBackground", Doc: "lastBackground is the background for which modified\nbackgrounds were computed -- don't update if same"}}})
 
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Meter", IDName: "meter", Doc: "Meter is a widget that renders a current value on as a filled\nbar/circle/semicircle relative to a minimum and maximum potential\nvalue.", Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "Type", Doc: "Type is the styling type of the meter."}, {Name: "Value", Doc: "Value is the current value of the meter.\nIt defaults to 0.5."}, {Name: "Min", Doc: "Min is the minimum possible value of the meter.\nIt defaults to 0."}, {Name: "Max", Doc: "Max is the maximum possible value of the meter.\nIt defaults to 1."}, {Name: "Text", Doc: "Text, for [MeterCircle] and [MeterSemicircle], is the\ntext to render inside of the circle/semicircle."}, {Name: "ValueColor", Doc: "ValueColor is the image color that will be used to\nrender the filled value bar. It should be set in a Styler."}, {Name: "Width", Doc: "Width, for [MeterCircle] and [MeterSemicircle], is the\nwidth of the circle/semicircle. It should be set in a Styler."}}})
+
+// NewMeter returns a new [Meter] with the given optional parent:
+// Meter is a widget that renders a current value on as a filled
+// bar/circle/semicircle relative to a minimum and maximum potential
+// value.
+func NewMeter(parent ...tree.Node) *Meter { return tree.New[Meter](parent...) }
+
+// SetType sets the [Meter.Type]:
+// Type is the styling type of the meter.
+func (t *Meter) SetType(v MeterTypes) *Meter { t.Type = v; return t }
+
+// SetValue sets the [Meter.Value]:
+// Value is the current value of the meter.
+// It defaults to 0.5.
+func (t *Meter) SetValue(v float32) *Meter { t.Value = v; return t }
+
+// SetMin sets the [Meter.Min]:
+// Min is the minimum possible value of the meter.
+// It defaults to 0.
+func (t *Meter) SetMin(v float32) *Meter { t.Min = v; return t }
+
+// SetMax sets the [Meter.Max]:
+// Max is the maximum possible value of the meter.
+// It defaults to 1.
+func (t *Meter) SetMax(v float32) *Meter { t.Max = v; return t }
+
+// SetText sets the [Meter.Text]:
+// Text, for [MeterCircle] and [MeterSemicircle], is the
+// text to render inside of the circle/semicircle.
+func (t *Meter) SetText(v string) *Meter { t.Text = v; return t }
+
+// SetValueColor sets the [Meter.ValueColor]:
+// ValueColor is the image color that will be used to
+// render the filled value bar. It should be set in a Styler.
+func (t *Meter) SetValueColor(v image.Image) *Meter { t.ValueColor = v; return t }
+
+// SetWidth sets the [Meter.Width]:
+// Width, for [MeterCircle] and [MeterSemicircle], is the
+// width of the circle/semicircle. It should be set in a Styler.
+func (t *Meter) SetWidth(v units.Value) *Meter { t.Width = v; return t }
+
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Pages", IDName: "pages", Doc: "Pages is a frame that can easily swap its content between that of\ndifferent possible pages.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Page", Doc: "Page is the currently open page."}, {Name: "Pages", Doc: "Pages is a map of page names to functions that configure a page."}, {Name: "page", Doc: "page is the currently rendered page."}}})
+
+// NewPages returns a new [Pages] with the given optional parent:
+// Pages is a frame that can easily swap its content between that of
+// different possible pages.
+func NewPages(parent ...tree.Node) *Pages { return tree.New[Pages](parent...) }
+
+// SetPage sets the [Pages.Page]:
+// Page is the currently open page.
+func (t *Pages) SetPage(v string) *Pages { t.Page = v; return t }
+
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Scene", IDName: "scene", Doc: "Scene contains a [Widget] tree, rooted in an embedded [Frame] layout,\nwhich renders into its own [paint.Painter]. The [Scene] is set in a\n[Stage], which the [Scene] has a pointer to.\n\nEach [Scene] contains state specific to its particular usage\nwithin a given [Stage] and overall rendering context, representing the unit\nof rendering in the Cogent Core framework.", Directives: []types.Directive{{Tool: "core", Directive: "no-new"}}, Methods: []types.Method{{Name: "standardContextMenu", Doc: "standardContextMenu adds standard context menu items for the [Scene].", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"m", "pos"}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Body", Doc: "Body provides the main contents of scenes that use control Bars\nto allow the main window contents to be specified separately\nfrom that dynamic control content.  When constructing scenes using\na [Body], you can operate directly on the [Body], which has wrappers\nfor most major Scene functions."}, {Name: "WidgetInit", Doc: "WidgetInit is a function called on every newly created [Widget].\nThis can be used to set global configuration and styling for all\nwidgets in conjunction with [App.SceneInit]."}, {Name: "Bars", Doc: "Bars are functions for creating control bars,\nattached to different sides of a [Scene]. Functions\nare called in forward order so first added are called first."}, {Name: "Data", Doc: "Data is the optional data value being represented by this scene.\nUsed e.g., for recycling views of a given item instead of creating new one."}, {Name: "SceneGeom", Doc: "Size and position relative to overall rendering context."}, {Name: "Painter", Doc: "painter for rendering all widgets in the scene."}, {Name: "Events", Doc: "event manager for this scene."}, {Name: "Stage", Doc: "current stage in which this Scene is set."}, {Name: "Animations", Doc: "Animations are the currently active [Animation]s in this scene."}, {Name: "renderBBoxes", Doc: "renderBBoxes indicates to render colored bounding boxes for all of the widgets\nin the scene. This is enabled by the [Inspector] in select element mode."}, {Name: "renderBBoxHue", Doc: "renderBBoxHue is current hue for rendering bounding box in [Scene.RenderBBoxes] mode."}, {Name: "spaceChanged", Doc: "spaceChanged is whether the padding or margins of a widget, of\npercentages, changed with the sizes of the last layout (see\n[WidgetBase.styleSizeUpdate]), for [Scene.LayoutScene] to lay it out\nagain with them."}, {Name: "selectedWidget", Doc: "selectedWidget is the currently selected/hovered widget through the [Inspector] selection mode\nthat should be highlighted with a background color."}, {Name: "selectedWidgetChan", Doc: "selectedWidgetChan is the channel on which the selected widget through the inspect editor\nselection mode is transmitted to the inspect editor after the user is done selecting."}, {Name: "selectedText", Doc: "selectedText is a list of [Text] elements that have been selected,\nto support multi-text selection."}, {Name: "Renderer", Doc: "source renderer for rendering the scene"}, {Name: "sizingSize", Doc: "sizingSize is the size, in dots, that the scene of a new window is\nexpected to have, which determines its [SizeClasses] while it is sized\nto its content (see [WidgetBase.SceneSize])."}, {Name: "updatedSizeClass", Doc: "updatedSizeClass is the size class of the scene when its widgets\nwere last all updated (by [Scene.updateScene]), with which the\nmakers of the widgets that depend on it made their children. When\nthe scene has another size class, as when it gets its size when it\nis first shown, or when its window is resized, its widgets are all\nupdated again (see [Scene.doUpdate])."}, {Name: "sizeClassUpdated", Doc: "sizeClassUpdated is whether [Scene.updatedSizeClass] is set."}, {Name: "lastRender", Doc: "lastRender captures key params from last render.\nIf different then a new ApplyStyleScene is needed."}, {Name: "showIter", Doc: "showIter counts up at start of showing a Scene\nto trigger Show event and other steps at start of first show"}, {Name: "runningDeferred", Doc: "runningDeferred is whether the deferred functions are running\n(see [Scene.runDeferred])."}, {Name: "deferredAgain", Doc: "deferredAgain is the number of times in a row, without a render, that\nthe deferred functions ran and deferred others (see [maxDeferredAgain])."}, {Name: "directRenders", Doc: "directRenders are widgets that render directly to the [RenderWindow]\ninstead of rendering into the Scene Painter."}, {Name: "layer", Doc: "layer is the compositing layer of the scene, into which its fixed\nwidgets are rendered (see [sceneLayer])."}, {Name: "textShaper", Doc: "this is our own text shaper in case we don't have a render context"}, {Name: "offscreen", Doc: "offscreen is the render context of a scene that is not in a window,\nas that of [Scene.PreLayout], which shares the DPI and the text shaper\nof the window of another scene."}, {Name: "hasShown", Doc: "hasShown is whether this scene has been shown.\nThis is used to ensure that [events.Show] is only sent once.\nIt is atomic, unlike the flags, as [WidgetBase.AsyncLock]\nreads it before it has the lock, when the scene has no\nrender context."}, {Name: "shown", Doc: "shown is closed when the scene has been shown (with hasShown), for\n[WidgetBase.AsyncLock] to wait on."}, {Name: "asyncLocked", Doc: "asyncLocked is the render context locked by [WidgetBase.AsyncLock]\n(or [WidgetBase.AsyncLockIfShown]), which [WidgetBase.AsyncUnlock]\nunlocks. The render context of the scene can be nil in between, as\nit briefly is while a new window is created, and that must not\nleave the render context locked. It is only accessed with the lock."}, {Name: "flags", Doc: "flags are bit flags for [Scene] state. They are only accessed\nin the event loop or with the lock of the render context, as\nwith [WidgetBase.AsyncLock]."}}})
 
 // SetWidgetInit sets the [Scene.WidgetInit]:
@@ -580,7 +671,12 @@ func (t *Scene) SetWidgetInit(v func(w Widget)) *Scene { t.WidgetInit = v; retur
 // Used e.g., for recycling views of a given item instead of creating new one.
 func (t *Scene) SetData(v any) *Scene { t.Data = v; return t }
 
-var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Body", IDName: "body", Doc: "Body holds the primary content of a [Scene].\nIt is the main container for app content.", Directives: []types.Directive{{Tool: "core", Directive: "no-new"}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Title", Doc: "Title is the title of the body, which is also\nused for the window title where relevant."}}})
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Separator", IDName: "separator", Doc: "Separator draws a separator line. It goes in the direction\nspecified by [styles.Style.Direction].", Embeds: []types.Field{{Name: "WidgetBase"}}})
+
+// NewSeparator returns a new [Separator] with the given optional parent:
+// Separator draws a separator line. It goes in the direction
+// specified by [styles.Style.Direction].
+func NewSeparator(parent ...tree.Node) *Separator { return tree.New[Separator](parent...) }
 
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.AppearanceSettingsData", IDName: "appearance-settings-data", Doc: "AppearanceSettingsData is the data type for the global Cogent Core appearance settings.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Methods: []types.Method{{Name: "Apply", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "deleteSavedWindowGeometries", Doc: "deleteSavedWindowGeometries deletes the file that saves the position and size of\neach window, by screen, and clear current in-memory cache. You shouldn't generally\nneed to do this, but sometimes it is useful for testing or windows that are\nshowing up in bad places that you can't recover from.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveScreenZoom", Doc: "SaveScreenZoom saves the current zoom factor for the current screen,\nwhich will then be used for this screen instead of overall default.\nUse the Control +/- keyboard shortcut to modify the screen zoom level.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "SettingsBase"}}, Fields: []types.Field{{Name: "Theme", Doc: "the color theme."}, {Name: "Color", Doc: "the primary color used to generate the color scheme."}, {Name: "Zoom", Doc: "overall zoom factor as a percentage of the default zoom.\nUse Control +/- keyboard shortcut to change zoom level anytime.\nScreen-specific zoom factor will be used if present, see 'Screens' field."}, {Name: "Spacing", Doc: "the overall spacing factor as a percentage of the default amount of spacing\n(higher numbers lead to more space and lower numbers lead to higher density).\nIts default depends on the platform (see [DefaultSpacing]), so that\nit is always saved, as there is no fixed default value to compare with."}, {Name: "FontSize", Doc: "the overall font size factor applied to all text as a percentage\nof the default font size (higher numbers lead to larger text)."}, {Name: "DocsFontSize", Doc: "Font size factor applied only to documentation and other\ndense text contexts, not normal interactive elements.\nIt is a percentage of the base Font size setting (higher numbers\nlead to larger text)."}, {Name: "CursorSize", Doc: "the size of the mouse cursor, as a percentage of its default size\n(32 dp), which can be larger for accessibility."}, {Name: "ZebraStripes", Doc: "the amount that alternating rows are highlighted when showing\ntabular data (set to 0 to disable zebra striping)."}, {Name: "Screens", Doc: "screen-specific settings, which will override overall defaults if set,\nso different screens can use different zoom levels.\nUse 'Save screen zoom' in the toolbar to save the current zoom for the current\nscreen, and Control +/- keyboard shortcut to change this zoom level anytime."}, {Name: "Highlighting", Doc: "text highlighting style / theme."}, {Name: "Text", Doc: "Text specifies text settings including the language, and the\nfont families for different styles of fonts."}, {Name: "OnlyCloseActiveTab", Doc: "only support closing the currently selected active tab;\nif this is set to true, pressing the close button on other tabs\nwill take you to that tab, from which you can close it."}, {Name: "MenuMax", Doc: "the maximum number of items in a menu popup panel;\nscroll bars are enforced beyond that size, or for\ncompletion, this is the max number of items shown."}, {Name: "InlineLengths", Doc: "length of inline elements to display for containers in Form widgets."}}})
 
@@ -689,48 +785,6 @@ func (t *Slider) SetThumbColor(v image.Image) *Slider { t.ThumbColor = v; return
 // in other scrollbars.
 func (t *Slider) SetStayInView(v bool) *Slider { t.StayInView = v; return t }
 
-var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Meter", IDName: "meter", Doc: "Meter is a widget that renders a current value on as a filled\nbar/circle/semicircle relative to a minimum and maximum potential\nvalue.", Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "Type", Doc: "Type is the styling type of the meter."}, {Name: "Value", Doc: "Value is the current value of the meter.\nIt defaults to 0.5."}, {Name: "Min", Doc: "Min is the minimum possible value of the meter.\nIt defaults to 0."}, {Name: "Max", Doc: "Max is the maximum possible value of the meter.\nIt defaults to 1."}, {Name: "Text", Doc: "Text, for [MeterCircle] and [MeterSemicircle], is the\ntext to render inside of the circle/semicircle."}, {Name: "ValueColor", Doc: "ValueColor is the image color that will be used to\nrender the filled value bar. It should be set in a Styler."}, {Name: "Width", Doc: "Width, for [MeterCircle] and [MeterSemicircle], is the\nwidth of the circle/semicircle. It should be set in a Styler."}}})
-
-// NewMeter returns a new [Meter] with the given optional parent:
-// Meter is a widget that renders a current value on as a filled
-// bar/circle/semicircle relative to a minimum and maximum potential
-// value.
-func NewMeter(parent ...tree.Node) *Meter { return tree.New[Meter](parent...) }
-
-// SetType sets the [Meter.Type]:
-// Type is the styling type of the meter.
-func (t *Meter) SetType(v MeterTypes) *Meter { t.Type = v; return t }
-
-// SetValue sets the [Meter.Value]:
-// Value is the current value of the meter.
-// It defaults to 0.5.
-func (t *Meter) SetValue(v float32) *Meter { t.Value = v; return t }
-
-// SetMin sets the [Meter.Min]:
-// Min is the minimum possible value of the meter.
-// It defaults to 0.
-func (t *Meter) SetMin(v float32) *Meter { t.Min = v; return t }
-
-// SetMax sets the [Meter.Max]:
-// Max is the maximum possible value of the meter.
-// It defaults to 1.
-func (t *Meter) SetMax(v float32) *Meter { t.Max = v; return t }
-
-// SetText sets the [Meter.Text]:
-// Text, for [MeterCircle] and [MeterSemicircle], is the
-// text to render inside of the circle/semicircle.
-func (t *Meter) SetText(v string) *Meter { t.Text = v; return t }
-
-// SetValueColor sets the [Meter.ValueColor]:
-// ValueColor is the image color that will be used to
-// render the filled value bar. It should be set in a Styler.
-func (t *Meter) SetValueColor(v image.Image) *Meter { t.ValueColor = v; return t }
-
-// SetWidth sets the [Meter.Width]:
-// Width, for [MeterCircle] and [MeterSemicircle], is the
-// width of the circle/semicircle. It should be set in a Styler.
-func (t *Meter) SetWidth(v units.Value) *Meter { t.Width = v; return t }
-
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Spinner", IDName: "spinner", Doc: "Spinner is a [TextField] for editing numerical values. It comes with\nfields, methods, buttons, and shortcuts to enhance numerical value editing.", Embeds: []types.Field{{Name: "TextField"}}, Fields: []types.Field{{Name: "Value", Doc: "Value is the current value."}, {Name: "HasMin", Doc: "HasMin is whether there is a minimum value to enforce.\nIt should be set using [Spinner.SetMin]."}, {Name: "Min", Doc: "Min, if [Spinner.HasMin] is true, is the the minimum value in range.\nIt should be set using [Spinner.SetMin]."}, {Name: "HasMax", Doc: "HaxMax is whether there is a maximum value to enforce.\nIt should be set using [Spinner.SetMax]."}, {Name: "Max", Doc: "Max, if [Spinner.HasMax] is true, is the maximum value in range.\nIt should be set using [Spinner.SetMax]."}, {Name: "Step", Doc: "Step is the amount that the up and down buttons and arrow keys\nincrement/decrement the value by. It defaults to 0.1."}, {Name: "EnforceStep", Doc: "EnforceStep is whether to ensure that the value of the spinner\nis always a multiple of [Spinner.Step]."}, {Name: "PageStep", Doc: "PageStep is the multiplier on Step for the PageUp and PageDown keys\nto increment/decrement the value by. It defaults to 10."}, {Name: "StepFunc", Doc: "StepFunc is an optional function to return the new value\nafter incrementing the value by given number of steps (+ or -).\nThis allows for custom stepping functions (e.g., that use logarithmic\nstep increments). The returned value is subject to the Min/Max and\nEnforceStep settings (generally set EnforceStep = false here)."}, {Name: "Precision", Doc: "Precision specifies the precision of decimal places\n(total, not after the decimal point) to use in\nrepresenting the number. This helps to truncate\nsmall weird floating point values."}, {Name: "Format", Doc: "Format is the format string to use for printing the value.\nIf it unset, %g is used. If it is decimal based\n(ends in d, b, c, o, O, q, x, X, or U) then the value is\nconverted to decimal prior to printing."}}})
 
 // NewSpinner returns a new [Spinner] with the given optional parent:
@@ -835,29 +889,6 @@ func (t *Splits) SetSaveName(v string) *Splits { t.SaveName = v; return t }
 // context menu of the handles, along with those that they save
 // (see [Splits.AllLayouts]).
 func (t *Splits) SetLayouts(v ...SplitsLayout) *Splits { t.Layouts = v; return t }
-
-var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Handle", IDName: "handle", Doc: "Handle represents a draggable handle that can be used to\ncontrol the size of an element. The [styles.Style.Direction]\ncontrols the direction in which the handle moves.", Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "Min", Doc: "Min is the minimum value that the handle can go to\n(typically the lower bound of the dialog/splits)"}, {Name: "Max", Doc: "Max is the maximum value that the handle can go to\n(typically the upper bound of the dialog/splits)"}, {Name: "Pos", Doc: "Pos is the current position of the handle on the\nscale of [Handle.Min] to [Handle.Max]."}}})
-
-// NewHandle returns a new [Handle] with the given optional parent:
-// Handle represents a draggable handle that can be used to
-// control the size of an element. The [styles.Style.Direction]
-// controls the direction in which the handle moves.
-func NewHandle(parent ...tree.Node) *Handle { return tree.New[Handle](parent...) }
-
-// SetMin sets the [Handle.Min]:
-// Min is the minimum value that the handle can go to
-// (typically the lower bound of the dialog/splits)
-func (t *Handle) SetMin(v float32) *Handle { t.Min = v; return t }
-
-// SetMax sets the [Handle.Max]:
-// Max is the maximum value that the handle can go to
-// (typically the upper bound of the dialog/splits)
-func (t *Handle) SetMax(v float32) *Handle { t.Max = v; return t }
-
-// SetPos sets the [Handle.Pos]:
-// Pos is the current position of the handle on the
-// scale of [Handle.Min] to [Handle.Max].
-func (t *Handle) SetPos(v float32) *Handle { t.Pos = v; return t }
 
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Stage", IDName: "stage", Doc: "Stage is a container and manager for displaying a [Scene]\nin different functional ways, defined by [StageTypes].", Directives: []types.Directive{{Tool: "types", Directive: "add", Args: []string{"-setters"}}}, Fields: []types.Field{{Name: "Type", Doc: "Type is the type of [Stage], which determines behavior and styling."}, {Name: "Scene", Doc: "Scene contents of this [Stage] (what it displays)."}, {Name: "Context", Doc: "Context is a widget in another scene that requested this stage to be created\nand provides context."}, {Name: "Name", Doc: "Name is the name of the Stage, which is generally auto-set\nbased on the [Scene.Name]."}, {Name: "Title", Doc: "Title is the title of the Stage, which is generally auto-set\nbased on the [Body.Title]. It used for the title of [WindowStage]\nand [DialogStage] types, and for a [Text] title widget if\n[Stage.DisplayTitle] is true."}, {Name: "Screen", Doc: "Screen specifies the screen number on which a new window is opened\nby default on desktop platforms. It defaults to -1, which indicates\nthat the first window should open on screen 0 (the default primary\nscreen) and any subsequent windows should open on the same screen as\nthe currently active window. Regardless, the automatically saved last\nscreen of a window with the same [Stage.Title] takes precedence if it exists;\nsee the website documentation on window geometry saving for more information.\nUse [TheApp].ScreenByName(\"name\").ScreenNumber to get the screen by name."}, {Name: "Modal", Doc: "Modal, if true, blocks input to all other stages."}, {Name: "Scrim", Doc: "Scrim, if true, places a darkening scrim over other stages."}, {Name: "ClickOff", Doc: "ClickOff, if true, dismisses the [Stage] if the user clicks anywhere\noff of the [Stage]."}, {Name: "ignoreEvents", Doc: "ignoreEvents is whether to send no events to the stage and\njust pass them down to lower stages."}, {Name: "pressOpened", Doc: "pressOpened is whether a menu stage was opened by pressing the mouse\nbutton on its [Stage.Context] button, which is still down: dragging\nover the menu hovers its items, and releasing the button over one\nclicks it (see [stages.pressOpenedEvent])."}, {Name: "NewWindow", Doc: "NewWindow, if true, opens a [WindowStage] or [DialogStage] in its own\nseparate operating system window ([renderWindow]). This is true by\ndefault for [WindowStage] on non-mobile platforms, otherwise false."}, {Name: "FullWindow", Doc: "FullWindow, if [Stage.NewWindow] is false, makes [DialogStage]s and\n[WindowStage]s take up the entire window they are created in."}, {Name: "Maximized", Doc: "Maximized is whether to make a window take up the entire screen on desktop\nplatforms by default. It is different from [Stage.Fullscreen] in that\nfullscreen makes the window truly fullscreen without decorations\n(such as for a video player), whereas maximized keeps decorations and just\nmakes it fill the available space. The automatically saved user previous\nmaximized state takes precedence."}, {Name: "Fullscreen", Doc: "Fullscreen is whether to make a window fullscreen on desktop platforms.\nIt is different from [Stage.Maximized] in that fullscreen makes\nthe window truly fullscreen without decorations (such as for a video player),\nwhereas maximized keeps decorations and just makes it fill the available space.\nNot to be confused with [Stage.FullWindow], which is for stages contained within\nanother system window. See [Scene.IsFullscreen] and [Scene.SetFullscreen] to\ncheck and update fullscreen state dynamically on desktop and web platforms\n([Stage.SetFullscreen] sets the initial state, whereas [Scene.SetFullscreen]\nsets the current state after the [Stage] is already running)."}, {Name: "UseMinSize", Doc: "UseMinSize uses a minimum size as a function of the total available size\nfor sizing new windows and dialogs. Otherwise, only the content size is used.\nThe saved window position and size takes precedence on multi-window platforms."}, {Name: "MinSize", Doc: "MinSize is the minimum initial size of a dialog in dp, if it is\nnon-zero, such as to make the window of a dialog wide enough for the\nlayout of a larger [SizeClasses] than the compact one of a phone. It\nonly sets the initial size: the window can then be resized, and the\nsaved window size takes precedence on multi-window platforms."}, {Name: "Resizable", Doc: "Resizable specifies whether a window on desktop platforms can\nbe resized by the user, and whether a non-full same-window dialog can\nbe resized by the user on any platform. It defaults to true."}, {Name: "Borderless", Doc: "Borderless is whether the window of a [WindowStage] or [DialogStage]\nwith [Stage.NewWindow] on desktop platforms has no decorations of the\nwindow manager: no border, title bar or buttons to close, minimize\nand maximize it, as for a splash screen or an app that draws its own\ntitle bar. Widgets with [abilities.WindowDrag] move the window when\nthey are dragged, and, if it is [Stage.Resizable], its edges resize\nit. It has no effect on other platforms. It defaults to true if the\nbody has a top bar when [Body.NewWindow] or [Body.NewWindowDialog] is\ncalled, as the top bar is then the title bar, with buttons to close,\nminimize and maximize the window; set it to false for the decorations\nof the window manager."}, {Name: "HideOnClose", Doc: "HideOnClose is whether closing the window of a [WindowStage] with\n[Stage.NewWindow], as with its close button or [keymap.WinClose],\nkeeps it as it is instead, hidden on macOS until the app's dock icon\nis clicked, and minimized on other desktop platforms, so that the app\nstays open, as for the main window of an app such as a mail client.\nThe window is closed when the app quits, and, on other platforms than\nmacOS, when the system asks a [Stage.Borderless] window to close, as\nwith Quit in the Linux dock, Close window in the Windows taskbar, or\nAlt+F4."}, {Name: "Timeout", Doc: "Timeout, if greater than 0, results in a popup stages disappearing\nafter this timeout duration."}, {Name: "BackButton", Doc: "BackButton is whether to add a back button to the top bar that calls\n[Scene.Close] when clicked. If it is unset, is will be treated as true\non non-[system.Offscreen] platforms for [Stage.FullWindow] but not\n[Stage.NewWindow] [Stage]s that are not the first in the stack."}, {Name: "DisplayTitle", Doc: "DisplayTitle is whether to display the [Stage.Title] using a\n[Text] widget in the top bar. It is on by default for [DialogStage]s\nand off for all other stages."}, {Name: "Pos", Doc: "Pos is the default target position for the [Stage] to be placed within\nthe surrounding window or screen in raw pixels. For a new window on desktop\nplatforms, the automatically saved user previous window position takes precedence.\nFor dialogs, this position is the target center position, not the upper-left corner."}, {Name: "Main", Doc: "If a popup stage, this is the main stage that owns it (via its [Stage.popups]).\nIf a main stage, it points to itself."}, {Name: "popups", Doc: "For main stages, this is the stack of the popups within it\n(created specifically for the main stage).\nFor popups, this is the pointer to the popups within the\nmain stage managing it."}, {Name: "source", Doc: "source is where in the code a snackbar was made, as\n[tree.AutoPlanName] gives it: a new snackbar replaces those\nshown with the same source."}, {Name: "Mains", Doc: "For all stages, this is the main [Stages] that lives in a [renderWindow]\nand manages the main stages."}, {Name: "mains", Doc: "mains is the same as [Stage.Mains], set with it by [Stage.storeMains].\nIt is atomic, as [Scene.renderContext] reads it from other goroutines\nto find the lock of the render context, before they have that lock."}, {Name: "renderContext", Doc: "rendering context which has info about the RenderWindow onto which we render.\nThis should be used instead of the RenderWindow itself for all relevant\nrendering information. This is only available once a Stage is Run,\nand must always be checked for nil."}, {Name: "shareLockOf", Doc: "shareLockOf is the scene, in another window, whose lock the new\nwindow of this stage shares, as for an inspector of that scene, which\nreads and edits its widgets in the goroutine of its own window, so\nthat it does so only when that window is not rendering or handling\nevents (#1327)."}, {Name: "Sprites", Doc: "Sprites are named images that are rendered last overlaying everything else."}, {Name: "spritePainter", Doc: "spritePainter is the painter for sprite drawing."}, {Name: "spriteRenderer", Doc: "spriteRenderer is the renderer for sprite drawing."}}})
 
@@ -1221,17 +1252,6 @@ func (t *Tab) SetIcon(v icons.Icon) *Tab { t.Icon = v; return t }
 // tabs will not render a close button and can not be closed.
 func (t *Tab) SetCloseIcon(v icons.Icon) *Tab { t.CloseIcon = v; return t }
 
-var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Pages", IDName: "pages", Doc: "Pages is a frame that can easily swap its content between that of\ndifferent possible pages.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Page", Doc: "Page is the currently open page."}, {Name: "Pages", Doc: "Pages is a map of page names to functions that configure a page."}, {Name: "page", Doc: "page is the currently rendered page."}}})
-
-// NewPages returns a new [Pages] with the given optional parent:
-// Pages is a frame that can easily swap its content between that of
-// different possible pages.
-func NewPages(parent ...tree.Node) *Pages { return tree.New[Pages](parent...) }
-
-// SetPage sets the [Pages.Page]:
-// Page is the currently open page.
-func (t *Pages) SetPage(v string) *Pages { t.Page = v; return t }
-
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.Text", IDName: "text", Doc: "Text is a widget for rendering text. It supports full HTML styling,\nincluding links. By default, text wraps and collapses whitespace, although\nyou can change this by changing [styles.Text.WhiteSpace].", Methods: []types.Method{{Name: "copy", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "Text", Doc: "Text is the text to display."}, {Name: "Type", Doc: "Type is the styling type of text to use.\nIt defaults to [TextBodyLarge]."}, {Name: "Links", Doc: "Links is the list of links in the text."}, {Name: "richText", Doc: "richText is the conversion of the HTML text source.\nThis is what is actually rendered."}, {Name: "minWordKey", Doc: "minWordKey is the text and font size that minWord is for."}, {Name: "minWord", Doc: "minWord is the cached width of the longest word, for minContentWidth."}, {Name: "wrapWidth", Doc: "wrapWidth is the width that the text was last wrapped in by SizeDown,\nwhich it wraps in again only if its allocated width changes."}, {Name: "richSource", Doc: "richSource is the source that richText was made from, so that\na restyle that changes neither the text nor its style does not\nparse the HTML again."}, {Name: "selectRange", Doc: "SelectRange is the selected range, in terms of rune indexes\ninto the richText.Join() runes."}, {Name: "selectAnchor", Doc: "selectAnchor is the rune index where a selection by sliding started,\nwhich stays an end of the selection as the other end moves."}, {Name: "selectTexts", Doc: "selectTexts are the texts that a selection by sliding that started in\nthis text can extend to, in the order of the document (see\n[Text.selectTo]), found when it started."}, {Name: "highlights", Doc: "highlights are regions that will be highlighted in the text\nwhen rendered. Indexes are into richText.Join() runes."}, {Name: "paintText", Doc: "paintText is the [shaped.Lines] for the text."}, {Name: "normalCursor", Doc: "normalCursor is the cached cursor to display when there\nis no link being hovered."}}})
 
 // NewText returns a new [Text] with the given optional parent:
@@ -1585,16 +1605,6 @@ var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.treeTableCell"
 // instead of having the width of all of it.
 func NewtreeTableCell(parent ...tree.Node) *treeTableCell { return tree.New[treeTableCell](parent...) }
 
-var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.NilValue", IDName: "nil-value", Doc: "NilValue is the [Value] of a nil pointer or interface. It shows \"nil\",\nand for a pointer to a type that can be made, a button that sets the\npointer to a new zero value, after which the value is shown with the\n[Value] for its type. It is bound to a pointer to the nil pointer or\ninterface, such as the address of the field that has it.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "value", Doc: "value is the pointer to the nil pointer or interface."}}})
-
-// NewNilValue returns a new [NilValue] with the given optional parent:
-// NilValue is the [Value] of a nil pointer or interface. It shows "nil",
-// and for a pointer to a type that can be made, a button that sets the
-// pointer to a new zero value, after which the value is shown with the
-// [Value] for its type. It is bound to a pointer to the nil pointer or
-// interface, such as the address of the field that has it.
-func NewNilValue(parent ...tree.Node) *NilValue { return tree.New[NilValue](parent...) }
-
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.ListButton", IDName: "list-button", Doc: "ListButton represents a slice or array value with a button that opens a [List].", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "Slice"}, {Name: "DragMoves", Doc: "DragMoves is whether dragging the rows of the list moves them by\ndefault (see [ListBase.DragMoves]), as set by the drag-moves:\"+\"\nstruct tag."}}})
 
 // NewListButton returns a new [ListButton] with the given optional parent:
@@ -1682,25 +1692,15 @@ func NewImageButton(parent ...tree.Node) *ImageButton { return tree.New[ImageBut
 // SetImage sets the [ImageButton.Image]
 func (t *ImageButton) SetImage(v image.Image) *ImageButton { t.Image = v; return t }
 
-var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.KeyMapButton", IDName: "key-map-button", Doc: "KeyMapButton represents a [keymap.MapName] value with a button.", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "MapName"}}})
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.NilValue", IDName: "nil-value", Doc: "NilValue is the [Value] of a nil pointer or interface. It shows \"nil\",\nand for a pointer to a type that can be made, a button that sets the\npointer to a new zero value, after which the value is shown with the\n[Value] for its type. It is bound to a pointer to the nil pointer or\ninterface, such as the address of the field that has it.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "value", Doc: "value is the pointer to the nil pointer or interface."}}})
 
-// NewKeyMapButton returns a new [KeyMapButton] with the given optional parent:
-// KeyMapButton represents a [keymap.MapName] value with a button.
-func NewKeyMapButton(parent ...tree.Node) *KeyMapButton { return tree.New[KeyMapButton](parent...) }
-
-// SetMapName sets the [KeyMapButton.MapName]
-func (t *KeyMapButton) SetMapName(v keymap.MapName) *KeyMapButton { t.MapName = v; return t }
-
-var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.KeyChordButton", IDName: "key-chord-button", Doc: "KeyChordButton represents a [key.Chord] value with a button.", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "Chord"}}})
-
-// NewKeyChordButton returns a new [KeyChordButton] with the given optional parent:
-// KeyChordButton represents a [key.Chord] value with a button.
-func NewKeyChordButton(parent ...tree.Node) *KeyChordButton {
-	return tree.New[KeyChordButton](parent...)
-}
-
-// SetChord sets the [KeyChordButton.Chord]
-func (t *KeyChordButton) SetChord(v key.Chord) *KeyChordButton { t.Chord = v; return t }
+// NewNilValue returns a new [NilValue] with the given optional parent:
+// NilValue is the [Value] of a nil pointer or interface. It shows "nil",
+// and for a pointer to a type that can be made, a button that sets the
+// pointer to a new zero value, after which the value is shown with the
+// [Value] for its type. It is bound to a pointer to the nil pointer or
+// interface, such as the address of the field that has it.
+func NewNilValue(parent ...tree.Node) *NilValue { return tree.New[NilValue](parent...) }
 
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/core.WidgetBase", IDName: "widget-base", Doc: "WidgetBase implements the [Widget] interface and provides the core functionality\nof a widget. You must use WidgetBase as an embedded struct in all higher-level\nwidget types. It renders the standard box model, but does not layout or render\nany children; see [Frame] for that.", Methods: []types.Method{{Name: "Update", Doc: "Update updates the widget and all of its children by running [WidgetBase.UpdateWidget]\nand [WidgetBase.Style] on each one, and triggering a new layout pass with\n[WidgetBase.NeedsLayout]. It is the main way that end users should trigger widget\nupdates, and it is guaranteed to fully update a widget to the current state.\nFor example, it should be called after making any changes to the core properties\nof a widget, such as the text of [Text], the icon of a [Button], or the slice\nof a [Table].\n\nUpdate differs from [WidgetBase.UpdateWidget] in that it updates the widget and all\nof its children down the tree, whereas [WidgetBase.UpdateWidget] only updates the widget\nitself. Also, Update also calls [WidgetBase.Style] and [WidgetBase.NeedsLayout],\nwhereas [WidgetBase.UpdateWidget] does not. End-user code should typically call Update,\nnot [WidgetBase.UpdateWidget].\n\nIf you are calling this in a separate goroutine outside of the main\nconfiguration, rendering, and event handling structure, you need to\ncall [WidgetBase.AsyncLock] and [WidgetBase.AsyncUnlock] before and\nafter this, respectively.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "NodeBase"}}, Fields: []types.Field{{Name: "Tooltip", Doc: "Tooltip is the text for the tooltip for this widget,\nwhich can use HTML formatting."}, {Name: "Parts", Doc: "Parts are a separate tree of sub-widgets that can be used to store\northogonal parts of a widget when necessary to separate them from children.\nFor example, [Tree]s use parts to separate their internal parts from\nthe other child tree nodes. Composite widgets like buttons should\nNOT use parts to store their components; parts should only be used when\nabsolutely necessary. Use [WidgetBase.newParts] to make the parts."}, {Name: "Geom", Doc: "Geom has the full layout geometry for size and position of this widget."}, {Name: "OverrideStyle", Doc: "OverrideStyle, if true, indicates override the computed styles of the widget\nand allow directly editing [WidgetBase.Styles]. It is typically only set in\nthe inspector."}, {Name: "displayNone", Doc: "displayNone is whether the widget is not [states.Displayable] because its\n[styles.Style.Display] is [styles.DisplayNone], so that it is shown\nagain when its Display is no longer none (see [WidgetBase.Style])."}, {Name: "Styles", Doc: "Styles are styling settings for this widget. They are set by\n[WidgetBase.Stylers] in [WidgetBase.Style]."}, {Name: "Stylers", Doc: "Stylers is a tiered set of functions that are called in sequential\nascending order (so the last added styler is called last and\nthus can override all other stylers) to style the element.\nThese should be set using the [WidgetBase.Styler], [WidgetBase.FirstStyler],\nand [WidgetBase.FinalStyler] functions."}, {Name: "Listeners", Doc: "Listeners is a tiered set of event listener functions for processing events on this widget.\nThey are called in sequential descending order (so the last added listener\nis called first). They should be added using the [WidgetBase.On], [WidgetBase.OnFirst],\nand [WidgetBase.OnFinal] functions, or any of the various On{EventType} helper functions."}, {Name: "ContextMenus", Doc: "ContextMenus is a slice of menu functions to call to construct\nthe widget's context menu on an [events.ContextMenu]. The\nfunctions are called in reverse order such that the elements\nadded in the last function are the first in the menu.\nContext menus should be added through [WidgetBase.AddContextMenu].\nSeparators will be added between each context menu function.\n[Scene.ContextMenus] apply to all widgets in the scene."}, {Name: "Deferred", Doc: "Deferred is a slice of functions to call after the next [Scene] update/render.\nIn each function event sending etc will work as expected. Use\n[WidgetBase.Defer] to add a function."}, {Name: "raised", Doc: "raised are the out of flow widgets with a positive z-index in this\nwidget, as their stacking context, that are rendered after it (see\n[WidgetBase.raised]), collected while it renders."}, {Name: "Scene", Doc: "Scene is the overall Scene to which we belong. It is automatically\nby widgets whenever they are added to another widget parent."}, {Name: "ValueUpdate", Doc: "ValueUpdate is a function set by [Bind] that is called in\n[WidgetBase.UpdateWidget] to update the widget's value from the bound value.\nIt should not be accessed by end users."}, {Name: "ValueOnChange", Doc: "ValueOnChange is a function set by [Bind] that is called when\nthe widget receives an [events.Change] event to update the bound value\nfrom the widget's value. It should not be accessed by end users."}, {Name: "ValueTitle", Doc: "ValueTitle is the title to display for a dialog for this [Value]."}, {Name: "flags", Doc: "flags are bit flags for [WidgetBase] state. They are only accessed\nin the event loop or with the lock of the render context, as with\n[WidgetBase.AsyncLock]."}}})
 
