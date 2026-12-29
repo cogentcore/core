@@ -72,7 +72,7 @@ func (sh *Shaper) WrapLinesOutput(outs []shaping.Output, txt []rune, tx rich.Tex
 	if lines, ok := singleLine(outs, txt, cfg, maxSize, !cfg.DisableTrailingWhitespaceTrim); ok {
 		return lines, 0
 	}
-	return sh.wrapParagraph(cfg, maxSize, txt, outs, nil)
+	return sh.wrapParagraph(cfg, maxSize, txt, outs, nil, tsty)
 }
 
 // singleLine returns the outputs as one line when they fit on one line, as
@@ -164,22 +164,71 @@ func hasMandatoryBreak(txt []rune) bool {
 // whole text, which it then finds again to wrap it. The segmenter, if
 // non-nil, has the break opportunities of the text already, as kept for all
 // the wrappings of a cached text; otherwise they are found for this one.
-func (sh *Shaper) wrapParagraph(cfg shaping.WrapConfig, maxSize int, txt []rune, outs []shaping.Output, seg *segmenter.Segmenter) ([]shaping.Line, int) {
+//
+// A paragraph is the text from one newline to the next. [text.Style.Indent]
+// shortens its first line and [text.Style.Hanging] shortens every line after
+// that, so the line that follows fits in the box once it is shifted by that
+// amount. Each paragraph starts again with the indent.
+func (sh *Shaper) wrapParagraph(cfg shaping.WrapConfig, maxSize int, txt []rune, outs []shaping.Output, seg *segmenter.Segmenter, tsty *text.Style) ([]shaping.Line, int) {
 	if seg != nil {
 		sh.wrapper.PrepareSegmented(cfg, seg, shaping.NewSliceIterator(outs))
 	} else {
 		sh.wrapper.Prepare(cfg, txt, shaping.NewSliceIterator(outs))
 	}
+	indent, hanging := lineIndents(tsty)
 	var lines []shaping.Line
+	var truncated int
+	first := true
 	for {
-		line, done := sh.wrapper.WrapNextLine(maxSize)
+		width := maxSize
+		if first {
+			width = indentWidth(maxSize, indent)
+		} else {
+			width = indentWidth(maxSize, hanging)
+		}
+		line, done := sh.wrapper.WrapNextLine(width)
 		if line.Line != nil {
 			lines = append(lines, line.Line)
 		}
+		truncated = line.Truncated
 		if done {
-			return lines, line.Truncated
+			return lines, truncated
+		}
+		// A newline ends the paragraph, so the next line is a first line again.
+		if line.NextLine > 0 && line.NextLine <= len(txt) && txt[line.NextLine-1] == '\n' {
+			first = true
+		} else {
+			first = false
 		}
 	}
+}
+
+// lineIndents returns the first-line and following-line indents in pixels.
+// A negative amount is treated as no indent.
+func lineIndents(tsty *text.Style) (indent, hanging int) {
+	if tsty == nil {
+		return 0, 0
+	}
+	if tsty.Indent.Dots > 0 {
+		indent = int(tsty.Indent.Dots)
+	}
+	if tsty.Hanging.Dots > 0 {
+		hanging = int(tsty.Hanging.Dots)
+	}
+	return indent, hanging
+}
+
+// indentWidth returns the width a line has left once the indent is taken off,
+// never less than one pixel, so a line still gets a glyph when the indent is
+// wider than the box.
+func indentWidth(maxSize, indent int) int {
+	if indent <= 0 || maxSize >= 100000 {
+		return maxSize
+	}
+	if indent >= maxSize {
+		return 1
+	}
+	return maxSize - indent
 }
 
 // wrapConfig returns the line wrapping configuration and the maximum line
@@ -391,6 +440,24 @@ func (sh *Shaper) LinesBounds(lines []shaping.Line, truncated int, tx rich.Text,
 			run.AsBase().MaxBounds = rb
 		}
 		ln.Offset = ourOff
+		// The first line of a paragraph was wrapped shorter by Indent, and
+		// every following line by Hanging. Shift the line by that amount so
+		// the glyphs start after the indent. A newline starts a new paragraph.
+		if !dir.IsVertical() {
+			ind, hang := lineIndents(tsty)
+			if ind > 0 || hang > 0 {
+				paraFirst := li == 0 || (ln.SourceRange.Start > 0 && tx.At(ln.SourceRange.Start-1) == '\n')
+				shift := hang
+				if paraFirst {
+					shift = ind
+				}
+				if shift > 0 {
+					ln.Offset.X += float32(shift)
+					ln.Bounds.Min.X += float32(shift)
+					ln.Bounds.Max.X += float32(shift)
+				}
+			}
+		}
 		if tsty.WhiteSpace.HasWordWrap() && size.X > 0 && ln.Bounds.Size().X > size.X {
 			// fmt.Println("size exceeded:", ln.Bounds.Size().X, size.X)
 			ln.Bounds.Max.X -= ln.Bounds.Size().X - size.X
