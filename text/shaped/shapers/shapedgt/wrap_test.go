@@ -259,6 +259,71 @@ func BenchmarkSegmenterMemory(b *testing.B) {
 	b.ReportMetric(float64(ms1.TotalAlloc-ms0.TotalAlloc)/1000/float64(len(txt)), "B/rune")
 }
 
+// TestIndentHanging tests that the first line of a paragraph starts after
+// [text.Style.Indent] and every following line starts after [text.Style.Hanging],
+// that both stay inside the box, and that a newline starts the indent again.
+func TestIndentHanging(t *testing.T) {
+	sh := NewShaper().(*Shaper)
+	defSty := rich.NewStyle()
+	words := "alpha bravo charlie delta echo foxtrot golf hotel india juliet kilo lima"
+	for _, width := range []float32{160, 220} {
+		plain := testStyle()
+		none := sh.WrapLines(rich.NewText(defSty, []rune(words)), defSty, plain, math32.Vec2(width, 400))
+		if len(none.Lines) < 2 {
+			t.Fatalf("width %v: expected the text to wrap, got %d lines", width, len(none.Lines))
+		}
+
+		indented := testStyle()
+		indented.Indent.Dots = 24
+		indented.Hanging.Dots = 12
+		tx := rich.NewText(defSty, []rune(words+"\n"+words))
+		lns := sh.WrapLines(tx, defSty, indented, math32.Vec2(width, 800))
+		if len(lns.Lines) < 4 {
+			t.Fatalf("width %v: expected two paragraphs, got %d lines", width, len(lns.Lines))
+		}
+		secondPara := -1
+		for i := 1; i < len(lns.Lines); i++ {
+			if prev := lns.Lines[i].SourceRange.Start - 1; prev >= 0 && tx.At(prev) == '\n' {
+				secondPara = i
+				break
+			}
+		}
+		if secondPara < 2 {
+			t.Fatalf("width %v: the second paragraph starts at line %d", width, secondPara)
+		}
+		check := func(i int, want float32) {
+			t.Helper()
+			ln := lns.Lines[i]
+			if ln.Offset.X != want || ln.Bounds.Min.X != 0 {
+				t.Errorf("width %v line %d: offset %v, want %v; min %v, want 0", width, i, ln.Offset.X, want, ln.Bounds.Min.X)
+			}
+			if ln.Offset.X+ln.Bounds.Max.X > width+0.5 {
+				t.Errorf("width %v line %d: ends at %v, past the box %v", width, i, ln.Bounds.Max.X, width)
+			}
+		}
+		for i := range lns.Lines {
+			want := indented.Hanging.Dots
+			if i == 0 || i == secondPara {
+				want = indented.Indent.Dots
+			}
+			check(i, want)
+		}
+		// The first line was given less room. Where that room changes the
+		// break, it holds less text; a break that already fell at a word
+		// stays put.
+		if width < 200 && lns.Lines[0].SourceRange.End >= none.Lines[0].SourceRange.End {
+			t.Errorf("width %v: indented first line ends at %d, unindented at %d", width, lns.Lines[0].SourceRange.End, none.Lines[0].SourceRange.End)
+		}
+		// The same text wrapped again comes from the cache and matches.
+		again := sh.WrapLines(tx, defSty, indented, math32.Vec2(width, 800))
+		for i := range lns.Lines {
+			if again.Lines[i].Offset.X != lns.Lines[i].Offset.X || again.Lines[i].SourceRange != lns.Lines[i].SourceRange {
+				t.Errorf("width %v line %d: cached offset %v range %v, want %v %v", width, i, again.Lines[i].Offset.X, again.Lines[i].SourceRange, lns.Lines[i].Offset.X, lns.Lines[i].SourceRange)
+			}
+		}
+	}
+}
+
 // TestLineStrut tests that a line with only text in other fonts than the
 // primary font of the text, as Chinese and emoji in fallback fonts, has the
 // same baseline and vertical bounds as one that also has text in the
