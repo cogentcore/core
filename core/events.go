@@ -1971,6 +1971,13 @@ func (em *Events) triggerShortcut(chord key.Chord, e events.Event) bool {
 	}
 	e.SetHandled()
 	prev := em.focus
+	if msc := sa.Scene; msc != nil && msc.Stage == nil && em.scene != nil {
+		// an item of a menu that is not open (see [Events.getShortcutsIn]):
+		// its scene is only for the item, and it is put in this window, for any
+		// dialog that the item opens. The focus of this scene is not affected.
+		msc.Stage = em.scene.Stage
+		msc.Styles.UnitContext = em.scene.Styles.UnitContext
+	}
 	sa.Send(events.Click)
 	if em.focus == sa.This && !tree.IsNil(prev) {
 		// the click focused the button, but the shortcut is not
