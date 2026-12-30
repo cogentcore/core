@@ -106,14 +106,21 @@ func TestSwipeTabsScroll(t *testing.T) {
 		assert.Zero(t, ts.getFrame().Geom.Swipe.X, "the content is back in place")
 		b.AsyncUnlock()
 
-		sendScrolls(src, pt, math32.Vec2(30, 1), 6)
+		sendScrolls(src, pt, math32.Vec2(20, 0), 2)
+		b.AsyncLock()
+		assert.Zero(t, ts.getFrame().Geom.Swipe.X, "the content resists at first")
+		b.AsyncUnlock()
+		wait()
+		assert.Equal(t, 0, currentTab(b, ts))
+
+		sendScrolls(src, pt, math32.Vec2(30, 1), 8)
 		wait()
 		assert.Equal(t, 1, currentTab(b, ts), "the next tab")
 		b.AsyncLock()
 		assert.Zero(t, ts.getFrame().Geom.Swipe.X, "the content is back in place")
 		b.AsyncUnlock()
 
-		sendScrolls(src, pt, math32.Vec2(-30, 0), 6)
+		sendScrolls(src, pt, math32.Vec2(-30, 0), 8)
 		wait()
 		assert.Equal(t, 0, currentTab(b, ts), "the previous tab")
 
@@ -161,7 +168,17 @@ func TestSwipeTabsSlide(t *testing.T) {
 		assert.Zero(t, ts.getFrame().Geom.Swipe.X, "the content is back in place")
 		b.AsyncUnlock()
 
-		sendSlide(src, image.Pt(bb.Min.X+20, pt.Y), image.Pt(30, 0), 3)
+		src.MouseButton(events.MouseDown, events.Left, pt, 0)
+		for x := 10; x <= 40; x += 10 {
+			time.Sleep(20 * time.Millisecond)
+			src.MouseMove(pt.Add(image.Pt(x, 0)))
+		}
+		time.Sleep(50 * time.Millisecond)
+		b.AsyncLock()
+		assert.NotNil(t, ts.getFrame().slideSwipe)
+		assert.Zero(t, ts.getFrame().Geom.Swipe.X, "the content resists at first")
+		b.AsyncUnlock()
+		src.MouseButton(events.MouseUp, events.Left, pt.Add(image.Pt(40, 0)), 0)
 		wait()
 		assert.Equal(t, 1, currentTab(b, ts), "a short slide does not change the tab")
 
@@ -233,7 +250,11 @@ func TestRefreshScroll(t *testing.T) {
 			wait()
 			assert.Equal(t, 0, count, "a short pull does not refresh it")
 
-			sendScrolls(src, pt, math32.Vec2(0, -30), 6)
+			sendScrolls(src, pt, math32.Vec2(0, -20), 2)
+			assert.Zero(t, offset(), "the content resists at first")
+			wait()
+
+			sendScrolls(src, pt, math32.Vec2(0, -30), 8)
 			assert.Greater(t, offset(), float32(10), "the content moves down")
 			wait()
 			assert.Equal(t, 1, count, "a pull refreshes it")
@@ -248,6 +269,14 @@ func TestRefreshScroll(t *testing.T) {
 			assert.Equal(t, 1, count, "not at its top: it scrolls up")
 			b.AsyncLock()
 			assert.Greater(t, fr.Scrolls[math32.Y].Value, float32(0), "only partly")
+			b.AsyncUnlock()
+
+			sendScrolls(src, pt, math32.Vec2(0, -30), 12)
+			assert.Zero(t, offset(), "scrolling to the top does not pull it down")
+			wait()
+			assert.Equal(t, 1, count)
+			b.AsyncLock()
+			assert.Zero(t, fr.Scrolls[math32.Y].Value, "at the top")
 			b.AsyncUnlock()
 		})
 	}

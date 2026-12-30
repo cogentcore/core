@@ -21,8 +21,9 @@ import (
 // pull down at the top of the frame to refresh it ([Frame.OnRefresh]).
 // It is done by a slide of a touch on mobile, and by scroll events that
 // nothing in the frame takes, as those of a swipe of two fingers on a
-// trackpad. The content of the frame moves with the gesture, and when the
-// gesture ends, the swipe is done if it went far or fast enough, and the
+// trackpad. The content of the frame stays in place at first, so that it
+// does not seem to scroll with small movements, and then moves with the
+// gesture, and when the gesture ends, the swipe is done if it went far or fast enough, and the
 // content goes back into place.
 type Swipe struct {
 
@@ -60,7 +61,7 @@ type Swipe struct {
 	// dir is the direction of the swipe in progress.
 	dir int
 
-	// pos is how far the gesture has moved the content, in dots.
+	// pos is how far the gesture has gone, in dots.
 	pos float32
 
 	// vel is the speed of the gesture, in dots per millisecond.
@@ -99,6 +100,10 @@ const (
 	// are a new series, which can start a swipe, and after which a swipe
 	// done by them ends.
 	swipeScrollGap = 200 * time.Millisecond
+
+	// swipeResistance is how far a gesture goes before the content starts
+	// to move with it, in dp. A swipe of scroll events only starts then.
+	swipeResistance = 48
 
 	// swipeAnimTime is the time for the content to move into place after a swipe.
 	swipeAnimTime = 200
@@ -212,6 +217,12 @@ func (em *Events) slideTarget(e events.Event) Widget {
 	return sp
 }
 
+// resistance returns how far the gesture goes before the content starts to
+// move with it, in dots.
+func (sw *Swipe) resistance() float32 {
+	return sw.frame.Styles.UnitContext.Dp(swipeResistance)
+}
+
 // size returns the size of the content of the frame along the swipe.
 func (sw *Swipe) size() float32 {
 	return max(1, sw.frame.Geom.Size.Actual.Content.Dim(sw.Dim))
@@ -222,15 +233,29 @@ func (sw *Swipe) pullMax() float32 {
 	return sw.frame.Styles.UnitContext.Dp(128)
 }
 
-// offset returns the offset of the content for the movement of the gesture.
+// pulled returns how far the content moves for a pull of the given distance
+// after the initial resistance: less and less, up to [Swipe.pullMax].
+func (sw *Swipe) pulled(p float32) float32 {
+	mx := sw.pullMax()
+	return mx * p / (p + mx)
+}
+
+// pullDone returns how far the content is pulled when the pull is far
+// enough to be done: when the gesture went [Swipe.pullMax], including the
+// initial resistance.
+func (sw *Swipe) pullDone() float32 {
+	return sw.pulled(sw.pullMax() - sw.resistance())
+}
+
+// offset returns the offset of the content for the movement of the gesture,
+// which is from where it overcame the initial resistance.
 func (sw *Swipe) offset() float32 {
-	p := sw.pos * float32(-sw.dir) // along the swipe
+	p := sw.pos*float32(-sw.dir) - sw.resistance() // along the swipe
 	if p <= 0 {
 		return 0
 	}
 	if sw.Pull {
-		mx := sw.pullMax()
-		p = mx * p / (p + mx) // less and less, up to mx
+		p = sw.pulled(p)
 	} else {
 		p = min(p, sw.size())
 	}
@@ -295,7 +320,7 @@ func (sw *Swipe) end() {
 		sw.vel = 0 // it stopped before it ended
 	}
 	if sw.Pull {
-		if off < 0.5*sw.pullMax() {
+		if off < sw.pullDone() {
 			sw.animateTo(0, nil)
 			return
 		}
@@ -390,7 +415,7 @@ func (fr *Frame) swipeScrollStart(e *events.MouseScroll) {
 			continue
 		}
 		sw.scrolled.SetAdd(e.Delta)
-		if sw.scrolled.Length() < fr.Styles.UnitContext.Dp(4) {
+		if sw.scrolled.Length() < sw.resistance() {
 			continue
 		}
 		sw.deciding = false
@@ -428,8 +453,16 @@ func (fr *Frame) handleSwipeScroll(e events.Event) {
 		return
 	}
 	fr.scrollDelta(e)
-	if fr.hasSwipes() && !e.IsHandled() {
+	if !fr.hasSwipes() {
+		return
+	}
+	if !e.IsHandled() {
 		fr.swipeScrollStart(se)
+		return
+	}
+	// scrolling up to the top does not go on to pull it down
+	if sw := fr.swipes[slideDim(se.Delta)]; sw != nil && sw.Pull {
+		sw.deciding = false
 	}
 }
 
@@ -470,7 +503,7 @@ func (fr *Frame) renderSwipe() {
 	r := uc.Dp(12)
 	c := fr.Geom.Pos.Content.Add(math32.Vec2(0.5*fr.Geom.Size.Actual.Content.X, 0.5*off))
 	c.Y = max(c.Y, fr.Geom.Pos.Content.Y+off-r-uc.Dp(4)) // (up to the content)
-	prop := min(off/(0.5*sw.pullMax()), 1)
+	prop := min(off/sw.pullDone(), 1)
 	pc := &fr.Scene.Painter
 	pc.Stroke.Color = nil
 	pc.Fill.Color = colors.Scheme.SurfaceContainerHighest
