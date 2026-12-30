@@ -291,7 +291,7 @@ type placedStop struct {
 // given dots per px.
 func (g *Gradient) Place(size math32.Vector2, dp float32) *PlacedGradient {
 	pg := &PlacedGradient{radial: g.Radial, repeating: g.Repeating}
-	length := float32(1) // that the positions of the stops are of, in pixels
+	var length float32 // that the positions of the stops are of, in pixels
 	if g.Radial {
 		c := math32.Vec2(g.Center[0].dots(size.X, dp), g.Center[1].dots(size.Y, dp))
 		r := g.radii(c, size, dp)
