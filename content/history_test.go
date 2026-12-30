@@ -65,7 +65,7 @@ func TestSwipeHistory(t *testing.T) {
 			src.Scroll(pt, math32.Vec2(dx, 0), 0)
 			time.Sleep(15 * time.Millisecond)
 		}
-		time.Sleep(core.TimingSettings.ScrollFocusTime + 200*time.Millisecond)
+		time.Sleep(core.DynamicsSettings.ScrollFocusTime + 200*time.Millisecond)
 	}
 	core.RenderImage(b, func() {}, func() {
 		swipe(-30)

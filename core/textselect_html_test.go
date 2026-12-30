@@ -101,7 +101,7 @@ func (sp *selectPage) dragSteps(steps int, check func(), points ...func() image.
 		time.Sleep(15 * time.Millisecond)
 		ev().MouseButton(events.MouseDown, events.Left, pts[0], 0)
 		// a slide starts after its time (as in [core.DragMouse])
-		time.Sleep(max(core.TimingSettings.DragStartTime, core.TimingSettings.SlideStartTime) + 20*time.Millisecond)
+		time.Sleep(max(core.DynamicsSettings.DragStartTime, core.DynamicsSettings.SlideStartTime) + 20*time.Millisecond)
 		// in steps, as a real mouse moves (the first move starts the slide)
 		for i, p := range pts[1:] {
 			from := pts[i]

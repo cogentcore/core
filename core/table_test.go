@@ -108,7 +108,7 @@ func TestTableColumnWidths(t *testing.T) {
 		src.MouseButton(events.MouseDown, events.Left, pt, 0)
 		// held longer than the drag start time, after which the table, which
 		// is draggable, would drag, except that the handle has SlidePriority
-		time.Sleep(2 * TimingSettings.DragStartTime)
+		time.Sleep(2 * DynamicsSettings.DragStartTime)
 		for i := 1; i <= 10; i++ {
 			src.MouseMove(pt.Add(image.Pt(5*i, 0)))
 			time.Sleep(20 * time.Millisecond)

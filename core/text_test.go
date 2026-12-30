@@ -306,11 +306,11 @@ func TestTextSelect(t *testing.T) {
 		}
 		time.Sleep(15 * time.Millisecond)
 	}
-	prev := TimingSettings.SlideStartTime
-	TimingSettings.SlideStartTime = 0
-	defer func() { TimingSettings.SlideStartTime = prev }()
+	prev := DynamicsSettings.SlideStartTime
+	DynamicsSettings.SlideStartTime = 0
+	defer func() { DynamicsSettings.SlideStartTime = prev }()
 	notMulti := func() { // not a multiple click with the clicks before
-		time.Sleep(TimingSettings.DoubleClickInterval + 50*time.Millisecond)
+		time.Sleep(DynamicsSettings.DoubleClickInterval + 50*time.Millisecond)
 	}
 	AssertRender(t, b, "text/select", Locked(b, func() {
 		pt = func(i int) image.Point { return runePoint(tx, i) }

@@ -182,7 +182,7 @@ func TestSpriteMouseEvents(t *testing.T) {
 		mouse(events.MouseMove, out)
 		mouse(events.MouseDown, in)
 		mouse(events.MouseUp, in)
-		time.Sleep(TimingSettings.DoubleClickInterval)
+		time.Sleep(DynamicsSettings.DoubleClickInterval)
 		DragMouse(b, in, out)
 	}, Locked(b, func() {
 		assert.Positive(t, got[events.MouseEnter], "entered")

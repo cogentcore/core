@@ -1144,7 +1144,7 @@ func TestTextFieldReadOnlyShiftClick(t *testing.T) {
 				ev.MouseButton(events.MouseDown, events.Left, p, mods)
 				ev.MouseButton(events.MouseUp, events.Left, p, mods)
 				// (past the double click interval)
-				time.Sleep(TimingSettings.DoubleClickInterval + 50*time.Millisecond)
+				time.Sleep(DynamicsSettings.DoubleClickInterval + 50*time.Millisecond)
 			}
 		}
 	}

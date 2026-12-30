@@ -97,7 +97,7 @@ func TestSwipeTabsScroll(t *testing.T) {
 		b.AsyncUnlock()
 		pt := image.Pt(bb.Min.X+20, bb.Max.Y-20) // (below the row)
 		require.Equal(t, 0, currentTab(b, ts))
-		wait := func() { time.Sleep(TimingSettings.ScrollFocusTime + 100*time.Millisecond) }
+		wait := func() { time.Sleep(DynamicsSettings.ScrollFocusTime + 100*time.Millisecond) }
 
 		sendScrolls(src, pt, math32.Vec2(5, 0), 3) // short
 		wait()
@@ -239,7 +239,7 @@ func TestRefreshScroll(t *testing.T) {
 			bb := fr.Geom.TotalBBox
 			b.AsyncUnlock()
 			pt := bb.Min.Add(image.Pt(20, 20))
-			wait := func() { time.Sleep(TimingSettings.ScrollFocusTime + 100*time.Millisecond) }
+			wait := func() { time.Sleep(DynamicsSettings.ScrollFocusTime + 100*time.Millisecond) }
 			offset := func() float32 {
 				b.AsyncLock()
 				defer b.AsyncUnlock()

@@ -91,9 +91,9 @@ func TestWinSnapshotKey(t *testing.T) {
 // TestRepeatClick tests that holding the mouse down on a button of a
 // spinner clicks it repeatedly, until the mouse is released.
 func TestRepeatClick(t *testing.T) {
-	prev := TimingSettings.RepeatClickTime
-	TimingSettings.RepeatClickTime = 10 * time.Millisecond
-	defer func() { TimingSettings.RepeatClickTime = prev }()
+	prev := DynamicsSettings.RepeatClickTime
+	DynamicsSettings.RepeatClickTime = 10 * time.Millisecond
+	defer func() { DynamicsSettings.RepeatClickTime = prev }()
 	b := NewBody()
 	sp := NewSpinner(b).SetStep(1)
 	var p image.Point

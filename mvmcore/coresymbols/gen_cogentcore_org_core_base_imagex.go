@@ -47,6 +47,7 @@ var _ = register(func() {
 			"TIFF":                reflect.ValueOf(p_cogentcore_org_core_base_imagex.TIFF),
 			"TestingT":            reflect.ValueOf((*p_cogentcore_org_core_base_imagex.TestingT)(nil)),
 			"ToBase64":            reflect.ValueOf(p_cogentcore_org_core_base_imagex.ToBase64),
+			"ToSRGB":              reflect.ValueOf(p_cogentcore_org_core_base_imagex.ToSRGB),
 			"Uint8Equal":          reflect.ValueOf(p_cogentcore_org_core_base_imagex.Uint8Equal),
 			"Unwrap":              reflect.ValueOf(p_cogentcore_org_core_base_imagex.Unwrap),
 			"Update":              reflect.ValueOf(p_cogentcore_org_core_base_imagex.Update),

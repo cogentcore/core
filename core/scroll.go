@@ -472,7 +472,7 @@ var lastAutoScroll time.Time
 func (fr *Frame) AutoScroll(pos math32.Vector2) bool {
 	now := time.Now()
 	lag := now.Sub(lastAutoScroll)
-	if lag < TimingSettings.LayoutAutoScrollDelay {
+	if lag < DynamicsSettings.LayoutAutoScrollDelay {
 		return false
 	}
 	did := false

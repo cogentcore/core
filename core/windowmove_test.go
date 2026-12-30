@@ -55,12 +55,12 @@ func TestWindowDragTitle(t *testing.T) {
 			ev.MouseMove(tp.Add(image.Pt(5*i, 0)))
 		}
 		ev.MouseButton(events.MouseUp, events.Left, tp.Add(image.Pt(50, 0)), 0)
-		time.Sleep(TimingSettings.DoubleClickInterval + 50*time.Millisecond)
+		time.Sleep(DynamicsSettings.DoubleClickInterval + 50*time.Millisecond)
 		for range 2 {
 			ev.MouseButton(events.MouseDown, events.Left, tp, 0)
 			ev.MouseButton(events.MouseUp, events.Left, tp, 0)
 		}
-		time.Sleep(TimingSettings.DoubleClickInterval + 50*time.Millisecond)
+		time.Sleep(DynamicsSettings.DoubleClickInterval + 50*time.Millisecond)
 		ev.MouseButton(events.MouseDown, events.Left, bp, 0)
 		ev.MouseButton(events.MouseUp, events.Left, bp, 0)
 		time.Sleep(100 * time.Millisecond)

@@ -11,6 +11,7 @@ import (
 	"unicode"
 
 	"cogentcore.org/core/base/fileinfo"
+	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/text/lines"
@@ -272,10 +273,6 @@ func (ed *Editor) spellCheckLineTag(ln int) {
 	ed.Lines.StartDelayedReMarkup()
 }
 
-// spellCheckDelay is the pause in the changes of a document after which
-// all of its lines are checked (see [Editor.scheduleSpellCheck]).
-var spellCheckDelay = 750 * time.Millisecond
-
 // maxSpellLines is the maximum number of lines of a document that are
 // checked as a whole.
 const maxSpellLines = 10000
@@ -289,7 +286,7 @@ func (ed *Editor) handleSpellCheck() {
 }
 
 // scheduleSpellCheck checks the spelling of all of the lines of a document
-// after a pause in its changes: the words typed are checked as they are
+// after a pause in its changes ([core.DynamicsSettingsData.SpellCheckDelay]): the words typed are checked as they are
 // ended, but not the text that is set (as a file opened, or the quoted
 // message of a reply), pasted, or edited elsewhere. The lines are checked
 // in the background, and their tags are set only if there were no changes
@@ -305,7 +302,7 @@ func (ed *Editor) scheduleSpellCheck() {
 	if ed.spellTimer != nil {
 		ed.spellTimer.Stop()
 	}
-	ed.spellTimer = time.AfterFunc(spellCheckDelay, func() {
+	ed.spellTimer = time.AfterFunc(core.DynamicsSettings.SpellCheckDelay, func() {
 		if spell.Spell == nil || !ed.AsyncLockIfShown() {
 			return
 		}

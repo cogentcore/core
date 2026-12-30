@@ -240,7 +240,7 @@ func (bd *Body) newSnackbar(ctx Widget, source string) *Stage {
 	ctx = nonNilContext(ctx)
 	bd.snackbarStyles()
 	bd.Scene.Stage = NewPopupStage(SnackbarStage, bd.Scene, ctx).
-		SetTimeout(TimingSettings.SnackbarTimeout)
+		SetTimeout(DynamicsSettings.SnackbarTimeout)
 	bd.Scene.Stage.source = source
 	return bd.Scene.Stage
 }

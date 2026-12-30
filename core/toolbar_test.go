@@ -271,9 +271,9 @@ func TestToolbarSettlingKeepsItems(t *testing.T) {
 // from the moved data, and that the items of a toolbar without one are
 // not draggable.
 func TestToolbarMoveFunc(t *testing.T) {
-	prev := TimingSettings.DragStartTime
-	TimingSettings.DragStartTime = 0
-	defer func() { TimingSettings.DragStartTime = prev }()
+	prev := DynamicsSettings.DragStartTime
+	DynamicsSettings.DragStartTime = 0
+	defer func() { DynamicsSettings.DragStartTime = prev }()
 	names := []string{"One", "Two", "Three"}
 	b := NewBody()
 	tb := NewToolbar(b)

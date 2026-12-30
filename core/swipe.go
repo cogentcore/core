@@ -100,13 +100,6 @@ const (
 	// are a new series, which can start a swipe, and after which a swipe
 	// done by them ends.
 	swipeScrollGap = 200 * time.Millisecond
-
-	// swipeResistance is how far a gesture goes before the content starts
-	// to move with it, in dp. A swipe of scroll events only starts then.
-	swipeResistance = 48
-
-	// swipeAnimTime is the time for the content to move into place after a swipe.
-	swipeAnimTime = 200
 )
 
 // touchScrolls returns whether a slide of a frame (as of a touch) scrolls
@@ -218,9 +211,10 @@ func (em *Events) slideTarget(e events.Event) Widget {
 }
 
 // resistance returns how far the gesture goes before the content starts to
-// move with it, in dots.
+// move with it, in dots (see [DynamicsSettingsData.SwipeStartDistance]).
+// A swipe of scroll events only starts then.
 func (sw *Swipe) resistance() float32 {
-	return sw.frame.Styles.UnitContext.Dp(swipeResistance)
+	return sw.frame.Styles.UnitContext.Dp(DynamicsSettings.SwipeStartDistance)
 }
 
 // size returns the size of the content of the frame along the swipe.
@@ -242,9 +236,9 @@ func (sw *Swipe) pulled(p float32) float32 {
 
 // pullDone returns how far the content is pulled when the pull is far
 // enough to be done: when the gesture went [Swipe.pullMax], including the
-// initial resistance.
+// initial resistance, or a bit after a resistance that is about that or more.
 func (sw *Swipe) pullDone() float32 {
-	return sw.pulled(sw.pullMax() - sw.resistance())
+	return sw.pulled(max(sw.pullMax()-sw.resistance(), sw.frame.Styles.UnitContext.Dp(32)))
 }
 
 // offset returns the offset of the content for the movement of the gesture,
@@ -357,7 +351,10 @@ func (sw *Swipe) animateTo(to float32, done func()) {
 			return
 		}
 		t += a.Dt
-		p := min(t/swipeAnimTime, 1)
+		p := float32(1)
+		if at := float32(DynamicsSettings.SwipeAnimationTime.Milliseconds()); t < at {
+			p = t / at
+		}
 		p = 1 - (1-p)*(1-p)*(1-p) // ease out
 		sw.setOffset(from + (to-from)*p)
 		if p < 1 {
@@ -415,7 +412,7 @@ func (fr *Frame) swipeScrollStart(e *events.MouseScroll) {
 			continue
 		}
 		sw.scrolled.SetAdd(e.Delta)
-		if sw.scrolled.Length() < sw.resistance() {
+		if sw.scrolled.Length() < max(sw.resistance(), fr.Styles.UnitContext.Dp(4)) {
 			continue
 		}
 		sw.deciding = false
