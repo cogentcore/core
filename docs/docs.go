@@ -110,6 +110,7 @@ func newDocs() (*core.Body, *content.Content) {
 	content.CodeSymbols["myFile"] = myFile
 
 	ctx.AddElementHandler("home-page", homePage)
+	ctx.AddElementHandler("all-icons", allIcons)
 	ctx.AddElementHandler("core-playground", func(ctx *htmlcore.Context) bool {
 		splits := core.NewSplits(ctx.BlockParent())
 		ed := textcore.NewEditor(splits)
