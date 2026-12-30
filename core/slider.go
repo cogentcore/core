@@ -495,7 +495,7 @@ func (sr *Slider) WidgetTooltip(pos image.Point) (string, image.Point) {
 		return res, sr.DefaultTooltipPos()
 	}
 	if res != "" {
-		res = sr.translate(res) + " "
+		res = sr.translateTooltip(res) + " "
 	}
 	res += translate.Sprintf("(value: %.4g, minimum: %.4g, maximum: %.4g)", sr.Value, sr.Min, sr.Max)
 	return res, sr.DefaultTooltipPos()

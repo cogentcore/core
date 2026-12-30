@@ -22,6 +22,75 @@ func (wb *WidgetBase) translate(text string) string {
 	return translate.TextIn(text, wb.sourcePlaces)
 }
 
+// translateTooltip returns the translation of the given tooltip of the
+// widget, as [WidgetBase.translate]. The notes in brackets that it can start
+// with, as (Default: 10), are translated separately from the rest of it.
+func (wb *WidgetBase) translateTooltip(tooltip string) string {
+	if !wb.AbilityIs(abilities.Translate) || translate.Language() == translate.SourceLanguage {
+		return tooltip
+	}
+	if tr := wb.translate(tooltip); tr != tooltip {
+		return tr
+	}
+	res := ""
+	for {
+		note, rest, ok := cutNote(tooltip)
+		if !ok {
+			break
+		}
+		if def, ok := strings.CutPrefix(note, "(Default: "); ok {
+			note = translate.Sprintf("(Default: %s)", strings.TrimSuffix(def, ")"))
+		} else {
+			note = wb.translate(note)
+		}
+		res += note + " "
+		tooltip = rest
+	}
+	return strings.TrimSuffix(res+wb.translate(tooltip), " ")
+}
+
+// cutNote returns the note in brackets that the given text starts with,
+// and the text after it, and whether there is one.
+func cutNote(text string) (note, rest string, ok bool) {
+	if text == "" || text[0] != '(' && text[0] != '[' {
+		return "", text, false
+	}
+	depth := 0
+	for i := range len(text) {
+		switch text[i] {
+		case '(', '[':
+			depth++
+		case ')', ']':
+			depth--
+		}
+		if depth == 0 {
+			return text[:i+1], strings.TrimPrefix(text[i+1:], " "), true
+		}
+	}
+	return "", text, false
+}
+
+// translateTitle returns the translation of the given title of a window or
+// dialog. The parts of the title of a value, as in Text • Size (Number),
+// are translated separately (see [joinValueTitle]).
+func translateTitle(title string) string {
+	if translate.Language() == translate.SourceLanguage {
+		return title
+	}
+	if tr := translate.Text(title); tr != title {
+		return tr
+	}
+	parts := strings.Split(title, " • ")
+	for i, p := range parts {
+		tr := translate.Text(p)
+		if before, in, ok := strings.Cut(strings.TrimSuffix(p, ")"), " ("); ok && tr == p && strings.HasSuffix(p, ")") {
+			tr = translate.Text(before) + " (" + translate.Text(in) + ")"
+		}
+		parts[i] = tr
+	}
+	return strings.Join(parts, " • ")
+}
+
 // sourcePlaces yields the places in the source code where the widget and
 // those that it is in were made, for those that have it in their name
 // (see [tree.AutoPlanName]), from the innermost to the outermost, going from

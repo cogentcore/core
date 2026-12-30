@@ -39,6 +39,9 @@ func Translate(c *config.Config) error { //types:add
 	if err := tx.collect(".", tc.Exclude); err != nil {
 		return err
 	}
+	if err := tx.collectLabels(func(path string) bool { return skipText(path, tc.Exclude) }); err != nil {
+		return err
+	}
 	if tc.Built {
 		for _, b := range tx.built {
 			fmt.Println(b)
@@ -206,7 +209,8 @@ type textCollector struct {
 
 // textFuncs are the functions and methods that have text to translate as
 // arguments, with the index of the first one, and that after the last one
-// (0 for all of the rest).
+// (0 for all of the rest). The text made from the names and documentation
+// of types and functions is in [labelCollector].
 var textFuncs = map[string][2]int{
 	"SetText":         {0, 1},
 	"SetTooltip":      {0, 1},
@@ -240,11 +244,7 @@ func (tx *textCollector) collect(root string, exclude []string) error {
 			if p == root {
 				return nil
 			}
-			name := d.Name()
-			if name == "testdata" || name == "examples" || name == "example" || strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_") {
-				return fs.SkipDir
-			}
-			if rel, err := filepath.Rel(root, p); err == nil && slices.Contains(exclude, filepath.ToSlash(rel)) {
+			if rel, err := filepath.Rel(root, p); err == nil && skipText(filepath.ToSlash(rel), exclude) {
 				return fs.SkipDir
 			}
 			if _, err := os.Stat(filepath.Join(p, "go.mod")); err == nil {
@@ -253,6 +253,9 @@ func (tx *textCollector) collect(root string, exclude []string) error {
 			return nil
 		}
 		if !strings.HasSuffix(p, ".go") || strings.HasSuffix(p, "_test.go") {
+			return nil
+		}
+		if rel, err := filepath.Rel(root, p); err == nil && skipText(filepath.ToSlash(rel), exclude) {
 			return nil
 		}
 		f, err := parser.ParseFile(tx.fset, p, nil, parser.ParseComments|parser.SkipObjectResolution)
@@ -270,6 +273,19 @@ func (tx *textCollector) collect(root string, exclude []string) error {
 		tx.collectFile(f, path.Join(filepath.Base(filepath.Dir(abs)), filepath.Base(p)))
 		return nil
 	})
+}
+
+// skipText returns whether the text of the given directory or file, relative
+// to the root, is not collected, as it, or a directory that it is in, is one of
+// the given ones to exclude, or has tests or examples.
+func skipText(p string, exclude []string) bool {
+	for d := p; d != "." && d != "/"; d = path.Dir(d) {
+		name := path.Base(d)
+		if slices.Contains(exclude, d) || name == "testdata" || name == "examples" || name == "example" || strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_") {
+			return true
+		}
+	}
+	return false
 }
 
 // collectFile collects the text of the given file with the given name.
@@ -317,7 +333,7 @@ func (tx *textCollector) collectCall(call *ast.CallExpr, name string) {
 				if ok1 && ok2 {
 					tx.add(one, other, name)
 				}
-			case (fun == "Text" || fun == "Sprintf" || fun == "TextIn") && len(args) > 0:
+			case (fun == "Text" || fun == "Sprintf" || fun == "TextIn" || fun == "Mark") && len(args) > 0:
 				if s, ok := stringValue(args[0]); ok {
 					tx.add(s, "", name)
 				}

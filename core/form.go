@@ -14,6 +14,7 @@ import (
 	"cogentcore.org/core/base/keylist"
 	"cogentcore.org/core/base/reflectx"
 	"cogentcore.org/core/base/strcase"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/cursors"
 	"cogentcore.org/core/events"
@@ -238,10 +239,10 @@ func (fm *Form) Init() {
 					var isDef bool
 					w.Styler(func(s *styles.Style) {
 						f := fm.structFields.At(fieldPath)
-						dcr := "(Double click to reset to default) "
+						dcr := translate.Mark("(Double click to reset to default)") + " "
 						if fm.Modified != nil {
 							isDef = !fm.Modified[f.path]
-							dcr = "(Double click to mark as not modified) "
+							dcr = translate.Mark("(Double click to mark as not modified)") + " "
 						} else {
 							isDef = reflectx.ValueIsDefault(f.value, def)
 						}

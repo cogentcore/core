@@ -201,6 +201,13 @@ func Text(text string) string {
 	return TextIn(text, nil)
 }
 
+// Mark returns the given text as it is. It marks the text for the core
+// translate command to collect it, for text that is translated later, as when
+// a widget displays it, where the command does not find it otherwise.
+func Mark(text string) string {
+	return text
+}
+
 // TextIn is [Text] for a text in the given places in the source code, from
 // the most to the least specific one, which are only used if there is more
 // than one translation of the text (see [Message.Context]). The places are

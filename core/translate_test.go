@@ -74,6 +74,7 @@ func TestTranslate(t *testing.T) {
 			assert.NotContains(t, displayed(w), "Malfermi", w)
 		}
 		tip, _ := bt.WidgetTooltip(image.Point{})
+		tip = bt.translateTooltip(tip)
 		assert.Contains(t, tip, "] Helpo")
 
 		// the setting applies to what is displayed
@@ -82,6 +83,36 @@ func TestTranslate(t *testing.T) {
 		bt.Restyle()
 		assert.NotContains(t, displayed(bt), "Malfermi")
 	})
+}
+
+// TestTranslateParts tests that the parts of tooltips
+// and titles are translated separately.
+func TestTranslateParts(t *testing.T) {
+	setTestLanguage(t)
+	translate.AddCatalog("eo", &translate.Catalog{Messages: []*translate.Message{
+		{Source: "(Default: %s)", Text: "(Defaŭlto: %s)"},
+		{Source: "[Shift: new window]", Text: "[Shift: nova fenestro]"},
+		{Source: "(Help) me", Text: "Helpu min"},
+	}})
+	w := NewFrame()
+	for text, want := range map[string]string{
+		"":                                "",
+		"Help":                            "Helpo",
+		"(Default: f(1, 2)) Help":         "(Defaŭlto: f(1, 2)) Helpo",
+		"[Shift: new window] Help":        "[Shift: nova fenestro] Helpo",
+		"[Shift: new window]":             "[Shift: nova fenestro]",
+		"(Default: 3) [Ctrl+A] Help":      "(Defaŭlto: 3) [Ctrl+A] Helpo",
+		"(Help) me":                       "Helpu min",
+		"(unclosed Help":                  "(unclosed Help",
+		"(Default: 3) not in the catalog": "(Defaŭlto: 3) not in the catalog",
+	} {
+		assert.Equal(t, want, w.translateTooltip(text))
+	}
+	assert.Equal(t, "Helpo", translateTitle("Help"))
+	assert.Equal(t, "Malfermi • Helpo (Helpo)", translateTitle("Open • Help (Help)"))
+	assert.Equal(t, "file (1)", translateTitle("file (1)"))
+	w.Styles.SetAbilities(false, abilities.Translate)
+	assert.Equal(t, "Help", w.translateTooltip("Help"))
 }
 
 func TestLanguageChooser(t *testing.T) {

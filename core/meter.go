@@ -113,7 +113,7 @@ func (m *Meter) Style() {
 func (m *Meter) WidgetTooltip(pos image.Point) (string, image.Point) {
 	res := m.Tooltip
 	if res != "" {
-		res = m.translate(res) + " "
+		res = m.translateTooltip(res) + " "
 	}
 	res += translate.Sprintf("(value: %.4g, minimum: %g, maximum: %g)", m.Value, m.Min, m.Max)
 	return res, m.DefaultTooltipPos()

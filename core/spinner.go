@@ -12,6 +12,7 @@ import (
 	"strconv"
 
 	"cogentcore.org/core/base/reflectx"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/icons"
@@ -339,24 +340,19 @@ func (sp *Spinner) WidgetTooltip(pos image.Point) (string, image.Point) {
 	if sp.error != nil {
 		return res, rpos
 	}
-	if sp.HasMin {
-		if res != "" {
-			res += " "
-		}
-		res += "(minimum: " + sp.valueToString(sp.Min)
-		if !sp.HasMax {
-			res += ")"
-		}
+	if !sp.HasMin && !sp.HasMax {
+		return res, rpos
 	}
-	if sp.HasMax {
-		if sp.HasMin {
-			res += ", "
-		} else if res != "" {
-			res += " ("
-		} else {
-			res += "("
-		}
-		res += "maximum: " + sp.valueToString(sp.Max) + ")"
+	if res != "" {
+		res = sp.translateTooltip(res) + " "
+	}
+	switch {
+	case !sp.HasMax:
+		res += translate.Sprintf("(minimum: %s)", sp.valueToString(sp.Min))
+	case !sp.HasMin:
+		res += translate.Sprintf("(maximum: %s)", sp.valueToString(sp.Max))
+	default:
+		res += translate.Sprintf("(minimum: %s, maximum: %s)", sp.valueToString(sp.Min), sp.valueToString(sp.Max))
 	}
 	return res, rpos
 }

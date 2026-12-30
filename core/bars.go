@@ -132,7 +132,7 @@ func (sc *Scene) addDefaultBars() {
 					})
 				}
 				title.Updater(func() {
-					title.SetText(sc.Body.Title)
+					title.SetText(translateTitle(sc.Body.Title))
 				})
 			}
 		})

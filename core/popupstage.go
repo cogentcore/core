@@ -531,8 +531,8 @@ func newTooltipScene(w Widget, tooltip string, pos, sz image.Point) *Scene {
 		s.Color = colors.Scheme.InverseOnSurface
 		s.BoxShadow = styles.BoxShadow1()
 	})
-	sc.Styles.SetAbilities(w.AsWidget().AbilityIs(abilities.Translate), abilities.Translate)
-	NewText(sc).SetType(TextBodyMedium).SetText(tooltip).
+	sc.Styles.SetAbilities(false, abilities.Translate) // it is already translated
+	NewText(sc).SetType(TextBodyMedium).SetText(w.AsWidget().translateTooltip(tooltip)).
 		Styler(func(s *styles.Style) {
 			s.SetTextWrap(true)
 			s.Max.X.Em(20)

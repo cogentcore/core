@@ -6,6 +6,7 @@ package cmd
 
 import (
 	"encoding/json"
+	"go/token"
 	"os"
 	"path/filepath"
 	"testing"
@@ -75,4 +76,32 @@ func f() {
 	write("main.go", `package main; func f() { core.NewButton(b).SetText("One") }`)
 	assert.NoError(t, Translate(c))
 	assert.Equal(t, translate.Draft, read("de")["One"].Status)
+}
+
+// TestTranslateLabels tests that the text that widgets make from
+// names and documentation is collected for core: the settings,
+// their enums, and the functions of buttons.
+func TestTranslateLabels(t *testing.T) {
+	t.Chdir("..")
+	tx := &textCollector{fset: token.NewFileSet(), messages: map[string]*translate.Message{}}
+	exclude := []string{"docs", "filetree", "text/token"}
+	assert.NoError(t, tx.collectLabels(func(path string) bool { return skipText(path, exclude) }))
+	has := func(s string) bool { return tx.messages[s+"\x00"] != nil }
+	for _, s := range []string{
+		"Appearance", "The look of all apps: the color theme, zoom, spacing, and fonts", // the settings
+		"Font size", "Double click interval", "the color theme", // fields
+		"Auto", "Dark", // enums
+		"Settings data",                          // a struct with a button
+		"Save screen zoom", "New folder", "Name", // functions and arguments
+	} {
+		assert.True(t, has(s), s)
+	}
+	assert.Equal(t, []string{"core/settings.go"}, tx.messages["Theme\x00"].Files)
+	for _, s := range []string{
+		"Object fit",            // of the inspector
+		"Add to VCS selected",   // excluded
+		"Store user prefs path", // not used
+	} {
+		assert.False(t, has(s), s)
+	}
 }

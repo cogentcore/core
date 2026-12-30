@@ -14,6 +14,7 @@ import (
 
 	"cogentcore.org/core/base/labels"
 	"cogentcore.org/core/base/reflectx"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/enums"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
@@ -110,7 +111,9 @@ func joinValueTitle(a, b string) string {
 	}
 }
 
-const shiftNewWindow = "[Shift: new window]"
+// shiftNewWindow is the note in the tooltip of a [Value]
+// with a dialog that can open in a new window.
+var shiftNewWindow = translate.Mark("[Shift: new window]")
 
 // valueDialogProperty is the property of a [Value] whose click opens a
 // dialog (see [InitValueButton]): a [List] or [Table] leaves a Shift-click
@@ -173,7 +176,10 @@ func openValueDialog(v Value, mkfun func(d *Body), after ...func()) {
 	wb := v.AsWidget()
 	d := NewBody(wb.ValueTitle)
 	if text := strings.ReplaceAll(wb.Tooltip, shiftNewWindow, ""); text != "" {
-		NewText(d).SetType(TextSupporting).SetText(text)
+		tx := NewText(d).SetType(TextSupporting)
+		tx.Updater(func() {
+			tx.SetText(wb.translateTooltip(text))
+		})
 	}
 	mkfun(d)
 

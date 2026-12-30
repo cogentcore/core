@@ -2,4 +2,4 @@ NamePrefix = "Cogent Core"
 
 [Translate]
 Dir = "core/translations"
-Exclude = ["docs"]
+Exclude = ["docs", "text/token", "base/fileinfo/known.go", "text/printer/pagesizes.go"]

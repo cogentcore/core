@@ -1,9 +1,75 @@
 {
 	"Messages": [
 		{
+			"Source": " is the unit used for the value",
+			"Files": [
+				"units/value.go"
+			]
+		},
+		{
+			"Source": " is the value in terms of the specified unit",
+			"Files": [
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "%s failed",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "%s succeeded",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "(Default: %s)",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "(Double click to mark as not modified)",
+			"Files": [
+				"core/form.go"
+			]
+		},
+		{
+			"Source": "(Double click to reset to default)",
+			"Files": [
+				"core/form.go"
+			]
+		},
+		{
+			"Source": "(click to sort by; shift / ctrl to add to sort)",
+			"Files": [
+				"core/table.go"
+			]
+		},
+		{
 			"Source": "(default)",
 			"Files": [
 				"core/values.go"
+			]
+		},
+		{
+			"Source": "(maximum: %s)",
+			"Files": [
+				"core/spinner.go"
+			]
+		},
+		{
+			"Source": "(minimum: %s)",
+			"Files": [
+				"core/spinner.go"
+			]
+		},
+		{
+			"Source": "(minimum: %s, maximum: %s)",
+			"Files": [
+				"core/spinner.go"
 			]
 		},
 		{
@@ -67,6 +133,12 @@
 			]
 		},
 		{
+			"Source": "Abort",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
 			"Source": "About",
 			"Files": [
 				"core/menu.go"
@@ -76,6 +148,12 @@
 			"Source": "Abstract:",
 			"Files": [
 				"paginate/runners.go"
+			]
+		},
+		{
+			"Source": "Accept",
+			"Files": [
+				"keymap/keymap.go"
 			]
 		},
 		{
@@ -156,6 +234,12 @@
 			]
 		},
 		{
+			"Source": "Add child adds a new child node to this one in the tree,\nprompting the user for the type of node to add\nIf SyncNode is set, operates on Sync Tree",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
 			"Source": "Add chooser",
 			"Files": [
 				"commands/chooser.go"
@@ -192,9 +276,83 @@
 			]
 		},
 		{
+			"Source": "Add to VCS",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "Add to VCS selected adds selected files to version control system",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Added",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Added means file has just been added to VCS but is not yet committed",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
 			"Source": "Additional menu items",
 			"Files": [
 				"core/toolbar.go"
+			]
+		},
+		{
+			"Source": "App",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Appearance",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Appearance settings data",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Archive",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Archive is a collection of files, e.g., zip tar",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Are you sure you want to %s?",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "Args",
+			"Files": [
+				"types/directives.go",
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Argument",
+			"Files": [
+				"commands/chooser.go"
 			]
 		},
 		{
@@ -217,6 +375,49 @@
 			]
 		},
 		{
+			"Source": "Audio",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Audio is an audio file",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Author",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Auto",
+			"Files": [
+				"core/settings.go",
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Auto indent",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Auto indicates to use the theme specified by the operating system",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Auto represents the auto keyword of CSS: no length, whose meaning depends on where it is used, such as an inset or margin that is not set (see styles.Style.Inset). It is 0 dots. See [Units.IsKeyword].",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
 			"Source": "B Rev: ",
 			"Files": [
 				"filetree/vcslog.go"
@@ -236,6 +437,102 @@
 			]
 		},
 		{
+			"Source": "Background",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Background color.\nIn general it is not good to use this because it obscures highlighting.",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Backspace",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace line",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace word",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace word part",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backup",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Backup is a backup file (# ~ etc)",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Big file size",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Bin",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Bin is some other type of binary (object files, libraries, etc)",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Blame VCS selected shows the VCS blame report for this file, reporting for each line\nthe revision and author of the last change",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Bold",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Bold font",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Bottom",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "By",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
 			"Source": "Cancel",
 			"Files": [
 				"core/dialog.go",
@@ -243,6 +540,30 @@
 				"core/tree.go",
 				"core/treetable.go",
 				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Cancel select",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Cat",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Ch",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ch represents width of the &#39;0&#39; glyph in the element&#39;s font. It falls back to a default of 0.5em.",
+			"Files": [
+				"units/units.go"
 			]
 		},
 		{
@@ -276,6 +597,19 @@
 			]
 		},
 		{
+			"Source": "Chooser",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Chooser arg",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
 			"Source": "Choosers",
 			"Files": [
 				"commands/chooser.go",
@@ -305,7 +639,28 @@
 		{
 			"Source": "Close all",
 			"Files": [
-				"core/treetable.go"
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Close all closes the node and all of its sub-nodes",
+			"Files": [
+				"core/tree.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Close alt1",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Close alt2",
+			"Files": [
+				"keymap/keymap.go"
 			]
 		},
 		{
@@ -339,10 +694,48 @@
 			]
 		},
 		{
+			"Source": "Cm",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Cm represents logical centimeters. 1cm is 1/2.54 in.",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
 			"Source": "Code",
 			"Files": [
 				"commands/scriptgui.go",
-				"content/handlers.go"
+				"content/handlers.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Code is a programming language file",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Color",
+			"Files": [
+				"core/settings.go",
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Color is the text color",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Command",
+			"Files": [
+				"commands/chooser.go"
 			]
 		},
 		{
@@ -352,9 +745,70 @@
 			]
 		},
 		{
+			"Source": "Commit",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Commit to VCS",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Commit to VCS selected commits to version control system based on last selected file",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Complete",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Complete wait duration",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Completion",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Conflicted",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Conflicted means file is in conflict -- has not been merged",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
 			"Source": "Content",
 			"Files": [
-				"content/content.go"
+				"content/content.go",
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Content represents the size of the content of the element, whose meaning depends on where it is used: as a Min width, the width of its content without wrapping (as max-content in CSS), and as a Max width, the width that its content needs (its min-content width in CSS), when that is more than its Min (see styles.Style.Min and Max). It is 0 dots. See [Units.IsKeyword].",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Context menu",
+			"Files": [
+				"keymap/keymap.go"
 			]
 		},
 		{
@@ -368,7 +822,12 @@
 			"Files": [
 				"core/app.go",
 				"core/list.go",
+				"core/text.go",
+				"core/textfield.go",
+				"core/tree.go",
 				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
 				"terminal/view.go",
 				"textcore/editor.go"
 			]
@@ -377,6 +836,18 @@
 			"Source": "Copy Revision ID",
 			"Files": [
 				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Copy copies any selected text to the clipboard, and then\nclears the selection, which shows that it was copied",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "Copy copies the selected items to the clipboard.\nThis must be called on the first item in the selected list.",
+			"Files": [
+				"filetree/menu.go"
 			]
 		},
 		{
@@ -418,11 +889,130 @@
 			]
 		},
 		{
+			"Source": "Cursive",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Cursive glyphs generally have either joining strokes or other cursive characteristics beyond those of italic typefaces. The glyphs are partially or completely connected, and the result looks more like handwritten pen or brush writing than printed letter work. Example cursive fonts include Brush Script MT, Brush Script Std, Lucida Calligraphy, Lucida Handwriting, and Apple Chancery.",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Cursor blink time",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Cursor size",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Custom",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Custom is a custom font name that is specified in the [text.Style] CustomFont name.",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
 			"Source": "Cut",
 			"Files": [
 				"core/list.go",
+				"core/textfield.go",
+				"core/tree.go",
 				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
 				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Cut Cuts any selected text and adds it to the clipboard",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "Cut copies the selected files to the clipboard and then deletes them",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "DND trace",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dark",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dark indicates to use a dark theme",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Data",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Data is some kind of data format (csv, json, database, etc)",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Date",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Date format",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Date format is the format of dates of the system, as set in its\nsettings for language and region, which is used by date inputs",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Debug",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Debug settings data",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Default",
+			"Files": [
+				"commands/script.go"
 			]
 		},
 		{
@@ -439,7 +1029,8 @@
 				"core/keyedlist.go",
 				"core/tree.go",
 				"core/treetable.go",
-				"filetree/menu.go"
+				"filetree/menu.go",
+				"keymap/keymap.go"
 			]
 		},
 		{
@@ -455,6 +1046,24 @@
 			]
 		},
 		{
+			"Source": "Delete deletes any selected files",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Delete deletes selected items.\nMust be called from first node in selection.",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Delete from VCS selected removes selected files from version control system",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
 			"Source": "Delete layout",
 			"Files": [
 				"core/splits.go"
@@ -467,15 +1076,63 @@
 			]
 		},
 		{
+			"Source": "Delete moves the file to the trash / recycling bin.\nOn mobile and web, and when testing, it deletes it directly.",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
 			"Source": "Delete row",
 			"Files": [
 				"core/list.go"
 			]
 		},
 		{
+			"Source": "Delete saved window geometries",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Delete saved window geometries deletes the file that saves the position and size of\neach window, by screen, and clear current in-memory cache. You shouldn't generally\nneed to do this, but sometimes it is useful for testing or windows that are\nshowing up in bad places that you can't recover from.",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
 			"Source": "Delete script",
 			"Files": [
 				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Delete word",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Delete word part",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Deleted",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Deleted means file has been deleted from VCS",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Depth color",
+			"Files": [
+				"text/settings.go"
 			]
 		},
 		{
@@ -503,6 +1160,12 @@
 			]
 		},
 		{
+			"Source": "Diff VCS selected shows the diffs between two versions of selected files, given by the\nrevision specifiers -- if empty, defaults to A = current HEAD, B = current WC file.\n-1, -2 etc also work as universal ways of specifying prior revisions.\nDiffs are shown in a DiffEditorDialog.",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
 			"Source": "Diff browser",
 			"Files": [
 				"diffbrowser/browser.go"
@@ -527,15 +1190,106 @@
 			]
 		},
 		{
+			"Source": "Directive",
+			"Files": [
+				"types/directives.go"
+			]
+		},
+		{
+			"Source": "Directives",
+			"Files": [
+				"types/func.go",
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Disable window geometry saver",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Disable window geometry saver disables the saving and loading of window geometry\ndata to allow for easier testing of window manipulation code",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
 			"Source": "Do you want to save your changes (no filename for this buffer yet)?  If so, Cancel and then do Save As",
 			"Files": [
 				"textcore/files.go"
 			]
 		},
 		{
+			"Source": "Doc",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go",
+				"fileinfo/filecat.go",
+				"keymap/keymap.go",
+				"types/field.go",
+				"types/func.go",
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Doc end",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Doc home",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Doc is an editable word processing file including latex, markdown, html, css, etc",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Docs font size",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
 			"Source": "Done selecting",
 			"Files": [
 				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Dot",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dot represents real display pixels. They are generally only used internally.",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dotted underline",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Double click interval",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Down",
+			"Files": [
+				"filetree/menu.go"
 			]
 		},
 		{
@@ -550,6 +1304,30 @@
 			"Files": [
 				"core/filepicker.go",
 				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Dp",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dp represents density-independent pixels. 1dp is 1/160 in. Inches are not necessarily the same as actual physical inches, as they depend on the DPI, so dp values may correspond to different physical sizes on different displays, but they will look correct.",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Drag start distance",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Drag start time",
+			"Files": [
+				"core/settings.go"
 			]
 		},
 		{
@@ -569,8 +1347,34 @@
 			"Files": [
 				"core/filepicker.go",
 				"core/list.go",
+				"core/tree.go",
 				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Duplicate duplicates this node, and inserts the duplicate after this node\n(as a new sibling). If SyncNode is set, operates on Sync Tree.",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Duplicate makes a copy of selected files",
+			"Files": [
 				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Dynamics",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dynamics settings data",
+			"Files": [
+				"core/settings.go"
 			]
 		},
 		{
@@ -614,6 +1418,12 @@
 			]
 		},
 		{
+			"Source": "Edit pulls up a [Form] dialog for the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
 			"Source": "Edit script",
 			"Files": [
 				"commands/gui.go",
@@ -645,9 +1455,95 @@
 			]
 		},
 		{
+			"Source": "Editor",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Editor settings",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Eh",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Eh represents percentage of element height, which is equivalent to CSS % in some contexts",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Em",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Em represents the font size of the element",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Emacs undo",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Email",
+			"Files": [
+				"core/settings.go",
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Embeds",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Emoji",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Emoji fonts are specifically designed to render emoji",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Empty",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "End",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
 			"Source": "End selecting items by tapping (clicking) them",
 			"Files": [
 				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Enter",
+			"Files": [
+				"keymap/keymap.go"
 			]
 		},
 		{
@@ -828,6 +1724,54 @@
 			]
 		},
 		{
+			"Source": "Event trace",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Ew",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ew represents percentage of element width, which is equivalent to CSS % in some contexts",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ex",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ex represents x-height of the element&#39;s font (size of &#39;x&#39; glyph). It falls back to a default of 0.5em.",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Example",
+			"Files": [
+				"fonts/fontinfo.go"
+			]
+		},
+		{
+			"Source": "Exe",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Exe is a binary executable file (scripts go in Code)",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
 			"Source": "Exit fullscreen",
 			"Files": [
 				"core/menu.go"
@@ -840,9 +1784,83 @@
 			]
 		},
 		{
+			"Source": "Extents",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Family",
+			"Files": [
+				"fonts/fontinfo.go"
+			]
+		},
+		{
+			"Source": "Fangsong",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fangsong are a particular style of Chinese characters that are between serif-style Song and cursive-style Kai forms. This style is often used for government documents.",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fantasy",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fantasy fonts are primarily decorative fonts that contain playful representations of characters. Example fantasy fonts include Papyrus, Herculanum, Party LET, Curlz MT, and Harrington.",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fav paths",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
 			"Source": "Favorite",
 			"Files": [
 				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Favorite adds the current path to favorites",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Favorite path item",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Field",
+			"Files": [
+				"types/field.go"
+			]
+		},
+		{
+			"Source": "Fields",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "File",
+			"Files": [
+				"commands/script.go"
 			]
 		},
 		{
@@ -860,7 +1878,14 @@
 		{
 			"Source": "File info",
 			"Files": [
+				"fileinfo/fileinfo.go",
 				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "File is the path of a file or directory, which can be chosen",
+			"Files": [
+				"commands/script.go"
 			]
 		},
 		{
@@ -876,6 +1901,20 @@
 			]
 		},
 		{
+			"Source": "Filename",
+			"Files": [
+				"core/image.go",
+				"core/inspector.go",
+				"core/svg.go",
+				"core/values.go",
+				"filetree/menu.go",
+				"filetree/node.go",
+				"pdfcore/pages.go",
+				"pdfcore/viewer.go",
+				"textcore/editor.go"
+			]
+		},
+		{
 			"Source": "Files can only be moved or copied within the same filesystem",
 			"Files": [
 				"filetree/copypaste.go"
@@ -884,7 +1923,8 @@
 		{
 			"Source": "Find",
 			"Files": [
-				"content/buttons.go"
+				"content/buttons.go",
+				"keymap/keymap.go"
 			]
 		},
 		{
@@ -900,15 +1940,91 @@
 			]
 		},
 		{
+			"Source": "Floats",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Fname",
+			"Files": [
+				"fontbrowser/browser.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
 			"Source": "Focus next",
 			"Files": [
-				"core/menu.go"
+				"core/menu.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Focus prev",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Focus trace",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Folder",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Folder is a folder / directory",
+			"Files": [
+				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Folder: ",
 			"Files": [
 				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Foldername",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "Font",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Font family",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Font is a font file",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Font size",
+			"Files": [
+				"core/settings.go",
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Font size factor applied only to documentation and other\ndense text contexts, not normal interactive elements.\nIt is a percentage of the base Font size setting (higher numbers\nlead to larger text).",
+			"Files": [
+				"core/settings.go"
 			]
 		},
 		{
@@ -930,13 +2046,68 @@
 			]
 		},
 		{
+			"Source": "GID",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Generated",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Generated indicates that the file is generated and should not be edited.\nFor Go files, this regex: `^// Code generated .* DO NOT EDIT\\.$` is used.",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
 			"Source": "Generating PDF...",
 			"Files": [
 				"content/content.go"
 			]
 		},
 		{
+			"Source": "Gid",
+			"Files": [
+				"fontbrowser/browser.go",
+				"user/user.go"
+			]
+		},
+		{
 			"Source": "Glyph Info",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Glyph info",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Go complete trace",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Go type trace",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "H advance",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "H extents",
 			"Files": [
 				"fontbrowser/glyph.go"
 			]
@@ -954,15 +2125,89 @@
 			]
 		},
 		{
+			"Source": "Highlighting",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
 			"Source": "Highlighting styles",
 			"Files": [
 				"core/values.go"
 			]
 		},
 		{
+			"Source": "Hist next",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Hist prev",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
 			"Source": "Home",
 			"Files": [
-				"content/buttons.go"
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home PageLeft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home dir",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "How apps respond to you: the times, distances, and speeds of clicks, scrolling, swipes, drags, and tooltips. Only the settings that differ from their default values are saved.",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "How fast the scroll wheel moves, which is typically pixels per wheel step\nbut units can be arbitrary. It is generally impossible to standardize speed\nand variable across devices, and we don't have access to the system settings,\nso unfortunately you have to set it here.",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "ID",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "ID name",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Ic",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Icon",
+			"Files": [
+				"core/settings.go",
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Icon choice",
+			"Files": [
+				"core/values.go"
 			]
 		},
 		{
@@ -992,7 +2237,26 @@
 		{
 			"Source": "Image",
 			"Files": [
-				"content/handlers.go"
+				"content/handlers.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Image is an image (jpeg, png, svg, etc) *including* PDF",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "In",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "In represents logical inches. 1in is 2.54cm or 96px. This is similar to CSS inches in that it is not necessarily the same as an actual physical inch; it is dependent on the DPI of the display.",
+			"Files": [
+				"units/units.go"
 			]
 		},
 		{
@@ -1015,6 +2279,18 @@
 			]
 		},
 		{
+			"Source": "Inline lengths",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Insert",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
 			"Source": "Insert After",
 			"Files": [
 				"core/tree.go"
@@ -1030,14 +2306,35 @@
 			"Source": "Insert after",
 			"Files": [
 				"core/list.go",
-				"core/treetable.go"
+				"core/tree.go",
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Insert after inserts a new node in the tree\nafter this node, at the same (sibling) level,\nprompting for the type of node to insert.\nIf SyncNode is set, operates on Sync Tree.",
+			"Files": [
+				"core/tree.go"
 			]
 		},
 		{
 			"Source": "Insert before",
 			"Files": [
 				"core/list.go",
+				"core/tree.go",
 				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Insert before inserts a new node in the tree\nbefore this node, at the same (sibling) level,\nprompting for the type of node to insert\nIf SyncNode is set, operates on Sync Tree",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert child",
+			"Files": [
+				"keymap/keymap.go"
 			]
 		},
 		{
@@ -1051,6 +2348,18 @@
 			"Source": "Inspect app",
 			"Files": [
 				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspect app displays [TheApp]",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspect pulls up a new Inspector window on the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Files": [
+				"core/tree.go"
 			]
 		},
 		{
@@ -1072,8 +2381,27 @@
 			]
 		},
 		{
+			"Source": "Instance",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Italic",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Italic font",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
 			"Source": "Jump",
 			"Files": [
+				"keymap/keymap.go",
 				"textcore/editor.go"
 			]
 		},
@@ -1090,15 +2418,137 @@
 			]
 		},
 		{
+			"Source": "Key event trace",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Key map",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Key maps",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Keyboard shortcuts, text editing, your user information, and favorite paths",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Kill",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Kind",
+			"Files": [
+				"commands/script.go",
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Kind sorts the files by their kinds (as Folder, or Code: Go)",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Known",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Language",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Last modified",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Layout auto scroll delay",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout focus name tab time",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout focus name timeout",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout page steps",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout trace",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout trace detail",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
 			"Source": "Learn",
 			"Files": [
 				"core/textfieldspell.go"
 			]
 		},
 		{
+			"Source": "Left",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
 			"Source": "Lexical Items",
 			"Files": [
 				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "Light",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Light indicates to use a light theme",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Line height",
+			"Files": [
+				"printer/settings.go"
 			]
 		},
 		{
@@ -1114,9 +2564,51 @@
 			]
 		},
 		{
+			"Source": "Line numbers",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
 			"Source": "Loading the text of the pages…",
 			"Files": [
 				"content/find.go"
+			]
+		},
+		{
+			"Source": "Log VCS selected shows the VCS log of commits for selected files",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Long hover stop distance",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long hover time",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long press stop distance",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long press time",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Lookup",
+			"Files": [
+				"keymap/keymap.go"
 			]
 		},
 		{
@@ -1144,9 +2636,71 @@
 			]
 		},
 		{
+			"Source": "Manipulable",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Manipulable means that a manipulation box will be created for selected nodes, which can update the Pose parameters dynamically",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Map",
+			"Files": [
+				"core/settings.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Maps item",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Margins",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Margins specify the page margins in the size units",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
 			"Source": "Match case",
 			"Files": [
 				"content/find.go"
+			]
+		},
+		{
+			"Source": "Math",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Math fonts are for displaying mathematical expressions, for example superscript and subscript, brackets that cross several lines, nesting expressions, and double-struck glyphs with distinct meanings",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Menu",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Menu max",
+			"Files": [
+				"core/settings.go"
 			]
 		},
 		{
@@ -1156,27 +2710,169 @@
 			]
 		},
 		{
+			"Source": "Message",
+			"Files": [
+				"filetree/vcs.go",
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Method",
+			"Files": [
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Methods",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Mime",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
 			"Source": "Minimize",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
+			"Source": "Mm",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Mm represents logical millimeters. 1mm is 1/10 cm.",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Mod time",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Mod time sorts the files by the time that they were last modified",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Mode",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Model",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Model is a 3D model",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Modified",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Modified means file is under VCS control, and has been modified in working copy",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Monospace",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Monospace fonts have all glyphs with he same fixed width. Example monospace fonts include Courier, Fira Mono, DejaVu Sans Mono, Menlo, Consolas, Liberation Mono, Monaco, and Lucida Console.",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
 			"Source": "Move down",
 			"Files": [
-				"core/treetable.go"
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Move left",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Move right",
+			"Files": [
+				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Move up",
 			"Files": [
-				"core/treetable.go"
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Multi A",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Multi B",
+			"Files": [
+				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Mute",
 			"Files": [
 				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Name",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go",
+				"core/filepicker.go",
+				"core/settings.go",
+				"core/splits.go",
+				"core/values.go",
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go",
+				"keymap/keymap.go",
+				"types/field.go",
+				"types/func.go",
+				"types/type.go",
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "Name sorts the files by their names",
+			"Files": [
+				"dirsort/dirsort.go"
 			]
 		},
 		{
@@ -1192,7 +2888,50 @@
 			]
 		},
 		{
+			"Source": "New",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New alt1",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New alt2",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New are menu specific functions -- use these as shortcuts for menu buttons allows uniqueness of mapping and easy customization of all key buttons",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
 			"Source": "New file",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New file makes a new file in this directory node",
+			"Files": [
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New files",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "New files makes a new file in selected directory",
 			"Files": [
 				"filetree/menu.go"
 			]
@@ -1200,13 +2939,33 @@
 		{
 			"Source": "New folder",
 			"Files": [
-				"filetree/menu.go"
+				"core/filepicker.go",
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New folder creates a new folder with the given name in the current directory",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "New folder makes a new folder (directory) in this directory node",
+			"Files": [
+				"filetree/node.go"
 			]
 		},
 		{
 			"Source": "New item",
 			"Files": [
 				"core/chooser.go"
+			]
+		},
+		{
+			"Source": "New items data",
+			"Files": [
+				"core/treesync.go"
 			]
 		},
 		{
@@ -1235,6 +2994,12 @@
 			]
 		},
 		{
+			"Source": "Newline",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
 			"Source": "Next",
 			"Files": [
 				"content/buttons.go",
@@ -1242,9 +3007,45 @@
 			]
 		},
 		{
+			"Source": "Next page shows the next page",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Next tab",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Next tab selects the next tab of the tabs that the focus is in, after the last one the first, when no widget in them handles the key, which is bound to a navigation key with Shift: see [OfFallback]",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "No",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
 			"Source": "No document",
 			"Files": [
 				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "No inherit",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "No inherit indicates to not inherit these settings from sub-category or category levels.\nOtherwise everything with a Pass is inherited.",
+			"Files": [
+				"highlighting/style.go"
 			]
 		},
 		{
@@ -1257,13 +3058,32 @@
 			"Source": "None",
 			"Files": [
 				"commands/chooser.go",
-				"core/funcbutton.go"
+				"core/funcbutton.go",
+				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Not found in any page",
 			"Files": [
 				"content/find.go"
+			]
+		},
+		{
+			"Source": "Not selectable",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Not selectable means that selection events are ignored entirely",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Number",
+			"Files": [
+				"core/treesync.go"
 			]
 		},
 		{
@@ -1279,6 +3099,18 @@
 			]
 		},
 		{
+			"Source": "On",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Only close active tab",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
 			"Source": "Only find words exactly as they are typed, with the same uppercase and lowercase letters, and not other forms of them",
 			"Files": [
 				"content/find.go"
@@ -1288,15 +3120,59 @@
 			"Source": "Open",
 			"Files": [
 				"core/filepicker.go",
+				"core/image.go",
+				"core/inspector.go",
 				"core/menu.go",
-				"filetree/menu.go"
+				"core/svg.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"pdfcore/pages.go",
+				"pdfcore/viewer.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Open Opens tree from given filename, in a standard JSON-formatted file",
+			"Files": [
+				"core/inspector.go"
 			]
 		},
 		{
 			"Source": "Open all",
 			"Files": [
+				"core/tree.go",
 				"core/treetable.go",
 				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open all opens all directories under this one",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open all opens the node and all of its sub-nodes",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Open alt1",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Open alt2",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Open file",
+			"Files": [
+				"fontbrowser/browser.go"
 			]
 		},
 		{
@@ -1312,10 +3188,52 @@
 			]
 		},
 		{
+			"Source": "Open hi styles from a JSON-formatted file. You can save and open\nstyles to / from files to share, experiment, transfer, etc.",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
 			"Source": "Open in dialog",
 			"Files": [
 				"core/inlinelist.go",
 				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Open loads the given file into the buffer",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Open opens an XML-formatted SVG file",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Open opens selected files with default app for that file type (os defined).\nruns open on Mac, xdg-open on Linux, and start on Windows",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open opens the PDF file of the given name, at its first page",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "Open opens the PDF file of the given name, showing its first page",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Open sets the image to the image located at the given filename.\nAn animated GIF is an [imagex.Animated], which plays when its play\nwedge is clicked.",
+			"Files": [
+				"core/image.go"
 			]
 		},
 		{
@@ -1343,9 +3261,21 @@
 			]
 		},
 		{
+			"Source": "Option",
+			"Files": [
+				"option/option.go"
+			]
+		},
+		{
 			"Source": "Outdent",
 			"Files": [
 				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Outline",
+			"Files": [
+				"fontbrowser/glyph.go"
 			]
 		},
 		{
@@ -1394,6 +3324,30 @@
 			]
 		},
 		{
+			"Source": "Page down",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Page size",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Page size specifies a standard page size, or Custom",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Page up",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
 			"Source": "Pan",
 			"Files": [
 				"core/svg.go"
@@ -1406,18 +3360,77 @@
 			]
 		},
 		{
+			"Source": "Pass",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
 			"Source": "Paste",
 			"Files": [
 				"core/list.go",
+				"core/textfield.go",
+				"core/tree.go",
 				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
 				"terminal/view.go",
 				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Paste copies the files on the clipboard, from [Node.Copy] or as\nabsolute paths in text, into this directory, or the directory of this file.",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Paste hist",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Paste inserts text from the clipboard at current cursor position; if\ncursor is within a current selection, that selection is replaced",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "Path",
+			"Files": [
+				"core/settings.go",
+				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "Pause",
 			"Files": [
 				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Pc",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pc represents logical picas. 1pc is 1/6 in.",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ph",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ph represents percentage of parent height, which is equivalent to CSS % in some contexts",
+			"Files": [
+				"units/units.go"
 			]
 		},
 		{
@@ -1433,6 +3446,18 @@
 			]
 		},
 		{
+			"Source": "Prev tab",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Prev tab selects the previous tab of the tabs that the focus is in, before the first one the last, as [NextTab]",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
 			"Source": "Previous",
 			"Files": [
 				"content/buttons.go"
@@ -1445,9 +3470,153 @@
 			]
 		},
 		{
+			"Source": "Previous page shows the previous page",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Print a trace of DND event handling",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of Go language completion and lookup process",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of Go language type parsing and inference process",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of all layouts",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of event handling",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of focus changes",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of keyboard events",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of the nodes rendering",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of updates that trigger re-rendering",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of window events",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of window geometry saving / loading functions",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print more detailed info about the underlying layout computations",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print the stack trace leading up to win publish events\nwhich are expensive",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Printer",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
 			"Source": "Profile performance",
 			"Files": [
 				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Profile performance turns profiling on or off, which does both\ntargeted profiling and global CPU and memory profiling",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Pt",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pt represents points. 1pt is 1/72 in.",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pw",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pw represents percentage of parent width, which is equivalent to CSS % in some contexts",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Px",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Px represents logical pixels. 1px is 1/96 in. These are not raw display pixels, for which you should use dots. Dp is a more common unit for general use.",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Q",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Q represents logical quarter-millimeters. 1q is 1/40 cm.",
+			"Files": [
+				"units/units.go"
 			]
 		},
 		{
@@ -1464,9 +3633,57 @@
 			]
 		},
 		{
+			"Source": "R",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
 			"Source": "Recent file paths",
 			"Files": [
 				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Recenter",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Redo",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Refresh",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Rem",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Rem represents the font size of the root element, which is always 16dp",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Remove from externs",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Remove from externs removes file from list of external files",
+			"Files": [
+				"filetree/menu.go"
 			]
 		},
 		{
@@ -1477,9 +3694,33 @@
 			]
 		},
 		{
+			"Source": "Rename renames any selected files",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
 			"Source": "Rename the selected file",
 			"Files": [
 				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Render trace",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Repeat click time",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Replace",
+			"Files": [
+				"keymap/keymap.go"
 			]
 		},
 		{
@@ -1519,9 +3760,69 @@
 			]
 		},
 		{
+			"Source": "Reset settings resets all of the settings to their default values",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Result of %s",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "Returns",
+			"Files": [
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Rev",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Rev A",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rev B",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Revert",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Revert VCS selected removes selected files from version control system",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
 			"Source": "Revert from disk",
 			"Files": [
 				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Revert re-opens text from the current file,\nif the filename is set; returns false if not.\nIt uses an optimized diff-based update to preserve\nexisting formatting, making it very fast if not very different.",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Right",
+			"Files": [
+				"sides/sides.go"
 			]
 		},
 		{
@@ -1551,9 +3852,40 @@
 			]
 		},
 		{
+			"Source": "Rune",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Rune hex",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Rune int",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
 			"Source": "SVG",
 			"Files": [
 				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Sans serif",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Sans serif is a font without serifs, where glyphs have plain stroke endings, without ornamentation. Example sans-serif fonts include Arial, Helvetica, Open Sans, Fira Sans, Lucida Sans, Lucida Sans Unicode, Trebuchet MS, Liberation Sans, and Nimbus Sans L.",
+			"Files": [
+				"rich/style.go"
 			]
 		},
 		{
@@ -1562,14 +3894,85 @@
 				"commands/chooser.go",
 				"commands/macro.go",
 				"commands/scriptgui.go",
+				"core/inspector.go",
+				"keymap/keymap.go",
 				"textcore/diffeditor.go",
+				"textcore/editor.go",
 				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save SVG",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save SVG saves the current SVG to an XML-encoded standard SVG file",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save Saves the tree to current filename, in a standard JSON-formatted file",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Save alt",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Save as",
+			"Files": [
+				"core/inspector.go",
+				"keymap/keymap.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save as saves the current text into given file; does an editDone first to save edits\nand checks for an existing file; if it does exist then prompts to overwrite or not",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save as saves tree to given filename, in a standard JSON-formatted file",
+			"Files": [
+				"core/inspector.go"
 			]
 		},
 		{
 			"Source": "Save as to different file",
 			"Files": [
 				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save file A",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file A saves the current state of file A to given filename",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file B",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file B saves the current state of file B to given filename",
+			"Files": [
+				"textcore/diffeditor.go"
 			]
 		},
 		{
@@ -1591,9 +3994,51 @@
 			]
 		},
 		{
+			"Source": "Save hi styles to a JSON-formatted file. You can save and open\nstyles to / from files to share, experiment, transfer, etc.",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Save image",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save image saves the current rendered SVG image to an image file,\nusing the filename extension to determine the file type",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
 			"Source": "Save layout as",
 			"Files": [
 				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Save layout as saves the current layout of the splits as a named layout\nwith the given name, which the user can then choose, for all of the\nwindows of the app that have splits with the same [Splits.SaveName].",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Save saves the current text into the current filename associated with this buffer.\nDo NOT use this in an OnChange event handler as it emits a Change event! Use\n[Editor.SaveQuiet] instead.",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save screen zoom",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Save screen zoom saves the current zoom factor for the current screen,\nwhich will then be used for this screen instead of overall default.\nUse the Control +/- keyboard shortcut to modify the screen zoom level.",
+			"Files": [
+				"core/settings.go"
 			]
 		},
 		{
@@ -1603,9 +4048,21 @@
 			]
 		},
 		{
+			"Source": "Save unicodes",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
 			"Source": "Save:",
 			"Files": [
 				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Saved paths max",
+			"Files": [
+				"core/settings.go"
 			]
 		},
 		{
@@ -1615,9 +4072,51 @@
 			]
 		},
 		{
+			"Source": "Scene init",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Scene init is a function called on every newly created [Scene].\nThis can be used to set global configuration and styling for all\nwidgets in conjunction with [Scene.WidgetInit].",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Screen settings",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Screens",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Script arg",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
 			"Source": "Scripts",
 			"Files": [
 				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Scroll focus time",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Scroll wheel speed",
+			"Files": [
+				"core/settings.go"
 			]
 		},
 		{
@@ -1625,7 +4124,8 @@
 			"Files": [
 				"core/menu.go",
 				"core/search.go",
-				"core/values.go"
+				"core/values.go",
+				"keymap/keymap.go"
 			]
 		},
 		{
@@ -1699,6 +4199,7 @@
 		{
 			"Source": "Select all",
 			"Files": [
+				"keymap/keymap.go",
 				"terminal/view.go"
 			]
 		},
@@ -1727,9 +4228,33 @@
 			]
 		},
 		{
+			"Source": "Select element toggles the editor between selection mode or not.\nIn selection mode, bounding boxes are rendered around each Widget,\nand clicking on a Widget pulls it up in the inspector.",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Select embedded",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
 			"Source": "Select file",
 			"Files": [
 				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Select font",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select glyph ID",
+			"Files": [
+				"fontbrowser/browser.go"
 			]
 		},
 		{
@@ -1742,6 +4267,24 @@
 			"Source": "Select mesh",
 			"Files": [
 				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select mode",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Select rune",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select rune int",
+			"Files": [
+				"fontbrowser/browser.go"
 			]
 		},
 		{
@@ -1763,9 +4306,52 @@
 			]
 		},
 		{
+			"Source": "Selectable",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Selectable means that nodes can be selected but no visible consequence occurs",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
 			"Source": "Selected Node",
 			"Files": [
 				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Selection box",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Selection box means that a selection bounding box is drawn around selected nodes",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Serif",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Serif is a small line or stroke attached to the end of a larger stroke in a letter. In serif fonts, glyphs have finishing strokes, flared or tapering ends. Examples include Times New Roman, Lucida Bright, Lucida Fax, Palatino, Palatino Linotype, Palladio, and URW Palladio.",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Set",
+			"Files": [
+				"option/option.go"
 			]
 		},
 		{
@@ -1818,6 +4404,37 @@
 			]
 		},
 		{
+			"Source": "Settings base",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Settings data",
+			"Files": [
+				"printer/settings.go",
+				"rich/settings.go"
+			]
+		},
+		{
+			"Source": "Settings opens a window for editing user settings",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Sheet",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Sheet is a spreadsheet file (.xls etc)",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
 			"Source": "Show all",
 			"Files": [
 				"core/filepicker.go"
@@ -1836,6 +4453,12 @@
 			]
 		},
 		{
+			"Source": "Shows file information about selected file(s)",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
 			"Source": "Sign in",
 			"Files": [
 				"auth/buttons.go"
@@ -1845,6 +4468,50 @@
 			"Source": "Sign in with Google",
 			"Files": [
 				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Size",
+			"Files": [
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go",
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Size is the size in given units.\nWill automatically be set if PageSize != Custom.",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Size sorts the files by their sizes",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Slice",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Slide start time",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Snackbar timeout",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Snackbar timeout is the default amount of time until snackbars\ndisappear (snackbars show short updates about app processes\nat the bottom of the screen)",
+			"Files": [
+				"core/settings.go"
 			]
 		},
 		{
@@ -1866,9 +4533,105 @@
 			]
 		},
 		{
+			"Source": "Sort bys",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Sort bys sets the sort order of the selected directories, by the given\nfield of their files, up (ascending) or down, which is their sort order\nin all apps (see [dirsort.Set]).",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Space indent",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Spacing",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Spell check delay",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Spell correct",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Stored",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Stored means file is stored under VCS control, and has not been modified in working copy",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "String",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "String is text, such as a name or a message",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Struct",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Style entry",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Subcommand",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
 			"Source": "Subcommands",
 			"Files": [
 				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Swipe animation time",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Swipe start distance",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Switch",
+			"Files": [
+				"commands/script.go"
 			]
 		},
 		{
@@ -1878,9 +4641,28 @@
 			]
 		},
 		{
+			"Source": "Switch is a switch that is on or off (see [ScriptArg.On]).",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
 			"Source": "System",
 			"Files": [
+				"core/settings.go",
 				"core/translate.go"
+			]
+		},
+		{
+			"Source": "System settings data",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Tab size",
+			"Files": [
+				"text/settings.go"
 			]
 		},
 		{
@@ -1890,9 +4672,82 @@
 			]
 		},
 		{
+			"Source": "Text",
+			"Files": [
+				"core/settings.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Text display check",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Text display check checks that each render of a text editor shows the\ntext of its lines, as they are wrapped, at its scroll position, and\nlogs the state of the editor and the keys typed before when it does\nnot (as for the start of a line not shown after typing at its end)",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Text is some other kind of text file",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Text specifies text settings including the language, and the\nfont families for different styles of fonts",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
 			"Source": "Text, typed",
 			"Files": [
 				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait after a change in a document before checking\nthe spelling of all of it",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a drag (drag and drop) event\n(as opposed to a basic press or slide event)",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a long hover event (e.g., for opening a tooltip)",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a long press event (e.g., for opening a tooltip)",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a slide event\n(as opposed to a basic press event)",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before trying to autoscroll again",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait between each repeat click event,\nwhen the mouse is pressed down.  The first click is 8x this.",
+			"Files": [
+				"core/settings.go"
 			]
 		},
 		{
@@ -1914,6 +4769,18 @@
 			]
 		},
 		{
+			"Source": "The distance of a swipe, as to switch tabs or go back to the previous\npage, or of a pull down to refresh, before the content starts to move\nwith it, in dp (1/160 inch). A higher distance has more resistance.",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The duration over which the current scroll widget retains scroll focus,\nsuch that subsequent scroll events are sent to it",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
 			"Source": "The extension(s) of the files to show; if there are several, separate them with commas",
 			"Files": [
 				"core/filepicker.go"
@@ -1926,15 +4793,69 @@
 			]
 		},
 		{
+			"Source": "The keyboard shortcut map to use",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The keyboard shortcut maps available as options for Key map.\nTo modify the standard default maps, click Set on, and then\nyou can edit the maps -- any changes will be saved. To use\nthe standard maps, including automatic updates from updated\nversions of the software, leave Set off.",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The look of all apps: the color theme, zoom, spacing, and fonts",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum number of pixels that mouse can move and still register a long hover event",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum number of pixels that mouse/finger can move and still register a long press event",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum time interval between button press events to count as a double-click",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The number of pixels that must be moved before initiating a slide/drag\nevent (as opposed to a basic press event)",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
 			"Source": "The opacity of the color",
 			"Files": [
 				"core/colorpicker.go"
 			]
 		},
 		{
+			"Source": "The page size, margins, and fonts for printing and generating PDFs",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
 			"Source": "The script starts with the #! line of the program that runs it, such as #!/bin/bash, #!/usr/bin/env python3, or #!/usr/bin/env goal. Its arguments are prompted for when it runs, and passed to it as $1, $2, and so on.",
 			"Files": [
 				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "The time for the content to move into place after a swipe",
+			"Files": [
+				"core/settings.go"
 			]
 		},
 		{
@@ -1968,9 +4889,27 @@
 			]
 		},
 		{
+			"Source": "Theme",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
 			"Source": "There is no scene to select from: this is only available when editing a node of a scene.",
 			"Files": [
 				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Time format",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Time format is the format of times of the system, as set in its\nsettings for language and region (as a 24-hour clock), which is used\nby time inputs",
+			"Files": [
+				"core/settings.go"
 			]
 		},
 		{
@@ -1987,9 +4926,46 @@
 			]
 		},
 		{
+			"Source": "Tool",
+			"Files": [
+				"types/directives.go"
+			]
+		},
+		{
+			"Source": "Top",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Traces of updates, rendering, layout, and events, for developers",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Transpose",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Transpose word",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
 			"Source": "Try",
 			"Files": [
 				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Type",
+			"Files": [
+				"core/treesync.go",
+				"types/type.go"
 			]
 		},
 		{
@@ -1999,9 +4975,46 @@
 			]
 		},
 		{
+			"Source": "Uid",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "Underline",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
 			"Source": "Undo",
 			"Files": [
+				"keymap/keymap.go",
 				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Units",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Units are the units in which size is specified.\nWill automatically be set if PageSize != Custom.",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Unknown category",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Unknown category is an unknown file category",
+			"Files": [
+				"fileinfo/filecat.go"
 			]
 		},
 		{
@@ -2011,7 +5024,25 @@
 			]
 		},
 		{
+			"Source": "Untracked",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Untracked means file is not under VCS control",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
 			"Source": "Up",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Up moves up one directory in the path",
 			"Files": [
 				"core/filepicker.go"
 			]
@@ -2020,6 +5051,30 @@
 			"Source": "Update",
 			"Files": [
 				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Update trace",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Update updates the list of files and other views for the current path",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Updated",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Updated means file has been updated in the remote but not locally",
+			"Files": [
+				"vcs/files.go"
 			]
 		},
 		{
@@ -2038,6 +5093,61 @@
 			"Source": "Use the language of the system, if there are translations for it",
 			"Files": [
 				"core/translate.go"
+			]
+		},
+		{
+			"Source": "User",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Username",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "VCS",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Value",
+			"Files": [
+				"option/option.go",
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Vector2",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Vh",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vh represents percentage of viewport (Scene) height",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Video",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Video is a video file",
+			"Files": [
+				"fileinfo/filecat.go"
 			]
 		},
 		{
@@ -2091,6 +5201,12 @@
 			]
 		},
 		{
+			"Source": "View pulls up a [Form] dialog for the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
 			"Source": "View standard",
 			"Files": [
 				"core/values.go"
@@ -2109,9 +5225,135 @@
 			]
 		},
 		{
+			"Source": "Vmax",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmax represents percentage of the larger dimension of the viewport (Scene)",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmin",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmin represents percentage of the smaller dimension of the viewport (Scene)",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vw",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vw represents percentage of viewport (Scene) width",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Win close",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Win focus next",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Win snapshot",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
 			"Source": "Window",
 			"Files": [
 				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Window event trace",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Window geometry trace",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Window render trace",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Word left",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part left",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part right",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part right and WordPartLeft move by parts of camelCase and snake_case words, as well as other words",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word right",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word wrap",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "X",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Y",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Yes",
+			"Files": [
+				"highlighting/style.go"
 			]
 		},
 		{
@@ -2121,9 +5363,81 @@
 			]
 		},
 		{
+			"Source": "Zebra stripes",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Zoom",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Zoom in",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Zoom in makes the pages larger",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "Zoom out",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Zoom out makes the pages smaller",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "[Shift: new window]",
+			"Files": [
+				"core/value.go"
+			]
+		},
+		{
 			"Source": "add a new element to the slice",
 			"Files": [
 				"core/list.go"
+			]
+		},
+		{
+			"Source": "automatically indent lines when enter, tab, }, etc pressed",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "bottom/bottom-right value",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "colorize the background according to nesting depth",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "default email address -- e.g., for recording changes in a version control system",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "description of keymap; good idea to include source it was derived from",
+			"Files": [
+				"keymap/keymap.go"
 			]
 		},
 		{
@@ -2136,6 +5450,18 @@
 			"Source": "edit the currently selected object",
 			"Files": [
 				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "favorite paths, shown in FilePickerer and also editable there",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "file mode bits",
+			"Files": [
+				"fileinfo/fileinfo.go"
 			]
 		},
 		{
@@ -2157,9 +5483,39 @@
 			]
 		},
 		{
+			"Source": "full official mime type of the contents",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "full path to file, including name; for file functions",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "functional category of the file, based on mime data etc",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
 			"Source": "glyph id not found!",
 			"Files": [
 				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "icon for file",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "icon for item",
+			"Files": [
+				"core/settings.go"
 			]
 		},
 		{
@@ -2169,9 +5525,39 @@
 			]
 		},
 		{
+			"Source": "known file type",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
 			"Source": "learn",
 			"Files": [
 				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "left/bottom-left value",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "length of inline elements to display for containers in Form widgets",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "makes a new folder in the given selected directory",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "maximum number of saved paths to save in FilePicker",
+			"Files": [
+				"core/settings.go"
 			]
 		},
 		{
@@ -2184,6 +5570,24 @@
 			"Source": "move up to previous diff region",
 			"Files": [
 				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "name of keymap",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "name of the favorite item",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "name of the file, without any path",
+			"Files": [
+				"fileinfo/fileinfo.go"
 			]
 		},
 		{
@@ -2211,6 +5615,30 @@
 			]
 		},
 		{
+			"Source": "number of steps to take in PageUp / Down events in terms of number of items",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "only support closing the currently selected active tab;\nif this is set to true, pressing the close button on other tabs\nwill take you to that tab, from which you can close it",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "overall zoom factor as a percentage of the default zoom",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "overall zoom factor as a percentage of the default zoom.\nUse Control +/- keyboard shortcut to change zoom level anytime.\nScreen-specific zoom factor will be used if present, see 'Screens' field.",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
 			"Source": "pan display",
 			"Files": [
 				"xyzcore/sceneeditor.go"
@@ -2226,6 +5654,12 @@
 			"Source": "reset to default initial display",
 			"Files": [
 				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "right/top-right value",
+			"Files": [
+				"sides/sides.go"
 			]
 		},
 		{
@@ -2253,9 +5687,153 @@
 			]
 		},
 		{
+			"Source": "screen-specific settings, which will override overall defaults if set,\nso different screens can use different zoom levels.\nUse 'Save screen zoom' in the toolbar to save the current zoom for the current\nscreen, and Control +/- keyboard shortcut to change this zoom level anytime.",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
 			"Source": "search matches entire lexically tagged items -- good for finding local variable names like 'i' and not matching everything",
 			"Files": [
 				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "size of a tab, in chars; also determines indent level for space indent",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "size of the file",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "suggest corrections for unknown words while typing",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "text editor settings",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "text highlighting style / theme",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time between keypresses to combine characters into name\nto search for within layout -- starts over after this delay",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time since last focus name event to allow tab to focus\non next element with same name",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time to wait before offering completions",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount that alternating rows are highlighted when showing\ntabular data (set to 0 to disable zebra striping)",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the color theme",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the language of the text of user interfaces, which is that of the\nsystem by default. Text that there is no translation of is in English.",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the limit of file size, above which user will be prompted before\nopening / copying, etc",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the maximum number of items in a menu popup panel;\nscroll bars are enforced beyond that size, or for\ncompletion, this is the max number of items shown",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the overall font size factor applied to all text as a percentage\nof the default font size (higher numbers lead to larger text)",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the overall spacing factor as a percentage of the default amount of spacing\n(higher numbers lead to more space and lower numbers lead to higher density).\nIts default depends on the platform (see [DefaultSpacing]), so that\nit is always saved, as there is no fixed default value to compare with.",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the path of the favorite item",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the primary color used to generate the color scheme",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the size of the mouse cursor, as a percentage of its default size\n(32 dp), which can be larger for accessibility",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "time interval for cursor blinking on and off -- set to 0 to disable blinking",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "time that contents (only) were last modified",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "to edit key sequence click button and type new key combination; to edit function mapped to key sequence choose from menu",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "top/top-left value",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "type of file / directory; shorter, more user-friendly\nversion of mime type, based on category",
+			"Files": [
+				"fileinfo/fileinfo.go"
 			]
 		},
 		{
@@ -2283,9 +5861,51 @@
 			]
 		},
 		{
+			"Source": "use emacs-style undo, where after a non-undo command, all the current undo actions are added to the undo stack, such that a subsequent undo is actually a redo",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "use spaces for indentation, otherwise tabs",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "use the completion system to suggest options while typing",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "user info, which is partially filled-out automatically if empty\nwhen settings are first created",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "version control system status, when enabled",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
 			"Source": "web-update-available",
 			"Files": [
 				"core/init_js.go"
+			]
+		},
+		{
+			"Source": "whether to show line numbers",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "wrap lines at word boundaries; otherwise long lines scroll off the end",
+			"Files": [
+				"text/settings.go"
 			]
 		},
 		{

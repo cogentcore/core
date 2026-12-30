@@ -146,9 +146,9 @@ type Translate struct { //types:add
 	// there is none. Apps import it for its translations to be used.
 	Dir string `default:"translations"`
 
-	// Exclude are the directories, relative to the current one, that the
-	// text to translate is not collected from, besides those named testdata
-	// or examples, and those of other modules.
+	// Exclude are the directories and files, relative to the current directory,
+	// that the text to translate is not collected from, besides directories
+	// named testdata or examples, and those of other modules.
 	Exclude []string
 
 	// Built lists the uses of text that is built from parts in the source

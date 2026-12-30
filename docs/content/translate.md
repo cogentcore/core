@@ -23,6 +23,12 @@ core.MessageSnackbar(b, translate.Plural(n, "%d file deleted", "%d files deleted
 
 This text is translated when it is built, so for a widget that stays on the screen, set it in an [[update|Updater]].
 
+Text that is in a variable before a widget displays it is translated as usual, but `core translate` (see below) does not find it there, so mark it: `msg := translate.Mark("Not found")`.
+
+## Labels of values and functions
+
+The labels and tooltips that widgets make from your code are translated too: the fields of the structs in [[form]]s and [[table]]s, the values of enums, and the functions of [[func button]]s, with their documentation. `core translate` collects them for the types and functions that your app uses in this way.
+
 ## Making translations
 
 Run this in the directory of your app to collect its text and make a file for German:

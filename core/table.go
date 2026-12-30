@@ -17,6 +17,7 @@ import (
 	"cogentcore.org/core/base/labels"
 	"cogentcore.org/core/base/reflectx"
 	"cogentcore.org/core/base/strcase"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/styles"
@@ -381,10 +382,12 @@ func (tb *Table) makeHeader(p *tree.Plan) {
 						} else {
 							htxt = strcase.ToSentence(field.Name)
 						}
-						w.Tooltip = htxt + " (click to sort by; shift / ctrl to add to sort)"
+						w.Tooltip = translate.Mark("(click to sort by; shift / ctrl to add to sort)") + " "
 						doc, ok := types.GetDoc(reflect.Value{}, tb.elementValue, field, htxt)
 						if ok && doc != "" {
-							w.Tooltip += ": " + doc
+							w.Tooltip += doc
+						} else {
+							w.Tooltip += htxt
 						}
 						w.SetIcon(icons.None).SetText(htxt)
 						if tb.HeaderFunc != nil {
