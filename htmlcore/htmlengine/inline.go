@@ -320,6 +320,7 @@ func (c *Context) readInlineRun(parent core.Widget, first, last *xhtml.Node) {
 				str = brSpace.ReplaceAllString(str, "$1")
 			}
 		}
+		starts := c.startsBlock(container)
 		tx := core.NewText(container).SetText(str)
 		tx.HandleTextClick(func(tl *rich.Hyperlink, e events.Event) {
 			c.OpenURL(tl.URL, e)
@@ -327,6 +328,11 @@ func (c *Context) readInlineRun(parent core.Widget, first, last *xhtml.Node) {
 		c.handleWidget(nil, tx)
 		c.blocks[tx].setInherit(c, first.Parent, tx.AsWidget())
 		c.handleInLink(first.Parent, tx) // the element that the run is in
+		if !starts {
+			tx.Styler(func(s *styles.Style) {
+				s.Text.Indent.Zero() // it is not the first line of the block
+			})
+		}
 		if container != parent || c.display(parent) == anonymousInline {
 			c.blocks[tx].display = "inline"
 		} else {
@@ -359,9 +365,13 @@ func (c *Context) readInlineRun(parent core.Widget, first, last *xhtml.Node) {
 		if n.Type == xhtml.ElementNode && !c.isTextElement(n) && c.displayOf(n) != "none" {
 			flush(!start)
 			start = false
+			starts := container != parent && c.startsBlock(container)
 			c.inlineParent = container
 			c.BlockParent = container
 			readOneNode(c, container, n)
+			if starts && container.AsTree().HasChildren() {
+				indentFirstWidget(container, container.AsTree().Child(0).(core.Widget))
+			}
 		} else {
 			buf.WriteString(c.inlineMarkup(n, pre))
 		}
@@ -374,6 +384,39 @@ func (c *Context) readInlineRun(parent core.Widget, first, last *xhtml.Node) {
 	}
 	flush(false)
 	c.inlineParent = nil
+}
+
+// startsBlock returns whether the next child of the given widget starts the
+// first line of the block that it is in, which has its text-indent: there is
+// nothing before it, in it or in the inline widgets that it is in.
+func (c *Context) startsBlock(w core.Widget) bool {
+	if w.AsTree().HasChildren() {
+		return false
+	}
+	for c.display(w) == anonymousInline || c.display(w) == "inline" {
+		p := w.AsTree().Parent
+		if p == nil {
+			break
+		}
+		if p.AsTree().Child(0) != w.AsTree().This {
+			return false
+		}
+		w = p.(core.Widget)
+	}
+	return true
+}
+
+// indentFirstWidget gives the given widget, which starts the first line of
+// a block in the given row of inline widgets, the text-indent of the block,
+// as a margin.
+func indentFirstWidget(row, w core.Widget) {
+	w.AsWidget().FinalStyler(func(s *styles.Style) {
+		rs := &row.AsWidget().Styles
+		indent, margin := rs.Text.Indent, s.Margin.Left
+		if ind := indent.ToDots(&rs.UnitContext); ind > 0 {
+			s.Margin.Left = units.Dot(ind + margin.ToDots(&s.UnitContext))
+		}
+	})
 }
 
 // isPre returns whether the white space of the content of the given

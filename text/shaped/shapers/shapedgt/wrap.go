@@ -192,7 +192,7 @@ func (sh *Shaper) wrapParagraph(cfg shaping.WrapConfig, maxSize int, ind lineInd
 		if done {
 			return lines, line.Truncated
 		}
-		first = line.NextLine > 0 && line.NextLine <= len(txt) && isLineBreak(txt[line.NextLine-1])
+		first = !ind.single && line.NextLine > 0 && line.NextLine <= len(txt) && isLineBreak(txt[line.NextLine-1])
 	}
 }
 
@@ -201,19 +201,28 @@ func (sh *Shaper) wrapParagraph(cfg shaping.WrapConfig, maxSize int, ind lineInd
 // [text.Style.Indent]), and that of its other lines ([text.Style.Hanging]).
 type lineIndents struct {
 	first, rest int
+
+	// single is whether line break characters do not end a paragraph
+	// (see [text.Style.SingleParagraph]).
+	single bool
 }
 
 // newLineIndents returns the indents for the given style and maximum line
-// size, of which they are at most half, so that there is room for the text.
+// size. One that leaves no room for the text is half of that size (but not
+// one that leaves a little, as the box of a short text is as wide as both).
 // Negative indents, and those of vertical text, are not supported: they are 0.
 func newLineIndents(tsty *text.Style, maxSize int) lineIndents {
 	if (tsty.Indent.Dots <= 0 && tsty.Hanging.Dots <= 0) || tsty.Direction.IsVertical() {
 		return lineIndents{}
 	}
 	indent := func(dots float32) int {
-		return int(math32.Clamp(dots, 0, float32(max(maxSize, 0)/2)))
+		ind := max(int(dots), 0)
+		if ind >= maxSize {
+			ind = max(maxSize, 0) / 2
+		}
+		return ind
 	}
-	return lineIndents{first: indent(tsty.Indent.Dots), rest: indent(tsty.Hanging.Dots)}
+	return lineIndents{first: indent(tsty.Indent.Dots), rest: indent(tsty.Hanging.Dots), single: tsty.SingleParagraph}
 }
 
 // line returns the indent of a line, which can be the first one of a paragraph.
@@ -467,7 +476,7 @@ func (sh *Shaper) LinesBounds(lines []shaping.Line, truncated int, tx rich.Text,
 		var ind float32
 		if indents != (lineIndents{}) {
 			st := ln.SourceRange.Start
-			ind = float32(indents.line(li == 0 || (st > 0 && isLineBreak(tx.At(st-1)))))
+			ind = float32(indents.line(li == 0 || (!indents.single && st > 0 && isLineBreak(tx.At(st-1)))))
 			lineInds = append(lineInds, ind)
 		}
 		if tsty.WhiteSpace.HasWordWrap() && size.X > 0 && ln.Bounds.Size().X > size.X-ind {

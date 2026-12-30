@@ -345,3 +345,47 @@ func TestLineStrut(t *testing.T) {
 		}
 	}
 }
+
+// TestSingleParagraph checks that a line break only starts a new paragraph,
+// with its indent, without [text.Style.SingleParagraph], including when the
+// same text was already wrapped (and cached) the other way.
+func TestSingleParagraph(t *testing.T) {
+	sh := NewShaper().(*Shaper)
+	defSty := rich.NewStyle()
+	tx := rich.NewText(defSty, []rune("alpha\nbravo"))
+	for _, single := range []bool{false, true, false} {
+		tsty := testStyle()
+		tsty.Indent.Dots = 24
+		tsty.Hanging.Dots = 12
+		tsty.SingleParagraph = single
+		second := tsty.Indent.Dots
+		if single {
+			second = tsty.Hanging.Dots
+		}
+		lns := sh.WrapLines(tx, defSty, tsty, math32.Vec2(200, 400))
+		if len(lns.Lines) != 2 || lns.Lines[0].Offset.X != 24 || lns.Lines[1].Offset.X != second {
+			t.Errorf("single %v: wrong lines or offsets: %v", single, lns.Lines)
+		}
+	}
+}
+
+// TestIndentWidth checks that a short text in a box that is only as wide as
+// it is with its indent has all of the indent, and that an indent that is
+// wider than the box leaves room for the text.
+func TestIndentWidth(t *testing.T) {
+	sh := NewShaper().(*Shaper)
+	defSty := rich.NewStyle()
+	tx := rich.NewText(defSty, []rune("One"))
+	tsty := testStyle()
+	tsty.Indent.Dots = 60
+	wide := sh.WrapLines(tx, defSty, tsty, math32.Vec2(500, 400))
+	width := math32.Ceil(wide.Bounds.Size().X)
+	fit := sh.WrapLines(tx, defSty, tsty, math32.Vec2(width, 400))
+	if len(fit.Lines) != 1 || fit.Lines[0].Offset.X != 60 {
+		t.Errorf("width %v: got %d lines, with an offset of %v, want 1, 60", width, len(fit.Lines), fit.Lines[0].Offset.X)
+	}
+	narrow := sh.WrapLines(tx, defSty, tsty, math32.Vec2(50, 400))
+	if narrow.Lines[0].Offset.X != 25 {
+		t.Errorf("narrow: got an offset of %v, want 25", narrow.Lines[0].Offset.X)
+	}
+}

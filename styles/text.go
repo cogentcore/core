@@ -70,6 +70,12 @@ type Text struct { //types:add
 	// in a paragraph (inherited).
 	Hanging units.Value
 
+	// SingleParagraph (not inherited) is whether all of the text is one
+	// paragraph for Indent and Hanging, so that only its first line has the
+	// Indent, as for an element in HTML. Otherwise, each line break in the
+	// text starts a new paragraph.
+	SingleParagraph bool
+
 	// TabSize specifies the tab size, in number of characters (inherited).
 	TabSize int
 
@@ -129,6 +135,7 @@ func (ts *Text) SetText(tsty *text.Style) {
 	tsty.Direction = ts.Direction
 	tsty.Indent = ts.Indent
 	tsty.Hanging = ts.Hanging
+	tsty.SingleParagraph = ts.SingleParagraph
 	tsty.TabSize = ts.TabSize
 	tsty.SelectColor = ts.SelectColor
 	tsty.HighlightColor = ts.HighlightColor
@@ -146,6 +153,7 @@ func (ts *Text) SetFromText(tsty *text.Style) {
 	ts.Direction = tsty.Direction
 	ts.Indent = tsty.Indent
 	ts.Hanging = tsty.Hanging
+	ts.SingleParagraph = tsty.SingleParagraph
 	ts.TabSize = tsty.TabSize
 	ts.SelectColor = tsty.SelectColor
 	ts.HighlightColor = tsty.HighlightColor
