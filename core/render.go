@@ -498,6 +498,7 @@ func (sc *Scene) doUpdate() bool {
 		return false
 	}
 
+	sc.Events.releaseDeleted()
 	sc.deferredAgain = 0               // (rendered)
 	if sc.showIter == sceneShowIters { // end of first pass
 		sc.showIter++ // just go 1 past the iters cutoff

@@ -224,6 +224,10 @@ func (l *sceneLayer) resize(sc *Scene) {
 func (sc *Scene) renderWhole() {
 	l := &sc.layer
 	l.first = nil
+	if st := sc.Painter.State; st != nil {
+		st.StartBackgrounds()
+		defer st.ReleaseBackgrounds()
+	}
 	if !layersEnabled || sc.Painter.State == nil || sc.SceneGeom.Size == (image.Point{}) {
 		l.active = false
 		sc.RenderWidget()
@@ -237,7 +241,9 @@ func (sc *Scene) renderWhole() {
 	}
 	l.mode = layerFull
 	l.needsRender = false
+	l.state.StartBackgrounds()
 	sc.RenderWidget()
+	l.state.ReleaseBackgrounds()
 	l.active = l.started
 	l.finish(sc)
 }

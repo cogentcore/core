@@ -11,6 +11,7 @@ import (
 	"image/color"
 	"log"
 	"log/slog"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -333,6 +334,39 @@ func (em *Events) scrollUnfocused(kf keymap.Functions) bool {
 		return tree.Continue
 	})
 	return done
+}
+
+// releaseDeleted releases the widgets that events were for that have since
+// been deleted, as the last one that was clicked, which would otherwise
+// keep everything that their event handlers use in memory, as all of the
+// previous page of a web browser. It is called when the scene updates, not
+// when they are deleted, which their own event handlers can do.
+func (em *Events) releaseDeleted() {
+	for _, w := range []*Widget{
+		&em.lastClickWidget, &em.lastDoubleClickWidget, &em.longHoverWidget, &em.longPressWidget,
+		&em.press, &em.drag, &em.dragPress, &em.slide, &em.slidePress, &em.scroll, &em.repeatClick,
+		&em.focus, &em.attended, &em.startFocus, &em.revealFocus, &em.prevFocus, &em.scene.selectedWidget,
+	} {
+		if *w != nil && tree.IsNil(*w) {
+			*w = nil
+		}
+	}
+	deleted := func(w Widget) bool { return tree.IsNil(w) }
+	em.mouseInBBox = slices.DeleteFunc(em.mouseInBBox, deleted)
+	em.hovers = slices.DeleteFunc(em.hovers, deleted)
+	em.dragHovers = slices.DeleteFunc(em.dragHovers, deleted)
+	maps.DeleteFunc(em.shortcuts, func(_ key.Chord, bt *Button) bool { return bt.This == nil })
+
+	// the scene also has some of its own
+	sc := em.scene
+	if l := &sc.layer; l.first != nil && l.first.This == nil {
+		l.first = nil
+	}
+	sc.directRenders = slices.DeleteFunc(sc.directRenders, deleted)
+	sc.selectedText = slices.DeleteFunc(sc.selectedText, func(tx *Text) bool { return tx.This == nil })
+	if len(sc.selectedText) == 0 {
+		sc.selectedText = nil
+	}
 }
 
 // capturesMouse returns whether the mouse events of the scene go to it

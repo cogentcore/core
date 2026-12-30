@@ -300,7 +300,8 @@ func (wb *WidgetBase) sizeUpParts() {
 
 func (fr *Frame) SizeUp() {
 	if !fr.HasChildren() {
-		fr.SizeUpWidget() // behave like a widget
+		fr.layout.Items = nil // (to not keep deleted widgets, see gatherItems)
+		fr.SizeUpWidget()     // behave like a widget
 		return
 	}
 	layout.SizeFromStyle(&fr.Styles, &fr.Geom)

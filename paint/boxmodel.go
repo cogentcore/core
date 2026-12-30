@@ -7,6 +7,7 @@ package paint
 import (
 	"image"
 	"image/draw"
+	"maps"
 	"reflect"
 
 	"cogentcore.org/core/colors"
@@ -264,6 +265,25 @@ type placedBackground struct {
 
 	// placed is the resized image at its position in the box.
 	placed image.Image
+
+	// used is whether it was placed since [State.StartBackgrounds].
+	used bool
+}
+
+// StartBackgrounds starts a rendering of all of the elements, after which
+// [State.ReleaseBackgrounds] releases the background images that were not
+// used in it.
+func (rs *State) StartBackgrounds() {
+	for _, pb := range rs.backgrounds {
+		pb.used = false
+	}
+}
+
+// ReleaseBackgrounds releases the background images that were not used
+// since [State.StartBackgrounds], as those of elements that were deleted,
+// which are as large as the elements, and would otherwise stay in memory.
+func (rs *State) ReleaseBackgrounds() {
+	maps.DeleteFunc(rs.backgrounds, func(_ image.Image, pb *placedBackground) bool { return !pb.used })
 }
 
 // isImageBackground returns whether the given background is an image to
@@ -314,6 +334,7 @@ func (pc *Painter) placeBackground(st *styles.Style, pabg image.Image, pos, size
 	op.ToDots(&st.UnitContext)
 	at := pc.Cumulative().MulPoint(pos.Add(op.Dots())).ToPoint()
 	pb.placed = offsetImage(pb.resized, at)
+	pb.used = true
 	return pb.placed
 }
 
@@ -360,7 +381,7 @@ func (pc *Painter) placeGradient(st *styles.Style, g gradient.Gradient, pabg ima
 	if pc.backgrounds == nil || len(pc.backgrounds) > 64 {
 		pc.backgrounds = map[image.Image]*placedBackground{}
 	}
-	pc.backgrounds[g] = &placedBackground{placed: placed}
+	pc.backgrounds[g] = &placedBackground{placed: placed, used: true}
 	return placed
 }
 
