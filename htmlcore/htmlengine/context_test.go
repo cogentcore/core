@@ -21,8 +21,8 @@ import (
 
 	"image/color"
 
-	"cogentcore.org/core/colors"
 	"cogentcore.org/core/base/fileinfo/mimedata"
+	"cogentcore.org/core/colors"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/htmlcore/css"
@@ -386,6 +386,13 @@ func TestMediaReducedMotion(t *testing.T) {
 	assert.True(t, c.mediaMatches("(prefers-reduced-motion: reduce)"))
 	assert.True(t, c.mediaMatches("(prefers-reduced-motion)"))
 	assert.False(t, c.mediaMatches("(prefers-reduced-motion: no-preference)"))
+	assert.False(t, c.MediaMatches("(prefers-reduced-motion: no-preference)"))
+	c.ScriptMotion = true // (only for scripts)
+	assert.True(t, c.MediaMatches("(prefers-reduced-motion: no-preference)"))
+	assert.False(t, c.MediaMatches("(prefers-reduced-motion: reduce)"))
+	assert.False(t, c.MediaMatches("(prefers-reduced-motion)"))
+	assert.True(t, c.mediaMatches("(prefers-reduced-motion: reduce)"))
+	assert.False(t, c.MediaChanged(500))
 	widgetsByID(t, `<style>@media (prefers-reduced-motion: no-preference) { .heading > * { opacity: 0 } }</style>`+
 		`<div class="heading"><h2 id="h">GitHub Platform</h2></div>`,
 		func(ws map[string]*core.WidgetBase, dp float32) {

@@ -55,6 +55,10 @@ type VideoBox struct {
 	canvas bool
 	under  image.Image
 
+	// underLayer is whether the GPU draws the frame of a canvas under the
+	// layer of its scene (see [core.WidgetBase.StartsLayer]).
+	underLayer bool
+
 	// directScene is the scene that the box is a direct render of, if
 	// any, which is that of the box (see [VideoBox.syncDirect]).
 	directScene *core.Scene
@@ -157,7 +161,7 @@ func (vb *VideoBox) RenderSource(op draw.Op) composer.Source {
 		return nil
 	}
 	rd, ok := vb.Scene.Renderer.(*rasterx.Renderer)
-	if !ok || (vb.canvas && vb.under == nil) {
+	if !ok || (vb.canvas && vb.under == nil && !vb.underLayer) {
 		return nil
 	}
 	visible := vb.Geom.ContentBBox
@@ -167,7 +171,9 @@ func (vb *VideoBox) RenderSource(op draw.Op) composer.Source {
 	off := vb.Scene.SceneGeom.Pos
 	fs := &frameSource{box: visible.Add(off), frame: frame, unchanged: unchanged,
 		scene: rd.Image(), sceneBox: visible, scenePos: visible.Min.Add(off), under: vb.under}
-	if fs.under == nil {
+	if vb.underLayer {
+		fs.scene = nil // (what is over it is in the layer, and what is under it is seen)
+	} else if fs.under == nil {
 		fs.under = colors.Uniform(color.Black)
 	}
 
@@ -223,12 +229,15 @@ func (fs *frameSource) Draw(c composer.Composer) {
 	if !ok {
 		return
 	}
-	cd.Drawer.Copy(fs.box.Min, fs.under, fs.box, draw.Src, composer.Unchanged)
+	if fs.under != nil {
+		cd.Drawer.Copy(fs.box.Min, fs.under, fs.box, draw.Src, composer.Unchanged)
+	}
 	if !fs.destBBox.Empty() {
 		cd.Drawer.Scale(fs.destBBox, fs.frame, fs.srcBBox, 0, draw.Over, fs.unchanged)
 	}
-	// (the image of the scene is already on the GPU, drawn before)
-	cd.Drawer.Copy(fs.scenePos, fs.scene, fs.sceneBox, draw.Over, composer.Unchanged)
+	if fs.scene != nil { // (it is already on the GPU, drawn before)
+		cd.Drawer.Copy(fs.scenePos, fs.scene, fs.sceneBox, draw.Over, composer.Unchanged)
+	}
 }
 
 func (vb *VideoBox) Init() {

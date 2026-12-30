@@ -16,12 +16,16 @@ import (
 	"cogentcore.org/core/styles/units"
 )
 
-// Gradient is a linear or radial gradient of CSS, as in a background-image,
+// Gradient is a linear, radial or conic gradient of CSS, as in a background-image,
 // which has no size of its own: it is placed in a box of any size.
 type Gradient struct {
 
 	// Radial is whether it is a radial-gradient.
 	Radial bool
+
+	// Conic is whether it is a conic-gradient, whose stops are in turns
+	// around its center, from its Angle.
+	Conic bool
 
 	// Repeating is whether its stops repeat.
 	Repeating bool
@@ -43,7 +47,7 @@ type Gradient struct {
 	// Size is the size of a radial gradient of no extent.
 	Size [2]GradientLength
 
-	// Center is the center of a radial gradient.
+	// Center is the center of a radial or conic gradient.
 	Center [2]GradientLength
 
 	// Stops are the color stops.
@@ -74,7 +78,7 @@ type GradientStop struct {
 	HasPos bool
 }
 
-// ParseGradient returns the given linear-gradient or radial-gradient (or the
+// ParseGradient returns the given linear-, radial- or conic-gradient (or the
 // repeating one), with its lengths by the given environment, or nil if it is
 // not one that is supported.
 func ParseGradient(env *LengthEnv, v string) *Gradient {
@@ -92,6 +96,8 @@ func ParseGradient(env *LengthEnv, v string) *Gradient {
 	case "linear-gradient":
 	case "radial-gradient":
 		g.Radial = true
+	case "conic-gradient":
+		g.Conic, g.Angle = true, 0
 	default:
 		return nil
 	}
@@ -150,6 +156,9 @@ func (g *Gradient) shape(env *LengthEnv, fs []string) bool {
 	if g.Radial {
 		return g.radialShape(env, fs)
 	}
+	if g.Conic {
+		return g.conicShape(env, fs)
+	}
 	if fs[0] == "to" {
 		for _, f := range fs[1:] {
 			switch f {
@@ -172,17 +181,53 @@ func (g *Gradient) shape(env *LengthEnv, fs []string) bool {
 	if len(fs) != 1 {
 		return false
 	}
+	a, ok := gradientAngle(fs[0])
+	if ok {
+		g.Angle = a
+	}
+	return ok
+}
+
+// gradientAngle returns the given angle in radians.
+func gradientAngle(v string) (float32, bool) {
 	for _, u := range []struct {
 		suffix string
 		scale  float64
 	}{{"grad", math.Pi / 200}, {"deg", math.Pi / 180}, {"rad", 1}, {"turn", 2 * math.Pi}} {
-		if n, ok := strings.CutSuffix(fs[0], u.suffix); ok {
+		if n, ok := strings.CutSuffix(v, u.suffix); ok {
 			a, err := strconv.ParseFloat(n, 64)
-			g.Angle = float32(a * u.scale)
-			return err == nil
+			return float32(a * u.scale), err == nil
 		}
 	}
-	return false
+	return 0, false
+}
+
+// conicShape is [Gradient.shape] for a conic gradient, as
+// "from 45deg at 50% 50%".
+func (g *Gradient) conicShape(env *LengthEnv, fs []string) bool {
+	found := false
+	if len(fs) >= 2 && fs[0] == "from" {
+		a, ok := gradientAngle(fs[1])
+		if !ok && fs[1] != "0" {
+			return false
+		}
+		g.Angle, found, fs = a, true, fs[2:]
+	}
+	if len(fs) >= 2 && fs[0] == "at" {
+		g.center(env, fs[1:])
+		found = true
+	}
+	return found
+}
+
+// stopPos returns the given position of a color stop.
+func (g *Gradient) stopPos(env *LengthEnv, v string) (GradientLength, bool) {
+	if g.Conic {
+		if a, ok := gradientAngle(v); ok {
+			return GradientLength{a / (2 * math.Pi), true}, true
+		}
+	}
+	return gradientLength(env, v)
 }
 
 // radialShape is [Gradient.shape] for a radial gradient, as
@@ -234,7 +279,7 @@ func (g *Gradient) center(env *LengthEnv, fs []string) {
 // positions, and returns whether it is one. A position without a color
 // (a hint) is ignored.
 func (g *Gradient) stop(env *LengthEnv, fs []string) bool {
-	if _, ok := gradientLength(env, fs[0]); ok {
+	if _, ok := g.stopPos(env, fs[0]); ok {
 		return len(fs) == 1
 	}
 	u, ok := ParseColor(fs[0]).(*image.Uniform)
@@ -246,7 +291,7 @@ func (g *Gradient) stop(env *LengthEnv, fs []string) bool {
 		g.Stops = append(g.Stops, st)
 	}
 	for _, f := range fs[1:] {
-		if st.Pos, st.HasPos = gradientLength(env, f); !st.HasPos {
+		if st.Pos, st.HasPos = g.stopPos(env, f); !st.HasPos {
 			return false
 		}
 		g.Stops = append(g.Stops, st)
@@ -272,7 +317,9 @@ func gradientLength(env *LengthEnv, v string) (GradientLength, bool) {
 
 // PlacedGradient is a [Gradient] in a box, with the colors of its pixels.
 type PlacedGradient struct {
-	radial, repeating bool
+	radial, conic, repeating bool
+
+	angle float32 // where a conic gradient starts
 
 	// dir is the direction of a linear gradient, scaled so that its product
 	// with a position from center is the position along the gradient, or the
@@ -290,9 +337,12 @@ type placedStop struct {
 // Place places the gradient in a box of the given size, in pixels, with the
 // given dots per px.
 func (g *Gradient) Place(size math32.Vector2, dp float32) *PlacedGradient {
-	pg := &PlacedGradient{radial: g.Radial, repeating: g.Repeating}
-	var length float32 // that the positions of the stops are of, in pixels
-	if g.Radial {
+	pg := &PlacedGradient{radial: g.Radial, conic: g.Conic, repeating: g.Repeating, angle: g.Angle}
+	length := float32(1) // that the positions of the stops are of, in pixels
+	if g.Conic {
+		pg.center = math32.Vec2(g.Center[0].dots(size.X, dp), g.Center[1].dots(size.Y, dp))
+		pg.dir = math32.Vec2(1, 1)
+	} else if g.Radial {
 		c := math32.Vec2(g.Center[0].dots(size.X, dp), g.Center[1].dots(size.Y, dp))
 		r := g.radii(c, size, dp)
 		pg.center, length = c, r.X
@@ -387,6 +437,9 @@ func (pg *PlacedGradient) At(x, y float32) color.RGBA {
 	t := dx + dy
 	if pg.radial {
 		t = math32.Sqrt(dx*dx + dy*dy)
+	} else if pg.conic {
+		t = (math32.Atan2(dx, -dy) - pg.angle) / (2 * math.Pi)
+		t -= math32.Floor(t)
 	}
 	first, last := &pg.stops[0], &pg.stops[len(pg.stops)-1]
 	if span := last.pos - first.pos; pg.repeating && span > 0 {

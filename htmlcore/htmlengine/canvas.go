@@ -33,7 +33,8 @@ const (
 // CanvasBox is the box of a canvas element, which shows an image of what
 // is drawn on it, stretched to the box. On desktop platforms, when the box
 // is on a single color, the GPU scales and draws the image, as the frames
-// of a [VideoBox]. Otherwise (as for a canvas over an image) it is drawn in
+// of a [VideoBox], and also when it is fixed under the rest of the page
+// (see [core.WidgetBase.StartsLayer]). Otherwise (as for a canvas over an image) it is drawn in
 // the scene, for what is under and over it to be seen.
 type CanvasBox struct {
 	VideoBox

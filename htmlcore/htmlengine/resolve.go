@@ -139,13 +139,13 @@ func (r *resolver) blockState() {
 	bs.display = st.display
 	bs.alignItems = st.alignItems
 	bs.borderCollapse = st.borderCollapse
-	bs.legacyCenter = st.legacyCenter
-	if st.legacyCenter {
-		s.Align.Items = styles.Center
-		s.Align.Content = styles.Center
+	bs.legacyAlign = st.legacyAlign
+	if st.legacyAlign != styles.Auto {
+		s.Align.Items = st.legacyAlign
+		s.Align.Content = st.legacyAlign
 	}
-	if pbs != nil && pbs.legacyCenter && (st.display == "table" || st.display == "inline-table") {
-		s.Text.Align = text.Start // tables do not inherit the legacy center
+	if pbs != nil && pbs.legacyAlign != styles.Auto && (st.display == "table" || st.display == "inline-table") {
+		s.Text.Align = text.Start // tables do not inherit the legacy alignment
 	}
 	if st.hasBg {
 		s.Background = st.background
@@ -191,6 +191,9 @@ func (r *resolver) layoutDisplay() {
 		s.Display = styles.Flex
 	case "grid", "inline-grid":
 		s.Display = styles.Grid
+		if node != nil && s.PackRows && strings.Contains(r.c.gridRowsDecl(node), "fr") {
+			s.PackRows = false // (its fr rows take the extra height)
+		}
 		if node != nil && s.Columns <= 1 && strings.Contains(r.c.declaration(node, "grid-auto-flow"), "column") &&
 			r.c.declaration(node, "grid-template-rows") == "" {
 			// the items are in a row of columns (one row without row
@@ -695,7 +698,19 @@ func (r *resolver) flexBasisGrowth() {
 		return
 	}
 	switch st.flexBasis {
-	case "", "auto", "content":
+	case "", "auto":
+		// the width is the basis, which the item grows from (as the search
+		// field of craigslist.org, of width: 1em and flex-grow: 1, which was
+		// 1em wide); one of a percentage grows up to it already
+		if st.width != nil && st.width.Unit != units.UnitPw && st.hasGrow && st.flexGrow > 0 {
+			s.Grow.X = st.flexGrow
+			s.Max.X = units.Value{}
+			if st.maxWidth != nil {
+				s.Max.X = *st.maxWidth
+			}
+		}
+		return
+	case "content":
 		return
 	}
 	if st.width == nil {

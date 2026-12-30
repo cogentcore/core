@@ -37,7 +37,9 @@ func HTMLToRich(str []byte, sty *rich.Style, cssProps map[string]any) (rich.Text
 	if sz == 0 {
 		return nil, nil
 	}
-	spcstr := bytes.Join(bytes.Fields(str), []byte(" "))
+	// (not no-break spaces, which are kept, as in HTML)
+	isSpace := func(r rune) bool { return r == ' ' || r == '\t' || r == '\n' || r == '\r' || r == '\f' || r == '\v' }
+	spcstr := bytes.Join(bytes.FieldsFunc(str, isSpace), []byte(" "))
 
 	// Plain text without markup is one span of the text, as the decoder gives.
 	if isPlainText(spcstr) {

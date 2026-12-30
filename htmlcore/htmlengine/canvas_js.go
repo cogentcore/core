@@ -27,3 +27,11 @@ func (cb *CanvasBox) SetFrame(frame *image.RGBA) {
 		cb.Image.SetImage(frame)
 	}
 }
+
+// NeedsFrame specifies that the frame set by [CanvasBox.SetFrame] needs to
+// be shown.
+func (cb *CanvasBox) NeedsFrame() {
+	if cb.Image != nil {
+		cb.Image.NeedsRender()
+	}
+}

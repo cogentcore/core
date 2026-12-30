@@ -1753,3 +1753,104 @@ func TestDisabledStyleLink(t *testing.T) {
 		assert.Equal(t, applies, ctx.styleLinkApplies(n), attrs)
 	}
 }
+
+// TestGridAlignContentEnd tests that the rows of a grid with an
+// align-content other than stretch are as high as their items, and are
+// placed in its extra height, while the items of a row are still as high as
+// it (as the hint at the end of the first screen of kaioreilly.com, which
+// was as high as the rest of it, taking the clicks on the canvas).
+func TestGridAlignContentEnd(t *testing.T) {
+	for _, tt := range []struct {
+		content     string
+		top, height float32
+	}{{"end", 200, 50}, {"center", 100, 50}, {"start", 0, 50}, {"stretch", 0, 150}} {
+		widgetsByID(t, `<style>*{margin:0;padding:0}#g{display:grid;grid-template-columns:1fr 1fr;height:300px;align-content:`+tt.content+`}</style>
+<div id="g"><div id="a" style="min-height:50px"></div><div id="b" style="min-height:20px"></div><div id="c" style="min-height:50px"></div><div></div></div>`,
+			func(ws map[string]*core.WidgetBase, dp float32) {
+				g, a, b := ws["g"], ws["a"], ws["b"]
+				assert.InDelta(t, tt.top*dp, a.Geom.Pos.Total.Y-g.Geom.Pos.Content.Y, 2, tt.content)
+				assert.InDelta(t, tt.height*dp, a.Geom.Size.Actual.Total.Y, 2, tt.content)
+				assert.InDelta(t, tt.height*dp, b.Geom.Size.Actual.Total.Y, 2, tt.content)
+			})
+	}
+}
+
+// TestHiddenInline tests that a hidden element does not break the line of
+// text that it is in.
+func TestHiddenInline(t *testing.T) {
+	b := core.NewBody()
+	require.NoError(t, ReadHTMLString(NewContext(), b, `<p><span>Click</span><span style="display:none">Tap</span> anywhere</p>`))
+	var texts []string
+	b.WidgetWalkDown(func(cw core.Widget, cwb *core.WidgetBase) bool {
+		if tx, ok := cw.(*core.Text); ok {
+			texts = append(texts, tx.Text)
+		}
+		return tree.Continue
+	})
+	assert.Equal(t, []string{"<span>Click</span> anywhere"}, texts)
+}
+
+// TestFlexGrowFromWidth tests that a flex item with a width and a grow
+// grows from it, as its flex-basis is auto (as the search field of
+// craigslist.org, of width: 1em, which was 1em wide), up to its max-width.
+func TestFlexGrowFromWidth(t *testing.T) {
+	src := `<div style="width: 400px"><div id="row" style="display: flex; width: 100%"><span>find</span>
+<input id="in" style="width: 1em; flex-grow: 1; margin: 0; padding: 0; border: 0"></div>
+<div style="display: flex"><div id="a" style="width: 50px; flex-grow: 1">a</div><div id="b" style="width: 50px; flex-grow: 1; max-width: 80px">b</div><div id="c" style="width: 50px">c</div></div></div>`
+	widgetsByID(t, src, func(ws map[string]*core.WidgetBase, dp float32) {
+		row, in := ws["row"], ws["in"]
+		require.NotNil(t, in)
+		assert.Greater(t, in.Geom.Size.Actual.Total.X, 340*dp)
+		assert.InDelta(t, row.Geom.Pos.Total.X+400*dp, in.Geom.Pos.Total.X+in.Geom.Size.Actual.Total.X, 3)
+		assert.InDelta(t, 270*dp, ws["a"].Geom.Size.Actual.Total.X, 3)
+		assert.InDelta(t, 80*dp, ws["b"].Geom.Size.Actual.Total.X, 3)
+		assert.InDelta(t, 50*dp, ws["c"].Geom.Size.Actual.Total.X, 3)
+	})
+}
+
+// TestInlineSpaces tests the white space of text that is in elements, which
+// collapses with that before them, and that no-break spaces do not.
+func TestInlineSpaces(t *testing.T) {
+	for in, want := range map[string]string{
+		"a <b> c</b>":                        "a <b>c</b>",
+		"<b> a </b> c ":                      "<b>a </b>c|lead|trail",
+		"<i>a <br> </i> b":                   "<i>a<br></i>b",
+		"\u00a0 \u00a0a":                     "\u00a0 \u00a0a",
+		`x<a href="u"> y </a><span> </span>`: `x<a href="u"> y</a><span></span>||trail`,
+		" <br> x":                            "<br>x|lead",
+	} {
+		got, lead, trail := collapseMarkup(in)
+		text, flags, _ := strings.Cut(want, "|")
+		assert.Equal(t, text, got, in)
+		assert.Equal(t, strings.Contains(flags, "lead"), lead, in)
+		assert.Equal(t, strings.Contains(flags, "trail"), trail, in)
+	}
+	for in, want := range map[string]string{
+		"a<br>": "a", "a<br><br>": "a<br>\u00a0", "<br>": "\u00a0", "<b>a<br></b>": "<b>a</b>", "a<br>b": "a<br>b", "<br><br>": "<br>\u00a0",
+	} {
+		assert.Equal(t, want, finalBreak(in), in)
+	}
+}
+
+// TestEmailTable tests the layout of an email (of a store): its line height
+// is not valid, with a conditional comment in it, its columns are tables
+// with an align of left, a cell with an align of right has an image that is
+// a block, and a text ends with two line breaks.
+func TestEmailTable(t *testing.T) {
+	widgetsByID(t, `<table width="600" cellpadding="0" cellspacing="0"><tr>
+		<td id="cell" style="font-size:25px;line-height:3<!--[if !mso]><!-- -->0<!--<![endif]-->px;"><span id="s">One</span><br>two</td></tr>
+		<tr><td align="center"><table id="a" align="left" width="300" cellpadding="0" cellspacing="0"><tr><td height="50">a</td></tr></table><table id="b" align="left" width="275" cellpadding="0" cellspacing="0"><tr><td>b</td></tr></table></td></tr>
+		<tr><td align="right"><a href="x"><div id="r" style="width:112px;height:46px"></div></a></td></tr></table>
+		<div id="one" style="font-size:20px;line-height:20px">x<br></div><div id="two" style="font-size:20px;line-height:20px">x<br><br> </div>
+		<div style="width:600px"><span id="n1" style="display:inline-block">a&nbsp; &nbsp; &nbsp;b</span> <span id="n2" style="display:inline-block">a b</span></div>`, func(ws map[string]*core.WidgetBase, dp float32) {
+		size := func(id string) math32.Vector2 { return ws[id].Geom.Size.Actual.Total.DivScalar(dp) }
+		pos := func(id string) math32.Vector2 { return ws[id].Geom.Pos.Total.DivScalar(dp) }
+		assert.Greater(t, size("cell").Y, float32(50))
+		assert.Equal(t, pos("a").Y, pos("b").Y)
+		assert.InDelta(t, 300, pos("b").X-pos("a").X, 1)
+		assert.InDelta(t, 600-112, pos("r").X-pos("cell").X, 1)
+		assert.InDelta(t, 20, size("one").Y, 1)
+		assert.InDelta(t, 40, size("two").Y, 1)
+		assert.Greater(t, size("n1").X, size("n2").X+10)
+	})
+}

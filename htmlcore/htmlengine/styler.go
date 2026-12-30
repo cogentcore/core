@@ -66,8 +66,9 @@ type blockState struct {
 	// borderCollapse is whether a table has collapsed borders.
 	borderCollapse bool
 
-	// legacyCenter is whether the element is centered by an align attribute.
-	legacyCenter bool
+	// legacyAlign is the alignment of the blocks in the element by its
+	// align attribute: Center or End, or else Auto.
+	legacyAlign styles.Aligns
 
 	// markers is whether a list has markers, which are in the
 	// space of its left padding.
@@ -148,7 +149,7 @@ type cssState struct {
 	bgClipText     bool     // the background is only drawn in the text
 
 	borderCollapse bool
-	legacyCenter   bool
+	legacyAlign    styles.Aligns
 	verticalAlign  string
 
 	// dark is the dark mode of the element, if it is on.

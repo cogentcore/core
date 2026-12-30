@@ -63,6 +63,15 @@ type Context struct {
 	// Whether the page used it is [Context.ViewportHeightUsed].
 	MediaHeight float32
 
+	// ScriptMotion is whether [Context.MediaMatches], for the scripts of a
+	// page, returns that reduced motion is not preferred, as for scripts
+	// that animate. The style sheets of pages always get that it is, as
+	// the animations of CSS are not run.
+	ScriptMotion bool
+
+	// motion is whether media queries are matched for ScriptMotion.
+	motion bool
+
 	// viewportHeightUsed is whether the page has used the height of the
 	// viewport (see [Context.ViewportHeightUsed]).
 	viewportHeightUsed atomic.Bool

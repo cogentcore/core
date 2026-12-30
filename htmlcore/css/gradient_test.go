@@ -36,6 +36,10 @@ func TestGradient(t *testing.T) {
 		{"radial-gradient(circle 10px at 20px 20px, red 100%, transparent 100%)", []at{{20, 20, red}, {29, 20, red}, {20, 31, none}}},
 		{"radial-gradient(closest-side, red, blue)", []at{{50, 25, red}, {75, 25, mid}, {50, 50, blue}, {99.9999, 25, blue}}},
 		{"radial-gradient(red, blue)", []at{{50, 25, red}, {100, 50, blue}, {0, 0, blue}}},
+		{"conic-gradient(red, blue)", []at{{51, 0, red}, {50, 50, mid}, {49.99, 0, blue}}},
+		{"conic-gradient(red 90deg, blue 90deg 0.5turn, transparent 0)", []at{{60, 5, red}, {60, 45, blue}, {40, 45, none}, {40, 5, none}}},
+		{"conic-gradient(from 90deg at 0 0, red 0 25%, blue 0)", []at{{10, 10, red}, {90, 40, red}}},
+		{"repeating-conic-gradient(red 0 25%, blue 0 50%)", []at{{60, 5, red}, {60, 45, blue}, {40, 45, red}, {40, 5, blue}}},
 	} {
 		g := ParseGradient(DefaultLengthEnv(), tt.grad)
 		require.NotNil(t, g, tt.grad)
@@ -47,7 +51,7 @@ func TestGradient(t *testing.T) {
 			}
 		}
 	}
-	for _, bad := range []string{"", "red", "url(a.png)", "conic-gradient(red, blue)", "linear-gradient()", "linear-gradient(red, nocolor)", "-webkit-linear-gradient(top, red, blue)"} {
+	for _, bad := range []string{"", "red", "url(a.png)", "conic-gradient(from 10px, red, blue)", "linear-gradient()", "linear-gradient(red, nocolor)", "-webkit-linear-gradient(top, red, blue)"} {
 		assert.Nil(t, ParseGradient(DefaultLengthEnv(), bad), bad)
 	}
 }

@@ -54,8 +54,16 @@ func (c *Context) addHints(n *html.Node) {
 					c.addHint(n, "text-align", "-webkit-center")
 				}
 			case "left", "right", "justify":
-				if n.Data != "img" && n.Data != "table" {
-					c.addHint(n, "text-align", strings.ToLower(v))
+				switch al := strings.ToLower(v); {
+				case n.Data == "table": // (as the columns of emails)
+					if al != "justify" {
+						c.addHint(n, "float", al)
+					}
+				case n.Data == "img":
+				case al == "right":
+					c.addHint(n, "text-align", "-webkit-right")
+				default:
+					c.addHint(n, "text-align", al)
 				}
 			}
 		case "hidden":

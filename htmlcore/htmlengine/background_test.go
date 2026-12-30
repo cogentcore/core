@@ -28,12 +28,12 @@ import (
 
 // TestBackgroundShorthand tests that the background shorthand without a
 // color (as "0 0", with which a page may reset its buttons) makes the
-// background transparent, and that one with a gradient of an
-// unsupported kind keeps the color before it.
+// background transparent, and that one with a gradient
+// that is not valid keeps the color before it.
 func TestBackgroundShorthand(t *testing.T) {
 	b := core.NewBody()
 	ctx := NewContext()
-	assert.NoError(t, ReadHTMLString(ctx, b, "<style>.reset{background:0 0}.grad{background:#336699;background:conic-gradient(red, blue)}</style>"+
+	assert.NoError(t, ReadHTMLString(ctx, b, "<style>.reset{background:0 0}.grad{background:#336699;background:linear-gradient(red, nocolor)}</style>"+
 		"<button class=\"reset\">reset</button><button class=\"plain\">plain</button><div class=\"grad\">grad</div>"))
 	bg := map[string]string{}
 	core.RenderImage(b, core.Locked(b, func() {

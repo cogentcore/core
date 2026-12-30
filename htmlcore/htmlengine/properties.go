@@ -6,6 +6,7 @@ package htmlengine
 
 import (
 	"image"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -485,9 +486,12 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 			}
 		})
 	case "line-height":
+		if !lineHeightValue.MatchString(lval) {
+			return nil // (as the conditional comments in the styles of some emails)
+		}
 		return op(func(st *cssState, s, ps *styles.Style) { st.lineHeight = lval })
 	case "text-align":
-		align, legacy := text.Start, false
+		align, legacy := text.Start, styles.Auto
 		switch lval {
 		case "left", "start":
 		case "right", "end":
@@ -497,7 +501,9 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 		case "-webkit-center":
 			// the legacy center of the align attribute,
 			// which also centers the blocks in the element
-			align, legacy = text.Center, true
+			align, legacy = text.Center, styles.Center
+		case "-webkit-right": // the same for the right
+			align, legacy = text.End, styles.End
 		case "justify":
 			align = text.Justify
 		default:
@@ -505,9 +511,7 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 		}
 		return op(func(st *cssState, s, ps *styles.Style) {
 			s.Text.Align = align
-			if legacy {
-				st.legacyCenter = true
-			}
+			st.legacyAlign = legacy
 		})
 	case "overflow-wrap", "word-wrap", "word-break":
 		// a long word (as a URL) can be broken anywhere, so that the text
@@ -649,6 +653,8 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 				s.Justify.Self = a
 			default:
 				s.Align.Content = a
+				// (otherwise, the rows of a grid are stretched)
+				s.PackRows = lval != "normal" && lval != "stretch"
 			}
 		})
 	case "align-items":
@@ -850,3 +856,7 @@ func boxShadow(env *css.LengthEnv, item string) (styles.Shadow, bool) {
 	}
 	return sh, true
 }
+
+// lineHeightValue matches the valid values of line-height: a number, a
+// length or percentage, a function, or a keyword.
+var lineHeightValue = regexp.MustCompile(`^(\+?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?([a-z]+|%)?|[a-z-]+\(.*\)|[a-z-]+)$`)
