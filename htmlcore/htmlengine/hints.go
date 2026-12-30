@@ -17,9 +17,9 @@ func (c *Context) addHints(n *html.Node) {
 	for _, a := range n.Attr {
 		v := strings.TrimSpace(a.Val)
 		switch a.Key {
-		case "width", "height":
+		case "width", "height": // (those of a canvas are its own size, not CSS)
 			switch n.Data {
-			case "img", "table", "td", "th", "col", "iframe", "video", "canvas", "embed", "object", "hr", "svg":
+			case "img", "table", "td", "th", "col", "iframe", "video", "embed", "object", "hr", "svg":
 				c.addHint(n, a.Key, v)
 			}
 		case "bgcolor":

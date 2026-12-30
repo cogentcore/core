@@ -991,6 +991,34 @@ func (wb *WidgetBase) seeThroughRoot() *WidgetBase {
 	return nil
 }
 
+// SolidBackground returns the opaque color that is under all of what the
+// widget paints (as its [styles.Style.ActualBackground]), or nil if it is
+// not on a single one: as for a widget without a background that is over
+// other widgets, one with rounded corners or an opacity, and one in the
+// layer of its scene. This is for a widget whose content is drawn by the
+// GPU, in place of the region of it in the image of the scene.
+func (wb *WidgetBase) SolidBackground() image.Image {
+	u, ok := wb.Styles.ActualBackground.(*image.Uniform)
+	if !ok || wb.hasFlag(widgetInLayer) || wb.Styles.StateLayer > 0 {
+		return nil
+	}
+	if _, _, _, a := u.RGBA(); a != 0xffff {
+		return nil
+	}
+	for w := wb; w != nil; w = w.parentWidget() {
+		if w.Styles.Opacity < 1 {
+			return nil
+		}
+	}
+	if wb.Styles.Border.Radius.Dots() != (sides.Floats{}) || wb.inRoundedCorners() {
+		return nil
+	}
+	if !paintsOpaqueBackground(wb) && wb.inTransparentOverlap() {
+		return nil
+	}
+	return u
+}
+
 // paintsOpaqueBackground returns whether the widget paints an opaque
 // background over all of its box.
 func paintsOpaqueBackground(wb *WidgetBase) bool {
