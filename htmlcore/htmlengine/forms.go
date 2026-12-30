@@ -6,11 +6,16 @@ package htmlengine
 
 import (
 	"bytes"
+	"cmp"
 	"fmt"
 	"image/color"
 	"log/slog"
+	"mime"
 	"mime/multipart"
+	"net/textproto"
 	"net/url"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -151,11 +156,16 @@ func (c *Context) submitForm(form, submitter *html.Node, e events.Event) {
 	}
 	// the values of the controls, in order
 	var names, values []string
+	files := map[int]string{} // the paths of the files, by index
 	var walk func(n *html.Node)
 	walk = func(n *html.Node) {
 		if n.Type == html.ElementNode {
 			if name := GetAttr(n, "name"); name != "" && !HasAttr(n, "disabled") {
 				if v, ok := c.controlValue(n, submitter); ok {
+					if isFileInput(n) {
+						files[len(names)] = v
+						v = fileName(v)
+					}
 					names = append(names, name)
 					values = append(values, v)
 				}
@@ -177,7 +187,7 @@ func (c *Context) submitForm(form, submitter *html.Node, e events.Event) {
 		return
 	}
 	if post {
-		contentType, body := encodeForm(strings.ToLower(attr("enctype")), names, values)
+		contentType, body := encodeForm(strings.ToLower(attr("enctype")), names, values, files)
 		c.PostURL(u.String(), contentType, body, e)
 		return
 	}
@@ -202,13 +212,19 @@ func urlEncode(names, values []string) string {
 
 // encodeForm returns the content type and body of a POST request for the
 // given names and values of the controls of a form, with the given
-// encoding (its enctype attribute).
-func encodeForm(enctype string, names, values []string) (string, []byte) {
+// encoding (its enctype attribute). Those with a path in the given files,
+// by their index, are of the files there, which only multipart/form-data has
+// the data of.
+func encodeForm(enctype string, names, values []string, files map[int]string) (string, []byte) {
 	switch enctype {
 	case "multipart/form-data":
 		var b bytes.Buffer
 		w := multipart.NewWriter(&b)
 		for i, name := range names {
+			if path, ok := files[i]; ok {
+				writeFormFile(w, name, path)
+				continue
+			}
 			w.WriteField(name, values[i])
 		}
 		w.Close()
@@ -226,8 +242,64 @@ func encodeForm(enctype string, names, values []string) (string, []byte) {
 	return "application/x-www-form-urlencoded", []byte(urlEncode(names, values))
 }
 
+// isFileInput returns whether the given element is an input of type file.
+func isFileInput(n *html.Node) bool {
+	return n.Data == "input" && strings.EqualFold(strings.TrimSpace(GetAttr(n, "type")), "file")
+}
+
+// fileName returns the name of the file of the given path, or "" if the
+// path is empty.
+func fileName(path string) string {
+	if path == "" {
+		return ""
+	}
+	return filepath.Base(path)
+}
+
+// writeFormFile writes the file of the given path as the value of the given
+// name, or an empty one if the path is empty (as browsers do for a file
+// input without a file) or it can not be read.
+func writeFormFile(w *multipart.Writer, name, path string) {
+	var data []byte
+	if path != "" {
+		data = errors.Log1(os.ReadFile(path))
+	}
+	esc := strings.NewReplacer("\r", "%0D", "\n", "%0A", `"`, "%22")
+	h := textproto.MIMEHeader{}
+	h.Set("Content-Disposition", `form-data; name="`+esc.Replace(name)+`"; filename="`+esc.Replace(fileName(path))+`"`)
+	h.Set("Content-Type", cmp.Or(FileType(path), "application/octet-stream"))
+	if p, err := w.CreatePart(h); errors.Log(err) == nil {
+		p.Write(data)
+	}
+}
+
+// FileType returns the media type of the file of the given name for forms
+// and scripts, by its extension, or "" if it is not known.
+func FileType(name string) string {
+	typ, _, _ := strings.Cut(mime.TypeByExtension(filepath.Ext(name)), ";")
+	return typ
+}
+
+// AcceptExtensions returns the extensions of the files of the given accept
+// attribute of a file input, for [core.FilePicker.SetExtensions], or "" for
+// all files if it also has types (as image/*).
+func AcceptExtensions(accept string) string {
+	var exts []string
+	for _, a := range strings.Split(accept, ",") {
+		a = strings.TrimSpace(a)
+		if a == "" {
+			continue
+		}
+		if a[0] != '.' {
+			return ""
+		}
+		exts = append(exts, a)
+	}
+	return strings.Join(exts, ",")
+}
+
 // controlValue returns the value of the given form control element,
-// and whether it has one to submit.
+// and whether it has one to submit: the path of the file for a file input.
 func (c *Context) controlValue(n, submitter *html.Node) (string, bool) {
 	w := c.nodeWidgets[n]
 	switch n.Data {
@@ -251,6 +323,12 @@ func (c *Context) controlValue(n, submitter *html.Node) (string, bool) {
 				return v, true
 			}
 			return "on", true
+		}
+		if typ == "file" {
+			if fb, ok := w.(*core.FileButton); ok {
+				return fb.Filename, true
+			}
+			return "", true
 		}
 		if tf, ok := w.(*core.TextField); ok {
 			return tf.Text(), true
@@ -422,7 +500,8 @@ func handleInput(ctx *Context) core.Widget {
 		case "datetime":
 			newWidget = core.Bind(val, New[core.TimeInput](ctx))
 		case "file":
-			newWidget = core.Bind(val, New[core.FileButton](ctx))
+			// (without its value, which is not that of the file)
+			newWidget = New[core.FileButton](ctx).SetExtensions(AcceptExtensions(GetAttr(ctx.Node, "accept")))
 		default:
 			// outlined, so that its borders are those of its CSS, on all
 			// sides (filled ones have only a line at the bottom)
