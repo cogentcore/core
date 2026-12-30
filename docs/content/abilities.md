@@ -44,11 +44,20 @@ All widgets also have the `Editable` ability by default. A widget that is not ed
 core.NewTextField(b).SetText("Read-only").SetReadOnly(true)
 ```
 
-Unlike the other abilities, `Enabled` and `Editable` are kept when a widget is styled again, so you can set them with `SetEnabled` and `SetReadOnly` outside of a styler (then call `Restyle`), or with `s.SetEnabled` and `s.SetReadOnly` in a styler.
+Unlike the other abilities, `Enabled`, `Editable`, and `Translate` are kept when a widget is styled again, so you can set them with `SetEnabled` and `SetReadOnly` outside of a styler (then call `Restyle`), or with `s.SetEnabled` and `s.SetReadOnly` in a styler.
+
+## Translate
+
+All widgets have the `Translate` ability by default: the text that they display is [[translate]]d to the language of the user. It is turned off for widgets that display data, such as [[list]]s, [[tree]]s, and content, and you can turn it off for your own:
+
+```Go
+tx := core.NewText(b).SetText("Open")
+tx.Styles.SetAbilities(false, abilities.Translate) // a name, not the action
+```
 
 ## Inheritance
 
-`Enabled` and `Editable` are inherited: when a widget is disabled or read-only, so are all of the widgets in it, whatever their own setting is, which applies again when the widget that they are in is enabled or editable again. For example, you can disable a whole group of widgets at once:
+`Enabled`, `Editable`, and `Translate` are inherited: when a widget is disabled or read-only, so are all of the widgets in it, whatever their own setting is, which applies again when the widget that they are in is enabled or editable again. For example, you can disable a whole group of widgets at once:
 
 ```Go
 on := true

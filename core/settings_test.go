@@ -46,6 +46,7 @@ func TestAppearanceSettingsFile(t *testing.T) {
 	as := &AppearanceSettingsData{}
 	testSettingsFile(t, as, "appearance.toml")
 	assert.Equal(t, ThemeDark, as.Theme)
+	assert.Equal(t, LanguageName("de"), as.Language)
 	assert.Equal(t, color.RGBA{200, 50, 100, 255}, as.Color)
 	assert.Equal(t, map[string]ScreenSettings{"Built-in Retina Display": {Zoom: 150}, "DELL U2720Q": {Zoom: 90}}, as.Screens)
 	assert.Equal(t, 3, as.InlineLengths.Map)

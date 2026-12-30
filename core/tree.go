@@ -221,6 +221,7 @@ func (tr *Tree) rootSetViewIndex() int {
 
 func (tr *Tree) Init() {
 	tr.WidgetBase.Init()
+	tr.Styles.SetAbilities(false, abilities.Translate) // it displays data
 	tr.AddContextMenu(tr.contextMenu)
 	tr.IconOpen = icons.KeyboardArrowDown
 	tr.IconClosed = icons.KeyboardArrowRight

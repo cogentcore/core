@@ -5,9 +5,9 @@
 package core
 
 import (
-	"fmt"
 	"image"
 
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
@@ -113,9 +113,9 @@ func (m *Meter) Style() {
 func (m *Meter) WidgetTooltip(pos image.Point) (string, image.Point) {
 	res := m.Tooltip
 	if res != "" {
-		res += " "
+		res = m.translate(res) + " "
 	}
-	res += fmt.Sprintf("(value: %.4g, minimum: %g, maximum: %g)", m.Value, m.Min, m.Max)
+	res += translate.Sprintf("(value: %.4g, minimum: %g, maximum: %g)", m.Value, m.Min, m.Max)
 	return res, m.DefaultTooltipPos()
 }
 

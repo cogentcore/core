@@ -13,6 +13,7 @@ import (
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/keymap"
+	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/text/parse/complete"
 )
 
@@ -155,6 +156,7 @@ func (c *Complete) showMatches(ctx Widget, pos image.Point, md complete.Matches)
 
 	sc := NewScene(ctx.AsTree().Name + "-complete")
 	StyleMenuScene(sc)
+	sc.Styles.SetAbilities(false, abilities.Translate) // completions are data
 	c.stage = NewPopupStage(CompleterStage, sc, ctx).SetPos(pos)
 	// we forward our key events to the context object
 	// so that you can keep typing while in a completer

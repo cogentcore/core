@@ -971,7 +971,7 @@ func (fb *FileButton) WidgetTooltip(pos image.Point) (string, image.Point) {
 	if fb.Tooltip == "" {
 		return fnm, fb.DefaultTooltipPos()
 	}
-	return fnm + " " + fb.Tooltip, fb.DefaultTooltipPos()
+	return fnm + " " + fb.translate(fb.Tooltip), fb.DefaultTooltipPos()
 }
 
 // handleFilesDND sets up drag-and-drop for the files table:

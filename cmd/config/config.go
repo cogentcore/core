@@ -130,6 +130,31 @@ type Config struct { //types:add
 
 	// the configuration options for the font add command
 	Font Font `cmd:"font add"`
+
+	// the configuration options for the translate command
+	Translate Translate `cmd:"translate"`
+}
+
+// Translate has the options of the translate command.
+type Translate struct { //types:add
+
+	// Languages are the languages to add files for, as de or zh-Hans,
+	// besides those that there are already files for.
+	Languages []string `posarg:"leftover" required:"-"`
+
+	// Dir is the directory of the package with the files, which is made if
+	// there is none. Apps import it for its translations to be used.
+	Dir string `default:"translations"`
+
+	// Exclude are the directories, relative to the current one, that the
+	// text to translate is not collected from, besides those named testdata
+	// or examples, and those of other modules.
+	Exclude []string
+
+	// Built lists the uses of text that is built from parts in the source
+	// code, as with fmt.Sprintf, which cannot be translated: those
+	// must use the functions of the translate package instead.
+	Built bool
 }
 
 // Font has the options of the font add command.

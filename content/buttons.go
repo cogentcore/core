@@ -15,6 +15,7 @@ import (
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/keymap"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/system"
 	"cogentcore.org/core/text/parse/complete"
@@ -217,6 +218,7 @@ func (ct *Content) makeBottomButtons(p *tree.Plan) {
 	}
 
 	tree.Add(p, func(w *core.Frame) {
+		w.Styles.SetInherited(false, abilities.Translate) // not part of the content
 		w.Styler(func(s *styles.Style) {
 			s.Align.Items = styles.Center
 			s.Grow.Set(1, 0)

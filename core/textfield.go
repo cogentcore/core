@@ -1912,7 +1912,7 @@ func (tf *TextField) Style() {
 func (tf *TextField) configTextSize(sz math32.Vector2) math32.Vector2 {
 	txt := tf.editText
 	if len(txt) == 0 && len(tf.Placeholder) > 0 {
-		txt = []rune(tf.Placeholder)
+		txt = []rune(tf.translate(tf.Placeholder))
 	}
 	if tf.NoEcho {
 		txt = concealDots(len(tf.editText))
@@ -1958,7 +1958,7 @@ func (tf *TextField) SizeUp() {
 	tf.Frame.SizeUp()
 	txt := tf.editText
 	if len(txt) == 0 && len(tf.Placeholder) > 0 {
-		txt = []rune(tf.Placeholder)
+		txt = []rune(tf.translate(tf.Placeholder))
 	}
 	tf.dispRange.Start = 0
 	tf.dispRange.End = len(txt)
@@ -2018,7 +2018,7 @@ const textFieldMinWidth = 4
 func (tf *TextField) minContentWidth() float32 {
 	txt := string(tf.editText)
 	if len(txt) == 0 {
-		txt = tf.Placeholder
+		txt = tf.translate(tf.Placeholder)
 	}
 	if tf.NoEcho {
 		txt = string(concealDots(len(tf.editText)))
@@ -2154,7 +2154,7 @@ func (tf *TextField) layoutCurrent() {
 	clr := tf.Styles.Color
 	if len(tf.editText) == 0 && len(tf.Placeholder) > 0 {
 		clr = tf.PlaceholderColor
-		cur = []rune(tf.Placeholder)
+		cur = []rune(tf.translate(tf.Placeholder))
 	} else if tf.NoEcho {
 		cur = concealDots(len(cur))
 	}

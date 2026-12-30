@@ -32,6 +32,7 @@ import (
 	"cogentcore.org/core/htmlcore"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/system"
@@ -319,6 +320,7 @@ func (ct *Content) pageMaker(p *tree.Plan, tabIdx int) {
 		if system.GenerateHTMLArg() {
 			w.SetProperty("class", "cc-page-frame") // responsive padding in the web content.css
 		}
+		w.Styles.SetAbilities(false, abilities.Translate) // the content is translated in itself
 		w.Styler(func(s *styles.Style) {
 			s.Direction = styles.Column
 			s.Grow.Set(1, 1)

@@ -29,8 +29,10 @@ type FontName string
 // each category of font.
 type SettingsData struct {
 
-	// Language is the preferred language used for rendering text.
-	Language language.Language
+	// Language is the language used for rendering text, which some fonts have
+	// different glyphs for. It is set from the language of user interfaces
+	// (see core.AppearanceSettingsData.Language).
+	Language language.Language `display:"-" save:"-"`
 
 	// Script is the specific writing system used for rendering text.
 	// todo: no idea how to set this based on language or anything else.

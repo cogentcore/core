@@ -1,1 +1,5 @@
 NamePrefix = "Cogent Core"
+
+[Translate]
+Dir = "core/translations"
+Exclude = ["docs"]

@@ -17,6 +17,7 @@ import (
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/base/profile"
 	"cogentcore.org/core/base/reflectx"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/colors/matcolor"
 	"cogentcore.org/core/enums"
 	"cogentcore.org/core/events"
@@ -291,7 +292,7 @@ func (w *renderWindow) setNameTitle(title string) {
 func (w *renderWindow) setTitle(title string) {
 	w.title = title
 	if w.SystemWindow != nil {
-		w.SystemWindow.SetTitle(title)
+		w.SystemWindow.SetTitle(translate.Text(title))
 	}
 }
 
@@ -299,9 +300,11 @@ func (w *renderWindow) setTitle(title string) {
 // combined with the [renderWindow] title.
 func (w *renderWindow) SetStageTitle(title string) {
 	if title == "" {
-		title = w.title
+		title = translate.Text(w.title)
 	} else if title != w.title {
-		title = title + " • " + w.title
+		title = translate.Text(title) + " • " + translate.Text(w.title)
+	} else {
+		title = translate.Text(title)
 	}
 	if w.SystemWindow != nil {
 		w.SystemWindow.SetTitle(title)

@@ -5,12 +5,12 @@
 package core
 
 import (
-	"fmt"
 	"image"
 	"log/slog"
 	"reflect"
 
 	"cogentcore.org/core/base/reflectx"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/cursors"
 	"cogentcore.org/core/events"
@@ -495,9 +495,9 @@ func (sr *Slider) WidgetTooltip(pos image.Point) (string, image.Point) {
 		return res, sr.DefaultTooltipPos()
 	}
 	if res != "" {
-		res += " "
+		res = sr.translate(res) + " "
 	}
-	res += fmt.Sprintf("(value: %.4g, minimum: %.4g, maximum: %.4g)", sr.Value, sr.Min, sr.Max)
+	res += translate.Sprintf("(value: %.4g, minimum: %.4g, maximum: %.4g)", sr.Value, sr.Min, sr.Max)
 	return res, sr.DefaultTooltipPos()
 }
 

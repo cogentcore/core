@@ -449,4 +449,5 @@ func init() {
 	AddValueType[keymap.MapName, KeyMapButton]()
 	AddValueType[key.Chord, KeyChordButton]()
 	AddValueType[HighlightingName, HighlightingButton]()
+	AddValueType[LanguageName, LanguageChooser]()
 }

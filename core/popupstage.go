@@ -12,6 +12,7 @@ import (
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/tree"
 )
@@ -530,6 +531,7 @@ func newTooltipScene(w Widget, tooltip string, pos, sz image.Point) *Scene {
 		s.Color = colors.Scheme.InverseOnSurface
 		s.BoxShadow = styles.BoxShadow1()
 	})
+	sc.Styles.SetAbilities(w.AsWidget().AbilityIs(abilities.Translate), abilities.Translate)
 	NewText(sc).SetType(TextBodyMedium).SetText(tooltip).
 		Styler(func(s *styles.Style) {
 			s.SetTextWrap(true)

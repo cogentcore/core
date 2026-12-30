@@ -1,0 +1,57 @@
++++
+Categories = ["Concepts"]
++++
+
+Cogent Core can **translate** the text of an [[app]] to the language of the user, which is that of the system by default, and can be set in the Appearance [[settings]].
+
+You write the text of your app in English, as usual, and [[widget]]s display its translation when there is one:
+
+```Go
+core.NewButton(b).SetText("Save") // displays Speichern in German
+```
+
+The text of a widget (`Text`, `Tooltip`, `Placeholder`) stays in English in your code, so nothing else depends on the language. Widgets that display data are not translated: see [[abilities#translate]].
+
+## Text with values
+
+Text that is built from parts can only be translated as a whole sentence, because the order of the words depends on the language. Use `translate.Sprintf`, and `translate.Plural` for a number of things, as languages have different plural forms:
+
+```go
+core.MessageSnackbar(b, translate.Sprintf("Saved %s", filename))
+core.MessageSnackbar(b, translate.Plural(n, "%d file deleted", "%d files deleted", n))
+```
+
+This text is translated when it is built, so for a widget that stays on the screen, set it in an [[update|Updater]].
+
+## Making translations
+
+Run this in the directory of your app to collect its text and make a file for German:
+
+```sh
+core translate de
+```
+
+This makes a `translations` package with a file for each language, which your app needs to import:
+
+```go
+import _ "example.com/myapp/translations"
+```
+
+Fill in the `Text` of each message in the file, with a `Status` of `draft`, or `reviewed` when someone who knows the language has checked it. Run `core translate` again whenever the text of your app changes: it adds the new text to all of the files, and marks the translations that are no longer used. Use `core translate -built` to list the text in your app that is built from parts without the functions above.
+
+The text of Cogent Core itself is translated in the same way, in its own files.
+
+## Different translations of the same text
+
+If a word has different translations in different places, add a message with the same `Source` and a `Context`, which is the directory or the file of the code that it is for:
+
+```json
+{"Source": "Open", "Text": "Öffnen", "Status": "reviewed"},
+{"Source": "Open", "Context": "door/state.go", "Text": "Offen", "Status": "reviewed"}
+```
+
+The file is known for widgets added with `tree.Add` in a [[plan]], and for all of the widgets in them.
+
+## Testing
+
+Select the Test language in the settings to display all of the text that can be translated with accents, in brackets, and longer than in English, as many translations are. Text that is displayed as usual cannot be translated yet, and text that does not fit is easy to see.

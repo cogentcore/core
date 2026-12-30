@@ -22,6 +22,7 @@ import (
 	"cogentcore.org/core/base/option"
 	"cogentcore.org/core/base/reflectx"
 	"cogentcore.org/core/base/stringsx"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/colors/gradient"
 	"cogentcore.org/core/colors/matcolor"
@@ -35,6 +36,7 @@ import (
 	"cogentcore.org/core/text/rich"
 	"cogentcore.org/core/text/text"
 	"cogentcore.org/core/tree"
+	tslanguage "github.com/cogentcore/typesetting/language"
 )
 
 // AllSettings is a global slice containing all of the user [Settings]
@@ -270,6 +272,9 @@ func UpdateAll() { //types:add
 	runInEachWindow(func(w *renderWindow, rc *renderContext) {
 		rc.logicalDPI = w.logicalDPI()
 		rc.rebuild = true // trigger full rebuild
+		if st := w.mains.top(); st != nil {
+			w.SetStageTitle(st.Title) // in the current language
+		}
 	})
 }
 
@@ -294,6 +299,10 @@ type AppearanceSettingsData struct { //types:add
 
 	// the color theme.
 	Theme Themes `default:"Auto"`
+
+	// the language of the text of user interfaces, which is that of the
+	// system by default. Text that there is no translation of is in English.
+	Language LanguageName
 
 	// the primary color used to generate the color scheme.
 	Color color.RGBA `default:"#4285f4"`
@@ -446,6 +455,9 @@ func (as *AppearanceSettingsData) Apply() { //types:add
 	if as.Highlighting == "" {
 		as.Highlighting = "emacs"
 	}
+	tag := as.Language.tag()
+	translate.SetLanguage(tag)
+	as.Text.Language = tslanguage.NewLanguage(tag)
 	if rich.Settings != as.Text { // (only when changed, as it is read in other goroutines)
 		rich.Settings = as.Text
 	}

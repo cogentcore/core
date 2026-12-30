@@ -7,6 +7,7 @@ package core
 import (
 	"fmt"
 	"image"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -42,7 +43,9 @@ import (
 type Text struct {
 	WidgetBase
 
-	// Text is the text to display.
+	// Text is the text to display. If the text has the
+	// [abilities.Translate] ability, which it does by default, its
+	// translation to the language of the user is displayed, if there is one.
 	Text string
 
 	// Type is the styling type of text to use.
@@ -158,6 +161,10 @@ const (
 )
 
 func (tx *Text) WidgetValue() any { return &tx.Text }
+
+func (tx *Text) OnBind(value any, tags reflect.StructTag) {
+	tx.Styles.SetAbilities(false, abilities.Translate) // it displays data
+}
 
 // PaintText returns the shaped representation of the text,
 // which is needed for some specific special-case rendering
@@ -360,7 +367,7 @@ func (tx *Text) Init() {
 
 // updateRichText gets the richtext from Text, using HTML parsing.
 func (tx *Text) updateRichText() {
-	src := richTextSource{text: tx.Text, pre: tx.Styles.Text.WhiteSpace.KeepWhiteSpace(), scheme: colors.Scheme}
+	src := richTextSource{text: tx.translate(tx.Text), pre: tx.Styles.Text.WhiteSpace.KeepWhiteSpace(), scheme: colors.Scheme}
 	src.style.Defaults()
 	tx.Styles.Font.SetRich(&src.style)
 	if tx.richText != nil && src == tx.richSource && !tx.NeedsRebuild() {
@@ -369,14 +376,14 @@ func (tx *Text) updateRichText() {
 	sty := src.style.Clone()
 	tx.richSource = src
 	if src.pre {
-		tx.richText, _ = htmltext.HTMLPreToRich([]byte(tx.Text), sty, nil)
+		tx.richText, _ = htmltext.HTMLPreToRich([]byte(src.text), sty, nil)
 	} else {
-		tx.richText, _ = htmltext.HTMLToRich([]byte(tx.Text), sty, nil)
+		tx.richText, _ = htmltext.HTMLToRich([]byte(src.text), sty, nil)
 	}
 	tx.Links = tx.richText.GetLinks()
 }
 
-// richTextSource is the source of the rich text of a [Text]: its text,
+// richTextSource is the source of the rich text of a [Text]: its text (translated),
 // whether its white space is kept, its rich text style, and
 // the color scheme, which gives the colors of links and of marked and
 // code text. [colors.SetSchemes] and [colors.SetScheme] (as in a change
@@ -556,7 +563,7 @@ func (tx *Text) setAnchorFromProperties() {
 	}
 	if tag, ok := tx.Properties["tag"].(string); ok && len(tag) > 1 && tag[0] == 'h' { // header
 		if level, err := strconv.Atoi(tag[1:]); err == nil {
-			anc += fmt.Sprintf(";Header %d:%s", level, tx.Text)
+			anc += fmt.Sprintf(";Header %d:%s", level, tx.richSource.text)
 		}
 	}
 	tx.paintText.Anchor = anc
@@ -651,7 +658,7 @@ func (tx *Text) minContentWidth() float32 {
 		// about a character
 		return min(tx.Styles.Font.Size.Dots, tx.Geom.Size.Actual.Content.X)
 	}
-	key := minWordKey{text: tx.Text, size: tx.Styles.Font.Size.Dots}
+	key := minWordKey{text: tx.richSource.text, size: tx.Styles.Font.Size.Dots}
 	if tx.minWordKey == key {
 		return tx.minWord
 	}

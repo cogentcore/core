@@ -367,7 +367,7 @@ func (bt *Button) WidgetTooltip(pos image.Point) (string, image.Point) {
 	if bt.Shortcut != "" && !TheApp.SystemPlatform().IsMobile() {
 		res = "[" + bt.Shortcut.Label() + "]"
 		if bt.Tooltip != "" {
-			res += " " + bt.Tooltip
+			res += " " + bt.translate(bt.Tooltip)
 		}
 	}
 	return res, bt.DefaultTooltipPos()

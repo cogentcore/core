@@ -157,7 +157,7 @@ func (tb *TreeButton) WidgetTooltip(pos image.Point) (string, image.Point) {
 	if tb.Tooltip == "" {
 		return tpa, tb.DefaultTooltipPos()
 	}
-	return tpa + " " + tb.Tooltip, tb.DefaultTooltipPos()
+	return tpa + " " + tb.translate(tb.Tooltip), tb.DefaultTooltipPos()
 }
 
 // TypeChooser represents a [types.Type] value with a chooser.
