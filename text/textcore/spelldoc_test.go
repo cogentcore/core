@@ -19,10 +19,10 @@ import (
 // pause in its changes, as the text that is set or pasted, not only the
 // words typed, except for the word being typed at the cursor.
 func TestSpellDocument(t *testing.T) {
-	old := spellCheckDelay
-	spellCheckDelay = 50 * time.Millisecond
-	defer func() { spellCheckDelay = old }()
-	b := core.NewBody()
+	b := core.NewBody() // (which loads the settings the first time)
+	old := core.DynamicsSettings.SpellCheckDelay
+	core.DynamicsSettings.SpellCheckDelay = 50 * time.Millisecond
+	defer func() { core.DynamicsSettings.SpellCheckDelay = old }()
 	ed := NewEditor(b)
 	ed.Lines.SetLanguage(fileinfo.Markdown)
 	ed.Lines.SetString("this is a tset\nthe end\nand wrod")

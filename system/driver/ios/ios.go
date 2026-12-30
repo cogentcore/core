@@ -13,7 +13,7 @@ package ios
 
 /*
 #cgo CFLAGS: -x objective-c -DGL_SILENCE_DEPRECATION
-#cgo LDFLAGS: -framework Foundation -framework UIKit -framework MobileCoreServices -framework QuartzCore -framework UserNotifications
+#cgo LDFLAGS: -framework Foundation -framework UIKit -framework MobileCoreServices -framework QuartzCore -framework CoreGraphics -framework UserNotifications
 #include <sys/utsname.h>
 #include <stdint.h>
 #include <stdbool.h>

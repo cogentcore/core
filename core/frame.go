@@ -193,7 +193,7 @@ func (fr *Frame) Init() {
 					return
 				}
 				proc := false
-				for st := 0; st < TimingSettings.LayoutPageSteps; st++ {
+				for st := 0; st < DynamicsSettings.LayoutPageSteps; st++ {
 					if !fr.focusNextChild(true) {
 						break
 					}
@@ -208,7 +208,7 @@ func (fr *Frame) Init() {
 					return
 				}
 				proc := false
-				for st := 0; st < TimingSettings.LayoutPageSteps; st++ {
+				for st := 0; st < DynamicsSettings.LayoutPageSteps; st++ {
 					if !fr.focusPreviousChild(true) {
 						break
 					}
@@ -453,13 +453,13 @@ func (fr *Frame) focusOnName(e events.Event) bool {
 	delay := e.Time().Sub(fr.focusNameTime)
 	fr.focusNameTime = e.Time()
 	if kf == keymap.FocusNext { // tab means go to next match -- don't worry about time
-		if fr.focusName == "" || delay > TimingSettings.LayoutFocusNameTabTime {
+		if fr.focusName == "" || delay > DynamicsSettings.LayoutFocusNameTabTime {
 			fr.focusName = ""
 			fr.focusNameLast = nil
 			return false
 		}
 	} else {
-		if delay > TimingSettings.LayoutFocusNameTimeout {
+		if delay > DynamicsSettings.LayoutFocusNameTimeout {
 			fr.focusName = ""
 		}
 		if !unicode.IsPrint(e.KeyRune()) || e.Modifiers() != 0 {

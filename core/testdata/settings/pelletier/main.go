@@ -55,7 +55,7 @@ func main() {
 	ss.FavPaths[len(ss.FavPaths)-1].Path = "~/work"
 	save(ss, filepath.Join(dir, "system.toml"))
 
-	ts := &core.TimingSettingsData{}
+	ts := &core.DynamicsSettingsData{}
 	defaults(ts)
 	ts.SnackbarTimeout = 10 * time.Second
 	ts.DoubleClickInterval = 400 * time.Millisecond

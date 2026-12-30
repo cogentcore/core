@@ -110,6 +110,30 @@ fr.Styler(func(s *styles.Style) {
 })
 ```
 
+You can make a conic gradient, whose colors go around the center, clockwise from the top:
+
+```Go
+fr := core.NewFrame(b)
+fr.Styler(func(s *styles.Style) {
+    s.Background = gradient.NewConic().AddStop(colors.Red, 0).AddStop(colors.Yellow, 0.17).AddStop(colors.Lime, 0.33).AddStop(colors.Aqua, 0.5).AddStop(colors.Blue, 0.67).AddStop(colors.Magenta, 0.83).AddStop(colors.Red, 1)
+    s.Border.Radius = styles.BorderRadiusFull
+    s.Min.Set(units.Em(5))
+})
+```
+
+Two stops at the same position make a sharp edge, as in a pie chart, and `SetAngle` sets the angle that it starts at, in radians:
+
+```Go
+fr := core.NewFrame(b)
+fr.Styler(func(s *styles.Style) {
+    gr := gradient.NewConic().AddStop(colors.Orange, 0).AddStop(colors.Orange, 0.3).AddStop(colors.Teal, 0.3).AddStop(colors.Teal, 0.75).AddStop(colors.Purple, 0.75)
+    gr.SetAngle(math32.Pi / 4)
+    s.Background = gr
+    s.Border.Radius = styles.BorderRadiusFull
+    s.Min.Set(units.Em(5))
+})
+```
+
 You can rotate a gradient:
 
 ```Go

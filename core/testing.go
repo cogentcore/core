@@ -360,9 +360,9 @@ func ButtonByText(w Widget, text string) *Button {
 func DragMouse(b *Body, from, to image.Point) {
 	ev := b.Scene.RenderWindow().SystemWindow.Events()
 	ev.MouseButton(events.MouseDown, events.Left, from, 0)
-	// a drag or slide starts after its time ([TimingSettings], which the
+	// a drag or slide starts after its time ([DynamicsSettings], which the
 	// settings of a window set again when it is opened)
-	time.Sleep(max(TimingSettings.DragStartTime, TimingSettings.SlideStartTime) + 20*time.Millisecond)
+	time.Sleep(max(DynamicsSettings.DragStartTime, DynamicsSettings.SlideStartTime) + 20*time.Millisecond)
 	for i := 1; i <= 10; i++ {
 		ev.MouseMove(from.Add(to.Sub(from).Mul(i).Div(10)))
 		time.Sleep(10 * time.Millisecond)

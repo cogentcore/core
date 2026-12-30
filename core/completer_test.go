@@ -41,9 +41,9 @@ func testEdit(data any, text string, cursorPos int, comp complete.Completion, se
 // TestTextFieldComplete tests showing the completions of a text field
 // in a popup, and choosing one, which replaces the seed.
 func TestTextFieldComplete(t *testing.T) {
-	wait := TimingSettings.CompleteWaitDuration
-	TimingSettings.CompleteWaitDuration = 0 // shows at once
-	defer func() { TimingSettings.CompleteWaitDuration = wait }()
+	wait := DynamicsSettings.CompleteWaitDuration
+	DynamicsSettings.CompleteWaitDuration = 0 // shows at once
+	defer func() { DynamicsSettings.CompleteWaitDuration = wait }()
 
 	b, tf := newEditTextField("")
 	tf.SetCompleter(testLanguages, testMatch, testEdit)
@@ -71,9 +71,9 @@ func TestTextFieldComplete(t *testing.T) {
 // TestCompleteDelay tests that completions are shown after a delay,
 // which is cancelled by cancelling the completer.
 func TestCompleteDelay(t *testing.T) {
-	wait := TimingSettings.CompleteWaitDuration
-	TimingSettings.CompleteWaitDuration = 20 * time.Millisecond
-	defer func() { TimingSettings.CompleteWaitDuration = wait }()
+	wait := DynamicsSettings.CompleteWaitDuration
+	DynamicsSettings.CompleteWaitDuration = 20 * time.Millisecond
+	defer func() { DynamicsSettings.CompleteWaitDuration = wait }()
 
 	b, tf := newEditTextField("")
 	tf.SetCompleter(testLanguages, testMatch, testEdit)
@@ -126,9 +126,9 @@ func TestCompleteLookup(t *testing.T) {
 // TestCompleteLabelText tests that the labels of completions are shown as
 // plain text, not markup, as the <address> of an email address.
 func TestCompleteLabelText(t *testing.T) {
-	wait := TimingSettings.CompleteWaitDuration
-	TimingSettings.CompleteWaitDuration = 0 // shows at once
-	defer func() { TimingSettings.CompleteWaitDuration = wait }()
+	wait := DynamicsSettings.CompleteWaitDuration
+	DynamicsSettings.CompleteWaitDuration = 0 // shows at once
+	defer func() { DynamicsSettings.CompleteWaitDuration = wait }()
 
 	b, tf := newEditTextField("")
 	tf.SetCompleter(nil, func(data any, text string, posLine, posChar int) complete.Matches {
@@ -156,9 +156,9 @@ func TestCompleteLabelText(t *testing.T) {
 // the text field was reset while the completions were shown, which moved
 // the cursor to before the start of the text, for a panic.
 func TestTextFieldCompleteReset(t *testing.T) {
-	wait := TimingSettings.CompleteWaitDuration
-	TimingSettings.CompleteWaitDuration = 0 // shows at once
-	defer func() { TimingSettings.CompleteWaitDuration = wait }()
+	wait := DynamicsSettings.CompleteWaitDuration
+	DynamicsSettings.CompleteWaitDuration = 0 // shows at once
+	defer func() { DynamicsSettings.CompleteWaitDuration = wait }()
 
 	b, tf := newEditTextField("")
 	tf.SetCompleter(testLanguages, testMatch, testEdit)

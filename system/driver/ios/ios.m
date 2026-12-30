@@ -229,6 +229,11 @@ didReceiveNotificationResponse:(UNNotificationResponse *)response
 	UIInterfaceOrientation orientation = currentOrientation();
 	updateConfig((int)size.width, (int)size.height, orientation);
 
+    // The colors drawn are sRGB: without a color space, they are shown as
+    // those of the display, which are too saturated on a wide gamut one.
+    CGColorSpaceRef srgb = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+    ((CAMetalLayer*)[self.view layer]).colorspace = srgb;
+    CGColorSpaceRelease(srgb);
     setWindowPtr([self.view layer]);
 	
     CADisplayLink* displayLink = [CADisplayLink displayLinkWithTarget:self selector:@selector(render:)];

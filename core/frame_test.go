@@ -50,6 +50,22 @@ func TestFrameGradient(t *testing.T) {
 	AssertRender(t, b, "frame/gradient")
 }
 
+func TestFrameGradientConic(t *testing.T) {
+	b := NewBody()
+	for _, css := range []string{
+		"conic-gradient(red, yellow, lime, aqua, blue, magenta, red)",
+		"conic-gradient(from 45deg at 25% 75%, orange 0 90deg, teal 0 60%, purple 0)",
+	} {
+		g, err := gradient.FromString(css)
+		assert.NoError(t, err)
+		NewFrame(b).Styler(func(s *styles.Style) {
+			s.Background = g
+			s.Min.Set(units.Em(8), units.Em(5))
+		})
+	}
+	AssertRender(t, b, "frame/gradient-conic")
+}
+
 func TestFrameBorder(t *testing.T) {
 	b := NewBody()
 	fr := NewFrame(b)

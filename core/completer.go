@@ -81,7 +81,7 @@ func (c *Complete) Show(ctx Widget, pos image.Point, text string) {
 	if c.MatchFunc == nil {
 		return
 	}
-	wait := TimingSettings.CompleteWaitDuration
+	wait := DynamicsSettings.CompleteWaitDuration
 	if c.stage != nil {
 		c.Cancel()
 	}

@@ -807,7 +807,7 @@ func TestDragCopySprite(t *testing.T) {
 		b.AsyncUnlock()
 		from := image.Pt(bb.Min.X+4, (bb.Min.Y+bb.Max.Y)/2)
 		src.MouseButton(events.MouseDown, events.Left, from, 0)
-		time.Sleep(2 * TimingSettings.DragStartTime)
+		time.Sleep(2 * DynamicsSettings.DragStartTime)
 		for i := 1; i <= 5; i++ {
 			src.MouseMove(from.Add(image.Pt(0, 10*i)))
 			time.Sleep(20 * time.Millisecond)

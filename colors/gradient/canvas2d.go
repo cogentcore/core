@@ -67,3 +67,23 @@ func (r *Radial) Canvas2D() (center, focal math32.Vector2, radius float32, xf ma
 	}
 	return math32.Vector2{}, f, 1, u
 }
+
+// Canvas2D returns the start angle (in radians, clockwise from the x axis)
+// and the center of a canvas conic gradient that is the same as this one in
+// the coordinates given by xf, which is the identity unless the transform of
+// the gradient changes its angles other than by a rotation: then xf maps
+// them to the drawing, which needs that transform to fill.
+func (c *Conic) Canvas2D() (angle float32, center math32.Vector2, xf math32.Matrix2) {
+	angle, center, xf = c.Angle-math32.Pi/2, c.Center, c.Transform
+	if c.Units == ObjectBoundingBox {
+		center = c.Box.Min.Add(c.Box.Size().Mul(c.Center))
+		xf = c.boxTransform.Inverse()
+	}
+	const tol = 1e-4
+	if s := math32.Abs(xf.XX) + math32.Abs(xf.YX); xf.Det() > 0 &&
+		math32.Abs(xf.XX-xf.YY) <= tol*s && math32.Abs(xf.XY+xf.YX) <= tol*s {
+		// only rotated, scaled the same in x and y, and moved
+		return angle + math32.Atan2(xf.YX, xf.XX), xf.MulPoint(center), math32.Identity2()
+	}
+	return angle, center, xf
+}

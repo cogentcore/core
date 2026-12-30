@@ -183,6 +183,8 @@ func CopyFrom(g Gradient, cp Gradient) {
 		*g = *cp.(*Linear)
 	case *Radial:
 		*g = *cp.(*Radial)
+	case *Conic:
+		*g = *cp.(*Conic)
 	}
 	cb := cp.AsBase()
 	gb := g.AsBase()
@@ -200,6 +202,9 @@ func CopyOf(g Gradient) Gradient {
 		CopyFrom(res, g)
 	case *Radial:
 		res = &Radial{}
+		CopyFrom(res, g)
+	case *Conic:
+		res = &Conic{}
 		CopyFrom(res, g)
 	case Copier:
 		res = g.CopyGradient()
@@ -244,7 +249,7 @@ func IsPlaced(g Gradient) bool {
 	return g.AsBase().placed
 }
 
-// Copier is a [Gradient] of another type than [Linear] and [Radial] (as
+// Copier is a [Gradient] of another type than [Linear], [Radial] and [Conic] (as
 // the patterns of SVG, and the masked backgrounds of HTML) that can be
 // copied, by [CopyOf]. Its color should have the [Base.ApplyFuncs] of its
 // copy applied to it.

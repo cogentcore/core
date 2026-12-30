@@ -382,7 +382,7 @@ func (sm *stages) pressOpenedEvent(top *Stage, e events.Event) bool {
 	// a release where it was pressed is a click on the context button,
 	// even over the menu, which can overlap it
 	d := pos.Sub(e.WindowStartPos())
-	dragged := max(abs(d.X), abs(d.Y)) > TimingSettings.DragStartDistance
+	dragged := max(abs(d.X), abs(d.Y)) > DynamicsSettings.DragStartDistance
 	switch {
 	case !dragged:
 	case under != nil:

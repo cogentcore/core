@@ -201,9 +201,9 @@ func TestTreePasteMenu(t *testing.T) {
 // list, with mouse events in its window, and returns whether the drop menu
 // appeared.
 func dropMenuAfterDrag(_ *testing.T, b *Body, lb *ListBase) bool {
-	prev := TimingSettings.DragStartTime
-	TimingSettings.DragStartTime = 0
-	defer func() { TimingSettings.DragStartTime = prev }()
+	prev := DynamicsSettings.DragStartTime
+	DynamicsSettings.DragStartTime = 0
+	defer func() { DynamicsSettings.DragStartTime = prev }()
 	got := false
 	RenderImage(b, func() {
 		b.AsyncLock()

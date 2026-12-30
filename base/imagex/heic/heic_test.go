@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"image"
 	"image/color"
+	"image/draw"
 	"image/png"
 	"os"
 	"os/exec"
@@ -15,6 +16,7 @@ import (
 	"runtime"
 	"testing"
 
+	"cogentcore.org/core/base/imagex"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -64,4 +66,31 @@ func TestDecode(t *testing.T) {
 	assert.Equal(t, image.Pt(32, 24), im.Bounds().Size(), "scaled down")
 	assert.True(t, IsFile("a.HEIC"))
 	assert.False(t, IsFile("a.jpg"))
+}
+
+// TestColorProfile reads a HEIC image in Display P3, as of the photos of
+// phones, whose colors are converted to sRGB once.
+func TestColorProfile(t *testing.T) {
+	if runtime.GOOS != "darwin" {
+		t.Skip("needs sips to make the HEIC image")
+	}
+	dir := t.TempDir()
+	src := image.NewRGBA(image.Rect(0, 0, 64, 48))
+	draw.Draw(src, src.Rect, image.NewUniform(color.RGBA{40, 180, 60, 255}), image.Point{}, draw.Src)
+	var b bytes.Buffer
+	require.NoError(t, png.Encode(&b, src))
+	in, out := filepath.Join(dir, "a.png"), filepath.Join(dir, "a.heic")
+	require.NoError(t, os.WriteFile(in, b.Bytes(), 0666))
+	o, err := exec.Command("sips", "-m", "/System/Library/ColorSync/Profiles/Display P3.icc", "-s", "format", "heic", in, "--out", out).CombinedOutput()
+	require.NoError(t, err, string(o))
+	read, _, err := imagex.Open(out)
+	require.NoError(t, err)
+	opened, err := Open(out, 0)
+	require.NoError(t, err)
+	for _, im := range []image.Image{read, opened} {
+		r, g, b, _ := im.At(30, 20).RGBA()
+		assert.InDelta(t, 40, r>>8, 6)
+		assert.InDelta(t, 180, g>>8, 6)
+		assert.InDelta(t, 60, b>>8, 6)
+	}
 }

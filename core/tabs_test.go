@@ -324,9 +324,9 @@ func TestTabsMoveTabIndex(t *testing.T) {
 // TestTabsDragReorder tests that a tab of [FunctionalTabs] that is dragged
 // with the mouse onto another tab moves to its place.
 func TestTabsDragReorder(t *testing.T) {
-	prev := TimingSettings.DragStartTime
-	TimingSettings.DragStartTime = 0
-	defer func() { TimingSettings.DragStartTime = prev }()
+	prev := DynamicsSettings.DragStartTime
+	DynamicsSettings.DragStartTime = 0
+	defer func() { DynamicsSettings.DragStartTime = prev }()
 	b := NewBody()
 	ts := newDragTabs(b, "First", "Second", "Third")
 	center := func(i int) image.Point {
