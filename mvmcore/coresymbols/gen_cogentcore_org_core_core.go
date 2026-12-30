@@ -419,7 +419,6 @@ func RecycleTabWidget[T tree.NodeValue](ts *Tabs, name string) *T {
 			"TileSplit":                     reflect.ValueOf(p_cogentcore_org_core_core.TileSplit),
 			"TimeInput":                     reflect.ValueOf((*p_cogentcore_org_core_core.TimeInput)(nil)),
 			"TimePicker":                    reflect.ValueOf((*p_cogentcore_org_core_core.TimePicker)(nil)),
-			"TimingSettings":                reflect.ValueOf(&p_cogentcore_org_core_core.TimingSettings),
 			"Toolbar":                       reflect.ValueOf((*p_cogentcore_org_core_core.Toolbar)(nil)),
 			"ToolbarMaker":                  reflect.ValueOf((*p_cogentcore_org_core_core.ToolbarMaker)(nil)),
 			"ToolbarStyles":                 reflect.ValueOf(p_cogentcore_org_core_core.ToolbarStyles),

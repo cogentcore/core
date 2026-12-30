@@ -523,11 +523,6 @@ var DynamicsSettings = &DynamicsSettingsData{
 	Tooltip: "How apps respond to you: the times, distances, and speeds of clicks, scrolling, swipes, drags, and tooltips. Only the settings that differ from their default values are saved.",
 }
 
-// TimingSettings are the [DynamicsSettings].
-//
-// Deprecated: use [DynamicsSettings].
-var TimingSettings = DynamicsSettings
-
 // SaveScreenZoom saves the current zoom factor for the current screen,
 // which will then be used for this screen instead of overall default.
 // Use the Control +/- keyboard shortcut to modify the screen zoom level.
