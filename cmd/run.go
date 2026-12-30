@@ -66,7 +66,7 @@ func Run(c *config.Config) error { //types:add
 		c.Build.Target = []config.Platform{t}
 	}
 	switch t.OS {
-	case "darwin", "windows", "linux":
+	case "darwin", "windows", "linux", "freebsd":
 		return exec.Verbose().SetBuffer(false).Run(c.Executable(t.OS))
 	case "android":
 		adb := mobile.AndroidTool("adb")

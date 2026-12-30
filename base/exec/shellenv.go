@@ -23,7 +23,7 @@ var ShellEnvTimeout = 5 * time.Second
 // LoadShellEnv sets the environment variables of this process to those of
 // an interactive login shell of the user, such as the PATH that is set in
 // ~/.bashrc or ~/.zshrc. An app started from the desktop (the dock, a
-// launcher or a file manager), on Linux and macOS, does not get those, so it
+// launcher or a file manager), on Linux, macOS and the BSDs, does not get those, so it
 // does not find the commands that the user has installed. It does nothing
 // for a process started from a terminal (with TERM set), which has the
 // environment of its shell, and on other platforms.
@@ -32,7 +32,9 @@ var ShellEnvTimeout = 5 * time.Second
 // called at the start of main, before anything uses the environment. If it
 // returns an error, the environment is unchanged.
 func LoadShellEnv() error {
-	if runtime.GOOS != "linux" && runtime.GOOS != "darwin" {
+	switch runtime.GOOS {
+	case "linux", "darwin", "freebsd", "netbsd", "openbsd":
+	default:
 		return nil
 	}
 	sh := os.Getenv("SHELL")

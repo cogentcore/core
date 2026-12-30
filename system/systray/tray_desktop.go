@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build (darwin && !ios) || windows || (linux && !android)
+//go:build (darwin && !ios) || windows || (linux && !android) || freebsd || netbsd || openbsd
 
 package systray
 
@@ -197,7 +197,7 @@ func whiteIcon(goos, desktop string, dark bool) bool {
 	switch goos {
 	case "darwin":
 		return false
-	case "linux":
+	case "linux", "freebsd", "netbsd", "openbsd":
 		if slices.Contains(strings.Split(desktop, ":"), "GNOME") {
 			return true
 		}

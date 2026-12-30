@@ -756,7 +756,7 @@ func userAgentPlatform() string {
 	switch runtime.GOOS {
 	case "windows":
 		return "Windows NT 10.0; Win64; x64"
-	case "linux":
+	case "linux", "freebsd", "netbsd", "openbsd": // the BSDs as Linux, which sites know
 		return "X11; Linux x86_64"
 	case "android":
 		return "Linux; Android 10; K"

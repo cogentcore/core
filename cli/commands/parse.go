@@ -698,7 +698,8 @@ func usageAndDoc(lines []string) (usage, doc string) {
 		case section == "SYNOPSIS" && text != "":
 			us = append(us, text)
 		case section == "NAME" && text != "" && len(ds) == 0:
-			if _, after, ok := strings.Cut(text, " - "); ok {
+			// (man of FreeBSD has an en dash)
+			if _, after, ok := strings.Cut(strings.Replace(text, " – ", " - ", 1), " - "); ok {
 				ds = append(ds, after)
 			}
 		case afterUsage && n == 0 && text != "":

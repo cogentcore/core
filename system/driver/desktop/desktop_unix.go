@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build (linux && !android) || dragonfly || openbsd
+//go:build (linux && !android) || freebsd || netbsd || openbsd
 
 package desktop
 
@@ -33,6 +33,8 @@ import (
 /////////////////////////////////////////////////////////////////
 // OS-specific methods
 
+// Platform returns [system.Linux] on the BSDs too, which have the same
+// desktops as Linux.
 func (a *App) Platform() system.Platforms {
 	return system.Linux
 }
@@ -54,10 +56,10 @@ func (a *App) DataDir() string {
 /////////////////////////////////////////////////////////////////
 //   Clipboard
 
-// TheClipboard is the single [system.Clipboard] for Linux
+// TheClipboard is the single [system.Clipboard] for Linux and the BSDs
 var TheClipboard = &Clipboard{}
 
-// Clipboard is the [system.Clipboard] implementation for Linux
+// Clipboard is the [system.Clipboard] implementation for Linux and the BSDs
 type Clipboard struct{}
 
 func (cl *Clipboard) IsEmpty() bool {

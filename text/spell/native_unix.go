@@ -2,12 +2,12 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build linux && !android && cgo
+//go:build ((linux && !android) || freebsd || netbsd || openbsd) && cgo
 
 package spell
 
 /*
-#cgo LDFLAGS: -ldl
+#cgo linux LDFLAGS: -ldl
 #include <dlfcn.h>
 #include <stdlib.h>
 #include <sys/types.h>

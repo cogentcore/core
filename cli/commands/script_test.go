@@ -73,7 +73,7 @@ func TestScriptCommandLine(t *testing.T) {
 	cs := testCommands(t, filepath.Join(t.TempDir(), "my commands", "commands.json"))
 	s := &Script{
 		Name: "show args",
-		Code: "#!/bin/bash\nfor a in \"$@\"; do echo \"[$a]\"; done",
+		Code: "#!/bin/sh\nfor a in \"$@\"; do echo \"[$a]\"; done",
 		Args: []ScriptArg{{Name: "Message"}, {Name: "Force", Kind: ArgSwitch, On: "--force"}, {Name: "All", Kind: ArgSwitch}, {Name: "File", Kind: ArgFile}},
 	}
 	values := map[string]string{"Message": `it's "a" $HOME test`, "Force": "", "All": "true", "File": "a b.txt"}
@@ -316,7 +316,7 @@ func TestScriptRunWindows(t *testing.T) {
 	cs := testCommands(t, filepath.Join(t.TempDir(), "my commands", "commands.json"))
 	s := &Script{
 		Name: "zz test args",
-		Code: "#!/bin/bash\nfor a in \"$@\"; do echo \"[$a]\"; done | cat",
+		Code: "#!/bin/sh\nfor a in \"$@\"; do echo \"[$a]\"; done | cat",
 		Args: []ScriptArg{{Name: "Message"}, {Name: "Force", Kind: ArgSwitch, On: "--force"}, {Name: "All", Kind: ArgSwitch}, {Name: "File", Kind: ArgFile}},
 	}
 	if gitShell("bash") == "" {
