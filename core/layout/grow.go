@@ -174,6 +174,9 @@ func (ct *Container) growItem(gr *growth, it *Item, ma math32.Dims) {
 			gsum += ct.Cell(math32.X, c, ci).Grow.X
 		}
 	}
+	if ma == math32.Y && ct.Style.PackRows {
+		gsum = 0 // (the extra height is around the rows)
+	}
 	alloc := size
 	isz.slot.SetDim(ma, 0)
 	if gsum > 0 && extra > 0 {
@@ -304,6 +307,9 @@ func (ct *Container) spanAlloc(it *Item, d math32.Dims, span int, extra float32)
 	gsum := float32(0)
 	for i := range math32.PointDim(ct.Shape, d) {
 		gsum += ct.Cell(d, i, other).Grow.Dim(d)
+	}
+	if d == math32.Y && ct.Style.PackRows {
+		gsum = 0
 	}
 	sum := ct.Gap.Dim(d) * float32(span-1)
 	for i := range span {

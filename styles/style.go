@@ -213,6 +213,12 @@ type Style struct { //types:add
 	// CSS: none (set for all of the elements of web pages).
 	FixedSpacing bool
 
+	// PackRows is whether the rows of a grid are only as high as their
+	// items, which still fill them if they grow, and do not grow into the
+	// extra height of the grid, in which Align.Content then places them
+	// (as for an align-content in CSS that is not stretch).
+	PackRows bool
+
 	// SizeAsEmpty is, for each dimension (X, Y), whether the element is
 	// sized in it as if it were empty: by its Min, padding and border, and
 	// as it grows or shrinks in its parent, not by its children, which
