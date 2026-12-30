@@ -149,6 +149,13 @@ func FromString(str string, ctx ...colors.Context) (image.Image, error) {
 		fixGradientStops(r.Stops)
 		setCached(cnm, r)
 		return r, nil
+	case "conic", "repeating-conic":
+		c := NewConic()
+		if err := c.setString(pars, gtyp == "repeating-conic", cc.Base()); err != nil {
+			return nil, err
+		}
+		setCached(cnm, c)
+		return c, nil
 	}
 	return nil, fmt.Errorf("got unknown gradient type %q", gtyp)
 }

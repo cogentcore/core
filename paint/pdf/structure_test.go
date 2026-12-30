@@ -353,6 +353,39 @@ func TestGradientTransparency(t *testing.T) {
 	assert.Contains(t, s, "/C0[.5]/C1[.5]", "the fill opacity is in the mask")
 }
 
+// TestGradientConic tests that a conic gradient is a mesh of triangles,
+// with another one of its alphas in a soft mask if it is transparent.
+func TestGradientConic(t *testing.T) {
+	draw := func(g gradient.Gradient) string {
+		return renderPDF(t, func(pd *PDF, sty *styles.Paint) {
+			sty.Stroke.Color = nil
+			sty.Fill.Color = g
+			pd.Path(*ppath.New().Rectangle(0, 0, 50, 50), sty, math32.Identity2())
+		})
+	}
+	s := draw(gradient.NewConic().AddStop(colors.Red, 0).AddStop(colors.Blue, 0.333).AddStop(colors.Green, 0.333))
+	assert.Equal(t, 1, strings.Count(s, "/ShadingType 4"))
+	assert.Contains(t, s, "/Pattern cs")
+	assert.NotContains(t, s, "/SMask")
+
+	s = draw(gradient.NewConic().AddStop(colors.Red, 0).AddStop(colors.Red, 1, 0))
+	assert.Equal(t, 2, strings.Count(s, "/ShadingType 4"), "the colors and the alphas")
+	assert.Contains(t, s, "/S/Luminosity")
+}
+
+// TestGradientPlaced tests that a gradient placed in a box of the drawing,
+// as the background of a widget is, is mapped to the page by its pattern.
+func TestGradientPlaced(t *testing.T) {
+	s := renderPDF(t, func(pd *PDF, sty *styles.Paint) {
+		g := gradient.NewLinear().SetEnd(math32.Vec2(0, 1)).AddStop(colors.Red, 0).AddStop(colors.Blue, 1)
+		sty.Stroke.Color = nil
+		sty.Fill.Color = gradient.Place(g, math32.B2(10, 20, 40, 60), math32.Identity2())
+		pd.Path(*ppath.New().Rectangle(10, 20, 30, 40), sty, math32.Identity2())
+	})
+	assert.Contains(t, s, "/Coords[10 20 10 60]", "from the top to the bottom of the box")
+	assert.Contains(t, s, "/Matrix[1 0 0 -1 0 100]", "from the top left of the page")
+}
+
 // TestGradientStopBounds tests the bounds of the functions of a gradient
 // with more than three stops.
 func TestGradientStopBounds(t *testing.T) {

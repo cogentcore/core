@@ -24,6 +24,10 @@ func ExampleRadial() {
 	NewRadial().AddStop(colors.Green, 0).AddStop(colors.Yellow, 0.5).AddStop(colors.Red, 1)
 }
 
+func ExampleConic() {
+	NewConic().AddStop(colors.Red, 0).AddStop(colors.Yellow, 0.5).AddStop(colors.Red, 1)
+}
+
 func TestColorAt(t *testing.T) {
 	type value struct {
 		x    int
