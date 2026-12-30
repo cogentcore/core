@@ -13,6 +13,8 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"unicode"
+	"unicode/utf8"
 
 	"cogentcore.org/core/base/reflectx"
 )
@@ -154,11 +156,40 @@ func GetDoc(value, parent reflect.Value, field reflect.StructField, label string
 	return FormatDoc(doc, field.Name, label), true
 }
 
+// replaceName replaces the given name with the given label in the given
+// documentation where it is not part of another name.
+func replaceName(doc, name, label string) string {
+	if name == "" || name == label {
+		return doc
+	}
+	isName := func(r rune) bool { return r == '_' || unicode.IsLetter(r) || unicode.IsDigit(r) }
+	var b strings.Builder
+	last := 0 // the end of what is in b
+	for at := 0; ; {
+		i := strings.Index(doc[at:], name)
+		if i < 0 {
+			break
+		}
+		start := at + i
+		at = start + len(name)
+		before, _ := utf8.DecodeLastRuneInString(doc[:start])
+		after, _ := utf8.DecodeRuneInString(strings.TrimPrefix(doc[at:], "."))
+		if start > 0 && (before == '.' || isName(before)) || at < len(doc) && isName(after) {
+			continue
+		}
+		b.WriteString(doc[last:start])
+		b.WriteString(label)
+		last = at
+	}
+	b.WriteString(doc[last:])
+	return b.String()
+}
+
 // FormatDoc formats the given Go documentation string for an identifier with the given
-// CamelCase name and intended label. It replaces the name with the label and cleans
-// up trailing punctuation.
+// CamelCase name and intended label. It replaces the name with the label, except where
+// it is part of another name, as in [Plot.Name] or NameOf, and cleans up trailing punctuation.
 func FormatDoc(doc, name, label string) string {
-	doc = strings.ReplaceAll(doc, name, label)
+	doc = replaceName(doc, name, label)
 
 	// if we only have one period, get rid of it if it is at the end
 	if strings.Count(doc, ".") == 1 {

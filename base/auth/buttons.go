@@ -10,6 +10,7 @@ import (
 	"cogentcore.org/core/base/auth/cicons"
 	"cogentcore.org/core/base/fsx"
 	"cogentcore.org/core/base/strcase"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
@@ -89,7 +90,7 @@ func Button(par core.Widget, c *ButtonsConfig, provider string, authFunc func(c 
 	auth := func() {
 		token, userInfo, err := authFunc(ac)
 		if err != nil {
-			core.ErrorDialog(bt, err, "Error signing in with "+strcase.ToSentence(provider))
+			core.ErrorDialog(bt, err, translate.Sprintf("Error signing in with %s", strcase.ToSentence(provider)))
 			return
 		}
 		c.SuccessFunc(token, userInfo)
@@ -108,7 +109,7 @@ func Button(par core.Widget, c *ButtonsConfig, provider string, authFunc func(c 
 			if tf != "" {
 				exists, err := fsx.FileExists(tf)
 				if err != nil {
-					core.ErrorDialog(bt, err, "Error searching for saved "+strcase.ToSentence(provider)+" auth token file")
+					core.ErrorDialog(bt, err, translate.Sprintf("Error searching for the saved auth token file of %s", strcase.ToSentence(provider)))
 					return bt
 				}
 				if exists {

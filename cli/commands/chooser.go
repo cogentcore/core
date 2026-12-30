@@ -5,7 +5,6 @@
 package commands
 
 import (
-	cexec "cogentcore.org/core/base/exec"
 	"context"
 	"html"
 	"image"
@@ -16,6 +15,9 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	cexec "cogentcore.org/core/base/exec"
+	"cogentcore.org/core/base/translate"
 
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/core"
@@ -340,7 +342,7 @@ func (cs *Commands) addChooserButton(ctx core.Widget, tf *core.TextField, field 
 func (cs *Commands) chooserMenu(ctx core.Widget, tf *core.TextField, ch *Chooser, pos image.Point) {
 	vals, err := ch.Values(cs.dir(ctx))
 	if err != nil {
-		core.ErrorSnackbar(tf, err, "Error getting the values of "+ch.Name)
+		core.ErrorSnackbar(tf, err, translate.Sprintf("Error getting the values of %s", ch.Name))
 		return
 	}
 	core.NewMenu(func(m *core.Scene, _ image.Point) { chooserItems(m, tf, ch, vals) }, tf, pos).Run()
@@ -350,7 +352,7 @@ func (cs *Commands) chooserMenu(ctx core.Widget, tf *core.TextField, ch *Chooser
 // to the given menu, which set the given text field to them.
 func chooserItems(m *core.Scene, tf *core.TextField, ch *Chooser, vals []string) {
 	if len(vals) == 0 {
-		core.NewText(m).SetText("No values of " + html.EscapeString(ch.Name))
+		core.NewText(m).SetText(translate.Sprintf("No values of %s", html.EscapeString(ch.Name)))
 	}
 	for _, v := range vals {
 		b := core.NewButton(m).SetText(v)

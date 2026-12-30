@@ -4,7 +4,7 @@
 
 //go:build !js && !android && !ios
 
-package icons
+package fetch
 
 import (
 	"net/http"
@@ -29,7 +29,7 @@ func TestFetchCommand(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, `{"Abc":"<svg>"}`, string(b))
 	_, err = fetchCommand(srv.URL + "/none.json")
-	assert.ErrorContains(t, err, "icons: fetching")
+	assert.ErrorContains(t, err, "fetch: ")
 
 	// wget, if it is installed
 	save := fetchCommands

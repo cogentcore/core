@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"io/fs"
 	"iter"
+	"maps"
 	"path"
 	"slices"
 	"strings"
@@ -37,11 +38,11 @@ const SourceLanguage = "en"
 const TestLanguage = "en-XA"
 
 var (
-	// mu protects catalogs and the setting of current.
+	// mu protects sources and the setting of current.
 	mu sync.Mutex
 
-	// catalogs are the added catalogs, by language, in the order added.
-	catalogs = map[string][]*Catalog{}
+	// sources are where the catalogs are from, in the order added.
+	sources []*source
 
 	// current has the translations of the current language,
 	// or nil if text is not translated.
@@ -85,10 +86,8 @@ func Add(fsys fs.FS) error {
 func AddCatalog(language string, c *Catalog) {
 	mu.Lock()
 	defer mu.Unlock()
-	catalogs[language] = append(catalogs[language], c)
-	if t := current.Load(); t != nil {
-		current.Store(newTable(t.language))
-	}
+	sources = append(sources, &source{catalogs: map[string]*Catalog{language: c}})
+	updateTable()
 }
 
 // Languages returns the languages that there are translations for, in
@@ -101,14 +100,17 @@ func Languages() []string {
 
 // languages is [Languages] with the lock held.
 func languages() []string {
-	var ls []string
-	for l := range catalogs {
-		if l != SourceLanguage {
-			ls = append(ls, l)
+	has := map[string]bool{}
+	for _, src := range sources {
+		for l := range src.catalogs {
+			has[l] = true
+		}
+		for _, l := range src.languages {
+			has[l] = true
 		}
 	}
-	slices.Sort(ls)
-	return ls
+	delete(has, SourceLanguage)
+	return slices.Sorted(maps.Keys(has))
 }
 
 // Language returns the language that text is translated to,
@@ -122,7 +124,8 @@ func Language() string {
 
 // SetLanguage sets the language that text is translated to: the one of
 // [Languages] that is the best match for the given language tag, as de for
-// de-AT. If there is none, text is not translated.
+// de-AT. If there is none, text is not translated. Translations that are
+// downloaded (see [AddURL]) are used once they are there (see [OnLoad]).
 func SetLanguage(tag string) {
 	mu.Lock()
 	defer mu.Unlock()
@@ -131,10 +134,19 @@ func SetLanguage(tag string) {
 		current.Store(nil)
 		return
 	}
-	if t := current.Load(); t != nil && t.language == l {
-		return
+	if t := current.Load(); t == nil || t.language != l {
+		current.Store(&table{language: l})
 	}
-	current.Store(newTable(l))
+	loadSources()
+	updateTable()
+}
+
+// updateTable makes the table of the current language again, for
+// sources that have changed, with the lock held.
+func updateTable() {
+	if t := current.Load(); t != nil {
+		current.Store(newTable(t.language))
+	}
 }
 
 // match returns the best match of the given available languages for the
@@ -174,11 +186,11 @@ func match(tag string, available []string) string {
 // newTable returns the table for the given language, with the lock held.
 func newTable(language string) *table {
 	t := &table{language: language, messages: map[string][]*Message{}}
-	from := language
-	if language == TestLanguage {
-		from = SourceLanguage // the text that can be translated
-	}
-	for _, c := range catalogs[from] {
+	for _, src := range sources {
+		c := src.catalogs[t.catalogLanguage()]
+		if c == nil {
+			continue
+		}
 		for _, m := range c.Messages {
 			if language != TestLanguage && !m.Translated() {
 				continue
@@ -193,6 +205,16 @@ func newTable(language string) *table {
 		}
 	}
 	return t
+}
+
+// catalogLanguage returns the language of the catalogs that the table is
+// made from: that of the source for the [TestLanguage], which has all of the
+// text that can be translated.
+func (t *table) catalogLanguage() string {
+	if t.language == TestLanguage {
+		return SourceLanguage
+	}
+	return t.language
 }
 
 // Text returns the translation of the given text to the current language,

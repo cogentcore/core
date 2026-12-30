@@ -8,9 +8,13 @@ import (
 	"strings"
 
 	"cogentcore.org/core/base/translate"
-	_ "cogentcore.org/core/core/translations" // of the text of core
+	_ "cogentcore.org/core/docs/translations" // of the text of core
 	"cogentcore.org/core/styles/abilities"
 )
+
+func init() {
+	translate.OnLoad = UpdateAll
+}
 
 // translate returns the translation of the given text of the widget to the
 // language of the user, or the text itself if there is none, or if the

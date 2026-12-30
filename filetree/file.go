@@ -10,6 +10,7 @@ import (
 	"os"
 
 	"cogentcore.org/core/base/fsx"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/base/vcs"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
@@ -303,7 +304,7 @@ func (fn *Node) newFile(filename string, addToVCS bool) { //types:add
 		fn.FileRoot().UpdatePath(ppath)
 		nfn, ok := fn.FileRoot().FindFile(np)
 		if ok && !nfn.IsRoot() && string(nfn.Filepath) == np {
-			core.MessageSnackbar(fn, "Adding new file to VCS: "+fsx.DirAndFile(string(nfn.Filepath)))
+			core.MessageSnackbar(fn, translate.Sprintf("Adding new file to VCS: %s", fsx.DirAndFile(string(nfn.Filepath))))
 			nfn.AddToVCS()
 		}
 	}

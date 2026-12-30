@@ -4,15 +4,16 @@
 
 //go:build js
 
-package icons
+package fetch
 
 import (
 	"errors"
+	"fmt"
 	"syscall/js"
 )
 
 func init() {
-	Fetch = fetchJS
+	URL = fetchJS
 }
 
 // fetchJS returns the text at the given URL, with the fetch of the
@@ -29,7 +30,7 @@ func fetchJS(url string) ([]byte, error) {
 		if len(args) > 0 {
 			msg = args[0].Call("toString").String()
 		}
-		done <- result{err: errors.New("icons: fetching " + url + ": " + msg)}
+		done <- result{err: errors.New("fetch: " + url + ": " + msg)}
 		return nil
 	})
 	text = js.FuncOf(func(this js.Value, args []js.Value) any {
@@ -39,7 +40,7 @@ func fetchJS(url string) ([]byte, error) {
 	then = js.FuncOf(func(this js.Value, args []js.Value) any {
 		resp := args[0]
 		if !resp.Get("ok").Bool() {
-			done <- result{err: errors.New("icons: fetching " + url + ": " + resp.Get("status").Call("toString").String())}
+			done <- result{err: fmt.Errorf("fetch: %s: %d %s", url, resp.Get("status").Int(), resp.Get("statusText").String())}
 			return nil
 		}
 		resp.Call("text").Call("then", text, fail)

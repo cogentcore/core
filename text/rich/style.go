@@ -140,7 +140,7 @@ const (
 	// Lucida Fax, Palatino, Palatino Linotype, Palladio, and URW Palladio.
 	Serif
 
-	// Monospace fonts have all glyphs with he same fixed width.
+	// Monospace fonts have all glyphs with the same fixed width.
 	// Example monospace fonts include Courier, Fira Mono, DejaVu Sans Mono,
 	// Menlo, Consolas, Liberation Mono, Monaco, and Lucida Console.
 	Monospace

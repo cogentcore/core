@@ -8,6 +8,7 @@ import (
 	"image"
 	"strings"
 
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/base/vcs"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/icons"
@@ -29,33 +30,40 @@ func (fn *Node) VCSContextMenu(m *core.Scene, pos image.Point) {
 	if fn.FileRoot().FS != nil {
 		return
 	}
-	core.NewFuncButton(m).SetFunc(fn.addToVCSSelected).SetText(vcsLabelFunc(fn, "Add to VCS")).SetIcon(icons.Add).
+	core.NewFuncButton(m).SetFunc(fn.addToVCSSelected).SetText(vcsLabelFunc(fn, translate.Text("Add to VCS"))).SetIcon(icons.Add).
+		SetTooltip("Add the selected files to the version control system").
 		Styler(func(s *styles.Style) {
 			s.SetEnabled(fn.HasSelection() && fn.Info.VCS == vcs.Untracked)
 		})
-	core.NewFuncButton(m).SetFunc(fn.deleteFromVCSSelected).SetText(vcsLabelFunc(fn, "Delete from VCS")).SetIcon(icons.Delete).
+	core.NewFuncButton(m).SetFunc(fn.deleteFromVCSSelected).SetText(vcsLabelFunc(fn, translate.Text("Delete from VCS"))).SetIcon(icons.Delete).
+		SetTooltip("Delete the selected files from the version control system").
 		Styler(func(s *styles.Style) {
 			s.SetEnabled(fn.HasSelection() && fn.Info.VCS != vcs.Untracked)
 		})
-	core.NewFuncButton(m).SetFunc(fn.commitToVCSSelected).SetText(vcsLabelFunc(fn, "Commit to VCS")).SetIcon(icons.Star).
+	core.NewFuncButton(m).SetFunc(fn.commitToVCSSelected).SetText(vcsLabelFunc(fn, translate.Text("Commit to VCS"))).SetIcon(icons.Star).
+		SetTooltip("Commit the changes to the version control system of the last selected file").
 		Styler(func(s *styles.Style) {
 			s.SetEnabled(fn.HasSelection() && fn.Info.VCS != vcs.Untracked)
 		})
-	core.NewFuncButton(m).SetFunc(fn.revertVCSSelected).SetText(vcsLabelFunc(fn, "Revert from VCS")).SetIcon(icons.Undo).
+	core.NewFuncButton(m).SetFunc(fn.revertVCSSelected).SetText(vcsLabelFunc(fn, translate.Text("Revert from VCS"))).SetIcon(icons.Undo).
+		SetTooltip("Revert the selected files to their last committed version").
 		Styler(func(s *styles.Style) {
 			s.SetEnabled(fn.HasSelection() && fn.Info.VCS != vcs.Untracked)
 		})
 	core.NewSeparator(m)
 
-	core.NewFuncButton(m).SetFunc(fn.diffVCSSelected).SetText(vcsLabelFunc(fn, "Diff VCS")).SetIcon(icons.Add).
+	core.NewFuncButton(m).SetFunc(fn.diffVCSSelected).SetText(vcsLabelFunc(fn, translate.Text("Diff VCS"))).SetIcon(icons.Add).
+		SetTooltip("Show the differences between versions of the selected files").
 		Styler(func(s *styles.Style) {
 			s.SetEnabled(fn.HasSelection() && fn.Info.VCS != vcs.Untracked)
 		})
-	core.NewFuncButton(m).SetFunc(fn.logVCSSelected).SetText(vcsLabelFunc(fn, "Log VCS")).SetIcon(icons.List).
+	core.NewFuncButton(m).SetFunc(fn.logVCSSelected).SetText(vcsLabelFunc(fn, translate.Text("Log VCS"))).SetIcon(icons.List).
+		SetTooltip("Show the log of the commits of the selected files").
 		Styler(func(s *styles.Style) {
 			s.SetEnabled(fn.HasSelection() && fn.Info.VCS != vcs.Untracked)
 		})
-	core.NewFuncButton(m).SetFunc(fn.blameVCSSelected).SetText(vcsLabelFunc(fn, "Blame VCS")).SetIcon(icons.CreditScore).
+	core.NewFuncButton(m).SetFunc(fn.blameVCSSelected).SetText(vcsLabelFunc(fn, translate.Text("Blame VCS"))).SetIcon(icons.CreditScore).
+		SetTooltip("Show the revision and author of the last change of each line of the selected files").
 		Styler(func(s *styles.Style) {
 			s.SetEnabled(fn.HasSelection() && fn.Info.VCS != vcs.Untracked)
 		})

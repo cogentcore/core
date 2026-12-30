@@ -13,6 +13,7 @@ import (
 	"unicode"
 
 	"cogentcore.org/core/base/errors"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/text/textcore"
@@ -110,7 +111,7 @@ func bindCompiledCode(ed *textcore.Editor, parent *core.Frame, language string, 
 			return
 		}
 		if BindTextEditor == nil {
-			core.ErrorSnackbar(ed, fmt.Errorf("this app has no interpreter to run edited code (only the code compiled into it)"), "Error running "+language+" code")
+			core.ErrorSnackbar(ed, fmt.Errorf("this app has no interpreter to run edited code (only the code compiled into it)"), translate.Sprintf("Error running %s code", language))
 			return
 		}
 		// BindTextEditor runs the code now and on later changes.

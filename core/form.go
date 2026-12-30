@@ -156,6 +156,12 @@ func (fm *Form) getStructFields() {
 	fm.structFields = fields
 }
 
+// defaultNote returns the note about the given default value that the
+// tooltip of a field starts with, which [WidgetBase.translateTooltip] translates.
+func defaultNote(def string) string {
+	return "(Default: " + def + ") "
+}
+
 func (fm *Form) Init() {
 	fm.Frame.Init()
 	fm.Styler(func(s *styles.Style) {
@@ -234,7 +240,7 @@ func (fm *Form) Init() {
 				w.SetTooltip(doc)
 				if hasDef || fm.Modified != nil {
 					if hasDef {
-						w.SetTooltip("(Default: " + def + ") " + w.Tooltip)
+						w.SetTooltip(defaultNote(def) + w.Tooltip)
 					}
 					var isDef bool
 					w.Styler(func(s *styles.Style) {
@@ -317,7 +323,7 @@ func (fm *Form) Init() {
 					wb.SetTooltip(wb.Tooltip + " " + doc)
 				}
 				if hasDef {
-					wb.SetTooltip("(Default: " + def + ") " + wb.Tooltip)
+					wb.SetTooltip(defaultNote(def) + wb.Tooltip)
 				}
 				wb.OnInput(func(e events.Event) {
 					f := fm.structFields.At(fieldPath)

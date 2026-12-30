@@ -11,27 +11,28 @@ import (
 	"testing"
 	"time"
 
+	"cogentcore.org/core/base/fetch"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
 
 // resetAll forgets the icons of All, and sets a temporary cache
-// directory and the given Fetch for the test.
-func resetAll(t *testing.T, fetch func(string) ([]byte, error)) {
+// directory and the given fetch.URL for the test.
+func resetAll(t *testing.T, get func(string) ([]byte, error)) {
 	dir := t.TempDir()
 	t.Setenv("HOME", dir)
 	t.Setenv("XDG_CACHE_HOME", dir)
 	t.Setenv("LocalAppData", dir)
-	old := Fetch
-	Fetch = fetch
+	old := fetch.URL
+	fetch.URL = get
 	all, allNames = nil, nil
 	t.Cleanup(func() {
-		Fetch = old
+		fetch.URL = old
 		all, allNames = nil, nil
 	})
 }
 
-// TestAll tests getting all of the icons, from Fetch and then from the
+// TestAll tests getting all of the icons, from fetch.URL and then from the
 // cache file, with their names, and an old cache file when they cannot
 // be fetched.
 func TestAll(t *testing.T) {
@@ -52,7 +53,7 @@ func TestAll(t *testing.T) {
 	assert.Equal(t, 1, n, "fetched once")
 
 	// Another run of the app gets them from the cache file.
-	cache := allCacheFile()
+	cache := allFile().CacheFile()
 	require.FileExists(t, cache)
 	all, allNames = nil, nil
 	m, err = All()
@@ -61,16 +62,16 @@ func TestAll(t *testing.T) {
 	assert.Equal(t, 1, n, "from the cache file")
 
 	// An old cache file is fetched again, but used if that fails.
-	old := time.Now().Add(-2 * allMaxAge)
+	old := time.Now().Add(-2 * allFile().MaxAge)
 	require.NoError(t, os.Chtimes(cache, old, old))
-	Fetch = func(string) ([]byte, error) { return nil, errors.New("offline") }
+	fetch.URL = func(string) ([]byte, error) { return nil, errors.New("offline") }
 	all, allNames = nil, nil
 	m, err = All()
 	require.NoError(t, err)
 	assert.Len(t, m, 2)
 }
 
-// TestAllNoFetch tests that All fails without Fetch or a cache file.
+// TestAllNoFetch tests that All fails without fetch.URL or a cache file.
 func TestAllNoFetch(t *testing.T) {
 	resetAll(t, nil)
 	_, err := All()

@@ -1,5 +1,6 @@
 NamePrefix = "Cogent Core"
 
 [Translate]
-Dir = "core/translations"
+Dir = "docs/translations" # for the website
+URL = "https://cogentcore.org/core/translations"
 Exclude = ["docs", "text/token", "base/fileinfo/known.go", "text/printer/pagesizes.go"]

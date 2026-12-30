@@ -5,11 +5,11 @@
 package core
 
 import (
-	"fmt"
 	"image"
 	"reflect"
 
 	"cogentcore.org/core/base/reflectx"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/styles"
@@ -267,7 +267,7 @@ func bindMapKey[T Value](mapv reflect.Value, key reflect.Value, vw T) T {
 			return
 		}
 		d := NewBody("Key already exists")
-		NewText(d).SetType(TextSupporting).SetText(fmt.Sprintf("The key %q already exists", reflectx.ToString(newKey.Interface())))
+		NewText(d).SetType(TextSupporting).SetText(translate.Sprintf("The key %q already exists", reflectx.ToString(newKey.Interface())))
 		d.AddBottomBar(func(bar *Frame) {
 			d.AddCancel(bar)
 			d.AddOK(bar).SetText("Overwrite").OnClick(func(e events.Event) {

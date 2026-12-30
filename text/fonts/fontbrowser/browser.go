@@ -16,6 +16,7 @@ import (
 
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/base/keylist"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
@@ -154,7 +155,7 @@ func (fb *Browser) SelectRune(r string) { //types:add
 	gi := fb.Child(ix).(core.Widget).AsWidget()
 	gi.Styles.State.SetFlag(true, states.Selected, states.Active)
 	gi.SetFocus()
-	core.MessageSnackbar(fb, fmt.Sprintf("rune %s at index: %d GID: %d", r, ix, fb.RuneMap.Values[ix]))
+	core.MessageSnackbar(fb, translate.Sprintf("rune %s at index: %d GID: %d", r, ix, fb.RuneMap.Values[ix]))
 }
 
 // SelectRuneInt selects a rune in current font by number
@@ -167,7 +168,7 @@ func (fb *Browser) SelectRuneInt(r int) { //types:add
 	gi := fb.Child(ix).(core.Widget).AsWidget()
 	gi.Styles.State.SetFlag(true, states.Selected, states.Active)
 	gi.SetFocus()
-	core.MessageSnackbar(fb, fmt.Sprintf("rune %s at index: %d GID: %d", string(rune(r)), ix, fb.RuneMap.Values[ix]))
+	core.MessageSnackbar(fb, translate.Sprintf("rune %s at index: %d GID: %d", string(rune(r)), ix, fb.RuneMap.Values[ix]))
 }
 
 // SelectGlyphID selects glyphID in current font.
@@ -187,7 +188,7 @@ func (fb *Browser) SelectGlyphID(gid opentype.GID) { //types:add
 	gi := fb.Child(ix).(core.Widget).AsWidget()
 	gi.Styles.State.SetFlag(true, states.Selected, states.Active)
 	gi.SetFocus()
-	core.MessageSnackbar(fb, fmt.Sprintf("rune %s at index: %d GID: %d", r, ix, fb.RuneMap.Values[ix]))
+	core.MessageSnackbar(fb, translate.Sprintf("rune %s at index: %d GID: %d", r, ix, fb.RuneMap.Values[ix]))
 }
 
 // SaveUnicodes saves all the unicodes in hex format to a file called unicodes.md

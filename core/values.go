@@ -5,7 +5,6 @@
 package core
 
 import (
-	"fmt"
 	"image"
 	"reflect"
 	"slices"
@@ -13,6 +12,7 @@ import (
 
 	"cogentcore.org/core/base/labels"
 	"cogentcore.org/core/base/reflectx"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
@@ -397,7 +397,7 @@ func HighlightingEditor(st *highlighting.Styles) {
 				w.Args[0].SetTag(`extension:".highlighting"`)
 			})
 			tree.Add(p, func(w *FuncButton) {
-				w.SetFunc(st.SaveJSON).SetText("Save from file").SetIcon(icons.Save)
+				w.SetFunc(st.SaveJSON).SetText("Save to file").SetIcon(icons.Save)
 				w.Args[0].SetTag(`extension:".highlighting"`)
 			})
 			tree.Add(p, func(w *Button) {
@@ -428,7 +428,7 @@ func (fb *ImageButton) Init() {
 			fb.SetText("nil image")
 		} else {
 			sz := fb.Image.Bounds().Size()
-			fb.SetText(fmt.Sprintf("image (%d x %d)", sz.X, sz.Y))
+			fb.SetText(translate.Sprintf("image (%d x %d)", sz.X, sz.Y))
 		}
 	})
 	InitValueButton(fb, true, func(d *Body) {
@@ -477,7 +477,7 @@ func (nv *NilValue) Init() {
 			w.SetType(ButtonAction).SetIcon(icons.Add)
 			w.Updater(func() {
 				if typ := nv.newType(); typ != nil {
-					w.SetTooltip("New " + labels.FriendlyTypeName(typ))
+					w.SetTooltip(translate.Sprintf("New %s", translate.Text(labels.FriendlyTypeName(typ))))
 				}
 			})
 			w.OnClick(func(e events.Event) {

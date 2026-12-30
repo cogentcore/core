@@ -256,7 +256,7 @@ func LoadAllSettings() error {
 // widget and then updates all windows and triggers a full render rebuild.
 func UpdateSettings(ctx Widget, se Settings) {
 	se.Apply()
-	ErrorSnackbar(ctx, SaveSettings(se), "Error saving "+se.Label()+" settings")
+	ErrorSnackbar(ctx, SaveSettings(se), translate.Sprintf("Error saving %s settings", translate.Text(se.Label())))
 	UpdateAll()
 }
 
@@ -696,7 +696,7 @@ type SystemSettingsData struct { //types:add
 	// maximum number of saved paths to save in FilePicker
 	SavedPathsMax int `default:"50"`
 
-	// favorite paths, shown in FilePickerer and also editable there
+	// favorite paths, shown in FilePicker and also editable there
 	FavPaths favoritePaths
 }
 

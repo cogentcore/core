@@ -7,6 +7,7 @@ package content
 import (
 	"io/fs"
 
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/tree"
 )
@@ -27,7 +28,7 @@ func OpenHelp(ctx core.Widget, docs fs.FS) {
 	if core.RecycleMainWindow(docs) {
 		return
 	}
-	b := core.NewBody(core.TheApp.Name() + " help").SetData(docs)
+	b := core.NewBody(translate.Sprintf("%s help", core.TheApp.Name())).SetData(docs)
 	ct := NewContent(b)
 	ct.noWebURL = true // before the source, which opens the first page
 	ct.SetSource(docs)

@@ -18,6 +18,9 @@ func TestFormatDoc(t *testing.T) {
 	tests := []test{
 		{"UpdateVersion updates the version of the project by one patch version", "UpdateVersion", "Update version", "Update version updates the version of the project by one patch version"},
 		{"ToggleSelectionMode toggles the editor between selection mode or not.", "ToggleSelectionMode", "Select element", "Select element toggles the editor between selection mode or not"},
+		{"NegativeX is whether to draw. It uses [Plot.NegativeX], not NegativeXAxis or NegativeX.On.", "NegativeX", "Negative X", "Negative X is whether to draw. It uses [Plot.NegativeX], not NegativeXAxis or NegativeX.On."},
+		{"cut cuts the text", "cut", "Cut", "Cut cuts the text"},
+		{"The Größe", "Größe", "Size", "The Size"},
 	}
 	for _, test := range tests {
 		have := FormatDoc(test.doc, test.name, test.label)

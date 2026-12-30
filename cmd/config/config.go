@@ -146,6 +146,13 @@ type Translate struct { //types:add
 	// there is none. Apps import it for its translations to be used.
 	Dir string `default:"translations"`
 
+	// URL is the URL of the directory of the website that you put the files in
+	// (as with [Web.Files]). If it is set, apps download the translations
+	// for the language of the user from it when they need them, instead of
+	// including those for all languages, which they still do if they are
+	// built with the embedtranslations build tag.
+	URL string
+
 	// Exclude are the directories and files, relative to the current directory,
 	// that the text to translate is not collected from, besides directories
 	// named testdata or examples, and those of other modules.

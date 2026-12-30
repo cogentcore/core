@@ -45,7 +45,42 @@ import _ "example.com/myapp/translations"
 
 Fill in the `Text` of each message in the file, with a `Status` of `draft`, or `reviewed` when someone who knows the language has checked it. Run `core translate` again whenever the text of your app changes: it adds the new text to all of the files, and marks the translations that are no longer used. Use `core translate -built` to list the text in your app that is built from parts without the functions above.
 
-The text of Cogent Core itself is translated in the same way, in its own files.
+The text of Cogent Core itself is translated in the same way, in its own files. It has German, Spanish, and Simplified Chinese translations, which are drafts that need review by people who know the languages well: corrections and new languages are welcome, in `docs/translations`.
+
+## Downloading translations
+
+By default, your app includes the translations for all of the languages. To only have the one that the user needs, which the app then downloads, put the files on a website, and set its URL in the `core.toml` file of your app:
+
+```toml
+[Translate]
+  URL = "https://example.com/myapp/translations"
+```
+
+`core translate` then makes the `translations` package with a call of [[doc:base/translate.AddURL]] instead of the files. The website of your app itself can have them, if you build it with `core build web`:
+
+```toml
+[Web]
+  Files = ["translations/*.json"]
+```
+
+The app downloads the file for the language of the user in the background when it starts, or when the user selects another language, and then updates its windows. On desktop, it saves the file in the cache directory of the user, so the next time it is there from the start, also without a network connection, and it gets a new one after a week, so better translations reach the users without a new version of the app.
+
+Cogent Core gets its own translations in this way, from this website. As with all of the standard [[icons#choosing icons|icons]], the browser downloads them on web, and `curl` (or `wget`) on desktop, and on mobile the app must import the [[doc:base/fetch/httpfetch]] package.
+
+To include all of the translations, those of Cogent Core too, build the app with the `embedtranslations` build tag. This is also how to try new translations that are not on the website yet:
+
+```sh
+go run -tags embedtranslations .
+```
+
+## Downloading other files
+
+The [[doc:base/fetch]] package, which does this, can get other files that you do not want to include in your app. Call it in a goroutine:
+
+```go
+f := fetch.File{URL: "https://example.com/myapp/data.json", Cache: "My App/data.json", MaxAge: 24 * time.Hour}
+b, err := f.Get()
+```
 
 ## Different translations of the same text
 

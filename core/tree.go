@@ -6,7 +6,6 @@ package core
 
 import (
 	"bytes"
-	"fmt"
 	"image"
 	"log/slog"
 	"strings"
@@ -14,6 +13,7 @@ import (
 	"cogentcore.org/core/base/fileinfo"
 	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/base/iox/jsonx"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/cursors"
 	"cogentcore.org/core/events"
@@ -1354,7 +1354,7 @@ func (tr *Tree) contextMenu(m *Scene, pos image.Point) {
 func (tr *Tree) IsRoot(action ...string) bool {
 	if tr.This == tr.Root.AsCoreTree().This {
 		if len(action) > 0 {
-			MessageSnackbar(tr, fmt.Sprintf("Cannot %v the root of the tree", action[0]))
+			MessageSnackbar(tr, translate.Sprintf("Cannot %s the root of the tree", translate.Text(action[0])))
 		}
 		return true
 	}

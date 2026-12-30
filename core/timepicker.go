@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"cogentcore.org/core/base/errors"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
@@ -454,7 +455,7 @@ func (ti *TimeInput) Init() {
 				})
 				w.Styler(style)
 				w.Updater(func() {
-					w.SetTooltip("The date, as " + layoutText(SystemSettings.DateLayout()))
+					w.SetTooltip(translate.Sprintf("The date, as %s", layoutText(SystemSettings.DateLayout())))
 					if ti.Time.IsZero() {
 						w.SetText("")
 					} else {
@@ -503,7 +504,7 @@ func (ti *TimeInput) Init() {
 				})
 				w.Styler(style)
 				w.Updater(func() {
-					w.SetTooltip("The time, as " + layoutText(SystemSettings.TimeLayout()))
+					w.SetTooltip(translate.Sprintf("The time, as %s", layoutText(SystemSettings.TimeLayout())))
 					if ti.Time.IsZero() {
 						w.SetText("")
 					} else {

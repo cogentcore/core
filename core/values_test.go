@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"cogentcore.org/core/base/fetch"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/styles/states"
@@ -41,11 +42,11 @@ func TestIconButtonAll(t *testing.T) {
 	t.Setenv("HOME", dir)
 	t.Setenv("XDG_CACHE_HOME", dir)
 	t.Setenv("LocalAppData", dir)
-	old := icons.Fetch
-	icons.Fetch = func(url string) ([]byte, error) {
+	old := fetch.URL
+	fetch.URL = func(url string) ([]byte, error) {
 		return json.Marshal(map[string]icons.Icon{"Abc": icons.Abc, "Add": icons.Add, "AddCircle": icons.AddCircle})
 	}
-	defer func() { icons.Fetch = old }()
+	defer func() { fetch.URL = old }()
 
 	b := NewBody()
 	ib := NewIconButton(b)

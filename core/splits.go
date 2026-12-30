@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"cogentcore.org/core/base/slicesx"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/math32"
@@ -578,6 +579,12 @@ func (sl *Splits) handleSlots(idx int) (splitSlot, splitSlot, bool) {
 	return splitSlot{}, splitSlot{}, false
 }
 
+// splitSide has the text of the items of the
+// context menu of a handle for one side of it.
+type splitSide struct {
+	expand, collapse string
+}
+
 // handleMenu makes the context menu of the handle with the given index:
 // collapsing or expanding the regions on either side of it, and even
 // splits.
@@ -586,20 +593,22 @@ func (sl *Splits) handleMenu(m *Scene, idx int) {
 	if !ok {
 		return
 	}
-	before, after := "left", "right"
+	before := splitSide{translate.Mark("Expand left"), translate.Mark("Collapse left")}
+	after := splitSide{translate.Mark("Expand right"), translate.Mark("Collapse right")}
 	if len(sl.handleDirs) > idx && sl.handleDirs[idx] == styles.Column {
-		before, after = "top", "bottom"
+		before = splitSide{translate.Mark("Expand top"), translate.Mark("Collapse top")}
+		after = splitSide{translate.Mark("Expand bottom"), translate.Mark("Collapse bottom")}
 	}
 	s := sl.slotValues(a)
-	item := func(slot, other splitSlot, side string) {
+	item := func(slot, other splitSlot, side splitSide) {
 		if isCollapsed(s[slot.index]) {
-			NewButton(m).SetText("Expand " + side).SetIcon(icons.OpenInFull).OnClick(func(e events.Event) {
+			NewButton(m).SetText(side.expand).SetIcon(icons.OpenInFull).OnClick(func(e events.Event) {
 				sl.expandSlot(slot, other.index)
 				sl.splitsChanged()
 			})
 			return
 		}
-		NewButton(m).SetText("Collapse " + side).SetIcon(icons.CloseFullscreen).OnClick(func(e events.Event) {
+		NewButton(m).SetText(side.collapse).SetIcon(icons.CloseFullscreen).OnClick(func(e events.Event) {
 			sl.collapseSlot(slot, other.index)
 			sl.splitsChanged()
 		})

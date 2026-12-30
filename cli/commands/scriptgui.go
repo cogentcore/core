@@ -14,6 +14,7 @@ import (
 	"strings"
 
 	errs "cogentcore.org/core/base/errors"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
@@ -261,7 +262,7 @@ func (cs *Commands) runScript(ctx core.Widget, root string, s *Script, values ma
 	}
 	cmdline, err := cs.ScriptCommandLine(root, s, values)
 	if err != nil {
-		core.ErrorSnackbar(ctx, err, "Error writing the script "+s.Name)
+		core.ErrorSnackbar(ctx, err, translate.Sprintf("Error writing the script %s", s.Name))
 		return
 	}
 	run(cmdline)
@@ -384,7 +385,7 @@ func (cs *Commands) NewScriptDialog(ctx core.Widget, root string, s, old *Script
 				core.ErrorSnackbar(ctx, err, "Error saving the script")
 				return
 			}
-			core.MessageSnackbar(ctx, "Saved the script "+es.Name)
+			core.MessageSnackbar(ctx, translate.Sprintf("Saved the script %s", es.Name))
 		})
 	})
 	return d
@@ -438,7 +439,7 @@ func (cs *Commands) editScriptsMenu(m *core.Scene, cm *Cmd) {
 			SetTooltip(html.EscapeString("Make a script of " + cm.Cmd + ", which is in its menu")).
 			OnClick(func(e events.Event) { cs.NewScript(b, cm.Cmd, "") })
 		for _, s := range cm.Scripts {
-			core.NewButton(sm).SetText("Edit " + s.Name).SetIcon(icons.Edit).OnClick(func(e events.Event) {
+			core.NewButton(sm).SetText(translate.Sprintf("Edit %s", s.Name)).SetIcon(icons.Edit).OnClick(func(e events.Event) {
 				cs.EditScript(b, cm.Cmd, s)
 			})
 		}

@@ -25,6 +25,7 @@ import (
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/base/fsx"
 	"cogentcore.org/core/base/strcase"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/content/bcontent"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
@@ -1014,7 +1015,7 @@ func (ct *Content) PagePDF(path string) error {
 
 	ct.reloadPage()
 
-	core.MessageSnackbar(ct, "PDF saved to: "+fname)
+	core.MessageSnackbar(ct, translate.Sprintf("PDF saved to: %s", fname))
 	af := errors.Log1(filepath.Abs(fname))
 	core.TheApp.OpenURL(fsx.FileURL(af))
 	return err

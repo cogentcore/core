@@ -54,7 +54,7 @@ type SettingsData struct {
 	// "serif" will be added automatically as a final backup.
 	Serif FontName
 
-	// Monospace fonts have all glyphs with he same fixed width.
+	// Monospace fonts have all glyphs with the same fixed width.
 	// Example monospace fonts include Roboto Mono, Fira Mono, DejaVu Sans Mono,
 	// Menlo, Consolas, Liberation Mono, Monaco, and Lucida Console.
 	// This can be a list of comma-separated names. serif will be added

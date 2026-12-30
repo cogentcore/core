@@ -15,6 +15,7 @@ import (
 	"unicode/utf8"
 
 	"cogentcore.org/core/base/errors"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
@@ -248,7 +249,7 @@ func (cs *Commands) macroSubCmd(ctx core.Widget, root string, mc *Macro, fun fun
 		fun(sc)
 		return
 	}
-	core.MessageSnackbar(ctx, "Reading the help of "+cmd+"...")
+	core.MessageSnackbar(ctx, translate.Sprintf("Reading the help of %s...", cmd))
 	go func() {
 		sc, err := cs.SubCmd(cmd, NoReparse)
 		ctx.AsWidget().AsyncLock()
@@ -431,7 +432,7 @@ func (cs *Commands) NewMacroDialog(ctx core.Widget, root string, sc *SubCmd, mc,
 				core.ErrorSnackbar(ctx, err)
 				return
 			}
-			core.MessageSnackbar(ctx, "Saved the macro "+nm.Label(root))
+			core.MessageSnackbar(ctx, translate.Sprintf("Saved the macro %s", nm.Label(root)))
 		})
 	})
 	return d
@@ -485,7 +486,7 @@ func (cs *Commands) macrosButton(p *tree.Plan, d *core.Body, ctx core.Widget, ro
 		return
 	}
 	tree.Add(p, func(w *core.Button) {
-		w.SetText("Macros").SetIcon(icons.Edit).SetTooltip("Edit the macros of " + sc.Cmd)
+		w.SetText("Macros").SetIcon(icons.Edit).SetTooltip(translate.Sprintf("Edit the macros of %s", sc.Cmd))
 		w.SetMenu(func(m *core.Scene, _ image.Point) {
 			for _, mc := range mcs {
 				core.NewButton(m).SetText(mc.Label(root)).OnClick(func(e events.Event) {

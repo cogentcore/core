@@ -60,16 +60,14 @@ const (
 	Reviewed Status = "reviewed"
 
 	// Unused is a translation of a text that is no longer in the source
-	// code, as when it has changed, which is kept so that it can be
-	// used for the new text.
+	// code, as when it has changed. It is kept for earlier versions of the
+	// app, which can download it (see [AddURL]), and so that it can be used
+	// for the new text.
 	Unused Status = "unused"
 )
 
-// Translated returns whether the message has a translation that is used.
+// Translated returns whether the message has a translation.
 func (m *Message) Translated() bool {
-	if m.Status == Unused {
-		return false
-	}
 	if m.Plural != "" {
 		return len(m.Forms) > 0
 	}

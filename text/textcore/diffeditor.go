@@ -6,7 +6,6 @@ package textcore
 
 import (
 	"bytes"
-	"fmt"
 	"log/slog"
 	"os"
 	"strings"
@@ -15,6 +14,7 @@ import (
 	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/base/fsx"
 	"cogentcore.org/core/base/stringsx"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/base/vcs"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/core"
@@ -283,7 +283,7 @@ func (dv *DiffEditor) saveAs(ab bool, filename core.Filename) {
 		dv.saveFile(ab, filename)
 	} else {
 		d := core.NewBody("File Exists, Overwrite?")
-		core.NewText(d).SetType(core.TextSupporting).SetText(fmt.Sprintf("File already exists, overwrite?  File: %v", filename))
+		core.NewText(d).SetType(core.TextSupporting).SetText(translate.Sprintf("File already exists, overwrite?  File: %v", filename))
 		d.AddBottomBar(func(bar *core.Frame) {
 			d.AddCancel(bar)
 			d.AddOK(bar).OnClick(func(e events.Event) {
@@ -592,7 +592,7 @@ func (dv *DiffEditor) MakeToolbar(p *tree.Plan) {
 		})
 	})
 	tree.Add(p, func(w *core.Button) {
-		w.SetText("Save").SetIcon(icons.Save).SetTooltip("save edited version of file with the given; prompts for filename")
+		w.SetText("Save").SetIcon(icons.Save).SetTooltip("Save the edited version of the file, prompting for the file name")
 		w.OnClick(func(e events.Event) {
 			fb := core.NewSoloFuncButton(w).SetFunc(dv.saveFileA)
 			fb.Args[0].SetValue(core.Filename(dv.FileA))

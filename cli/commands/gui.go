@@ -17,6 +17,7 @@ import (
 
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/base/strcase"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
@@ -515,7 +516,7 @@ func (cs *Commands) RunDialog(ctx core.Widget, cmd string, run RunFunc) {
 		cs.runDialog(ctx, sc, run)
 		return
 	}
-	core.MessageSnackbar(ctx, "Reading the help of "+cmd+"...")
+	core.MessageSnackbar(ctx, translate.Sprintf("Reading the help of %s...", cmd))
 	go func() {
 		root, name := splitCmd(cmd)
 		cm, err := cs.Cmd(root, NoReparse)

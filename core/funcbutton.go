@@ -382,8 +382,12 @@ func funcArgValue(value any, typ reflect.Type) reflect.Value {
 func (fb *FuncButton) confirmDialog() {
 	ctx := fb.goodContext()
 	label := fb.translate(fb.Label())
+	action := label
+	if translate.Language() == translate.SourceLanguage {
+		action = strings.ToLower(label) // (nouns are capitalized in German, for example)
+	}
 	d := NewBody(label + "?")
-	NewText(d).SetType(TextSupporting).SetText(translate.Sprintf("Are you sure you want to %s?", strings.ToLower(label)) + " " + fb.translateTooltip(fb.Tooltip))
+	NewText(d).SetType(TextSupporting).SetText(translate.Sprintf("Are you sure you want to %s?", action) + " " + fb.translateTooltip(fb.Tooltip))
 	d.AddBottomBar(func(bar *Frame) {
 		d.AddCancel(bar)
 		d.AddOK(bar).SetText(fb.Label()).OnClick(func(e events.Event) {

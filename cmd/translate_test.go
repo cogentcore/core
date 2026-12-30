@@ -47,7 +47,11 @@ func f() {
 }`)
 	c := &config.Config{Translate: config.Translate{Languages: []string{"de"}, Dir: "translations"}}
 	assert.NoError(t, Translate(c))
-	assert.FileExists(t, "translations/translations.go")
+	b, err := os.ReadFile("translations/embed.go")
+	assert.NoError(t, err)
+	assert.NotContains(t, string(b), "go:build")
+	assert.Contains(t, string(b), "translate.Add(files)")
+	assert.NoFileExists(t, "translations/url.go")
 	en := read("en")
 	assert.Len(t, en, 6)
 	for _, s := range []string{"Save", "Save the file", "Error saving", "%d file", "One", "Two"} {
@@ -65,8 +69,16 @@ func f() {
 		{"Source": "Two"}]}`)
 	write("main.go", `package main; func f() { core.NewButton(b).SetText("Save").SetTooltip("New") }`)
 	c.Translate.Languages = nil
+	c.Translate.URL = "https://example.com/translations"
 	assert.NoError(t, Translate(c))
 	de := read("de")
+	b, err = os.ReadFile("translations/url.go")
+	assert.NoError(t, err)
+	assert.Contains(t, string(b), `translate.AddURL("https://example.com/translations", "de")`)
+	assert.Contains(t, string(b), "//go:build !embedtranslations")
+	b, err = os.ReadFile("translations/embed.go")
+	assert.NoError(t, err)
+	assert.Contains(t, string(b), "//go:build embedtranslations")
 	assert.Len(t, de, 4)
 	assert.Equal(t, translate.Reviewed, de["Save"].Status)
 	assert.Equal(t, "Sichern", de["Savemyapp"].Text)

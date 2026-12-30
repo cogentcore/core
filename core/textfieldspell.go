@@ -12,6 +12,7 @@ import (
 	"sync/atomic"
 	"unicode"
 
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
 	"cogentcore.org/core/styles/states"
@@ -219,12 +220,12 @@ func (tf *TextField) spellMenu(m *Scene, pos image.Point) {
 	if len(suggests) == 0 {
 		NewButton(m).SetText("No suggestions").SetEnabled(false)
 	}
-	NewButton(m).SetText("Learn").SetIcon(icons.Add).SetTooltip("Add " + word + " to the dictionary of the user").OnClick(func(e events.Event) {
+	NewButton(m).SetText("Learn").SetIcon(icons.Add).SetTooltip(translate.Sprintf("Add %s to the dictionary of the user", word)).OnClick(func(e events.Event) {
 		spell.Spell.AddWord(word)
 		spell.Spell.SaveUserIfLearn()
 		tf.spellChanged()
 	})
-	NewButton(m).SetText("Ignore").SetIcon(icons.Close).SetTooltip("Ignore " + word + " while the app runs").OnClick(func(e events.Event) {
+	NewButton(m).SetText("Ignore").SetIcon(icons.Close).SetTooltip(translate.Sprintf("Ignore %s while the app runs", word)).OnClick(func(e events.Event) {
 		spell.Spell.IgnoreWord(word)
 		tf.spellChanged()
 	})

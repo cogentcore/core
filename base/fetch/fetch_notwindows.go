@@ -4,7 +4,7 @@
 
 //go:build !js && !android && !ios && !windows
 
-package icons
+package fetch
 
 import "os/exec"
 

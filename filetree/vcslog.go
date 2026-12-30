@@ -9,6 +9,7 @@ import (
 
 	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/base/fsx"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/base/vcs"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
@@ -97,7 +98,7 @@ func (lv *VCSLog) Init() {
 						core.ErrorSnackbar(lv, err, "Error checking out revision")
 						return
 					}
-					core.MessageSnackbar(lv, "Checked out revision "+cmt.Rev)
+					core.MessageSnackbar(lv, translate.Sprintf("Checked out revision %s", cmt.Rev))
 				})
 		})
 		w.OnSelect(func(e events.Event) {
@@ -132,7 +133,7 @@ func (lv *VCSLog) Init() {
 				core.ErrorSnackbar(lv, err, "Error getting commit info")
 				return
 			}
-			d := core.NewBody("Commit Info: " + cmt.Rev)
+			d := core.NewBody(translate.Sprintf("Commit Info: %s", cmt.Rev))
 			buf := lines.NewLines()
 			buf.SetFilename(lv.File)
 			buf.Settings.LineNumbers = true
@@ -174,7 +175,9 @@ func (lv *VCSLog) toggleRevision() {
 
 func (lv *VCSLog) makeToolbar(p *tree.Plan) {
 	tree.Add(p, func(w *core.Text) {
-		w.SetText("File: " + fsx.DirAndFile(lv.File))
+		w.Updater(func() {
+			w.SetText(translate.Sprintf("File: %s", fsx.DirAndFile(lv.File)))
+		})
 	})
 
 	tree.AddAt(p, "a-rev", func(w *core.Switch) {

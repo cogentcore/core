@@ -12,18 +12,21 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// setCatalogs sets the catalogs for a test.
-func setCatalogs(t *testing.T, cs map[string][]*Catalog) {
-	old := catalogs
-	catalogs = cs
+// setCatalogs sets the only sources for a test, one for each language.
+func setCatalogs(t *testing.T, cs map[string]*Catalog) {
+	old := sources
+	sources = nil
+	for l, c := range cs {
+		AddCatalog(l, c)
+	}
 	t.Cleanup(func() {
-		catalogs = old
 		SetLanguage(SourceLanguage)
+		sources = old
 	})
 }
 
 func TestText(t *testing.T) {
-	setCatalogs(t, map[string][]*Catalog{})
+	setCatalogs(t, nil)
 	assert.NoError(t, Add(fstest.MapFS{
 		"en.json": {Data: []byte(`{"Messages": [{"Source": "Save"}, {"Source": "New"}]}`)},
 		"de.json": {Data: []byte(`{"Messages": [{"Source": "Save", "Text": "Speichern"}, {"Source": "New"}, {"Source": "Old", "Text": "Alt", "Status": "unused"}]}`)},
@@ -35,7 +38,7 @@ func TestText(t *testing.T) {
 	assert.Equal(t, "de", Language())
 	assert.Equal(t, "Speichern", Text("Save"))
 	assert.Equal(t, "New", Text("New"), "no translation yet")
-	assert.Equal(t, "Old", Text("Old"), "unused")
+	assert.Equal(t, "Alt", Text("Old"), "of an earlier version")
 	assert.Equal(t, "Other", Text("Other"))
 
 	// an app has priority, for the current language too
@@ -54,12 +57,12 @@ func TestText(t *testing.T) {
 }
 
 func TestTextIn(t *testing.T) {
-	setCatalogs(t, map[string][]*Catalog{"de": {{Messages: []*Message{
+	setCatalogs(t, map[string]*Catalog{"de": {Messages: []*Message{
 		{Source: "Open", Text: "Öffnen"},
 		{Source: "Open", Context: "door", Text: "Offen"},
 		{Source: "Open", Context: "door/lock.key.go", Text: "Auf"},
 		{Source: "Only", Context: "door", Text: "Nur"},
-	}}}})
+	}}})
 	SetLanguage("de")
 	in := func(text string, places ...string) string {
 		return TextIn(text, slices.Values(places))
@@ -78,10 +81,10 @@ func TestPlural(t *testing.T) {
 	file := func(forms map[string]string) *Message {
 		return &Message{Source: "%d file in %s", Plural: "%d files in %s", Forms: forms}
 	}
-	setCatalogs(t, map[string][]*Catalog{
-		"en": {{Messages: []*Message{file(nil)}}},
-		"pl": {{Messages: []*Message{file(map[string]string{One: "%d plik w %s", Few: "%d pliki w %s", Many: "%d plików w %s"})}}},
-		"ja": {{Messages: []*Message{file(map[string]string{Other: "%[2]sに%[1]dファイル"})}}},
+	setCatalogs(t, map[string]*Catalog{
+		"en": {Messages: []*Message{file(nil)}},
+		"pl": {Messages: []*Message{file(map[string]string{One: "%d plik w %s", Few: "%d pliki w %s", Many: "%d plików w %s"})}},
+		"ja": {Messages: []*Message{file(map[string]string{Other: "%[2]sに%[1]dファイル"})}},
 	})
 	files := func(n int) string { return Plural(n, "%d file in %s", "%d files in %s", n, "a") }
 	assert.Equal(t, "1 file in a", files(1))

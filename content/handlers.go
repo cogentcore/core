@@ -17,6 +17,7 @@ import (
 	"cogentcore.org/core/base/fsx"
 	"cogentcore.org/core/base/labels"
 	"cogentcore.org/core/base/strcase"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/content/bcontent"
 	"cogentcore.org/core/core"
@@ -402,7 +403,7 @@ func (ct *Content) parseURL(url string) (pgURL string, pg *bcontent.Page, headin
 		if pg == nil {
 			core.ErrorSnackbar(ct, errors.New("no pages available"))
 		} else {
-			core.MessageSnackbar(ct, fmt.Sprintf("Redirected from %s", pgURL))
+			core.MessageSnackbar(ct, translate.Sprintf("Redirected from %s", pgURL))
 		}
 	}
 	heading = bcontent.SpecialToKebab(heading)
@@ -435,7 +436,7 @@ func (ct *Content) open(url string, history bool) {
 	if sli > 0 && len(url) > sli+1 && url[sli+1] != '#' && !ct.isPageURL(url) {
 		fb, err := fs.ReadFile(ct.Source, url)
 		if err != nil {
-			core.MessageSnackbar(ct, "Resource at: "+url+" not found")
+			core.MessageSnackbar(ct, translate.Sprintf("Resource at: %s not found", url))
 			return
 		}
 		errors.Log(os.MkdirAll("resources", 0777))
@@ -443,7 +444,7 @@ func (ct *Content) open(url string, history bool) {
 		fn = filepath.Join("resources", fn)
 		err = os.WriteFile(fn, fb, 0666)
 		if err != nil {
-			core.MessageSnackbar(ct, "Could not save resource at: "+fn)
+			core.MessageSnackbar(ct, translate.Sprintf("Could not save resource at: %s", fn))
 			return
 		}
 		core.TheApp.OpenURL(fsx.FileURL(errors.Log1(filepath.Abs(fn))))
