@@ -431,7 +431,9 @@ func (cs *Commands) Edit(ctx core.Widget) {
 			cs.views.editor = nil
 		}
 		cs.views.Unlock()
-		go cs.ParseAll() // for new commands
+		if cs.parseAll {
+			go cs.ParseAll() // for new commands
+		}
 	})
 	b.AddTopBar(func(bar *core.Frame) {
 		core.NewToolbar(bar).Maker(func(p *tree.Plan) {

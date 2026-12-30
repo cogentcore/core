@@ -120,6 +120,11 @@ type Commands struct {
 	// (apps) share.
 	file sharedfile.File[commandsData]
 
+	// parseAll is whether the help of all of the commands is parsed in the
+	// background (see [Commands.ParseAll]), which writes the file: when
+	// they are opened with [Open], and when their editor is closed.
+	parseAll bool
+
 	// mu protects the commands and the saving of the file.
 	mu sync.Mutex
 
@@ -168,6 +173,7 @@ func Default() *Commands {
 // yet is parsed in the background (see [Commands.ParseAll]).
 func Open(filename string) *Commands {
 	cs := open(filename)
+	cs.parseAll = true
 	go cs.ParseAll()
 	return cs
 }
