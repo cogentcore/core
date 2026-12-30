@@ -46,6 +46,39 @@ func TestSizeOverflow(t *testing.T) {
 	}
 }
 
+// TestSizeOverflowGrid has an item in a column of a grid with content that
+// overflows it by 30, with the columns after it as the room for that.
+func TestSizeOverflowGrid(t *testing.T) {
+	for i, overflow := range []float32{100, 100 + 20} { // its room is 60, then 10
+		ct := newContainer(grid(2, 10), box(40, 10), box(40, 10))
+		ct.PlaceItems(2)
+		ct.InitCells()
+		ct.Geom.Size.Internal = ct.SizeCells(0, SizeUpPass)
+		ct.Geom.Size.Actual.Content.Set(100, 10)
+		size := &ct.Items[i].Geom.Size
+		size.extent = size.Actual.Total.Add(math32.Vec2(30, 0))
+		ct.SizeOverflow()
+		assert.Equal(t, overflow, ct.Overflow.X, "column %d", i)
+	}
+}
+
+// TestSizeOverflowGridAlign has an item of 20 in a column of 40, whose room
+// is what is after it where it is aligned.
+func TestSizeOverflowGridAlign(t *testing.T) {
+	for align, overflow := range map[styles.Aligns]float32{styles.Start: 100, styles.Center: 100, styles.End: 105} {
+		ct := newContainer(grid(2, 0), box(40, 10), box(40, 10), box(20, 10), box(20, 10))
+		ct.Style.Justify.Items = align
+		ct.PlaceItems(2)
+		ct.InitCells()
+		ct.Geom.Size.Internal = ct.SizeCells(0, SizeUpPass)
+		ct.Geom.Size.Actual.Content.Set(100, 20)
+		size := &ct.Items[3].Geom.Size // from 40, 50, or 60, to 60, 70, or 80
+		size.extent = size.Actual.Total.Add(math32.Vec2(25, 0))
+		ct.SizeOverflow()
+		assert.Equal(t, overflow, ct.Overflow.X, align)
+	}
+}
+
 // TestFitContent has a container with a Min of 20 and content of 50 by 10.
 func TestFitContent(t *testing.T) {
 	tests := []struct {

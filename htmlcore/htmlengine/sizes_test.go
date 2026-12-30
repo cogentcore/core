@@ -28,6 +28,7 @@ import (
 	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/text/rich"
+	"cogentcore.org/core/text/text"
 	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -1876,5 +1877,144 @@ func TestFigureVideo(t *testing.T) {
 		func(ws map[string]*core.WidgetBase, dp float32) {
 			assert.InDelta(t, 250, ws["f"].Geom.Size.Actual.Total.X/dp, 12)
 			assert.InDelta(t, 350, ws["p"].Geom.Size.Actual.Total.X/dp, 12)
+		})
+}
+
+// TestGridOverlapEnd has a title over all of the columns of a grid with a
+// button in the last of them, and content below both.
+func TestGridOverlapEnd(t *testing.T) {
+	widgetsByID(t, `<div style="display:grid;width:300px;grid-template-rows:[head-start] auto [head-end body-start] auto [body-end];grid-template-columns:repeat(3,100px)">
+<div id="title" style="grid-row:head;grid-column:1/4">Title</div>
+<div id="button" style="grid-row:head;grid-column:3/4">Hide</div>
+<div id="body" style="grid-row:body;grid-column:1/4">Content</div></div>`, func(ws map[string]*core.WidgetBase, dp float32) {
+		title, button, body := ws["title"].Geom, ws["button"].Geom, ws["body"].Geom
+		assert.InDelta(t, title.Pos.Total.Y, button.Pos.Total.Y, 1, "in the same row")
+		assert.InDelta(t, title.Pos.Total.X+200*dp, button.Pos.Total.X, 2, "in the last column")
+		assert.InDelta(t, title.Pos.Total.X, body.Pos.Total.X, 1, "at the start")
+		assert.Greater(t, body.Pos.Total.Y, title.Pos.Total.Y, "below the title")
+		assert.InDelta(t, 300*dp, body.Size.Actual.Total.X, 2)
+	})
+}
+
+// TestAbsoluteWidthNoScroll has long text in absolute boxes as wide as their
+// block, and a box centered by a translation, in a frame that they fit in.
+func TestAbsoluteWidthNoScroll(t *testing.T) {
+	text := strings.Repeat("long text of a link ", 40)
+	widgetsByID(t, `<div id="scroll" style="width:300px;height:400px;overflow:auto"><div style="position:relative;height:300px">
+<div style="position:absolute;inset:0">`+text+`</div><div style="position:absolute;top:0;left:0;width:100%">`+text+`</div>
+<div style="position:absolute;top:0;left:50%;width:200px;transform:translateX(-50%)">centered</div></div></div>`, func(ws map[string]*core.WidgetBase, dp float32) {
+		assert.False(t, core.AsFrame(ws["scroll"].This).HasScroll[math32.X])
+	})
+}
+
+// widgetsInFrame is [widgetsByID] with the HTML in a frame of 400 by 300
+// that does not scroll, which contains the absolute elements in it.
+func widgetsInFrame(t *testing.T, src string, fun func(ws map[string]*core.WidgetBase, dp float32)) {
+	bd := core.NewBody()
+	fr := core.NewFrame(bd)
+	fr.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Min.Set(units.Dp(400), units.Dp(300))
+		s.Max = s.Min
+	})
+	require.NoError(t, ReadHTMLString(NewContext(), fr, src))
+	core.RenderImage(bd, func() {}, core.Locked(bd, func() {
+		ws := map[string]*core.WidgetBase{}
+		fr.WidgetWalkDown(func(cw core.Widget, cwb *core.WidgetBase) bool {
+			if id, ok := cwb.Property("id").(string); ok {
+				ws[id] = cwb
+			}
+			return tree.Continue
+		})
+		fun(ws, bd.Styles.UnitContext.Dots(units.UnitDp))
+	}))
+}
+
+// TestAbsoluteTakesNoSpace tests that an absolute element that is wider and
+// higher than the content of the page takes no space from it.
+func TestAbsoluteTakesNoSpace(t *testing.T) {
+	for _, abs := range []string{"", `<div style="position:absolute;top:0;left:0;width:350px;height:250px"></div>`} {
+		widgetsInFrame(t, `<style>body{margin:0}</style>`+abs+`<div id="a" style="min-width:0;height:20px"></div>`, func(ws map[string]*core.WidgetBase, dp float32) {
+			assert.InDelta(t, 400*dp, ws["a"].Geom.Size.Actual.Total.X, 2, abs)
+		})
+	}
+}
+
+// TestTopPercentHeight tests that the percentage height of an absolute
+// element at the top of a page is of its containing block, not the window.
+func TestTopPercentHeight(t *testing.T) {
+	widgetsInFrame(t, `<div id="a" style="position:absolute;top:0;width:10px;height:50%"></div>`, func(ws map[string]*core.WidgetBase, dp float32) {
+		assert.InDelta(t, 150*dp, ws["a"].Geom.Size.Actual.Total.Y, 2)
+	})
+}
+
+// TestFitHeightNotDefinite tests that the height of an element out of flow
+// that is as high as its content is not that of its insets, of which a
+// percentage would be the height of a child.
+func TestFitHeightNotDefinite(t *testing.T) {
+	widgetsByID(t, `<div style="position:relative;width:200px;height:300px"><div id="fit" style="position:absolute;inset:0;height:fit-content;overflow:auto">`+
+		`<div id="kid" style="height:50%"><div style="height:40px"></div></div></div></div>`, func(ws map[string]*core.WidgetBase, dp float32) {
+		assert.InDelta(t, 40*dp, ws["kid"].Geom.Size.Actual.Total.Y, 2)
+		assert.InDelta(t, 40*dp, ws["fit"].Geom.Size.Actual.Total.Y, 2)
+	})
+}
+
+// TestGridAlignContentRows tests the rows of a grid with an align-content of
+// start that has an item that spans rows, and one with a row of 1fr, which
+// takes the extra height in any case.
+func TestGridAlignContentRows(t *testing.T) {
+	const grid = `<style>*{margin:0;padding:0}</style><div style="display:grid;grid-template-columns:1fr 1fr;height:300px;align-content:start;`
+	widgetsByID(t, grid+`"><div id="span" style="grid-row:span 2"></div><div style="min-height:50px"></div><div style="min-height:30px"></div></div>`,
+		func(ws map[string]*core.WidgetBase, dp float32) {
+			assert.InDelta(t, 80*dp, ws["span"].Geom.Size.Actual.Total.Y, 3, "as high as its rows")
+		})
+	widgetsByID(t, grid+`grid-template-rows:auto 1fr"><div id="a" style="min-height:50px"></div><div></div><div id="b" style="min-height:30px"></div><div></div></div>`,
+		func(ws map[string]*core.WidgetBase, dp float32) {
+			assert.InDelta(t, 300*dp, ws["a"].Geom.Size.Actual.Total.Y+ws["b"].Geom.Size.Actual.Total.Y, 3, "the row of 1fr is the rest")
+		})
+}
+
+// TestMinHeights tests a min-height with a height of a percentage, and one
+// that is a percentage.
+func TestMinHeights(t *testing.T) {
+	const pixel = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+	widgetsByID(t, `<div style="position:relative;width:100px;height:200px">
+<div id="tiny" style="height:100%;min-height:1px"></div>
+<img id="img" src="`+pixel+`" style="position:absolute;top:0;left:0;width:50px;height:100%;min-height:20px"></div>
+<div style="position:relative;width:100px;height:200px"><img id="full" src="`+pixel+`" style="position:absolute;top:0;left:0;width:50px;height:10%;min-height:100%"></div>
+<div style="width:100px;height:200px"><div id="half" style="min-height:50%"></div></div>`, func(ws map[string]*core.WidgetBase, dp float32) {
+		for id, h := range map[string]float32{"tiny": 200, "img": 200, "full": 200, "half": 100} {
+			assert.InDelta(t, h*dp, ws[id].Geom.Size.Actual.Total.Y, 2, id)
+		}
+	})
+}
+
+// TestSpacesBesideWidgets tests that the spaces of text beside inline
+// widgets are kept, but not those at the ends of the line, and that a
+// paragraph of only a no-break space has a line.
+func TestSpacesBesideWidgets(t *testing.T) {
+	bd := core.NewBody()
+	require.NoError(t, ReadHTMLString(NewContext(), bd, `<p> before <button>x</button> after </p><p>&nbsp;</p>`))
+	var texts []string
+	bd.WidgetWalkDown(func(cw core.Widget, cwb *core.WidgetBase) bool {
+		if tx, ok := cw.(*core.Text); ok {
+			texts = append(texts, tx.Text)
+		}
+		return tree.Continue
+	})
+	assert.Equal(t, []string{"before\u00a0", "x", "\u00a0after", "\u00a0"}, texts)
+	res, lead, trail := collapseMarkup(" a  b<b")
+	assert.Equal(t, "a b<b", res, "an unclosed tag ends")
+	assert.True(t, lead)
+	assert.False(t, trail)
+}
+
+// TestCenteredTableText tests that a table in a center element is centered,
+// but not the text in it.
+func TestCenteredTableText(t *testing.T) {
+	widgetsByID(t, `<div style="width:400px"><center><table id="table"><tr><td id="cell" style="width:200px">text</td></tr></table></center></div>`,
+		func(ws map[string]*core.WidgetBase, dp float32) {
+			assert.Equal(t, text.Start, ws["cell"].Styles.Text.Align)
+			assert.Greater(t, ws["table"].Geom.Pos.Total.X, 80*dp)
 		})
 }

@@ -22,22 +22,51 @@ func PaddingBox(s *styles.Style, g *GeomState) (offset, size math32.Vector2) {
 // AddOutOfFlowExtent adds the extent of an out of flow element with the
 // given style and size to the given extent of those of its containing block
 // ([State.OutOfFlowExtent]): from the top left of the block to its far side,
-// by its inset, or from the start for an inset that is not set.
-func AddOutOfFlowExtent(s *styles.Style, sz math32.Vector2, ext *math32.Vector2) {
+// by its inset (and [styles.Style.Translate]), or from the start for an inset
+// that is not set. The size is that of its SizeUp, with its text on one line:
+// an element that is as wide as the block (see [sizedByBlock]) wraps its
+// content in it, so only its min-content width can go beyond the block (as
+// for the links over the cards of theguardian.com, whose text on one line
+// made the page scroll sideways).
+func AddOutOfFlowExtent(s *styles.Style, gsz *GeomSize, ext *math32.Vector2) {
 	in := s.Inset.Dots()
 	set := s.InsetSet()
+	center := s.InsetCenter()
+	sz := gsz.Actual.Total
+	if sizedByBlock(s, math32.X, set.Left && set.Right && !center[0]) {
+		sz.X = min(sz.X, gsz.MinWidth)
+	}
+	if s.Overflow.Y != styles.OverflowVisible && sizedByBlock(s, math32.Y, set.Top && set.Bottom && !center[1]) {
+		sz.Y = 0 // it clips or scrolls its content, which overflows it otherwise
+	}
+	far := sz.Add(TranslateOffset(s, sz))
 	switch {
 	case set.Left:
-		ext.X = max(ext.X, in.Left+sz.X)
+		ext.X = max(ext.X, in.Left+far.X)
 	case !set.Right:
-		ext.X = max(ext.X, sz.X)
+		ext.X = max(ext.X, far.X)
 	}
 	switch {
 	case set.Top:
-		ext.Y = max(ext.Y, in.Top+sz.Y)
+		ext.Y = max(ext.Y, in.Top+far.Y)
 	case !set.Bottom:
-		ext.Y = max(ext.Y, sz.Y)
+		ext.Y = max(ext.Y, far.Y)
 	}
+}
+
+// sizedByBlock returns whether an out of flow element with the given style
+// is at most as large as its containing block in the given dimension,
+// whatever its content: by both of the opposite sides of its inset, if they
+// are set (and do not center it), or by a percentage of the block.
+func sizedByBlock(s *styles.Style, d math32.Dims, insets bool) bool {
+	if insets {
+		return true
+	}
+	percent := func(v units.Value) bool {
+		return v.Value > 0 && v.Value <= 100 && (v.Unit == units.UnitPw || v.Unit == units.UnitPh)
+	}
+	mn := s.Min.Dim(d)
+	return percent(mn) || mn.Value <= 0 && mn.Custom == nil && percent(s.Max.Dim(d))
 }
 
 // SizeOutOfFlow allocates an out of flow element with the given style and

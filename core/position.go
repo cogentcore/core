@@ -11,6 +11,7 @@ import (
 	"cogentcore.org/core/core/layout"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/tree"
 )
 
@@ -105,7 +106,7 @@ func (wb *WidgetBase) addOutOfFlowExtent() {
 	if fr == nil {
 		return
 	}
-	layout.AddOutOfFlowExtent(&wb.Styles, wb.Geom.Size.Actual.Total, &fr.layout.OutOfFlowExtent)
+	layout.AddOutOfFlowExtent(&wb.Styles, &wb.Geom.Size, &fr.layout.OutOfFlowExtent)
 }
 
 // fixedViewport returns the viewport of the nearest [FixedContainer] that
@@ -119,6 +120,28 @@ func (wb *WidgetBase) fixedViewport() *WidgetBase {
 		}
 	}
 	return nil
+}
+
+// viewportWidth returns the width of the viewport that the widget is in for
+// its units of it ([units.UnitVw]): that of the content of the viewport of
+// the nearest [FixedContainer], without its scrollbar, if it has a size, or
+// else 0, for that of the scene (as elements of 100vw in a web page in a
+// browser, which would otherwise be wider than its tab, and scroll it).
+func (wb *WidgetBase) viewportWidth() float32 {
+	if vp := wb.fixedViewport(); vp != nil {
+		return vp.Geom.Size.Alloc.Content.X
+	}
+	return 0
+}
+
+// viewportWidthUnit returns whether the given width depends on the width of
+// the viewport.
+func viewportWidthUnit(v units.Value) bool {
+	switch v.Unit {
+	case units.UnitVw, units.UnitVmin, units.UnitVmax:
+		return v.Value != 0
+	}
+	return false
 }
 
 // sizeDownOutOfFlow allocates the out of flow children of the frame their

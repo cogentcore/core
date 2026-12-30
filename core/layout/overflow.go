@@ -103,14 +103,26 @@ func (ct *Container) SizeOverflow() {
 	}
 }
 
+// columnItemPos returns the position in width of the item of a grid in the
+// content of the container, for the given starts of its columns.
+func (ct *Container) columnItemPos(it *Item, cols []float32) float32 {
+	c, s := it.Geom.Cell.X, ct.Style
+	pos := styles.AlignPos(s.Justify.Content, ct.Geom.Size.Internal.X, ct.Geom.Size.Actual.Content.X) + cols[c]
+	last := min(c+ct.colSpan(it), len(cols)) - 1
+	width := cols[last] + ct.Cell(math32.X, last, 0).Size.X - cols[c]
+	return pos + styles.AlignPos(styles.ItemAlign(s.Justify.Items, it.Style.Justify.Self), it.Geom.Size.Actual.Total.X, width)
+}
+
 // itemsExcess returns the largest size, in each dimension, by which content
 // that overflows an item visibly is beyond the room that the item has after
 // it in the content of the container, which that content can take without
 // overflowing the container. In a flex layout on one line, the
 // position of an item along its axis follows from the sizes of the
-// items before it, and that across it from its alignment. For a grid,
-// wrapped lines, and distributed justification, the positions are not known
-// when it is sized, so there is no room.
+// items before it, and that across it from its alignment. In a grid, an
+// item has the room after its column (as the stories of theguardian.com,
+// beside the empty columns at the end of their section). For the rows of a
+// grid, wrapped lines, and distributed justification, the positions are not
+// known when it is sized, so there is no room.
 func (ct *Container) itemsExcess() math32.Vector2 {
 	sz := &ct.Geom.Size
 	s := ct.Style
@@ -120,6 +132,14 @@ func (ct *Container) itemsExcess() math32.Vector2 {
 	ca := ma.Other()
 	gap := ct.Gap.Dim(ma)
 	pos := styles.AlignPos(s.Justify.Content, sz.Internal.Dim(ma), content.Dim(ma))
+	var cols []float32 // starts of the columns of a grid
+	if s.Display == styles.Grid && !distributed(s.Justify.Content) && ct.ShapeCheck() {
+		cols = make([]float32, ct.Shape.X)
+		for i := range cols {
+			cols[i] = ct.Cell(math32.X, i, 0).Size.X
+		}
+		cols = starts(cols, ct.Gap.X)
+	}
 	var excess math32.Vector2
 	for i := range ct.Items {
 		it := &ct.Items[i]
@@ -131,6 +151,9 @@ func (ct *Container) itemsExcess() math32.Vector2 {
 			cpos := styles.AlignPos(styles.ItemAlign(s.Align.Items, it.Style.Align.Self), size.Dim(ca), content.Dim(ca))
 			room.SetDim(ca, max(content.Dim(ca)-cpos-size.Dim(ca), 0))
 			over = over.Sub(room)
+		}
+		if c := it.Geom.Cell.X; over.X > 0 && c < len(cols) {
+			over.X -= max(content.X-ct.columnItemPos(it, cols)-size.X, 0)
 		}
 		excess.SetMax(over)
 		pos += size.Dim(ma) + gap

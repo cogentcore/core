@@ -7,6 +7,7 @@ package core
 import (
 	"image"
 	"image/color"
+	"strings"
 	"testing"
 
 	"cogentcore.org/core/colors"
@@ -595,6 +596,51 @@ func TestPositionFixedContainer(t *testing.T) {
 		assert.InDelta(t, vp.Geom.Size.Actual.Total.Y, fixed.Geom.Size.Actual.Total.Y, 1, "as high as the viewport")
 		assert.Greater(t, fixed.Geom.Pos.Total.Y, float32(100), "below the spacer")
 	})
+}
+
+// TestViewportWidthFixedContainer tests that the width of the viewport of a
+// widget in a [FixedContainer] is that of its viewport without its
+// scrollbar, not that of the scene, so that it does not scroll sideways.
+func TestViewportWidthFixedContainer(t *testing.T) {
+	b := NewBody()
+	vp := tree.New[testViewport](b)
+	vp.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(300), units.Dp(200))
+		s.Max = s.Min
+		s.Overflow.Set(styles.OverflowAuto)
+	})
+	wide := NewFrame(vp)
+	wide.Styler(func(s *styles.Style) { s.Min.Set(units.Vw(100), units.Dp(500)) })
+	RenderImage(b, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		assert.True(t, vp.HasScroll[math32.Y])
+		assert.False(t, vp.HasScroll[math32.X])
+		assert.InDelta(t, vp.Geom.Size.Alloc.Content.X, wide.Geom.Size.Actual.Total.X, 1.5)
+	})
+}
+
+// TestViewportWidthNested tests that a widget as wide as its viewport, in
+// others, is without a scrollbar that is only added in the layout.
+func TestViewportWidthNested(t *testing.T) {
+	b := NewBody()
+	vp := tree.New[testViewport](b)
+	vp.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(300), units.Dp(200))
+		s.Max = s.Min
+		s.Direction = styles.Column
+		s.Overflow.Set(styles.OverflowAuto)
+	})
+	page := NewFrame(vp)
+	page.Styler(func(s *styles.Style) { s.Direction = styles.Column; s.Grow.Set(1, 0) })
+	wide := NewFrame(page)
+	wide.Styler(func(s *styles.Style) { s.Min.X.Vw(100); s.Max.X.Vw(100) })
+	NewText(wide).SetText(strings.Repeat("some text that wraps ", 60))
+	RenderImage(b, Locked(b, func() {
+		assert.True(t, vp.HasScroll[math32.Y])
+		assert.False(t, vp.HasScroll[math32.X])
+		assert.InDelta(t, vp.Geom.Size.Alloc.Content.X, wide.Geom.Size.Actual.Total.X, 1.5)
+	}))
 }
 
 // TestStackedOverOutOfFlow tests that a widget without a background does not

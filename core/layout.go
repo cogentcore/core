@@ -892,17 +892,23 @@ func (wb *WidgetBase) styleSizeUpdate() bool {
 		return false
 	}
 	wb.updateParentRelSizes()
-	scsz := wb.Scene.SceneGeom.Size
+	scsz := math32.FromPoint(wb.Scene.SceneGeom.Size)
+	if vw := wb.viewportWidth(); vw > 0 {
+		scsz.X = vw
+	}
+	s := &wb.Styles
+	viewportSized := s.UnitContext.Vpw != scsz.X && (viewportWidthUnit(s.Min.X) || viewportWidthUnit(s.Max.X))
 	sz := wb.Geom.Size.Alloc.Content
 	psz := wb.percentBase(pwb)
-	chg := wb.Styles.UnitContext.SetSizes(float32(scsz.X), float32(scsz.Y), sz.X, sz.Y, psz.X, psz.Y)
+	chg := wb.Styles.UnitContext.SetSizes(scsz.X, scsz.Y, sz.X, sz.Y, psz.X, psz.Y)
 	if chg {
 		wb.Styles.ToDots()
 		// padding and margins of percentages that changed were not those
 		// of the layout (as the padding-bottom: 56.25% of the boxes of
 		// the images of edition.cnn.com that its scripts make, which were
-		// of the width of the page before it was laid out)
-		if space := wb.Styles.BoxSpace().Size().Ceil(); math32.Abs(space.X-wb.Geom.Size.Space.X) > 0.5 || math32.Abs(space.Y-wb.Geom.Size.Space.Y) > 0.5 {
+		// of the width of the page before it was laid out), nor were sizes
+		// of the width of a viewport whose scrollbar was only added in it
+		if space := wb.Styles.BoxSpace().Size().Ceil(); math32.Abs(space.X-wb.Geom.Size.Space.X) > 0.5 || math32.Abs(space.Y-wb.Geom.Size.Space.Y) > 0.5 || viewportSized {
 			wb.Scene.spaceChanged = true
 		}
 	}
