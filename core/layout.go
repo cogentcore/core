@@ -398,6 +398,7 @@ func (fr *Frame) UpdateStackedVisibility() {
 func (fr *Frame) sizeFromChildrenFit(iter int, pass LayoutPasses) {
 	ksz := fr.This.(Layouter).SizeFromChildren(iter, pass)
 	fr.layout.FitRounding(&ksz)
+	fsz := ksz // of the children in the flow
 	if fr.SizesAbsolute {
 		for d := math32.X; d <= math32.Y; d++ {
 			if fr.Styles.Overflow.Dim(d) < styles.OverflowAuto { // (scrolls to them otherwise)
@@ -405,6 +406,7 @@ func (fr *Frame) sizeFromChildrenFit(iter int, pass LayoutPasses) {
 			}
 		}
 	}
+	fr.layout.AbsoluteExtra = ksz.Sub(fsz)
 	fr.setLayoutItems()
 	fr.layout.FitContent(ksz, pass)
 	fr.layout.SizeOverflow()
@@ -589,7 +591,7 @@ func (fr *Frame) sizeDownFrame(iter int) bool {
 // SizeDownAllocActual to set the allocations as they currrently are.
 func (fr *Frame) SizeDownSetAllocs(iter int) {
 	sz := &fr.Geom.Size
-	extra := sz.Alloc.Content.Sub(sz.Internal) // note: critical to use internal to be accurate
+	extra := sz.Alloc.Content.Sub(fr.layout.FlowSize()) // note: critical to use internal to be accurate
 	// Children that grow only grow within the space of the frame.
 	fr.setLayoutItems()
 	fr.layout.SetGrowExtra()

@@ -163,6 +163,11 @@ type State struct {
 	// which it scrolls to, as in CSS.
 	OutOfFlowExtent math32.Vector2
 
+	// AbsoluteExtra is the part of the Internal size of the frame that is
+	// only there to contain its absolute widgets, which take no space from
+	// the children in the flow of the frame (see [Container.FlowSize]).
+	AbsoluteExtra math32.Vector2
+
 	// GrowExtra is the extra space that children with a Grow factor grow
 	// into, which is within the actual size of a frame that does not grow
 	// (its content size), while other children (such as GrowWrap
