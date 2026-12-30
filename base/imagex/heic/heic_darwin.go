@@ -27,12 +27,16 @@ func init() {
 	}
 }
 
-// Decode decodes a HEIC image, as stored, with sips.
+// srgbProfile is the color profile of sRGB on the Mac.
+const srgbProfile = "/System/Library/ColorSync/Profiles/sRGB Profile.icc"
+
+// Decode decodes a HEIC image, as stored, with sips. Its colors are those
+// of its color profile (see [cogentcore.org/core/base/imagex.ToSRGB]).
 func Decode(r io.Reader) (image.Image, error) {
 	var im image.Image
 	err := withFile(r, func(filename string) error {
 		var err error
-		im, err = Open(filename, 0)
+		im, err = open(filename, 0)
 		return err
 	})
 	return im, err
@@ -75,15 +79,22 @@ func withFile(r io.Reader, fun func(filename string) error) error {
 // Open opens the image of the given HEIC file, as stored, scaled down to
 // fit in the given maximum size if it is larger, which is much faster than
 // decoding it at its full size, which 0 does. On the Mac, it is decoded
-// with sips, which uses the hardware decoder.
+// with sips, which uses the hardware decoder. Its colors are converted to
+// sRGB.
 func Open(filename string, maxSize int) (image.Image, error) {
+	return open(filename, maxSize, "-m", srgbProfile)
+}
+
+// open is [Open] with the given arguments for sips, without converting the
+// colors.
+func open(filename string, maxSize int, options ...string) (image.Image, error) {
 	tmp, err := os.CreateTemp("", "cogent-heic-*.jpg")
 	if err != nil {
 		return nil, err
 	}
 	tmp.Close()
 	defer os.Remove(tmp.Name())
-	args := []string{"-s", "format", "jpeg", "-s", "formatOptions", "90"}
+	args := append(options, "-s", "format", "jpeg", "-s", "formatOptions", "90")
 	if maxSize > 0 {
 		args = append(args, "-Z", strconv.Itoa(maxSize))
 	}
