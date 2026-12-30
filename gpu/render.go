@@ -148,17 +148,18 @@ func (rd *Render) SetDepthDescriptor(rpd *wgpu.RenderPassDescriptor) {
 		return
 	}
 	rpd.DepthStencilAttachment = &wgpu.RenderPassDepthStencilAttachment{
-		View:              rd.Depth.view,
-		DepthClearValue:   rd.ClearDepth,
-		DepthLoadOp:       wgpu.LoadOpClear,
-		DepthStoreOp:      wgpu.StoreOpStore,
-		DepthReadOnly:     false,
-		StencilClearValue: rd.ClearStencil,
-		StencilLoadOp:     wgpu.LoadOpClear,
-		StencilStoreOp:    wgpu.StoreOpStore,
-		StencilReadOnly:   true,
+		View:            rd.Depth.view,
+		DepthClearValue: rd.ClearDepth,
+		DepthLoadOp:     wgpu.LoadOpClear,
+		DepthStoreOp:    wgpu.StoreOpStore,
+		DepthReadOnly:   false,
 	}
-
+	// the stencil operations must not be set for a format without a stencil
+	if rd.Depth.Format.Format == wgpu.TextureFormatDepth24PlusStencil8 {
+		rpd.DepthStencilAttachment.StencilClearValue = rd.ClearStencil
+		rpd.DepthStencilAttachment.StencilLoadOp = wgpu.LoadOpClear
+		rpd.DepthStencilAttachment.StencilStoreOp = wgpu.StoreOpStore
+	}
 }
 
 // BeginRenderPass adds commands to the given command buffer

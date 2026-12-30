@@ -179,6 +179,7 @@ func (ct *Content) widgetHandler(w core.Widget) {
 				s.Margin.SetVertical(units.Em(core.ConstantSpacing(0.25)))
 			}
 		})
+		indentParagraph(tx)
 	}
 	if hdr {
 		wb.SetProperty("paginate-no-break-after", true)

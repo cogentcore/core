@@ -180,6 +180,7 @@ func (ch *Chooser) Init() {
 				s.SetAbilities(true, abilities.Focusable)
 			}
 		}
+		s.Text.NoIndent()
 		s.Text.Align = text.Center
 		s.Border.Radius = styles.BorderRadiusSmall
 		s.Padding.Set(units.Dp(8), units.Dp(16))

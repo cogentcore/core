@@ -93,6 +93,12 @@ type Style struct { //types:add
 	// in a paragraph (inherited).
 	Hanging units.Value
 
+	// SingleParagraph (not inherited) is whether all of the text is one
+	// paragraph for Indent and Hanging, so that only its first line has the
+	// Indent, as for an element in HTML. Otherwise, each line break in the
+	// text starts a new paragraph.
+	SingleParagraph bool
+
 	// TabSize specifies the tab size, in number of characters (inherited).
 	TabSize int
 

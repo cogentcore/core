@@ -69,10 +69,11 @@ func (sh *Shaper) WrapLinesOutput(outs []shaping.Output, txt []rune, tx rich.Tex
 		outs = slices.Clone(outs)
 		cfg.Truncator = sh.truncator(defSty, tsty)
 	}
-	if fitsOneLine(outs, txt, cfg, maxSize) {
+	ind := newLineIndents(tsty, maxSize)
+	if fitsOneLine(outs, txt, cfg, maxSize-ind.first) {
 		return singleLine(outs, !cfg.DisableTrailingWhitespaceTrim), 0
 	}
-	return sh.wrapParagraph(cfg, maxSize, txt, outs, nil)
+	return sh.wrapParagraph(cfg, maxSize, ind, txt, outs, nil)
 }
 
 // maxLineWidth returns the maximum width of a line for the given maximum size.
@@ -174,22 +175,62 @@ func hasMandatoryBreak(txt []rune) bool {
 // whole text, which it then finds again to wrap it. The segmenter, if
 // non-nil, has the break opportunities of the text already, as kept for all
 // the wrappings of a cached text; otherwise they are found for this one.
-func (sh *Shaper) wrapParagraph(cfg shaping.WrapConfig, maxSize int, txt []rune, outs []shaping.Output, seg *segmenter.Segmenter) ([]shaping.Line, int) {
+// Each line is shorter by its indent.
+func (sh *Shaper) wrapParagraph(cfg shaping.WrapConfig, maxSize int, ind lineIndents, txt []rune, outs []shaping.Output, seg *segmenter.Segmenter) ([]shaping.Line, int) {
 	if seg != nil {
 		sh.wrapper.PrepareSegmented(cfg, seg, shaping.NewSliceIterator(outs))
 	} else {
 		sh.wrapper.Prepare(cfg, txt, shaping.NewSliceIterator(outs))
 	}
 	var lines []shaping.Line
+	first := true
 	for {
-		line, done := sh.wrapper.WrapNextLine(maxSize)
+		line, done := sh.wrapper.WrapNextLine(maxSize - ind.line(first))
 		if line.Line != nil {
 			lines = append(lines, line.Line)
 		}
 		if done {
 			return lines, line.Truncated
 		}
+		first = !ind.single && line.NextLine > 0 && line.NextLine <= len(txt) && isLineBreak(txt[line.NextLine-1])
 	}
+}
+
+// lineIndents are the indents of the lines of a text in dots: that of the
+// first line of each paragraph, which a line break character ends (see
+// [text.Style.Indent]), and that of its other lines ([text.Style.Hanging]).
+type lineIndents struct {
+	first, rest int
+
+	// single is whether line break characters do not end a paragraph
+	// (see [text.Style.SingleParagraph]).
+	single bool
+}
+
+// newLineIndents returns the indents for the given style and maximum line
+// size. One that leaves no room for the text is half of that size (but not
+// one that leaves a little, as the box of a short text is as wide as both).
+// Negative indents, and those of vertical text, are not supported: they are 0.
+func newLineIndents(tsty *text.Style, maxSize int) lineIndents {
+	if (tsty.Indent.Dots <= 0 && tsty.Hanging.Dots <= 0) || tsty.Direction.IsVertical() {
+		return lineIndents{}
+	}
+	indent := func(dots float32) int {
+		ind := max(int(dots), 0)
+		if ind >= maxSize {
+			ind = max(maxSize, 0) / 2
+		}
+		return ind
+	}
+	return lineIndents{first: indent(tsty.Indent.Dots), rest: indent(tsty.Hanging.Dots), single: tsty.SingleParagraph}
+}
+
+// line returns the indent of a line, which can be the first one of a paragraph.
+func (li lineIndents) line(first bool) int {
+	if first {
+		return li.first
+	}
+	return li.rest
 }
 
 // wrapConfig returns the line wrapping configuration and the maximum line
@@ -259,6 +300,10 @@ func (sh *Shaper) LinesBounds(lines []shaping.Line, truncated int, tx rich.Text,
 	fsz := tsty.FontHeight(defSty)
 	dir := shaped.GoTextDirection(rich.Default, tsty)
 	// fmt.Println(fsz, lht, lht/fsz, tsty.LineHeight)
+
+	_, maxSize := wrapConfig(defSty, tsty, size)
+	indents := newLineIndents(tsty, maxSize)
+	var lineInds []float32 // the indents of the lines, if there are any
 
 	strutAsc, strutDesc := sh.strut(defSty, tsty)
 
@@ -428,18 +473,39 @@ func (sh *Shaper) LinesBounds(lines []shaping.Line, truncated int, tx rich.Text,
 			run.AsBase().MaxBounds = rb
 		}
 		ln.Offset = ourOff
-		if tsty.WhiteSpace.HasWordWrap() && size.X > 0 && ln.Bounds.Size().X > size.X {
-			// fmt.Println("size exceeded:", ln.Bounds.Size().X, size.X)
-			ln.Bounds.Max.X -= ln.Bounds.Size().X - size.X
+		var ind float32
+		if indents != (lineIndents{}) {
+			st := ln.SourceRange.Start
+			ind = float32(indents.line(li == 0 || (!indents.single && st > 0 && isLineBreak(tx.At(st-1)))))
+			lineInds = append(lineInds, ind)
 		}
-		lns.Bounds.ExpandByBox(ln.Bounds.Translate(ln.Offset))
+		if tsty.WhiteSpace.HasWordWrap() && size.X > 0 && ln.Bounds.Size().X > size.X-ind {
+			// fmt.Println("size exceeded:", ln.Bounds.Size().X, size.X)
+			ln.Bounds.Max.X -= ln.Bounds.Size().X - (size.X - ind)
+		}
+		// The bounds of the text have the indent, which is on the right for
+		// right to left text; those of the line are relative to its offset.
+		lns.Bounds.ExpandByBox(ln.Bounds.Translate(ourOff.Add(math32.Vec2(ind, 0))))
+		if tsty.Direction != rich.RTL {
+			ln.Offset.X += ind
+		}
 		lns.Lines = append(lns.Lines, ln)
 	}
 	if lns.Bounds.Size().Y < lht {
 		lns.Bounds.Max.Y = lns.Bounds.Min.Y + lht
 	}
 	// fmt.Println(lns.Bounds)
-	lns.AlignX(tsty)
+	if lineInds == nil {
+		lns.AlignX(tsty)
+		return lns
+	}
+	// Lines are aligned in the space that their indents leave.
+	if fact, _ := tsty.AlignFactors(); fact > 0 {
+		for i, ind := range lineInds {
+			ln := &lns.Lines[i]
+			ln.Offset.X += fact * max(lns.Bounds.Size().X-ind-ln.Bounds.Size().X, 0)
+		}
+	}
 	return lns
 }
 

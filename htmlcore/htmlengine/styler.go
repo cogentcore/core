@@ -238,6 +238,9 @@ func (c *Context) browserStyler(node *html.Node, w core.Widget, decls []*cssDecl
 				s.Text.BreakWords = ps.Text.BreakWords
 			}
 		}
+		if isText {
+			s.Text.SingleParagraph = true // only the first line has the text-indent
+		}
 		if tag == "" && isText {
 			s.Text.WhiteSpace = text.WrapAsNeeded
 			if ps != nil { // white-space, text-align, and overflow-wrap are inherited in CSS

@@ -26,6 +26,11 @@ type SettingsData struct {
 	// SiteTitle is the title of the site, used in page headings and titles.
 	SiteTitle string
 
+	// IndentParagraphs is whether the first line of each paragraph that is
+	// after another paragraph is indented, as in books, and all but the
+	// first line of each reference, as in APA style (in PDFs too).
+	IndentParagraphs bool
+
 	// PageSettings is a function that returns the settings data to use
 	// for the current page. Can set custom parameters for different pages.
 	// The default sets the PDF Header function to HeaderLeftPageNumber
