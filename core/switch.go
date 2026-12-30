@@ -91,6 +91,7 @@ func (sw *Switch) Init() {
 			s.SetAbilities(true, abilities.Activatable, abilities.Focusable, abilities.Hoverable, abilities.Checkable)
 			s.Cursor = cursors.Pointer
 		}
+		s.Text.NoIndent()
 		s.Text.Align = text.Start
 		s.Text.AlignV = text.Center
 		s.Padding.SetVertical(units.Dp(4))

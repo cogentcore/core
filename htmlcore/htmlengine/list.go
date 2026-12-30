@@ -44,6 +44,7 @@ func handleListItem(ctx *Context) {
 			s.Grow.X = 0
 			s.GrowWrap = false
 			s.Text.Align = text.End
+			s.Text.NoIndent()
 			s.Text.WhiteSpace = text.WrapNever
 		})
 	}

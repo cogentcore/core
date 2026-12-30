@@ -260,6 +260,7 @@ func (tf *TextField) Init() {
 			// or the context menu (of a long press), as on iOS
 			s.SetAbilities(false, abilities.Slideable)
 		}
+		s.Text.NoIndent()
 		tf.CursorWidth.Dp(1)
 		tf.PlaceholderColor = colors.Scheme.OnSurfaceVariant
 		tf.CursorColor = colors.Scheme.Primary.Base

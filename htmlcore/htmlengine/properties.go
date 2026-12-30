@@ -529,8 +529,8 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 		return op(func(st *cssState, s, ps *styles.Style) {
 			if l, ok := st.env.Length(lval, units.UnitPw); ok {
 				s.Text.Indent = l
-				// the text is moved out of view (as the labels of icons,
-				// which have it), as an indent is not otherwise supported
+				// the text is moved out of view, as the labels of icons
+				// that have it (other negative indents have no effect)
 				st.hideText = (l.Unit == units.UnitDp || l.Unit == units.UnitPx) && l.Value <= -500
 			}
 		})

@@ -96,6 +96,13 @@ func (ts *Text) ToDots(uc *units.Context) {
 	ts.Hanging.ToDots(uc)
 }
 
+// NoIndent sets [Text.Indent] and [Text.Hanging] to zero, for text that is
+// not a paragraph, such as a label, which would otherwise inherit them.
+func (ts *Text) NoIndent() {
+	ts.Indent.Zero()
+	ts.Hanging.Zero()
+}
+
 // InheritFields from parent
 func (ts *Text) InheritFields(parent *Text) {
 	ts.Align = parent.Align

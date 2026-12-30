@@ -362,6 +362,7 @@ func handleButton(ctx *Context) {
 		// them (as the darkening of buttons in browsers, by their :hover)
 		s.SetAbilities(true, abilities.Clickable, abilities.Hoverable)
 		s.Cursor = cursors.Pointer
+		s.Text.NoIndent()
 	})
 }
 
@@ -379,6 +380,7 @@ func handleInputButton(ctx *Context, typ string) {
 		// them (as the darkening of buttons in browsers, by their :hover)
 		s.SetAbilities(true, abilities.Clickable, abilities.Hoverable)
 		s.Cursor = cursors.Pointer
+		s.Text.NoIndent()
 	})
 	tx := core.NewText(w).SetText(html.EscapeString(label))
 	ctx.handleWidget(nil, tx)

@@ -126,6 +126,7 @@ func (bt *Button) Init() {
 		if !bt.IsDisabled() {
 			s.Cursor = cursors.Pointer
 		}
+		s.Text.NoIndent()
 		s.Border.Radius = styles.BorderRadiusFull
 		s.Padding.Set(units.Dp(10), units.Dp(24))
 		if bt.Icon.IsSet() {
