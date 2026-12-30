@@ -119,6 +119,28 @@ func TestRotation(t *testing.T) {
 	assert.Equal(t, image.Rect(0, 0, 24, 32), scaled.Bounds())
 }
 
+func TestColorSpace(t *testing.T) {
+	// The videos of testdata/color-*.mp4 are all of the same green, encoded
+	// in different color spaces and ranges, made with, for example:
+	// ffmpeg -f lavfi -i "color=c=0x00C000:s=64x64:d=1:r=2,format=gbrp,scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -colorspace bt709 -color_range tv -c:v libx264 -qp 0 color-709.mp4
+	for _, name := range []string{
+		"601", "709", "2020",
+		"709-full",   // of the full range of values
+		"unknown-sd", // without a color space: that of its size
+		"unknown-hd",
+	} {
+		m, err := OpenMedia("testdata/color-"+name+".mp4", nil)
+		require.NoError(t, err)
+		img, err := m.FirstFrame(0, 0)
+		m.Close()
+		require.NoError(t, err)
+		c := img.RGBAAt(20, 20)
+		assert.InDelta(t, 0, c.R, 2, name)
+		assert.InDelta(t, 192, c.G, 2, name)
+		assert.InDelta(t, 0, c.B, 2, name)
+	}
+}
+
 func TestRotateImage(t *testing.T) {
 	img := image.NewRGBA(image.Rect(0, 0, 3, 2))
 	img.Pix[img.PixOffset(0, 0)] = 1 // top left

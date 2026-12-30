@@ -145,7 +145,7 @@ type decoder struct {
 	// scaled is the decoded video frame converted to RGBA by scaler,
 	// at the size scaleWidth x scaleHeight (0 = inherent size).
 	scaled                  *astiav.Frame
-	scaler                  *astiav.SoftwareScaleContext
+	scaler                  *scaler
 	scaleWidth, scaleHeight int
 
 	// resampled is the decoded audio converted by resampler
@@ -393,7 +393,7 @@ func (d *decoder) free() {
 		}
 	}
 	if d.scaler != nil {
-		d.scaler.Free()
+		d.scaler.free()
 	}
 	if d.resampler != nil {
 		d.resampler.Free()
@@ -547,7 +547,7 @@ func (d *decoder) sendVideo(sink decodeSink) (bool, error) {
 		return true, nil
 	}
 
-	// (Re)create the scaler when the source format or size changes. The
+	// (Re)create the scaler when the source format, size or colors change. The
 	// size to scale to is of the frame as it is shown (turned by its
 	// rotation), and so turned for scaling.
 	fw, fh := f.Width(), f.Height()
@@ -567,12 +567,12 @@ func (d *decoder) sendVideo(sink decodeSink) (bool, error) {
 	if turned {
 		w, h = h, w
 	}
-	if d.scaler == nil || d.scaler.SourceWidth() != f.Width() || d.scaler.SourceHeight() != f.Height() || d.scaler.SourcePixelFormat() != f.PixelFormat() {
+	if d.scaler == nil || d.scaler.source != newScalerSource(f) {
 		if d.scaler != nil {
-			d.scaler.Free()
+			d.scaler.free()
 		}
 		var err error
-		d.scaler, err = astiav.CreateSoftwareScaleContext(f.Width(), f.Height(), f.PixelFormat(), w, h, astiav.PixelFormatRgba, astiav.NewSoftwareScaleContextFlags(astiav.SoftwareScaleContextFlagBilinear))
+		d.scaler, err = newScaler(f, w, h)
 		if err != nil {
 			d.scaler = nil
 			return false, fmt.Errorf("video: creating scaler: %w", err)
@@ -582,7 +582,7 @@ func (d *decoder) sendVideo(sink decodeSink) (bool, error) {
 
 	// Convert the frame and copy it into a new image, which the sink keeps.
 	cst := time.Now()
-	if err := d.scaler.ScaleFrame(f, d.scaled); err != nil {
+	if err := d.scaler.scale(f, d.scaled); err != nil {
 		return false, fmt.Errorf("video: scaling frame: %w", err)
 	}
 	img := image.NewRGBA(image.Rect(0, 0, w, h))
