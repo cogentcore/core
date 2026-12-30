@@ -266,6 +266,9 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 			return op(m)
 		}
 		return nil
+	case "background-clip", "-webkit-background-clip":
+		clip := strings.Contains(lval, "text")
+		return op(func(st *cssState, s, ps *styles.Style) { st.bgClipText = clip })
 	case "background", "background-color":
 		var imageOp []styleOp
 		if prop == "background" {
@@ -282,6 +285,9 @@ func (c *Context) compileCSS(prop, val string) []styleOp {
 			default:
 				bg = "transparent"
 			}
+		}
+		if bg == "" && prop == "background" && parseBackgroundLayers(css.DefaultLengthEnv(), val, true) != nil {
+			bg = "transparent" // (there is no color under the gradients)
 		}
 		if bg == "" {
 			return imageOp

@@ -17,6 +17,18 @@ import (
 	"golang.org/x/image/math/f64"
 )
 
+// RectImage is an image whose colors are computed, as the layers of the
+// background of an HTML element, which renders the pixels in a rectangle
+// much faster than by getting the color of each.
+type RectImage interface {
+	image.Image
+
+	// RenderRect returns an image with the pixels in the given rectangle
+	// (at the same coordinates), which are not to be changed, or nil if
+	// the colors are to be gotten by At instead.
+	RenderRect(r image.Rectangle) *image.RGBA
+}
+
 // Cmds are possible commands to perform for [Params].
 type Cmds int32 //enums:enum
 
@@ -186,6 +198,13 @@ func (pr *Params) Render(dest *image.RGBA) {
 		} else {
 			if pr.Source == nil {
 				return
+			}
+			if ri, ok := pr.Source.(RectImage); ok && pr.SourcePos == pr.Rect.Min {
+				r := pr.Rect.Intersect(dest.Bounds())
+				if img := ri.RenderRect(r); img != nil {
+					draw.Draw(dest, r, img, r.Min, pr.Op)
+					return
+				}
 			}
 			draw.Draw(dest, pr.Rect, imagex.Unwrap(pr.Source), pr.SourcePos, pr.Op)
 		}

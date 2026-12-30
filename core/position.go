@@ -125,9 +125,13 @@ func (wb *WidgetBase) fixedViewport() *WidgetBase {
 // actual size, or, in a dimension in which both of the opposite sides of
 // their inset are set, the space between them in their containing block.
 func (fr *Frame) sizeDownOutOfFlow() {
+	fr.layout.Under = false
 	fr.forVisibleChildren(func(i int, cw Widget, cwb *WidgetBase) bool {
 		if !cwb.outOfFlow() {
 			return tree.Continue
+		}
+		if cwb.Styles.ZIndex < 0 {
+			fr.layout.Under = true
 		}
 		sz := &cwb.Geom.Size
 		if cwb.styleSizeUpdate() {

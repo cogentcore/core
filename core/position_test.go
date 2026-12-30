@@ -596,3 +596,44 @@ func TestPositionFixedContainer(t *testing.T) {
 		assert.Greater(t, fixed.Geom.Pos.Total.Y, float32(100), "below the spacer")
 	})
 }
+
+// TestStackedOverOutOfFlow tests that a widget without a background does not
+// paint that of its parent over the out of flow widgets under it: those with
+// a z-index of its parent under one with a higher one, and those with a
+// negative one under one without any.
+func TestStackedOverOutOfFlow(t *testing.T) {
+	red := color.RGBA{255, 0, 0, 255}
+	for _, pos := range []styles.Positions{styles.PositionContainer, styles.PositionScene} {
+		for _, z := range [][2]int{{0, 1}, {-1, 0}, {-1, 1}} {
+			b := NewBody()
+			fr := NewFrame(b)
+			fr.Styler(func(s *styles.Style) {
+				s.Position = styles.PositionRelative
+				s.Min.Set(units.Dp(200))
+				s.Background = colors.Uniform(colors.White)
+			})
+			under := NewFrame(fr)
+			under.Styler(func(s *styles.Style) {
+				s.Position = pos
+				s.ZIndex = z[0]
+				s.Inset.Set(units.Zero(), units.Auto(), units.Auto(), units.Zero())
+				s.Min.Set(units.Dp(200))
+				s.Background = colors.Uniform(red)
+			})
+			over := NewFrame(fr)
+			over.Styler(func(s *styles.Style) {
+				s.Position = styles.PositionRelative
+				s.ZIndex = z[1]
+				s.Min.Set(units.Dp(100))
+			})
+			in := NewFrame(over)
+			in.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(50)) })
+			var at image.Point
+			img := RenderImage(b, func() {
+				at = in.Geom.TotalBBox.Min.Add(image.Pt(5, 5))
+				in.NeedsRender() // (alone, over what is under it)
+			})
+			assert.Equal(t, red, img.RGBAAt(at.X, at.Y), "position %v, z-index %v", pos, z)
+		}
+	}
+}

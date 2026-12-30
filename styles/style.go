@@ -848,6 +848,19 @@ func SubProperties(prp map[string]any, selector string) (map[string]any, bool) {
 // StyleDefault is default style can be used when property specifies "default"
 var StyleDefault Style
 
+// TranslucentBackground is a background image that what is under it can be
+// seen through (as the gradients of the background of an HTML element).
+type TranslucentBackground interface {
+	image.Image
+
+	// IsTranslucent returns whether the image is not opaque.
+	IsTranslucent() bool
+
+	// Over returns the image over the given color: the same one each time
+	// for the same color.
+	Over(c color.RGBA) image.Image
+}
+
 // ComputeActualBackground sets [Style.ActualBackground] based on the
 // given parent actual background and the properties of the style object.
 func (s *Style) ComputeActualBackground(pabg image.Image) {
@@ -870,6 +883,12 @@ func (s *Style) ComputeActualBackgroundFor(bg, pabg image.Image) image.Image {
 			if pu, ok := pabg.(*image.Uniform); ok {
 				bg = colors.Uniform(colors.AlphaBlend(pu.C, c))
 			}
+		}
+	}
+
+	if tb, ok := bg.(TranslucentBackground); ok && tb.IsTranslucent() {
+		if pu, ok := pabg.(*image.Uniform); ok { // (as for a color)
+			bg = tb.Over(colors.AsRGBA(pu.C))
 		}
 	}
 

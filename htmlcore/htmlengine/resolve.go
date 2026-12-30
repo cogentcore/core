@@ -1086,6 +1086,15 @@ func (r *resolver) sizes() {
 		// (with auto margins: see margins)
 		r.insetCenter[0] = s.InsetSet().Left && s.InsetSet().Right && st.marginAuto[1] && st.marginAuto[3] && st.width != nil
 		r.insetCenter[1] = s.InsetSet().Top && s.InsetSet().Bottom && st.marginAuto[0] && st.marginAuto[2] && (st.height != nil || st.heightFit)
+		// otherwise, one with a size is of that size, at the left or top
+		// inset, and the opposite one does not apply (as the canvas of
+		// kaioreilly.com, of an inset of 0 and the size of the window)
+		if st.width != nil && !r.insetCenter[0] && !s.Inset.Left.IsAuto() {
+			s.Inset.Right = units.Auto()
+		}
+		if st.height != nil && !r.insetCenter[1] && !s.Inset.Top.IsAuto() {
+			s.Inset.Bottom = units.Auto()
+		}
 	}
 	if st.height != nil {
 		mn, mx := *st.height, *st.height

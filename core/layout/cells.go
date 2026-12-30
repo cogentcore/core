@@ -155,6 +155,10 @@ type State struct {
 	// that span rows from above, as those of an HTML table can.
 	Overlaps bool
 
+	// Under is whether the frame has an out of flow child with a negative
+	// z-index, which is under the other children.
+	Under bool
+
 	// Floats is the layout of a column with floating children, if it has any.
 	Floats *FloatLayout
 

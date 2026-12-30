@@ -8,6 +8,7 @@ import (
 	_ "embed"
 	"fmt"
 	"image"
+	"image/color"
 	"strconv"
 	"strings"
 
@@ -144,6 +145,7 @@ type cssState struct {
 	hasBg          bool
 	mask           *cssMask
 	bgImage        *cssMask // the background image, with its size, position and repeat
+	bgClipText     bool     // the background is only drawn in the text
 
 	borderCollapse bool
 	legacyCenter   bool
@@ -396,6 +398,13 @@ func (c *Context) browserStyler(node *html.Node, w core.Widget, decls []*cssDecl
 			if c.DarkMode {
 				pw.AsWidget().Styles.Background = s.Background
 			}
+		}
+		if bf, ok := s.Background.(*backgroundFill); ok && tag == "body" && pw != nil {
+			// (instead of the body, over the color of the page)
+			if bf.color.A == 0 {
+				bf.color = color.RGBA{255, 255, 255, 255}
+			}
+			pw.AsWidget().Styles.Background, s.Background = bf, nil
 		}
 	})
 }

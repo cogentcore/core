@@ -45,3 +45,21 @@ func TestCanvasBox(t *testing.T) {
 		}
 	})
 }
+
+// TestInsetSize tests that an out of flow element with a size keeps it when
+// the insets of opposite sides are set, instead of filling the space between
+// them, at the left and top ones, as in CSS.
+func TestInsetSize(t *testing.T) {
+	src := `<div style="position:relative;width:400px;height:300px">
+<canvas id="a" style="position:absolute;inset:0;width:120px;height:80px"></canvas>
+<div id="b" style="position:absolute;inset:10px;width:50%"></div>
+<div id="c" style="position:absolute;inset:0"></div></div>`
+	widgetsByID(t, src, func(ws map[string]*core.WidgetBase, dp float32) {
+		for id, size := range map[string][2]float32{"a": {120, 80}, "b": {200, 280}, "c": {400, 300}} {
+			sz := ws[id].Geom.Size.Actual.Total
+			assert.InDelta(t, size[0]*dp, sz.X, 1, id)
+			assert.InDelta(t, size[1]*dp, sz.Y, 1, id)
+		}
+		assert.InDelta(t, 10*dp, ws["b"].Geom.Pos.Total.X-ws["c"].Geom.Pos.Total.X, 1)
+	})
+}
