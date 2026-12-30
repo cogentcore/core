@@ -286,16 +286,16 @@ func TestSnackbarError(t *testing.T) {
 // A snackbar that is shown has no timeout, and the removal is waited for,
 // so that the result does not depend on how fast the test runs.
 func TestSnackbarTime(t *testing.T) {
-	ptimeout := TimingSettings.SnackbarTimeout
+	ptimeout := DynamicsSettings.SnackbarTimeout
 	defer func() {
-		TimingSettings.SnackbarTimeout = ptimeout
+		DynamicsSettings.SnackbarTimeout = ptimeout
 	}()
 	for _, expired := range []bool{false, true} {
 		name := "shown"
-		TimingSettings.SnackbarTimeout = 0
+		DynamicsSettings.SnackbarTimeout = 0
 		if expired {
 			name = "expired"
-			TimingSettings.SnackbarTimeout = time.Millisecond
+			DynamicsSettings.SnackbarTimeout = time.Millisecond
 		}
 		b := newBodyForSnackbar()
 		NewText(b).SetText(name)
@@ -309,7 +309,7 @@ func TestSnackbarTime(t *testing.T) {
 		})
 	}
 
-	TimingSettings.SnackbarTimeout = 0
+	DynamicsSettings.SnackbarTimeout = 0
 	b := newBodyForSnackbar()
 	NewText(b).SetText("two")
 	AssertRender(t, b, filepath.Join("snackbar", "two"), func() {
@@ -380,9 +380,9 @@ func sourcedSnackbar(b *Body, text string) {
 // code as one that is shown replaces it, as an update of it, as when
 // zooming repeatedly, while one made at another place is stacked.
 func TestSnackbarUpdate(t *testing.T) {
-	ptimeout := TimingSettings.SnackbarTimeout
-	defer func() { TimingSettings.SnackbarTimeout = ptimeout }()
-	TimingSettings.SnackbarTimeout = 0
+	ptimeout := DynamicsSettings.SnackbarTimeout
+	defer func() { DynamicsSettings.SnackbarTimeout = ptimeout }()
+	DynamicsSettings.SnackbarTimeout = 0
 	b := newBodyForSnackbar()
 	NewText(b).SetText("update")
 	text := func(st *Stage) string { return st.Scene.Body.Child(0).(*Text).Text }
@@ -409,9 +409,9 @@ func TestSnackbarUpdate(t *testing.T) {
 // stacked with the newest at the bottom, that they move down when one
 // goes away, and that the oldest ones go away when they do not fit (#1508).
 func TestSnackbarStack(t *testing.T) {
-	ptimeout := TimingSettings.SnackbarTimeout
-	defer func() { TimingSettings.SnackbarTimeout = ptimeout }()
-	TimingSettings.SnackbarTimeout = 0
+	ptimeout := DynamicsSettings.SnackbarTimeout
+	defer func() { DynamicsSettings.SnackbarTimeout = ptimeout }()
+	DynamicsSettings.SnackbarTimeout = 0
 	b := newBodyForSnackbar()
 	NewText(b).SetText("stack")
 	RenderImage(b, func() {}, Locked(b, func() {

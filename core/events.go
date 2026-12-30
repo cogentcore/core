@@ -417,7 +417,7 @@ func (em *Events) handlePosEvent(e events.Event) {
 		}
 	case events.Scroll:
 		if !tree.IsNil(em.scroll) {
-			scInTime := time.Since(em.lastScrollTime) < TimingSettings.ScrollFocusTime
+			scInTime := time.Since(em.lastScrollTime) < DynamicsSettings.ScrollFocusTime
 			if scInTime {
 				em.scroll.AsWidget().HandleEvent(e)
 				if e.IsHandled() {
@@ -614,12 +614,12 @@ func (em *Events) handlePosEvent(e events.Event) {
 			em.drag.AsWidget().Send(events.DragMove, e) // usually ignored
 			e.SetHandled()
 		} else {
-			if !tree.IsNil(em.dragPress) && em.dragStartCheck(e, TimingSettings.DragStartTime, TimingSettings.DragStartDistance) {
+			if !tree.IsNil(em.dragPress) && em.dragStartCheck(e, DynamicsSettings.DragStartTime, DynamicsSettings.DragStartDistance) {
 				em.cancelRepeatClick()
 				em.cancelLongPress()
 				em.dragPress.AsWidget().Send(events.DragStart, e)
 				e.SetHandled()
-			} else if !tree.IsNil(em.slidePress) && em.dragStartCheck(e, TimingSettings.SlideStartTime, TimingSettings.DragStartDistance) {
+			} else if !tree.IsNil(em.slidePress) && em.dragStartCheck(e, DynamicsSettings.SlideStartTime, DynamicsSettings.DragStartDistance) {
 				em.cancelRepeatClick()
 				em.cancelLongPress()
 				if em.slide != nil { // it continues (see above)
@@ -664,7 +664,7 @@ func (em *Events) handlePosEvent(e events.Event) {
 					em.setCursorFromStyle()
 					return
 				}
-				dcInTime := time.Since(em.lastClickTime) < TimingSettings.DoubleClickInterval
+				dcInTime := time.Since(em.lastClickTime) < DynamicsSettings.DoubleClickInterval
 				em.lastClickTime = time.Now()
 				sentMulti := false
 				switch {
@@ -796,12 +796,12 @@ func (em *Events) topLongHover() Widget {
 
 // handleLongHover handles long hover events
 func (em *Events) handleLongHover(e events.Event) {
-	em.handleLong(e, em.topLongHover(), &em.longHoverWidget, &em.longHoverPos, &em.longHoverTimer, events.LongHoverStart, events.LongHoverEnd, TimingSettings.LongHoverTime, TimingSettings.LongHoverStopDistance)
+	em.handleLong(e, em.topLongHover(), &em.longHoverWidget, &em.longHoverPos, &em.longHoverTimer, events.LongHoverStart, events.LongHoverEnd, DynamicsSettings.LongHoverTime, DynamicsSettings.LongHoverStopDistance)
 }
 
 // handleLongPress handles long press events
 func (em *Events) handleLongPress(e events.Event) {
-	em.handleLong(e, em.press, &em.longPressWidget, &em.longPressPos, &em.longPressTimer, events.LongPressStart, events.LongPressEnd, TimingSettings.LongPressTime, TimingSettings.LongPressStopDistance)
+	em.handleLong(e, em.press, &em.longPressWidget, &em.longPressPos, &em.longPressTimer, events.LongPressStart, events.LongPressEnd, DynamicsSettings.LongPressTime, DynamicsSettings.LongPressStopDistance)
 }
 
 // handleLong is the implementation of [Events.handleLongHover] and
@@ -1122,7 +1122,7 @@ func (em *Events) startRepeatClickTimer() {
 	if tree.IsNil(em.repeatClick) || !em.repeatClick.AsWidget().IsVisible() {
 		return
 	}
-	delay := TimingSettings.RepeatClickTime
+	delay := DynamicsSettings.RepeatClickTime
 	if em.repeatClickTimer == nil {
 		delay *= 8
 	}

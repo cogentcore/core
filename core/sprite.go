@@ -404,7 +404,7 @@ func TextCursor(on bool, w *WidgetBase, name string, width, height float32, colo
 		if !turnOn {
 			isOn := sp.Properties["on"].(bool)
 			lastSwitch := sp.Properties["lastSwitch"].(time.Time)
-			if TheApp.Platform() != system.Offscreen && TimingSettings.CursorBlinkTime > 0 && time.Since(lastSwitch) > TimingSettings.CursorBlinkTime {
+			if TheApp.Platform() != system.Offscreen && DynamicsSettings.CursorBlinkTime > 0 && time.Since(lastSwitch) > DynamicsSettings.CursorBlinkTime {
 				isOn = !isOn
 				sp.Properties["on"] = isOn
 				sp.Properties["lastSwitch"] = time.Now()

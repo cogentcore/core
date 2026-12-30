@@ -41,7 +41,7 @@ import (
 // that the user will see in the settings window. It contains the base Cogent Core
 // settings by default and should be modified by other apps to add their
 // app settings.
-var AllSettings = []Settings{AppearanceSettings, SystemSettings, &printer.Settings, TimingSettings, DebugSettings}
+var AllSettings = []Settings{AppearanceSettings, SystemSettings, &printer.Settings, DynamicsSettings, DebugSettings}
 
 // AddAppSettings inserts app-specific settings after the AppearanceSettings
 // and SystemSettings, which are loaded in that order, so that the settings
@@ -121,6 +121,18 @@ type SettingsBase struct {
 
 	// File is the full filename/filepath at which the settings are stored.
 	File string `display:"-" save:"-"`
+
+	// Tooltip is the tooltip of the tab of the settings in the settings
+	// window, which says what they are for.
+	Tooltip string `display:"-" save:"-"`
+}
+
+// SettingsTooltiper is an optional interface for [Settings] with a tooltip
+// for their tab in the settings window, which [SettingsBase] implements.
+type SettingsTooltiper interface {
+
+	// SettingsTooltip returns the tooltip, or "" for the default one.
+	SettingsTooltip() string
 }
 
 // Label returns the label text for the settings.
@@ -131,6 +143,11 @@ func (sb *SettingsBase) Label() string {
 // Filename returns the full filename/filepath at which the settings are stored.
 func (sb *SettingsBase) Filename() string {
 	return sb.File
+}
+
+// SettingsTooltip returns the tooltip of the tab of the settings.
+func (sb *SettingsBase) SettingsTooltip() string {
+	return sb.Tooltip
 }
 
 // Defaults does nothing by default and can be extended by other settings data types.
@@ -266,8 +283,9 @@ func restyleAll() {
 
 // AppearanceSettings are the currently active global Cogent Core appearance settings.
 var AppearanceSettings = &AppearanceSettingsData{
-	Name: "Appearance",
-	File: filepath.Join(TheApp.CogentCoreDataDir(), "appearance-settings.toml"),
+	Name:    "Appearance",
+	File:    filepath.Join(TheApp.CogentCoreDataDir(), "appearance-settings.toml"),
+	Tooltip: "The look of all apps: the color theme, zoom, spacing, and fonts",
 }
 
 // AppearanceSettingsData is the data type for the global Cogent Core appearance settings.
@@ -496,10 +514,13 @@ func (as *AppearanceSettingsData) ZebraStripesWeight() float32 {
 	return as.ZebraStripes * 0.002
 }
 
-// TimingSettings are the global timing settings.
-var TimingSettings = &TimingSettingsData{
-	Name: "Timing",
-	File: filepath.Join(TheApp.CogentCoreDataDir(), "timing-settings.toml"),
+// DynamicsSettings are the global settings of the dynamics of user
+// interactions: their times, distances and speeds. Their file has the name
+// that they had before, so that the settings that are saved are kept.
+var DynamicsSettings = &DynamicsSettingsData{
+	Name:    "Dynamics",
+	File:    filepath.Join(TheApp.CogentCoreDataDir(), "timing-settings.toml"),
+	Tooltip: "How apps respond to you: the times, distances, and speeds of clicks, scrolling, swipes, drags, and tooltips. Only the settings that differ from their default values are saved.",
 }
 
 // SaveScreenZoom saves the current zoom factor for the current screen,
@@ -519,8 +540,8 @@ func (as *AppearanceSettingsData) SaveScreenZoom() { //types:add
 	errors.Log(SaveSettings(as))
 }
 
-// TimingSettingsData is the data type for the timing settings.
-type TimingSettingsData struct { //types:add
+// DynamicsSettingsData is the data type for the dynamics settings.
+type DynamicsSettingsData struct { //types:add
 	SettingsBase
 
 	// SnackbarTimeout is the default amount of time until snackbars
@@ -540,6 +561,14 @@ type TimingSettingsData struct { //types:add
 	// The duration over which the current scroll widget retains scroll focus,
 	// such that subsequent scroll events are sent to it.
 	ScrollFocusTime time.Duration `default:"1s" min:"100ms" step:"50ms"`
+
+	// The distance of a swipe, as to switch tabs or go back to the previous
+	// page, or of a pull down to refresh, before the content starts to move
+	// with it, in dp (1/160 inch). A higher distance has more resistance.
+	SwipeStartDistance float32 `default:"48" min:"0" max:"500" step:"4"`
+
+	// The time for the content to move into place after a swipe
+	SwipeAnimationTime time.Duration `default:"200ms" min:"0ms" max:"2s" step:"10ms"`
 
 	// The amount of time to wait before initiating a slide event
 	// (as opposed to a basic press event)
@@ -572,6 +601,10 @@ type TimingSettingsData struct { //types:add
 	// the amount of time to wait before offering completions
 	CompleteWaitDuration time.Duration `default:"0ms" min:"0ms" max:"10s" step:"10ms"`
 
+	// The amount of time to wait after a change in a document before checking
+	// the spelling of all of it
+	SpellCheckDelay time.Duration `default:"750ms" min:"0ms" max:"10s" step:"50ms"`
+
 	// time interval for cursor blinking on and off -- set to 0 to disable blinking
 	CursorBlinkTime time.Duration `default:"500ms" min:"0ms" max:"1s" step:"5ms"`
 
@@ -590,10 +623,10 @@ type TimingSettingsData struct { //types:add
 	LayoutFocusNameTabTime time.Duration `default:"2s" min:"10ms" max:"10s" step:"100ms"`
 }
 
-func (ts *TimingSettingsData) Defaults() {
+func (ts *DynamicsSettingsData) Defaults() {
 }
 
-func (ts *TimingSettingsData) Apply() {
+func (ts *DynamicsSettingsData) Apply() {
 	events.ScrollWheelSpeed = ts.ScrollWheelSpeed
 }
 
@@ -606,8 +639,9 @@ type ScreenSettings struct { //types:add
 
 // SystemSettings are the currently active Cogent Core system settings.
 var SystemSettings = &SystemSettingsData{
-	Name: "System",
-	File: filepath.Join(TheApp.CogentCoreDataDir(), "system-settings.toml"),
+	Name:    "System",
+	File:    filepath.Join(TheApp.CogentCoreDataDir(), "system-settings.toml"),
+	Tooltip: "Keyboard shortcuts, text editing, your user information, and favorite paths",
 }
 
 // SystemSettingsData is the data type of the global Cogent Core settings.
@@ -884,8 +918,9 @@ func openRecentPaths() {
 
 // DebugSettings are the currently active debugging settings
 var DebugSettings = &DebugSettingsData{
-	Name: "Debug",
-	File: filepath.Join(TheApp.CogentCoreDataDir(), "debug-settings.toml"),
+	Name:    "Debug",
+	File:    filepath.Join(TheApp.CogentCoreDataDir(), "debug-settings.toml"),
+	Tooltip: "Traces of updates, rendering, layout, and events, for developers",
 }
 
 // DebugSettingsData is the data type for debugging settings.
@@ -994,7 +1029,12 @@ func SettingsEditor(b *Body) {
 	tabs := NewTabs(b)
 
 	for _, se := range editorSettings() { // the app settings first
-		fr, _ := tabs.NewTab(se.Label())
+		fr, tab := tabs.NewTab(se.Label())
+		if st, ok := se.(SettingsTooltiper); ok {
+			if tt := st.SettingsTooltip(); tt != "" {
+				tab.SetTooltip(tt)
+			}
+		}
 
 		NewForm(fr).SetStruct(se).OnChange(func(e events.Event) {
 			UpdateSettings(fr, se)

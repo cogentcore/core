@@ -20,7 +20,7 @@ The standard settings are in [[doc:core.AllSettings]], each of which is shown as
 
 * **Printer** ([[doc:text/printer.Settings]]): the page size, margins, fonts, and line height used for printing and generating PDFs, as for [[content]] pages.
 
-* **Timing** ([[doc:core.TimingSettings]]): durations and distances of user interactions, such as the double click interval, the scroll wheel speed, and the times for long presses and hovers.
+* **Dynamics** ([[doc:core.DynamicsSettings]]): the times, distances, and speeds of user interactions, such as the double click interval, the scroll wheel speed, how far a swipe goes before the content moves, and the times for long presses and hovers.
 
 * **Debug** ([[doc:core.DebugSettings]]): options for printing traces of updates, rendering, [[layout]], and [[events]], for debugging.
 
@@ -44,7 +44,7 @@ For example, the appearance settings are in `appearance-settings.toml`. Only set
 
 ## App settings
 
-Apps can add their own settings, which are shown as another tab in the settings window, and saved and loaded like the standard ones. Settings are a type that implements the [[doc:core.Settings]] interface, which is easiest to do by embedding [[doc:core.SettingsBase]], which has the name and file of the settings. The settings are added with [[doc:core.AddAppSettings]], typically in an `init` function, before the settings are loaded when the app starts:
+Apps can add their own settings, which are shown as another tab in the settings window, and saved and loaded like the standard ones. Settings are a type that implements the [[doc:core.Settings]] interface, which is easiest to do by embedding [[doc:core.SettingsBase]], which has the name, file, and tooltip of the settings. The settings are added with [[doc:core.AddAppSettings]], typically in an `init` function, before the settings are loaded when the app starts:
 
 ```go
 func init() {
@@ -54,8 +54,9 @@ func init() {
 // Settings are the settings of the app.
 var Settings = &SettingsData{
 	SettingsBase: core.SettingsBase{
-		Name: "My app",
-		File: filepath.Join(core.TheApp.DataDir(), "My app", "settings.toml"),
+		Name:    "My app",
+		File:    filepath.Join(core.TheApp.DataDir(), "My app", "settings.toml"),
+		Tooltip: "What the settings are for", // of the tab
 	},
 }
 

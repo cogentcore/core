@@ -339,8 +339,12 @@ func (w *pdfPage) extGState(prefix string, gs pdfDict) pdfName {
 // and of the ExtGState of its soft mask if any of its stops are
 // transparent (with the given opacity), or "".
 func (w *pdfPage) gradientPattern(gr gradient.Gradient, opacity float32, bounds math32.Box2, m math32.Matrix2) (pdfName, pdfName) {
-	cum := w.Cumulative().Mul(m)
-	gr.Update(opacity, bounds, cum)
+	// The gradient is in the coordinates of the drawing on the page, from its
+	// top left, in which its box is, and is placed if it is (see
+	// [gradient.Place]), which the matrix of the pattern maps to the page.
+	top := w.stack[0].Transform
+	toTop := top.Inverse()
+	gr.Update(opacity, bounds.MulMatrix2(toTop), toTop.Mul(w.Cumulative()).Mul(m))
 	base := gr.AsBase()
 	// the geometry of the shading, the same for its colors and alphas
 	geom := pdfDict{"Extend": pdfArray{true, true}}
@@ -355,12 +359,20 @@ func (w *pdfPage) gradientPattern(gr gradient.Gradient, opacity float32, bounds 
 		geom["ShadingType"] = 3
 		geom["Coords"] = pdfArray{f.X, f.Y, 0, c.X, c.Y, r}
 	}
-	shading := pdfDict{"ColorSpace": pdfName("DeviceRGB")}
-	maps.Copy(shading, geom)
-	shading["Function"] = patternStopsFunction(base.Stops, stopColor)
+	conic, _ := gr.(*gradient.Conic)
+	var shading any
+	if conic != nil {
+		shading = w.conicShading(conic, false)
+	} else {
+		sd := pdfDict{"ColorSpace": pdfName("DeviceRGB")}
+		maps.Copy(sd, geom)
+		sd["Function"] = patternStopsFunction(base.Stops, stopColor)
+		shading = sd
+	}
 	pattern := pdfDict{
 		"Type":        pdfName("Pattern"),
 		"PatternType": 2,
+		"Matrix":      matrixArray(top),
 		"Shading":     shading,
 	}
 	if _, ok := w.resources["Pattern"]; !ok {
@@ -390,19 +402,24 @@ func (w *pdfPage) gradientPattern(gr gradient.Gradient, opacity float32, bounds 
 		return name, ""
 	}
 	// the mask is a luminosity transparency group of a gray shading of the
-	// alphas, in the default space of the page, as the pattern is.
-	alphas := pdfDict{"ColorSpace": pdfName("DeviceGray")}
-	maps.Copy(alphas, geom)
-	alphas["Function"] = patternStopsFunction(base.Stops, func(st *gradient.Stop) pdfArray {
-		return pdfArray{dec(stopAlpha(st, opacity))}
-	})
-	inv := w.Cumulative().Inverse()
+	// alphas, in the default space of the page, with the matrix of the pattern.
+	var alphas any
+	if conic != nil {
+		alphas = w.conicShading(conic, true)
+	} else {
+		ad := pdfDict{"ColorSpace": pdfName("DeviceGray")}
+		maps.Copy(ad, geom)
+		ad["Function"] = patternStopsFunction(base.Stops, func(st *gradient.Stop) pdfArray {
+			return pdfArray{dec(stopAlpha(st, opacity))}
+		})
+		alphas = ad
+	}
 	form := w.pdf.writeObject(pdfStream{
 		dict: pdfDict{
 			"Type":    pdfName("XObject"),
 			"Subtype": pdfName("Form"),
 			"BBox":    pdfArray{0, 0, w.width, w.height},
-			"Matrix":  pdfArray{dec(inv.XX), dec(inv.XY), dec(inv.YX), dec(inv.YY), dec(inv.X0), dec(inv.Y0)}, // as mat2
+			"Matrix":  matrixArray(w.Cumulative().Inverse()),
 			"Group": pdfDict{
 				"Type": pdfName("Group"),
 				"S":    pdfName("Transparency"),
@@ -410,7 +427,7 @@ func (w *pdfPage) gradientPattern(gr gradient.Gradient, opacity float32, bounds 
 			},
 			"Resources": pdfDict{"Shading": pdfDict{"Sh0": alphas}},
 		},
-		stream: []byte("/Sh0 sh"),
+		stream: fmt.Appendf(nil, "%s cm /Sh0 sh", mat2(top)),
 	})
 	mask := w.extGState("M", pdfDict{
 		"SMask": pdfDict{
@@ -420,6 +437,16 @@ func (w *pdfPage) gradientPattern(gr gradient.Gradient, opacity float32, bounds 
 		},
 	})
 	return name, mask
+}
+
+// topBox returns the box of the page in the coordinates of the drawing on it.
+func (w *pdfPage) topBox() math32.Box2 {
+	return math32.B2(0, 0, w.width, w.height).MulMatrix2(w.stack[0].Transform.Inverse())
+}
+
+// matrixArray returns the array of the given matrix, in the order of [mat2].
+func matrixArray(m math32.Matrix2) pdfArray {
+	return pdfArray{dec(m.XX), dec(m.XY), dec(m.YX), dec(m.YY), dec(m.X0), dec(m.Y0)}
 }
 
 // stopAlpha returns the alpha of the given stop, with the given opacity.

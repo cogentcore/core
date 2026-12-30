@@ -8,6 +8,7 @@ import (
 	"image/color"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"testing"
 	"time"
@@ -15,6 +16,7 @@ import (
 	"cogentcore.org/core/base/iox/tomlx"
 	"cogentcore.org/core/base/reflectx"
 	"cogentcore.org/core/keymap"
+	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -63,8 +65,8 @@ func TestSystemSettingsFile(t *testing.T) {
 	assert.Equal(t, "~/work", ss.FavPaths[5].Path)
 }
 
-func TestTimingSettingsFile(t *testing.T) {
-	ts := &TimingSettingsData{}
+func TestDynamicsSettingsFile(t *testing.T) {
+	ts := &DynamicsSettingsData{}
 	testSettingsFile(t, ts, "timing.toml")
 	assert.Equal(t, 10*time.Second, ts.SnackbarTimeout)
 	assert.Equal(t, 400*time.Millisecond, ts.DoubleClickInterval)
@@ -72,6 +74,49 @@ func TestTimingSettingsFile(t *testing.T) {
 	assert.Equal(t, 1500*time.Millisecond, ts.LongHoverTime)
 	assert.Equal(t, time.Second, ts.ScrollFocusTime)
 	assert.Equal(t, float32(2.5), ts.ScrollWheelSpeed)
+}
+
+// TestSettingsEditorTooltips tests that the tabs of the settings window
+// have tooltips that say what the settings are for.
+func TestSettingsEditorTooltips(t *testing.T) {
+	b := NewBody()
+	SettingsEditor(b)
+	RenderImage(b, func() {
+		tips := map[string]string{}
+		b.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {
+			if tab, ok := cw.(*Tab); ok {
+				tips[tab.Text] = tab.Tooltip
+			}
+			return tree.Continue
+		})
+		for _, se := range AllSettings {
+			assert.Greater(t, len(tips[se.Label()]), len(se.Label())+10, se.Label())
+		}
+		assert.Contains(t, tips["Dynamics"], "differ from their default values")
+	})
+}
+
+// TestSettingsDefaults tests that all of the dynamics settings have a default
+// tag, and that the default tags of all of the settings are those of their
+// default values, as only the values that differ from them are saved.
+func TestSettingsDefaults(t *testing.T) {
+	typ := reflect.TypeFor[DynamicsSettingsData]()
+	for i := range typ.NumField() {
+		if f := typ.Field(i); !f.Anonymous {
+			assert.NotEmpty(t, f.Tag.Get("default"), f.Name)
+		}
+	}
+	for _, se := range AllSettings {
+		def := reflect.New(reflect.TypeOf(se).Elem())
+		require.NoError(t, reflectx.SetFromDefaultTags(def.Interface()))
+		def.Interface().(Settings).Defaults()
+		for i := range def.Elem().NumField() {
+			f := def.Elem().Type().Field(i)
+			if tag, ok := f.Tag.Lookup("default"); ok {
+				assert.True(t, reflectx.ValueIsDefault(def.Elem().Field(i), tag), "%s.%s: %v is not the default %s", se.Label(), f.Name, def.Elem().Field(i), tag)
+			}
+		}
+	}
 }
 
 // testSettingsData are settings for the tests, in a temporary file.

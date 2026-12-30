@@ -96,6 +96,10 @@ func (ps *SettingsData) Filename() string {
 	return filepath.Join(system.TheApp.CogentCoreDataDir(), "printer-settings.toml")
 }
 
+func (ps *SettingsData) SettingsTooltip() string {
+	return "The page size, margins, and fonts for printing and generating PDFs"
+}
+
 func (ps *SettingsData) MakeToolbar(p *tree.Plan) {
 }
 

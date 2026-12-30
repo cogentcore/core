@@ -8,9 +8,12 @@ package heic
 
 import (
 	"bufio"
+	"bytes"
 	"image"
 	"io"
 	"os"
+
+	"cogentcore.org/core/base/imagex"
 
 	"github.com/jdeng/goheif"
 )
@@ -24,14 +27,18 @@ func Decode(r io.Reader) (image.Image, error) { return goheif.Decode(r) }
 func DecodeConfig(r io.Reader) (image.Config, error) { return goheif.DecodeConfig(r) }
 
 // Open opens the image of the given HEIC file, as stored, at its full size:
-// goheif cannot scale it down (see the Mac version).
+// goheif cannot scale it down (see the Mac version). Its colors are
+// converted to sRGB.
 func Open(filename string, maxSize int) (image.Image, error) {
-	f, err := os.Open(filename)
+	b, err := os.ReadFile(filename)
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
-	return goheif.Decode(bufio.NewReader(f))
+	im, err := goheif.Decode(bytes.NewReader(b))
+	if err != nil {
+		return nil, err
+	}
+	return imagex.ToSRGB(im, b), nil
 }
 
 // Size returns the size of the image of the given HEIC file, as stored.

@@ -125,14 +125,16 @@ func orient(im image.Image, o int) image.Image {
 	return dst
 }
 
-// decodeOriented decodes the given image data in Go, turning JPEG and HEIC
-// images upright as their EXIF orientation says (see [jpegOrientation] and
-// [heicOrientation]), as browsers and image viewers show them.
+// decodeOriented decodes the given image data in Go, converting its colors
+// to sRGB (see [ToSRGB]), and turning JPEG and HEIC images upright as their
+// EXIF orientation says (see [jpegOrientation] and [heicOrientation]), as
+// browsers and image viewers show them.
 func decodeOriented(b []byte) (image.Image, string, error) {
 	im, format, err := image.Decode(bytes.NewReader(b))
 	if err != nil {
 		return im, format, err
 	}
+	im = ToSRGB(im, b)
 	switch format {
 	case "jpeg":
 		return orient(im, jpegOrientation(b)), format, nil

@@ -163,9 +163,9 @@ func ExampleWidgetBase_AddCloseDialog() {
 // got the release. The long press was not ended, and the next press of
 // the widget continued it, so that its click was lost.
 func TestLongPressMenuThenClick(t *testing.T) {
-	lpt := TimingSettings.LongPressTime
-	TimingSettings.LongPressTime = 50 * time.Millisecond
-	defer func() { TimingSettings.LongPressTime = lpt }()
+	lpt := DynamicsSettings.LongPressTime
+	DynamicsSettings.LongPressTime = 50 * time.Millisecond
+	defer func() { DynamicsSettings.LongPressTime = lpt }()
 	b := NewBody()
 	bt := NewButton(b).SetText("Button")
 	clicks := 0
@@ -210,9 +210,9 @@ func TestLongPressMenuThenClick(t *testing.T) {
 // pressed (active) after a long press of it opens a menu, which is then
 // closed by clicking off of it (#1514).
 func TestLongPressMenuNotActive(t *testing.T) {
-	lpt := TimingSettings.LongPressTime
-	TimingSettings.LongPressTime = 50 * time.Millisecond
-	defer func() { TimingSettings.LongPressTime = lpt }()
+	lpt := DynamicsSettings.LongPressTime
+	DynamicsSettings.LongPressTime = 50 * time.Millisecond
+	defer func() { DynamicsSettings.LongPressTime = lpt }()
 	b := NewBody()
 	b.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(300)) })
 	bt := NewButton(b).SetText("Button")

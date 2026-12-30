@@ -1345,6 +1345,9 @@ func MarshalXMLGradient(n *Gradient, name string, enc *XMLEncoder) {
 	if gr == nil {
 		return
 	}
+	if _, ok := gr.(*gradient.Conic); ok { // not in SVG
+		return
+	}
 	gb := gr.AsBase()
 	me := xml.StartElement{}
 	XMLAddAttr(&me.Attr, "id", name)

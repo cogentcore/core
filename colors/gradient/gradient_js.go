@@ -33,6 +33,20 @@ func (r *Radial) ToJS(ctx js.Value) (js.Value, math32.Matrix2) {
 	return grad, xf
 }
 
+// ToJS converts the gradient to a JavaScript canvas gradient, in the
+// coordinates given by xf, which maps them to the drawing (after
+// [Conic.Update]): the identity unless its angles are changed there.
+// It is the color of the first stop in old browsers without conic gradients.
+func (c *Conic) ToJS(ctx js.Value) (js.Value, math32.Matrix2) {
+	if !ctx.Get("createConicGradient").Truthy() {
+		return js.ValueOf(colors.AsHex(colors.AsRGBA(c.ColorAt(0)))), math32.Identity2()
+	}
+	ang, ct, xf := c.Canvas2D()
+	grad := ctx.Call("createConicGradient", ang, ct.X, ct.Y)
+	c.addStopsJS(grad)
+	return grad, xf
+}
+
 func (b *Base) addStopsJS(grad js.Value) {
 	for i := range b.Stops {
 		st := &b.Stops[i]

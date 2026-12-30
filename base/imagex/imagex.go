@@ -104,6 +104,8 @@ func OpenFS(fsys fs.FS, filename string) (image.Image, Formats, error) {
 // as HEIC by [cogentcore.org/core/base/imagex/heic], JPEG 2000 by
 // [cogentcore.org/core/base/imagex/jpeg2000], and JBIG2 by
 // [cogentcore.org/core/base/imagex/jbig2], are read too, as [None].
+// The colors of an image with a color profile, such as the photos of
+// phones, are converted to sRGB (see [ToSRGB]).
 // On the web, the browser decodes the formats that it supports,
 // which is much faster, and the result is a [JSRGBA].
 func Read(r io.Reader) (image.Image, Formats, error) {

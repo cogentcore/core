@@ -23,9 +23,14 @@ import (
 
 CFTypeRef metalLayerFromNSWindow(CFTypeRef nsWindowRef) {
 	NSWindow *ns_window = (__bridge NSWindow *)nsWindowRef;
-	id metal_layer = NULL;
+	CAMetalLayer *metal_layer = NULL;
 	[ns_window.contentView setWantsLayer:YES];
 	metal_layer = [CAMetalLayer layer];
+	// The colors drawn are sRGB: without a color space, they are shown as
+	// those of the display, which are too saturated on a wide gamut one.
+	CGColorSpaceRef srgb = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
+	metal_layer.colorspace = srgb;
+	CGColorSpaceRelease(srgb);
 	[ns_window.contentView setLayer:metal_layer];
 	return metal_layer;
 }
