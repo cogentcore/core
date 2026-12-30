@@ -960,7 +960,10 @@ func (r *resolver) sizes() {
 	// and the viewport is definite. Content that overflows a height is
 	// shown in CSS, but it is clipped in core, so the height is only a
 	// minimum unless the overflow is clipped anyway.
-	parentDefinite := pbs == nil || pbs.definiteHeight
+	// (that of the containing block of a box out of flow is known in the
+	// layout, whether or not its height is auto, as in CSS)
+	outOfFlow := s.Position == styles.PositionContainer || s.Position == styles.PositionScene
+	parentDefinite := pbs == nil || pbs.definiteHeight || outOfFlow
 	if pbs != nil && pbs.display == anonymousInline {
 		// An element in a run of inline content (as an image), in the
 		// anonymous frame of the run, whose height is that of its line:
@@ -995,7 +998,7 @@ func (r *resolver) sizes() {
 		switch {
 		case !parentDefinite:
 			*h = nil // auto
-		case pbs == nil:
+		case pbs == nil && !outOfFlow:
 			// a percentage of the viewport (the containing block of the
 			// top element), not of the scene, which is as high as the page
 			c.viewportHeightUsed.Store(true)
@@ -1114,14 +1117,14 @@ func (r *resolver) sizes() {
 		}
 	}
 	defer func() { // min-width wins over width and max-width, as in CSS
-		if st.minWidth != nil && st.minWidth.Unit != units.UnitPw && s.Max.X.Value > 0 && s.Max.X.Unit != units.UnitPw &&
+		if st.minWidth != nil && st.minWidth.Unit != units.UnitPw && s.Max.X.Custom == nil && s.Max.X.Value > 0 && s.Max.X.Unit != units.UnitPw &&
 			r.dots(st.minWidth) > r.dots(&s.Max.X) {
 			s.Max.X = *st.minWidth
 		}
 	}()
 	if st.minHeight != nil {
 		keepHeight := st.height != nil && st.height.Unit != units.UnitPh && r.dots(st.height) >= r.dots(st.minHeight)
-		if !keepHeight {
+		if !keepHeight && !r.minHeightWithin(st.minHeight) {
 			s.Min.Y = *st.minHeight
 		}
 	}
@@ -1129,6 +1132,7 @@ func (r *resolver) sizes() {
 	_, isSVG := wb.This.(*core.SVG)
 	switch {
 	case isImage && r.percentImageWidth():
+	case r.calcWidth():
 	case st.maxWidth == nil:
 	case (isImage || isSVG) && st.width != nil && st.maxWidth.Unit == units.UnitPw:
 		// an image is the smaller of its width and its percentage
@@ -1163,6 +1167,70 @@ func (r *resolver) sizes() {
 		// as wide as its width (its Min), or its cells (see layoutDisplay)
 		s.Max.X = units.Content()
 	}
+}
+
+// minHeightWithin returns whether the given min-height of the element does
+// not raise its height, as far as is known before the layout, so that its
+// Min is that of its height, or none if that is auto: a min-height of 1px
+// (as that of the thumbnails of videos, of height: 100%, which were 1px
+// high), or that of an image that is itself higher, or whose height is a
+// percentage, as the Min of an image is its height, not only the least
+// that it can be.
+func (r *resolver) minHeightWithin(minHeight *units.Value) bool {
+	if minHeight.Unit == units.UnitPh || minHeight.Custom != nil {
+		return false
+	}
+	mn := r.dots(minHeight)
+	if mn <= r.uc.Dots(units.UnitDp) {
+		return true
+	}
+	im, ok := r.wb.This.(*core.Image)
+	if !ok {
+		return false
+	}
+	if r.st.height != nil {
+		return r.st.height.Unit == units.UnitPh
+	}
+	return im.Image != nil && float32(im.Image.Bounds().Dy()) >= mn
+}
+
+// calcWidth sets the Min and Max widths of an element with a width and
+// limits of it (min-width and max-width), any of which is a calc() of a
+// percentage and a length: the width within its limits, which is only known
+// in the layout, from the width of the parent (as the table of contents of
+// the specifications of the W3C, of width: 23.5em and max-width: calc(100% -
+// 2em - 26px), which was as wide as its max-width, over the text beside it).
+// It returns false for other widths, whose limits are applied when the
+// element is styled.
+func (r *resolver) calcWidth() bool {
+	st, s := r.st, r.s
+	isCalc := func(v *units.Value) bool { return v != nil && v.Custom != nil }
+	if st.width == nil || st.display == "table-cell" || (st.minWidth == nil && st.maxWidth == nil) ||
+		!(isCalc(st.width) || isCalc(st.minWidth) || isCalc(st.maxWidth)) {
+		return false
+	}
+	width, minWidth, maxWidth := *st.width, st.minWidth, st.maxWidth
+	w := units.Custom(func(uc *units.Context) float32 {
+		// (a copy, as ToDots sets the dots of the value)
+		dots := func(v units.Value) float32 { return v.ToDots(uc) }
+		w := dots(width)
+		if maxWidth != nil {
+			// (the width of the parent is not known at first)
+			if mx := dots(*maxWidth); mx > 0 {
+				w = min(w, mx)
+			}
+		}
+		if minWidth != nil {
+			w = max(w, dots(*minWidth))
+		}
+		return w
+	})
+	s.Max.X = w
+	outOfFlow := s.Position == styles.PositionContainer || s.Position == styles.PositionScene
+	if outOfFlow || width.Custom != nil || width.Unit != units.UnitPw { // (a percentage grows to its Max in the flow: see above)
+		s.Min.X = w
+	}
+	return true
 }
 
 // percentImageWidth sets the width of an image whose width is a percentage,

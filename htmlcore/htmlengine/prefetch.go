@@ -50,7 +50,7 @@ func (c *Context) PrefetchURLs(doc *html.Node) []string {
 			case "link":
 				rel := strings.ToLower(GetAttr(n, "rel"))
 				switch {
-				case rel == "stylesheet" && c.mediaMatches(GetAttr(n, "media")):
+				case c.styleLinkApplies(n):
 					add(&sheets, GetAttr(n, "href"), c.PageURL)
 				case rel == "preload" || rel == "modulepreload":
 					switch strings.ToLower(GetAttr(n, "as")) {

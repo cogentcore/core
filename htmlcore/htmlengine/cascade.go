@@ -676,7 +676,7 @@ func (c *Context) addStyleSheets(root *html.Node) {
 				return
 			case "link":
 				c.recordSheet(n)
-				if strings.EqualFold(GetAttr(n, "rel"), "stylesheet") && c.mediaMatches(GetAttr(n, "media")) {
+				if c.styleLinkApplies(n) {
 					defer c.enterScope(n)()
 					c.addLinkedStyle(GetAttr(n, "href"))
 				}
@@ -690,6 +690,15 @@ func (c *Context) addStyleSheets(root *html.Node) {
 		}
 	}
 	walk(root)
+}
+
+// styleLinkApplies returns whether the given link element is to a style
+// sheet that applies: one of media that matches, and not disabled (as
+// scripts disable the style sheets of the themes that are not chosen, as
+// that of the dark theme of the specifications of the W3C).
+func (c *Context) styleLinkApplies(n *html.Node) bool {
+	return strings.EqualFold(strings.TrimSpace(GetAttr(n, "rel")), "stylesheet") && !HasAttr(n, "disabled") &&
+		c.mediaMatches(GetAttr(n, "media"))
 }
 
 // addLinkedStyle adds the style sheet at the given URL.

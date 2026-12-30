@@ -142,7 +142,7 @@ func (c *Context) addedSheet(n *html.Node) bool {
 		return c.addedStyle(n)
 	}
 	c.recordSheet(n)
-	if !strings.EqualFold(strings.TrimSpace(GetAttr(n, "rel")), "stylesheet") || !c.mediaMatches(GetAttr(n, "media")) {
+	if !c.styleLinkApplies(n) {
 		return true
 	}
 	base, node := c.cssBase, c.Node

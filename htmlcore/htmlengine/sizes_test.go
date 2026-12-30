@@ -1695,3 +1695,61 @@ func TestTableSpanOverlap(t *testing.T) {
 		assert.InDelta(t, 0, (ws["c"].Geom.Pos.Total.X-ws["a"].Geom.Pos.Total.X)/dp, 1)
 	})
 }
+
+// TestCalcMaxWidth tests that a max-width that is a calc() of a percentage
+// and a length only limits the width, for boxes in and out of the flow.
+func TestCalcMaxWidth(t *testing.T) {
+	for _, pos := range []string{"static", "absolute"} {
+		box := func(id, style string) string {
+			return `<div id="` + id + `" style="position: ` + pos + `; height: 10px; ` + style + `"></div>`
+		}
+		widgetsByID(t, `<div style="width: 400px; height: 200px; position: relative">`+
+			box("fixed", "width: 100px; max-width: calc(100% - 20px)")+
+			box("wide", "width: 900px; max-width: calc(100% - 20px)")+
+			box("half", "width: 50%; max-width: calc(100% - 20px)")+
+			box("max", "width: calc(100% - 20px); max-width: 300px")+
+			box("min", "width: calc(100% - 350px); min-width: 80px")+`</div>`,
+			func(ws map[string]*core.WidgetBase, dp float32) {
+				for id, w := range map[string]float32{"fixed": 100, "wide": 380, "half": 200, "max": 300, "min": 80} {
+					assert.InDelta(t, w*dp, ws[id].Geom.Size.Actual.Total.X, 2, pos+" "+id)
+				}
+			})
+	}
+}
+
+// TestFrColumnsWideItems tests that fr columns have their fractions of the
+// width of the page when their items would rather be wider than all of it.
+func TestFrColumnsWideItems(t *testing.T) {
+	text := strings.Repeat("some long text ", 80)
+	widgetsByID(t, `<body style="margin: 0; display: grid; grid-template-columns: 3fr 1fr">`+
+		`<div id="a"><p>`+text+`</p></div><div id="b"><p>`+text+`</p></div></body>`,
+		func(ws map[string]*core.WidgetBase, dp float32) {
+			a, b := ws["a"].Geom.Size.Actual.Total.X, ws["b"].Geom.Size.Actual.Total.X
+			assert.Greater(t, b, 50*dp)
+			assert.InDelta(t, 3*b, a, float64(4*dp))
+		})
+}
+
+// TestThumbnailMinHeight tests that an image that fills a box of a given
+// aspect, with a min-height of 1px, is as high as the box.
+func TestThumbnailMinHeight(t *testing.T) {
+	const pixel = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+	widgetsByID(t, `<div style="width: 320px"><div style="position: relative; padding-top: 56.25%">`+
+		`<img id="img" src="`+pixel+`" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; min-height: 1px; min-width: 1px"></div></div>`,
+		func(ws map[string]*core.WidgetBase, dp float32) {
+			assert.InDelta(t, 320*dp, ws["img"].Geom.Size.Actual.Total.X, 2)
+			assert.InDelta(t, 180*dp, ws["img"].Geom.Size.Actual.Total.Y, 2)
+		})
+}
+
+// TestDisabledStyleLink tests that a disabled link to a style sheet does not
+// apply.
+func TestDisabledStyleLink(t *testing.T) {
+	ctx := NewContext()
+	for attrs, applies := range map[string]bool{`rel="stylesheet"`: true, `rel="stylesheet" disabled`: false, `rel="icon"`: false} {
+		doc, err := html.Parse(strings.NewReader(`<link ` + attrs + ` href="a.css">`))
+		require.NoError(t, err)
+		n := doc.FirstChild.FirstChild.FirstChild
+		assert.Equal(t, applies, ctx.styleLinkApplies(n), attrs)
+	}
+}

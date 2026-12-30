@@ -48,8 +48,14 @@ func SizeOutOfFlow(s *styles.Style, sz *GeomSize, cbsz math32.Vector2) {
 	in := s.Inset.Dots()
 	set := s.InsetSet()
 	// sizes that are relative to the parent are of the containing block
-	space := sz.Space
+	space := sz.Space.Sub(BoxSizingSpace(s))
 	for d := math32.X; d <= math32.Y; d++ {
+		if mn := s.Min.Dim(d); mn.Custom != nil { // (as a calc() of a percentage and a length)
+			uc := s.UnitContext
+			uc.Paw, uc.Pah = cbsz.X, cbsz.Y
+			sz.Actual.Total.SetDim(d, max(math32.Ceil(mn.Custom(&uc)), 0)+space.Dim(d))
+			continue
+		}
 		for _, v := range []units.Value{s.Min.Dim(d), s.Max.Dim(d)} {
 			if v.Value > 0 && (v.Unit == units.UnitPw || v.Unit == units.UnitPh) {
 				ref := cbsz.X
