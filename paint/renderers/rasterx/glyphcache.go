@@ -16,6 +16,7 @@ import (
 	"github.com/cogentcore/typesetting/font"
 	"github.com/cogentcore/typesetting/font/opentype"
 	"github.com/cogentcore/typesetting/shaping"
+	"golang.org/x/image/math/fixed"
 )
 
 var (
@@ -63,7 +64,11 @@ type glyphCache struct {
 // glyphKey is the key for encoding a mask render.
 type glyphKey struct {
 	gid font.GID // uint32
-	sx  uint8    // size
+
+	// fsz is the font size of a mask: glyphs of nearly the same size can have
+	// masks of the same size with other baselines
+	fsz fixed.Int26_6
+	sx  uint8 // size
 	sy  uint8
 	ox  uint8 // offset
 	oy  uint8
@@ -82,10 +87,10 @@ func (gc *glyphCache) init() {
 	gc.scanner.SetClip(gc.image.Bounds())
 }
 
-// glyphKeyOf returns the cache key of the given glyph at the given position,
-// the size of its mask, and the top-left rendering position to use,
+// glyphKeyOf returns the cache key of the given glyph of the given font size
+// at the given position, the size of its mask, and the top-left rendering position to use,
 // or false if it is too small or too large to be cached.
-func glyphKeyOf(g *shaping.Glyph, pos math32.Vector2) (key glyphKey, size, pi image.Point, ok bool) {
+func glyphKeyOf(g *shaping.Glyph, fsz fixed.Int26_6, pos math32.Vector2) (key glyphKey, size, pi image.Point, ok bool) {
 	fsize := image.Point{X: int(g.Width.Round()), Y: -int(g.Height.Round())}
 	size = fsize.Add(image.Point{2 * glyphMaskBorder, 2 * glyphMaskBorder})
 	if size.X <= 0 || size.X > glyphMaxSize || size.Y <= 0 || size.Y > glyphMaxSize || size.Y < glyphMinSize {
@@ -103,17 +108,17 @@ func glyphKeyOf(g *shaping.Glyph, pos math32.Vector2) (key glyphKey, size, pi im
 	oi := off.Mul(math32.Vec2(glyphMaskOffsetsX, glyphMaskOffsetsY)).Round().ToPoint()
 	// fmt.Println("pos:", pos, "oi:", oi, "pi:", pi)
 
-	key = glyphKey{gid: g.GlyphID, sx: uint8(fsize.X), sy: uint8(fsize.Y), ox: uint8(oi.X), oy: uint8(oi.Y)}
+	key = glyphKey{gid: g.GlyphID, fsz: fsz, sx: uint8(fsize.X), sy: uint8(fsize.Y), ox: uint8(oi.X), oy: uint8(oi.Y)}
 	return key, size, pi, true
 }
 
 // cached returns the cached glyph as [glyphCache.Glyph] does,
 // or nil if it is not cached.
-func (gc *glyphCache) cached(face *font.Face, g *shaping.Glyph, pos math32.Vector2) (*image.Alpha, image.Point) {
+func (gc *glyphCache) cached(face *font.Face, g *shaping.Glyph, fsz fixed.Int26_6, pos math32.Vector2) (*image.Alpha, image.Point) {
 	gc.Lock()
 	defer gc.Unlock()
 
-	key, _, pi, ok := glyphKeyOf(g, pos)
+	key, _, pi, ok := glyphKeyOf(g, fsz, pos)
 	if !ok {
 		return nil, image.Point{}
 	}
@@ -123,11 +128,11 @@ func (gc *glyphCache) cached(face *font.Face, g *shaping.Glyph, pos math32.Vecto
 // Glyph returns an existing cached glyph or a newly rendered one,
 // and the top-left rendering position to use, based on pos arg.
 // fractional offsets are supported to improve quality.
-func (gc *glyphCache) Glyph(face *font.Face, g *shaping.Glyph, outline font.GlyphOutline, scale float32, pos math32.Vector2) (*image.Alpha, image.Point) {
+func (gc *glyphCache) Glyph(face *font.Face, g *shaping.Glyph, fsz fixed.Int26_6, outline font.GlyphOutline, scale float32, pos math32.Vector2) (*image.Alpha, image.Point) {
 	gc.Lock()
 	defer gc.Unlock()
 
-	key, size, pi, ok := glyphKeyOf(g, pos)
+	key, size, pi, ok := glyphKeyOf(g, fsz, pos)
 	if !ok {
 		return nil, image.Point{}
 	}
