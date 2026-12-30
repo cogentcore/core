@@ -8,6 +8,8 @@ import (
 	"bytes"
 	"fmt"
 	"image"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -144,4 +146,37 @@ func TestPagesLarge(t *testing.T) {
 	}), core.Locked(b, func() { assert.Nil(t, pp.Child(0).(*pageBox).image) }))
 	r, g, bl, _ := img.At(center.X, center.Y).RGBA()
 	assert.Equal(t, [3]uint32{0xffff, 0, 0}, [3]uint32{r, g, bl})
+}
+
+// TestPagesOpen tests opening a file, scrolled to its start, and zooming in
+// and out.
+func TestPagesOpen(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "two.pdf")
+	require.NoError(t, os.WriteFile(file, twoPages(), 0o644))
+	b := core.NewBody()
+	fr := core.NewFrame(b)
+	fr.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Min.Set(units.Dp(216), units.Dp(100))
+		s.Max = s.Min
+		s.Overflow.Set(styles.OverflowAuto)
+	})
+	pp := NewPages(fr)
+	require.NoError(t, pp.Open(core.Filename(file)), "before it is shown")
+	b.AddTopBar(func(bar *core.Frame) { core.NewToolbar(bar).Maker(pp.MakeToolbar) })
+	core.RenderImage(b, core.Locked(b, func() {
+		assert.Error(t, pp.Open("none.pdf"))
+	}), core.Locked(b, func() {
+		require.Equal(t, 2, pp.NumChildren())
+		pp.ScrollToPage(1)
+		pp.ZoomIn()
+		assert.InDelta(t, 1.25, pp.Zoom, 0.001)
+		pp.ZoomOut()
+		assert.InDelta(t, 1, pp.Zoom, 0.001)
+	}), core.Locked(b, func() {
+		assert.False(t, pp.Child(0).(*pageBox).IsVisible())
+		require.NoError(t, pp.Open(core.Filename(file)))
+	}), core.Locked(b, func() {
+		assert.True(t, pp.Child(0).(*pageBox).IsVisible())
+	}))
 }

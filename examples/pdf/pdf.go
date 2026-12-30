@@ -3,7 +3,7 @@
 // license that can be found in the LICENSE file.
 
 // Command pdf is an example of showing the pages of a PDF file
-// with the pdfcore Viewer: run it with the name of a PDF file, or
+// with the pdfcore Pages widget: run it with the name of a PDF file, or
 // with none for a small generated document.
 package main
 
@@ -18,6 +18,7 @@ import (
 	"cogentcore.org/core/paint"
 	"cogentcore.org/core/pdf"
 	"cogentcore.org/core/pdf/pdfcore"
+	"cogentcore.org/core/styles"
 )
 
 // demo returns a small PDF document made with the paint PDF renderer.
@@ -40,14 +41,20 @@ func demo() []byte {
 
 func main() {
 	b := core.NewBody("PDF")
-	vw := pdfcore.NewViewer(b)
+	fr := core.NewFrame(b)
+	fr.Styler(func(s *styles.Style) {
+		s.Direction = styles.Column
+		s.Grow.Set(1, 1)
+		s.Overflow.Set(styles.OverflowAuto)
+	})
+	pp := pdfcore.NewPages(fr)
 	if len(os.Args) > 1 {
-		errors.Log(vw.Open(core.Filename(os.Args[1])))
+		errors.Log(pp.Open(core.Filename(os.Args[1])))
 	} else if doc, err := pdf.NewDocument(demo()); errors.Log(err) == nil {
-		vw.SetDocument(doc)
+		pp.SetDocument(doc)
 	}
 	b.AddTopBar(func(bar *core.Frame) {
-		core.NewToolbar(bar).Maker(vw.MakeToolbar)
+		core.NewToolbar(bar).Maker(pp.MakeToolbar)
 	})
 	b.RunMainWindow()
 }

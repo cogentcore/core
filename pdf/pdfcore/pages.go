@@ -14,6 +14,7 @@ import (
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
+	"cogentcore.org/core/icons"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/paint"
 	"cogentcore.org/core/paint/render"
@@ -48,6 +49,10 @@ type Pages struct {
 	// Zoom is the zoom factor of the pages, with 0 the same as 1. See
 	// [Pages.UpdateZoom] to change that of a document that is shown.
 	Zoom float32
+
+	// Filename is the name of the file of the document, if it was opened
+	// from a file.
+	Filename core.Filename `set:"-"`
 
 	// Async, if set, runs the given function with the lock of the scene of
 	// the widget, or returns false if it can not (as it is not shown). It
@@ -100,6 +105,52 @@ func (pp *Pages) SetDocument(doc *pdf.Document) *Pages {
 	pp.queue, pp.drawn = nil, nil
 	pp.DeleteChildren()
 	return pp
+}
+
+// Open opens the PDF file of the given name, at its first page.
+func (pp *Pages) Open(filename core.Filename) error { //types:add
+	doc, err := pdf.Open(string(filename))
+	if err != nil {
+		return err
+	}
+	pp.Filename = filename
+	pp.SetDocument(doc).Update()
+	pp.Defer(func() { pp.ScrollToPage(0) })
+	return nil
+}
+
+// ZoomIn makes the pages larger.
+func (pp *Pages) ZoomIn() { //types:add
+	pp.stepZoom(1.25)
+}
+
+// ZoomOut makes the pages smaller.
+func (pp *Pages) ZoomOut() { //types:add
+	pp.stepZoom(1 / 1.25)
+}
+
+// stepZoom multiplies the zoom factor by the given one, within limits.
+func (pp *Pages) stepZoom(by float32) {
+	zoom := pp.Zoom
+	if zoom <= 0 {
+		zoom = 1
+	}
+	pp.UpdateZoom(math32.Clamp(zoom*by, 0.25, 5))
+}
+
+// MakeToolbar makes a toolbar for the pages: to open a file, and to zoom.
+func (pp *Pages) MakeToolbar(p *tree.Plan) {
+	tree.Add(p, func(w *core.FuncButton) {
+		w.SetFunc(pp.Open).SetIcon(icons.Open)
+		w.Args[0].SetValue(pp.Filename)
+		w.Args[0].SetTag(`extension:".pdf"`)
+	})
+	tree.Add(p, func(w *core.FuncButton) {
+		w.SetFunc(pp.ZoomOut).SetIcon(icons.ZoomOut).SetText("")
+	})
+	tree.Add(p, func(w *core.FuncButton) {
+		w.SetFunc(pp.ZoomIn).SetIcon(icons.ZoomIn).SetText("")
+	})
 }
 
 // ScrollToPage scrolls to the page of the given index, starting at 0,
