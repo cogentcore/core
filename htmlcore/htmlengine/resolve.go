@@ -918,6 +918,9 @@ func (r *resolver) sizes() {
 		intrinsic := s.Min.X
 		s.Min.X, s.Max.X = *st.width, *st.width
 		s.Grow.X = 0
+		if r.widerThanParent() {
+			s.Min.X, s.Max.X, s.Grow.X = units.Value{}, units.Value{}, 1
+		}
 		_, isImage := wb.This.(*core.Image)
 		isImage = isImage || r.isIframe() // (replaced elements)
 		if st.width.Unit == units.UnitPw && st.width.Value == 0 {
@@ -1065,9 +1068,10 @@ func (r *resolver) sizes() {
 	// Overflow only scrolls (or clips) a box whose height is limited,
 	// and that of the body is that of the viewport, which scrolls anyway.
 	// A box that is out of flow with its top and bottom set is as high as
-	// they make it (in its containing block), so it can scroll too.
+	// they make it (in its containing block), so it can scroll too, unless
+	// its height is that of its content (as of a modal dialog).
 	insetHeight := (s.Position == styles.PositionContainer || s.Position == styles.PositionScene) &&
-		!s.Inset.Top.IsAuto() && !s.Inset.Bottom.IsAuto()
+		!s.Inset.Top.IsAuto() && !s.Inset.Bottom.IsAuto() && !st.heightFit
 	// (an aspect ratio makes the height follow the width, which is
 	// definite, and the top and bottom of a box out of flow make its height
 	// that of its containing block between them, as in CSS: a video player
@@ -1081,13 +1085,22 @@ func (r *resolver) sizes() {
 	flexHeight := r.flexDefiniteHeight()
 	bs.definiteHeight = st.height != nil || s.AspectRatio > 0 || insetHeight || flexHeight
 	// (a max-height of a length, or inherited, not a percentage, which is
-	// of no height in an element whose height is not definite)
-	bs.maxHeight = (st.maxHeight != nil && st.maxHeight.Unit != units.UnitPh) ||
+	// of no height in an element whose height is not definite, except of one
+	// out of flow, whose containing block has one)
+	bs.maxHeight = (st.maxHeight != nil && (st.maxHeight.Unit != units.UnitPh || outOfFlow)) ||
 		(st.height == nil && s.Max.Y.Value > 0 && s.Max.Y.Unit != units.UnitPh)
-	if st.height == nil && st.maxHeight == nil && s.Overflow.Y != styles.OverflowVisible && r.flexMaxColumn() && r.ps.Max.Y.Value > 0 && r.ps.Max.Y.Unit != units.UnitPh {
+	if st.height == nil && st.maxHeight == nil && s.Overflow.Y != styles.OverflowVisible && r.flexMaxColumn() {
 		// it is as high as its content up to the max-height of its column,
 		// and it shrinks in it to fit the others (see flexMaxColumn)
-		s.Max.Y = r.ps.Max.Y
+		switch mx := r.ps.Max.Y; {
+		case mx.Custom != nil || mx.Unit == units.UnitPh:
+			// (one with a percentage is of the parent of the column, not of
+			// the column, as for the results of the search dialog of MDN, so
+			// it is only as high as its content, and shrinks)
+			s.Max.Y = units.Dp(1e5)
+		case mx.Value > 0:
+			s.Max.Y = mx
+		}
 	}
 	if tag := wb.Property("tag"); tag == "body" || tag == "html" ||
 		(st.height == nil && st.maxHeight == nil && !insetHeight && !flexHeight && !r.flexMaxColumn() && s.Overflow.Y != styles.OverflowVisible) {
@@ -1107,7 +1120,7 @@ func (r *resolver) sizes() {
 		if st.width != nil && !r.insetCenter[0] && !s.Inset.Left.IsAuto() {
 			s.Inset.Right = units.Auto()
 		}
-		if st.height != nil && !r.insetCenter[1] && !s.Inset.Top.IsAuto() {
+		if (st.height != nil || st.heightFit) && !r.insetCenter[1] && !s.Inset.Top.IsAuto() {
 			s.Inset.Bottom = units.Auto()
 		}
 	}
@@ -1216,6 +1229,29 @@ func (r *resolver) minHeightWithin(minHeight *units.Value) bool {
 		return r.st.height.Unit == units.UnitPh
 	}
 	return im.Image != nil && float32(im.Image.Bounds().Dy()) >= mn
+}
+
+// widerThanParent returns whether the element is a block in the flow of a
+// block, of a width that is a calc() wider than its parent, as calc(100% +
+// 16px). As its Min, that would make a parent that is as wide as its content
+// wider each time (as the current item of the contents of Wikipedia, which
+// was as wide as the page), so it fills its parent instead, with a negative
+// right margin of the rest.
+func (r *resolver) widerThanParent() bool {
+	st, s := r.st, r.s
+	if st.width == nil || st.width.Custom == nil || !r.bs.block || st.minWidth != nil || st.maxWidth != nil ||
+		r.pbs == nil || !r.pbs.block || s.Float != styles.FloatNone ||
+		s.Position == styles.PositionContainer || s.Position == styles.PositionScene {
+		return false
+	}
+	switch r.parentDisplay {
+	case "flex", "inline-flex", "grid", "inline-grid":
+		return false
+	}
+	const wide = 100000 // (the same for any parent that is wide enough)
+	uc, w := s.UnitContext, *st.width
+	uc.Paw = wide
+	return w.ToDots(&uc) > wide
 }
 
 // calcWidth sets the Min and Max widths of an element with a width and
@@ -1402,6 +1438,13 @@ func (r *resolver) margins() {
 	}
 	if st.margin[3] != nil {
 		s.Margin.Left = *st.margin[3]
+	}
+	if r.widerThanParent() {
+		width := *st.width
+		s.Margin.Right = units.Custom(func(uc *units.Context) float32 {
+			w := width // (a copy, as ToDots sets the dots of the value)
+			return uc.Paw - w.ToDots(uc)
+		})
 	}
 	if tag := wb.Property("tag"); tag == "body" && st.width == nil {
 		// it fills the width of its parent (the viewport, as in a browser,

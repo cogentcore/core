@@ -56,13 +56,26 @@ func SizeOutOfFlow(s *styles.Style, sz *GeomSize, cbsz math32.Vector2) {
 			sz.Actual.Total.SetDim(d, max(math32.Ceil(mn.Custom(&uc)), 0)+space.Dim(d))
 			continue
 		}
-		for _, v := range []units.Value{s.Min.Dim(d), s.Max.Dim(d)} {
+		if mx := s.Max.Dim(d); mx.Custom != nil {
+			uc := s.UnitContext
+			uc.Paw, uc.Pah = cbsz.X, cbsz.Y
+			if v := math32.Ceil(mx.Custom(&uc)); v > 0 {
+				sz.Actual.Total.SetDim(d, min(sz.Actual.Total.Dim(d), v+space.Dim(d)))
+			}
+		}
+		for i, v := range []units.Value{s.Min.Dim(d), s.Max.Dim(d)} {
 			if v.Value > 0 && (v.Unit == units.UnitPw || v.Unit == units.UnitPh) {
 				ref := cbsz.X
 				if v.Unit == units.UnitPh {
 					ref = cbsz.Y
 				}
-				sz.Actual.Total.SetDim(d, ref*v.Value/100+space.Dim(d))
+				tot := ref*v.Value/100 + space.Dim(d)
+				if i == 1 && d == math32.Y {
+					// a max-height, for a height of its content (as of a
+					// dialog); a width is only the Max, with no Min
+					tot = min(tot, sz.Actual.Total.Dim(d))
+				}
+				sz.Actual.Total.SetDim(d, tot)
 				break
 			}
 		}

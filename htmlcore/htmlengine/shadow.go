@@ -31,13 +31,18 @@ func (c *Context) enterScope(n *html.Node) func() {
 }
 
 // inScope returns whether a rule of the given scope (nil for the document)
-// and kind can select the given element.
-func (c *Context) inScope(n, scope *html.Node, kind css.ScopeKind) bool {
+// and kind can select the given element. The scope has to be selected by the
+// given selector, if not nil (as the X of a :host(X) before other compounds;
+// see [css.ScopedSelector]).
+func (c *Context) inScope(n, scope *html.Node, kind css.ScopeKind, host *css.CompiledSelector) bool {
 	if kind == css.ScopeAny {
 		return true
 	}
 	if c.ShadowScope == nil {
 		return scope == nil
+	}
+	if host != nil && (scope == nil || !c.selMatch(host, scope)) {
+		return false
 	}
 	switch kind {
 	case css.ScopeHost:

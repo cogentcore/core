@@ -744,6 +744,8 @@ func TestScriptingNoscript(t *testing.T) {
 	ctx.MediaWidth = 800
 	assert.True(t, ctx.MediaMatches("(min-width: 600px)"))
 	assert.False(t, ctx.MediaMatches("(max-width: 600px)"))
+	assert.True(t, ctx.MediaMatchesWidth("(max-width: 600px)", 500))
+	assert.False(t, ctx.MediaMatches("(max-width: 600px)"))
 }
 
 // TestLinkedStyleNotCSS tests that a link of a style sheet with an empty

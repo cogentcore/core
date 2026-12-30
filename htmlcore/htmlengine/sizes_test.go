@@ -1854,3 +1854,27 @@ func TestEmailTable(t *testing.T) {
 		assert.Greater(t, size("n1").X, size("n2").X+10)
 	})
 }
+
+// TestWiderThanParent tests a block of a width of calc(100% + 16px), in a
+// scrolling panel (as the current item of the contents of Wikipedia), which
+// is as much wider than its parent, and does not make it wider.
+func TestWiderThanParent(t *testing.T) {
+	widgetsByID(t, `<div style="width:200px"><div style="overflow:hidden auto;max-height:300px;padding:0 10px"><ul id="p" style="margin:0;padding:0"><li style="list-style:none;padding-left:12px"><a id="a" style="display:block"><div id="w" style="width:calc(100% + 16px)">Top</div></a></li></ul></div></div>`,
+		func(ws map[string]*core.WidgetBase, dp float32) {
+			width := func(id string) float32 { return ws[id].Geom.Size.Actual.Content.X / dp }
+			assert.InDelta(t, 180, width("p"), 1) // (of their content boxes)
+			assert.InDelta(t, 168, width("a"), 1)
+			assert.InDelta(t, 184, width("w"), 1)
+		})
+}
+
+// TestFigureVideo tests a floated figure displayed as a table, with a caption
+// under a video, which is as wide as the video (as those of Wikipedia), so
+// that the text after it is beside it.
+func TestFigureVideo(t *testing.T) {
+	widgetsByID(t, `<div style="width:600px"><figure id="f" style="display:table;float:right;margin:0"><span><video width="250" height="141"></video></span><figcaption style="display:table-caption;caption-side:bottom">`+strings.Repeat("A long caption. ", 10)+`</figcaption></figure><p id="p">`+strings.Repeat("Some text. ", 40)+`</p></div>`,
+		func(ws map[string]*core.WidgetBase, dp float32) {
+			assert.InDelta(t, 250, ws["f"].Geom.Size.Actual.Total.X/dp, 12)
+			assert.InDelta(t, 350, ws["p"].Geom.Size.Actual.Total.X/dp, 12)
+		})
+}

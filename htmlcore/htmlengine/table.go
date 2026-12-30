@@ -264,14 +264,14 @@ func cellColumn(cell *html.Node) int {
 	return col
 }
 
-// tableImageWidth returns the width attribute of the first image in the
-// given element (other than in its caption), or 0 if it has none.
+// tableImageWidth returns the width attribute of the first image or video in
+// the given element (other than in its caption), or 0 if it has none.
 func tableImageWidth(n *html.Node) float32 {
 	for c := n.FirstChild; c != nil; c = c.NextSibling {
 		if c.Type != html.ElementNode || c.Data == "figcaption" || c.Data == "caption" {
 			continue
 		}
-		if c.Data == "img" {
+		if c.Data == "img" || c.Data == "video" {
 			w, err := strconv.ParseFloat(GetAttr(c, "width"), 32)
 			if err != nil {
 				return 0

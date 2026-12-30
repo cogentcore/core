@@ -1084,13 +1084,14 @@ func (wb *WidgetBase) translucentOverlapBackground() image.Image {
 // inTransparentOverlap returns whether the widget is out of flow (see
 // [WidgetBase.outOfFlow]), has a positive z-index, or overlaps the widget
 // before it (see [WidgetBase.overlapsPrevious]) or an out of flow one under
-// it (see [layout.State.Under]), or is in one that does, with no backgrounds
+// it (see [layout.State.Under]) or those beside its parent (see
+// [WidgetBase.overflowsParent]), or is in one that does, with no backgrounds
 // from it to the widget, so that it is painted over the widgets that it
 // overlaps: with a z-index, these are out of flow ones (as the fixed canvas
 // of kaioreilly.com, under the text of the page).
 func (wb *WidgetBase) inTransparentOverlap() bool {
 	for w := wb; w != nil; w = w.parentWidget() {
-		if w.outOfFlow() || w.Styles.ZIndex > 0 || w.overlapsPrevious() {
+		if w.outOfFlow() || w.Styles.ZIndex > 0 || w.overlapsPrevious() || w.overflowsParent() {
 			return true
 		}
 		if w != wb && w.Styles.Background != nil {
@@ -1117,6 +1118,19 @@ func (wb *WidgetBase) inTransparentOutOfFlow() bool {
 		}
 	}
 	return false
+}
+
+// overflowsParent returns whether the widget is wider than its parent, which
+// does not clip it, so that it can be over the widgets beside that (as an
+// article of Wikipedia with a wide line, which painted the background of the
+// page over the panel at its right).
+func (wb *WidgetBase) overflowsParent() bool {
+	p := wb.parentWidget()
+	if p == nil || !p.noClip() {
+		return false
+	}
+	right := wb.Geom.Pos.Total.X + wb.Geom.Size.Actual.Total.X
+	return right > p.Geom.Pos.Total.X+p.Geom.Size.Actual.Total.X+1
 }
 
 // overlapsPrevious returns whether the widget can overlap the widget

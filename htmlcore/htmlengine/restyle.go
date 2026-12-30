@@ -27,6 +27,7 @@ type styleRule struct {
 	// (see [Context.inScope]).
 	scope     *html.Node
 	scopeKind css.ScopeKind
+	scopeHost *css.CompiledSelector // that the scope has to be selected by, if any
 	sel       *css.CompiledSelector
 	text      string // of its selector
 	decls     []*douceur.Declaration
@@ -92,7 +93,7 @@ type ruleIndex struct {
 func (c *Context) recordRule(root *html.Node, sel string, cs *css.CompiledSelector, decls []*douceur.Declaration, origin css.Origin, spec int) {
 	has := strings.Contains(sel, ":has(")
 	subject := has && strings.Index(sel, ":has(") >= subjectStart(sel)
-	r := &styleRule{root: root, scope: c.curScope, scopeKind: c.curScopeKind, sel: cs, text: sel, decls: decls, origin: origin, spec: spec, container: c.curContainer, cssBase: c.cssBase, relational: has, subjectHas: subject}
+	r := &styleRule{root: root, scope: c.curScope, scopeKind: c.curScopeKind, scopeHost: c.curScopeHost, sel: cs, text: sel, decls: decls, origin: origin, spec: spec, container: c.curContainer, cssBase: c.cssBase, relational: has, subjectHas: subject}
 	if has && !subject {
 		r.hasCompound, r.hasSiblings = hasCompound(sel)
 	}
@@ -164,7 +165,7 @@ func (c *Context) matchDecls(n *html.Node) []*cssDecl {
 	defer func() { c.cssBase, c.curContainer = base, container }()
 	for _, i := range c.index().candidates(n) {
 		r := c.rules[i]
-		if !contains(r.root, n) || !c.inScope(n, r.scope, r.scopeKind) || !c.selMatch(r.sel, n) {
+		if !contains(r.root, n) || !c.inScope(n, r.scope, r.scopeKind, r.scopeHost) || !c.selMatch(r.sel, n) {
 			continue
 		}
 		c.cssBase = r.cssBase // for its URLs
@@ -707,7 +708,7 @@ func (c *Context) relationalChanges(root *html.Node, changed []*html.Node, add f
 			r := c.rules[i]
 			// (the key of its selector first, which most elements do not
 			// have, then its scope, after a match, as it walks up)
-			if had(i) != (r.sel.KeyIn(n) && c.selMatch(r.sel, n) && contains(r.root, n) && c.inScope(n, r.scope, r.scopeKind)) {
+			if had(i) != (r.sel.KeyIn(n) && c.selMatch(r.sel, n) && contains(r.root, n) && c.inScope(n, r.scope, r.scopeKind, r.scopeHost)) {
 				return add(n)
 			}
 		}

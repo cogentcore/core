@@ -19,6 +19,11 @@ func TestFloats(t *testing.T) {
 		return func(s *styles.Style) { s.Clear = cl }
 	}
 	text := func(it Item) Item { it.IsText = true; return it }
+	minBox := func(w, h float32, stylers ...func(s *styles.Style)) Item {
+		it := box(w, h, stylers...)
+		it.Geom.Size.MinWidth = w
+		return it
+	}
 	tests := []struct {
 		name  string
 		items []Item
@@ -39,6 +44,8 @@ func TestFloats(t *testing.T) {
 			vecs(0, 0, 0, 50), []float32{60, 60}, 70},
 		{"up to a dot narrower for each float before", []Item{box(50, 50, left), box(51, 20, left)},
 			vecs(0, 0, 50, 0), []float32{50, 51}, 50},
+		{"text below when there is no room", []Item{box(100, 50, right), text(minBox(20, 10, grow(1, 0)))},
+			vecs(0, 0, 0, 50), []float32{100, 100}, 60},
 		{"clear", []Item{box(30, 50, left), box(20, 20, clear(styles.ClearLeft)), box(20, 20, clear(styles.ClearRight))},
 			vecs(0, 0, 0, 50, 0, 70), []float32{30, 20, 20}, 90},
 		{"clear the other side", []Item{box(30, 50, left), box(20, 20, clear(styles.ClearRight))},

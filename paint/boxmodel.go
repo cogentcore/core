@@ -9,8 +9,10 @@ import (
 	"image/draw"
 	"reflect"
 
+	"cogentcore.org/core/colors"
 	"cogentcore.org/core/colors/gradient"
 	"cogentcore.org/core/math32"
+	"cogentcore.org/core/paint/render"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/sides"
 )
@@ -101,7 +103,14 @@ func (pc *Painter) StandardBox(st *styles.Style, pos math32.Vector2, size math32
 			// If a higher-contrast shadow is used, it would look better
 			// with radiusFactor = 2, and you'd have to remove this /2 factor.
 
-			pc.RoundedShadowBlur(shadow.Blur.Dots/2, 1, spos.X, spos.Y, ssz.X, ssz.Y, radius)
+			blur := func() {
+				pc.RoundedShadowBlur(shadow.Blur.Dots/2, 1, spos.X, spos.Y, ssz.X, ssz.Y, radius)
+			}
+			if st.BoxShadowOutside && transparentImage(abg) {
+				pc.drawAround(math32.Box2{Min: mpos, Max: mpos.Add(msize)}, blur)
+			} else {
+				blur()
+			}
 		}
 	}
 
@@ -129,6 +138,41 @@ func (pc *Painter) StandardBox(st *styles.Style, pos math32.Vector2, size math32
 	msize.SetAdd(st.Border.Offset.Dots().Size())
 	pc.Fill.Color = nil
 	pc.Border(mpos.X, mpos.Y, msize.X, msize.Y, st.Border)
+}
+
+// transparentImage returns whether the given background is none, or a
+// uniform color that is fully transparent.
+func transparentImage(img image.Image) bool {
+	if img == nil {
+		return true
+	}
+	u, ok := img.(*image.Uniform)
+	return ok && colors.ToUniform(u).A == 0
+}
+
+// drawAround calls the given function to draw with the bounds of each of the
+// parts of the current ones above, below, and at the sides of the given box, so
+// that nothing is drawn in it: the shadows of a box are not under it in CSS,
+// which shows for one with no background (as the line at the left of the
+// links of the contents of MDN, a shadow of them, which was all over them).
+func (pc *Painter) drawAround(box math32.Box2, fun func()) {
+	b := pc.Context().Bounds.Rect.ToRect()
+	in := box.ToRect().Intersect(b)
+	if in.Empty() {
+		fun()
+		return
+	}
+	for _, r := range []image.Rectangle{
+		{b.Min, image.Pt(b.Max.X, in.Min.Y)}, {image.Pt(b.Min.X, in.Max.Y), b.Max},
+		{image.Pt(b.Min.X, in.Min.Y), image.Pt(in.Min.X, in.Max.Y)}, {image.Pt(in.Max.X, in.Min.Y), image.Pt(b.Max.X, in.Max.Y)},
+	} {
+		if r.Empty() {
+			continue
+		}
+		pc.PushContext(nil, render.NewBoundsRect(r, sides.Floats{}))
+		fun()
+		pc.PopContext()
+	}
 }
 
 // boundsEncroachParent returns whether the current box encroaches on the

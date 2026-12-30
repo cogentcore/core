@@ -273,6 +273,17 @@ func (wb *WidgetBase) updateParentRelSizes() bool {
 	if pwb == nil {
 		return false
 	}
+	if wb.outOfFlow() {
+		// of its containing block (see [WidgetBase.percentBase]), as the
+		// max-height of a dialog in an element that is of no height itself
+		if cb := wb.containingBlock(); cb != nil && cb != pwb {
+			if _, sz := layout.PaddingBox(&cb.Styles, &cb.Geom); sz.X > 0 && sz.Y > 0 {
+				var cbsz layout.GeomSize
+				cbsz.Alloc.Content = sz
+				return layout.SizeFromParent(&wb.Styles, &wb.Geom.Size, &cb.Styles, &cbsz, sz.Y, true)
+			}
+		}
+	}
 	h, ok := pwb.specifiedHeight()
 	return layout.SizeFromParent(&wb.Styles, &wb.Geom.Size, &pwb.Styles, &pwb.Geom.Size, h, ok)
 }

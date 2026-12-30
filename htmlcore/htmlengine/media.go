@@ -49,6 +49,17 @@ func (c *Context) MediaMatches(query string) bool {
 	return c.mediaMatches(query)
 }
 
+// MediaMatchesWidth is [Context.MediaMatches] for a viewport of the given
+// width in CSS px, that the page may not have been read for yet, which is
+// not recorded for [Context.MediaChanged] (as the style sheets can have the
+// same query).
+func (c *Context) MediaMatchesWidth(query string, width float32) bool {
+	savedWidth, savedChecking := c.MediaWidth, c.checkingMedia
+	c.MediaWidth, c.checkingMedia = width, true
+	defer func() { c.MediaWidth, c.checkingMedia = savedWidth, savedChecking }()
+	return c.MediaMatches(query)
+}
+
 // mediaMatches returns whether the given media query list matches,
 // recording its result for [Context.MediaChanged].
 func (c *Context) mediaMatches(query string) bool {

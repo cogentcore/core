@@ -364,6 +364,7 @@ type pageState struct {
 	// rules are being added, if it is in a shadow tree (see shadowScope).
 	curScope     *html.Node
 	curScopeKind css.ScopeKind
+	curScopeHost *css.CompiledSelector // (see [Context.inScope])
 
 	containers     map[*html.Node]*containerFrame
 	keptContainers map[*html.Node]containerSizes

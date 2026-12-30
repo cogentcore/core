@@ -10,10 +10,12 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"strings"
 	"testing"
 
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/htmlcore/css"
+	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
@@ -146,4 +148,56 @@ func TestButtonAlign(t *testing.T) {
 		assert.Equal(t, styles.Center, ws["a"].Styles.Justify.Content)
 		assert.Equal(t, styles.Start, ws["b"].Styles.Justify.Content)
 	})
+}
+
+// TestModalDialogList tests a modal dialog that is a flex column of a header
+// and a list that scrolls, with a max-height of a percentage of the window (as
+// the search dialog of MDN), in an element of no height: it is as high as its content, at its margin from
+// the top, up to its max-height, to which its list shrinks.
+func TestModalDialogList(t *testing.T) {
+	for _, mx := range []string{"60%", "calc(100% - 100px)"} {
+		for _, n := range []int{0, 2, 60} {
+			src := `<div style="height: 600px; width: 700px">page</div><section><dialog id="d" open ` + css.ModalAttr +
+				` style="display: flex; flex-direction: column; padding: 0; border: 0; width: 300px; margin: 60px auto 10px; max-height: ` + mx + `">` +
+				`<div id="h" style="height: 50px; flex-shrink: 0">head</div><ul id="u" style="margin: 0; padding: 0; overflow: auto">` +
+				strings.Repeat(`<li style="height: 20px">x</li>`, n) + `</ul></dialog></section>`
+			widgetsByID(t, src, func(ws map[string]*core.WidgetBase, dp float32) {
+				list := ws["u"].Geom.Size.Actual.Total.Y / dp
+				assert.InDelta(t, 60, float32(ws["h"].Geom.TotalBBox.Min.Y)/dp, 2, "at its margin")
+				if n < 60 {
+					assert.InDelta(t, 20*n, list, 3, "%s, %d items", mx, n)
+					return
+				}
+				assert.Greater(t, list, float32(150), "%s, many items", mx)
+				assert.Less(t, list, float32(600), "%s, many items", mx)
+				assert.True(t, ws["u"].This.(*core.Frame).HasScroll[math32.Y], "%s: it scrolls", mx)
+			})
+		}
+	}
+}
+
+// TestShadowAroundTransparent tests that the shadow of an element with no
+// background is only around it, also of one that is over others, as in CSS (as
+// the line at the left of the links of the contents of MDN).
+func TestShadowAroundTransparent(t *testing.T) {
+	for _, st := range []string{"position: absolute; left: 0", "display: inline-block; margin-left: 20px"} {
+		bd := core.NewBody()
+		require.NoError(t, ReadHTMLString(NewContext(), bd, `<div style="position: relative; width: 60px; height: 40px; margin: 10px 40px"><a id="a" style="`+st+
+			`; width: 60px; height: 30px; box-shadow: -10px 0 0 rgb(255, 0, 0)"></a></div>`))
+		var bb image.Rectangle
+		img := core.RenderImage(bd, func() {}, core.Locked(bd, func() {
+			bd.WidgetWalkDown(func(cw core.Widget, cwb *core.WidgetBase) bool {
+				if cwb.Property("id") == "a" {
+					bb = cwb.Geom.TotalBBox
+					bb.Min = bb.Min.Add(cwb.Styles.TotalMargin().Pos().ToPointFloor())
+				}
+				return tree.Continue
+			})
+		}))
+		require.False(t, bb.Empty())
+		y := (bb.Min.Y + bb.Max.Y) / 2
+		at := func(x int) color.RGBA { return color.RGBAModel.Convert(img.At(x, y)).(color.RGBA) }
+		assert.Equal(t, color.RGBA{255, 0, 0, 255}, at(bb.Min.X-4), "%s: the shadow at its left", st)
+		assert.NotEqual(t, color.RGBA{255, 0, 0, 255}, at((bb.Min.X+bb.Max.X)/2), "%s: none in it", st)
+	}
 }
