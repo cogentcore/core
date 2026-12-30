@@ -960,7 +960,7 @@ func (em *Events) getMouseInBBox(w Widget, pos image.Point, layerOnly bool) {
 
 // getMouseInScene adds the widgets of the scene under the given position to
 // [Events.mouseInBBox] (see [Events.getMouseInBBox]), only those in its layer
-// and the widgets that they are in if one of those in the layer is under it
+// and the widgets that they are in if a fixed one in the layer is under it
 // (see [sceneLayer]), as on a dialog of a web page: the layer is rendered
 // over all of the other widgets, so one of them is on top, and the widgets
 // under it would not get the events (see [sortByRenderLayer]), so the
@@ -969,7 +969,10 @@ func (em *Events) getMouseInScene(sc *Scene, pos image.Point) {
 	if sc.layer.active {
 		em.getMouseInBBox(sc, pos, true)
 		for _, w := range em.mouseInBBox {
-			if w.AsWidget().hasFlag(widgetInLayer) {
+			// (not one in the flow that is only rendered after the fixed
+			// ones, as the Parts of the splits around the tabs of a web
+			// browser, with which the tabs did not get the clicks)
+			if wb := w.AsWidget(); wb.hasFlag(widgetInLayer) && wb.isLayerRoot() {
 				return
 			}
 		}
