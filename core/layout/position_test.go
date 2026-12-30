@@ -55,12 +55,13 @@ func TestSizeOutOfFlowRelative(t *testing.T) {
 }
 
 func TestAddOutOfFlowExtent(t *testing.T) {
-	s, size := insetStyle(), math32.Vec2(40, 30)
+	s, sz := insetStyle(), &GeomSize{MinWidth: 40}
+	sz.Actual.Total.Set(40, 30)
 	ext := math32.Vec2(20, 100)
-	AddOutOfFlowExtent(s, size, &ext)
+	AddOutOfFlowExtent(s, sz, &ext)
 	assert.Equal(t, math32.Vec2(40, 100), ext)
 	s.Inset.Left, s.Inset.Bottom = dots(10), dots(500)
-	AddOutOfFlowExtent(s, size, &ext)
+	AddOutOfFlowExtent(s, sz, &ext)
 	assert.Equal(t, math32.Vec2(50, 100), ext, "nothing past the far side")
 }
 
@@ -108,4 +109,73 @@ func TestStackedPos(t *testing.T) {
 	s.Justify.Self, s.Align.Self = styles.Center, styles.End
 	assert.Equal(t, math32.Vec2(30, 20), StackedPos(s, size, avail))
 	assert.Equal(t, math32.Vector2{}, StackedPos(s, avail, size), "larger than the stack")
+}
+
+// TestOutOfFlowExtent has elements that are 400 wide on one line and 50
+// wide at least.
+func TestOutOfFlowExtent(t *testing.T) {
+	tests := []struct {
+		name string
+		set  func(s *styles.Style)
+		ext  math32.Vector2
+	}{
+		{"none", func(s *styles.Style) {}, math32.Vec2(400, 30)},
+		{"left and top", func(s *styles.Style) { s.Inset.Left, s.Inset.Top = dots(5), dots(6) }, math32.Vec2(405, 36)},
+		{"right and bottom", func(s *styles.Style) { s.Inset.Right, s.Inset.Bottom = dots(5), dots(6) }, math32.Vector2{}},
+		{"all sides", func(s *styles.Style) { s.Inset.Set(dots(5)) }, math32.Vec2(55, 35)},
+		{"all sides, clipped", func(s *styles.Style) {
+			s.Inset.Set(dots(5))
+			s.Overflow.Set(styles.OverflowHidden)
+		}, math32.Vec2(55, 5)},
+		{"width of the block", func(s *styles.Style) { s.Max.X.Pw(100) }, math32.Vec2(50, 30)},
+		{"wider than the block", func(s *styles.Style) { s.Max.X.Pw(300) }, math32.Vec2(400, 30)},
+		{"moved from the start", func(s *styles.Style) { s.Translate.X.Ew(-25); s.Translate.Y.Eh(50) }, math32.Vec2(300, 45)},
+		{"moved from the top", func(s *styles.Style) { s.Inset.Top = dots(10); s.Translate.Y.Eh(50) }, math32.Vec2(400, 55)},
+		{"centered by a translation", func(s *styles.Style) {
+			s.Inset.Left = dots(300)
+			s.Translate.X.Ew(-50)
+		}, math32.Vec2(500, 30)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s, sz := insetStyle(), &GeomSize{MinWidth: 50}
+			sz.Actual.Total.Set(400, 30)
+			tt.set(s)
+			var ext math32.Vector2
+			AddOutOfFlowExtent(s, sz, &ext)
+			assert.Equal(t, tt.ext, ext)
+		})
+	}
+}
+
+// TestSizeOutOfFlowLimits has elements of 80 by 60 in a block of 200 by 100,
+// with 10 of padding in all in each dimension.
+func TestSizeOutOfFlowLimits(t *testing.T) {
+	calc := func(offset float32) units.Value { // of 50% of the width of the block
+		return units.Custom(func(uc *units.Context) float32 { return uc.Paw/2 + offset })
+	}
+	tests := []struct {
+		name string
+		set  func(s *styles.Style)
+		size math32.Vector2
+	}{
+		{"calc width", func(s *styles.Style) { s.Min.X = calc(20) }, math32.Vec2(130, 60)},
+		{"calc width below 0", func(s *styles.Style) { s.Min.X = calc(-300) }, math32.Vec2(10, 60)},
+		{"calc max-width", func(s *styles.Style) { s.Max.X = calc(-50) }, math32.Vec2(60, 60)},
+		{"larger calc max-width", func(s *styles.Style) { s.Max.X = calc(50) }, math32.Vec2(80, 60)},
+		{"calc max-width below 0", func(s *styles.Style) { s.Max.X = calc(-300) }, math32.Vec2(80, 60)},
+		{"max-height", func(s *styles.Style) { s.Max.Y.Ph(30) }, math32.Vec2(80, 40)},
+		{"larger max-height", func(s *styles.Style) { s.Max.Y.Ph(90) }, math32.Vec2(80, 60)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s, sz := insetStyle(), &GeomSize{}
+			sz.Space.Set(10, 10)
+			sz.Actual.Total.Set(80, 60)
+			tt.set(s)
+			SizeOutOfFlow(s, sz, math32.Vec2(200, 100))
+			assert.Equal(t, tt.size, sz.Actual.Total)
+			assert.Equal(t, tt.size.Sub(sz.Space), sz.Alloc.Content)
+		})
+	}
 }

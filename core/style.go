@@ -70,7 +70,7 @@ func (wb *WidgetBase) Style() {
 		if pw != nil {
 			psz = wb.percentBase(pw)
 		}
-		setUnitContext(&wb.Styles, wb.Scene, wb.Geom.Size.Alloc.Content, psz)
+		setUnitContext(&wb.Styles, wb.Scene, wb.viewportWidth(), wb.Geom.Size.Alloc.Content, psz)
 	}()
 
 	wb.inheritAbilities()
@@ -197,8 +197,9 @@ func (wb *WidgetBase) Restyle() {
 // setUnitContext sets the unit context based on size of scene, element, and parent
 // element (from bbox) and then caches everything out in terms of raw pixel
 // dots for rendering.
+// The given width of the viewport is that of the scene if it is 0.
 // Zero values for element and parent size are ignored.
-func setUnitContext(st *styles.Style, sc *Scene, el, parent math32.Vector2) {
+func setUnitContext(st *styles.Style, sc *Scene, vw float32, el, parent math32.Vector2) {
 	var rc *renderContext
 	sz := image.Point{1920, 1080}
 	if sc != nil {
@@ -213,7 +214,10 @@ func setUnitContext(st *styles.Style, sc *Scene, el, parent math32.Vector2) {
 	if st.Zoom > 0 {
 		st.UnitContext.DPI *= st.Zoom
 	}
-	st.UnitContext.SetSizes(float32(sz.X), float32(sz.Y), el.X, el.Y, parent.X, parent.Y)
+	if vw <= 0 {
+		vw = float32(sz.X)
+	}
+	st.UnitContext.SetSizes(vw, float32(sz.Y), el.X, el.Y, parent.X, parent.Y)
 	st.Font.ToDots(&st.UnitContext) // key to set first
 	st.Font.SetUnitContext(&st.UnitContext)
 	st.ToDots()

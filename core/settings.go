@@ -515,11 +515,10 @@ func (as *AppearanceSettingsData) ZebraStripesWeight() float32 {
 }
 
 // DynamicsSettings are the global settings of the dynamics of user
-// interactions: their times, distances and speeds. Their file has the name
-// that they had before, so that the settings that are saved are kept.
+// interactions: their times, distances and speeds.
 var DynamicsSettings = &DynamicsSettingsData{
 	Name:    "Dynamics",
-	File:    filepath.Join(TheApp.CogentCoreDataDir(), "timing-settings.toml"),
+	File:    filepath.Join(TheApp.CogentCoreDataDir(), "dynamics-settings.toml"),
 	Tooltip: "How apps respond to you: the times, distances, and speeds of clicks, scrolling, swipes, drags, and tooltips. Only the settings that differ from their default values are saved.",
 }
 

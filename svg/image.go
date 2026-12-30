@@ -12,8 +12,6 @@ import (
 
 	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/math32"
-	"golang.org/x/image/draw"
-	"golang.org/x/image/math/f64"
 )
 
 // Image is an SVG image (bitmap)
@@ -47,55 +45,31 @@ func (g *Image) SetNodeSize(sz math32.Vector2) {
 	g.Size = sz
 }
 
-// pixelsOfSize returns the Pixels as an imagex.Image of given size.
-// makes a new one if not already the correct size.
-func (g *Image) pixelsOfSize(nwsz image.Point) image.Image {
-	if nwsz.X == 0 || nwsz.Y == 0 {
-		return nil
-	}
-	if g.Pixels != nil && g.Pixels.Image != nil && g.Pixels.Image.Bounds().Size() == nwsz {
-		return g.Pixels.Image
-	}
-	g.Pixels = imagex.NewJSON(imagex.WrapJS(image.NewRGBA(image.Rectangle{Max: nwsz})))
-	return g.Pixels.Image
-}
-
-// SetImage sets an image for the bitmap, and resizes to the size of the image
-// or the specified size. Pass 0 for width and/or height to use the actual image size
-// for that dimension. Copies from given image into internal image for this bitmap.
+// SetImage sets the image to a copy of the given one, with all of its pixels,
+// and the Size that it is rendered with, which scales it. If only one of width
+// and height is > 0, the other one keeps the aspect ratio of the image. If both
+// are, the image is stretched to them. If neither is, the Size is that of the
+// image, unless it is already set.
 func (g *Image) SetImage(img image.Image, width, height float32) {
 	if img == nil {
 		return
 	}
 	img = imagex.Unwrap(img)
-	sz := img.Bounds().Size()
-	if width <= 0 && height <= 0 {
-		cp := imagex.CloneAsRGBA(img)
-		g.Pixels = imagex.NewJSON(imagex.WrapJS(cp))
-		if g.Size.X == 0 && g.Size.Y == 0 {
-			g.Size = math32.FromPoint(sz)
-		}
-	} else {
-		tsz := sz
-		transformer := draw.BiLinear
-		scx := float32(1)
-		scy := float32(1)
-		if width > 0 {
-			scx = width / float32(sz.X)
-			tsz.X = int(width)
-		}
-		if height > 0 {
-			scy = height / float32(sz.Y)
-			tsz.Y = int(height)
-		}
-		pxi := g.pixelsOfSize(tsz)
-		px := imagex.Unwrap(pxi).(*image.RGBA)
-		m := math32.Scale2D(scx, scy)
-		s2d := f64.Aff3{float64(m.XX), float64(m.XY), float64(m.X0), float64(m.YX), float64(m.YY), float64(m.Y0)}
-		transformer.Transform(px, s2d, img, img.Bounds(), draw.Over, nil)
-		if g.Size.X == 0 && g.Size.Y == 0 {
-			g.Size = math32.FromPoint(tsz)
-		}
+	g.Pixels = imagex.NewJSON(imagex.WrapJS(imagex.CloneAsRGBA(img)))
+	sz := math32.FromPoint(img.Bounds().Size())
+	if sz.X == 0 || sz.Y == 0 {
+		return
+	}
+	switch {
+	case width > 0 && height > 0:
+		g.Size.Set(width, height)
+		g.ViewBox.PreserveAspectRatio.Align.Set(AlignNone) // else not stretched in other apps
+	case width > 0:
+		g.Size.Set(width, width*sz.Y/sz.X)
+	case height > 0:
+		g.Size.Set(height*sz.X/sz.Y, height)
+	case g.Size == math32.Vector2{}:
+		g.Size = sz
 	}
 }
 
@@ -140,9 +114,8 @@ func (g *Image) ApplyTransform(sv *SVG, xf math32.Matrix2) {
 	}
 }
 
-// OpenImage opens an image for the bitmap, and resizes to the size of the image
-// or the specified size -- pass 0 for width and/or height to use the actual image size
-// for that dimension
+// OpenImage opens the image file and sets the image to it, with the given
+// width and height, which can be 0 (see [Image.SetImage]).
 func (g *Image) OpenImage(filename string, width, height float32) error {
 	img, _, err := imagex.Open(filename)
 	if err != nil {

@@ -148,7 +148,14 @@ func MaskURL(v string) string {
 // ResolveMaskSize returns the given mask-size with its lengths (as em and
 // calc()) resolved to px with the given length environment, as maskSize
 // reads px, percentages, auto, contain, and cover.
+// The sizes of several layers are separated by commas.
 func ResolveMaskSize(env *LengthEnv, v string) string {
+	if layers := SplitTopLevel(v, ','); len(layers) > 1 {
+		for i, l := range layers {
+			layers[i] = ResolveMaskSize(env, strings.TrimSpace(l))
+		}
+		return strings.Join(layers, ",")
+	}
 	parts := SplitTopLevelSpaces(v)
 	for i, p := range parts {
 		switch {

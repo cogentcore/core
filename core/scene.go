@@ -88,9 +88,9 @@ type Scene struct { //core:no-new
 	renderBBoxHue float32
 
 	// spaceChanged is whether the padding or margins of a widget, of
-	// percentages, changed with the sizes of the last layout (see
-	// [WidgetBase.styleSizeUpdate]), for [Scene.LayoutScene] to lay it out
-	// again with them.
+	// percentages, or a width of the viewport, changed with the sizes of
+	// the last layout (see [WidgetBase.styleSizeUpdate]), for
+	// [Scene.LayoutScene] to lay it out again with them.
 	spaceChanged bool
 
 	// selectedWidget is the currently selected/hovered widget through the [Inspector] selection mode

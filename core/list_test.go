@@ -10,6 +10,8 @@ import (
 
 	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/base/reflectx"
+	"cogentcore.org/core/colors"
+	"cogentcore.org/core/colors/matcolor"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/events/key"
 	"cogentcore.org/core/keymap"
@@ -74,6 +76,40 @@ func TestListDropIndex(t *testing.T) {
 		assert.Equal(t, lg.Styles.ActualBackground, lg.ChildBackground(cell(0)))
 		ls.setDropSliceRow(-1)
 		assert.Equal(t, lg.bgStripe, lg.ChildBackground(cell(1)))
+	}))
+}
+
+// TestListHoverStripes tests that the background of a hovered row is not like
+// that of a zebra stripe, in light and dark mode, for any weight of the stripes:
+// it has the hue of the select color.
+func TestListHoverStripes(t *testing.T) {
+	b := NewBody()
+	sl := []string{"a", "b", "c"}
+	ls := NewList(b).SetSlice(&sl)
+	RenderImage(b, Locked(b, func() {
+		stripes, dark := AppearanceSettings.ZebraStripes, matcolor.SchemeIsDark
+		defer func() {
+			AppearanceSettings.ZebraStripes = stripes
+			colors.SetScheme(dark)
+		}()
+		lg := ls.ListGrid
+		// blueness is how much more blue than red there is in the color
+		blueness := func(img image.Image) int {
+			c := colors.ToUniform(img)
+			return int(c.B) - int(c.R)
+		}
+		for _, dk := range []bool{false, true} {
+			colors.SetScheme(dk)
+			b.Scene.Update()
+			for _, z := range []float32{0, 30, 40, 100} {
+				AppearanceSettings.ZebraStripes = z
+				lg.lastBackground = nil
+				lg.updateBackgrounds()
+				assert.Greater(t, blueness(lg.bgHover), blueness(lg.bgStripe)+10, "dark %v stripes %g", dk, z)
+				assert.Greater(t, blueness(lg.bgHoverStripe), blueness(lg.bgStripe)+10, "dark %v stripes %g", dk, z)
+				assert.NotEqual(t, lg.bgSelect, lg.bgHover)
+			}
+		}
 	}))
 }
 

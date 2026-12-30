@@ -5,8 +5,14 @@
 package htmlengine
 
 import (
+	"bytes"
 	"fmt"
 	"image"
+	"io"
+	"mime"
+	"mime/multipart"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -615,4 +621,68 @@ func TestFieldPercentWidthBasis(t *testing.T) {
 		func(ws map[string]*core.WidgetBase, dp float32) {
 			assert.LessOrEqual(t, ws["f"].Geom.Size.Actual.Total.X/dp, float32(81), "shrinks to fit")
 		})
+}
+
+// TestFormFile tests submitting the files of forms.
+func TestFormFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), `a "b".png`)
+	data := "\x89PNG\r\n\x00\xff"
+	assert.NoError(t, os.WriteFile(path, []byte(data), 0o666))
+	b := core.NewBody()
+	ctx := NewContext()
+	ctx.PageURL = "https://www.example.com/page"
+	var typ string
+	var body []byte
+	ctx.PostURL = func(url, contentType string, b []byte, e events.Event) { typ, body = contentType, b }
+	ReadHTMLString(ctx, b, `<form method="post" enctype="multipart/form-data"><input name="x" value="1">
+<input type="file" name="f" accept=".png, .jpg" value="/etc/passwd"><input type="file" name="none"><button>Go</button></form>
+<form method="post"><input type="file" name="g"><button>Go</button></form>`)
+	var files []*core.FileButton
+	var buttons []*core.Frame
+	b.WalkDown(func(n tree.Node) bool {
+		switch w := n.(type) {
+		case *core.FileButton:
+			files = append(files, w)
+		case *core.Frame:
+			if w.Property("tag") == "button" {
+				buttons = append(buttons, w)
+			}
+		}
+		return tree.Continue
+	})
+	if !assert.Len(t, files, 3) || !assert.Len(t, buttons, 2) {
+		return
+	}
+	assert.Equal(t, "", files[0].Filename)
+	assert.Equal(t, ".png,.jpg", files[0].Extensions)
+	files[0].SetFilename(path)
+	files[2].SetFilename(path)
+
+	buttons[0].Send(events.Click)
+	_, params, err := mime.ParseMediaType(typ)
+	assert.NoError(t, err)
+	form, err := multipart.NewReader(bytes.NewReader(body), params["boundary"]).ReadForm(1 << 20)
+	if !assert.NoError(t, err) {
+		return
+	}
+	assert.Equal(t, []string{"1"}, form.Value["x"])
+	f := form.File["f"][0]
+	assert.Equal(t, "a %22b%22.png", f.Filename)
+	assert.Equal(t, "image/png", f.Header.Get("Content-Type"))
+	r, err := f.Open()
+	assert.NoError(t, err)
+	got, _ := io.ReadAll(r)
+	assert.Equal(t, data, string(got))
+	assert.Contains(t, string(body), "name=\"none\"; filename=\"\"\r\nContent-Type: application/octet-stream\r\n\r\n\r\n")
+
+	// only its name otherwise
+	buttons[1].Send(events.Click)
+	assert.Equal(t, "application/x-www-form-urlencoded", typ)
+	assert.Equal(t, "g=a+%22b%22.png", string(body))
+}
+
+func TestAcceptExtensions(t *testing.T) {
+	for in, want := range map[string]string{"": "", ".a": ".a", " .a , .b,": ".a,.b", "image/*": "", ".a,image/png": ""} {
+		assert.Equal(t, want, AcceptExtensions(in), in)
+	}
 }

@@ -11,6 +11,7 @@ import (
 	"image/color"
 	"log"
 	"log/slog"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -333,6 +334,39 @@ func (em *Events) scrollUnfocused(kf keymap.Functions) bool {
 		return tree.Continue
 	})
 	return done
+}
+
+// releaseDeleted releases the widgets that events were for that have since
+// been deleted, as the last one that was clicked, which would otherwise
+// keep everything that their event handlers use in memory, as all of the
+// previous page of a web browser. It is called when the scene updates, not
+// when they are deleted, which their own event handlers can do.
+func (em *Events) releaseDeleted() {
+	for _, w := range []*Widget{
+		&em.lastClickWidget, &em.lastDoubleClickWidget, &em.longHoverWidget, &em.longPressWidget,
+		&em.press, &em.drag, &em.dragPress, &em.slide, &em.slidePress, &em.scroll, &em.repeatClick,
+		&em.focus, &em.attended, &em.startFocus, &em.revealFocus, &em.prevFocus, &em.scene.selectedWidget,
+	} {
+		if *w != nil && tree.IsNil(*w) {
+			*w = nil
+		}
+	}
+	deleted := func(w Widget) bool { return tree.IsNil(w) }
+	em.mouseInBBox = slices.DeleteFunc(em.mouseInBBox, deleted)
+	em.hovers = slices.DeleteFunc(em.hovers, deleted)
+	em.dragHovers = slices.DeleteFunc(em.dragHovers, deleted)
+	maps.DeleteFunc(em.shortcuts, func(_ key.Chord, bt *Button) bool { return bt.This == nil })
+
+	// the scene also has some of its own
+	sc := em.scene
+	if l := &sc.layer; l.first != nil && l.first.This == nil {
+		l.first = nil
+	}
+	sc.directRenders = slices.DeleteFunc(sc.directRenders, deleted)
+	sc.selectedText = slices.DeleteFunc(sc.selectedText, func(tx *Text) bool { return tx.This == nil })
+	if len(sc.selectedText) == 0 {
+		sc.selectedText = nil
+	}
 }
 
 // capturesMouse returns whether the mouse events of the scene go to it
@@ -960,7 +994,7 @@ func (em *Events) getMouseInBBox(w Widget, pos image.Point, layerOnly bool) {
 
 // getMouseInScene adds the widgets of the scene under the given position to
 // [Events.mouseInBBox] (see [Events.getMouseInBBox]), only those in its layer
-// and the widgets that they are in if one of those in the layer is under it
+// and the widgets that they are in if a fixed one in the layer is under it
 // (see [sceneLayer]), as on a dialog of a web page: the layer is rendered
 // over all of the other widgets, so one of them is on top, and the widgets
 // under it would not get the events (see [sortByRenderLayer]), so the
@@ -969,7 +1003,10 @@ func (em *Events) getMouseInScene(sc *Scene, pos image.Point) {
 	if sc.layer.active {
 		em.getMouseInBBox(sc, pos, true)
 		for _, w := range em.mouseInBBox {
-			if w.AsWidget().hasFlag(widgetInLayer) {
+			// (not one in the flow that is only rendered after the fixed
+			// ones, as the Parts of the splits around the tabs of a web
+			// browser, with which the tabs did not get the clicks)
+			if wb := w.AsWidget(); wb.hasFlag(widgetInLayer) && wb.isLayerRoot() {
 				return
 			}
 		}
@@ -1934,6 +1971,13 @@ func (em *Events) triggerShortcut(chord key.Chord, e events.Event) bool {
 	}
 	e.SetHandled()
 	prev := em.focus
+	if msc := sa.Scene; msc != nil && msc.Stage == nil && em.scene != nil {
+		// an item of a menu that is not open (see [Events.getShortcutsIn]):
+		// its scene is only for the item, and it is put in this window, for any
+		// dialog that the item opens. The focus of this scene is not affected.
+		msc.Stage = em.scene.Stage
+		msc.Styles.UnitContext = em.scene.Styles.UnitContext
+	}
 	sa.Send(events.Click)
 	if em.focus == sa.This && !tree.IsNil(prev) {
 		// the click focused the button, but the shortcut is not

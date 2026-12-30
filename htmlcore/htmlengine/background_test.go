@@ -18,6 +18,8 @@ import (
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/htmlcore/css"
 	"cogentcore.org/core/math32"
+	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/tree"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -26,12 +28,12 @@ import (
 
 // TestBackgroundShorthand tests that the background shorthand without a
 // color (as "0 0", with which a page may reset its buttons) makes the
-// background transparent, and that one with a gradient (not supported)
-// keeps the color before it.
+// background transparent, and that one with a gradient
+// that is not valid keeps the color before it.
 func TestBackgroundShorthand(t *testing.T) {
 	b := core.NewBody()
 	ctx := NewContext()
-	assert.NoError(t, ReadHTMLString(ctx, b, "<style>.reset{background:0 0}.grad{background:#336699;background:linear-gradient(red, blue)}</style>"+
+	assert.NoError(t, ReadHTMLString(ctx, b, "<style>.reset{background:0 0}.grad{background:#336699;background:linear-gradient(red, nocolor)}</style>"+
 		"<button class=\"reset\">reset</button><button class=\"plain\">plain</button><div class=\"grad\">grad</div>"))
 	bg := map[string]string{}
 	core.RenderImage(b, core.Locked(b, func() {
@@ -127,4 +129,75 @@ func pngOf(t *testing.T, im image.Image) []byte {
 	var buf bytes.Buffer
 	require.NoError(t, png.Encode(&buf, im))
 	return buf.Bytes()
+}
+
+// TestBackgroundGradients tests the gradients of backgrounds, with their
+// own sizes and positions over the color of the element, as the lines of the
+// grid of kaioreilly.com, and those of the elements in it, which do not
+// draw them again.
+func TestBackgroundGradients(t *testing.T) {
+	const css = `html{--u:20px;--x:5px;--g:rgba(0,0,0,.5)} body{margin:0;background:#fff}
+div{width:100px;height:40px}
+.grid{background-color:#fff;background-image:linear-gradient(to right,var(--g) 1px,transparent 1px),linear-gradient(to bottom,var(--g) 1px,transparent 1px);background-position:var(--x) 0;background-size:var(--u) var(--u),calc(var(--u)/2) calc(var(--u)/2)}
+.short{background:linear-gradient(red,red) 10px 0/20px 20px no-repeat #0f0}
+.none{background:linear-gradient(red,red);background:#00f}
+.off{background-image:linear-gradient(red,red);background-image:none;background-color:#0ff}
+.over{position:relative;background:#f00} .over p{position:absolute;margin:0;inset:0;background:linear-gradient(90deg,transparent 50%,#00f 50%)}
+.box{background:linear-gradient(red 50%,#00f 50%)} .box div{height:20px;width:50px;margin-top:0} .over p span{display:block;height:20px;width:80px}`
+	b := core.NewBody()
+	b.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(400), units.Dp(300)) })
+	ctx := NewContext()
+	assert.NoError(t, ReadHTMLString(ctx, b, "<style>"+css+`</style><body><div class="grid"><div><div></div></div></div><div class="short"></div><div class="none"></div><div class="off"></div><div class="over"><p><span>.</span></p></div><div class="box"><div></div><div></div></div></body>`))
+	pos := map[string]image.Point{}
+	dp := float32(1)
+	img := core.RenderImage(b, core.Locked(b, func() {
+		dp = b.Styles.UnitContext.Dots(units.UnitDp)
+		b.WalkDown(func(n tree.Node) bool {
+			if wb := core.AsWidget(n); wb != nil {
+				if cl := fmt.Sprint(wb.Property("class")); cl != "" && wb.Property("tag") == "div" {
+					pos[cl] = wb.Geom.TotalBBox.Min
+				}
+			}
+			return tree.Continue
+		})
+	}))
+	at := func(cl string, x, y float32) string {
+		p := pos[cl]
+		return colors.AsHex(colors.AsRGBA(img.At(p.X+int((x+0.5)*dp), p.Y+int((y+0.5)*dp))))
+	}
+	gray := at("grid", 5, 5)
+	assert.Contains(t, []string{"#7F7F7F", "#808080", "#7E7E7E"}, gray, "a line")
+	assert.Equal(t, gray, at("grid", 25, 5), "the next one")
+	assert.Equal(t, gray, at("grid", 12, 10), "a line across")
+	assert.Equal(t, "#FFFFFF", at("grid", 12, 5), "between the lines")
+	assert.Equal(t, "#00FF00", at("short", 5, 5))
+	assert.Equal(t, "#FF0000", at("short", 15, 5))
+	assert.Equal(t, "#00FF00", at("short", 15, 25), "not repeated")
+	assert.Equal(t, "#0000FF", at("none", 5, 5), "a later shorthand")
+	assert.Equal(t, "#00FFFF", at("off", 5, 5), "none")
+	assert.Equal(t, "#FF0000", at("over", 5, 5), "seen through an overlay")
+	assert.Equal(t, "#0000FF", at("over", 75, 5))
+	assert.Equal(t, "#FF0000", at("box", 5, 15), "an element in the box of the gradient does not draw all of it")
+	assert.Equal(t, "#0000FF", at("box", 5, 25))
+}
+
+// TestBackgroundFillRect tests that rendering a rectangle of a background
+// with gradients has the colors of its pixels.
+func TestBackgroundFillRect(t *testing.T) {
+	layers := parseBackgroundLayers(css.DefaultLengthEnv(), "linear-gradient(45deg, rgba(255,0,0,.5), blue) 3px 5px/20px 10px, radial-gradient(#0f0, transparent) no-repeat 0 0/30px 30px, linear-gradient(to right, red, #0008)", true)
+	assert.Len(t, layers, 3)
+	bf := &backgroundFill{dp: 1, color: color.RGBA{10, 20, 30, 255}, shared: &placedLayers{}}
+	for _, l := range layers {
+		bf.layers = append(bf.layers, fillLayer{mask: l.own, grad: l.grad})
+	}
+	bf.Update(1, math32.B2(10, 20, 90, 70), math32.Identity2())
+	r := image.Rect(5, 15, 100, 80)
+	img := bf.RenderRect(r)
+	for y := r.Min.Y; y < r.Max.Y; y++ {
+		for x := r.Min.X; x < r.Max.X; x++ {
+			if !assert.Equal(t, bf.At(x, y), color.Color(img.RGBAAt(x, y)), "%d,%d", x, y) {
+				return
+			}
+		}
+	}
 }

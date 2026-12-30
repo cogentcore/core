@@ -155,6 +155,10 @@ type State struct {
 	// that span rows from above, as those of an HTML table can.
 	Overlaps bool
 
+	// Under is whether the frame has an out of flow child with a negative
+	// z-index, which is under the other children.
+	Under bool
+
 	// Floats is the layout of a column with floating children, if it has any.
 	Floats *FloatLayout
 
@@ -162,6 +166,11 @@ type State struct {
 	// frame is the containing block, from its top left, set in its SizeUp,
 	// which it scrolls to, as in CSS.
 	OutOfFlowExtent math32.Vector2
+
+	// AbsoluteExtra is the part of the Internal size of the frame that is
+	// only there to contain its absolute widgets, which take no space from
+	// the children in the flow of the frame (see [Container.FlowSize]).
+	AbsoluteExtra math32.Vector2
 
 	// GrowExtra is the extra space that children with a Grow factor grow
 	// into, which is within the actual size of a frame that does not grow

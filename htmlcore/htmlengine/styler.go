@@ -8,6 +8,7 @@ import (
 	_ "embed"
 	"fmt"
 	"image"
+	"image/color"
 	"strconv"
 	"strings"
 
@@ -65,8 +66,9 @@ type blockState struct {
 	// borderCollapse is whether a table has collapsed borders.
 	borderCollapse bool
 
-	// legacyCenter is whether the element is centered by an align attribute.
-	legacyCenter bool
+	// legacyAlign is the alignment of the blocks in the element by its
+	// align attribute: Center or End, or else Auto.
+	legacyAlign styles.Aligns
 
 	// markers is whether a list has markers, which are in the
 	// space of its left padding.
@@ -144,9 +146,10 @@ type cssState struct {
 	hasBg          bool
 	mask           *cssMask
 	bgImage        *cssMask // the background image, with its size, position and repeat
+	bgClipText     bool     // the background is only drawn in the text
 
 	borderCollapse bool
-	legacyCenter   bool
+	legacyAlign    styles.Aligns
 	verticalAlign  string
 
 	// dark is the dark mode of the element, if it is on.
@@ -396,6 +399,13 @@ func (c *Context) browserStyler(node *html.Node, w core.Widget, decls []*cssDecl
 			if c.DarkMode {
 				pw.AsWidget().Styles.Background = s.Background
 			}
+		}
+		if bf, ok := s.Background.(*backgroundFill); ok && tag == "body" && pw != nil {
+			// (instead of the body, over the color of the page)
+			if bf.color.A == 0 {
+				bf.color = color.RGBA{255, 255, 255, 255}
+			}
+			pw.AsWidget().Styles.Background, s.Background = bf, nil
 		}
 	})
 }

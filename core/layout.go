@@ -273,6 +273,17 @@ func (wb *WidgetBase) updateParentRelSizes() bool {
 	if pwb == nil {
 		return false
 	}
+	if wb.outOfFlow() {
+		// of its containing block (see [WidgetBase.percentBase]), as the
+		// max-height of a dialog in an element that is of no height itself
+		if cb := wb.containingBlock(); cb != nil && cb != pwb {
+			if _, sz := layout.PaddingBox(&cb.Styles, &cb.Geom); sz.X > 0 && sz.Y > 0 {
+				var cbsz layout.GeomSize
+				cbsz.Alloc.Content = sz
+				return layout.SizeFromParent(&wb.Styles, &wb.Geom.Size, &cb.Styles, &cbsz, sz.Y, true)
+			}
+		}
+	}
 	h, ok := pwb.specifiedHeight()
 	return layout.SizeFromParent(&wb.Styles, &wb.Geom.Size, &pwb.Styles, &pwb.Geom.Size, h, ok)
 }
@@ -289,7 +300,8 @@ func (wb *WidgetBase) sizeUpParts() {
 
 func (fr *Frame) SizeUp() {
 	if !fr.HasChildren() {
-		fr.SizeUpWidget() // behave like a widget
+		fr.layout.Items = nil // (to not keep deleted widgets, see gatherItems)
+		fr.SizeUpWidget()     // behave like a widget
 		return
 	}
 	layout.SizeFromStyle(&fr.Styles, &fr.Geom)
@@ -398,6 +410,7 @@ func (fr *Frame) UpdateStackedVisibility() {
 func (fr *Frame) sizeFromChildrenFit(iter int, pass LayoutPasses) {
 	ksz := fr.This.(Layouter).SizeFromChildren(iter, pass)
 	fr.layout.FitRounding(&ksz)
+	fsz := ksz // of the children in the flow
 	if fr.SizesAbsolute {
 		for d := math32.X; d <= math32.Y; d++ {
 			if fr.Styles.Overflow.Dim(d) < styles.OverflowAuto { // (scrolls to them otherwise)
@@ -405,6 +418,7 @@ func (fr *Frame) sizeFromChildrenFit(iter int, pass LayoutPasses) {
 			}
 		}
 	}
+	fr.layout.AbsoluteExtra = ksz.Sub(fsz)
 	fr.setLayoutItems()
 	fr.layout.FitContent(ksz, pass)
 	fr.layout.SizeOverflow()
@@ -589,7 +603,7 @@ func (fr *Frame) sizeDownFrame(iter int) bool {
 // SizeDownAllocActual to set the allocations as they currrently are.
 func (fr *Frame) SizeDownSetAllocs(iter int) {
 	sz := &fr.Geom.Size
-	extra := sz.Alloc.Content.Sub(sz.Internal) // note: critical to use internal to be accurate
+	extra := sz.Alloc.Content.Sub(fr.layout.FlowSize()) // note: critical to use internal to be accurate
 	// Children that grow only grow within the space of the frame.
 	fr.setLayoutItems()
 	fr.layout.SetGrowExtra()
@@ -879,17 +893,23 @@ func (wb *WidgetBase) styleSizeUpdate() bool {
 		return false
 	}
 	wb.updateParentRelSizes()
-	scsz := wb.Scene.SceneGeom.Size
+	scsz := math32.FromPoint(wb.Scene.SceneGeom.Size)
+	if vw := wb.viewportWidth(); vw > 0 {
+		scsz.X = vw
+	}
+	s := &wb.Styles
+	viewportSized := s.UnitContext.Vpw != scsz.X && (viewportWidthUnit(s.Min.X) || viewportWidthUnit(s.Max.X))
 	sz := wb.Geom.Size.Alloc.Content
 	psz := wb.percentBase(pwb)
-	chg := wb.Styles.UnitContext.SetSizes(float32(scsz.X), float32(scsz.Y), sz.X, sz.Y, psz.X, psz.Y)
+	chg := wb.Styles.UnitContext.SetSizes(scsz.X, scsz.Y, sz.X, sz.Y, psz.X, psz.Y)
 	if chg {
 		wb.Styles.ToDots()
 		// padding and margins of percentages that changed were not those
 		// of the layout (as the padding-bottom: 56.25% of the boxes of
 		// the images of edition.cnn.com that its scripts make, which were
-		// of the width of the page before it was laid out)
-		if space := wb.Styles.BoxSpace().Size().Ceil(); math32.Abs(space.X-wb.Geom.Size.Space.X) > 0.5 || math32.Abs(space.Y-wb.Geom.Size.Space.Y) > 0.5 {
+		// of the width of the page before it was laid out), nor were sizes
+		// of the width of a viewport whose scrollbar was only added in it
+		if space := wb.Styles.BoxSpace().Size().Ceil(); math32.Abs(space.X-wb.Geom.Size.Space.X) > 0.5 || math32.Abs(space.Y-wb.Geom.Size.Space.Y) > 0.5 || viewportSized {
 			wb.Scene.spaceChanged = true
 		}
 	}

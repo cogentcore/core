@@ -654,7 +654,7 @@ func (c *Context) applyRules() {
 	for i, r := range c.rules {
 		c.cssBase, c.curContainer, c.curRule = r.cssBase, r.container, i+1
 		for _, n := range c.selectNodes(r.root, r.text) {
-			if c.inScope(n, r.scope, r.scopeKind) {
+			if c.inScope(n, r.scope, r.scopeKind, r.scopeHost) {
 				c.addDecls(n, r.decls, r.origin, r.spec)
 			}
 		}

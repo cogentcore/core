@@ -28,6 +28,8 @@ import (
 // elements shown through the mask of an SVG image.
 type cssMask struct {
 	url, size, position  string
+	repeats              string    // the value of the repeat, for several layers
+	layers               []bgLayer // those of a background with gradients (see backgroundFill)
 	repeat               bool
 	noRepeatX, noRepeatY bool // (for repeat-y and repeat-x, which repeat on one axis)
 	hasRepeat            bool
@@ -296,6 +298,7 @@ func (m *cssMask) tilePoint(p, ts image.Point) (image.Point, bool) {
 // mask-repeat or background-repeat (one or two keywords).
 func (m *cssMask) repeatValue(v string) {
 	m.hasRepeat = true
+	m.repeats = v
 	fs := strings.Fields(v)
 	m.repeat, m.noRepeatX, m.noRepeatY = true, false, false
 	switch {
@@ -339,6 +342,10 @@ func (mf *maskFill) imageAt(x, y int) color.Color {
 // as for icons and chevrons drawn as background images.
 func (c *Context) applyBackgroundImage(st *cssState, s *styles.Style) {
 	m := st.bgImage
+	if m != nil && len(m.layers) > 0 {
+		c.applyBackgroundLayers(st, s)
+		return
+	}
 	if m == nil || m.url == "" || (st.mask != nil && st.mask.url != "") {
 		return
 	}
@@ -400,8 +407,15 @@ func compileMask(prop, val string) styleOp {
 // background-repeat, or the url() of the background shorthand), as the
 // properties of masks (see [compileMask]), or returns nil.
 func compileBackgroundImage(prop, val string) styleOp {
-	if prop == "background-image" && css.MaskURL(val) == "" {
-		return func(st *cssState, s, ps *styles.Style) { st.bgImage = nil } // (as none or a gradient)
+	if strings.Contains(val, "gradient(") && (prop == "background-image" || prop == "background") {
+		return compileBackgroundLayers(prop, val)
+	}
+	if prop == "background-image" && css.MaskURL(val) == "" { // (as none)
+		return func(st *cssState, s, ps *styles.Style) {
+			if st.bgImage != nil { // (its size, position and repeat are kept)
+				st.bgImage.url, st.bgImage.layers = "", nil
+			}
+		}
 	}
 	return compileImageLayer(strings.Replace(prop, "background", "mask", 1), val, func(st *cssState) **cssMask { return &st.bgImage })
 }
@@ -427,7 +441,7 @@ func compileImageLayer(prop, val string, layer func(st *cssState) **cssMask) sty
 	switch prop {
 	case "mask-image":
 		u := css.MaskURL(val)
-		return set(func(m *cssMask) { m.url = u })
+		return set(func(m *cssMask) { m.url, m.layers = u, nil })
 	case "mask-size":
 		return func(st *cssState, s, ps *styles.Style) {
 			get(st).size = css.ResolveMaskSize(st.env, lval)

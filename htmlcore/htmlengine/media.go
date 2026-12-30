@@ -38,9 +38,26 @@ func ScreenMediaWidth() float32 {
 
 // MediaMatches returns whether the given media query list (as of an
 // @media rule) matches the viewport of the context, as for matchMedia
-// in the scripts of a page.
+// in the scripts of a page (see [Context.ScriptMotion]).
 func (c *Context) MediaMatches(query string) bool {
+	if c.ScriptMotion && strings.Contains(strings.ToLower(query), "prefers-reduced-motion") {
+		// (not recorded, as it has another result for the style sheets)
+		c.motion = true
+		defer func() { c.motion = false }()
+		return c.mediaListMatches(strings.ToLower(strings.TrimSpace(query)))
+	}
 	return c.mediaMatches(query)
+}
+
+// MediaMatchesWidth is [Context.MediaMatches] for a viewport of the given
+// width in CSS px, that the page may not have been read for yet, which is
+// not recorded for [Context.MediaChanged] (as the style sheets can have the
+// same query).
+func (c *Context) MediaMatchesWidth(query string, width float32) bool {
+	savedWidth, savedChecking := c.MediaWidth, c.checkingMedia
+	c.MediaWidth, c.checkingMedia = width, true
+	defer func() { c.MediaWidth, c.checkingMedia = savedWidth, savedChecking }()
+	return c.MediaMatches(query)
 }
 
 // mediaMatches returns whether the given media query list matches,
@@ -174,6 +191,9 @@ func (c *Context) mediaFeatureMatches(f string) bool {
 		// CSS animations and transitions are not run, so pages show the
 		// final states of what they animate (as headings that fade in,
 		// which would otherwise be hidden)
+		if c.motion {
+			return value == "no-preference"
+		}
 		return value == "reduce" || value == ""
 	case "prefers-contrast", "forced-colors":
 		return value == "no-preference" || value == "none"

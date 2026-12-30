@@ -110,24 +110,27 @@ func TestPseudoSelector(t *testing.T) {
 func TestScopedSelector(t *testing.T) {
 	type scoped struct {
 		sel  string
+		host string
 		kind ScopeKind
 		ok   bool
 	}
 	for sel, want := range map[string]scoped{
-		".a p":                    {".a p", ScopeAll, true},
-		":host":                   {"*", ScopeHost, true},
-		":host(.open)":            {".open", ScopeHost, true},
-		":host(.open):hover":      {".open:hover", ScopeHost, true},
-		":host(.open) .a":         {".open .a", ScopeAll, true},
-		"::slotted(p)":            {"slot > p", ScopeSlotted, true},
-		"slot.x::slotted(p)":      {"slot.x > p", ScopeSlotted, true},
-		"p::before":               {"p::before", ScopeAll, true},
-		":host-context(.dark) .a": {"", 0, false},
-		"a::part(b)":              {"", 0, false},
-		"p :host":                 {"", 0, false},
-		"p::marker":               {"", 0, false},
+		".a p":                         {".a p", "", ScopeAll, true},
+		":host":                        {"*", "", ScopeHost, true},
+		":host(.open)":                 {".open", "", ScopeHost, true},
+		":host(.open):hover":           {".open:hover", "", ScopeHost, true},
+		":host(.open) .a":              {".open .a", ".open", ScopeAll, true},
+		":host(:not([a],:focus)) slot": {":not([a],:focus) slot", ":not([a],:focus)", ScopeAll, true},
+		":host > p":                    {"* > p", "", ScopeAll, true},
+		"::slotted(p)":                 {"slot > p", "", ScopeSlotted, true},
+		"slot.x::slotted(p)":           {"slot.x > p", "", ScopeSlotted, true},
+		"p::before":                    {"p::before", "", ScopeAll, true},
+		":host-context(.dark) .a":      {"", "", 0, false},
+		"a::part(b)":                   {"", "", 0, false},
+		"p :host":                      {"", "", 0, false},
+		"p::marker":                    {"", "", 0, false},
 	} {
-		s, kind, ok := ScopedSelector(sel)
-		assert.Equal(t, want, scoped{s, kind, ok}, sel)
+		s, host, kind, ok := ScopedSelector(sel)
+		assert.Equal(t, want, scoped{s, host, kind, ok}, sel)
 	}
 }

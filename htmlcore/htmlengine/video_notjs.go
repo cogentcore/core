@@ -49,6 +49,16 @@ type VideoBox struct {
 	frame   *image.RGBA
 	changed bool
 
+	// canvas is whether it is the box of a canvas (see [CanvasBox]), and
+	// under is the color under its frame when the GPU draws it, or nil
+	// when it is in the image of the scene.
+	canvas bool
+	under  image.Image
+
+	// underLayer is whether the GPU draws the frame of a canvas under the
+	// layer of its scene (see [core.WidgetBase.StartsLayer]).
+	underLayer bool
+
 	// directScene is the scene that the box is a direct render of, if
 	// any, which is that of the box (see [VideoBox.syncDirect]).
 	directScene *core.Scene
@@ -151,7 +161,7 @@ func (vb *VideoBox) RenderSource(op draw.Op) composer.Source {
 		return nil
 	}
 	rd, ok := vb.Scene.Renderer.(*rasterx.Renderer)
-	if !ok {
+	if !ok || (vb.canvas && vb.under == nil && !vb.underLayer) {
 		return nil
 	}
 	visible := vb.Geom.ContentBBox
@@ -160,7 +170,12 @@ func (vb *VideoBox) RenderSource(op draw.Op) composer.Source {
 	}
 	off := vb.Scene.SceneGeom.Pos
 	fs := &frameSource{box: visible.Add(off), frame: frame, unchanged: unchanged,
-		scene: rd.Image(), sceneBox: visible, scenePos: visible.Min.Add(off)}
+		scene: rd.Image(), sceneBox: visible, scenePos: visible.Min.Add(off), under: vb.under}
+	if vb.underLayer {
+		fs.scene = nil // (what is over it is in the layer, and what is under it is seen)
+	} else if fs.under == nil {
+		fs.under = colors.Uniform(color.Black)
+	}
 
 	// The region of the image (or of the content of the box) that the
 	// frame is fit in, and the part of it that is visible.
@@ -191,8 +206,9 @@ func (vb *VideoBox) RenderSource(op draw.Op) composer.Source {
 // frameSource is the [composer.Source] of a [VideoBox] with a frame.
 type frameSource struct {
 	// box is the visible part of the content of the box, in the
-	// coordinates of the window, which is filled with black.
-	box image.Rectangle
+	// coordinates of the window, which is filled with the color under.
+	box   image.Rectangle
+	under image.Image
 
 	// destBBox and srcBBox are the regions of the window and of the frame
 	// in which the visible part of the frame is drawn.
@@ -213,12 +229,15 @@ func (fs *frameSource) Draw(c composer.Composer) {
 	if !ok {
 		return
 	}
-	cd.Drawer.Copy(fs.box.Min, colors.Uniform(color.Black), fs.box, draw.Src, composer.Unchanged)
-	if !fs.destBBox.Empty() {
-		cd.Drawer.Scale(fs.destBBox, fs.frame, fs.srcBBox, 0, draw.Src, fs.unchanged)
+	if fs.under != nil {
+		cd.Drawer.Copy(fs.box.Min, fs.under, fs.box, draw.Src, composer.Unchanged)
 	}
-	// (the image of the scene is already on the GPU, drawn before)
-	cd.Drawer.Copy(fs.scenePos, fs.scene, fs.sceneBox, draw.Over, composer.Unchanged)
+	if !fs.destBBox.Empty() {
+		cd.Drawer.Scale(fs.destBBox, fs.frame, fs.srcBBox, 0, draw.Over, fs.unchanged)
+	}
+	if fs.scene != nil { // (it is already on the GPU, drawn before)
+		cd.Drawer.Copy(fs.scenePos, fs.scene, fs.sceneBox, draw.Over, composer.Unchanged)
+	}
 }
 
 func (vb *VideoBox) Init() {

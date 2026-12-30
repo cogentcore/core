@@ -144,6 +144,48 @@ func TestButtonShortcutFocus(t *testing.T) {
 	})
 }
 
+// TestMenuShortcutDialog tests that the shortcut of an item of a menu that is
+// not open can open a dialog, as for the arguments of a function, and does not
+// move the focus to the item.
+func TestMenuShortcutDialog(t *testing.T) {
+	b := NewBody()
+	tf := NewTextField(b)
+	chord := key.Chord("Command+Shift+L").PlatformChord()
+	NewButton(b).SetText("File").SetMenu(func(m *Scene, pos image.Point) {
+		NewFuncButton(m).SetFunc(func(width int, name string) {}).SetText("Resize").SetShortcut(chord)
+	})
+	press := func() {
+		r, code, mods, err := chord.Decode()
+		assert.NoError(t, err)
+		b.Scene.RenderWindow().SystemWindow.Events().KeyChord(r, code, mods)
+		assert.Eventually(t, func() bool {
+			b.AsyncLock()
+			defer b.AsyncUnlock()
+			top := TopScene(b)
+			if top == b.Scene {
+				return false
+			}
+			top.Close()
+			return true
+		}, 5*time.Second, 10*time.Millisecond, "the dialog opens")
+	}
+	RenderImage(b, func() {
+		b.AsyncLock()
+		b.Scene.Events.setFocus(nil)
+		b.AsyncUnlock()
+		press()
+		b.AsyncLock()
+		assert.Nil(t, b.Scene.Events.focus, "not the item")
+		tf.SetFocus()
+		b.AsyncUnlock()
+		press()
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		assert.Equal(t, tf.This, b.Scene.Events.focus, "the text field keeps the focus")
+		assert.True(t, tf.StateIs(states.Focused))
+	})
+}
+
 // commandLabel returns the label of the Command modifier of shortcuts on
 // the platform of the tests: Cmd on macOS, as on the web in a Mac, and
 // otherwise Ctrl.

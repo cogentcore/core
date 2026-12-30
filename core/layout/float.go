@@ -98,7 +98,7 @@ func (fs *floats) clear(cl styles.Clears, y float32) float32 {
 }
 
 // fitBelow returns the first y from the given one, down below floats, at
-// which a float of the given width fits.
+// which a float (or another item) of the given width fits.
 func (fs *floats) fitBelow(y, w float32) float32 {
 	// the widths of the floats are rounded up to whole dots, by less
 	// than a dot each: a float fits in a space that is narrower by
@@ -217,6 +217,12 @@ func (ct *Container) LayoutFloats() bool {
 			continue
 		}
 		y = cy
+		if len(fs.rects) > 0 {
+			// an item that does not fit beside the floats is below them, as
+			// in CSS (as the text after a figure of the full width, which
+			// had no width, and was each on one long line)
+			y = fs.fitBelow(y, min(isz.MinWidth, fs.width))
+		}
 		l, r := fs.edges(y)
 		w := isz.Alloc.Total.X
 		if it.Style.Grow.X > 0 || w > r-l {

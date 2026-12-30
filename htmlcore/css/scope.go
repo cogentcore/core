@@ -42,18 +42,19 @@ var slottedFunc = regexp.MustCompile(`([^\s>+~]*)::slotted\(([^()]*(?:\([^()]*\)
 // tree as one of the elements of the composed tree, and the kind of the
 // elements that it selects, or false if it can not be: :host (or :host(X))
 // alone selects the host (as X); :host before other compounds is the host
-// (as X, or any element, which the host is of the elements of its tree);
+// (as X, or any element, which the host is of the elements of its tree),
+// and X is also returned, as the host itself has to be selected by it, not
+// only an element that it is in (as :host(:not([loaded])) slot);
 // ::slotted(X) selects the children X of the slots (as slot > X);
 // :host-context() and ::part() are not supported.
-func ScopedSelector(sel string) (string, ScopeKind, bool) {
+func ScopedSelector(sel string) (scoped, host string, kind ScopeKind, ok bool) {
 	if strings.Contains(sel, ":host-context") || strings.Contains(sel, "::part") {
-		return "", 0, false
+		return "", "", 0, false
 	}
-	kind := ScopeAll
+	kind = ScopeAll
 	if m := hostFunc.FindStringSubmatchIndex(sel); m != nil {
 		// the compound of the host: the argument of :host, and what is
 		// after it before a combinator (as :host(.open):hover)
-		host := ""
 		if m[2] >= 0 {
 			host = strings.TrimSpace(sel[m[2]:m[3]])
 		}
@@ -68,9 +69,12 @@ func ScopedSelector(sel string) (string, ScopeKind, bool) {
 		}
 		rest = rest[end:]
 		if strings.TrimSpace(rest) == "" {
-			return host, ScopeHost, true
+			return host, "", ScopeHost, true
 		}
 		sel = host + rest
+		if host == "*" {
+			host = ""
+		}
 	}
 	if strings.Contains(sel, "::slotted(") {
 		sel = slottedFunc.ReplaceAllStringFunc(sel, func(s string) string {
@@ -84,7 +88,7 @@ func ScopedSelector(sel string) (string, ScopeKind, bool) {
 		kind = ScopeSlotted
 	}
 	if strings.Contains(sel, ":host") || strings.Contains(sel, "::") && !strings.Contains(sel, "::before") && !strings.Contains(sel, "::after") {
-		return "", 0, false
+		return "", "", 0, false
 	}
-	return sel, kind, true
+	return sel, host, kind, true
 }

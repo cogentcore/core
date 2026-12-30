@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"cogentcore.org/core/colors"
+	"cogentcore.org/core/events"
 	"cogentcore.org/core/styles"
 	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/units"
@@ -207,3 +208,46 @@ func TestLayerEvents(t *testing.T) {
 		})
 	}
 }
+
+// TestLayerEventsTabs tests that the tabs around a page with a fixed widget
+// that covers it (as the canvas of kaioreilly.com) get clicks: the Parts of
+// the [Splits] that they are in (with its handles), as big as it, are
+// rendered into the layer after it.
+func TestLayerEventsTabs(t *testing.T) {
+	b := NewBody()
+	b.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(500), units.Dp(400))
+		s.Max = s.Min
+	})
+	sp := NewSplits(b)
+	ts := NewTabs(sp)
+	NewFrame(sp)
+	NewText(first(ts.NewTab("One"))).SetText("one")
+	page := tree.New[testViewport](first(ts.NewTab("Two")))
+	page.Styler(func(s *styles.Style) { s.Grow.Set(1, 1) })
+	fixed := NewFrame(page)
+	fixed.Styler(func(s *styles.Style) {
+		s.Position = styles.PositionScene
+		s.Inset.Zero()
+	})
+	ts.SelectTabIndex(1)
+	RenderImage(b, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		assert.True(t, b.Scene.layer.active)
+		center := func(w Widget) image.Point {
+			bb := w.AsWidget().Geom.TotalBBox
+			return bb.Min.Add(bb.Max).Div(2)
+		}
+		assert.Equal(t, fixed.This, b.Scene.WidgetAt(center(fixed)))
+		_, tab := ts.TabAtIndex(0)
+		b.Scene.RenderWindow().SystemWindow.Events().MouseButton(events.MouseDown, events.Left, center(tab), 0)
+		b.Scene.RenderWindow().SystemWindow.Events().MouseButton(events.MouseUp, events.Left, center(tab), 0)
+	}, Locked(b, func() {
+		_, cur := ts.CurrentTab()
+		assert.Equal(t, 0, cur, "the tab that was clicked")
+	}))
+}
+
+// first returns the first of the two given values.
+func first[A, B any](a A, _ B) A { return a }

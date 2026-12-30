@@ -13,6 +13,7 @@ import (
 	"cogentcore.org/core/paint/pimage"
 	"cogentcore.org/core/paint/render"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/sides"
 	"cogentcore.org/core/system/composer"
 	"golang.org/x/image/draw"
 )
@@ -60,6 +61,10 @@ type sceneLayer struct {
 
 	// mode is the rendering that is being done.
 	mode layerMode
+
+	// first is the widget that starts the layer, as of the last render of
+	// the whole scene, if any (see [WidgetBase.StartsLayer]).
+	first *WidgetBase
 
 	// started is whether the rendering has reached the layer: the painter
 	// of the scene paints into it.
@@ -131,6 +136,7 @@ func (l *sceneLayer) layerStart(sc *Scene, wb *WidgetBase) bool {
 			return true
 		}
 		l.start(sc)
+		l.first = wb
 	}
 	if l.mode == layerFull {
 		wb.setFlag(true, widgetInLayer)
@@ -142,6 +148,34 @@ func (l *sceneLayer) layerStart(sc *Scene, wb *WidgetBase) bool {
 	}
 	return true
 }
+
+// StartsLayer returns whether the widget is the first one painted in the
+// layer of the scene of a window (see [sceneLayer]), without an opacity or
+// rounded corners around it, so that what it draws can be drawn by the GPU
+// between the image of the scene and that of the layer, by a direct render
+// (see [Scene.AddDirectRender]), if it paints nothing itself: as the fixed
+// canvas of a web page under its text. It is up to date while the widget
+// is rendered.
+func (wb *WidgetBase) StartsLayer() bool {
+	sc := wb.Scene
+	if sc == nil || sc.Stage == nil || sc.Stage.Type != WindowStage {
+		return false
+	}
+	if l := &sc.layer; l.first != wb || (!l.active && !l.started) {
+		return false
+	}
+	for w := wb; w != nil; w = w.parentWidget() {
+		if w.Styles.Opacity < 1 || w.Styles.Border.Radius.Dots() != (sides.Floats{}) {
+			return false
+		}
+	}
+	return true
+}
+
+// NeedsDirectRender specifies that the direct renders of the scene (see
+// [Scene.AddDirectRender]) need to be drawn again, without rendering any
+// widget.
+func (sc *Scene) NeedsDirectRender() { sc.setFlag(true, sceneNeedsRender) }
 
 // start switches the painter of the scene to the layer, which is cleared,
 // within the contexts (clipping and transforms) of the widgets that the
@@ -189,6 +223,11 @@ func (l *sceneLayer) resize(sc *Scene) {
 // first fixed widget on are rendered into the layer.
 func (sc *Scene) renderWhole() {
 	l := &sc.layer
+	l.first = nil
+	if st := sc.Painter.State; st != nil {
+		st.StartBackgrounds()
+		defer st.ReleaseBackgrounds()
+	}
 	if !layersEnabled || sc.Painter.State == nil || sc.SceneGeom.Size == (image.Point{}) {
 		l.active = false
 		sc.RenderWidget()
@@ -202,7 +241,9 @@ func (sc *Scene) renderWhole() {
 	}
 	l.mode = layerFull
 	l.needsRender = false
+	l.state.StartBackgrounds()
 	sc.RenderWidget()
+	l.state.ReleaseBackgrounds()
 	l.active = l.started
 	l.finish(sc)
 }
@@ -261,8 +302,16 @@ func (sc *Scene) layerSource() composer.Source {
 func (sc *Scene) addRenderSources(cp composer.Composer, op draw.Op, direct bool) {
 	cp.Add(sc.RenderSource(op), sc)
 	if direct {
+		var first Widget // (painted after all of those under the layer)
 		for _, dr := range sc.directRenders {
+			if sc.layer.first != nil && dr.AsWidget() == sc.layer.first {
+				first = dr
+				continue
+			}
 			cp.Add(dr.RenderSource(draw.Over), dr)
+		}
+		if first != nil {
+			cp.Add(first.RenderSource(draw.Over), first)
 		}
 	}
 	if ls := sc.layerSource(); ls != nil {

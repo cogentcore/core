@@ -389,6 +389,9 @@ func (n *NodeBase) DeleteChildren() {
 		}
 		kid.Destroy()
 	}
+	if len(n.Children) == 0 {
+		clear(kids) // which are otherwise kept in memory by the capacity
+	}
 }
 
 // Delete deletes this node from its parent's children list

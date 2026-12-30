@@ -112,10 +112,10 @@ func (c *Context) addRuleList(root *html.Node, rules []*douceur.Rule, origin css
 		}
 		for _, sel := range selectors {
 			sel = strings.TrimSpace(sel)
-			kind := css.ScopeAll
+			kind, host := css.ScopeAll, ""
 			if c.curScope != nil {
 				var ok bool
-				if sel, kind, ok = css.ScopedSelector(sel); !ok {
+				if sel, host, kind, ok = css.ScopedSelector(sel); !ok {
 					continue
 				}
 			} else if strings.Contains(sel, ":host") || strings.Contains(sel, "::slotted") {
@@ -123,7 +123,12 @@ func (c *Context) addRuleList(root *html.Node, rules []*douceur.Rule, origin css
 			} else if origin == css.OriginUserAgent {
 				kind = css.ScopeAny // (the styles of the user agent apply to all)
 			}
-			c.curScopeKind = kind
+			c.curScopeKind, c.curScopeHost = kind, nil
+			if host != "" {
+				if c.curScopeHost = css.CompileSelector(host); c.curScopeHost == nil {
+					continue
+				}
+			}
 			if strings.Contains(sel, ":hover") {
 				c.addHoverTrigger(sel)
 			}
@@ -144,13 +149,13 @@ func (c *Context) addRuleList(root *html.Node, rules []*douceur.Rule, origin css
 					}
 				} else {
 					for _, n := range c.selectNodes(root, sel) {
-						if c.inScope(n, c.curScope, kind) {
+						if c.inScope(n, c.curScope, kind, c.curScopeHost) {
 							c.addDecls(n, rule.Declarations, origin, spec)
 						}
 					}
 				}
 			}
-			c.curScopeKind = css.ScopeAll
+			c.curScopeKind, c.curScopeHost = css.ScopeAll, nil
 			c.curRule = 0
 		}
 	}
@@ -676,7 +681,7 @@ func (c *Context) addStyleSheets(root *html.Node) {
 				return
 			case "link":
 				c.recordSheet(n)
-				if strings.EqualFold(GetAttr(n, "rel"), "stylesheet") && c.mediaMatches(GetAttr(n, "media")) {
+				if c.styleLinkApplies(n) {
 					defer c.enterScope(n)()
 					c.addLinkedStyle(GetAttr(n, "href"))
 				}
@@ -690,6 +695,15 @@ func (c *Context) addStyleSheets(root *html.Node) {
 		}
 	}
 	walk(root)
+}
+
+// styleLinkApplies returns whether the given link element is to a style
+// sheet that applies: one of media that matches, and not disabled (as
+// scripts disable the style sheets of the themes that are not chosen, as
+// that of the dark theme of the specifications of the W3C).
+func (c *Context) styleLinkApplies(n *html.Node) bool {
+	return strings.EqualFold(strings.TrimSpace(GetAttr(n, "rel")), "stylesheet") && !HasAttr(n, "disabled") &&
+		c.mediaMatches(GetAttr(n, "media"))
 }
 
 // addLinkedStyle adds the style sheet at the given URL.

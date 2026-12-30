@@ -498,6 +498,7 @@ func (sc *Scene) doUpdate() bool {
 		return false
 	}
 
+	sc.Events.releaseDeleted()
 	sc.deferredAgain = 0               // (rendered)
 	if sc.showIter == sceneShowIters { // end of first pass
 		sc.showIter++ // just go 1 past the iters cutoff
@@ -991,6 +992,34 @@ func (wb *WidgetBase) seeThroughRoot() *WidgetBase {
 	return nil
 }
 
+// SolidBackground returns the opaque color that is under all of what the
+// widget paints (as its [styles.Style.ActualBackground]), or nil if it is
+// not on a single one: as for a widget without a background that is over
+// other widgets, one with rounded corners or an opacity, and one in the
+// layer of its scene. This is for a widget whose content is drawn by the
+// GPU, in place of the region of it in the image of the scene.
+func (wb *WidgetBase) SolidBackground() image.Image {
+	u, ok := wb.Styles.ActualBackground.(*image.Uniform)
+	if !ok || wb.hasFlag(widgetInLayer) || wb.Styles.StateLayer > 0 {
+		return nil
+	}
+	if _, _, _, a := u.RGBA(); a != 0xffff {
+		return nil
+	}
+	for w := wb; w != nil; w = w.parentWidget() {
+		if w.Styles.Opacity < 1 {
+			return nil
+		}
+	}
+	if wb.Styles.Border.Radius.Dots() != (sides.Floats{}) || wb.inRoundedCorners() {
+		return nil
+	}
+	if !paintsOpaqueBackground(wb) && wb.inTransparentOverlap() {
+		return nil
+	}
+	return u
+}
+
 // paintsOpaqueBackground returns whether the widget paints an opaque
 // background over all of its box.
 func paintsOpaqueBackground(wb *WidgetBase) bool {
@@ -1001,6 +1030,9 @@ func paintsOpaqueBackground(wb *WidgetBase) bool {
 	if u, ok := bg.(*image.Uniform); ok {
 		_, _, _, a := u.RGBA()
 		return a == 0xffff
+	}
+	if tb, ok := bg.(styles.TranslucentBackground); ok && tb.IsTranslucent() {
+		return false
 	}
 	return true // (as an image, or a gradient)
 }
@@ -1023,10 +1055,16 @@ func (wb *WidgetBase) inRoundedCorners() bool {
 }
 
 // translucentOverlapBackground returns the background of the widget with
-// its opacity, if it is a translucent color and the widget is painted over
+// its opacity, if it is translucent and the widget is painted over
 // the widgets that it overlaps (see [WidgetBase.inTransparentOverlap]), or
 // nil otherwise.
 func (wb *WidgetBase) translucentOverlapBackground() image.Image {
+	if tb, ok := wb.Styles.Background.(styles.TranslucentBackground); ok {
+		if tb.IsTranslucent() && wb.Styles.StateLayer <= 0 && wb.Styles.Opacity >= 1 && wb.inTransparentOverlap() {
+			return tb
+		}
+		return nil
+	}
 	u, ok := wb.Styles.Background.(*image.Uniform)
 	if !ok || colors.IsNil(u.C) || wb.Styles.StateLayer > 0 {
 		return nil
@@ -1045,17 +1083,24 @@ func (wb *WidgetBase) translucentOverlapBackground() image.Image {
 }
 
 // inTransparentOverlap returns whether the widget is out of flow (see
-// [WidgetBase.outOfFlow]) or overlaps the widget before it (see
-// [WidgetBase.overlapsPrevious]), or is in one that is, with no
-// backgrounds from it to the widget, so that it is painted over the
-// widgets that it overlaps.
+// [WidgetBase.outOfFlow]), has a positive z-index, or overlaps the widget
+// before it (see [WidgetBase.overlapsPrevious]) or an out of flow one under
+// it (see [layout.State.Under]) or those beside its parent (see
+// [WidgetBase.overflowsParent]), or is in one that does, with no backgrounds
+// from it to the widget, so that it is painted over the widgets that it
+// overlaps: with a z-index, these are out of flow ones (as the fixed canvas
+// of kaioreilly.com, under the text of the page).
 func (wb *WidgetBase) inTransparentOverlap() bool {
 	for w := wb; w != nil; w = w.parentWidget() {
-		if w.outOfFlow() || w.overlapsPrevious() {
+		if w.outOfFlow() || w.Styles.ZIndex > 0 || w.overlapsPrevious() || w.overflowsParent() {
 			return true
 		}
 		if w != wb && w.Styles.Background != nil {
-			return false
+			// (what is under the gradient of an overlay, as of a caption over
+			// a photo, is also seen through the widgets in it)
+			if tb, ok := w.Styles.Background.(styles.TranslucentBackground); !ok || !tb.IsTranslucent() {
+				return false
+			}
 		}
 	}
 	return false
@@ -1076,10 +1121,24 @@ func (wb *WidgetBase) inTransparentOutOfFlow() bool {
 	return false
 }
 
+// overflowsParent returns whether the widget is wider than its parent, which
+// does not clip it, so that it can be over the widgets beside that (as an
+// article of Wikipedia with a wide line, which painted the background of the
+// page over the panel at its right).
+func (wb *WidgetBase) overflowsParent() bool {
+	p := wb.parentWidget()
+	if p == nil || !p.noClip() {
+		return false
+	}
+	right := wb.Geom.Pos.Total.X + wb.Geom.Size.Actual.Total.X
+	return right > p.Geom.Pos.Total.X+p.Geom.Size.Actual.Total.X+1
+}
+
 // overlapsPrevious returns whether the widget can overlap the widget
 // before it in its parent, by a negative top or left margin of its own, or
 // a negative bottom or right margin of that one, as in CSS, or as a cell of
-// a table with cells that overlap (see [Frame.TableSpans]).
+// a table with cells that overlap (see [Frame.TableSpans]), or over an out
+// of flow widget of a negative z-index.
 func (wb *WidgetBase) overlapsPrevious() bool {
 	m := &wb.Styles.Margin
 	if m.Top.Dots < 0 || m.Left.Dots < 0 {
@@ -1089,7 +1148,7 @@ func (wb *WidgetBase) overlapsPrevious() bool {
 	if p == nil {
 		return false
 	}
-	if fr := AsFrame(p.This); fr != nil && fr.layout.Overlaps {
+	if fr := AsFrame(p.This); fr != nil && (fr.layout.Overlaps || fr.layout.Under) {
 		return true
 	}
 	i := wb.IndexInParent()

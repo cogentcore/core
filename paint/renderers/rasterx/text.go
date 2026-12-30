@@ -229,7 +229,7 @@ func (rs *Renderer) cachedGlyphOutline(ctx *render.Context, run *shapedgt.Run, g
 	if !UseGlyphCache || !identity || stroke != nil {
 		return false
 	}
-	mask, pi := theGlyphCache.cached(run.Face, g, pos)
+	mask, pi := theGlyphCache.cached(run.Face, g, run.Size, pos)
 	if mask == nil {
 		return false
 	}
@@ -256,7 +256,7 @@ func (rs *Renderer) GlyphOutline(ctx *render.Context, run *shapedgt.Run, g *shap
 	}
 
 	if UseGlyphCache && identity && stroke == nil {
-		mask, pi := theGlyphCache.Glyph(run.Face, g, outline, scale, pos)
+		mask, pi := theGlyphCache.Glyph(run.Face, g, run.Size, outline, scale, pos)
 		if mask != nil {
 			rs.GlyphMask(ctx, run, g, fill, stroke, bb, pi, mask)
 			return

@@ -297,40 +297,55 @@ func (fn *Node) pasteOntoFile(srcpath string, dropFinal func(inPlace []string)) 
 	if fn.cleanPath(srcpath) == tpath { // dropped onto itself
 		return
 	}
-	fname := fn.baseOf(srcpath)
-	tdir := AsNode(fn.Parent)
-	npath := fn.joinPath(string(tdir.Filepath), fname) // the source if in this directory
 	srcpath = fn.cleanPath(srcpath)
-	diff := !fn.isFS() // (files of the os)
-	copyTo := func(dst string) {
+	npath := fn.joinPath(string(AsNode(fn.Parent).Filepath), fn.baseOf(srcpath))
+	overwriteDialog(fn, tpath, npath, srcpath, fn.pathExists(npath), !fn.isFS(), func(dst string) {
 		err := fn.copyPath(dst, srcpath)
 		fn.FileRoot().UpdatePath(dst)
 		fn.pasteDone(err, nil, dropFinal)
-	}
+	})
+}
+
+// OverwriteFileDialog asks what to do with the source file that was dropped
+// or pasted onto the target file: overwrite the target, put it into the
+// directory of the target under its own name (overwriting any existing file),
+// or compare the files. It calls copyTo with the path to copy or move the
+// source file to, if one of the first two is chosen.
+func OverwriteFileDialog(ctx core.Widget, target, source string, copyTo func(dst string)) {
+	npath := filepath.Join(filepath.Dir(target), filepath.Base(source))
+	overwriteDialog(ctx, target, npath, source, fsx.Exists(npath), true, copyTo)
+}
+
+// overwriteDialog is the implementation of [OverwriteFileDialog], where npath
+// is the path of the source file in the directory of the target, which is the
+// source itself if it is there, exists is whether there is a file at npath,
+// and diff is whether the files can be compared (those of the os).
+func overwriteDialog(ctx core.Widget, tpath, npath, srcpath string, exists, diff bool, copyTo func(dst string)) {
+	tname, fname := filepath.Base(tpath), filepath.Base(srcpath)
 	d := core.NewBody("Overwrite?")
 	text := core.NewText(d).SetType(core.TextSupporting)
 	d.AddBottomBar(func(bar *core.Frame) {
 		d.AddCancel(bar)
 		switch {
-		case fname == fn.Name:
-			text.SetText(fmt.Sprintf("Overwrite target file: %s with source file of same name?, or diff (compare) two files?", fn.Name))
+		case npath == tpath:
+			text.SetText(fmt.Sprintf("Overwrite target file: %s with source file of same name?, or diff (compare) two files?", tname))
 			if diff {
 				d.AddOK(bar).SetText("Diff (compare)").OnClick(func(e events.Event) {
-					textcore.DiffFiles(fn, tpath, srcpath)
+					textcore.DiffFiles(ctx, tpath, srcpath)
 				})
 			}
 			d.AddOK(bar).SetText("Overwrite").OnClick(func(e events.Event) {
 				copyTo(tpath)
 			})
-		case npath == srcpath || !fn.pathExists(npath):
+		case npath == srcpath || !exists:
 			if npath == srcpath { // in this directory: can only replace the target
-				text.SetText(fmt.Sprintf("Overwrite target file: %s with source file: %s, or diff (compare) the two files?", fn.Name, fname))
+				text.SetText(fmt.Sprintf("Overwrite target file: %s with source file: %s, or diff (compare) the two files?", tname, fname))
 			} else {
-				text.SetText(fmt.Sprintf("Overwrite target file: %s with source file: %s, or copy to: %s in current folder (which doesn't yet exist), or diff (compare) the two files?", fn.Name, fname, fname))
+				text.SetText(fmt.Sprintf("Overwrite target file: %s with source file: %s, or copy to: %s in current folder (which doesn't yet exist), or diff (compare) the two files?", tname, fname, fname))
 			}
 			if diff {
 				d.AddOK(bar).SetText("Diff (compare)").OnClick(func(e events.Event) {
-					textcore.DiffFiles(fn, tpath, srcpath)
+					textcore.DiffFiles(ctx, tpath, srcpath)
 				})
 			}
 			d.AddOK(bar).SetText("Overwrite target").OnClick(func(e events.Event) {
@@ -342,13 +357,13 @@ func (fn *Node) pasteOntoFile(srcpath string, dropFinal func(inPlace []string)) 
 				})
 			}
 		default:
-			text.SetText(fmt.Sprintf("Overwrite target file: %s with source file: %s, or overwrite existing file with same name as source file (%s), or diff (compare) files?", fn.Name, fname, fname))
+			text.SetText(fmt.Sprintf("Overwrite target file: %s with source file: %s, or overwrite existing file with same name as source file (%s), or diff (compare) files?", tname, fname, fname))
 			if diff {
 				d.AddOK(bar).SetText("Diff to target").OnClick(func(e events.Event) {
-					textcore.DiffFiles(fn, tpath, srcpath)
+					textcore.DiffFiles(ctx, tpath, srcpath)
 				})
 				d.AddOK(bar).SetText("Diff to existing").OnClick(func(e events.Event) {
-					textcore.DiffFiles(fn, npath, srcpath)
+					textcore.DiffFiles(ctx, npath, srcpath)
 				})
 			}
 			d.AddOK(bar).SetText("Overwrite target").OnClick(func(e events.Event) {
@@ -359,7 +374,7 @@ func (fn *Node) pasteOntoFile(srcpath string, dropFinal func(inPlace []string)) 
 			})
 		}
 	})
-	d.RunDialog(fn)
+	d.RunDialog(ctx)
 }
 
 // DropDeleteSource is called after target accepts the drop -- we just remove

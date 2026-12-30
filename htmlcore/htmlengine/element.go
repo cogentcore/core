@@ -144,6 +144,8 @@ func handleElement(ctx *Context) {
 		newWidget = handleVideo(ctx)
 	case "audio": // (with controls, as it is not displayed without them)
 		newWidget = handleAudio(ctx)
+	case "canvas":
+		newWidget = handleCanvas(ctx)
 	case "table":
 		newWidget = handleTable(ctx)
 	case "th", "td":

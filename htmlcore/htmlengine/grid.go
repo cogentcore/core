@@ -702,6 +702,25 @@ type gridPlaced struct {
 	area gridArea
 }
 
+// trimOverlaps ends the areas of the given placed children of a grid, in
+// order of their rows and columns, before another in the same rows that is
+// over the end of theirs and narrower than what is left of them, as core
+// grids do not overlap their cells (as the
+// title of a section of theguardian.com, over all of its columns, with a
+// button in the last of them, after which the stories of the section
+// were otherwise beside the title instead of below it).
+func trimOverlaps(items []gridPlaced) {
+	for i := range items {
+		a := &items[i].area
+		for _, it := range items[i+1:] {
+			b := it.area
+			if b.row == a.row && b.rows == a.rows && b.col > a.col && b.col < a.col+a.cols && b.col+b.cols >= a.col+a.cols && b.cols < b.col-a.col {
+				a.cols = b.col - a.col
+			}
+		}
+	}
+}
+
 // arrangeGrid places the children of the given grid container widget for
 // its node by its grid template (see the comment at the top of grid.go).
 func (c *Context) arrangeGrid(n *html.Node, w core.Widget) {
@@ -894,6 +913,7 @@ func (c *Context) arrangeGrid(n *html.Node, w core.Widget) {
 		}
 		return a.area.col - b.area.col
 	})
+	trimOverlaps(items)
 	// The cells in row-major order, as the core grid places them: the
 	// items at the start of their areas, and empty widgets in the cells
 	// that are not in any area, up to the last item.

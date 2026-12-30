@@ -174,6 +174,9 @@ func (ct *Container) growItem(gr *growth, it *Item, ma math32.Dims) {
 			gsum += ct.Cell(math32.X, c, ci).Grow.X
 		}
 	}
+	if ma == math32.Y && ct.Style.PackRows {
+		gsum = 0 // (the extra height is around the rows)
+	}
 	alloc := size
 	isz.slot.SetDim(ma, 0)
 	if gsum > 0 && extra > 0 {
@@ -245,6 +248,13 @@ func (ct *Container) AllocActual() {
 	var iw itemWidths
 	iw.within, iw.block = ct.withinWidth()
 	iw.columns, _ = ct.shrinkWidths()
+	sz := &ct.Geom.Size
+	if fw := ct.frWidths(sz.Alloc.Content.X - sz.InnerSpace.X); fw != nil {
+		// as fr tracks also when the preferred widths of the items do not
+		// fit (as the columns of 3fr and 1fr of the sections of bbc.com,
+		// whose wide photos made them equal, and the page longer)
+		iw.columns = fw
+	}
 	for i := range ct.Items {
 		it := &ct.Items[i]
 		isz := &it.Geom.Size
@@ -297,6 +307,9 @@ func (ct *Container) spanAlloc(it *Item, d math32.Dims, span int, extra float32)
 	gsum := float32(0)
 	for i := range math32.PointDim(ct.Shape, d) {
 		gsum += ct.Cell(d, i, other).Grow.Dim(d)
+	}
+	if d == math32.Y && ct.Style.PackRows {
+		gsum = 0
 	}
 	sum := ct.Gap.Dim(d) * float32(span-1)
 	for i := range span {
@@ -410,7 +423,18 @@ func (ct *Container) ShrinkColumnHeights() {
 // SetGrowExtra sets the GrowExtra of the container, for growing its items
 // within its own space, before [Container.GrowItems].
 func (ct *Container) SetGrowExtra() {
-	ct.GrowExtra = ct.childSpace().Sub(ct.Geom.Size.Internal)
+	ct.GrowExtra = ct.childSpace().Sub(ct.FlowSize())
+}
+
+// FlowSize returns the Internal size of the content of the container
+// without the part of it that is only there to contain its absolute
+// widgets ([State.AbsoluteExtra]): the items grow into the rest of its
+// allocation, as absolute elements take no space in CSS. (An item with a
+// minimum width of 0 was narrower than the page by the width of an
+// absolute element that was wider than it, such as a list of links to
+// skip to the parts of the page.)
+func (ct *Container) FlowSize() math32.Vector2 {
+	return ct.Geom.Size.Internal.Sub(ct.AbsoluteExtra)
 }
 
 // childSpace returns the content size that the container allocates to its

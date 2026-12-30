@@ -139,13 +139,13 @@ func (r *resolver) blockState() {
 	bs.display = st.display
 	bs.alignItems = st.alignItems
 	bs.borderCollapse = st.borderCollapse
-	bs.legacyCenter = st.legacyCenter
-	if st.legacyCenter {
-		s.Align.Items = styles.Center
-		s.Align.Content = styles.Center
+	bs.legacyAlign = st.legacyAlign
+	if st.legacyAlign != styles.Auto {
+		s.Align.Items = st.legacyAlign
+		s.Align.Content = st.legacyAlign
 	}
-	if pbs != nil && pbs.legacyCenter && (st.display == "table" || st.display == "inline-table") {
-		s.Text.Align = text.Start // tables do not inherit the legacy center
+	if pbs != nil && pbs.legacyAlign != styles.Auto && (st.display == "table" || st.display == "inline-table") {
+		s.Text.Align = text.Start // tables do not inherit the legacy alignment
 	}
 	if st.hasBg {
 		s.Background = st.background
@@ -191,6 +191,9 @@ func (r *resolver) layoutDisplay() {
 		s.Display = styles.Flex
 	case "grid", "inline-grid":
 		s.Display = styles.Grid
+		if node != nil && s.PackRows && strings.Contains(r.c.gridRowsDecl(node), "fr") {
+			s.PackRows = false // (its fr rows take the extra height)
+		}
 		if node != nil && s.Columns <= 1 && strings.Contains(r.c.declaration(node, "grid-auto-flow"), "column") &&
 			r.c.declaration(node, "grid-template-rows") == "" {
 			// the items are in a row of columns (one row without row
@@ -695,7 +698,19 @@ func (r *resolver) flexBasisGrowth() {
 		return
 	}
 	switch st.flexBasis {
-	case "", "auto", "content":
+	case "", "auto":
+		// the width is the basis, which the item grows from (as the search
+		// field of craigslist.org, of width: 1em and flex-grow: 1, which was
+		// 1em wide); one of a percentage grows up to it already
+		if st.width != nil && st.width.Unit != units.UnitPw && st.hasGrow && st.flexGrow > 0 {
+			s.Grow.X = st.flexGrow
+			s.Max.X = units.Value{}
+			if st.maxWidth != nil {
+				s.Max.X = *st.maxWidth
+			}
+		}
+		return
+	case "content":
 		return
 	}
 	if st.width == nil {
@@ -903,6 +918,9 @@ func (r *resolver) sizes() {
 		intrinsic := s.Min.X
 		s.Min.X, s.Max.X = *st.width, *st.width
 		s.Grow.X = 0
+		if r.widerThanParent() {
+			s.Min.X, s.Max.X, s.Grow.X = units.Value{}, units.Value{}, 1
+		}
 		_, isImage := wb.This.(*core.Image)
 		isImage = isImage || r.isIframe() // (replaced elements)
 		if st.width.Unit == units.UnitPw && st.width.Value == 0 {
@@ -960,7 +978,10 @@ func (r *resolver) sizes() {
 	// and the viewport is definite. Content that overflows a height is
 	// shown in CSS, but it is clipped in core, so the height is only a
 	// minimum unless the overflow is clipped anyway.
-	parentDefinite := pbs == nil || pbs.definiteHeight
+	// (that of the containing block of a box out of flow is known in the
+	// layout, whether or not its height is auto, as in CSS)
+	outOfFlow := s.Position == styles.PositionContainer || s.Position == styles.PositionScene
+	parentDefinite := pbs == nil || pbs.definiteHeight || outOfFlow
 	if pbs != nil && pbs.display == anonymousInline {
 		// An element in a run of inline content (as an image), in the
 		// anonymous frame of the run, whose height is that of its line:
@@ -995,7 +1016,7 @@ func (r *resolver) sizes() {
 		switch {
 		case !parentDefinite:
 			*h = nil // auto
-		case pbs == nil:
+		case pbs == nil && !outOfFlow:
 			// a percentage of the viewport (the containing block of the
 			// top element), not of the scene, which is as high as the page
 			c.viewportHeightUsed.Store(true)
@@ -1047,9 +1068,10 @@ func (r *resolver) sizes() {
 	// Overflow only scrolls (or clips) a box whose height is limited,
 	// and that of the body is that of the viewport, which scrolls anyway.
 	// A box that is out of flow with its top and bottom set is as high as
-	// they make it (in its containing block), so it can scroll too.
+	// they make it (in its containing block), so it can scroll too, unless
+	// its height is that of its content (as of a modal dialog).
 	insetHeight := (s.Position == styles.PositionContainer || s.Position == styles.PositionScene) &&
-		!s.Inset.Top.IsAuto() && !s.Inset.Bottom.IsAuto()
+		!s.Inset.Top.IsAuto() && !s.Inset.Bottom.IsAuto() && !st.heightFit
 	// (an aspect ratio makes the height follow the width, which is
 	// definite, and the top and bottom of a box out of flow make its height
 	// that of its containing block between them, as in CSS: a video player
@@ -1063,13 +1085,22 @@ func (r *resolver) sizes() {
 	flexHeight := r.flexDefiniteHeight()
 	bs.definiteHeight = st.height != nil || s.AspectRatio > 0 || insetHeight || flexHeight
 	// (a max-height of a length, or inherited, not a percentage, which is
-	// of no height in an element whose height is not definite)
-	bs.maxHeight = (st.maxHeight != nil && st.maxHeight.Unit != units.UnitPh) ||
+	// of no height in an element whose height is not definite, except of one
+	// out of flow, whose containing block has one)
+	bs.maxHeight = (st.maxHeight != nil && (st.maxHeight.Unit != units.UnitPh || outOfFlow)) ||
 		(st.height == nil && s.Max.Y.Value > 0 && s.Max.Y.Unit != units.UnitPh)
-	if st.height == nil && st.maxHeight == nil && s.Overflow.Y != styles.OverflowVisible && r.flexMaxColumn() && r.ps.Max.Y.Value > 0 && r.ps.Max.Y.Unit != units.UnitPh {
+	if st.height == nil && st.maxHeight == nil && s.Overflow.Y != styles.OverflowVisible && r.flexMaxColumn() {
 		// it is as high as its content up to the max-height of its column,
 		// and it shrinks in it to fit the others (see flexMaxColumn)
-		s.Max.Y = r.ps.Max.Y
+		switch mx := r.ps.Max.Y; {
+		case mx.Custom != nil || mx.Unit == units.UnitPh:
+			// (one with a percentage is of the parent of the column, not of
+			// the column, as for the results of the search dialog of MDN, so
+			// it is only as high as its content, and shrinks)
+			s.Max.Y = units.Dp(1e5)
+		case mx.Value > 0:
+			s.Max.Y = mx
+		}
 	}
 	if tag := wb.Property("tag"); tag == "body" || tag == "html" ||
 		(st.height == nil && st.maxHeight == nil && !insetHeight && !flexHeight && !r.flexMaxColumn() && s.Overflow.Y != styles.OverflowVisible) {
@@ -1083,6 +1114,15 @@ func (r *resolver) sizes() {
 		// (with auto margins: see margins)
 		r.insetCenter[0] = s.InsetSet().Left && s.InsetSet().Right && st.marginAuto[1] && st.marginAuto[3] && st.width != nil
 		r.insetCenter[1] = s.InsetSet().Top && s.InsetSet().Bottom && st.marginAuto[0] && st.marginAuto[2] && (st.height != nil || st.heightFit)
+		// otherwise, one with a size is of that size, at the left or top
+		// inset, and the opposite one does not apply (as the canvas of
+		// kaioreilly.com, of an inset of 0 and the size of the window)
+		if st.width != nil && !r.insetCenter[0] && !s.Inset.Left.IsAuto() {
+			s.Inset.Right = units.Auto()
+		}
+		if (st.height != nil || st.heightFit) && !r.insetCenter[1] && !s.Inset.Top.IsAuto() {
+			s.Inset.Bottom = units.Auto()
+		}
 	}
 	if st.height != nil {
 		mn, mx := *st.height, *st.height
@@ -1114,14 +1154,14 @@ func (r *resolver) sizes() {
 		}
 	}
 	defer func() { // min-width wins over width and max-width, as in CSS
-		if st.minWidth != nil && st.minWidth.Unit != units.UnitPw && s.Max.X.Value > 0 && s.Max.X.Unit != units.UnitPw &&
+		if st.minWidth != nil && st.minWidth.Unit != units.UnitPw && s.Max.X.Custom == nil && s.Max.X.Value > 0 && s.Max.X.Unit != units.UnitPw &&
 			r.dots(st.minWidth) > r.dots(&s.Max.X) {
 			s.Max.X = *st.minWidth
 		}
 	}()
 	if st.minHeight != nil {
 		keepHeight := st.height != nil && st.height.Unit != units.UnitPh && r.dots(st.height) >= r.dots(st.minHeight)
-		if !keepHeight {
+		if !keepHeight && !r.minHeightWithin(st.minHeight) {
 			s.Min.Y = *st.minHeight
 		}
 	}
@@ -1129,6 +1169,7 @@ func (r *resolver) sizes() {
 	_, isSVG := wb.This.(*core.SVG)
 	switch {
 	case isImage && r.percentImageWidth():
+	case r.calcWidth():
 	case st.maxWidth == nil:
 	case (isImage || isSVG) && st.width != nil && st.maxWidth.Unit == units.UnitPw:
 		// an image is the smaller of its width and its percentage
@@ -1163,6 +1204,93 @@ func (r *resolver) sizes() {
 		// as wide as its width (its Min), or its cells (see layoutDisplay)
 		s.Max.X = units.Content()
 	}
+}
+
+// minHeightWithin returns whether the given min-height of the element does
+// not raise its height, as far as is known before the layout, so that its
+// Min is that of its height, or none if that is auto: a min-height of 1px
+// (as that of the thumbnails of videos, of height: 100%, which were 1px
+// high), or that of an image that is itself higher, or whose height is a
+// percentage, as the Min of an image is its height, not only the least
+// that it can be.
+func (r *resolver) minHeightWithin(minHeight *units.Value) bool {
+	if minHeight.Unit == units.UnitPh || minHeight.Custom != nil {
+		return false
+	}
+	mn := r.dots(minHeight)
+	if mn <= r.uc.Dots(units.UnitDp) {
+		return true
+	}
+	im, ok := r.wb.This.(*core.Image)
+	if !ok {
+		return false
+	}
+	if r.st.height != nil {
+		return r.st.height.Unit == units.UnitPh
+	}
+	return im.Image != nil && float32(im.Image.Bounds().Dy()) >= mn
+}
+
+// widerThanParent returns whether the element is a block in the flow of a
+// block, of a width that is a calc() wider than its parent, as calc(100% +
+// 16px). As its Min, that would make a parent that is as wide as its content
+// wider each time (as the current item of the contents of Wikipedia, which
+// was as wide as the page), so it fills its parent instead, with a negative
+// right margin of the rest.
+func (r *resolver) widerThanParent() bool {
+	st, s := r.st, r.s
+	if st.width == nil || st.width.Custom == nil || !r.bs.block || st.minWidth != nil || st.maxWidth != nil ||
+		r.pbs == nil || !r.pbs.block || s.Float != styles.FloatNone ||
+		s.Position == styles.PositionContainer || s.Position == styles.PositionScene {
+		return false
+	}
+	switch r.parentDisplay {
+	case "flex", "inline-flex", "grid", "inline-grid":
+		return false
+	}
+	const wide = 100000 // (the same for any parent that is wide enough)
+	uc, w := s.UnitContext, *st.width
+	uc.Paw = wide
+	return w.ToDots(&uc) > wide
+}
+
+// calcWidth sets the Min and Max widths of an element with a width and
+// limits of it (min-width and max-width), any of which is a calc() of a
+// percentage and a length: the width within its limits, which is only known
+// in the layout, from the width of the parent (as the table of contents of
+// the specifications of the W3C, of width: 23.5em and max-width: calc(100% -
+// 2em - 26px), which was as wide as its max-width, over the text beside it).
+// It returns false for other widths, whose limits are applied when the
+// element is styled.
+func (r *resolver) calcWidth() bool {
+	st, s := r.st, r.s
+	isCalc := func(v *units.Value) bool { return v != nil && v.Custom != nil }
+	if st.width == nil || st.display == "table-cell" || (st.minWidth == nil && st.maxWidth == nil) ||
+		!(isCalc(st.width) || isCalc(st.minWidth) || isCalc(st.maxWidth)) {
+		return false
+	}
+	width, minWidth, maxWidth := *st.width, st.minWidth, st.maxWidth
+	w := units.Custom(func(uc *units.Context) float32 {
+		// (a copy, as ToDots sets the dots of the value)
+		dots := func(v units.Value) float32 { return v.ToDots(uc) }
+		w := dots(width)
+		if maxWidth != nil {
+			// (the width of the parent is not known at first)
+			if mx := dots(*maxWidth); mx > 0 {
+				w = min(w, mx)
+			}
+		}
+		if minWidth != nil {
+			w = max(w, dots(*minWidth))
+		}
+		return w
+	})
+	s.Max.X = w
+	outOfFlow := s.Position == styles.PositionContainer || s.Position == styles.PositionScene
+	if outOfFlow || width.Custom != nil || width.Unit != units.UnitPw { // (a percentage grows to its Max in the flow: see above)
+		s.Min.X = w
+	}
+	return true
 }
 
 // percentImageWidth sets the width of an image whose width is a percentage,
@@ -1310,6 +1438,13 @@ func (r *resolver) margins() {
 	}
 	if st.margin[3] != nil {
 		s.Margin.Left = *st.margin[3]
+	}
+	if r.widerThanParent() {
+		width := *st.width
+		s.Margin.Right = units.Custom(func(uc *units.Context) float32 {
+			w := width // (a copy, as ToDots sets the dots of the value)
+			return uc.Paw - w.ToDots(uc)
+		})
 	}
 	if tag := wb.Property("tag"); tag == "body" && st.width == nil {
 		// it fills the width of its parent (the viewport, as in a browser,

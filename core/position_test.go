@@ -7,6 +7,7 @@ package core
 import (
 	"image"
 	"image/color"
+	"strings"
 	"testing"
 
 	"cogentcore.org/core/colors"
@@ -595,4 +596,90 @@ func TestPositionFixedContainer(t *testing.T) {
 		assert.InDelta(t, vp.Geom.Size.Actual.Total.Y, fixed.Geom.Size.Actual.Total.Y, 1, "as high as the viewport")
 		assert.Greater(t, fixed.Geom.Pos.Total.Y, float32(100), "below the spacer")
 	})
+}
+
+// TestViewportWidthFixedContainer tests that the width of the viewport of a
+// widget in a [FixedContainer] is that of its viewport without its
+// scrollbar, not that of the scene, so that it does not scroll sideways.
+func TestViewportWidthFixedContainer(t *testing.T) {
+	b := NewBody()
+	vp := tree.New[testViewport](b)
+	vp.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(300), units.Dp(200))
+		s.Max = s.Min
+		s.Overflow.Set(styles.OverflowAuto)
+	})
+	wide := NewFrame(vp)
+	wide.Styler(func(s *styles.Style) { s.Min.Set(units.Vw(100), units.Dp(500)) })
+	RenderImage(b, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		assert.True(t, vp.HasScroll[math32.Y])
+		assert.False(t, vp.HasScroll[math32.X])
+		assert.InDelta(t, vp.Geom.Size.Alloc.Content.X, wide.Geom.Size.Actual.Total.X, 1.5)
+	})
+}
+
+// TestViewportWidthNested tests that a widget as wide as its viewport, in
+// others, is without a scrollbar that is only added in the layout.
+func TestViewportWidthNested(t *testing.T) {
+	b := NewBody()
+	vp := tree.New[testViewport](b)
+	vp.Styler(func(s *styles.Style) {
+		s.Min.Set(units.Dp(300), units.Dp(200))
+		s.Max = s.Min
+		s.Direction = styles.Column
+		s.Overflow.Set(styles.OverflowAuto)
+	})
+	page := NewFrame(vp)
+	page.Styler(func(s *styles.Style) { s.Direction = styles.Column; s.Grow.Set(1, 0) })
+	wide := NewFrame(page)
+	wide.Styler(func(s *styles.Style) { s.Min.X.Vw(100); s.Max.X.Vw(100) })
+	NewText(wide).SetText(strings.Repeat("some text that wraps ", 60))
+	RenderImage(b, Locked(b, func() {
+		assert.True(t, vp.HasScroll[math32.Y])
+		assert.False(t, vp.HasScroll[math32.X])
+		assert.InDelta(t, vp.Geom.Size.Alloc.Content.X, wide.Geom.Size.Actual.Total.X, 1.5)
+	}))
+}
+
+// TestStackedOverOutOfFlow tests that a widget without a background does not
+// paint that of its parent over the out of flow widgets under it: those with
+// a z-index of its parent under one with a higher one, and those with a
+// negative one under one without any.
+func TestStackedOverOutOfFlow(t *testing.T) {
+	red := color.RGBA{255, 0, 0, 255}
+	for _, pos := range []styles.Positions{styles.PositionContainer, styles.PositionScene} {
+		for _, z := range [][2]int{{0, 1}, {-1, 0}, {-1, 1}} {
+			b := NewBody()
+			fr := NewFrame(b)
+			fr.Styler(func(s *styles.Style) {
+				s.Position = styles.PositionRelative
+				s.Min.Set(units.Dp(200))
+				s.Background = colors.Uniform(colors.White)
+			})
+			under := NewFrame(fr)
+			under.Styler(func(s *styles.Style) {
+				s.Position = pos
+				s.ZIndex = z[0]
+				s.Inset.Set(units.Zero(), units.Auto(), units.Auto(), units.Zero())
+				s.Min.Set(units.Dp(200))
+				s.Background = colors.Uniform(red)
+			})
+			over := NewFrame(fr)
+			over.Styler(func(s *styles.Style) {
+				s.Position = styles.PositionRelative
+				s.ZIndex = z[1]
+				s.Min.Set(units.Dp(100))
+			})
+			in := NewFrame(over)
+			in.Styler(func(s *styles.Style) { s.Min.Set(units.Dp(50)) })
+			var at image.Point
+			img := RenderImage(b, func() {
+				at = in.Geom.TotalBBox.Min.Add(image.Pt(5, 5))
+				in.NeedsRender() // (alone, over what is under it)
+			})
+			assert.Equal(t, red, img.RGBAAt(at.X, at.Y), "position %v, z-index %v", pos, z)
+		}
+	}
 }

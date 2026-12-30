@@ -7,6 +7,27 @@ import (
 	"cogentcore.org/core/types"
 )
 
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/pdf/pdfcore.Pages", IDName: "pages", Doc: "Pages is a widget that shows all of the pages of a PDF document in a\ncolumn, as in browsers, for a frame that scrolls. The pages are at their\nactual size, or as wide as the widget if that is narrower, times the\n[Pages.Zoom]. They are rendered to images in another goroutine as they are\nscrolled into view, so that scrolling only draws the images.", Methods: []types.Method{{Name: "Open", Doc: "Open opens the PDF file of the given name, at its first page.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "ZoomIn", Doc: "ZoomIn makes the pages larger.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "ZoomOut", Doc: "ZoomOut makes the pages smaller.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Document", Doc: "Document is the document shown."}, {Name: "Zoom", Doc: "Zoom is the zoom factor of the pages, with 0 the same as 1. See\n[Pages.UpdateZoom] to change that of a document that is shown."}, {Name: "Filename", Doc: "Filename is the name of the file of the document, if it was opened\nfrom a file."}, {Name: "Async", Doc: "Async, if set, runs the given function with the lock of the scene of\nthe widget, or returns false if it can not (as it is not shown). It\nis for a widget that is moved between scenes; the default is\n[core.WidgetBase.AsyncLockIfShown]."}, {Name: "queue", Doc: "queue are the pages to render, the latest last. It, and the images,\nare only used with the lock of the scene."}, {Name: "drawn", Doc: "drawn are the pages with images, the latest last."}, {Name: "rendering", Doc: "rendering is whether there is a goroutine that renders the queue. The\ndocument is only used by it, or with the lock while there is none."}}})
+
+// NewPages returns a new [Pages] with the given optional parent:
+// Pages is a widget that shows all of the pages of a PDF document in a
+// column, as in browsers, for a frame that scrolls. The pages are at their
+// actual size, or as wide as the widget if that is narrower, times the
+// [Pages.Zoom]. They are rendered to images in another goroutine as they are
+// scrolled into view, so that scrolling only draws the images.
+func NewPages(parent ...tree.Node) *Pages { return tree.New[Pages](parent...) }
+
+// SetZoom sets the [Pages.Zoom]:
+// Zoom is the zoom factor of the pages, with 0 the same as 1. See
+// [Pages.UpdateZoom] to change that of a document that is shown.
+func (t *Pages) SetZoom(v float32) *Pages { t.Zoom = v; return t }
+
+var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/pdf/pdfcore.pageBox", IDName: "page-box", Doc: "pageBox is the widget of a page of a [Pages].", Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "pages"}, {Name: "index"}, {Name: "image", Doc: "image is the page rendered at the given size, if it has been."}, {Name: "size"}}})
+
+// NewpageBox returns a new [pageBox] with the given optional parent:
+// pageBox is the widget of a page of a [Pages].
+func NewpageBox(parent ...tree.Node) *pageBox { return tree.New[pageBox](parent...) }
+
 var _ = types.AddType(&types.Type{Name: "cogentcore.org/core/pdf/pdfcore.Viewer", IDName: "viewer", Doc: "Viewer is a widget that shows a page of a PDF document,\nscaled to fit in its box, on white paper. The arrow and page keys\ngo to the next and previous pages, and [Viewer.MakeToolbar]\nmakes a toolbar to open a file and go through its pages.\nIt sends an [events.Change] event when the page or document changes.", Methods: []types.Method{{Name: "Open", Doc: "Open opens the PDF file of the given name, showing its first page.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "NextPage", Doc: "NextPage shows the next page.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "PreviousPage", Doc: "PreviousPage shows the previous page.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "Document", Doc: "Document is the document shown."}, {Name: "Page", Doc: "Page is the index of the page shown, starting at 0."}, {Name: "Filename", Doc: "Filename is the name of the file of the document, if it was opened\nfrom a file."}}})
 
 // NewViewer returns a new [Viewer] with the given optional parent:

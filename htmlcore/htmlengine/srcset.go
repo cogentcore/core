@@ -119,7 +119,7 @@ func (c *Context) srcsetCandidate(srcset, sizes, src string) (string, float32) {
 		}
 		return 0
 	})
-	ratio := devicePixelRatio() * max(c.Zoom, 1)
+	ratio := DevicePixelRatio() * max(c.Zoom, 1)
 	for _, cd := range cands {
 		if cd.density >= ratio-0.01 {
 			return cd.url, cd.density
@@ -194,9 +194,9 @@ func (c *Context) imageSlotWidth(sizes string) float32 {
 	return c.mediaWidth()
 }
 
-// devicePixelRatio returns the ratio of the pixels of the screen to CSS
+// DevicePixelRatio returns the ratio of the pixels of the screen to CSS
 // px, or 1 if there is no screen.
-func devicePixelRatio() float32 {
+func DevicePixelRatio() float32 {
 	if system.TheApp != nil && system.TheApp.NScreens() > 0 {
 		if r := system.TheApp.Screen(0).DevicePixelRatio; r > 0 {
 			return r

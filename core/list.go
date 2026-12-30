@@ -2761,23 +2761,24 @@ func (lg *ListGrid) updateBackgrounds() {
 		return colors.AlphaBlend(c, zclr)
 	})
 
-	hclr := colors.WithAF32(colors.ToUniform(lg.Styles.Color), 0.08)
-	lg.bgHover = gradient.Apply(bg, func(c color.Color) color.Color {
+	// the hover is a tint of the select color, not a darker background, which
+	// would look the same as that of a stripe
+	hclr := colors.WithAF32(colors.ToUniform(colors.Scheme.Select.Container), 0.6)
+	hover := func(c color.Color) color.Color {
 		return colors.AlphaBlend(c, hclr)
-	})
-
-	zhclr := colors.WithAF32(colors.ToUniform(lg.Styles.Color), AppearanceSettings.ZebraStripesWeight()+0.08)
-	lg.bgHoverStripe = gradient.Apply(bg, func(c color.Color) color.Color {
-		return colors.AlphaBlend(c, zhclr)
-	})
+	}
+	lg.bgHover = gradient.Apply(bg, hover)
+	lg.bgHoverStripe = gradient.Apply(lg.bgStripe, hover)
 
 	lg.bgSelect = colors.Scheme.Select.Container
 
 	lg.bgSelectStripe = colors.Uniform(colors.AlphaBlend(colors.ToUniform(colors.Scheme.Select.Container), zclr))
 
-	lg.bgHoverSelect = colors.Uniform(colors.AlphaBlend(colors.ToUniform(colors.Scheme.Select.Container), hclr))
+	// a selected row already has the select color, so its hover is darker
+	shclr := colors.WithAF32(colors.ToUniform(lg.Styles.Color), 0.08)
+	lg.bgHoverSelect = colors.Uniform(colors.AlphaBlend(colors.ToUniform(colors.Scheme.Select.Container), shclr))
 
-	lg.bgHoverSelectStripe = colors.Uniform(colors.AlphaBlend(colors.ToUniform(colors.Scheme.Select.Container), zhclr))
+	lg.bgHoverSelectStripe = colors.Uniform(colors.AlphaBlend(colors.ToUniform(lg.bgSelectStripe), shclr))
 
 }
 

@@ -54,6 +54,11 @@ func (c *Context) isInlineLevel(n *xhtml.Node) bool {
 			return true
 		}
 		switch c.displayOf(n) {
+		case "none":
+			// a hidden element of text has no box, so it does not break
+			// the line that it is in (as the "Tap" for touch screens
+			// after "Click" in a sentence of kaioreilly.com)
+			return richTags[n.Data]
 		case "", "inline":
 			return !c.blockInInline(n)
 		case "inline-block", "inline-flex", "inline-grid", "inline-table":
@@ -273,14 +278,15 @@ func (c *Context) readInlineRun(parent core.Widget, first, last *xhtml.Node) {
 	var buf strings.Builder
 	start := true // at the start of the run
 	// flush makes a text of the inline content so far; between is whether
-	// it is between inline widgets (before one, after content)
-	flush := func(between bool) {
+	// it is between inline widgets (before one, after content), and more
+	// is whether it is before one
+	flush := func(between, more bool) {
 		str := buf.String()
 		buf.Reset()
 		if pre && last.NextSibling == nil { // a last line break makes no line
 			str = lastBreak.ReplaceAllString(str, "$1")
 		}
-		if str != "" && strings.TrimSpace(str) == "" && !pre && between && container != parent {
+		if str != "" && trimSpaces(str) == "" && !pre && between && container != parent {
 			// White space between inline widgets (as the words in inline
 			// blocks of a heading) is a space, as in
 			// browsers: a box as wide as one in the font, as a text of
@@ -296,7 +302,7 @@ func (c *Context) readInlineRun(parent core.Widget, first, last *xhtml.Node) {
 			c.blocks[sp].display = "inline"
 			return
 		}
-		if str == "" || (strings.TrimSpace(str) == "" && !pre) {
+		if str == "" || (trimSpaces(str) == "" && !pre) {
 			return
 		}
 		if !pre && !hasInlineContent(str) {
@@ -307,17 +313,16 @@ func (c *Context) readInlineRun(parent core.Widget, first, last *xhtml.Node) {
 		if !pre {
 			// Spaces at the start and end of the run are not shown, but
 			// those next to inline widgets are, as non-breaking spaces.
-			lead, trail := "", ""
-			if !start && strings.HasPrefix(str, " ") {
-				lead = "\u00a0"
+			var lead, trail bool
+			str, lead, trail = collapseMarkup(str)
+			if lead && !start {
+				str = "\u00a0" + str
 			}
-			if strings.HasSuffix(str, " ") && container != parent {
-				trail = "\u00a0"
+			if trail && more {
+				str += "\u00a0"
 			}
-			str = lead + strings.TrimSpace(str) + trail
-			// white space at the start of a line is not shown
-			if strings.Contains(str, "<br") {
-				str = brSpace.ReplaceAllString(str, "$1")
+			if !more {
+				str = finalBreak(str)
 			}
 		}
 		starts := c.startsBlock(container)
@@ -354,7 +359,7 @@ func (c *Context) readInlineRun(parent core.Widget, first, last *xhtml.Node) {
 			if start && buf.Len() == 0 && !container.AsTree().HasChildren() {
 				buf.WriteString("&nbsp;")
 			}
-			flush(false)
+			flush(false, false)
 			start = true
 			container = newContainer()
 			if n == last {
@@ -363,7 +368,7 @@ func (c *Context) readInlineRun(parent core.Widget, first, last *xhtml.Node) {
 			continue
 		}
 		if n.Type == xhtml.ElementNode && !c.isTextElement(n) && c.displayOf(n) != "none" {
-			flush(!start)
+			flush(!start, true)
 			start = false
 			starts := container != parent && c.startsBlock(container)
 			c.inlineParent = container
@@ -382,7 +387,7 @@ func (c *Context) readInlineRun(parent core.Widget, first, last *xhtml.Node) {
 	if el := last.Parent; el != nil && el.LastChild == last {
 		buf.WriteString(c.pseudoMarkup(el, "after"))
 	}
-	flush(false)
+	flush(false, false)
 	c.inlineParent = nil
 }
 
@@ -453,8 +458,87 @@ func hasInlineContent(markup string) bool {
 	return strings.Trim(text, " \t\n\r\f") != ""
 }
 
-// brSpace matches a line break with the white space after it.
-var brSpace = regexp.MustCompile(`(<br\s*/?>)[ \t\n\r\f]+`)
+// trimSpaces returns the text without the white space at its start and end
+// that is collapsed (not no-break spaces).
+func trimSpaces(t string) string { return strings.Trim(t, " \t\n\r\f") }
+
+// collapseMarkup returns the given rich text markup, in whose texts each run
+// of white space is a space, without the spaces that follow another one in
+// another element (as at the start of a link after a space), and those at
+// the start and end of each line, and returns whether there was one at the
+// start and at the end.
+func collapseMarkup(str string) (res string, lead, trail bool) {
+	b := make([]byte, 0, len(str))
+	space := -1       // the index in b of the space that it ends with, but for tags
+	lineStart := true // no text in the line yet
+	first := true     // no text or line break yet
+	endLine := func() {
+		if space >= 0 {
+			b = append(b[:space], b[space+1:]...)
+			space = -1
+		}
+	}
+	for i := 0; i < len(str); {
+		switch ch := str[i]; ch {
+		case '<':
+			n := strings.IndexByte(str[i:], '>') + 1
+			if n == 0 {
+				n = len(str) - i
+			}
+			tag := str[i : i+n]
+			if strings.HasPrefix(tag, "<br") {
+				endLine()
+				lineStart, first = true, false
+			}
+			b = append(b, tag...)
+			i += n
+			continue
+		case ' ', '\t', '\n', '\r', '\f':
+			if lineStart {
+				lead = lead || first
+			} else if space < 0 {
+				space = len(b)
+				b = append(b, ' ')
+			}
+		default:
+			b = append(b, ch)
+			space, lineStart, first = -1, false, false
+		}
+		i++
+	}
+	trail = space >= 0
+	endLine()
+	return string(b), lead, trail
+}
+
+// endBreak matches a line break at the end of rich text markup, before end
+// tags, and lineBreak any one.
+var (
+	endBreak  = regexp.MustCompile(`<br\s*/?>((?:</[a-z0-9]+>)*)$`)
+	lineBreak = regexp.MustCompile(`<br\s*/?>`)
+)
+
+// finalBreak returns the given rich text markup of a block without the line
+// break that it ends with, if any, which ends its last line and makes no
+// other, but for an empty line that it is in (as the second of two), which
+// is as high as others and which text does not have at its end.
+func finalBreak(str string) string {
+	if !strings.Contains(str, "<br") {
+		return str
+	}
+	m := endBreak.FindStringSubmatchIndex(str)
+	if m == nil {
+		return str
+	}
+	line := str[:m[0]]
+	if bs := lineBreak.FindAllStringIndex(line, -1); len(bs) > 0 {
+		line = line[bs[len(bs)-1][1]:]
+	}
+	if markupTag.ReplaceAllString(line, "") == "" {
+		return str[:m[0]] + "\u00a0" + str[m[2]:]
+	}
+	return str[:m[0]] + str[m[2]:]
+}
 
 var spaceRun = regexp.MustCompile(`[ \t\n\r\f]+`)
 
