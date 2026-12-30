@@ -250,24 +250,19 @@ func handleImage(ctx *Context, _ string) core.Widget {
 				}
 				return img
 			}
-			async := ctx.AsyncImages
-			go func() {
-				im, err := readImage(ctx, fsrc)
-				if err != nil || im == nil {
-					return
-				}
-				async(func() {
-					if img.Scene == nil || img.Parent == nil || img.Image != nil {
-						return // (not in the page, or its scripts set its image)
-					}
-					if s, _ := img.Property("src").(string); s != fsrc {
-						return // (its scripts set its source)
-					}
-					img.SetImage(ctx.darkImage(dark, im))
-					img.NeedsLayout()
-				})
-			}()
+			ctx.loadAsync(img, fsrc, dark)
 		}
+		return img
+	}
+	if ctx.lazyImage(n) && !ctx.imageCached(src) && css.ParseFilter(ctx.declaration(n, "filter")) == nil {
+		// (a filter is applied to the pixels of the image as it is read)
+		img := New[core.Image](ctx)
+		img.Styler(func(s *styles.Style) { s.ObjectFit = styles.FitFill })
+		img.NaturalDp = true
+		img.Density = density
+		img.SetTooltip(GetAttr(n, "alt"))
+		img.SetProperty("src", src)
+		img.LazyLoad = func() { ctx.loadAsync(img, src, dark) }
 		return img
 	}
 	alt := GetAttr(n, "alt")
@@ -404,6 +399,62 @@ func handleImage(ctx *Context, _ string) core.Widget {
 		svg.AsyncUnlock()
 	}()
 	return newWidget
+}
+
+// loadAsync gets the image at the given source in the background, and sets
+// it in the given widget with [Context.AsyncImages], unless the scripts of
+// the page have set its image or source meanwhile.
+func (c *Context) loadAsync(img *core.Image, src string, dark darkState) {
+	async := c.AsyncImages
+	go func() {
+		im, err := readImage(c, src)
+		if err != nil || im == nil {
+			return
+		}
+		async(func() {
+			if img.Scene == nil || img.Parent == nil || img.Image != nil {
+				return // (not in the page, or its scripts set its image)
+			}
+			if s, _ := img.Property("src").(string); s != src {
+				return // (its scripts set its source)
+			}
+			img.SetImage(c.darkImage(dark, im))
+			img.NeedsLayout()
+		})
+	}()
+}
+
+// lazyImage returns whether the image of the given img element is gotten
+// when it is near to being shown (see [core.Image.LazyLoad]), not as the page
+// is read: one with loading="lazy", if [Context.AsyncImages] is set (as
+// the 600 images of the list of examples of threejs.org, which was blank
+// until all of them were gotten). It is not for an svg, which has another
+// widget.
+func (c *Context) lazyImage(n *html.Node) bool {
+	if c.AsyncImages == nil || c.DelayedImageLoad || n.DataAtom != atom.Img || !strings.EqualFold(strings.TrimSpace(GetAttr(n, "loading")), "lazy") {
+		return false
+	}
+	src, _ := c.imageSource(n)
+	if src == "" || strings.HasPrefix(src, "data:") || strings.HasPrefix(src, "blob:") {
+		return false
+	}
+	if u, err := parseRelativeURL(src, c.PageURL); err != nil || strings.HasSuffix(strings.ToLower(u.Path), ".svg") {
+		return false
+	}
+	return true
+}
+
+// imageCached returns whether the image at the given source is in
+// [Context.ImageCache], or known to not be an image.
+func (c *Context) imageCached(src string) bool {
+	if c.ImageCache == nil {
+		return false
+	}
+	u, err := parseRelativeURL(src, c.PageURL)
+	if err != nil {
+		return false
+	}
+	return c.ImageCache.Get(u.String()) != nil || c.ImageCache.Failed(u.String())
 }
 
 // readImage returns the decoded image at the given URL, using

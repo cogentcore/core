@@ -759,7 +759,7 @@ func (tx *Text) inkBBox() image.Rectangle {
 		return bb
 	}
 	ext := image.Rect(bb.Min.X, bb.Min.Y-out, bb.Max.X, bb.Max.Y+out)
-	return ext.Intersect(pwb.childClipBBox()).Union(bb)
+	return ext.Intersect(pwb.childClipBBox(false)).Union(bb)
 }
 
 func (tx *Text) Render() {

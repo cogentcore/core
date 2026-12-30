@@ -606,7 +606,7 @@ func (wb *WidgetBase) StartRender() bool {
 		sty.Transform = math32.Rotate2DAround(math32.DegToRad(rot), pos.Add(size.MulScalar(0.5)))
 	}
 	if wb.noClip() || sty != nil { // its children can be outside of it
-		pc.PushContext(sty, render.NewBoundsRect(wb.childClipBBox(), sides.Floats{}))
+		pc.PushContext(sty, render.NewBoundsRect(wb.childClipBBox(false), sides.Floats{}))
 	} else {
 		if wb.Styles.BoxShadowOutside && wb.Styles.HasBoxShadow() { // the shadows are around the box
 			m := wb.Styles.BoxShadowMargin()
