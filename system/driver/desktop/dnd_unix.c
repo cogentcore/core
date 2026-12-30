@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build linux && (x11 || !wayland)
+//go:build (linux || freebsd || netbsd || openbsd) && (x11 || !wayland)
 
 // Drag-and-drop with other windows and apps on X11, using the XDND
 // protocol (https://www.freedesktop.org/wiki/Specifications/XDND/).

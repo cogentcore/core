@@ -6,7 +6,7 @@ package spell
 
 // nativeChecker is a platform spell checker provided by the operating
 // system (NSSpellChecker on macOS, UITextChecker on iOS, ISpellChecker
-// on Windows, Enchant on Linux, SpellCheckerSession on Android). Words
+// on Windows, Enchant on Linux and the BSDs, SpellCheckerSession on Android). Words
 // learned through it go to the system user dictionary, shared with other
 // apps (except on Android). Implementations must be safe to call from
 // any goroutine.

@@ -26,7 +26,7 @@ import (
 var linuxIconSizes = []int{48, 128, 256}
 
 // installLinux installs the app of the given config for the user on
-// Linux: the executable with go install, with the flags of core build,
+// Linux or FreeBSD: the executable with go install, with the flags of core build,
 // and a desktop entry and icons for it in the data directory of the user
 // (see [installLinuxDesktop]), so that it is in the launcher of the
 // desktop, with its icon, and opens its types of files (Opens), and a

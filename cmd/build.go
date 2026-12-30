@@ -14,6 +14,7 @@ import (
 	"maps"
 	"os"
 	"runtime"
+	"strings"
 
 	"cogentcore.org/core/base/exec"
 	"cogentcore.org/core/base/logx"
@@ -106,8 +107,15 @@ func buildDesktop(c *config.Config, platform config.Platform) error {
 // linker flags (see [config.LinkerFlags]).
 func desktopBuildFlags(c *config.Config, platform config.Platform) []string {
 	var args []string
+	var tags []string
 	if c.Build.Debug {
-		args = append(args, "-tags", "debug")
+		tags = append(tags, "debug")
+	}
+	if config.IsBSD(platform.OS) {
+		tags = append(tags, "x11") // glfw only links with one of x11 and wayland there
+	}
+	if len(tags) > 0 {
+		args = append(args, "-tags", strings.Join(tags, ","))
 	}
 	if c.Build.Trimpath {
 		args = append(args, "-trimpath")

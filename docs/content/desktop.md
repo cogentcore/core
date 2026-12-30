@@ -40,6 +40,38 @@ Linux apps use Vulkan, which needs the Vulkan loader and a Vulkan driver for you
 * **Checking Vulkan:** run `vulkaninfo --summary` (in the `vulkan-tools` package) to list the Vulkan devices. If it shows only `llvmpipe`, Vulkan is running in software on the CPU: apps work, but more slowly, and you should install the driver for your GPU. See these [instructions](https://linuxconfig.org/install-and-test-vulkan-on-linux) (or other ones for your distro) to install and test the Vulkan drivers for your device.
 * **Wayland and X11:** windows use Wayland when it is available (when `WAYLAND_DISPLAY` is set), and X11 otherwise. If you have problems with windows on Wayland, you can try X11 (through XWayland) by running the app with `WAYLAND_DISPLAY` unset: `WAYLAND_DISPLAY= ./myapp`.
 
+## FreeBSD
+
+FreeBSD support is experimental: apps build and run there with X11 and Vulkan, tested on FreeBSD 15.2 (arm64) with the software Vulkan driver of Mesa. It works as on Linux (and [[doc:system.App.Platform]] is `Linux` there), except that there is no prebuilt wgpu-native for FreeBSD, so you need to build it first. The code also has build tags for NetBSD and OpenBSD, which are **not** tested.
+
+`core setup` installs the X11 libraries and Mesa, but it is itself a Cogent Core app that needs wgpu-native, so install the packages first:
+
+```sh
+sudo pkg install go127 git rust llvm pkgconf libX11 libXcursor libXrandr libXinerama libXi libXxf86vm mesa-libs mesa-dri vulkan-loader
+```
+
+Then build the version of wgpu-native that the `webgpu` module uses (`VERSION` in its `update-wgpu.sh`), and copy its library and headers to a directory, here `~/wgpu`:
+
+```sh
+git clone --depth 1 --branch v29.0.1.1 --recurse-submodules https://github.com/gfx-rs/wgpu-native
+cd wgpu-native
+LIBCLANG_PATH=$(llvm-config --libdir) cargo build --release
+mkdir -p ~/wgpu/lib ~/wgpu/include
+cp target/release/libwgpu_native.a ~/wgpu/lib
+cp ffi/wgpu.h ffi/webgpu-headers/webgpu.h ~/wgpu/include
+llvm-objcopy --remove-section=.llvmbc --remove-section=.llvmcmd ~/wgpu/lib/libwgpu_native.a
+```
+
+Set these environment variables to build apps with it (such as in `~/.profile`):
+
+```sh
+export PATH="/usr/local/go127/bin:$HOME/go/bin:$PATH"
+export CGO_CFLAGS="-O2 -g -I$HOME/wgpu/include"
+export CGO_LDFLAGS="-O2 -g -L$HOME/wgpu/lib -lwgpu_native -lm -lpthread"
+```
+
+`core build`, `core run`, and `core install` then work as on Linux. With the `go` command, use the `x11` build tag, as in `go build -tags x11`: apps do not link without it. Add the `novideo` tag for apps that use [[video]], unless you have the version of FFmpeg that it needs.
+
 ## Windows
 
 Windows apps use DirectX 12, which is part of Windows 10 and 11, with Vulkan and OpenGL as fallbacks. The driver comes with your GPU: if apps do not open a window or draw incorrectly, update it from the maker of your GPU ([NVIDIA](https://www.nvidia.com/en-us/drivers/), [AMD](https://www.amd.com/en/support/download/drivers.html), or [Intel](https://www.intel.com/content/www/us/en/support/detect.html)), as the drivers that Windows Update installs can be old.

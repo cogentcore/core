@@ -676,12 +676,14 @@ var standardCommands = []struct {
 	{"Dev", "", []string{"make", "cmake", "pkg-config", "gcc", "g++", "clang", "clang++", "gdb", "lldb", "cargo", "python3", "node"}},
 	{"Packages", "darwin", []string{"brew", "port"}},
 	{"Packages", "linux", []string{"apt", "apt-get", "apt-cache", "dpkg", "dnf", "yum", "pacman", "zypper", "snap", "flatpak"}},
+	{"Packages", "freebsd", []string{"pkg"}},
 	{"Packages", "windows", []string{"winget", "choco", "scoop"}},
 	{"Packages", "", []string{"pip3", "npm"}},
 	{"Network", "", []string{"curl", "wget", "ssh", "scp", "ping"}},
 	{"System", "", []string{"ps", "kill", "pkill", "lsof", "uname"}},
 	{"System", "darwin", []string{"open", "launchctl", "diskutil"}},
 	{"System", "linux", []string{"systemctl", "journalctl"}},
+	{"System", "freebsd", []string{"service", "sysrc"}},
 }
 
 // Standard returns the standard commands, which the user starts with: git,

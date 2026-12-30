@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
-//go:build linux && !android
+//go:build (linux && !android) || freebsd || netbsd || openbsd
 
 package desktop
 
@@ -140,6 +140,9 @@ func ibusAddress() (string, error) {
 		return addr, nil
 	}
 	mid, err := os.ReadFile("/etc/machine-id")
+	if err != nil { // that of D-Bus, which the BSDs have
+		mid, err = os.ReadFile("/var/lib/dbus/machine-id")
+	}
 	if err != nil {
 		return "", err
 	}

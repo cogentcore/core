@@ -75,6 +75,9 @@ func setupPlatform() error {
 			logx.PrintlnWarn("xcode tools already installed")
 		}
 		return nil
+	case "freebsd":
+		cmd, args := freeBSDPackages.cmd()
+		return vc.Run(cmd, args...)
 	case "linux":
 		ld := findLinuxDistro()
 		if ld == nil {
@@ -96,8 +99,12 @@ func setupPlatform() error {
 
 // SetupPackages returns the system packages that setup installs for the
 // current platform: on Linux, the packages for the package manager of its
-// distribution, and nil on other platforms or an unknown distribution.
+// distribution, on FreeBSD, those for pkg, and nil on other platforms or an
+// unknown distribution.
 func SetupPackages() []string {
+	if runtime.GOOS == "freebsd" {
+		return freeBSDPackages.packages
+	}
 	if runtime.GOOS != "linux" {
 		return nil
 	}
@@ -155,6 +162,12 @@ func (ld *linuxDistro) String() string {
 	cmd, args := ld.cmd()
 	return fmt.Sprintf("%-15s %s %s", ld.name+":", cmd, strings.Join(args, " "))
 }
+
+// freeBSDPackages has the packages of FreeBSD, whose compiler is in the
+// base system. Vulkan needs mesa-dri, with its software driver lavapipe.
+var freeBSDPackages = &linuxDistro{name: "FreeBSD", sudo: true, tool: "pkg", command: []string{"install"}, packages: []string{
+	"pkgconf", "libX11", "libXcursor", "libXrandr", "libXinerama", "libXi", "libXxf86vm", "mesa-libs", "mesa-dri", "vulkan-loader",
+}}
 
 // linuxDistros contains the supported Linux distributions,
 // based on https://docs.fyne.io/started.
