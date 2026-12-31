@@ -2,7 +2,7 @@
 // licensed under the Apache License, Version 2.0, to use the Cogent Core
 // fork of glfw, github.com/cogentcore/glfw4.
 
-//go:build (linux || freebsd || netbsd || openbsd) && !android && x11 && !wayland
+//go:build openbsd || ((linux || freebsd || netbsd) && !android && x11 && !wayland)
 
 package wgpuglfw
 

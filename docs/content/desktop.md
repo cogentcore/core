@@ -44,10 +44,10 @@ Linux apps use Vulkan, which needs the Vulkan loader and a Vulkan driver for you
 
 FreeBSD support is experimental: apps build and run there with X11 and Vulkan, tested on FreeBSD 15.2 (arm64) with the software Vulkan driver of Mesa. It works as on Linux (and [[doc:system.App.Platform]] is `Linux` there), except that there is no prebuilt wgpu-native for FreeBSD, so you need to build it first. The code also has build tags for NetBSD and OpenBSD, which are **not** tested.
 
-`core setup` installs the X11 libraries and Mesa, but it is itself a Cogent Core app that needs wgpu-native, so install the packages first:
+`core setup` installs the X11 and Wayland libraries and Mesa, but it is itself a Cogent Core app that needs wgpu-native, so install the packages first:
 
 ```sh
-sudo pkg install go127 git rust llvm pkgconf libX11 libXcursor libXrandr libXinerama libXi libXxf86vm mesa-libs mesa-dri vulkan-loader
+sudo pkg install go127 git rust llvm pkgconf libX11 libXcursor libXrandr libXinerama libXi libXxf86vm wayland libxkbcommon libepoll-shim mesa-libs mesa-dri vulkan-loader
 ```
 
 Then build the version of wgpu-native that the `webgpu` module uses (`VERSION` in its `update-wgpu.sh`), and copy its library and headers to a directory, here `~/wgpu`:
@@ -70,7 +70,7 @@ export CGO_CFLAGS="-O2 -g -I$HOME/wgpu/include"
 export CGO_LDFLAGS="-O2 -g -L$HOME/wgpu/lib -lwgpu_native -lm -lpthread"
 ```
 
-`core build`, `core run`, and `core install` then work as on Linux. With the `go` command, use the `x11` build tag, as in `go build -tags x11`: apps do not link without it. Add the `novideo` tag for apps that use [[video]], unless you have the version of FFmpeg that it needs.
+`core build`, `core run`, and `core install` then work as on Linux. Windows use Wayland or X11 as on Linux, but only X11 has been tested on FreeBSD. Add the `novideo` tag for apps that use [[video]], unless you have the version of FFmpeg that it needs.
 
 ## Windows
 
