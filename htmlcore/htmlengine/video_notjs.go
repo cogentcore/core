@@ -156,6 +156,12 @@ func (vb *VideoBox) Destroy() {
 // by the GPU to fit its image (by the object fit of the image), with black
 // around it, and the region of the box of the scene over it.
 func (vb *VideoBox) RenderSource(op draw.Op) composer.Source {
+	if !vb.IsVisible() {
+		// (as in a tab that is not the current one, in which it still has
+		// its position: it was drawn over the current one; a frame set
+		// until it is visible again is still a change)
+		return nil
+	}
 	frame, unchanged := vb.currentFrame()
 	if frame == nil || vb.Scene == nil {
 		return nil
