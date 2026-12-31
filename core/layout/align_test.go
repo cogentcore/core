@@ -9,6 +9,7 @@ import (
 
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/units"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -49,6 +50,42 @@ func TestJustifyContent(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestAutoMargins(t *testing.T) {
+	left := func(s *styles.Style) { s.Margin.Left, s.Margin.Top = units.Auto(), units.Auto() }
+	right := func(s *styles.Style) { s.Margin.Right, s.Margin.Bottom = units.Auto(), units.Auto() }
+	none := func(s *styles.Style) {}
+	both := func(s *styles.Style) { left(s); right(s) }
+	tests := []struct {
+		styles [3]func(s *styles.Style)
+		starts []float32
+	}{
+		{[3]func(s *styles.Style){none, none, none}, []float32{60, 90, 120}}, // (centered)
+		{[3]func(s *styles.Style){none, none, left}, []float32{0, 30, 180}},
+		{[3]func(s *styles.Style){none, left, none}, []float32{0, 150, 180}},
+		{[3]func(s *styles.Style){right, none, none}, []float32{0, 150, 180}},
+		{[3]func(s *styles.Style){none, both, none}, []float32{0, 90, 180}},
+	}
+	for i, tt := range tests {
+		for _, dir := range []styles.Directions{styles.Row, styles.Column} {
+			ct := newContainer(flex(dir, 10), box(20, 20, tt.styles[0]), box(20, 20, tt.styles[1]), box(20, 20, tt.styles[2]))
+			ct.Style.Justify.Content = styles.Center
+			for j, pos := range ct.position(200, 200) {
+				assert.Equal(t, tt.starts[j], pos.Dim(dir.Dim()), "%d %v %d", i, dir, j)
+			}
+		}
+	}
+}
+
+func TestAutoMarginsAcross(t *testing.T) {
+	top := func(s *styles.Style) { s.Margin.Top = units.Auto() }
+	bottom := func(s *styles.Style) { s.Margin.Bottom = units.Auto() }
+	both := func(s *styles.Style) { top(s); bottom(s) }
+	ct := newContainer(flex(styles.Row, 0), box(20, 20), box(20, 20, top), box(20, 20, both), box(20, 20, bottom))
+	for i, pos := range ct.position(200, 100) {
+		assert.Equal(t, []float32{0, 80, 40, 0}[i], pos.Y, i)
 	}
 }
 

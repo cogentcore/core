@@ -6,6 +6,7 @@ package layout
 
 import (
 	"fmt"
+	"slices"
 
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
@@ -160,6 +161,10 @@ func (ct *Container) positionRows() {
 	start := math32.Vec2(
 		styles.AlignPos(ct.Style.Justify.Content, sz.Internal.X, sz.Actual.Content.X),
 		styles.AlignPos(ct.Style.Align.Content, max(sz.Internal.Y, linesSize(crosses, gap.Y)), sz.Actual.Content.Y))
+	autos := ct.autoMargins(math32.X, sz.Actual.Content.X)
+	if autos != nil { // which take the space of their lines
+		start.X, spaces = 0, nil
+	}
 	pos := start
 	var last math32.Vector2 // the size allocated to the last item
 	line := 0
@@ -177,6 +182,9 @@ func (ct *Container) positionRows() {
 		}
 		if line < len(spaces) {
 			pos.X += spaces[line].before(col)
+		}
+		if autos != nil {
+			pos.X += autos[i]
 		}
 		cross := crosses[min(line, len(crosses)-1)]
 		ct.align(it, math32.X, pos, cross)
@@ -200,8 +208,26 @@ func (ct *Container) positionRows() {
 			}
 			it.Geom.RelPos.Y = pos.Y + math32.Floor(max(off, 0))
 		}
+		if m := &it.Style.Margin; ct.Style.Display == styles.Flex && (m.Top.IsAuto() || m.Bottom.IsAuto()) {
+			// its auto margins take the space of its line, which is all
+			// of that of a row that does not wrap
+			space := cross - h
+			if len(crosses) == 1 {
+				space = sz.Actual.Content.Y - start.Y - h
+			}
+			f := float32(1)
+			if !m.Top.IsAuto() {
+				f = 0
+			} else if m.Bottom.IsAuto() {
+				f = 0.5
+			}
+			it.Geom.RelPos.Y = pos.Y + math32.Floor(f*max(space, 0))
+		}
 		last = it.Geom.Size.Alloc.Total
 		width := last.X
+		if autos != nil {
+			width = it.Geom.Size.Actual.Total.X
+		}
 		if col < len(widths) && ct.colSpan(it) == 1 {
 			width = max(width, widths[col])
 		}
@@ -222,6 +248,10 @@ func (ct *Container) positionColumns() {
 	start := math32.Vec2(
 		styles.AlignPos(ct.Style.Align.Content, max(sz.Internal.X, linesSize(crosses, gap.X)), sz.Actual.Content.X),
 		styles.AlignPos(ct.Style.Justify.Content, sz.Internal.Y, sz.Actual.Content.Y))
+	autos := ct.autoMargins(math32.Y, sz.Actual.Content.Y)
+	if autos != nil { // which take the space of their lines
+		start.Y, spaces = 0, nil
+	}
 	pos := start
 	var last math32.Vector2 // the size allocated to the last item
 	line := 0
@@ -236,9 +266,16 @@ func (ct *Container) positionColumns() {
 		if line < len(spaces) {
 			pos.Y += spaces[line].before(row)
 		}
+		if autos != nil {
+			pos.Y += autos[i]
+		}
 		ct.align(it, math32.Y, pos, crosses[min(line, len(crosses)-1)])
 		last = it.Geom.Size.Alloc.Total
-		pos.Y += last.Y + gap.Y
+		height := last.Y
+		if autos != nil {
+			height = it.Geom.Size.Actual.Total.Y
+		}
+		pos.Y += height + gap.Y
 	}
 }
 
@@ -393,6 +430,64 @@ func (ct *Container) lineSpaces(ma math32.Dims, size float32) []lineSpace {
 			ls.between = extra / (n + 1)
 			ls.start = ls.between
 		}
+	}
+	return spaces
+}
+
+// autoMargins returns, for each item of a flex container, the space before
+// it along the given main axis from the margins of the items that are
+// [units.Auto], which share the extra space of their line equally, given the
+// content size of the container along the axis: as in CSS, for an item that
+// is pushed to the end of a toolbar, with those after it, by its left margin.
+// It returns nil if there are none.
+func (ct *Container) autoMargins(ma math32.Dims, size float32) []float32 {
+	if ct.Style.Display != styles.Flex {
+		return nil
+	}
+	// whether the margins before and after the item are auto
+	auto := func(it *Item) (before, after bool) {
+		if m := &it.Style.Margin; ma == math32.X {
+			return m.Left.IsAuto(), m.Right.IsAuto()
+		} else {
+			return m.Top.IsAuto(), m.Bottom.IsAuto()
+		}
+	}
+	if !slices.ContainsFunc(ct.Items, func(it Item) bool {
+		before, after := auto(&it)
+		return before || after
+	}) {
+		return nil
+	}
+	spaces := make([]float32, len(ct.Items))
+	for start := 0; start < len(ct.Items); {
+		end := start
+		n, used := 0, float32(0)
+		for ; end < len(ct.Items) && (end == start || math32.PointDim(ct.Items[end].Geom.Cell, ma) != 0); end++ {
+			it := &ct.Items[end]
+			used += it.Geom.Size.Actual.Total.Dim(ma)
+			if end > start {
+				used += ct.Gap.Dim(ma)
+			}
+			before, after := auto(it)
+			if before {
+				n++
+			}
+			if after {
+				n++
+			}
+		}
+		if extra := size - used; n > 0 && extra > 0 {
+			for i := start; i < end; i++ {
+				before, after := auto(&ct.Items[i])
+				if before {
+					spaces[i] += extra / float32(n)
+				}
+				if after && i+1 < end {
+					spaces[i+1] += extra / float32(n)
+				}
+			}
+		}
+		start = end
 	}
 	return spaces
 }

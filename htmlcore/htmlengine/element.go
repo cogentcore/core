@@ -42,7 +42,7 @@ var documentTags = map[string]bool{"style": true, "link": true, "script": true, 
 // contents (as replaced elements and form controls).
 var boxTags = map[string]bool{"html": true, "head": true, "body": true, "img": true, "input": true,
 	"button": true, "select": true, "textarea": true, "svg": true, "video": true, "audio": true, "iframe": true,
-	"canvas": true, "br": true}
+	"canvas": true, "progress": true, "meter": true, "br": true}
 
 // textBlockTags are the elements that are blocks of text, with
 // a frame for their text and any other content.
@@ -89,6 +89,12 @@ func handleElement(ctx *Context) {
 	}
 
 	var newWidget core.Widget
+	if isMathBase(ctx.Node) {
+		if newWidget = handleMath(ctx); newWidget != nil {
+			ctx.handleWidget(ctx.Node, newWidget)
+			return
+		}
+	}
 	switch tag {
 	case "html", "head":
 		ctx.NewParent = ctx.BlockParent
@@ -146,6 +152,8 @@ func handleElement(ctx *Context) {
 		newWidget = handleAudio(ctx)
 	case "canvas":
 		newWidget = handleCanvas(ctx)
+	case "progress", "meter":
+		newWidget = handleProgress(ctx, tag)
 	case "table":
 		newWidget = handleTable(ctx)
 	case "th", "td":

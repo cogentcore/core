@@ -188,10 +188,12 @@ type Style struct { //types:add
 	// Margin is the outer-most transparent space around box element,
 	// which is _excluded_ from standard box rendering. Auto margins
 	// ([units.Auto]) center a positioned element between its insets
-	// (see [Style.Inset]).
+	// (see [Style.Inset]), and take the extra space along the main axis
+	// of a [Flex] parent (as a Left one, which moves the element, and those
+	// after it, to the end of a row), and that across a row.
 	//
-	// CSS: margin (in CSS, auto margins also align blocks in the layout,
-	// which [Style.Align] does here).
+	// CSS: margin (in CSS, auto margins also align blocks, and the items
+	// of a flex column across it, which [Style.Align] does here).
 	Margin sides.Values `display:"inline"`
 
 	// Gap is the extra space added between the elements in the layout.

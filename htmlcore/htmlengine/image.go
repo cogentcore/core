@@ -120,7 +120,47 @@ func (c *Context) svgForRender(n *html.Node) *html.Node {
 		}
 		return cn
 	}
-	return clone(n)
+	cn := clone(n)
+	hoistSVG(cn)
+	return cn
+}
+
+// hoistSVG gives the given svg element without a view box the one of the svg
+// that is all that is in it, which fills it (as for the icons in the HTML
+// made by tohtml): the size of the outer one is only known in the layout.
+func hoistSVG(n *html.Node) {
+	if foldedAttr(n, "viewBox") != "" {
+		return
+	}
+	var in *html.Node
+	for ch := n.FirstChild; ch != nil; ch = ch.NextSibling {
+		if ch.Type != html.ElementNode {
+			continue
+		}
+		if in != nil || ch.Data != "svg" {
+			return
+		}
+		in = ch
+	}
+	if in == nil || foldedAttr(in, "viewBox") == "" {
+		return
+	}
+	for _, a := range []string{"x", "y", "width", "height"} {
+		if v := GetAttr(in, a); v != "" && v != "100%" && v != "0" {
+			return
+		}
+	}
+	var attrs []html.Attribute
+	for _, a := range in.Attr {
+		switch strings.ToLower(a.Key) {
+		case "viewbox", "preserveaspectratio":
+			n.Attr = append(n.Attr, a)
+		case "x", "y", "width", "height", "xmlns", "version":
+		default:
+			attrs = append(attrs, a) // (as its fill)
+		}
+	}
+	in.Data, in.DataAtom, in.Attr = "g", 0, attrs
 }
 
 // svgStyle returns the values of the SVG properties of the given element
