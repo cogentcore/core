@@ -74,6 +74,9 @@ type Text struct {
 	// parse the HTML again.
 	richSource richTextSource
 
+	// paintSource is the richSource that paintText was made from.
+	paintSource richTextSource
+
 	// SelectRange is the selected range, in terms of rune indexes
 	// into the richText.Join() runes.
 	selectRange textpos.Range
@@ -265,7 +268,12 @@ func (tx *Text) Init() {
 		}
 		tx.normalCursor = s.Cursor
 		tx.updateRichText() // note: critical to update with final styles
-		if tx.paintText != nil && tx.Text != "" {
+		if tx.paintText != nil && !tx.richSource.sameText(&tx.paintSource) {
+			// The lines are of another text (as in another language), so
+			// they need to be laid out again. The renderer of the web, which
+			// draws the text of the lines, panics if it does not match them.
+			tx.NeedsLayout()
+		} else if tx.paintText != nil && tx.Text != "" {
 			var sty rich.Style
 			var tsty text.Style
 			sty.Defaults()
@@ -394,6 +402,12 @@ type richTextSource struct {
 	pre    bool
 	style  rich.Style
 	scheme *matcolor.Scheme
+}
+
+// sameText returns whether the source has the same text as the given one,
+// apart from its style and colors.
+func (rs *richTextSource) sameText(o *richTextSource) bool {
+	return rs.text == o.text && rs.pre == o.pre
 }
 
 // findLink finds the text link at the given scene-local position. If it
@@ -549,6 +563,7 @@ func (tx *Text) configTextSize(sz math32.Vector2) {
 	sty, tsty := newRichText(&tx.Styles, tx.richText.Join)
 	tsty.Align, tsty.AlignV = text.Start, text.Start
 	tx.paintText = tx.Scene.TextShaper().WrapLines(tx.richText, sty, tsty, sz)
+	tx.paintSource = tx.richSource
 	tx.setAnchorFromProperties()
 }
 
@@ -595,6 +610,7 @@ func (tx *Text) configTextAlloc(sz math32.Vector2) math32.Vector2 {
 		rsz = tx.paintText.Bounds.Size().Ceil()
 	}
 	tx.paintText = tsh.WrapLines(tx.richText, sty, tsty, rsz)
+	tx.paintSource = tx.richSource
 	tx.setAnchorFromProperties()
 	return tx.paintText.Bounds.Size().Ceil()
 }

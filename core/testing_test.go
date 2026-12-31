@@ -9,7 +9,7 @@ package core
 // viewport_js_test.go), with its own test images in testdata/js, and the
 // tests that do not apply there skipped (see skipOnWeb).
 //
-//core:js-test browser timeout=20m
+//core:js-test browser timeout=20m browser-arg=--js-flags=--expose-gc
 
 import (
 	"image"

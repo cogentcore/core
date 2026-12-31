@@ -71,7 +71,7 @@ func TestTranslate(t *testing.T) {
 		assert.NotContains(t, displayed(bt), "Malfermita")
 		assert.Contains(t, displayed(in), "Malfermita", "for the file")
 		for _, w := range []Widget{offText, tr, bound, ls} {
-			assert.NotContains(t, displayed(w), "Malfermi", w)
+			assert.NotContains(t, displayed(w), "Malfermi", w.AsTree().Name)
 		}
 		tip, _ := bt.WidgetTooltip(image.Point{})
 		tip = bt.translateTooltip(tip)
