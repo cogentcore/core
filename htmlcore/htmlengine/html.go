@@ -19,6 +19,8 @@ import (
 
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/htmlcore/css"
+	"cogentcore.org/core/styles"
+	"cogentcore.org/core/text/rich"
 	"golang.org/x/net/html"
 )
 
@@ -77,6 +79,13 @@ func ReadDocument(ctx *Context, parent core.Widget, n *html.Node) error {
 	// which was cut off at the height of its static content, nothing)
 	if fr := core.AsFrame(parent); fr != nil {
 		fr.SizesAbsolute = true
+	}
+	// it is left to right unless it says otherwise, in any app
+	if wb := parent.AsWidget(); wb.Property("html-direction") == nil {
+		wb.SetProperty("html-direction", true)
+		wb.FirstStyler(func(s *styles.Style) {
+			s.Text.Direction = rich.LTR
+		})
 	}
 	err := readHTMLNode(ctx, parent, n)
 	ctx.lockStylesOf(parent)

@@ -65,6 +65,9 @@ func (hl *Handle) Init() {
 	hl.On(events.SlideMove, func(e events.Event) {
 		e.SetHandled()
 		pos := hl.parentWidget().PointToRelPos(e.Pos())
+		if hl.rightToLeft() { // the position is from the start, on the right
+			pos.X = hl.parentWidget().Geom.ContentBBox.Dx() - pos.X
+		}
 		hl.Pos = math32.FromPoint(pos).Dim(hl.Styles.Direction.Dim())
 		hl.SendChange(e)
 	})

@@ -277,18 +277,22 @@ func (sr *Slider) Init() {
 			step = -step
 			pageStep = -pageStep
 		}
+		side := sr.Step // for the left and right keys
+		if sr.flipped() {
+			side = -side
+		}
 		switch kf {
 		case keymap.MoveUp:
 			sr.setValueEvent(sr.Value - step)
 			e.SetHandled()
 		case keymap.MoveLeft:
-			sr.setValueEvent(sr.Value - step)
+			sr.setValueEvent(sr.Value - side)
 			e.SetHandled()
 		case keymap.MoveDown:
 			sr.setValueEvent(sr.Value + step)
 			e.SetHandled()
 		case keymap.MoveRight:
-			sr.setValueEvent(sr.Value + step)
+			sr.setValueEvent(sr.Value + side)
 			e.SetHandled()
 		case keymap.PageUp:
 			sr.setValueEvent(sr.Value - pageStep)
@@ -505,10 +509,18 @@ func (sr *Slider) WidgetTooltip(pos image.Point) (string, image.Point) {
 // slider since it was pressed, for the given slide event.
 func (sr *Slider) slideDelta(e events.Event) float32 {
 	del := math32.FromPoint(e.StartDelta()).Dim(sr.Styles.Direction.Dim())
-	if sr.Flip {
+	if sr.flipped() {
 		del = -del
 	}
 	return del
+}
+
+// flipped returns whether the values of the slider increase in the direction
+// opposite to the usual one: from bottom to top, or from right to left, as a
+// horizontal slider does in a widget that is right to left, unless
+// it is flipped.
+func (sr *Slider) flipped() bool {
+	return sr.Flip != (sr.Styles.Direction == styles.Row && sr.rightToLeft())
 }
 
 // pointToRelPos translates a point in scene local pixel coords into relative
@@ -518,7 +530,7 @@ func (sr *Slider) pointToRelPos(pt image.Point) float32 {
 	ptf := math32.FromPoint(pt).Dim(dim)
 	pos := sr.Geom.Pos.Content.Dim(dim)
 	sz := sr.Geom.Size.Actual.Content.Dim(dim)
-	if sr.Flip {
+	if sr.flipped() {
 		return (pos + sz) - ptf
 	}
 	return ptf - pos
@@ -556,7 +568,7 @@ func (sr *Slider) Render() {
 			tsz := sz
 			tsz.SetDim(dim, thsz)
 			tsz.SetDim(od, osz)
-			if sr.Flip {
+			if sr.flipped() {
 				tpos.SetDim(dim, (pos.Dim(dim)+sz.Dim(dim)-sr.pos)-thsz*.5)
 			} else {
 				tpos = tpos.AddDim(dim, sr.pos-thsz*.5)
@@ -590,7 +602,7 @@ func (sr *Slider) Render() {
 		thsz := sr.thumbSizeDots()
 		tpos := pos
 
-		if sr.Flip {
+		if sr.flipped() {
 			tpos.SetDim(dim, pos.Dim(dim)+sz.Dim(dim)-sr.pos)
 		} else {
 			tpos.SetDim(dim, pos.Dim(dim)+sr.pos)
@@ -604,7 +616,7 @@ func (sr *Slider) Render() {
 			vabg := sr.Styles.ComputeActualBackgroundFor(sr.ValueColor, pabg)
 			pc.Fill.Color = vabg
 			bsz.SetDim(dim, sr.pos)
-			if sr.Flip {
+			if sr.flipped() {
 				tp := tpos.SubDim(od, 0.5*trsz)
 				sr.RenderBoxGeom(tp, bsz, styles.Border{Radius: st.Border.Radius})
 			} else {

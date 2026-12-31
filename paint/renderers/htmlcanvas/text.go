@@ -75,10 +75,7 @@ func (rs *Renderer) TextRegionFill(ctx *render.Context, run *shapedgt.Run, off m
 		if rsel.Len() == 0 {
 			continue
 		}
-		fi := run.FirstGlyphAt(rsel.Start)
-		li := run.LastGlyphAt(rsel.End - 1)
-		if fi >= 0 && li >= fi {
-			sbb := run.GlyphRegionBounds(fi, li).Canon()
+		if sbb, ok := run.RangeBounds(rsel); ok {
 			rs.FillBounds(ctx, sbb.Translate(off), fill)
 		}
 	}
@@ -150,6 +147,17 @@ func (rs *Renderer) TextRun(ctx *render.Context, run *shapedgt.Run, ln *shaped.L
 	}
 
 	rs.applyTextStyle(&run.Font, &ctx.Style.Text, fill, run.StrokeColor, math32.FromFixed(run.Size), lns.LineHeight)
+
+	if run.RightToLeft() {
+		// the browser orders the text of the run in its direction, as
+		// for a period, which is then at its end, on the left
+		rs.ctx.Set("direction", "rtl")
+		rs.ctx.Set("textAlign", "left")
+		defer func() {
+			rs.ctx.Set("direction", "ltr")
+			rs.ctx.Set("textAlign", "start")
+		}()
+	}
 
 	raw := runes[region.Start:region.End]
 	sraw := string(raw)

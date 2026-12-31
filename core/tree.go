@@ -292,7 +292,7 @@ func (tr *Tree) Init() {
 		tri := tr.This.(Treer)
 
 		// first all the keys that work for ReadOnly and active
-		switch kf {
+		switch tr.directionKey(kf) {
 		case keymap.CancelSelect:
 			tr.UnselectAll()
 			tr.SetSelectMode(false)

@@ -264,6 +264,7 @@ func (sc *Scene) Init() {
 		// we never want borders on scenes
 		s.MaxBorder = styles.Border{}
 		s.Direction = styles.Column
+		setLanguageDirection(s)
 		s.Overflow.Set(styles.OverflowAuto) // screen is always scroller of last resort
 
 		// insets and minimum window padding

@@ -47,6 +47,22 @@ Fill in the `Text` of each message in the file, with a `Status` of `draft`, or `
 
 The text of Cogent Core itself is translated in the same way, in its own files. It has German, Spanish, and Simplified Chinese translations, which are drafts that need review by people who know the languages well: corrections and new languages are welcome, in `docs/translations`.
 
+## Languages written from right to left
+
+In languages such as Arabic and Hebrew, the whole app is laid out from the right: rows start on the right, and the left and right sides of the `Padding`, `Margin`, and `Border` of each widget are exchanged, as are arrow icons and the left and right arrow keys. You do not need to do anything for this.
+
+Content that has its own direction, such as code, sets it in a [[style]]r. The widgets for editing code, HTML, and the pages of [[content]] already do:
+
+```Go
+fr := core.NewFrame(b)
+fr.Styler(func(s *styles.Style) {
+    s.Text.Direction = rich.RTL
+})
+core.NewButton(fr).SetText("First")
+core.NewButton(fr).SetText("Second")
+core.NewTextField(fr).SetText("שלום")
+```
+
 ## Downloading translations
 
 By default, your app includes the translations for all of the languages. To only have the one that the user needs, which the app then downloads, put the files on a website, and set its URL in the `core.toml` file of your app:
@@ -56,7 +72,7 @@ By default, your app includes the translations for all of the languages. To only
   URL = "https://example.com/myapp/translations"
 ```
 
-`core translate` then makes the `translations` package with a call of [[doc:base/translate.AddURL]] instead of the files. The website of your app itself can have them, if you build it with `core build web`:
+`core translate` then makes the `translations` package with a call of [[doc:base/translate.AddURL]] instead of the files. The website of your app itself can have them, if you build it with `core build js`:
 
 ```toml
 [Web]

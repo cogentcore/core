@@ -402,7 +402,7 @@ func (tx *Text) findLink(pos image.Point) (*rich.Hyperlink, image.Rectangle) {
 	if tx.paintText == nil || len(tx.Links) == 0 {
 		return nil, image.Rectangle{}
 	}
-	tpos := tx.Geom.Pos.Content
+	tpos := tx.textPos()
 	ri := tx.pixelToRune(pos)
 	for li := range tx.Links {
 		lr := &tx.Links[li]
@@ -491,7 +491,7 @@ func (tx *Text) Label() string {
 }
 
 func (tx *Text) pixelToRune(pt image.Point) int {
-	return tx.paintText.RuneAtPoint(math32.FromPoint(pt), tx.Geom.Pos.Content)
+	return tx.paintText.RuneAtPoint(math32.FromPoint(pt), tx.textPos())
 }
 
 // selectUpdate updates the selection to be between the anchor where it
@@ -546,7 +546,7 @@ func (tx *Text) configTextSize(sz math32.Vector2) {
 	if tx.Styles.Font.Size.Dots == 0 { // not init
 		return
 	}
-	sty, tsty := tx.Styles.NewRichText()
+	sty, tsty := newRichText(&tx.Styles, tx.richText.Join)
 	tsty.Align, tsty.AlignV = text.Start, text.Start
 	tx.paintText = tx.Scene.TextShaper().WrapLines(tx.richText, sty, tsty, sz)
 	tx.setAnchorFromProperties()
@@ -582,7 +582,7 @@ func (tx *Text) configTextAlloc(sz math32.Vector2) math32.Vector2 {
 		return sz // not init
 	}
 	tsh := tx.Scene.TextShaper()
-	sty, tsty := tx.Styles.NewRichText()
+	sty, tsty := newRichText(&tx.Styles, tx.richText.Join)
 	// The height of the text follows from wrapping it in the width, so it
 	// is not limited by the allocated height, which is only that of one
 	// line when it starts out at its preferred width.
@@ -769,13 +769,23 @@ func (tx *Text) inkBBox() image.Rectangle {
 	return ext.Intersect(pwb.childClipBBox()).Union(bb)
 }
 
+// textPos returns the position of the text, which is at the right of the
+// content of the widget if it is right to left and wider than the text.
+func (tx *Text) textPos() math32.Vector2 {
+	pos := tx.Geom.Pos.Content
+	if tx.rightToLeft() && tx.Styles.Text.Align == text.Start {
+		pos.X += math32.Floor(max(tx.Geom.Size.Actual.Content.X-tx.paintText.Bounds.Size().X, 0))
+	}
+	return pos
+}
+
 func (tx *Text) Render() {
 	tx.WidgetBase.Render()
 	tx.paintText.SelectReset()
 	tx.paintText.SelectRegion(tx.selectRange)
 	tx.paintText.HighlightReset()
 	tx.paintText.HighlightRegion(tx.highlights...)
-	tx.Scene.Painter.DrawText(tx.paintText, tx.Geom.Pos.Content)
+	tx.Scene.Painter.DrawText(tx.paintText, tx.textPos())
 }
 
 //////// Search interface

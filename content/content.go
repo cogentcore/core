@@ -39,6 +39,7 @@ import (
 	"cogentcore.org/core/system"
 	"cogentcore.org/core/text/csl"
 	"cogentcore.org/core/text/paginate"
+	"cogentcore.org/core/text/rich"
 	"cogentcore.org/core/text/textindex"
 	"cogentcore.org/core/tree"
 )
@@ -324,6 +325,7 @@ func (ct *Content) pageMaker(p *tree.Plan, tabIdx int) {
 		w.Styles.SetAbilities(false, abilities.Translate) // the content is translated in itself
 		w.Styler(func(s *styles.Style) {
 			s.Direction = styles.Column
+			s.Text.Direction = rich.LTR // that of the content, not of the app
 			s.Grow.Set(1, 1)
 			s.Shrink.X = 1 // as wide as the page panel, in which the text wraps
 			switch w.SizeClass() {

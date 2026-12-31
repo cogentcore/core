@@ -263,6 +263,31 @@ func (run *Run) clusterRuneBounds(ri int) math32.Box2 {
 	return mb
 }
 
+// RangeBounds returns the bounds of the glyphs of the given range of runes of
+// the source, which are within the run, for drawing its background, as for a
+// selection. It returns false if there are none.
+func (run *Run) RangeBounds(r textpos.Range) (math32.Box2, bool) {
+	if run.RightToLeft() {
+		first, last := run.clusterRuneBounds(r.Start), run.clusterRuneBounds(r.End-1)
+		if first == (math32.Box2{}) || last == (math32.Box2{}) {
+			return first, false
+		}
+		first.ExpandByBox(last)
+		return first, true
+	}
+	fi := run.FirstGlyphAt(r.Start)
+	li := run.LastGlyphAt(r.End - 1)
+	if fi < 0 || li < fi {
+		return math32.Box2{}, false
+	}
+	return run.GlyphRegionBounds(fi, li).Canon(), true
+}
+
+// RightToLeft returns whether the text of the run is right to left.
+func (run *Run) RightToLeft() bool {
+	return !run.Direction.IsVertical() && run.Direction.Progression() != di.FromTopLeft
+}
+
 // GlyphRegionBounds returns the maximal line-bounds level bounding box
 // between two glyphs in this run, where the st comes before the ed.
 func (run *Run) GlyphRegionBounds(st, ed int) math32.Box2 {

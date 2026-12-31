@@ -17,6 +17,16 @@ const (
 	Other = "other"
 )
 
+// RightToLeft returns whether the given
+// language is written from right to left.
+func RightToLeft(language string) bool {
+	switch baseLanguage(language) {
+	case "ar", "he", "fa", "ur", "yi", "ps", "sd", "ug", "dv", "ckb":
+		return true
+	}
+	return false
+}
+
 // PluralForms returns the names of the plural forms that
 // the given language has for whole numbers.
 func PluralForms(language string) []string {

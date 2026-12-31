@@ -451,7 +451,11 @@ func (tb *Table) makeColumnHandle(p *tree.Plan, fli int) {
 		})
 		w.On(events.SlideMove, func(e events.Event) {
 			e.SetHandled()
-			tb.setColumnWidth(fli, start+float32(e.Pos().X-e.StartPos().X))
+			del := float32(e.Pos().X - e.StartPos().X)
+			if w.rightToLeft() {
+				del = -del
+			}
+			tb.setColumnWidth(fli, start+del)
 		})
 		w.On(events.SlideStop, func(e events.Event) {
 			tb.SendChange(e)

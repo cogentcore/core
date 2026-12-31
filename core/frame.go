@@ -163,7 +163,7 @@ func (fr *Frame) Init() {
 		}
 		grid := fr.Styles.Display == styles.Grid
 		if fr.Styles.Direction == styles.Row || grid {
-			switch kf {
+			switch fr.directionKey(kf) {
 			case keymap.MoveRight:
 				if fr.focusNextChild(false) {
 					e.SetHandled()

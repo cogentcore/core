@@ -135,7 +135,7 @@ func (ls *Lines) RuneBounds(ti int) math32.Box2 {
 		for ri := range ln.Runs {
 			run := ln.Runs[ri]
 			rr := run.Runes()
-			if ti >= rr.End {
+			if !rr.Contains(ti) { // (not in order in text that is right to left)
 				off.X += run.Advance()
 				continue
 			}
@@ -144,6 +144,41 @@ func (ls *Lines) RuneBounds(ti int) math32.Box2 {
 		}
 	}
 	return zb
+}
+
+// CursorX returns the horizontal position of a cursor before the rune with
+// the given index in the source, or after the last one for the length of the
+// source, relative to the left of the lines bounding box: on
+// the left of the rune, or on its right if it is right to left.
+func (ls *Lines) CursorX(ti int) float32 {
+	n := ls.Source.Len()
+	if ti < n || n == 0 {
+		bb := ls.RuneBounds(ti)
+		if ls.rightToLeftAt(ti) {
+			return bb.Max.X
+		}
+		return bb.Min.X
+	}
+	if ls.rightToLeftAt(n - 1) {
+		return ls.RuneBounds(n - 1).Min.X
+	}
+	return ls.RuneBounds(n).Max.X
+}
+
+// rightToLeftAt returns whether the rune with the given
+// index in the source is in a run that is right to left.
+func (ls *Lines) rightToLeftAt(ti int) bool {
+	for li := range ls.Lines {
+		if !ls.Lines[li].SourceRange.Contains(ti) {
+			continue
+		}
+		for _, run := range ls.Lines[li].Runs {
+			if run.Runes().Contains(ti) {
+				return run.RightToLeft()
+			}
+		}
+	}
+	return false
 }
 
 // RuneAtPoint returns the rune index in Lines source, at given rendered location,

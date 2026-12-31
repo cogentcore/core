@@ -1125,28 +1125,24 @@ func (wb *WidgetBase) setContentPosFromPos() {
 
 func (wb *WidgetBase) setPosFromParent() {
 	pwb := wb.parentWidget()
-	var parPos math32.Vector2
+	pos := wb.Geom.RelPos
 	if pwb != nil {
-		// critical that parent adds here but not to self; the scroll
-		// offset is in whole dots, so that the content is always at the
-		// same position relative to the pixels (otherwise lines thinner
-		// than a pixel come and go while scrolling)
-		parPos = pwb.Geom.Pos.Content.Add(pwb.Geom.Scroll.Add(pwb.Geom.Swipe).Round())
+		pos = pwb.childPos(wb)
 	}
 	switch {
 	case pwb != nil && wb.outOfFlow():
-		wb.setPosOutOfFlow(parPos)
+		wb.setPosOutOfFlow(pos)
 	case wb.Styles.Position == styles.PositionRelative:
-		wb.Geom.Pos.Total = wb.Geom.RelPos.Add(parPos).Add(layout.RelativeOffset(&wb.Styles))
+		wb.Geom.Pos.Total = pos.Add(layout.RelativeOffset(&wb.Styles))
 	case pwb != nil && wb.Styles.Position == styles.PositionSticky:
-		wb.Geom.Pos.Total = wb.Geom.RelPos.Add(parPos).Add(wb.stickyOffset(pwb, wb.Geom.RelPos.Add(parPos)))
+		wb.Geom.Pos.Total = pos.Add(wb.stickyOffset(pwb, pos))
 	default:
-		wb.Geom.Pos.Total = wb.Geom.RelPos.Add(parPos)
+		wb.Geom.Pos.Total = pos
 	}
 	wb.Geom.Pos.Total.SetAdd(layout.TranslateOffset(&wb.Styles, wb.Geom.Size.Actual.Total))
 	wb.setContentPosFromPos()
 	if DebugSettings.LayoutTrace {
-		fmt.Println(wb, "pos:", wb.Geom.Pos.Total, "parPos:", parPos)
+		fmt.Println(wb, "pos:", wb.Geom.Pos.Total, "flow:", pos)
 	}
 }
 

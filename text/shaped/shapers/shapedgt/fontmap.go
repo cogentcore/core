@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 
+	"cogentcore.org/core/math32"
 	"github.com/cogentcore/typesetting/font"
 	"github.com/cogentcore/typesetting/font/opentype"
 	"github.com/cogentcore/typesetting/fontscan"
@@ -149,8 +150,49 @@ func (fm *fontMap) ResolveFace(r rune) *font.Face {
 	if face, ok := fm.faces[r]; ok {
 		return face
 	}
-	face := fm.variant(fm.FontMap.ResolveFace(r))
+	face := fm.variant(fm.resolveFamily(r))
 	fm.faces[r] = face
+	return face
+}
+
+// resolveFamily returns the face of the rune for the query and script, from the
+// same family for text of any weight, if it has a face of about that weight.
+// The FontMap looks for the weight first in all of the fonts for a script that
+// those of the query do not have, so that text of medium weight, as that of
+// buttons, was in a very different font than other text (as in Arabic).
+func (fm *fontMap) resolveFamily(r rune) *font.Face {
+	face := fm.FontMap.ResolveFace(r)
+	weight := fm.query.Aspect.Weight
+	if face == nil || weight == 0 || weight == font.WeightNormal {
+		return face
+	}
+	defer fm.FontMap.SetQuery(fm.query)
+
+	// the family of regular text
+	q := fm.query
+	q.Aspect.Weight = font.WeightNormal
+	fm.FontMap.SetQuery(q)
+	regular := fm.FontMap.ResolveFace(r)
+	if regular == nil {
+		return face
+	}
+	family, _ := fm.FontMetadata(regular.Font)
+	if have, _ := fm.FontMetadata(face.Font); have == family {
+		return face
+	}
+
+	// its face that is nearest to the weight
+	q = fm.query
+	q.Families = []string{family}
+	fm.FontMap.SetQuery(q)
+	same := fm.FontMap.ResolveFace(r)
+	if same == nil {
+		return face
+	}
+	have, as := fm.FontMetadata(same.Font)
+	if have == family && (len(same.Font.VariationAxes()) > 0 || math32.Abs(float32(as.Weight-weight)) <= 100) {
+		return same
+	}
 	return face
 }
 

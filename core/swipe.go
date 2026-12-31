@@ -184,7 +184,7 @@ func (fr *Frame) takesSlide(del math32.Vector2) bool {
 		return true
 	}
 	sw := fr.swipes[d]
-	return sw != nil && sw.Can != nil && sw.Can(-sign(del.Dim(d)))
+	return sw != nil && sw.Can != nil && sw.Can(sw.toward(-sign(del.Dim(d))))
 }
 
 // slideTarget returns the widget that a slide that starts with the given
@@ -208,6 +208,16 @@ func (em *Events) slideTarget(e events.Event) Widget {
 		}
 	}
 	return sp
+}
+
+// toward returns the given direction of the gesture as the direction in the
+// content, for [Swipe.Can] and [Swipe.Swiped]: the end is on the left in a
+// frame that is right to left.
+func (sw *Swipe) toward(dir int) int {
+	if sw.Dim == math32.X && sw.frame.rightToLeft() {
+		return -dir
+	}
+	return dir
 }
 
 // resistance returns how far the gesture goes before the content starts to
@@ -281,7 +291,7 @@ func (sw *Swipe) finish() {
 // if it can, returning whether it did.
 func (sw *Swipe) start(delta float32) bool {
 	dir := -sign(delta)
-	if dir == 0 || sw.Can == nil || !sw.Can(dir) {
+	if dir == 0 || sw.Can == nil || !sw.Can(sw.toward(dir)) {
 		return false
 	}
 	sw.finish()
@@ -318,7 +328,7 @@ func (sw *Swipe) end() {
 			sw.animateTo(0, nil)
 			return
 		}
-		sw.Swiped(sw.dir)
+		sw.Swiped(sw.toward(sw.dir))
 		sw.animateTo(0, nil)
 		return
 	}
@@ -330,7 +340,7 @@ func (sw *Swipe) end() {
 	// out of the frame, then the new content in from the other side
 	dir := sw.dir
 	sw.animateTo(float32(-dir)*sw.size(), func() {
-		sw.Swiped(dir)
+		sw.Swiped(sw.toward(dir))
 		sw.setOffset(float32(dir) * sw.size())
 		sw.animateTo(0, nil)
 	})

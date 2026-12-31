@@ -106,6 +106,9 @@ func (st *Stage) runPopup() *Stage {
 		if sz.X > maxGeom.Size.X { // room for the horizontal scroll bar
 			sz.Y += scrollWd
 		}
+		if sc.rightToLeft() { // to the left of its position
+			sc.SceneGeom.Pos.X -= sz.X
+		}
 	case SnackbarStage:
 		b := msc.SceneGeom.Bounds()
 		// Go in the middle [(max - min) / 2], and then subtract

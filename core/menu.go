@@ -39,7 +39,7 @@ func StyleMenuScene(msc *Scene) {
 			bt.Type = ButtonMenu
 			bt.OnKeyChord(func(e events.Event) {
 				kf := keymap.Of(e.KeyChord())
-				switch kf {
+				switch bt.directionKey(kf) {
 				case keymap.MoveRight:
 					if bt.openMenu(e) {
 						e.SetHandled()

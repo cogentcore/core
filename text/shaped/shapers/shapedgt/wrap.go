@@ -5,6 +5,7 @@
 package shapedgt
 
 import (
+	"cmp"
 	"fmt"
 	"math"
 	"slices"
@@ -423,6 +424,7 @@ func (sh *Shaper) LinesBounds(lines []shaping.Line, truncated int, tx rich.Text,
 		if n := len(spans); n > spanSt {
 			ln.Source = spans[spanSt:n:n]
 		}
+		visualOrder(&ln)
 		// offset has prior line's size built into it, but we need to also accommodate
 		// any extra size in _our_ line beyond what is expected.
 		ourOff := off
@@ -507,6 +509,31 @@ func (sh *Shaper) LinesBounds(lines []shaping.Line, truncated int, tx rich.Text,
 		}
 	}
 	return lns
+}
+
+// visualOrder puts the runs of the line (and their spans of its source) in
+// the order in which they are displayed, from left to right, which the line
+// wrapper has found, for a line with text that is right to left, such as
+// Latin words in an Arabic sentence.
+func visualOrder(ln *shaped.Line) {
+	if len(ln.Runs) < 2 || len(ln.Source) != len(ln.Runs) {
+		return
+	}
+	index := func(i int) int32 { return ln.Runs[i].(*Run).VisualIndex }
+	order := make([]int, len(ln.Runs))
+	sorted := true
+	for i := range order {
+		order[i] = i
+		sorted = sorted && (i == 0 || index(i-1) <= index(i))
+	}
+	if sorted {
+		return
+	}
+	slices.SortStableFunc(order, func(a, b int) int { return cmp.Compare(index(a), index(b)) })
+	runs, spans := slices.Clone(ln.Runs), slices.Clone(ln.Source)
+	for i, o := range order {
+		ln.Runs[i], ln.Source[i] = runs[o], spans[o]
+	}
 }
 
 // strut returns the ascent and (negative) descent of the primary font of
