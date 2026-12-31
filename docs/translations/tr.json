@@ -1,0 +1,8410 @@
+{
+	"Messages": [
+		{
+			"Source": "%s already exists. Do you want to replace it?",
+			"Text": "%s zaten var. Değiştirmek istiyor musunuz?",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "%s failed",
+			"Text": "%s başarısız oldu",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "%s help",
+			"Text": "%s yardımı",
+			"Status": "draft",
+			"Files": [
+				"content/help.go"
+			]
+		},
+		{
+			"Source": "%s succeeded",
+			"Text": "%s başarılı oldu",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "(Default: %s)",
+			"Text": "(Varsayılan: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "(Double click to mark as not modified)",
+			"Text": "(Değiştirilmemiş olarak işaretlemek için çift tıklayın)",
+			"Status": "draft",
+			"Files": [
+				"core/form.go"
+			]
+		},
+		{
+			"Source": "(Double click to reset to default)",
+			"Text": "(Varsayılana sıfırlamak için çift tıklayın)",
+			"Status": "draft",
+			"Files": [
+				"core/form.go"
+			]
+		},
+		{
+			"Source": "(click to sort by; shift / ctrl to add to sort)",
+			"Text": "(sıralamak için tıklayın; sıralamaya eklemek için shift / ctrl)",
+			"Status": "draft",
+			"Files": [
+				"core/table.go"
+			]
+		},
+		{
+			"Source": "(default)",
+			"Text": "(varsayılan)",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "(maximum: %s)",
+			"Text": "(en fazla: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/spinner.go"
+			]
+		},
+		{
+			"Source": "(minimum: %s)",
+			"Text": "(en az: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/spinner.go"
+			]
+		},
+		{
+			"Source": "(minimum: %s, maximum: %s)",
+			"Text": "(en az: %s, en fazla: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/spinner.go"
+			]
+		},
+		{
+			"Source": "(no commands)",
+			"Text": "(komut yok)",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "(value: %.4g, minimum: %.4g, maximum: %.4g)",
+			"Text": "(değer: %.4g, en az: %.4g, en fazla: %.4g)",
+			"Status": "draft",
+			"Files": [
+				"core/slider.go"
+			]
+		},
+		{
+			"Source": "(value: %.4g, minimum: %g, maximum: %g)",
+			"Text": "(değer: %.4g, en az: %g, en fazla: %g)",
+			"Status": "draft",
+			"Files": [
+				"core/meter.go"
+			]
+		},
+		{
+			"Source": "<b>Categories</b>",
+			"Text": "<b>Kategoriler</b>",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "<b>Contents</b>",
+			"Text": "<b>İçindekiler</b>",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "<b>Pages</b>",
+			"Text": "<b>Sayfalar</b>",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "A &lt;- B",
+			"Text": "A &lt;- B",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "A -&gt; B",
+			"Text": "A -&gt; B",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "A Rev: ",
+			"Text": "A rev.: ",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "A new version is available",
+			"Text": "Yeni bir sürüm var",
+			"Status": "draft",
+			"Files": [
+				"core/init_js.go"
+			]
+		},
+		{
+			"Source": "A revision: typically this is the older, base revision to compare",
+			"Text": "A revizyonu: genellikle karşılaştırılacak eski, temel revizyondur",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Abort",
+			"Text": "İptal et",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "About",
+			"Text": "Hakkında",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Abstract:",
+			"Text": "Özet:",
+			"Status": "draft",
+			"Files": [
+				"paginate/runners.go"
+			]
+		},
+		{
+			"Source": "Accept",
+			"Text": "Kabul et",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Add",
+			"Text": "Ekle",
+			"Status": "draft",
+			"Files": [
+				"core/chooser.go",
+				"core/inlinelist.go",
+				"core/keyedlist.go",
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Add %s to the dictionary of the user",
+			"Text": "%s sözcüğünü kullanıcının sözlüğüne ekle",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Add a category of commands at the end",
+			"Text": "Sona bir komut kategorisi ekle",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add a chooser at the end",
+			"Text": "Sona bir seçici ekle",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Add a command at the end, such as git log, to be entered",
+			"Text": "Sona, yazılarak girilecek bir komut ekle; örneğin git log",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add a new element to the map",
+			"Text": "Eşlemeye yeni bir öğe ekle",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Add a new item to the chooser",
+			"Text": "Seçiciye yeni bir öğe ekle",
+			"Status": "draft",
+			"Files": [
+				"core/chooser.go"
+			]
+		},
+		{
+			"Source": "Add a new tab",
+			"Text": "Yeni sekme ekle",
+			"Status": "draft",
+			"Files": [
+				"core/tabs.go"
+			]
+		},
+		{
+			"Source": "Add a script at the end, written in its editor, for things that are more than a command line",
+			"Text": "Sona, kendi düzenleyicisinde yazılan bir betik ekle; tek bir komut satırından fazlasını gerektiren işler için",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add an argument at the end",
+			"Text": "Sona bir argüman ekle",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Add argument",
+			"Text": "Argüman ekle",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Add category",
+			"Text": "Kategori ekle",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add child",
+			"Text": "Alt öğe ekle",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Add child adds a new child node to this one in the tree,\nprompting the user for the type of node to add\nIf SyncNode is set, operates on Sync Tree",
+			"Text": "Ağaçta bu düğüme yeni bir alt düğüm ekler ve\neklenecek düğümün türünü sorar.\nSyncNode ayarlıysa eşitleme ağacı üzerinde çalışır",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Add chooser",
+			"Text": "Seçici ekle",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Add command",
+			"Text": "Komut ekle",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add row",
+			"Text": "Satır ekle",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Add script",
+			"Text": "Betik ekle",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add the chooser of an argument of a command at the end",
+			"Text": "Sona, bir komutun bir argümanı için seçici ekle",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Add the selected files to the version control system",
+			"Text": "Seçili dosyaları sürüm denetim sistemine ekle",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Add to Children",
+			"Text": "Alt öğelere ekle",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Add to VCS",
+			"Text": "VCS'ye ekle",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "Added",
+			"Text": "Eklendi",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Added means file has just been added to VCS but is not yet committed",
+			"Text": "Dosya VCS'ye yeni eklendi, ancak henüz commit edilmedi",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Adding new file to VCS: %s",
+			"Text": "Yeni dosya VCS'ye ekleniyor: %s",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Additional menu items",
+			"Text": "Ek menü öğeleri",
+			"Status": "draft",
+			"Files": [
+				"core/toolbar.go"
+			]
+		},
+		{
+			"Source": "App",
+			"Text": "Uygulama",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "App version: %s",
+			"Text": "Uygulama sürümü: %s",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Appearance",
+			"Text": "Görünüm",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Appearance settings data",
+			"Text": "Görünüm ayarlarının verileri",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Archive",
+			"Text": "Arşiv",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Archive is a collection of files, e.g., zip tar",
+			"Text": "Bir dosya koleksiyonu, örneğin zip, tar",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Are you sure you want to %s?",
+			"Text": "%s işlemini yapmak istediğinizden emin misiniz?",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "Args",
+			"Text": "Argümanlar",
+			"Status": "draft",
+			"Files": [
+				"types/directives.go",
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Argument",
+			"Text": "Argüman",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Arguments",
+			"Text": "Argümanlar",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Assign To",
+			"Text": "Buraya ata",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Assign to",
+			"Text": "Buraya ata",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Audio",
+			"Text": "Ses",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Audio is an audio file",
+			"Text": "Bir ses dosyası",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Author",
+			"Text": "Yazar",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Auto",
+			"Text": "Otomatik",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Auto indent",
+			"Text": "Otomatik girinti",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Auto indicates to use the theme specified by the operating system",
+			"Text": "İşletim sisteminin belirlediği temayı kullanır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Auto represents the auto keyword of CSS: no length, whose meaning depends on where it is used, such as an inset or margin that is not set (see styles.Style.Inset). It is 0 dots. See [Units.IsKeyword].",
+			"Text": "CSS'nin auto anahtar sözcüğünü temsil eder: bir uzunluk değildir, anlamı kullanıldığı yere bağlıdır; örneğin ayarlanmamış bir iç konum (inset) veya kenar boşluğu (bkz. styles.Style.Inset). 0 noktadır (dot). Bkz. [Units.IsKeyword].",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "B Rev: ",
+			"Text": "B rev.: ",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "B revision: typically this is the newer revision to compare.  Leave blank for the current working directory.",
+			"Text": "B revizyonu: genellikle karşılaştırılacak yeni revizyondur. Geçerli çalışma dizini için boş bırakın.",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Back",
+			"Text": "Geri",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"core/bars.go"
+			]
+		},
+		{
+			"Source": "Background",
+			"Text": "Arka plan",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Background color.\nIn general it is not good to use this because it obscures highlighting.",
+			"Text": "Arka plan rengi.\nVurgulamayı örttüğü için bunu kullanmak genellikle iyi değildir.",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Backspace",
+			"Text": "Geri sil",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace line",
+			"Text": "Satırı geri sil",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace word",
+			"Text": "Sözcüğü geri sil",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace word part",
+			"Text": "Sözcük parçasını geri sil",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backup",
+			"Text": "Yedek",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Backup is a backup file (# ~ etc)",
+			"Text": "Bir yedek dosyası (# ~ vb.)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Big file size",
+			"Text": "Büyük dosya boyutu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Bin",
+			"Text": "İkili",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Bin is some other type of binary (object files, libraries, etc)",
+			"Text": "Başka türden bir ikili dosya (nesne dosyaları, kitaplıklar vb.)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Blame VCS",
+			"Text": "VCS blame",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Bold",
+			"Text": "Kalın",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Bold font",
+			"Text": "Kalın yazı tipi",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Bottom",
+			"Text": "Alt",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "By",
+			"Text": "Ölçüt",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Cancel",
+			"Text": "İptal",
+			"Status": "draft",
+			"Files": [
+				"core/dialog.go",
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Cancel select",
+			"Text": "Seçimi iptal et",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Cannot %s the root of the tree",
+			"Text": "Ağacın kökü için bu işlem yapılamaz: %s",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Cat",
+			"Text": "Kategori",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Ch",
+			"Text": "Ch",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ch represents width of the &#39;0&#39; glyph in the element&#39;s font. It falls back to a default of 0.5em.",
+			"Text": "Öğenin yazı tipindeki &#39;0&#39; glifinin genişliğini temsil eder. Belirlenemezse 0.5em varsayılır.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Change default app",
+			"Text": "Varsayılan uygulamayı değiştir",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Change the default app for this type of file",
+			"Text": "Bu dosya türünün varsayılan uygulamasını değiştir",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Checked out revision %s",
+			"Text": "%s revizyonu checkout edildi",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Checkout Revision",
+			"Text": "Revizyonu checkout et",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Checks out this revision",
+			"Text": "Bu revizyonu checkout eder",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Choose from all of the apps",
+			"Text": "Tüm uygulamalar arasından seç",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Chooser",
+			"Text": "Seçici",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Chooser arg",
+			"Text": "Seçici argümanı",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Choosers",
+			"Text": "Seçiciler",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Clear",
+			"Text": "Temizle",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"core/keybutton.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Clear scrollback",
+			"Text": "Geri kaydırma arabelleğini temizle",
+			"Status": "draft",
+			"Files": [
+				"terminal/view.go"
+			]
+		},
+		{
+			"Source": "Clear the flags and arguments",
+			"Text": "Seçenekleri ve argümanları temizle",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Close all",
+			"Text": "Tümünü kapat",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Close all closes the node and all of its sub-nodes",
+			"Text": "Düğümü ve tüm alt düğümlerini kapatır",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Close alt1",
+			"Text": "Kapat, alt. 1",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Close alt2",
+			"Text": "Kapat, alt. 2",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Close find, and show the contents again",
+			"Text": "Bulmayı kapat ve içeriği yeniden göster",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Close search dialog",
+			"Text": "Arama iletişim kutusunu kapat",
+			"Status": "draft",
+			"Files": [
+				"core/search.go"
+			]
+		},
+		{
+			"Source": "Close window",
+			"Text": "Pencereyi kapat",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Close without saving",
+			"Text": "Kaydetmeden kapat",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Close without saving?",
+			"Text": "Kaydetmeden kapatılsın mı?",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Cm",
+			"Text": "Cm",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Cm represents logical centimeters. 1cm is 1/2.54 in.",
+			"Text": "Mantıksal santimetreyi temsil eder. 1cm, 1/2.54 in'dir.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Code",
+			"Text": "Kod",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go",
+				"content/handlers.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Code is a programming language file",
+			"Text": "Bir programlama dili dosyası",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Collapse bottom",
+			"Text": "Altı daralt",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Collapse left",
+			"Text": "Solu daralt",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Collapse right",
+			"Text": "Sağı daralt",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Collapse top",
+			"Text": "Üstü daralt",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Color",
+			"Text": "Renk",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Color is the text color",
+			"Text": "Metin rengi",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Command",
+			"Text": "Komut",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Commands",
+			"Text": "Komutlar",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Commit",
+			"Text": "Commit",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Commit Info: %s",
+			"Text": "Commit bilgisi: %s",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Commit the changes to the version control system of the last selected file",
+			"Text": "Son seçilen dosyanın sürüm denetim sistemindeki değişiklikleri commit et",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Commit to VCS",
+			"Text": "VCS'ye commit et",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Complete",
+			"Text": "Tamamla",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Complete wait duration",
+			"Text": "Tamamlama bekleme süresi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Completion",
+			"Text": "Tamamlama",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Conflicted",
+			"Text": "Çakışmalı",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Conflicted means file is in conflict -- has not been merged",
+			"Text": "Dosya çakışma durumunda: birleştirilmedi",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Content",
+			"Text": "İçerik",
+			"Status": "draft",
+			"Files": [
+				"content/content.go",
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Content represents the size of the content of the element, whose meaning depends on where it is used: as a Min width, the width of its content without wrapping (as max-content in CSS), and as a Max width, the width that its content needs (its min-content width in CSS), when that is more than its Min (see styles.Style.Min and Max). It is 0 dots. See [Units.IsKeyword].",
+			"Text": "Öğenin içeriğinin boyutunu temsil eder; anlamı kullanıldığı yere bağlıdır: Min genişliği olarak, içeriğinin satır kaydırma olmadan genişliği (CSS'deki max-content gibi); Max genişliği olarak, Min değerinden fazlaysa içeriğinin gerektirdiği genişlik (CSS'deki min-content genişliği) (bkz. styles.Style.Min ve Max). 0 noktadır (dot). Bkz. [Units.IsKeyword].",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Context menu",
+			"Text": "Bağlam menüsü",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Copies the revision number / hash for this",
+			"Text": "Bunun revizyon numarasını / karmasını kopyalar",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Copy",
+			"Text": "Kopyala",
+			"Status": "draft",
+			"Files": [
+				"core/app.go",
+				"core/list.go",
+				"core/text.go",
+				"core/textfield.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"terminal/view.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Copy Revision ID",
+			"Text": "Revizyon kimliğini kopyala",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Copy copies any selected text to the clipboard, and then\nclears the selection, which shows that it was copied",
+			"Text": "Seçili metni panoya kopyalar ve ardından\nkopyalandığını göstermek için seçimi temizler",
+			"Status": "draft",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "Copy copies the selected items to the clipboard.\nThis must be called on the first item in the selected list.",
+			"Text": "Seçili öğeleri panoya kopyalar.\nSeçili listedeki ilk öğe üzerinde çağrılmalıdır.",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Copy link",
+			"Text": "Bağlantıyı kopyala",
+			"Status": "draft",
+			"Files": [
+				"core/text.go",
+				"htmlengine/element.go"
+			]
+		},
+		{
+			"Source": "Copy new file",
+			"Text": "Yeni dosyayı kopyala",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Copy to clipboard",
+			"Text": "Panoya kopyala",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Core version: %s",
+			"Text": "Core sürümü: %s",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Could not save resource at: %s",
+			"Text": "Kaynak şuraya kaydedilemedi: %s",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Could not save the sort order",
+			"Text": "Sıralama düzeni kaydedilemedi",
+			"Status": "draft",
+			"Files": [
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "Crash details",
+			"Text": "Çökme ayrıntıları",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Current color",
+			"Text": "Geçerli renk",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Cursive",
+			"Text": "El yazısı",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Cursive glyphs generally have either joining strokes or other cursive characteristics beyond those of italic typefaces. The glyphs are partially or completely connected, and the result looks more like handwritten pen or brush writing than printed letter work. Example cursive fonts include Brush Script MT, Brush Script Std, Lucida Calligraphy, Lucida Handwriting, and Apple Chancery.",
+			"Text": "El yazısı tarzındaki glifler genellikle birleştirici çizgilere veya italik yazı tiplerinin ötesinde başka el yazısı özelliklerine sahiptir. Glifler kısmen veya tamamen bağlıdır ve sonuç, basılı harflerden çok kalem veya fırçayla yazılmış el yazısına benzer. Örnek el yazısı yazı tipleri: Brush Script MT, Brush Script Std, Lucida Calligraphy, Lucida Handwriting ve Apple Chancery.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Cursor blink time",
+			"Text": "İmleç yanıp sönme süresi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Cursor size",
+			"Text": "İmleç boyutu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Custom",
+			"Text": "Özel",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Custom is a custom font name that is specified in the [text.Style] CustomFont name.",
+			"Text": "[text.Style] içindeki CustomFont adında belirtilen özel yazı tipi adı.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Cut",
+			"Text": "Kes",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/textfield.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Cut copies the selected files to the clipboard and then deletes them",
+			"Text": "Seçili dosyaları panoya kopyalar ve ardından siler",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Cut cuts any selected text and adds it to the clipboard",
+			"Text": "Seçili metni keser ve panoya ekler",
+			"Status": "draft",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "DND trace",
+			"Text": "Sürükle ve bırak izleme",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dark",
+			"Text": "Koyu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dark indicates to use a dark theme",
+			"Text": "Koyu tema kullanır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Data",
+			"Text": "Veri",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Data is some kind of data format (csv, json, database, etc)",
+			"Text": "Bir tür veri biçimi (csv, json, veritabanı vb.)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Date",
+			"Text": "Tarih",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Date format",
+			"Text": "Tarih biçimi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Date format is the format of dates of the system, as set in its\nsettings for language and region, which is used by date inputs",
+			"Text": "Sistemin dil ve bölge ayarlarında belirlenen\ntarih biçimi; tarih girişlerinde kullanılır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Debug",
+			"Text": "Hata ayıklama",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Debug settings data",
+			"Text": "Hata ayıklama ayarlarının verileri",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Default",
+			"Text": "Varsayılan",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Default app",
+			"Text": "Varsayılan uygulama",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Delete",
+			"Text": "Sil",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/inlinelist.go",
+				"core/keyedlist.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Delete Files",
+			"Text": "Dosyaları sil",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Delete Files?",
+			"Text": "Dosyalar silinsin mi?",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Delete deletes any selected files",
+			"Text": "Seçili dosyaları siler",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Delete deletes selected items.\nMust be called from first node in selection.",
+			"Text": "Seçili öğeleri siler.\nSeçimdeki ilk düğümden çağrılmalıdır.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Delete from VCS",
+			"Text": "VCS'den sil",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Delete layout",
+			"Text": "Düzeni sil",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Delete macro",
+			"Text": "Makroyu sil",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Delete moves the file to the trash / recycling bin.\nOn mobile and web, and when testing, it deletes it directly.",
+			"Text": "Dosyayı çöp sepetine / geri dönüşüm kutusuna taşır.\nMobilde, web'de ve test sırasında doğrudan siler.",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Delete row",
+			"Text": "Satırı sil",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Delete saved window geometries",
+			"Text": "Kaydedilen pencere konumlarını sil",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Delete saved window geometries deletes the file that saves the position and size of\neach window, by screen, and clear current in-memory cache. You shouldn't generally\nneed to do this, but sometimes it is useful for testing or windows that are\nshowing up in bad places that you can't recover from.",
+			"Text": "Her pencerenin konumunu ve boyutunu ekrana göre saklayan dosyayı\nsiler ve bellekteki geçerli önbelleği temizler. Genellikle buna\ngerek yoktur, ancak test için veya kurtaramadığınız kötü\nyerlerde açılan pencereler için bazen yararlıdır.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Delete script",
+			"Text": "Betiği sil",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Delete the selected files from the version control system",
+			"Text": "Seçili dosyaları sürüm denetim sisteminden sil",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Delete word",
+			"Text": "Sözcüğü sil",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Delete word part",
+			"Text": "Sözcük parçasını sil",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Deleted",
+			"Text": "Silindi",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Deleted means file has been deleted from VCS",
+			"Text": "Dosya VCS'den silindi",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Depth color",
+			"Text": "Derinlik rengi",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Details",
+			"Text": "Ayrıntılar",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Developer tools for inspecting the content of the app",
+			"Text": "Uygulamanın içeriğini incelemeye yönelik geliştirici araçları",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Diff",
+			"Text": "Fark",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Diff (compare)",
+			"Text": "Fark (karşılaştır)",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Diff VCS",
+			"Text": "VCS farkları",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Diff browser",
+			"Text": "Fark tarayıcısı",
+			"Status": "draft",
+			"Files": [
+				"diffbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Diff editor",
+			"Text": "Fark düzenleyicisi",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Diff to existing",
+			"Text": "Var olanla farkları göster",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Diff to target",
+			"Text": "Hedefle farkları göster",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Directive",
+			"Text": "Yönerge",
+			"Status": "draft",
+			"Files": [
+				"types/directives.go"
+			]
+		},
+		{
+			"Source": "Directives",
+			"Text": "Yönergeler",
+			"Status": "draft",
+			"Files": [
+				"types/func.go",
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Disable window geometry saver",
+			"Text": "Pencere konumu kaydını devre dışı bırak",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Disable window geometry saver disables the saving and loading of window geometry\ndata to allow for easier testing of window manipulation code",
+			"Text": "Pencere yönetimi kodunun daha kolay test edilebilmesi için\npencere konumu verilerinin kaydedilmesini ve yüklenmesini devre dışı bırakır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Do you want to save your changes (no filename for this buffer yet)?  If so, Cancel and then do Save As",
+			"Text": "Değişikliklerinizi kaydetmek istiyor musunuz (bu arabelleğin henüz dosya adı yok)? İstiyorsanız İptal'i, ardından Farklı kaydet'i seçin",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Do you want to save your changes to file: %v?",
+			"Text": "Değişikliklerinizi şu dosyaya kaydetmek istiyor musunuz: %v?",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Doc",
+			"Text": "Belge",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go",
+				"fileinfo/filecat.go",
+				"keymap/keymap.go",
+				"types/field.go",
+				"types/func.go",
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Doc end",
+			"Text": "Belge sonu",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Doc home",
+			"Text": "Belge başı",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Doc is an editable word processing file including latex, markdown, html, css, etc",
+			"Text": "LaTeX, markdown, html, css vb. dahil, düzenlenebilir bir metin belgesi",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Docs font size",
+			"Text": "Belge yazı tipi boyutu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Done selecting",
+			"Text": "Seçmeyi bitir",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Dot",
+			"Text": "Nokta (dot)",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dot represents real display pixels. They are generally only used internally.",
+			"Text": "Ekranın gerçek piksellerini temsil eder. Genellikle yalnızca dahili olarak kullanılır.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dotted underline",
+			"Text": "Noktalı alt çizgi",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Double click interval",
+			"Text": "Çift tıklama aralığı",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Down",
+			"Text": "Azalan",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Download",
+			"Text": "İndir",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Download this file to your device",
+			"Text": "Bu dosyayı aygıtınıza indir",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Dp",
+			"Text": "Dp",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dp represents density-independent pixels. 1dp is 1/160 in. Inches are not necessarily the same as actual physical inches, as they depend on the DPI, so dp values may correspond to different physical sizes on different displays, but they will look correct.",
+			"Text": "Yoğunluktan bağımsız pikselleri temsil eder. 1dp, 1/160 in'dir. İnçler DPI değerine bağlı olduğundan gerçek fiziksel inçlerle aynı olmayabilir; bu nedenle dp değerleri farklı ekranlarda farklı fiziksel boyutlara karşılık gelebilir, ancak doğru görünür.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Drag start distance",
+			"Text": "Sürükleme başlangıç mesafesi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Drag start time",
+			"Text": "Sürükleme başlangıç süresi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Drag to resize, double-click to collapse or expand, and right-click for more",
+			"Text": "Boyutlandırmak için sürükleyin, daraltmak veya genişletmek için çift tıklayın, diğer seçenekler için sağ tıklayın",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Drag to set the width of the column, or double click for the automatic width",
+			"Text": "Sütun genişliğini ayarlamak için sürükleyin, otomatik genişlik için çift tıklayın",
+			"Status": "draft",
+			"Files": [
+				"core/table.go"
+			]
+		},
+		{
+			"Source": "Duplicate",
+			"Text": "Çoğalt",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Duplicate duplicates this node, and inserts the duplicate after this node\n(as a new sibling). If SyncNode is set, operates on Sync Tree.",
+			"Text": "Bu düğümü çoğaltır ve kopyayı bu düğümden sonra\n(yeni bir kardeş olarak) ekler. SyncNode ayarlıysa eşitleme ağacı üzerinde çalışır.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Duplicate makes a copy of selected files",
+			"Text": "Seçili dosyaların kopyasını oluşturur",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Dynamics",
+			"Text": "Dinamikler",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dynamics settings data",
+			"Text": "Dinamik ayarlarının verileri",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Edit",
+			"Text": "Düzenle",
+			"Status": "draft",
+			"Files": [
+				"core/table.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Edit %s",
+			"Text": "%s düzenle",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Edit Scene",
+			"Text": "Sahneyi düzenle",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Edit choosers",
+			"Text": "Seçicileri düzenle",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit color",
+			"Text": "Rengi düzenle",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Edit commands",
+			"Text": "Komutları düzenle",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit macro",
+			"Text": "Makroyu düzenle",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Edit pulls up a [Form] dialog for the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "Düğüm için bir [Form] iletişim kutusu açar.\nSyncNode ayarlıysa eşitleme ağacı üzerinde çalışır.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Edit script",
+			"Text": "Betiği düzenle",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Edit the choosers, whose values are the lines of the output of a shell command",
+			"Text": "Değerleri bir kabuk komutunun çıktısındaki satırlar olan seçicileri düzenle",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Edit the commands and their categories",
+			"Text": "Komutları ve kategorilerini düzenle",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit the macros of %s",
+			"Text": "%s makrolarını düzenle",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Edit the script of the selected entry (or double-click it, or use its context menu)",
+			"Text": "Seçili girdinin betiğini düzenle (veya çift tıklayın ya da bağlam menüsünü kullanın)",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit time",
+			"Text": "Saati düzenle",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "Editor",
+			"Text": "Düzenleyici",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Editor settings",
+			"Text": "Düzenleyici ayarları",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Eh",
+			"Text": "Eh",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Eh represents percentage of element height, which is equivalent to CSS % in some contexts",
+			"Text": "Öğe yüksekliğinin yüzdesini temsil eder; bazı bağlamlarda CSS % değerine eşdeğerdir",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Em",
+			"Text": "Em",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Em represents the font size of the element",
+			"Text": "Öğenin yazı tipi boyutunu temsil eder",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Emacs undo",
+			"Text": "Emacs geri alma",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Email",
+			"Text": "E-posta",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Embeds",
+			"Text": "Gömülü türler",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Emoji",
+			"Text": "Emoji",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Emoji fonts are specifically designed to render emoji",
+			"Text": "Emojileri oluşturmak için özel olarak tasarlanmış yazı tipleri",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Empty",
+			"Text": "Boş",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "End",
+			"Text": "End",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "End selecting items by tapping (clicking) them",
+			"Text": "Öğeleri dokunarak (tıklayarak) seçmeyi sonlandır",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Enter",
+			"Text": "Enter",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Enter file name here (or select from list above)",
+			"Text": "Dosya adını buraya girin (veya yukarıdaki listeden seçin)",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Enter strings for find and replace, then select Query-Replace; with dialog dismissed press <b>y</b> to replace current match, <b>n</b> to skip, <b>Enter</b> or <b>q</b> to quit, <b>!</b> to replace-all remaining",
+			"Text": "Bulunacak ve değiştirilecek dizeleri girin, ardından Sorarak değiştir'i seçin; iletişim kutusu kapandıktan sonra geçerli eşleşmeyi değiştirmek için <b>y</b>, atlamak için <b>n</b>, çıkmak için <b>Enter</b> veya <b>q</b>, kalanların tümünü değiştirmek için <b>!</b> tuşuna basın",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "Enter the file name. Special keys: up/down to move selection; %s or %s to go up to parent folder; %s or %s or %s or %s to select current file (if directory, goes into it, if file, selects and closes); %s or %s for prev / next history item; %s return to this field",
+			"Text": "Dosya adını girin. Özel tuşlar: seçimi taşımak için yukarı/aşağı; üst klasöre gitmek için %s veya %s; geçerli dosyayı seçmek için %s, %s, %s veya %s (dizinse içine girer, dosyaysa seçip kapatır); geçmişteki önceki / sonraki öğe için %s veya %s; bu alana dönmek için %s",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Enter the folder name here (or select it in the list above), or leave it empty for the current folder",
+			"Text": "Klasör adını buraya girin (veya yukarıdaki listeden seçin) ya da geçerli klasör için boş bırakın",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Error adding file to VCS",
+			"Text": "Dosya VCS'ye eklenirken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error checking out revision",
+			"Text": "Revizyon checkout edilirken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Error copying file",
+			"Text": "Dosya kopyalanırken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Error creating file",
+			"Text": "Dosya oluşturulurken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error creating folder",
+			"Text": "Klasör oluşturulurken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error deleting file",
+			"Text": "Dosya silinirken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error deleting file from VCS",
+			"Text": "Dosya VCS'den silinirken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error duplicating file",
+			"Text": "Dosya çoğaltılırken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error encoding node",
+			"Text": "Düğüm kodlanırken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "Error getting commit info",
+			"Text": "Commit bilgisi alınırken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Error getting the values of %s",
+			"Text": "%s değerleri alınırken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Error loading node",
+			"Text": "Düğüm yüklenirken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "Error moving file",
+			"Text": "Dosya taşınırken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Error reverting file",
+			"Text": "Dosya geri döndürülürken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error running %s code",
+			"Text": "%s kodu çalıştırılırken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"content/code.go"
+			]
+		},
+		{
+			"Source": "Error running Goal code",
+			"Text": "Goal kodu çalıştırılırken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"content/goalcode.go"
+			]
+		},
+		{
+			"Source": "Error saving %s settings",
+			"Text": "%s ayarları kaydedilirken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Error saving file",
+			"Text": "Dosya kaydedilirken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Error saving settings",
+			"Text": "Ayarlar kaydedilirken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Error saving snapshot",
+			"Text": "Anlık görüntü kaydedilirken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"core/scene.go"
+			]
+		},
+		{
+			"Source": "Error saving the script",
+			"Text": "Betik kaydedilirken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Error searching for the saved auth token file of %s",
+			"Text": "Kaydedilmiş kimlik doğrulama belirteci dosyası aranırken hata oluştu: %s",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Error setting default value",
+			"Text": "Varsayılan değer ayarlanırken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"core/form.go"
+			]
+		},
+		{
+			"Source": "Error showing VCS blame",
+			"Text": "VCS blame gösterilirken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error showing VCS diffs",
+			"Text": "VCS farkları gösterilirken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error showing VCS log",
+			"Text": "VCS günlüğü gösterilirken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error signing in with %s",
+			"Text": "%s ile oturum açılırken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Error updating VCS repository",
+			"Text": "VCS deposu güncellenirken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error writing the script %s",
+			"Text": "%s betiği yazılırken hata oluştu",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Error: cannot insert after the root of the tree",
+			"Text": "Hata: ağacın kökünden sonra ekleme yapılamaz",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Error: path is already on the favorites list",
+			"Text": "Hata: yol zaten sık kullanılanlar listesinde",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Even sizes",
+			"Text": "Boyutları eşitle",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Event trace",
+			"Text": "Olay izleme",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Ew",
+			"Text": "Ew",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ew represents percentage of element width, which is equivalent to CSS % in some contexts",
+			"Text": "Öğe genişliğinin yüzdesini temsil eder; bazı bağlamlarda CSS % değerine eşdeğerdir",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ex",
+			"Text": "Ex",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ex represents x-height of the element&#39;s font (size of &#39;x&#39; glyph). It falls back to a default of 0.5em.",
+			"Text": "Öğenin yazı tipinin x yüksekliğini (&#39;x&#39; glifinin boyutu) temsil eder. Belirlenemezse 0.5em varsayılır.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Example",
+			"Text": "Örnek",
+			"Status": "draft",
+			"Files": [
+				"fonts/fontinfo.go"
+			]
+		},
+		{
+			"Source": "Exe",
+			"Text": "Exe",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Exe is a binary executable file (scripts go in Code)",
+			"Text": "Yürütülebilir bir ikili dosya (betikler Kod kategorisindedir)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Exit fullscreen",
+			"Text": "Tam ekrandan çık",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Expand bottom",
+			"Text": "Altı genişlet",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Expand left",
+			"Text": "Solu genişlet",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Expand right",
+			"Text": "Sağı genişlet",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Expand top",
+			"Text": "Üstü genişlet",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Extension(s):",
+			"Text": "Uzantılar:",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Extents",
+			"Text": "Boyutlar",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Family",
+			"Text": "Aile",
+			"Status": "draft",
+			"Files": [
+				"fonts/fontinfo.go"
+			]
+		},
+		{
+			"Source": "Fangsong",
+			"Text": "Fangsong",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fangsong are a particular style of Chinese characters that are between serif-style Song and cursive-style Kai forms. This style is often used for government documents.",
+			"Text": "Serifli Song ile el yazısı tarzındaki Kai biçimleri arasında kalan özel bir Çince karakter stilidir. Bu stil genellikle resmi belgelerde kullanılır.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fantasy",
+			"Text": "Fantezi",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fantasy fonts are primarily decorative fonts that contain playful representations of characters. Example fantasy fonts include Papyrus, Herculanum, Party LET, Curlz MT, and Harrington.",
+			"Text": "Fantezi yazı tipleri, karakterlerin eğlenceli biçimlerini içeren, öncelikle dekoratif yazı tipleridir. Örnekler: Papyrus, Herculanum, Party LET, Curlz MT ve Harrington.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fav paths",
+			"Text": "Sık kullanılan yollar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Favorite",
+			"Text": "Sık kullanılan",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Favorite adds the current path to favorites",
+			"Text": "Geçerli yolu sık kullanılanlara ekler",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Favorite path item",
+			"Text": "Sık kullanılan yol öğesi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Field",
+			"Text": "Alan",
+			"Status": "draft",
+			"Files": [
+				"types/field.go"
+			]
+		},
+		{
+			"Source": "Fields",
+			"Text": "Alanlar",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "File",
+			"Text": "Dosya",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "File Changed on Disk",
+			"Text": "Dosya diskte değişti",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File Exists, Overwrite?",
+			"Text": "Dosya var, üzerine yazılsın mı?",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "File already exists, overwrite?  File: %v",
+			"Text": "Dosya zaten var, üzerine yazılsın mı? Dosya: %v",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "File changed on disk: %s",
+			"Text": "Dosya diskte değişti: %s",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File has changed on disk since being opened or saved by you; what do you want to do?  If you <code>Revert from Disk</code>, you will lose any existing edits in open buffer.  If you <code>Ignore and Proceed</code>, the next save will overwrite the changed file on disk, losing any changes there.  File: %v",
+			"Text": "Dosya, siz açtıktan veya kaydettikten sonra diskte değişti; ne yapmak istiyorsunuz? <code>Diskten geri yükle</code> seçeneğini kullanırsanız açık arabellekteki tüm düzenlemeleri kaybedersiniz. <code>Yok say ve devam et</code> seçeneğini kullanırsanız sonraki kaydetme işlemi diskteki değişmiş dosyanın üzerine yazar ve oradaki değişiklikler kaybolur. Dosya: %v",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File has changed on disk since you opened or saved it; what do you want to do?  File: %v",
+			"Text": "Dosya, siz açtıktan veya kaydettikten sonra diskte değişti; ne yapmak istiyorsunuz? Dosya: %v",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File info",
+			"Text": "Dosya bilgisi",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go",
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "File is the path of a file or directory, which can be chosen",
+			"Text": "Seçilebilen bir dosyanın veya dizinin yolu",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "File names were copied to clipboard and can be pasted to copy elsewhere, but files are not deleted because contents of files are not placed on the clipboard and thus cannot be pasted as such.  Use Delete to delete files.",
+			"Text": "Dosya adları panoya kopyalandı ve başka bir yere kopyalamak için yapıştırılabilir, ancak dosyalar silinmedi: dosyaların içeriği panoya yerleştirilmez, dolayısıyla bu şekilde yapıştırılamaz. Dosyaları silmek için Sil komutunu kullanın.",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "File: ",
+			"Text": "Dosya: ",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "File: %s",
+			"Text": "Dosya: %s",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Filename",
+			"Text": "Dosya adı",
+			"Status": "draft",
+			"Files": [
+				"core/image.go",
+				"core/inspector.go",
+				"core/svg.go",
+				"core/values.go",
+				"filetree/menu.go",
+				"filetree/node.go",
+				"pdfcore/pages.go",
+				"pdfcore/viewer.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Files can only be moved or copied within the same filesystem",
+			"Text": "Dosyalar yalnızca aynı dosya sistemi içinde taşınabilir veya kopyalanabilir",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Find",
+			"Text": "Bul",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Find in all pages",
+			"Text": "Tüm sayfalarda bul",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Find text in all of the pages",
+			"Text": "Tüm sayfalarda metin bul",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Floats",
+			"Text": "Ondalık sayılar",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Fname",
+			"Text": "Dosya adı",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Focus next",
+			"Text": "Sonrakine odaklan",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Focus prev",
+			"Text": "Öncekine odaklan",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Focus trace",
+			"Text": "Odak izleme",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Folder",
+			"Text": "Klasör",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Folder is a folder / directory",
+			"Text": "Bir klasör / dizin",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Folder: ",
+			"Text": "Klasör: ",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Foldername",
+			"Text": "Klasör adı",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "Font",
+			"Text": "Yazı tipi",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Font family",
+			"Text": "Yazı tipi ailesi",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Font is a font file",
+			"Text": "Bir yazı tipi dosyası",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Font size",
+			"Text": "Yazı tipi boyutu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Font size factor applied only to documentation and other\ndense text contexts, not normal interactive elements.\nIt is a percentage of the base Font size setting (higher numbers\nlead to larger text).",
+			"Text": "Yalnızca belgelere ve diğer yoğun metinlere uygulanan yazı tipi\nboyutu çarpanı; normal etkileşimli öğelere uygulanmaz.\nTemel yazı tipi boyutu ayarının yüzdesidir (daha yüksek sayılar\ndaha büyük metin sağlar).",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "For developers: show the text that can be translated with accents, and longer, in brackets",
+			"Text": "Geliştiriciler için: çevrilebilen metinleri aksanlı, daha uzun ve köşeli ayraç içinde göster",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "Forward",
+			"Text": "İleri",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Fullscreen",
+			"Text": "Tam ekran",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "GID",
+			"Text": "GID",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Generated",
+			"Text": "Oluşturulmuş",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Generated indicates that the file is generated and should not be edited.\nFor Go files, this regex: `^// Code generated .* DO NOT EDIT\\.$` is used.",
+			"Text": "Dosyanın otomatik oluşturulduğunu ve düzenlenmemesi gerektiğini belirtir.\nGo dosyaları için şu düzenli ifade kullanılır: `^// Code generated .* DO NOT EDIT\\.$`",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Generating PDF...",
+			"Text": "PDF oluşturuluyor...",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "Gid",
+			"Text": "Gid",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go",
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "Glyph Info",
+			"Text": "Glif bilgisi",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Glyph info",
+			"Text": "Glif bilgisi",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Go complete trace",
+			"Text": "Go tamamlama izleme",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Go type trace",
+			"Text": "Go tür izleme",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "H advance",
+			"Text": "Yatay ilerleme",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "H extents",
+			"Text": "Yatay boyutlar",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Help",
+			"Text": "Yardım",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Hex color",
+			"Text": "Onaltılık renk",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Highlighting",
+			"Text": "Vurgulama",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Highlighting styles",
+			"Text": "Vurgulama stilleri",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Hist next",
+			"Text": "Geçmişte sonraki",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Hist prev",
+			"Text": "Geçmişte önceki",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home",
+			"Text": "Satır başı",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home",
+			"Context": "content",
+			"Text": "Ana sayfa",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home dir",
+			"Text": "Ana dizin",
+			"Status": "draft",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "How apps respond to you: the times, distances, and speeds of clicks, scrolling, swipes, drags, and tooltips. Only the settings that differ from their default values are saved.",
+			"Text": "Uygulamaların size nasıl yanıt verdiği: tıklama, kaydırma, parmakla kaydırma, sürükleme ve ipuçlarının süreleri, mesafeleri ve hızları. Yalnızca varsayılan değerlerinden farklı olan ayarlar kaydedilir.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "How fast the scroll wheel moves, which is typically pixels per wheel step\nbut units can be arbitrary. It is generally impossible to standardize speed\nand variable across devices, and we don't have access to the system settings,\nso unfortunately you have to set it here.",
+			"Text": "Kaydırma tekerleğinin hızı; genellikle tekerlek adımı başına pikseldir,\nancak birimler değişebilir. Hızı aygıtlar arasında standartlaştırmak\ngenellikle mümkün değildir ve sistem ayarlarına erişimimiz yoktur;\nbu yüzden ne yazık ki burada ayarlamanız gerekir.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "ID",
+			"Text": "Kimlik",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "ID name",
+			"Text": "Kimlik adı",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Ic",
+			"Text": "Simge",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Icon",
+			"Text": "Simge",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Icon choice",
+			"Text": "Simge seçimi",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "If selected, clicking in log will set this A Revision to use for Diff",
+			"Text": "Seçiliyse, günlükte tıklamak farkta kullanılacak A revizyonunu ayarlar",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "If selected, clicking in log will set this B Revision to use for Diff",
+			"Text": "Seçiliyse, günlükte tıklamak farkta kullanılacak B revizyonunu ayarlar",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Ignore",
+			"Text": "Yok say",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Ignore %s while the app runs",
+			"Text": "Uygulama çalıştığı sürece %s sözcüğünü yok say",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Ignore and proceed",
+			"Text": "Yok say ve devam et",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Image",
+			"Text": "Görüntü",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Image is an image (jpeg, png, svg, etc) *including* PDF",
+			"Text": "Bir görüntü (jpeg, png, svg vb.), PDF *dahil*",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "In",
+			"Text": "In",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "In represents logical inches. 1in is 2.54cm or 96px. This is similar to CSS inches in that it is not necessarily the same as an actual physical inch; it is dependent on the DPI of the display.",
+			"Text": "Mantıksal inçi temsil eder. 1in, 2.54cm veya 96px'tir. CSS inçine benzer: gerçek fiziksel inçle aynı olmayabilir, ekranın DPI değerine bağlıdır.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Indent",
+			"Text": "Girintiyi artır",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Index",
+			"Text": "Sıra",
+			"Status": "draft",
+			"Files": [
+				"core/table.go"
+			]
+		},
+		{
+			"Source": "Info",
+			"Text": "Bilgi",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Info: %s",
+			"Text": "Bilgi: %s",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Inline lengths",
+			"Text": "Satır içi uzunlukları",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Insert",
+			"Text": "Insert",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Insert After",
+			"Text": "Sonrasına ekle",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert Before",
+			"Text": "Öncesine ekle",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert after",
+			"Text": "Sonrasına ekle",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Insert after inserts a new node in the tree\nafter this node, at the same (sibling) level,\nprompting for the type of node to insert.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "Ağaçta bu düğümden sonra, aynı (kardeş) düzeyde\nyeni bir düğüm ekler ve\neklenecek düğümün türünü sorar.\nSyncNode ayarlıysa eşitleme ağacı üzerinde çalışır.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert before",
+			"Text": "Öncesine ekle",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Insert before inserts a new node in the tree\nbefore this node, at the same (sibling) level,\nprompting for the type of node to insert\nIf SyncNode is set, operates on Sync Tree",
+			"Text": "Ağaçta bu düğümden önce, aynı (kardeş) düzeyde\nyeni bir düğüm ekler ve\neklenecek düğümün türünü sorar.\nSyncNode ayarlıysa eşitleme ağacı üzerinde çalışır",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert child",
+			"Text": "Alt öğe ekle",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Inspect",
+			"Text": "İncele",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Inspect app",
+			"Text": "Uygulamayı incele",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspect app displays [TheApp]",
+			"Text": "[TheApp] nesnesini gösterir",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspect pulls up a new Inspector window on the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "Düğüm için yeni bir İnceleyici penceresi açar.\nSyncNode ayarlıysa eşitleme ağacı üzerinde çalışır.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Inspector",
+			"Text": "İnceleyici",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspector of %s (%s)",
+			"Text": "İnceleyici: %s (%s)",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspector: tree node missing: %v",
+			"Text": "İnceleyici: ağaç düğümü eksik: %v",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Install",
+			"Text": "Yükle",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Install this app to your device as a Progressive Web App (PWA)",
+			"Text": "Bu uygulamayı aygıtınıza Aşamalı Web Uygulaması (PWA) olarak yükle",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Instance",
+			"Text": "Örnek nesne",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Italic",
+			"Text": "İtalik",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Italic font",
+			"Text": "İtalik yazı tipi",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Jump",
+			"Text": "Git",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Jump to line",
+			"Text": "Satıra git",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Key already exists",
+			"Text": "Anahtar zaten var",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Key event trace",
+			"Text": "Tuş olayı izleme",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Key map",
+			"Text": "Tuş haritası",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Key maps",
+			"Text": "Tuş haritaları",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Keyboard shortcuts, text editing, your user information, and favorite paths",
+			"Text": "Klavye kısayolları, metin düzenleme, kullanıcı bilgileriniz ve sık kullanılan yollar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Kill",
+			"Text": "Satır sonuna dek sil",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Kind",
+			"Text": "Tür",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go",
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Kind sorts the files by their kinds (as Folder, or Code: Go)",
+			"Text": "Dosyaları türlerine göre sıralar (Klasör veya Kod: Go gibi)",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Known",
+			"Text": "Bilinen",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Language",
+			"Text": "Dil",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Last modified",
+			"Text": "Son değiştirilme",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Layout auto scroll delay",
+			"Text": "Düzen otomatik kaydırma gecikmesi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout focus name tab time",
+			"Text": "Düzen ada göre odaklanma sekme süresi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout focus name timeout",
+			"Text": "Düzen ada göre odaklanma zaman aşımı",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout page steps",
+			"Text": "Düzen sayfa adımları",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout trace",
+			"Text": "Düzen izleme",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout trace detail",
+			"Text": "Ayrıntılı düzen izleme",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Learn",
+			"Text": "Öğren",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Left",
+			"Text": "Sol",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Lexical Items",
+			"Text": "Sözcüksel öğeler",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "Light",
+			"Text": "Açık",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Light indicates to use a light theme",
+			"Text": "Açık tema kullanır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Line height",
+			"Text": "Satır yüksekliği",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Line number",
+			"Text": "Satır numarası",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Line number to jump to",
+			"Text": "Gidilecek satır numarası",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Line numbers",
+			"Text": "Satır numaraları",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Loading the text of the pages…",
+			"Text": "Sayfaların metni yükleniyor…",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Log VCS",
+			"Text": "VCS günlüğü",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Long hover stop distance",
+			"Text": "Uzun üzerinde bekleme durdurma mesafesi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long hover time",
+			"Text": "Uzun üzerinde bekleme süresi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long press stop distance",
+			"Text": "Uzun basma durdurma mesafesi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long press time",
+			"Text": "Uzun basma süresi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Lookup",
+			"Text": "Başvuru ara",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Macros",
+			"Text": "Makrolar",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Make a copy of the selected file",
+			"Text": "Seçili dosyanın bir kopyasını oluştur",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Make a macro of the command with these values, at the top of the menu of the command, which can prompt for some of them",
+			"Text": "Komuttan bu değerlerle, komutun menüsünün en üstünde yer alan ve bazı değerleri sorabilen bir makro oluştur",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Make a script of the command, starting with this command line, in the menu of the command, for things that are more than a command line",
+			"Text": "Komuttan, bu komut satırıyla başlayan ve komutun menüsünde yer alan bir betik oluştur; tek bir komut satırından fazlasını gerektiren işler için",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Manipulable",
+			"Text": "Elle ayarlanabilir",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Manipulable means that a manipulation box will be created for selected nodes, which can update the Pose parameters dynamically",
+			"Text": "Seçili düğümler için Pose parametrelerini dinamik olarak güncelleyebilen bir ayarlama kutusu oluşturulur",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Map",
+			"Text": "Harita",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Maps item",
+			"Text": "Harita öğesi",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Margins",
+			"Text": "Kenar boşlukları",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Margins specify the page margins in the size units",
+			"Text": "Boyut birimleri cinsinden sayfa kenar boşlukları",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Match case",
+			"Text": "Büyük/küçük harf eşleştir",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Math",
+			"Text": "Matematik",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Math fonts are for displaying mathematical expressions, for example superscript and subscript, brackets that cross several lines, nesting expressions, and double-struck glyphs with distinct meanings",
+			"Text": "Matematik yazı tipleri, matematiksel ifadeleri görüntülemek içindir; örneğin üst ve alt simgeler, birden çok satıra yayılan ayraçlar, iç içe ifadeler ve farklı anlamları olan çift çizgili glifler",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Menu",
+			"Text": "Menü",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Menu max",
+			"Text": "Menü üst sınırı",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Menu search",
+			"Text": "Menüde arama",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Message",
+			"Text": "İleti",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go",
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Method",
+			"Text": "Yöntem",
+			"Status": "draft",
+			"Files": [
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Methods",
+			"Text": "Yöntemler",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Mime",
+			"Text": "Mime",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Minimize",
+			"Text": "Simge durumuna küçült",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Mm",
+			"Text": "Mm",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Mm represents logical millimeters. 1mm is 1/10 cm.",
+			"Text": "Mantıksal milimetreyi temsil eder. 1mm, 1/10 cm'dir.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Mod time",
+			"Text": "Değiştirilme zamanı",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Mod time sorts the files by the time that they were last modified",
+			"Text": "Dosyaları son değiştirilme zamanlarına göre sıralar",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Mode",
+			"Text": "Kip",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Model",
+			"Text": "Model",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Model is a 3D model",
+			"Text": "Bir 3B model",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Modified",
+			"Text": "Değiştirildi",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Modified means file is under VCS control, and has been modified in working copy",
+			"Text": "Dosya VCS denetiminde ve çalışma kopyasında değiştirildi",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Monospace",
+			"Text": "Eş aralıklı",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Monospace fonts have all glyphs with the same fixed width. Example monospace fonts include Courier, Fira Mono, DejaVu Sans Mono, Menlo, Consolas, Liberation Mono, Monaco, and Lucida Console.",
+			"Text": "Eş aralıklı yazı tiplerinde tüm glifler aynı sabit genişliktedir. Örnekler: Courier, Fira Mono, DejaVu Sans Mono, Menlo, Consolas, Liberation Mono, Monaco ve Lucida Console.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Move down",
+			"Text": "Aşağı taşı",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Move left",
+			"Text": "Sola taşı",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Move right",
+			"Text": "Sağa taşı",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Move up",
+			"Text": "Yukarı taşı",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Multi A",
+			"Text": "Çoklu A",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Multi B",
+			"Text": "Çoklu B",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Mute",
+			"Text": "Sesi kapat",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Name",
+			"Text": "Ad",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go",
+				"core/filepicker.go",
+				"core/settings.go",
+				"core/splits.go",
+				"core/values.go",
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go",
+				"keymap/keymap.go",
+				"types/field.go",
+				"types/func.go",
+				"types/type.go",
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "Name sorts the files by their names",
+			"Text": "Dosyaları adlarına göre sıralar",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Navigate",
+			"Text": "Gezin",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Navigate pages and headings",
+			"Text": "Sayfalar ve başlıklar arasında gezin",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "New",
+			"Text": "Yeni",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New %s",
+			"Text": "Yeni %s",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "New alt1",
+			"Text": "Yeni, alt. 1",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New alt2",
+			"Text": "Yeni, alt. 2",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New are menu specific functions -- use these as shortcuts for menu buttons allows uniqueness of mapping and easy customization of all key buttons",
+			"Text": "Menüye özgü işlevler: bunları menü düğmeleri için kısayol olarak kullanmak atamaların benzersiz olmasını ve tüm düğme tuşlarının kolayca özelleştirilmesini sağlar",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New file",
+			"Text": "Yeni dosya",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New file makes a new file in this directory node",
+			"Text": "Bu dizin düğümünde yeni bir dosya oluşturur",
+			"Status": "draft",
+			"Files": [
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New files",
+			"Text": "Yeni dosyalar",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "New files makes a new file in selected directory",
+			"Text": "Seçili dizinde yeni bir dosya oluşturur",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "New folder",
+			"Text": "Yeni klasör",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New folder creates a new folder with the given name in the current directory",
+			"Text": "Geçerli dizinde, verilen adla yeni bir klasör oluşturur",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "New folder makes a new folder (directory) in this directory node",
+			"Text": "Bu dizin düğümünde yeni bir klasör (dizin) oluşturur",
+			"Status": "draft",
+			"Files": [
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New item",
+			"Text": "Yeni öğe",
+			"Status": "draft",
+			"Files": [
+				"core/chooser.go"
+			]
+		},
+		{
+			"Source": "New items data",
+			"Text": "Yeni öğelerin verileri",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "New macro",
+			"Text": "Yeni makro",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "New script",
+			"Text": "Yeni betik",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "New tab",
+			"Text": "Yeni sekme",
+			"Status": "draft",
+			"Files": [
+				"core/tabs.go"
+			]
+		},
+		{
+			"Source": "New window",
+			"Text": "Yeni pencere",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Newline",
+			"Text": "Yeni satır",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Next",
+			"Text": "Sonraki",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Next page shows the next page",
+			"Text": "Sonraki sayfayı gösterir",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Next tab",
+			"Text": "Sonraki sekme",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Next tab selects the next tab of the tabs that the focus is in, after the last one the first, when no widget in them handles the key, which is bound to a navigation key with Shift: see [OfFallback]",
+			"Text": "Odağın bulunduğu sekmelerden bir sonrakini, sonuncudan sonra da ilkini seçer; ancak içlerindeki hiçbir bileşen Shift ile birlikte bir gezinme tuşuna atanmış olan tuşu işlemediğinde: bkz. [OfFallback]",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "No",
+			"Text": "Hayır",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "No document",
+			"Text": "Belge yok",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "No inherit",
+			"Text": "Devralma yok",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "No inherit indicates to not inherit these settings from sub-category or category levels.\nOtherwise everything with a Pass is inherited.",
+			"Text": "Bu ayarların alt kategori veya kategori düzeylerinden devralınmayacağını belirtir.\nAksi durumda Geçir değerindeki her şey devralınır.",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "No suggestions",
+			"Text": "Öneri yok",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "No values of %s",
+			"Text": "%s için değer yok",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "None",
+			"Text": "Yok",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"core/funcbutton.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Not found in any page",
+			"Text": "Hiçbir sayfada bulunamadı",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Not selectable",
+			"Text": "Seçilemez",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Not selectable means that selection events are ignored entirely",
+			"Text": "Seçim olayları tamamen yok sayılır",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Number",
+			"Text": "Sayı",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "Number and type of items to insert:",
+			"Text": "Eklenecek öğelerin sayısı ve türü:",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "OK",
+			"Text": "Tamam",
+			"Status": "draft",
+			"Files": [
+				"core/dialog.go"
+			]
+		},
+		{
+			"Source": "On",
+			"Text": "Etkin",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Only close active tab",
+			"Text": "Yalnızca etkin sekmeyi kapat",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Only find words exactly as they are typed, with the same uppercase and lowercase letters, and not other forms of them",
+			"Text": "Yalnızca yazıldığı biçimdeki sözcükleri, aynı büyük ve küçük harflerle bul; diğer biçimlerini bulma",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Open",
+			"Text": "Aç",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/image.go",
+				"core/inspector.go",
+				"core/menu.go",
+				"core/svg.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"pdfcore/pages.go",
+				"pdfcore/viewer.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Open all",
+			"Text": "Tümünü aç",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open all opens all directories under this one",
+			"Text": "Bunun altındaki tüm dizinleri açar",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open all opens the node and all of its sub-nodes",
+			"Text": "Düğümü ve tüm alt düğümlerini açar",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Open alt1",
+			"Text": "Aç, alt. 1",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Open alt2",
+			"Text": "Aç, alt. 2",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Open file",
+			"Text": "Dosya aç",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Open from disk, losing changes",
+			"Text": "Diskten aç, değişiklikleri kaybet",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Open from file",
+			"Text": "Dosyadan aç",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Open hi styles from a JSON-formatted file. You can save and open\nstyles to / from files to share, experiment, transfer, etc.",
+			"Text": "Vurgulama stillerini JSON biçimli bir dosyadan açar. Paylaşmak, denemek,\naktarmak vb. için stilleri dosyalara kaydedebilir ve dosyalardan açabilirsiniz.",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Open in dialog",
+			"Text": "İletişim kutusunda aç",
+			"Status": "draft",
+			"Files": [
+				"core/inlinelist.go",
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Open loads the given file into the buffer",
+			"Text": "Verilen dosyayı arabelleğe yükler",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Open opens an XML-formatted SVG file",
+			"Text": "XML biçimli bir SVG dosyası açar",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Open opens selected files with default app for that file type (os defined).\nruns open on Mac, xdg-open on Linux, and start on Windows",
+			"Text": "Seçili dosyaları, o dosya türünün (işletim sistemince belirlenen) varsayılan uygulamasıyla açar.\nMac'te open, Linux'ta xdg-open, Windows'ta start çalıştırır",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open opens the PDF file of the given name, at its first page",
+			"Text": "Verilen addaki PDF dosyasını ilk sayfasında açar",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "Open opens the PDF file of the given name, showing its first page",
+			"Text": "Verilen addaki PDF dosyasını açar ve ilk sayfasını gösterir",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Open opens tree from given filename, in a standard JSON-formatted file",
+			"Text": "Ağacı, verilen addaki standart JSON biçimli dosyadan açar",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Open sets the image to the image located at the given filename.\nAn animated GIF is an [imagex.Animated], which plays when its play\nwedge is clicked.",
+			"Text": "Görüntüyü, verilen dosya adındaki görüntü olarak ayarlar.\nHareketli bir GIF, oynatma üçgenine tıklandığında\noynatılan bir [imagex.Animated] olur.",
+			"Status": "draft",
+			"Files": [
+				"core/image.go"
+			]
+		},
+		{
+			"Source": "Open the file with one of all of the apps",
+			"Text": "Dosyayı tüm uygulamalardan biriyle aç",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Open the file with one of the apps that can open it",
+			"Text": "Dosyayı, açabilen uygulamalardan biriyle aç",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Open the selected file using the default app",
+			"Text": "Seçili dosyayı varsayılan uygulamayla aç",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Open with",
+			"Text": "Birlikte aç",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Option",
+			"Text": "Seçenek",
+			"Status": "draft",
+			"Files": [
+				"option/option.go"
+			]
+		},
+		{
+			"Source": "Outdent",
+			"Text": "Girintiyi azalt",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Outline",
+			"Text": "Dış çizgi",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Overwrite",
+			"Text": "Üzerine yaz",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/keyedlist.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite existing",
+			"Text": "Var olanın üzerine yaz",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite existing file(s) in %s: %s?",
+			"Text": "%s içindeki var olan dosyaların üzerine yazılsın mı: %s?",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target",
+			"Text": "Hedefin üzerine yaz",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file of same name?, or diff (compare) two files?",
+			"Text": "Hedef dosyanın (%s) üzerine aynı adlı kaynak dosya mı yazılsın, yoksa iki dosyanın farkları mı gösterilsin (karşılaştırma)?",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file: %s, or copy to: %s in current folder (which doesn't yet exist), or diff (compare) the two files?",
+			"Text": "Hedef dosyanın (%s) üzerine kaynak dosya (%s) mı yazılsın, geçerli klasörde (henüz var olmayan) %s adıyla mı kopyalansın, yoksa iki dosyanın farkları mı gösterilsin (karşılaştırma)?",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file: %s, or diff (compare) the two files?",
+			"Text": "Hedef dosyanın (%s) üzerine kaynak dosya (%s) mı yazılsın, yoksa iki dosyanın farkları mı gösterilsin (karşılaştırma)?",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file: %s, or overwrite existing file with same name as source file (%s), or diff (compare) files?",
+			"Text": "Hedef dosyanın (%s) üzerine kaynak dosya (%s) mı yazılsın, kaynak dosyayla aynı adlı var olan dosyanın (%s) üzerine mi yazılsın, yoksa dosyaların farkları mı gösterilsin (karşılaştırma)?",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite?",
+			"Text": "Üzerine yazılsın mı?",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "PDF",
+			"Text": "PDF",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "PDF generates and opens / downloads the current page as a printable PDF file. See the Settings/Printer panel (Command+,) for settings.",
+			"Text": "Geçerli sayfayı yazdırılabilir bir PDF dosyası olarak oluşturur ve açar / indirir. Ayarlar için Ayarlar/Yazıcı paneline (Command+,) bakın.",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "PDF saved to: %s",
+			"Text": "PDF şuraya kaydedildi: %s",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "Page",
+			"Text": "Sayfa",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Page %d of %d",
+			"Text": "Sayfa %d / %d",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Page down",
+			"Text": "Sayfa aşağı",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Page size",
+			"Text": "Sayfa boyutu",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Page size specifies a standard page size, or Custom",
+			"Text": "Standart bir sayfa boyutu veya Özel",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Page up",
+			"Text": "Sayfa yukarı",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Pan",
+			"Text": "Kaydır",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Pan:",
+			"Text": "Kaydır:",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Pass",
+			"Text": "Geçir",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Paste",
+			"Text": "Yapıştır",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/textfield.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"terminal/view.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Paste copies the files on the clipboard, from [Node.Copy] or as\nabsolute paths in text, into this directory, or the directory of this file.",
+			"Text": "Panodaki dosyaları ([Node.Copy] ile kopyalanan veya metin olarak mutlak yolları\nbulunan) bu dizine veya bu dosyanın dizinine kopyalar.",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Paste hist",
+			"Text": "Geçmişten yapıştır",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Paste inserts text from the clipboard at current cursor position; if\ncursor is within a current selection, that selection is replaced",
+			"Text": "Panodaki metni geçerli imleç konumuna ekler; imleç\ngeçerli bir seçimin içindeyse o seçim değiştirilir",
+			"Status": "draft",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "Path",
+			"Text": "Yol",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Pause",
+			"Text": "Duraklat",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Pc",
+			"Text": "Pc",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pc represents logical picas. 1pc is 1/6 in.",
+			"Text": "Mantıksal pikayı temsil eder. 1pc, 1/6 in'dir.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ph",
+			"Text": "Ph",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ph represents percentage of parent height, which is equivalent to CSS % in some contexts",
+			"Text": "Üst öğe yüksekliğinin yüzdesini temsil eder; bazı bağlamlarda CSS % değerine eşdeğerdir",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Play",
+			"Text": "Oynat",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Prev",
+			"Text": "Önceki",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Prev tab",
+			"Text": "Önceki sekme",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Prev tab selects the previous tab of the tabs that the focus is in, before the first one the last, as [NextTab]",
+			"Text": "Odağın bulunduğu sekmelerden bir öncekini, ilkinden önce de sonuncusunu seçer; bkz. [NextTab]",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Previous",
+			"Text": "Önceki",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Previous color",
+			"Text": "Önceki renk",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Previous page shows the previous page",
+			"Text": "Önceki sayfayı gösterir",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Print a trace of DND event handling",
+			"Text": "Sürükle ve bırak olaylarının işlenmesinin izini yazdır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of Go language completion and lookup process",
+			"Text": "Go dili tamamlama ve arama işleminin izini yazdır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of Go language type parsing and inference process",
+			"Text": "Go dili tür ayrıştırma ve çıkarım işleminin izini yazdır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of all layouts",
+			"Text": "Tüm düzenlerin izini yazdır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of event handling",
+			"Text": "Olay işlemenin izini yazdır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of focus changes",
+			"Text": "Odak değişikliklerinin izini yazdır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of keyboard events",
+			"Text": "Klavye olaylarının izini yazdır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of the nodes rendering",
+			"Text": "Oluşturulan düğümlerin izini yazdır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of updates that trigger re-rendering",
+			"Text": "Yeniden oluşturmayı tetikleyen güncellemelerin izini yazdır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of window events",
+			"Text": "Pencere olaylarının izini yazdır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of window geometry saving / loading functions",
+			"Text": "Pencere konumu kaydetme / yükleme işlevlerinin izini yazdır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print more detailed info about the underlying layout computations",
+			"Text": "Temeldeki düzen hesaplamaları hakkında daha ayrıntılı bilgi yazdır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print the stack trace leading up to win publish events\nwhich are expensive",
+			"Text": "Maliyetli olan pencere yayımlama olaylarına\nyol açan yığın izini yazdır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Printer",
+			"Text": "Yazıcı",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Profile performance",
+			"Text": "Başarım profili çıkar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Profile performance turns profiling on or off, which does both\ntargeted profiling and global CPU and memory profiling",
+			"Text": "Profil çıkarmayı açar veya kapatır; hem hedefli profil çıkarma\nhem de genel CPU ve bellek profili çıkarma yapılır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Pt",
+			"Text": "Pt",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pt represents points. 1pt is 1/72 in.",
+			"Text": "Puntoyu temsil eder. 1pt, 1/72 in'dir.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pw",
+			"Text": "Pw",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pw represents percentage of parent width, which is equivalent to CSS % in some contexts",
+			"Text": "Üst öğe genişliğinin yüzdesini temsil eder; bazı bağlamlarda CSS % değerine eşdeğerdir",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Px",
+			"Text": "Px",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Px represents logical pixels. 1px is 1/96 in. These are not raw display pixels, for which you should use dots. Dp is a more common unit for general use.",
+			"Text": "Mantıksal pikselleri temsil eder. 1px, 1/96 in'dir. Bunlar ekranın ham pikselleri değildir; onlar için nokta (dot) kullanın. Genel kullanımda Dp daha yaygın bir birimdir.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Q",
+			"Text": "Q",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Q represents logical quarter-millimeters. 1q is 1/40 cm.",
+			"Text": "Mantıksal çeyrek milimetreyi temsil eder. 1q, 1/40 cm'dir.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Query-Replace",
+			"Text": "Sorarak değiştir",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "Quit",
+			"Text": "Çık",
+			"Status": "draft",
+			"Files": [
+				"core/app.go",
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "R",
+			"Text": "R",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Reading the help of %s...",
+			"Text": "%s yardımı okunuyor...",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Recent file paths",
+			"Text": "Son dosya yolları",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Recenter",
+			"Text": "Yeniden ortala",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Redirected from %s",
+			"Text": "%s sayfasından yönlendirildi",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Redo",
+			"Text": "Yinele",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Refresh",
+			"Text": "Yenile",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Reload",
+			"Text": "Yeniden yükle",
+			"Status": "draft",
+			"Files": [
+				"core/init_js.go"
+			]
+		},
+		{
+			"Source": "Rem",
+			"Text": "Rem",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Rem represents the font size of the root element, which is always 16dp",
+			"Text": "Kök öğenin yazı tipi boyutunu temsil eder; her zaman 16dp'dir",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Remove from externs",
+			"Text": "Harici dosyalardan kaldır",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Remove from externs removes file from list of external files",
+			"Text": "Dosyayı harici dosyalar listesinden kaldırır",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rename",
+			"Text": "Yeniden adlandır",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rename renames any selected files",
+			"Text": "Seçili dosyaları yeniden adlandırır",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rename the selected file",
+			"Text": "Seçili dosyayı yeniden adlandır",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Render trace",
+			"Text": "Oluşturma izleme",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Repeat click time",
+			"Text": "Yinelenen tıklama süresi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Replace",
+			"Text": "Değiştir",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Replace all of the commands and categories with the standard ones?",
+			"Text": "Tüm komutlar ve kategoriler standart olanlarla değiştirilsin mi?",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Replace the commands with the standard ones",
+			"Text": "Komutları standart olanlarla değiştir",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Reread help",
+			"Text": "Yardımı yeniden oku",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Reset",
+			"Text": "Sıfırla",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"core/renderwindow.go"
+			]
+		},
+		{
+			"Source": "Reset commands",
+			"Text": "Komutları sıfırla",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Reset settings",
+			"Text": "Ayarları sıfırla",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Reset settings resets all of the settings to their default values",
+			"Text": "Tüm ayarları varsayılan değerlerine sıfırlar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Resource at: %s not found",
+			"Text": "Şuradaki kaynak bulunamadı: %s",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Result of %s",
+			"Text": "%s sonucu",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "Returns",
+			"Text": "Dönüş değerleri",
+			"Status": "draft",
+			"Files": [
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Rev",
+			"Text": "Rev.",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Rev A",
+			"Text": "Rev. A",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rev B",
+			"Text": "Rev. B",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Revert",
+			"Text": "Geri döndür",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Revert from VCS",
+			"Text": "VCS'den geri döndür",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Revert from disk",
+			"Text": "Diskten geri yükle",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Revert re-opens text from the current file,\nif the filename is set; returns false if not.\nIt uses an optimized diff-based update to preserve\nexisting formatting, making it very fast if not very different.",
+			"Text": "Dosya adı ayarlıysa metni geçerli dosyadan yeniden açar;\nayarlı değilse false döndürür.\nVar olan biçimlendirmeyi korumak için farka dayalı, iyileştirilmiş\nbir güncelleme kullanır; farklar azsa bu çok hızlıdır.",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Revert the selected files to their last committed version",
+			"Text": "Seçili dosyaları son commit edilen sürümlerine geri döndür",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Right",
+			"Text": "Sağ",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Rot:",
+			"Text": "Döndür:",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Run",
+			"Text": "Çalıştır",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/macro.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Run this command?",
+			"Text": "Bu komut çalıştırılsın mı?",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Run this script?",
+			"Text": "Bu betik çalıştırılsın mı?",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Rune",
+			"Text": "Rune",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Rune hex",
+			"Text": "Rune (onaltılık)",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Rune int",
+			"Text": "Rune (tamsayı)",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "SVG",
+			"Text": "SVG",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Sans serif",
+			"Text": "Serifsiz",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Sans serif is a font without serifs, where glyphs have plain stroke endings, without ornamentation. Example sans-serif fonts include Arial, Helvetica, Open Sans, Fira Sans, Lucida Sans, Lucida Sans Unicode, Trebuchet MS, Liberation Sans, and Nimbus Sans L.",
+			"Text": "Serifsiz yazı tiplerinde gliflerin çizgi uçları düz ve süssüzdür. Örnekler: Arial, Helvetica, Open Sans, Fira Sans, Lucida Sans, Lucida Sans Unicode, Trebuchet MS, Liberation Sans ve Nimbus Sans L.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Save",
+			"Text": "Kaydet",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/macro.go",
+				"commands/scriptgui.go",
+				"core/inspector.go",
+				"keymap/keymap.go",
+				"textcore/diffeditor.go",
+				"textcore/editor.go",
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save SVG",
+			"Text": "SVG'yi kaydet",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save SVG saves the current SVG to an XML-encoded standard SVG file",
+			"Text": "Geçerli SVG'yi XML kodlu standart bir SVG dosyasına kaydeder",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save a snapshot of the window as %s and open it",
+			"Text": "Pencerenin anlık görüntüsünü %s olarak kaydet ve aç",
+			"Status": "draft",
+			"Files": [
+				"core/scene.go"
+			]
+		},
+		{
+			"Source": "Save alt",
+			"Text": "Kaydet, alt.",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Save as",
+			"Text": "Farklı kaydet",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go",
+				"keymap/keymap.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save as saves the current text into given file; does an editDone first to save edits\nand checks for an existing file; if it does exist then prompts to overwrite or not",
+			"Text": "Geçerli metni verilen dosyaya kaydeder; önce düzenlemeleri kaydetmek için editDone çalıştırır\nve dosyanın var olup olmadığını denetler; varsa üzerine yazılıp yazılmayacağını sorar",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save as saves tree to given filename, in a standard JSON-formatted file",
+			"Text": "Ağacı, verilen addaki standart JSON biçimli dosyaya kaydeder",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Save as to different file",
+			"Text": "Farklı bir dosyaya kaydet",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save file A",
+			"Text": "A dosyasını kaydet",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file A saves the current state of file A to given filename",
+			"Text": "A dosyasının geçerli durumunu verilen dosya adına kaydeder",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file B",
+			"Text": "B dosyasını kaydet",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file B saves the current state of file B to given filename",
+			"Text": "B dosyasının geçerli durumunu verilen dosya adına kaydeder",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file as",
+			"Text": "Dosyayı farklı kaydet",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save file, overwriting",
+			"Text": "Dosyayı üzerine yazarak kaydet",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save hi styles to a JSON-formatted file. You can save and open\nstyles to / from files to share, experiment, transfer, etc.",
+			"Text": "Vurgulama stillerini JSON biçimli bir dosyaya kaydeder. Paylaşmak, denemek,\naktarmak vb. için stilleri dosyalara kaydedebilir ve dosyalardan açabilirsiniz.",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Save image",
+			"Text": "Görüntüyü kaydet",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save image saves the current rendered SVG image to an image file,\nusing the filename extension to determine the file type",
+			"Text": "Geçerli işlenmiş SVG görüntüsünü bir görüntü dosyasına kaydeder;\ndosya türünü belirlemek için dosya uzantısını kullanır",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save layout as",
+			"Text": "Düzeni farklı kaydet",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Save layout as saves the current layout of the splits as a named layout\nwith the given name, which the user can then choose, for all of the\nwindows of the app that have splits with the same [Splits.SaveName].",
+			"Text": "Bölmelerin geçerli düzenini verilen adla adlandırılmış bir düzen\nolarak kaydeder; kullanıcı daha sonra bunu, aynı [Splits.SaveName]\ndeğerine sahip bölmeleri olan tüm uygulama pencereleri için seçebilir.",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Save saves the current text into the current filename associated with this buffer.\nDo NOT use this in an OnChange event handler as it emits a Change event! Use\n[Editor.SaveQuiet] instead.",
+			"Text": "Geçerli metni bu arabellekle ilişkili geçerli dosya adına kaydeder.\nBir Change olayı yaydığı için bunu OnChange olay işleyicisinde KULLANMAYIN!\nBunun yerine [Editor.SaveQuiet] kullanın.",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save saves the tree to current filename, in a standard JSON-formatted file",
+			"Text": "Ağacı geçerli dosya adına, standart JSON biçimli bir dosyaya kaydeder",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Save screen zoom",
+			"Text": "Ekran yakınlaştırmasını kaydet",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Save screen zoom saves the current zoom factor for the current screen,\nwhich will then be used for this screen instead of overall default.\nUse the Control +/- keyboard shortcut to modify the screen zoom level.",
+			"Text": "Geçerli ekran için geçerli yakınlaştırma oranını kaydeder;\nbu ekranda genel varsayılan yerine bu oran kullanılır.\nEkran yakınlaştırma düzeyini değiştirmek için Control +/- klavye kısayolunu kullanın.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Save the edited version of the file, prompting for the file name",
+			"Text": "Dosya adını sorarak dosyanın düzenlenmiş sürümünü kaydet",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save to different file",
+			"Text": "Farklı bir dosyaya kaydet",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save to file",
+			"Text": "Dosyaya kaydet",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Save unicodes",
+			"Text": "Unicode'ları kaydet",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Save:",
+			"Text": "Kaydet:",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Saved paths max",
+			"Text": "Kayıtlı yol üst sınırı",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Saved screenshots to: %s",
+			"Text": "Ekran görüntüleri şuraya kaydedildi: %s",
+			"Status": "draft",
+			"Files": [
+				"core/events.go"
+			]
+		},
+		{
+			"Source": "Saved snapshot to: %s",
+			"Text": "Anlık görüntü şuraya kaydedildi: %s",
+			"Status": "draft",
+			"Files": [
+				"core/scene.go"
+			]
+		},
+		{
+			"Source": "Saved the choosers",
+			"Text": "Seçiciler kaydedildi",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Saved the macro %s",
+			"Text": "%s makrosu kaydedildi",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Saved the script %s",
+			"Text": "%s betiği kaydedildi",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Scene init",
+			"Text": "Sahne başlatma",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Scene init is a function called on every newly created [Scene].\nThis can be used to set global configuration and styling for all\nwidgets in conjunction with [Scene.WidgetInit].",
+			"Text": "Yeni oluşturulan her [Scene] için çağrılan işlev.\n[Scene.WidgetInit] ile birlikte, tüm bileşenler için genel\nyapılandırma ve stil ayarlamak üzere kullanılabilir.",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Screen settings",
+			"Text": "Ekran ayarları",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Screens",
+			"Text": "Ekranlar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Script arg",
+			"Text": "Betik argümanı",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Scripts",
+			"Text": "Betikler",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Scroll focus time",
+			"Text": "Kaydırma odağı süresi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Scroll wheel speed",
+			"Text": "Kaydırma tekerleği hızı",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Search",
+			"Text": "Ara",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"core/search.go",
+				"core/values.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Search for pages by name (use Find to search the text of all of the pages)",
+			"Text": "Sayfaları adlarına göre ara (tüm sayfaların metninde aramak için Bul'u kullanın)",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Search in page",
+			"Text": "Sayfada ara",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Search within content of current page",
+			"Text": "Geçerli sayfanın içeriğinde ara",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Select Font",
+			"Text": "Yazı tipi seç",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go",
+				"fontbrowser/tex.go"
+			]
+		},
+		{
+			"Source": "Select a chooser to try",
+			"Text": "Denenecek bir seçici seçin",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Select a color map",
+			"Text": "Bir renk haritası seçin",
+			"Status": "draft",
+			"Files": [
+				"core/colormapbutton.go"
+			]
+		},
+		{
+			"Source": "Select a font family",
+			"Text": "Bir yazı tipi ailesi seçin",
+			"Status": "draft",
+			"Files": [
+				"core/values.go",
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select a key map",
+			"Text": "Bir tuş haritası seçin",
+			"Status": "draft",
+			"Files": [
+				"core/keybutton.go"
+			]
+		},
+		{
+			"Source": "Select a mesh",
+			"Text": "Bir ağ örgüsü seçin",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select a syntax highlighting style",
+			"Text": "Bir söz dizimi vurgulama stili seçin",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Select a texture",
+			"Text": "Bir doku seçin",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select all",
+			"Text": "Tümünü seç",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go",
+				"terminal/view.go"
+			]
+		},
+		{
+			"Source": "Select an embedded font",
+			"Text": "Gömülü bir yazı tipi seçin",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/tex.go"
+			]
+		},
+		{
+			"Source": "Select an icon",
+			"Text": "Bir simge seçin",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Select date",
+			"Text": "Tarih seçin",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "Select element",
+			"Text": "Öğe seç",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Select element toggles the editor between selection mode or not.\nIn selection mode, bounding boxes are rendered around each Widget,\nand clicking on a Widget pulls it up in the inspector.",
+			"Text": "Düzenleyicinin seçim kipini açar veya kapatır.\nSeçim kipinde her bileşenin çevresinde sınırlayıcı kutular çizilir\nve bir bileşene tıklamak onu inceleyicide açar.",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Select embedded",
+			"Text": "Gömülü olanı seç",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select file",
+			"Text": "Dosya seç",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Select font",
+			"Text": "Yazı tipi seç",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select glyph ID",
+			"Text": "Glif kimliği seç",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select items",
+			"Text": "Öğeleri seç",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Select mesh",
+			"Text": "Ağ örgüsü seç",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select mode",
+			"Text": "Seçim kipi",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Select rune",
+			"Text": "Rune seç",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select rune int",
+			"Text": "Rune tamsayısı seç",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select several items by tapping (clicking) them, as to move them together; on desktop, Shift and Command (Control) clicks do this too",
+			"Text": "Birden çok öğeyi, örneğin birlikte taşımak için, dokunarak (tıklayarak) seçin; masaüstünde Shift ve Command (Control) ile tıklamak da bunu yapar",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Select texture",
+			"Text": "Doku seç",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select the entry of a script to edit it",
+			"Text": "Düzenlemek için bir betiğin girdisini seçin",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Selectable",
+			"Text": "Seçilebilir",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Selectable means that nodes can be selected but no visible consequence occurs",
+			"Text": "Düğümler seçilebilir, ancak görünür bir sonucu olmaz",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Selected Node",
+			"Text": "Seçili düğüm",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Selection box",
+			"Text": "Seçim kutusu",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Selection box means that a selection bounding box is drawn around selected nodes",
+			"Text": "Seçili düğümlerin çevresinde sınırlayıcı bir seçim kutusu çizilir",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Serif",
+			"Text": "Serifli",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Serif is a small line or stroke attached to the end of a larger stroke in a letter. In serif fonts, glyphs have finishing strokes, flared or tapering ends. Examples include Times New Roman, Lucida Bright, Lucida Fax, Palatino, Palatino Linotype, Palladio, and URW Palladio.",
+			"Text": "Serif, bir harfin daha büyük çizgisinin ucuna eklenen küçük çizgidir. Serifli yazı tiplerinde gliflerin bitiş çizgileri, genişleyen veya incelen uçları vardır. Örnekler: Times New Roman, Lucida Bright, Lucida Fax, Palatino, Palatino Linotype, Palladio ve URW Palladio.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Set",
+			"Text": "Ayarlı",
+			"Status": "draft",
+			"Files": [
+				"option/option.go"
+			]
+		},
+		{
+			"Source": "Set Buffer A's revision to this",
+			"Text": "A arabelleğinin revizyonunu buna ayarla",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set Buffer B's revision to this",
+			"Text": "B arabelleğinin revizyonunu buna ayarla",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set Revision A",
+			"Text": "A revizyonunu ayarla",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set Revision B",
+			"Text": "B revizyonunu ayarla",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set default",
+			"Text": "Varsayılan yap",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Set editable",
+			"Text": "Düzenlenebilirliği ayarla",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Set the choosers of the arguments, such as a git branch, whose values are chosen from the output of a shell command",
+			"Text": "Argümanların seçicilerini ayarla: örneğin bir git dalı gibi, değerleri bir kabuk komutunun çıktısından seçilen argümanlar için",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Settings",
+			"Text": "Ayarlar",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Settings base",
+			"Text": "Temel ayarlar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Settings data",
+			"Text": "Ayar verileri",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go",
+				"rich/settings.go"
+			]
+		},
+		{
+			"Source": "Settings opens a window for editing user settings",
+			"Text": "Kullanıcı ayarlarını düzenlemek için bir pencere açar",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Sheet",
+			"Text": "E-tablo",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Sheet is a spreadsheet file (.xls etc)",
+			"Text": "Bir e-tablo dosyası (.xls vb.)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Show %s",
+			"Text": "%s göster",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Show all",
+			"Text": "Tümünü göster",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Show the differences between versions of the selected files",
+			"Text": "Seçili dosyaların sürümleri arasındaki farkları göster",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Show the diffs between two revisions; if blank, A is current HEAD, and B is current working copy",
+			"Text": "İki revizyon arasındaki farkları göster; boşsa A geçerli HEAD, B ise geçerli çalışma kopyasıdır",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Show the log of the commits of the selected files",
+			"Text": "Seçili dosyaların commit günlüğünü göster",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Show the revision and author of the last change of each line of the selected files",
+			"Text": "Seçili dosyaların her satırı için son değişikliğin revizyonunu ve yazarını göster",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Show the values of the selected chooser, in the directory of the commands",
+			"Text": "Seçili seçicinin değerlerini komutların dizininde göster",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Shows file information about selected file(s)",
+			"Text": "Seçili dosyalar hakkında bilgi gösterir",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Sign in",
+			"Text": "Oturum aç",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Sign in with Google",
+			"Text": "Google ile oturum aç",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Size",
+			"Text": "Boyut",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go",
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Size is the size in given units.\nWill automatically be set if PageSize != Custom.",
+			"Text": "Belirtilen birimler cinsinden boyut.\nPageSize != Custom ise otomatik olarak ayarlanır.",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Size sorts the files by their sizes",
+			"Text": "Dosyaları boyutlarına göre sıralar",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Slice",
+			"Text": "Dilim",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Slide start time",
+			"Text": "Kesintisiz sürükleme başlangıç süresi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Snackbar timeout",
+			"Text": "Bildirim zaman aşımı",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Snackbar timeout is the default amount of time until snackbars\ndisappear (snackbars show short updates about app processes\nat the bottom of the screen)",
+			"Text": "Bildirimler kaybolana kadar geçen varsayılan süre\n(bildirimler, ekranın altında uygulama işlemleri\nhakkında kısa güncellemeler gösterir)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Snapshot",
+			"Text": "Anlık görüntü",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Sort",
+			"Text": "Sırala",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Sort by",
+			"Text": "Sıralama ölçütü",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Sort bys",
+			"Text": "Sıralama ölçütleri",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Sort bys sets the sort order of the selected directories, by the given\nfield of their files, up (ascending) or down, which is their sort order\nin all apps (see [dirsort.Set]).",
+			"Text": "Seçili dizinlerin sıralama düzenini, dosyalarının verilen alanına\ngöre artan (yukarı) veya azalan (aşağı) olarak ayarlar; bu, tüm\nuygulamalardaki sıralama düzenleridir (bkz. [dirsort.Set]).",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Space indent",
+			"Text": "Boşlukla girinti",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Spacing",
+			"Text": "Aralık",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Spell check delay",
+			"Text": "Yazım denetimi gecikmesi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Spell correct",
+			"Text": "Yazım düzeltme",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Stored",
+			"Text": "Depolandı",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Stored means file is stored under VCS control, and has not been modified in working copy",
+			"Text": "Dosya VCS denetiminde ve çalışma kopyasında değiştirilmedi",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "String",
+			"Text": "Dize",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "String is text, such as a name or a message",
+			"Text": "Metin, örneğin bir ad veya ileti",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Struct",
+			"Text": "Yapı",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Style entry",
+			"Text": "Stil girdisi",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Subcommand",
+			"Text": "Alt komut",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Subcommands",
+			"Text": "Alt komutlar",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Swipe animation time",
+			"Text": "Parmakla kaydırma animasyon süresi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Swipe start distance",
+			"Text": "Parmakla kaydırma başlangıç mesafesi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Switch",
+			"Text": "Anahtar",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Switch between sorting by the keys and the values",
+			"Text": "Anahtarlara ve değerlere göre sıralama arasında geçiş yap",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Switch is a switch that is on or off (see [ScriptArg.On]).",
+			"Text": "Açık veya kapalı bir anahtar (bkz. [ScriptArg.On]).",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "System",
+			"Text": "Sistem",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "System settings data",
+			"Text": "Sistem ayarlarının verileri",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Tab size",
+			"Text": "Sekme boyutu",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Test",
+			"Text": "Test",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "Text",
+			"Text": "Metin",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Text display check",
+			"Text": "Metin görüntüleme denetimi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Text display check checks that each render of a text editor shows the\ntext of its lines, as they are wrapped, at its scroll position, and\nlogs the state of the editor and the keys typed before when it does\nnot (as for the start of a line not shown after typing at its end)",
+			"Text": "Bir metin düzenleyicinin her çiziminde, satırlarının metninin\nsatır kaydırması uygulanmış biçimde ve kaydırma konumunda gösterildiğini denetler;\ngösterilmezse (örneğin bir satırın sonuna yazdıktan sonra başı görünmezse)\ndüzenleyicinin durumunu ve öncesinde basılan tuşları günlüğe yazar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Text is some other kind of text file",
+			"Text": "Başka türden bir metin dosyası",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Text specifies text settings including the language, and the\nfont families for different styles of fonts",
+			"Text": "Dil ve farklı yazı tipi stillerinin yazı tipi aileleri dahil\nmetin ayarlarını belirtir",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Text, typed",
+			"Text": "Yazılan metin",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait after a change in a document before checking\nthe spelling of all of it",
+			"Text": "Belgedeki bir değişiklikten sonra tümünün yazımını\ndenetlemeden önce beklenecek süre",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a drag (drag and drop) event\n(as opposed to a basic press or slide event)",
+			"Text": "Sürükle ve bırak olayını başlatmadan önce beklenecek süre\n(basit bir basma veya kesintisiz sürükleme olayından farklı olarak)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a long hover event (e.g., for opening a tooltip)",
+			"Text": "Uzun üzerinde bekleme olayını (örneğin ipucu açmak için) başlatmadan önce beklenecek süre",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a long press event (e.g., for opening a tooltip)",
+			"Text": "Uzun basma olayını (örneğin ipucu açmak için) başlatmadan önce beklenecek süre",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a slide event\n(as opposed to a basic press event)",
+			"Text": "Kesintisiz sürükleme olayını başlatmadan önce beklenecek süre\n(basit bir basma olayından farklı olarak)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before trying to autoscroll again",
+			"Text": "Yeniden otomatik kaydırmayı denemeden önce beklenecek süre",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait between each repeat click event,\nwhen the mouse is pressed down.  The first click is 8x this.",
+			"Text": "Fare düğmesi basılıyken yinelenen tıklama olayları\narasında beklenecek süre. İlk tıklama bunun 8 katıdır.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The app to open %s with: it may not open this type of file",
+			"Text": "%s dosyasının açılacağı uygulama: bu dosya türünü açamayabilir",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "The arguments, $1, $2, and so on, in order, which are prompted for when the script runs: text, a switch (passed as its On value, or empty if it is off), or a file. Text can have a chooser of its values, such as a git branch. Add one with Add argument at the top, or the context menu of the table (right-click).",
+			"Text": "Betik çalıştığında sırayla sorulan $1, $2 vb. argümanlar: metin, anahtar (Etkin değeri olarak, kapalıysa boş olarak geçirilir) veya dosya. Metnin, örneğin bir git dalı gibi değerleri için bir seçicisi olabilir. Üstteki Argüman ekle ile veya tablonun bağlam menüsünden (sağ tıklama) argüman ekleyin.",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "The choosers of the arguments of commands: the argument is Arguments for the other arguments, such as files and branches, or the name of a flag, such as --set-upstream-to. They can also be set with Choosers at the top of the form of a command, and those of scripts in their arguments.",
+			"Text": "Komut argümanlarının seçicileri: argüman, dosyalar ve dallar gibi diğer argümanlar için Argümanlar, ya da --set-upstream-to gibi bir seçeneğin adıdır. Bunlar komut formunun üstündeki Seçiciler ile de ayarlanabilir; betiklerinkiler ise argümanlarında ayarlanır.",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "The chroma, which is the colorfulness/saturation of the color",
+			"Text": "Kroma, yani rengin canlılığı/doygunluğu",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The date, as %s",
+			"Text": "Tarih, %s biçiminde",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The default app for files like %s, which opens them in all apps",
+			"Text": "%s gibi dosyaların, onları tüm uygulamalarda açan varsayılan uygulaması",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "The distance of a swipe, as to switch tabs or go back to the previous\npage, or of a pull down to refresh, before the content starts to move\nwith it, in dp (1/160 inch). A higher distance has more resistance.",
+			"Text": "İçerik parmakla birlikte hareket etmeye başlamadan önce, sekme değiştirmek\nveya önceki sayfaya dönmek için parmakla kaydırmanın ya da yenilemek için aşağı\nçekmenin mesafesi, dp cinsinden (1/160 inç). Daha büyük mesafe daha dirençlidir.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The documentation of %s",
+			"Text": "%s belgeleri",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "The duration over which the current scroll widget retains scroll focus,\nsuch that subsequent scroll events are sent to it",
+			"Text": "Geçerli kaydırma bileşeninin kaydırma odağını koruduğu süre;\nbu sürede sonraki kaydırma olayları ona gönderilir",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The extension(s) of the files to show; if there are several, separate them with commas",
+			"Text": "Gösterilecek dosyaların uzantıları; birden çoksa virgülle ayırın",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "The hue, which is the spectral identity of the color (red, green, blue, etc) in degrees",
+			"Text": "Ton, yani rengin tayfsal kimliği (kırmızı, yeşil, mavi vb.), derece cinsinden",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The key %q already exists",
+			"Text": "%q anahtarı zaten var",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "The keyboard shortcut map to use",
+			"Text": "Kullanılacak klavye kısayolu haritası",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The keyboard shortcut maps available as options for Key map.\nTo modify the standard default maps, click Set on, and then\nyou can edit the maps -- any changes will be saved. To use\nthe standard maps, including automatic updates from updated\nversions of the software, leave Set off.",
+			"Text": "Tuş haritası için seçenek olarak kullanılabilen klavye kısayolu haritaları.\nStandart varsayılan haritaları değiştirmek için Ayarlı'yı açın; ardından\nharitaları düzenleyebilirsiniz ve değişiklikler kaydedilir. Yazılımın\ngüncel sürümlerinden gelen otomatik güncellemeler dahil standart\nharitaları kullanmak için Ayarlı'yı kapalı bırakın.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The look of all apps: the color theme, zoom, spacing, and fonts",
+			"Text": "Tüm uygulamaların görünümü: renk teması, yakınlaştırma, aralık ve yazı tipleri",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum number of pixels that mouse can move and still register a long hover event",
+			"Text": "Uzun üzerinde bekleme olayı sayılması için farenin hareket edebileceği en fazla piksel sayısı",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum number of pixels that mouse/finger can move and still register a long press event",
+			"Text": "Uzun basma olayı sayılması için farenin/parmağın hareket edebileceği en fazla piksel sayısı",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum time interval between button press events to count as a double-click",
+			"Text": "Çift tıklama sayılması için düğmeye basma olayları arasındaki en uzun süre",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The number of pixels that must be moved before initiating a slide/drag\nevent (as opposed to a basic press event)",
+			"Text": "Kesintisiz sürükleme/sürükleme olayını başlatmadan önce hareket\nedilmesi gereken piksel sayısı (basit bir basma olayından farklı olarak)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The opacity of the color",
+			"Text": "Rengin opaklığı",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The page size, margins, and fonts for printing and generating PDFs",
+			"Text": "Yazdırma ve PDF oluşturma için sayfa boyutu, kenar boşlukları ve yazı tipleri",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "The script starts with the #! line of the program that runs it, such as #!/bin/bash, #!/usr/bin/env python3, or #!/usr/bin/env goal. Its arguments are prompted for when it runs, and passed to it as $1, $2, and so on.",
+			"Text": "Betik, onu çalıştıran programın #! satırıyla başlar; örneğin #!/bin/bash, #!/usr/bin/env python3 veya #!/usr/bin/env goal. Argümanları çalıştığında sorulur ve betiğe $1, $2 vb. olarak geçirilir.",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "The time for the content to move into place after a swipe",
+			"Text": "Parmakla kaydırmadan sonra içeriğin yerine oturma süresi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The time, as %s",
+			"Text": "Saat, %s biçiminde",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The tone, which is the lightness of the color",
+			"Text": "Ton değeri, yani rengin açıklığı",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The unit of time",
+			"Text": "Zaman birimi",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The value of time",
+			"Text": "Zaman değeri",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The values are used when the macro runs: those that are checked are prompted for, with these values as their defaults.",
+			"Text": "Değerler makro çalıştığında kullanılır: işaretli olanlar, varsayılanları bu değerler olmak üzere sorulur.",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "The values of an argument with a chooser, such as a git branch, are chosen from the lines of the output of its shell command, run in the directory of the commands, in a menu of the button of its text field. Add rows with the buttons at the top, or the context menu of a table (right-click).",
+			"Text": "Seçicisi olan bir argümanın değerleri, örneğin bir git dalı, komutların dizininde çalıştırılan kabuk komutunun çıktısındaki satırlar arasından, metin alanındaki düğmenin menüsünde seçilir. Üstteki düğmelerle veya bir tablonun bağlam menüsünden (sağ tıklama) satır ekleyin.",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Theme",
+			"Text": "Tema",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "There is no scene to select from: this is only available when editing a node of a scene.",
+			"Text": "Seçim yapılacak sahne yok: bu yalnızca bir sahnenin düğümü düzenlenirken kullanılabilir.",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Time format",
+			"Text": "Saat biçimi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Time format is the format of times of the system, as set in its\nsettings for language and region (as a 24-hour clock), which is used\nby time inputs",
+			"Text": "Sistemin dil ve bölge ayarlarında belirlenen saat\nbiçimi (örneğin 24 saatlik düzen); saat girişlerinde\nkullanılır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Toggle indexes",
+			"Text": "Sıra numaralarını göster/gizle",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Toggle the ability to zoom and pan",
+			"Text": "Yakınlaştırma ve kaydırma özelliğini aç/kapat",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Tool",
+			"Text": "Araç",
+			"Status": "draft",
+			"Files": [
+				"types/directives.go"
+			]
+		},
+		{
+			"Source": "Top",
+			"Text": "Üst",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Traces of updates, rendering, layout, and events, for developers",
+			"Text": "Geliştiriciler için güncelleme, oluşturma, düzen ve olay izleri",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Transpose",
+			"Text": "Yer değiştir",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Transpose word",
+			"Text": "Sözcüklerin yerini değiştir",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Try",
+			"Text": "Dene",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Type",
+			"Text": "Tür",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go",
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Type words to find the sections with all of them, a phrase in \"quotes\", or a -word to leave out",
+			"Text": "Tümünü içeren bölümleri bulmak için sözcükleri, bir ifade için \"tırnak\" içinde yazın veya hariç tutmak için -sözcük yazın",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Uid",
+			"Text": "Uid",
+			"Status": "draft",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "Underline",
+			"Text": "Altı çizili",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Undo",
+			"Text": "Geri al",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Unit is the unit used for the value",
+			"Text": "Değer için kullanılan birim",
+			"Status": "draft",
+			"Files": [
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Units",
+			"Text": "Birimler",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Units are the units in which size is specified.\nWill automatically be set if PageSize != Custom.",
+			"Text": "Boyutun belirtildiği birimler.\nPageSize != Custom ise otomatik olarak ayarlanır.",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Unknown category",
+			"Text": "Bilinmeyen kategori",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Unknown category is an unknown file category",
+			"Text": "Bilinmeyen bir dosya kategorisi",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Unmute",
+			"Text": "Sesi aç",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Untracked",
+			"Text": "İzlenmiyor",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Untracked means file is not under VCS control",
+			"Text": "Dosya VCS denetiminde değil",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Up",
+			"Text": "Yukarı",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Up moves up one directory in the path",
+			"Text": "Yolda bir dizin yukarı gider",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Update",
+			"Text": "Güncelle",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Update trace",
+			"Text": "Güncelleme izleme",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Update updates the list of files and other views for the current path",
+			"Text": "Geçerli yol için dosya listesini ve diğer görünümleri günceller",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Updated",
+			"Text": "Güncellendi",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Updated means file has been updated in the remote but not locally",
+			"Text": "Dosya uzak depoda güncellendi, ancak yerelde güncellenmedi",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Use case",
+			"Text": "Büyük/küçük harf",
+			"Status": "draft",
+			"Files": [
+				"core/search.go"
+			]
+		},
+		{
+			"Source": "Use case sensitive search.",
+			"Text": "Büyük/küçük harfe duyarlı arama yap.",
+			"Status": "draft",
+			"Files": [
+				"core/search.go"
+			]
+		},
+		{
+			"Source": "Use the language of the system, if there are translations for it",
+			"Text": "Çevirisi varsa sistemin dilini kullan",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "User",
+			"Text": "Kullanıcı",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Username",
+			"Text": "Kullanıcı adı",
+			"Status": "draft",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "VCS",
+			"Text": "VCS",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Value",
+			"Text": "Değer",
+			"Status": "draft",
+			"Files": [
+				"option/option.go",
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Value is the value in terms of the specified unit",
+			"Text": "Belirtilen birim cinsinden değer",
+			"Status": "draft",
+			"Files": [
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Vector2",
+			"Text": "Vector2",
+			"Status": "draft",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Vh",
+			"Text": "Vh",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vh represents percentage of viewport (Scene) height",
+			"Text": "Görünüm alanı (sahne) yüksekliğinin yüzdesini temsil eder",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Video",
+			"Text": "Video",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Video is a video file",
+			"Text": "Bir video dosyası",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "View",
+			"Text": "Görüntüle",
+			"Status": "draft",
+			"Files": [
+				"core/table.go",
+				"core/tree.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "View A",
+			"Text": "A'yı görüntüle",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View B",
+			"Text": "B'yi görüntüle",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View Diffs",
+			"Text": "Farkları görüntüle",
+			"Status": "draft",
+			"Files": [
+				"diffbrowser/node.go"
+			]
+		},
+		{
+			"Source": "View Revision",
+			"Text": "Revizyonu görüntüle",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View file at revision A",
+			"Text": "Dosyayı A revizyonunda görüntüle",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View file at revision B",
+			"Text": "Dosyayı B revizyonunda görüntüle",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View information about the selected file",
+			"Text": "Seçili dosya hakkındaki bilgileri görüntüle",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "View pulls up a [Form] dialog for the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "Düğüm için bir [Form] iletişim kutusu açar.\nSyncNode ayarlıysa eşitleme ağacı üzerinde çalışır.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "View standard",
+			"Text": "Standartları görüntüle",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "View standard to see the builtin styles, from which you can add and customize by saving ones from the standard and then loading them into a custom file to modify.",
+			"Text": "Yerleşik stilleri gösterir; standart stilleri kaydedip düzenlemek üzere özel bir dosyaya yükleyerek bunlara eklemeler yapabilir ve özelleştirebilirsiniz.",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Views the file at this revision",
+			"Text": "Dosyayı bu revizyonda görüntüler",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Vmax",
+			"Text": "Vmax",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmax represents percentage of the larger dimension of the viewport (Scene)",
+			"Text": "Görünüm alanının (sahne) büyük boyutunun yüzdesini temsil eder",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmin",
+			"Text": "Vmin",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmin represents percentage of the smaller dimension of the viewport (Scene)",
+			"Text": "Görünüm alanının (sahne) küçük boyutunun yüzdesini temsil eder",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vw",
+			"Text": "Vw",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vw represents percentage of viewport (Scene) width",
+			"Text": "Görünüm alanı (sahne) genişliğinin yüzdesini temsil eder",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Win close",
+			"Text": "Pencereyi kapat",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Win focus next",
+			"Text": "Sonraki pencereye odaklan",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Win snapshot",
+			"Text": "Pencere anlık görüntüsü",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Window",
+			"Text": "Pencere",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Window event trace",
+			"Text": "Pencere olayı izleme",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Window geometry trace",
+			"Text": "Pencere konumu izleme",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Window render trace",
+			"Text": "Pencere oluşturma izleme",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Word left",
+			"Text": "Sözcük sola",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part left",
+			"Text": "Sözcük parçası sola",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part right",
+			"Text": "Sözcük parçası sağa",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part right and WordPartLeft move by parts of camelCase and snake_case words, as well as other words",
+			"Text": "Bu ve WordPartLeft, diğer sözcüklerin yanı sıra camelCase ve snake_case sözcüklerin parçaları arasında hareket eder",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word right",
+			"Text": "Sözcük sağa",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word wrap",
+			"Text": "Sözcük kaydırma",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "X",
+			"Text": "X",
+			"Status": "draft",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Y",
+			"Text": "Y",
+			"Status": "draft",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Yes",
+			"Text": "Evet",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "You can delete paths you no longer use",
+			"Text": "Artık kullanmadığınız yolları silebilirsiniz",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Zebra stripes",
+			"Text": "Zebra çizgileri",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Zoom",
+			"Text": "Yakınlaştırma",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Zoom in",
+			"Text": "Yakınlaştır",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Zoom in makes the pages larger",
+			"Text": "Sayfaları büyütür",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "Zoom out",
+			"Text": "Uzaklaştır",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Zoom out makes the pages smaller",
+			"Text": "Sayfaları küçültür",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "[Shift: new window]",
+			"Text": "[Shift: yeni pencere]",
+			"Status": "draft",
+			"Files": [
+				"core/value.go"
+			]
+		},
+		{
+			"Source": "add a new element to the slice",
+			"Text": "dilime yeni bir öğe ekle",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "automatically indent lines when enter, tab, }, etc pressed",
+			"Text": "enter, sekme, } vb. tuşlara basıldığında satırları otomatik olarak girintile",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "bottom/bottom-right value",
+			"Text": "alt/sağ alt değeri",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "colorize the background according to nesting depth",
+			"Text": "arka planı iç içe geçme derinliğine göre renklendir",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "default email address -- e.g., for recording changes in a version control system",
+			"Text": "varsayılan e-posta adresi; örneğin bir sürüm denetim sistemindeki değişiklikleri kaydetmek için",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "description of keymap; good idea to include source it was derived from",
+			"Text": "tuş haritasının açıklaması; türetildiği kaynağı belirtmek iyi olur",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "edit the 3D Scene object (for access to meshes, textures etc)",
+			"Text": "3B Scene nesnesini düzenle (ağ örgülerine, dokulara vb. erişmek için)",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "edit the currently selected object",
+			"Text": "seçili nesneyi düzenle",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "favorite paths, shown in FilePicker and also editable there",
+			"Text": "FilePicker'da gösterilen ve orada da düzenlenebilen sık kullanılan yollar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "file mode bits",
+			"Text": "dosya kipi bitleri",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "first click (or + Shift) saves current view, second click restores to saved state",
+			"Text": "ilk tıklama (veya + Shift) geçerli görünümü kaydeder, ikinci tıklama kaydedilen duruma geri döner",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "for current diff region, apply change from corresponding version in A, and move to next diff",
+			"Text": "geçerli fark bölgesi için A'daki karşılık gelen sürümün değişikliğini uygula ve sonraki farka geç",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "for current diff region, apply change from corresponding version in B, and move to next diff",
+			"Text": "geçerli fark bölgesi için B'deki karşılık gelen sürümün değişikliğini uygula ve sonraki farka geç",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "full official mime type of the contents",
+			"Text": "içeriğin tam resmi mime türü",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "full path to file, including name; for file functions",
+			"Text": "ad dahil dosyanın tam yolu; dosya işlevleri için",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "functional category of the file, based on mime data etc",
+			"Text": "dosyanın mime verilerine vb. dayalı işlevsel kategorisi",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "glyph id not found!",
+			"Text": "glif kimliği bulunamadı!",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "icon for file",
+			"Text": "dosyanın simgesi",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "icon for item",
+			"Text": "öğenin simgesi",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "ignore",
+			"Text": "yok say",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "image (%d x %d)",
+			"Text": "görüntü (%d x %d)",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "known file type",
+			"Text": "bilinen dosya türü",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "learn",
+			"Text": "öğren",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "left/bottom-left value",
+			"Text": "sol/sol alt değeri",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "length of inline elements to display for containers in Form widgets",
+			"Text": "form bileşenlerindeki kapsayıcılar için gösterilecek satır içi öğelerin uzunluğu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "makes a new folder in the given selected directory",
+			"Text": "verilen seçili dizinde yeni bir klasör oluşturur",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "maximum number of saved paths to save in FilePicker",
+			"Text": "FilePicker'da saklanacak kayıtlı yolların en fazla sayısı",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "move down to next diff region",
+			"Text": "aşağıdaki sonraki fark bölgesine git",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "move up to previous diff region",
+			"Text": "yukarıdaki önceki fark bölgesine git",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "name of keymap",
+			"Text": "tuş haritasının adı",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "name of the favorite item",
+			"Text": "sık kullanılan öğenin adı",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "name of the file, without any path",
+			"Text": "dosyanın yol içermeyen adı",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "nil",
+			"Text": "nil",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "nil image",
+			"Text": "nil görüntü",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "no runes!",
+			"Text": "rune yok!",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "no suggestion",
+			"Text": "öneri yok",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "number of steps to take in PageUp / Down events in terms of number of items",
+			"Text": "PageUp / Down olaylarında atlanacak öğe sayısı",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "only support closing the currently selected active tab;\nif this is set to true, pressing the close button on other tabs\nwill take you to that tab, from which you can close it",
+			"Text": "yalnızca seçili olan etkin sekmenin kapatılmasını destekle;\nbu açıksa diğer sekmelerdeki kapat düğmesine basmak\nsizi o sekmeye götürür ve sekmeyi oradan kapatabilirsiniz",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "overall zoom factor as a percentage of the default zoom",
+			"Text": "varsayılan yakınlaştırmanın yüzdesi olarak genel yakınlaştırma oranı",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "overall zoom factor as a percentage of the default zoom.\nUse Control +/- keyboard shortcut to change zoom level anytime.\nScreen-specific zoom factor will be used if present, see 'Screens' field.",
+			"Text": "varsayılan yakınlaştırmanın yüzdesi olarak genel yakınlaştırma oranı.\nYakınlaştırma düzeyini istediğiniz zaman değiştirmek için Control +/- klavye kısayolunu kullanın.\nVarsa ekrana özgü yakınlaştırma oranı kullanılır; bkz. 'Ekranlar' alanı.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "pan display",
+			"Text": "görünümü kaydır",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "references page not generated, use mdcite in csl package",
+			"Text": "kaynakça sayfası oluşturulmadı, csl paketindeki mdcite aracını kullanın",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "reset to default initial display",
+			"Text": "varsayılan ilk görünüme sıfırla",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "right/top-right value",
+			"Text": "sağ/sağ üst değeri",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "rotate display",
+			"Text": "görünümü döndür",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "rune %s at index: %d GID: %d",
+			"Text": "rune %s, sıra: %d GID: %d",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "rune not found!",
+			"Text": "rune bulunamadı!",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "save edited version of file -- prompts for filename -- this will convert file back to its original form (removing side-by-side alignment) and end the diff editing function",
+			"Text": "dosyanın düzenlenmiş sürümünü kaydeder: dosya adını sorar, dosyayı (yan yana hizalamayı kaldırarak) özgün biçimine dönüştürür ve fark düzenleme işlevini sonlandırır",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "screen-specific settings, which will override overall defaults if set,\nso different screens can use different zoom levels.\nUse 'Save screen zoom' in the toolbar to save the current zoom for the current\nscreen, and Control +/- keyboard shortcut to change this zoom level anytime.",
+			"Text": "ayarlandığında genel varsayılanları geçersiz kılan, ekrana özgü ayarlar;\nböylece farklı ekranlar farklı yakınlaştırma düzeyleri kullanabilir.\nGeçerli ekranın yakınlaştırmasını kaydetmek için araç çubuğundaki 'Ekran yakınlaştırmasını kaydet' komutunu,\nyakınlaştırma düzeyini istediğiniz zaman değiştirmek için Control +/- klavye kısayolunu kullanın.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "search matches entire lexically tagged items -- good for finding local variable names like 'i' and not matching everything",
+			"Text": "arama, sözcüksel olarak etiketlenmiş öğelerin tamamıyla eşleşir; 'i' gibi yerel değişken adlarını her şeyle eşleştirmeden bulmak için iyidir",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "size of a tab, in chars; also determines indent level for space indent",
+			"Text": "karakter cinsinden sekme boyutu; boşlukla girinti için girinti düzeyini de belirler",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "size of the file",
+			"Text": "dosyanın boyutu",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "suggest corrections for unknown words while typing",
+			"Text": "yazarken bilinmeyen sözcükler için düzeltme öner",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "text editor settings",
+			"Text": "metin düzenleyici ayarları",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "text highlighting style / theme",
+			"Text": "metin vurgulama stili / teması",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time between keypresses to combine characters into name\nto search for within layout -- starts over after this delay",
+			"Text": "düzen içinde aranacak adı oluşturmak üzere karakterlerin birleştirileceği\ntuş basışları arasındaki süre; bu gecikmeden sonra baştan başlar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time since last focus name event to allow tab to focus\non next element with same name",
+			"Text": "son ada göre odaklanma olayından sonra, sekme tuşunun aynı adlı\nsonraki öğeye odaklanmasına izin verilen süre",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time to wait before offering completions",
+			"Text": "tamamlama önermeden önce beklenecek süre",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount that alternating rows are highlighted when showing\ntabular data (set to 0 to disable zebra striping)",
+			"Text": "tablo verileri gösterilirken satırların dönüşümlü olarak\nne kadar vurgulanacağı (zebra çizgilerini kapatmak için 0 yapın)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the color theme",
+			"Text": "renk teması",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the language of the text of user interfaces, which is that of the\nsystem by default. Text that there is no translation of is in English.",
+			"Text": "kullanıcı arayüzü metinlerinin dili; varsayılan olarak sistemin dilidir.\nÇevirisi olmayan metinler İngilizcedir.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the limit of file size, above which user will be prompted before\nopening / copying, etc",
+			"Text": "dosya boyutu sınırı; bunun üzerindeki dosyalar açılmadan /\nkopyalanmadan vb. önce kullanıcıya sorulur",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the maximum number of items in a menu popup panel;\nscroll bars are enforced beyond that size, or for\ncompletion, this is the max number of items shown",
+			"Text": "açılır menü panelindeki en fazla öğe sayısı;\nbu boyutun üzerinde kaydırma çubukları kullanılır;\ntamamlama için ise gösterilen en fazla öğe sayısıdır",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the overall font size factor applied to all text as a percentage\nof the default font size (higher numbers lead to larger text)",
+			"Text": "tüm metinlere uygulanan, varsayılan yazı tipi boyutunun yüzdesi\nolarak genel yazı tipi boyutu çarpanı (daha yüksek sayılar daha büyük metin sağlar)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the overall spacing factor as a percentage of the default amount of spacing\n(higher numbers lead to more space and lower numbers lead to higher density).\nIts default depends on the platform (see [DefaultSpacing]), so that\nit is always saved, as there is no fixed default value to compare with.",
+			"Text": "varsayılan aralığın yüzdesi olarak genel aralık çarpanı\n(daha yüksek sayılar daha çok boşluk, daha düşük sayılar daha çok yoğunluk sağlar).\nVarsayılan değeri platforma bağlıdır (bkz. [DefaultSpacing]); karşılaştırılacak\nsabit bir varsayılan değer olmadığından her zaman kaydedilir.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the path of the favorite item",
+			"Text": "sık kullanılan öğenin yolu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the primary color used to generate the color scheme",
+			"Text": "renk düzenini oluşturmak için kullanılan ana renk",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the size of the mouse cursor, as a percentage of its default size\n(32 dp), which can be larger for accessibility",
+			"Text": "varsayılan boyutunun (32 dp) yüzdesi olarak fare imlecinin boyutu;\nerişilebilirlik için daha büyük olabilir",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "time interval for cursor blinking on and off -- set to 0 to disable blinking",
+			"Text": "imlecin yanıp sönme aralığı; yanıp sönmeyi kapatmak için 0 yapın",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "time that contents (only) were last modified",
+			"Text": "(yalnızca) içeriğin son değiştirilme zamanı",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "to edit key sequence click button and type new key combination; to edit function mapped to key sequence choose from menu",
+			"Text": "tuş dizisini düzenlemek için düğmeye tıklayıp yeni tuş birleşimini yazın; tuş dizisine eşlenen işlevi düzenlemek için menüden seçin",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "top/top-left value",
+			"Text": "üst/sol üst değeri",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "type of file / directory; shorter, more user-friendly\nversion of mime type, based on category",
+			"Text": "dosya / dizin türü; mime türünün kategoriye dayalı,\ndaha kısa ve daha anlaşılır sürümü",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "undo last diff apply action (A &lt;- B)",
+			"Text": "son fark uygulama işlemini geri al (A &lt;- B)",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "undo last diff apply action (A -&gt; B)",
+			"Text": "son fark uygulama işlemini geri al (A -&gt; B)",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "unlearn",
+			"Text": "öğrenileni unut",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "unlearn the last learned word",
+			"Text": "son öğrenilen sözcüğü unut",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "use emacs-style undo, where after a non-undo command, all the current undo actions are added to the undo stack, such that a subsequent undo is actually a redo",
+			"Text": "emacs tarzı geri alma kullan: geri alma dışındaki bir komuttan sonra tüm geçerli geri alma işlemleri geri alma yığınına eklenir, böylece sonraki geri alma aslında yineleme olur",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "use spaces for indentation, otherwise tabs",
+			"Text": "girinti için boşluk, aksi durumda sekme kullan",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "use the completion system to suggest options while typing",
+			"Text": "yazarken seçenek önermek için tamamlama sistemini kullan",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "user info, which is partially filled-out automatically if empty\nwhen settings are first created",
+			"Text": "kullanıcı bilgileri; ayarlar ilk oluşturulduğunda\nboşsa kısmen otomatik olarak doldurulur",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "version control system status, when enabled",
+			"Text": "etkinse sürüm denetim sistemi durumu",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "web-update-available",
+			"Text": "web-update-available",
+			"Status": "draft",
+			"Files": [
+				"core/init_js.go"
+			]
+		},
+		{
+			"Source": "whether to show line numbers",
+			"Text": "satır numaralarının gösterilip gösterilmeyeceği",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "wrap lines at word boundaries; otherwise long lines scroll off the end",
+			"Text": "satırları sözcük sınırlarında kaydır; aksi durumda uzun satırlar sondan taşar",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "xyz.Scene",
+			"Text": "xyz.Scene",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "zoom in",
+			"Text": "yakınlaştır",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "zoom out",
+			"Text": "uzaklaştır",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		}
+	]
+}

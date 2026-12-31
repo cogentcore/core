@@ -1,0 +1,8410 @@
+{
+	"Messages": [
+		{
+			"Source": "%s already exists. Do you want to replace it?",
+			"Text": "%s finns redan. Vill du ersätta den?",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "%s failed",
+			"Text": "%s misslyckades",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "%s help",
+			"Text": "Hjälp för %s",
+			"Status": "draft",
+			"Files": [
+				"content/help.go"
+			]
+		},
+		{
+			"Source": "%s succeeded",
+			"Text": "%s lyckades",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "(Default: %s)",
+			"Text": "(Standard: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "(Double click to mark as not modified)",
+			"Text": "(Dubbelklicka för att markera som ej ändrad)",
+			"Status": "draft",
+			"Files": [
+				"core/form.go"
+			]
+		},
+		{
+			"Source": "(Double click to reset to default)",
+			"Text": "(Dubbelklicka för att återställa till standardvärdet)",
+			"Status": "draft",
+			"Files": [
+				"core/form.go"
+			]
+		},
+		{
+			"Source": "(click to sort by; shift / ctrl to add to sort)",
+			"Text": "(klicka för att sortera; shift / ctrl för att lägga till i sorteringen)",
+			"Status": "draft",
+			"Files": [
+				"core/table.go"
+			]
+		},
+		{
+			"Source": "(default)",
+			"Text": "(standard)",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "(maximum: %s)",
+			"Text": "(max: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/spinner.go"
+			]
+		},
+		{
+			"Source": "(minimum: %s)",
+			"Text": "(min: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/spinner.go"
+			]
+		},
+		{
+			"Source": "(minimum: %s, maximum: %s)",
+			"Text": "(min: %s, max: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/spinner.go"
+			]
+		},
+		{
+			"Source": "(no commands)",
+			"Text": "(inga kommandon)",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "(value: %.4g, minimum: %.4g, maximum: %.4g)",
+			"Text": "(värde: %.4g, min: %.4g, max: %.4g)",
+			"Status": "draft",
+			"Files": [
+				"core/slider.go"
+			]
+		},
+		{
+			"Source": "(value: %.4g, minimum: %g, maximum: %g)",
+			"Text": "(värde: %.4g, min: %g, max: %g)",
+			"Status": "draft",
+			"Files": [
+				"core/meter.go"
+			]
+		},
+		{
+			"Source": "<b>Categories</b>",
+			"Text": "<b>Kategorier</b>",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "<b>Contents</b>",
+			"Text": "<b>Innehåll</b>",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "<b>Pages</b>",
+			"Text": "<b>Sidor</b>",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "A &lt;- B",
+			"Text": "A &lt;- B",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "A -&gt; B",
+			"Text": "A -&gt; B",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "A Rev: ",
+			"Text": "Rev. A: ",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "A new version is available",
+			"Text": "En ny version är tillgänglig",
+			"Status": "draft",
+			"Files": [
+				"core/init_js.go"
+			]
+		},
+		{
+			"Source": "A revision: typically this is the older, base revision to compare",
+			"Text": "Revision A: vanligtvis den äldre basrevisionen att jämföra med",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Abort",
+			"Text": "Avbryt",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "About",
+			"Text": "Om",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Abstract:",
+			"Text": "Sammanfattning:",
+			"Status": "draft",
+			"Files": [
+				"paginate/runners.go"
+			]
+		},
+		{
+			"Source": "Accept",
+			"Text": "Godkänn",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Add",
+			"Text": "Lägg till",
+			"Status": "draft",
+			"Files": [
+				"core/chooser.go",
+				"core/inlinelist.go",
+				"core/keyedlist.go",
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Add %s to the dictionary of the user",
+			"Text": "Lägg till %s i användarordlistan",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Add a category of commands at the end",
+			"Text": "Lägg till en kommandokategori sist",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add a chooser at the end",
+			"Text": "Lägg till en väljare sist",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Add a command at the end, such as git log, to be entered",
+			"Text": "Lägg till ett kommando sist, till exempel git log, som du anger",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add a new element to the map",
+			"Text": "Lägg till ett nytt element i tabellen",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Add a new item to the chooser",
+			"Text": "Lägg till ett nytt objekt i väljaren",
+			"Status": "draft",
+			"Files": [
+				"core/chooser.go"
+			]
+		},
+		{
+			"Source": "Add a new tab",
+			"Text": "Lägg till en ny flik",
+			"Status": "draft",
+			"Files": [
+				"core/tabs.go"
+			]
+		},
+		{
+			"Source": "Add a script at the end, written in its editor, for things that are more than a command line",
+			"Text": "Lägg till ett skript sist, skrivet i skriptredigeraren, för sådant som kräver mer än en kommandorad",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add an argument at the end",
+			"Text": "Lägg till ett argument sist",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Add argument",
+			"Text": "Lägg till argument",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Add category",
+			"Text": "Lägg till kategori",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add child",
+			"Text": "Lägg till underordnad",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Add child adds a new child node to this one in the tree,\nprompting the user for the type of node to add\nIf SyncNode is set, operates on Sync Tree",
+			"Text": "Lägger till en ny underordnad nod till den här noden i trädet\noch frågar efter vilken typ av nod som ska läggas till.\nOm SyncNode är angiven utförs åtgärden på det synkroniserade trädet",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Add chooser",
+			"Text": "Lägg till väljare",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Add command",
+			"Text": "Lägg till kommando",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add row",
+			"Text": "Lägg till rad",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Add script",
+			"Text": "Lägg till skript",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add the chooser of an argument of a command at the end",
+			"Text": "Lägg till väljaren för ett kommandoargument sist",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Add the selected files to the version control system",
+			"Text": "Lägg till de markerade filerna i versionshanteringssystemet",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Add to Children",
+			"Text": "Lägg till bland underordnade",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Add to VCS",
+			"Text": "Lägg till i versionshantering",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "Added",
+			"Text": "Tillagd",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Added means file has just been added to VCS but is not yet committed",
+			"Text": "Filen har just lagts till i versionshanteringen men är ännu inte incheckad",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Adding new file to VCS: %s",
+			"Text": "Lägger till ny fil i versionshanteringen: %s",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Additional menu items",
+			"Text": "Fler menyalternativ",
+			"Status": "draft",
+			"Files": [
+				"core/toolbar.go"
+			]
+		},
+		{
+			"Source": "App",
+			"Text": "App",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "App version: %s",
+			"Text": "Appversion: %s",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Appearance",
+			"Text": "Utseende",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Appearance settings data",
+			"Text": "Data för utseendeinställningar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Archive",
+			"Text": "Arkiv",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Archive is a collection of files, e.g., zip tar",
+			"Text": "En samling filer, t.ex. zip eller tar",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Are you sure you want to %s?",
+			"Text": "Vill du verkligen utföra ”%s”?",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "Args",
+			"Text": "Argument",
+			"Status": "draft",
+			"Files": [
+				"types/directives.go",
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Argument",
+			"Text": "Argument",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Arguments",
+			"Text": "Argument",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Assign To",
+			"Text": "Tilldela till",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Assign to",
+			"Text": "Tilldela till",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Audio",
+			"Text": "Ljud",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Audio is an audio file",
+			"Text": "En ljudfil",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Author",
+			"Text": "Författare",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Auto",
+			"Text": "Auto",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Auto indent",
+			"Text": "Automatiskt indrag",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Auto indicates to use the theme specified by the operating system",
+			"Text": "Använder det tema som anges av operativsystemet",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Auto represents the auto keyword of CSS: no length, whose meaning depends on where it is used, such as an inset or margin that is not set (see styles.Style.Inset). It is 0 dots. See [Units.IsKeyword].",
+			"Text": "Auto motsvarar nyckelordet auto i CSS: ingen längd, utan en betydelse som beror på var det används, till exempel en inset eller marginal som inte är angiven (se styles.Style.Inset). Värdet är 0 dots. Se [Units.IsKeyword].",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "B Rev: ",
+			"Text": "Rev. B: ",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "B revision: typically this is the newer revision to compare.  Leave blank for the current working directory.",
+			"Text": "Revision B: vanligtvis den nyare revisionen att jämföra med. Lämna tomt för den aktuella arbetskatalogen.",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Back",
+			"Text": "Tillbaka",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"core/bars.go"
+			]
+		},
+		{
+			"Source": "Background",
+			"Text": "Bakgrund",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Background color.\nIn general it is not good to use this because it obscures highlighting.",
+			"Text": "Bakgrundsfärg.\nDen bör i allmänhet inte användas, eftersom den döljer markeringar.",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Backspace",
+			"Text": "Backsteg",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace line",
+			"Text": "Ta bort till radens början",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace word",
+			"Text": "Ta bort föregående ord",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace word part",
+			"Text": "Ta bort föregående orddel",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backup",
+			"Text": "Säkerhetskopia",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Backup is a backup file (# ~ etc)",
+			"Text": "En säkerhetskopia (# ~ osv.)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Big file size",
+			"Text": "Gräns för stora filer",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Bin",
+			"Text": "Binär",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Bin is some other type of binary (object files, libraries, etc)",
+			"Text": "Någon annan typ av binärfil (objektfiler, bibliotek osv.)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Blame VCS",
+			"Text": "Visa radhistorik (blame)",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Bold",
+			"Text": "Fet",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Bold font",
+			"Text": "Fet stil",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Bottom",
+			"Text": "Nederkant",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "By",
+			"Text": "Efter",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Cancel",
+			"Text": "Avbryt",
+			"Status": "draft",
+			"Files": [
+				"core/dialog.go",
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Cancel select",
+			"Text": "Avbryt markering",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Cannot %s the root of the tree",
+			"Text": "Det går inte att utföra ”%s” på trädets rot",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Cat",
+			"Text": "Kat.",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Ch",
+			"Text": "Ch",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ch represents width of the &#39;0&#39; glyph in the element&#39;s font. It falls back to a default of 0.5em.",
+			"Text": "Ch motsvarar bredden på glyfen &#39;0&#39; i elementets typsnitt. Standardvärdet 0.5em används om den saknas.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Change default app",
+			"Text": "Ändra standardapp",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Change the default app for this type of file",
+			"Text": "Ändra standardappen för den här filtypen",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Checked out revision %s",
+			"Text": "Checkade ut revision %s",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Checkout Revision",
+			"Text": "Checka ut revision",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Checks out this revision",
+			"Text": "Checkar ut den här revisionen",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Choose from all of the apps",
+			"Text": "Välj bland alla appar",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Chooser",
+			"Text": "Väljare",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Chooser arg",
+			"Text": "Väljarargument",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Choosers",
+			"Text": "Väljare",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Clear",
+			"Text": "Rensa",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"core/keybutton.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Clear scrollback",
+			"Text": "Rensa rullningshistorik",
+			"Status": "draft",
+			"Files": [
+				"terminal/view.go"
+			]
+		},
+		{
+			"Source": "Clear the flags and arguments",
+			"Text": "Rensa flaggor och argument",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Close all",
+			"Text": "Stäng alla",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Close all closes the node and all of its sub-nodes",
+			"Text": "Stänger noden och alla dess undernoder",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Close alt1",
+			"Text": "Stäng (alt. 1)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Close alt2",
+			"Text": "Stäng (alt. 2)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Close find, and show the contents again",
+			"Text": "Stäng sökningen och visa innehållet igen",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Close search dialog",
+			"Text": "Stäng sökdialogrutan",
+			"Status": "draft",
+			"Files": [
+				"core/search.go"
+			]
+		},
+		{
+			"Source": "Close window",
+			"Text": "Stäng fönster",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Close without saving",
+			"Text": "Stäng utan att spara",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Close without saving?",
+			"Text": "Stäng utan att spara?",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Cm",
+			"Text": "Cm",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Cm represents logical centimeters. 1cm is 1/2.54 in.",
+			"Text": "Cm motsvarar logiska centimeter. 1cm är 1/2.54 in.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Code",
+			"Text": "Kod",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go",
+				"content/handlers.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Code is a programming language file",
+			"Text": "En fil i ett programmeringsspråk",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Collapse bottom",
+			"Text": "Dölj nederdelen",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Collapse left",
+			"Text": "Dölj vänsterdelen",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Collapse right",
+			"Text": "Dölj högerdelen",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Collapse top",
+			"Text": "Dölj överdelen",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Color",
+			"Text": "Färg",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Color is the text color",
+			"Text": "Textens färg",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Command",
+			"Text": "Kommando",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Commands",
+			"Text": "Kommandon",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Commit",
+			"Text": "Incheckning",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Commit Info: %s",
+			"Text": "Incheckningsinfo: %s",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Commit the changes to the version control system of the last selected file",
+			"Text": "Checka in ändringarna i den senast markerade filens versionshanteringssystem",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Commit to VCS",
+			"Text": "Checka in i versionshantering",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Complete",
+			"Text": "Komplettera",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Complete wait duration",
+			"Text": "Väntetid för komplettering",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Completion",
+			"Text": "Komplettering",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Conflicted",
+			"Text": "I konflikt",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Conflicted means file is in conflict -- has not been merged",
+			"Text": "Filen är i konflikt – den har inte sammanfogats",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Content",
+			"Text": "Innehåll",
+			"Status": "draft",
+			"Files": [
+				"content/content.go",
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Content represents the size of the content of the element, whose meaning depends on where it is used: as a Min width, the width of its content without wrapping (as max-content in CSS), and as a Max width, the width that its content needs (its min-content width in CSS), when that is more than its Min (see styles.Style.Min and Max). It is 0 dots. See [Units.IsKeyword].",
+			"Text": "Content motsvarar storleken på elementets innehåll, och betydelsen beror på var det används: som Min-bredd är det innehållets bredd utan radbrytning (som max-content i CSS), och som Max-bredd är det den bredd som innehållet behöver (min-content-bredden i CSS), när den är större än elementets Min (se styles.Style.Min och Max). Värdet är 0 dots. Se [Units.IsKeyword].",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Context menu",
+			"Text": "Kontextmeny",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Copies the revision number / hash for this",
+			"Text": "Kopierar den här revisionens nummer / hashvärde",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Copy",
+			"Text": "Kopiera",
+			"Status": "draft",
+			"Files": [
+				"core/app.go",
+				"core/list.go",
+				"core/text.go",
+				"core/textfield.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"terminal/view.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Copy Revision ID",
+			"Text": "Kopiera revisions-ID",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Copy copies any selected text to the clipboard, and then\nclears the selection, which shows that it was copied",
+			"Text": "Kopierar markerad text till urklipp och avmarkerar\nsedan texten, vilket visar att den har kopierats",
+			"Status": "draft",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "Copy copies the selected items to the clipboard.\nThis must be called on the first item in the selected list.",
+			"Text": "Kopierar de markerade objekten till urklipp.\nMåste anropas för det första objektet i listan över markerade objekt.",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Copy link",
+			"Text": "Kopiera länk",
+			"Status": "draft",
+			"Files": [
+				"core/text.go",
+				"htmlengine/element.go"
+			]
+		},
+		{
+			"Source": "Copy new file",
+			"Text": "Kopiera som ny fil",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Copy to clipboard",
+			"Text": "Kopiera till urklipp",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Core version: %s",
+			"Text": "Core-version: %s",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Could not save resource at: %s",
+			"Text": "Det gick inte att spara resursen i: %s",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Could not save the sort order",
+			"Text": "Det gick inte att spara sorteringsordningen",
+			"Status": "draft",
+			"Files": [
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "Crash details",
+			"Text": "Kraschinformation",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Current color",
+			"Text": "Aktuell färg",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Cursive",
+			"Text": "Skrivstil",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Cursive glyphs generally have either joining strokes or other cursive characteristics beyond those of italic typefaces. The glyphs are partially or completely connected, and the result looks more like handwritten pen or brush writing than printed letter work. Example cursive fonts include Brush Script MT, Brush Script Std, Lucida Calligraphy, Lucida Handwriting, and Apple Chancery.",
+			"Text": "Glyfer i skrivstil har oftast sammanbindande streck eller andra handskrivna drag utöver dem som finns i kursiva typsnitt. Glyferna är delvis eller helt sammanbundna, och resultatet liknar mer skrift med penna eller pensel än tryckta bokstäver. Exempel på skrivstilstypsnitt är Brush Script MT, Brush Script Std, Lucida Calligraphy, Lucida Handwriting och Apple Chancery.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Cursor blink time",
+			"Text": "Blinktid för markör",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Cursor size",
+			"Text": "Markörstorlek",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Custom",
+			"Text": "Anpassat",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Custom is a custom font name that is specified in the [text.Style] CustomFont name.",
+			"Text": "Ett eget typsnitt vars namn anges i CustomFont i [text.Style].",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Cut",
+			"Text": "Klipp ut",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/textfield.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Cut copies the selected files to the clipboard and then deletes them",
+			"Text": "Kopierar de markerade filerna till urklipp och tar sedan bort dem",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Cut cuts any selected text and adds it to the clipboard",
+			"Text": "Klipper ut markerad text och lägger den i urklipp",
+			"Status": "draft",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "DND trace",
+			"Text": "Spåra dra och släpp",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dark",
+			"Text": "Mörkt",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dark indicates to use a dark theme",
+			"Text": "Använder ett mörkt tema",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Data",
+			"Text": "Data",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Data is some kind of data format (csv, json, database, etc)",
+			"Text": "Något slags dataformat (csv, json, databas osv.)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Date",
+			"Text": "Datum",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Date format",
+			"Text": "Datumformat",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Date format is the format of dates of the system, as set in its\nsettings for language and region, which is used by date inputs",
+			"Text": "Systemets datumformat, enligt systeminställningarna\nför språk och region, som används i datumfält",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Debug",
+			"Text": "Felsökning",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Debug settings data",
+			"Text": "Data för felsökningsinställningar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Default",
+			"Text": "Standard",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Default app",
+			"Text": "Standardapp",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Delete",
+			"Text": "Ta bort",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/inlinelist.go",
+				"core/keyedlist.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Delete Files",
+			"Text": "Ta bort filer",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Delete Files?",
+			"Text": "Ta bort filer?",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Delete deletes any selected files",
+			"Text": "Tar bort de markerade filerna",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Delete deletes selected items.\nMust be called from first node in selection.",
+			"Text": "Tar bort markerade objekt.\nMåste anropas från den första markerade noden.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Delete from VCS",
+			"Text": "Ta bort från versionshantering",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Delete layout",
+			"Text": "Ta bort layout",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Delete macro",
+			"Text": "Ta bort makro",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Delete moves the file to the trash / recycling bin.\nOn mobile and web, and when testing, it deletes it directly.",
+			"Text": "Flyttar filen till papperskorgen.\nPå mobila enheter och på webben, och vid testning, tas den bort direkt.",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Delete row",
+			"Text": "Ta bort rad",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Delete saved window geometries",
+			"Text": "Ta bort sparade fönsterpositioner",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Delete saved window geometries deletes the file that saves the position and size of\neach window, by screen, and clear current in-memory cache. You shouldn't generally\nneed to do this, but sometimes it is useful for testing or windows that are\nshowing up in bad places that you can't recover from.",
+			"Text": "Tar bort filen som sparar position och storlek för varje fönster,\nper skärm, och rensar cachen i minnet. Det behövs normalt inte,\nmen kan ibland vara användbart vid testning eller om fönster\nhamnar på dåliga platser som du inte kan få dem ifrån.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Delete script",
+			"Text": "Ta bort skript",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Delete the selected files from the version control system",
+			"Text": "Ta bort de markerade filerna från versionshanteringssystemet",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Delete word",
+			"Text": "Ta bort ord",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Delete word part",
+			"Text": "Ta bort orddel",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Deleted",
+			"Text": "Borttagen",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Deleted means file has been deleted from VCS",
+			"Text": "Filen har tagits bort från versionshanteringen",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Depth color",
+			"Text": "Djupfärg",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Details",
+			"Text": "Information",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Developer tools for inspecting the content of the app",
+			"Text": "Utvecklarverktyg för att inspektera appens innehåll",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Diff",
+			"Text": "Diff",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Diff (compare)",
+			"Text": "Diff (jämför)",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Diff VCS",
+			"Text": "Visa diff",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Diff browser",
+			"Text": "Diff-visare",
+			"Status": "draft",
+			"Files": [
+				"diffbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Diff editor",
+			"Text": "Diff-redigerare",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Diff to existing",
+			"Text": "Jämför med befintlig",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Diff to target",
+			"Text": "Jämför med mål",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Directive",
+			"Text": "Direktiv",
+			"Status": "draft",
+			"Files": [
+				"types/directives.go"
+			]
+		},
+		{
+			"Source": "Directives",
+			"Text": "Direktiv",
+			"Status": "draft",
+			"Files": [
+				"types/func.go",
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Disable window geometry saver",
+			"Text": "Spara inte fönsterpositioner",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Disable window geometry saver disables the saving and loading of window geometry\ndata to allow for easier testing of window manipulation code",
+			"Text": "Stänger av sparande och inläsning av fönstrens position och\nstorlek, för att göra det enklare att testa kod som hanterar fönster",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Do you want to save your changes (no filename for this buffer yet)?  If so, Cancel and then do Save As",
+			"Text": "Vill du spara ändringarna (bufferten har inget filnamn än)? Välj i så fall Avbryt och använd sedan Spara som",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Do you want to save your changes to file: %v?",
+			"Text": "Vill du spara ändringarna i filen: %v?",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Doc",
+			"Text": "Dokument",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go",
+				"fileinfo/filecat.go",
+				"keymap/keymap.go",
+				"types/field.go",
+				"types/func.go",
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Doc end",
+			"Text": "Dokumentets slut",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Doc home",
+			"Text": "Dokumentets början",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Doc is an editable word processing file including latex, markdown, html, css, etc",
+			"Text": "En redigerbar ordbehandlingsfil, inklusive latex, markdown, html, css osv.",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Docs font size",
+			"Text": "Teckenstorlek för dokumentation",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Done selecting",
+			"Text": "Klar med markering",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Dot",
+			"Text": "Dot",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dot represents real display pixels. They are generally only used internally.",
+			"Text": "Dot motsvarar skärmens verkliga bildpunkter. De används oftast bara internt.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dotted underline",
+			"Text": "Prickad understrykning",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Double click interval",
+			"Text": "Intervall för dubbelklick",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Down",
+			"Text": "Fallande",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Download",
+			"Text": "Ladda ner",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Download this file to your device",
+			"Text": "Ladda ner filen till enheten",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Dp",
+			"Text": "Dp",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dp represents density-independent pixels. 1dp is 1/160 in. Inches are not necessarily the same as actual physical inches, as they depend on the DPI, so dp values may correspond to different physical sizes on different displays, but they will look correct.",
+			"Text": "Dp motsvarar pixlar som är oberoende av skärmtätheten. 1dp är 1/160 in. En tum är inte nödvändigtvis lika lång som en fysisk tum, eftersom den beror på DPI, så dp-värden kan motsvara olika fysiska storlekar på olika skärmar, men de ser rätt ut.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Drag start distance",
+			"Text": "Startavstånd för dragning",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Drag start time",
+			"Text": "Starttid för dragning",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Drag to resize, double-click to collapse or expand, and right-click for more",
+			"Text": "Dra för att ändra storlek, dubbelklicka för att dölja eller visa och högerklicka för fler alternativ",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Drag to set the width of the column, or double click for the automatic width",
+			"Text": "Dra för att ange kolumnens bredd eller dubbelklicka för automatisk bredd",
+			"Status": "draft",
+			"Files": [
+				"core/table.go"
+			]
+		},
+		{
+			"Source": "Duplicate",
+			"Text": "Duplicera",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Duplicate duplicates this node, and inserts the duplicate after this node\n(as a new sibling). If SyncNode is set, operates on Sync Tree.",
+			"Text": "Duplicerar noden och infogar kopian efter den här noden\n(som ett nytt syskon). Om SyncNode är angiven utförs åtgärden på det synkroniserade trädet.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Duplicate makes a copy of selected files",
+			"Text": "Skapar en kopia av markerade filer",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Dynamics",
+			"Text": "Dynamik",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dynamics settings data",
+			"Text": "Data för dynamikinställningar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Edit",
+			"Text": "Redigera",
+			"Status": "draft",
+			"Files": [
+				"core/table.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Edit %s",
+			"Text": "Redigera %s",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Edit Scene",
+			"Text": "Redigera scen",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Edit choosers",
+			"Text": "Redigera väljare",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit color",
+			"Text": "Redigera färg",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Edit commands",
+			"Text": "Redigera kommandon",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit macro",
+			"Text": "Redigera makro",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Edit pulls up a [Form] dialog for the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "Öppnar en [Form]-dialogruta för noden.\nOm SyncNode är angiven utförs åtgärden på det synkroniserade trädet.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Edit script",
+			"Text": "Redigera skript",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Edit the choosers, whose values are the lines of the output of a shell command",
+			"Text": "Redigera väljarna, vars värden är raderna i utdata från ett skalkommando",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Edit the commands and their categories",
+			"Text": "Redigera kommandona och deras kategorier",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit the macros of %s",
+			"Text": "Redigera makron för %s",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Edit the script of the selected entry (or double-click it, or use its context menu)",
+			"Text": "Redigera skriptet för den markerade posten (eller dubbelklicka på den eller använd dess kontextmeny)",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit time",
+			"Text": "Redigera tid",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "Editor",
+			"Text": "Redigerare",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Editor settings",
+			"Text": "Redigerarinställningar",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Eh",
+			"Text": "Eh",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Eh represents percentage of element height, which is equivalent to CSS % in some contexts",
+			"Text": "Eh motsvarar procent av elementets höjd, vilket är detsamma som % i CSS i vissa sammanhang",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Em",
+			"Text": "Em",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Em represents the font size of the element",
+			"Text": "Em motsvarar elementets teckenstorlek",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Emacs undo",
+			"Text": "Ångra som i Emacs",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Email",
+			"Text": "E-post",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Embeds",
+			"Text": "Inbäddade typer",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Emoji",
+			"Text": "Emoji",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Emoji fonts are specifically designed to render emoji",
+			"Text": "Emoji-typsnitt är särskilt utformade för att visa emojier",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Empty",
+			"Text": "Tom",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "End",
+			"Text": "End",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "End selecting items by tapping (clicking) them",
+			"Text": "Sluta markera objekt genom att trycka (klicka) på dem",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Enter",
+			"Text": "Enter",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Enter file name here (or select from list above)",
+			"Text": "Ange filnamnet här (eller välj i listan ovan)",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Enter strings for find and replace, then select Query-Replace; with dialog dismissed press <b>y</b> to replace current match, <b>n</b> to skip, <b>Enter</b> or <b>q</b> to quit, <b>!</b> to replace-all remaining",
+			"Text": "Ange text att söka efter och ersätta med och välj sedan Ersätt med bekräftelse. När dialogrutan har stängts trycker du på <b>y</b> för att ersätta den aktuella träffen, <b>n</b> för att hoppa över den, <b>Enter</b> eller <b>q</b> för att avsluta och <b>!</b> för att ersätta alla återstående",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "Enter the file name. Special keys: up/down to move selection; %s or %s to go up to parent folder; %s or %s or %s or %s to select current file (if directory, goes into it, if file, selects and closes); %s or %s for prev / next history item; %s return to this field",
+			"Text": "Ange filnamnet. Specialtangenter: upp/ned flyttar markeringen; %s eller %s går upp till den överordnade mappen; %s eller %s eller %s eller %s väljer den aktuella filen (en mapp öppnas, en fil väljs och dialogrutan stängs); %s eller %s för föregående / nästa objekt i historiken; %s går tillbaka till det här fältet",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Enter the folder name here (or select it in the list above), or leave it empty for the current folder",
+			"Text": "Ange mappnamnet här (eller välj mappen i listan ovan), eller lämna tomt för den aktuella mappen",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Error adding file to VCS",
+			"Text": "Det gick inte att lägga till filen i versionshanteringen",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error checking out revision",
+			"Text": "Det gick inte att checka ut revisionen",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Error copying file",
+			"Text": "Det gick inte att kopiera filen",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Error creating file",
+			"Text": "Det gick inte att skapa filen",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error creating folder",
+			"Text": "Det gick inte att skapa mappen",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error deleting file",
+			"Text": "Det gick inte att ta bort filen",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error deleting file from VCS",
+			"Text": "Det gick inte att ta bort filen från versionshanteringen",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error duplicating file",
+			"Text": "Det gick inte att duplicera filen",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error encoding node",
+			"Text": "Det gick inte att koda noden",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "Error getting commit info",
+			"Text": "Det gick inte att hämta incheckningsinfo",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Error getting the values of %s",
+			"Text": "Det gick inte att hämta värdena för %s",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Error loading node",
+			"Text": "Det gick inte att läsa in noden",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "Error moving file",
+			"Text": "Det gick inte att flytta filen",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Error reverting file",
+			"Text": "Det gick inte att återställa filen",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error running %s code",
+			"Text": "Fel vid körning av %s-kod",
+			"Status": "draft",
+			"Files": [
+				"content/code.go"
+			]
+		},
+		{
+			"Source": "Error running Goal code",
+			"Text": "Fel vid körning av Goal-kod",
+			"Status": "draft",
+			"Files": [
+				"content/goalcode.go"
+			]
+		},
+		{
+			"Source": "Error saving %s settings",
+			"Text": "Det gick inte att spara inställningarna för %s",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Error saving file",
+			"Text": "Det gick inte att spara filen",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Error saving settings",
+			"Text": "Det gick inte att spara inställningarna",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Error saving snapshot",
+			"Text": "Det gick inte att spara ögonblicksbilden",
+			"Status": "draft",
+			"Files": [
+				"core/scene.go"
+			]
+		},
+		{
+			"Source": "Error saving the script",
+			"Text": "Det gick inte att spara skriptet",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Error searching for the saved auth token file of %s",
+			"Text": "Det gick inte att söka efter den sparade filen med autentiseringstoken för %s",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Error setting default value",
+			"Text": "Det gick inte att ange standardvärdet",
+			"Status": "draft",
+			"Files": [
+				"core/form.go"
+			]
+		},
+		{
+			"Source": "Error showing VCS blame",
+			"Text": "Det gick inte att visa radhistoriken (blame)",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error showing VCS diffs",
+			"Text": "Det gick inte att visa skillnaderna i versionshanteringen",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error showing VCS log",
+			"Text": "Det gick inte att visa versionshanteringens logg",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error signing in with %s",
+			"Text": "Det gick inte att logga in med %s",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Error updating VCS repository",
+			"Text": "Det gick inte att uppdatera versionshanteringens kodförråd",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error writing the script %s",
+			"Text": "Det gick inte att skriva skriptet %s",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Error: cannot insert after the root of the tree",
+			"Text": "Fel: det går inte att infoga efter trädets rot",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Error: path is already on the favorites list",
+			"Text": "Fel: sökvägen finns redan i favoritlistan",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Even sizes",
+			"Text": "Jämna storlekar",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Event trace",
+			"Text": "Spåra händelser",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Ew",
+			"Text": "Ew",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ew represents percentage of element width, which is equivalent to CSS % in some contexts",
+			"Text": "Ew motsvarar procent av elementets bredd, vilket är detsamma som % i CSS i vissa sammanhang",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ex",
+			"Text": "Ex",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ex represents x-height of the element&#39;s font (size of &#39;x&#39; glyph). It falls back to a default of 0.5em.",
+			"Text": "Ex motsvarar x-höjden för elementets typsnitt (storleken på glyfen &#39;x&#39;). Standardvärdet 0.5em används om den saknas.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Example",
+			"Text": "Exempel",
+			"Status": "draft",
+			"Files": [
+				"fonts/fontinfo.go"
+			]
+		},
+		{
+			"Source": "Exe",
+			"Text": "Körbar",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Exe is a binary executable file (scripts go in Code)",
+			"Text": "En körbar binärfil (skript hör till Kod)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Exit fullscreen",
+			"Text": "Avsluta helskärm",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Expand bottom",
+			"Text": "Visa nederdelen",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Expand left",
+			"Text": "Visa vänsterdelen",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Expand right",
+			"Text": "Visa högerdelen",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Expand top",
+			"Text": "Visa överdelen",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Extension(s):",
+			"Text": "Filtillägg:",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Extents",
+			"Text": "Utsträckning",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Family",
+			"Text": "Familj",
+			"Status": "draft",
+			"Files": [
+				"fonts/fontinfo.go"
+			]
+		},
+		{
+			"Source": "Fangsong",
+			"Text": "Fangsong",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fangsong are a particular style of Chinese characters that are between serif-style Song and cursive-style Kai forms. This style is often used for government documents.",
+			"Text": "Fangsong är en särskild stil för kinesiska tecken som ligger mellan den seriffliknande Song-stilen och den handskriftsliknande Kai-stilen. Stilen används ofta i myndighetsdokument.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fantasy",
+			"Text": "Fantasi",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fantasy fonts are primarily decorative fonts that contain playful representations of characters. Example fantasy fonts include Papyrus, Herculanum, Party LET, Curlz MT, and Harrington.",
+			"Text": "Fantasitypsnitt är främst dekorativa typsnitt med lekfulla teckenformer. Exempel på fantasitypsnitt är Papyrus, Herculanum, Party LET, Curlz MT och Harrington.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fav paths",
+			"Text": "Favoritsökvägar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Favorite",
+			"Text": "Favorit",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Favorite adds the current path to favorites",
+			"Text": "Lägger till den aktuella sökvägen i favoriterna",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Favorite path item",
+			"Text": "Favoritsökväg",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Field",
+			"Text": "Fält",
+			"Status": "draft",
+			"Files": [
+				"types/field.go"
+			]
+		},
+		{
+			"Source": "Fields",
+			"Text": "Fält",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "File",
+			"Text": "Fil",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "File Changed on Disk",
+			"Text": "Filen har ändrats på disken",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File Exists, Overwrite?",
+			"Text": "Filen finns redan, skriva över?",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "File already exists, overwrite?  File: %v",
+			"Text": "Filen finns redan, vill du skriva över den? Fil: %v",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "File changed on disk: %s",
+			"Text": "Filen har ändrats på disken: %s",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File has changed on disk since being opened or saved by you; what do you want to do?  If you <code>Revert from Disk</code>, you will lose any existing edits in open buffer.  If you <code>Ignore and Proceed</code>, the next save will overwrite the changed file on disk, losing any changes there.  File: %v",
+			"Text": "Filen har ändrats på disken sedan du öppnade eller sparade den. Vad vill du göra? Om du väljer <code>Återställ från disk</code> förlorar du alla ändringar i den öppna bufferten. Om du väljer <code>Ignorera och fortsätt</code> skrivs den ändrade filen på disken över nästa gång du sparar, och ändringarna i den går förlorade. Fil: %v",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File has changed on disk since you opened or saved it; what do you want to do?  File: %v",
+			"Text": "Filen har ändrats på disken sedan du öppnade eller sparade den. Vad vill du göra? Fil: %v",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File info",
+			"Text": "Filinfo",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go",
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "File is the path of a file or directory, which can be chosen",
+			"Text": "Sökvägen till en fil eller mapp, som kan väljas",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "File names were copied to clipboard and can be pasted to copy elsewhere, but files are not deleted because contents of files are not placed on the clipboard and thus cannot be pasted as such.  Use Delete to delete files.",
+			"Text": "Filnamnen kopierades till urklipp och kan klistras in för att kopiera filerna till en annan plats, men filerna tas inte bort, eftersom deras innehåll inte finns i urklipp och därför inte kan klistras in. Använd Ta bort för att ta bort filer.",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "File: ",
+			"Text": "Fil: ",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "File: %s",
+			"Text": "Fil: %s",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Filename",
+			"Text": "Filnamn",
+			"Status": "draft",
+			"Files": [
+				"core/image.go",
+				"core/inspector.go",
+				"core/svg.go",
+				"core/values.go",
+				"filetree/menu.go",
+				"filetree/node.go",
+				"pdfcore/pages.go",
+				"pdfcore/viewer.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Files can only be moved or copied within the same filesystem",
+			"Text": "Filer kan bara flyttas eller kopieras inom samma filsystem",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Find",
+			"Text": "Sök",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Find in all pages",
+			"Text": "Sök på alla sidor",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Find text in all of the pages",
+			"Text": "Sök efter text på alla sidor",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Floats",
+			"Text": "Flyttal",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Fname",
+			"Text": "Filnamn",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Focus next",
+			"Text": "Fokus på nästa",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Focus prev",
+			"Text": "Fokus på föregående",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Focus trace",
+			"Text": "Spåra fokus",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Folder",
+			"Text": "Mapp",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Folder is a folder / directory",
+			"Text": "En mapp / katalog",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Folder: ",
+			"Text": "Mapp: ",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Foldername",
+			"Text": "Mappnamn",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "Font",
+			"Text": "Typsnitt",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Font family",
+			"Text": "Typsnittsfamilj",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Font is a font file",
+			"Text": "En typsnittsfil",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Font size",
+			"Text": "Teckenstorlek",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Font size factor applied only to documentation and other\ndense text contexts, not normal interactive elements.\nIt is a percentage of the base Font size setting (higher numbers\nlead to larger text).",
+			"Text": "En faktor för teckenstorlek som bara gäller dokumentation och\nandra texttäta sammanhang, inte vanliga interaktiva element.\nDen anges i procent av den grundläggande teckenstorleken (högre\ntal ger större text).",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "For developers: show the text that can be translated with accents, and longer, in brackets",
+			"Text": "För utvecklare: visa den text som kan översättas med accenter, förlängd och inom hakparenteser",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "Forward",
+			"Text": "Framåt",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Fullscreen",
+			"Text": "Helskärm",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "GID",
+			"Text": "GID",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Generated",
+			"Text": "Genererad",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Generated indicates that the file is generated and should not be edited.\nFor Go files, this regex: `^// Code generated .* DO NOT EDIT\\.$` is used.",
+			"Text": "Anger att filen är genererad och inte bör redigeras.\nFör Go-filer används detta reguljära uttryck: `^// Code generated .* DO NOT EDIT\\.$`.",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Generating PDF...",
+			"Text": "Genererar PDF...",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "Gid",
+			"Text": "GID",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go",
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "Glyph Info",
+			"Text": "Glyfinfo",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Glyph info",
+			"Text": "Glyfinfo",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Go complete trace",
+			"Text": "Spåra Go-komplettering",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Go type trace",
+			"Text": "Spåra Go-typer",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "H advance",
+			"Text": "Horisontell frammatning",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "H extents",
+			"Text": "Horisontell utsträckning",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Help",
+			"Text": "Hjälp",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Hex color",
+			"Text": "Hexfärg",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Highlighting",
+			"Text": "Syntaxfärgning",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Highlighting styles",
+			"Text": "Stilar för syntaxfärgning",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Hist next",
+			"Text": "Nästa i historiken",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Hist prev",
+			"Text": "Föregående i historiken",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home",
+			"Text": "Home",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home",
+			"Context": "content",
+			"Text": "Startsida",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home dir",
+			"Text": "Hemmapp",
+			"Status": "draft",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "How apps respond to you: the times, distances, and speeds of clicks, scrolling, swipes, drags, and tooltips. Only the settings that differ from their default values are saved.",
+			"Text": "Hur appar reagerar på det du gör: tider, avstånd och hastigheter för klick, rullning, svep, dragning och verktygstips. Bara inställningar som avviker från standardvärdena sparas.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "How fast the scroll wheel moves, which is typically pixels per wheel step\nbut units can be arbitrary. It is generally impossible to standardize speed\nand variable across devices, and we don't have access to the system settings,\nso unfortunately you have to set it here.",
+			"Text": "Hur snabbt rullhjulet rullar, vanligtvis i pixlar per hjulsteg,\nmen enheten kan vara godtycklig. Det går i allmänhet inte att\nstandardisera hastigheten, som varierar mellan enheter, och vi\nhar inte tillgång till systeminställningarna, så den måste tyvärr anges här.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "ID",
+			"Text": "ID",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "ID name",
+			"Text": "ID-namn",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Ic",
+			"Text": "Ikon",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Icon",
+			"Text": "Ikon",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Icon choice",
+			"Text": "Ikonval",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "If selected, clicking in log will set this A Revision to use for Diff",
+			"Text": "Om detta är markerat anges Revision A för Diff när du klickar i loggen",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "If selected, clicking in log will set this B Revision to use for Diff",
+			"Text": "Om detta är markerat anges Revision B för Diff när du klickar i loggen",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Ignore",
+			"Text": "Ignorera",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Ignore %s while the app runs",
+			"Text": "Ignorera %s så länge appen körs",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Ignore and proceed",
+			"Text": "Ignorera och fortsätt",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Image",
+			"Text": "Bild",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Image is an image (jpeg, png, svg, etc) *including* PDF",
+			"Text": "En bild (jpeg, png, svg osv.), *inklusive* PDF",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "In",
+			"Text": "In",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "In represents logical inches. 1in is 2.54cm or 96px. This is similar to CSS inches in that it is not necessarily the same as an actual physical inch; it is dependent on the DPI of the display.",
+			"Text": "In motsvarar logiska tum. 1in är 2.54cm eller 96px. Liksom tum i CSS är måttet inte nödvändigtvis lika långt som en fysisk tum, utan beror på skärmens DPI.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Indent",
+			"Text": "Öka indrag",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Index",
+			"Text": "Index",
+			"Status": "draft",
+			"Files": [
+				"core/table.go"
+			]
+		},
+		{
+			"Source": "Info",
+			"Text": "Info",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Info: %s",
+			"Text": "Info: %s",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Inline lengths",
+			"Text": "Längd för inbäddade element",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Insert",
+			"Text": "Infoga",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Insert After",
+			"Text": "Infoga efter",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert Before",
+			"Text": "Infoga före",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert after",
+			"Text": "Infoga efter",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Insert after inserts a new node in the tree\nafter this node, at the same (sibling) level,\nprompting for the type of node to insert.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "Infogar en ny nod i trädet efter den här noden,\npå samma nivå (som syskon), och frågar efter\nvilken typ av nod som ska infogas.\nOm SyncNode är angiven utförs åtgärden på det synkroniserade trädet.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert before",
+			"Text": "Infoga före",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Insert before inserts a new node in the tree\nbefore this node, at the same (sibling) level,\nprompting for the type of node to insert\nIf SyncNode is set, operates on Sync Tree",
+			"Text": "Infogar en ny nod i trädet före den här noden,\npå samma nivå (som syskon), och frågar efter\nvilken typ av nod som ska infogas.\nOm SyncNode är angiven utförs åtgärden på det synkroniserade trädet",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert child",
+			"Text": "Infoga underordnad",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Inspect",
+			"Text": "Inspektera",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Inspect app",
+			"Text": "Inspektera appen",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspect app displays [TheApp]",
+			"Text": "Visar [TheApp]",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspect pulls up a new Inspector window on the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "Öppnar ett nytt inspektörsfönster för noden.\nOm SyncNode är angiven utförs åtgärden på det synkroniserade trädet.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Inspector",
+			"Text": "Inspektör",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspector of %s (%s)",
+			"Text": "Inspektör för %s (%s)",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspector: tree node missing: %v",
+			"Text": "Inspektör: trädnod saknas: %v",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Install",
+			"Text": "Installera",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Install this app to your device as a Progressive Web App (PWA)",
+			"Text": "Installera appen på enheten som en progressiv webbapp (PWA)",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Instance",
+			"Text": "Instans",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Italic",
+			"Text": "Kursiv",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Italic font",
+			"Text": "Kursiv stil",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Jump",
+			"Text": "Gå till",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Jump to line",
+			"Text": "Gå till rad",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Key already exists",
+			"Text": "Nyckeln finns redan",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Key event trace",
+			"Text": "Spåra tangenthändelser",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Key map",
+			"Text": "Tangentschema",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Key maps",
+			"Text": "Tangentscheman",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Keyboard shortcuts, text editing, your user information, and favorite paths",
+			"Text": "Kortkommandon, textredigering, dina användaruppgifter och favoritsökvägar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Kill",
+			"Text": "Ta bort till radens slut",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Kind",
+			"Text": "Typ",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go",
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Kind sorts the files by their kinds (as Folder, or Code: Go)",
+			"Text": "Sorterar filerna efter typ (som Mapp eller Kod: Go)",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Known",
+			"Text": "Känd",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Language",
+			"Text": "Språk",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Last modified",
+			"Text": "Senast ändrad",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Layout auto scroll delay",
+			"Text": "Fördröjning för automatisk rullning",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout focus name tab time",
+			"Text": "Tabbtid för fokus på namn",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout focus name timeout",
+			"Text": "Tidsgräns för fokus på namn",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout page steps",
+			"Text": "Steg per sida",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout trace",
+			"Text": "Spåra layout",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout trace detail",
+			"Text": "Spåra layout i detalj",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Learn",
+			"Text": "Lär in",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Left",
+			"Text": "Vänster",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Lexical Items",
+			"Text": "Lexikala element",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "Light",
+			"Text": "Ljust",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Light indicates to use a light theme",
+			"Text": "Använder ett ljust tema",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Line height",
+			"Text": "Radhöjd",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Line number",
+			"Text": "Radnummer",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Line number to jump to",
+			"Text": "Nummer på raden att gå till",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Line numbers",
+			"Text": "Radnummer",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Loading the text of the pages…",
+			"Text": "Läser in sidornas text…",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Log VCS",
+			"Text": "Visa logg",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Long hover stop distance",
+			"Text": "Stoppavstånd för lång hovring",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long hover time",
+			"Text": "Tid för lång hovring",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long press stop distance",
+			"Text": "Stoppavstånd för långt tryck",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long press time",
+			"Text": "Tid för långt tryck",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Lookup",
+			"Text": "Slå upp",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Macros",
+			"Text": "Makron",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Make a copy of the selected file",
+			"Text": "Skapa en kopia av den markerade filen",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Make a macro of the command with these values, at the top of the menu of the command, which can prompt for some of them",
+			"Text": "Skapa ett makro av kommandot med dessa värden, överst i kommandots meny, som kan fråga efter vissa av dem",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Make a script of the command, starting with this command line, in the menu of the command, for things that are more than a command line",
+			"Text": "Skapa ett skript av kommandot, som börjar med den här kommandoraden, i kommandots meny, för sådant som kräver mer än en kommandorad",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Manipulable",
+			"Text": "Manipulerbar",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Manipulable means that a manipulation box will be created for selected nodes, which can update the Pose parameters dynamically",
+			"Text": "En manipuleringsram skapas för markerade noder och kan uppdatera Pose-parametrarna dynamiskt",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Map",
+			"Text": "Schema",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Maps item",
+			"Text": "Tangentschema",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Margins",
+			"Text": "Marginaler",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Margins specify the page margins in the size units",
+			"Text": "Sidmarginalerna, i enheten för storlek",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Match case",
+			"Text": "Matcha skiftläge",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Math",
+			"Text": "Matematik",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Math fonts are for displaying mathematical expressions, for example superscript and subscript, brackets that cross several lines, nesting expressions, and double-struck glyphs with distinct meanings",
+			"Text": "Matematiska typsnitt är till för att visa matematiska uttryck, till exempel upphöjd och nedsänkt text, parenteser som sträcker sig över flera rader, nästlade uttryck och dubbelstrukna glyfer med egen betydelse",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Menu",
+			"Text": "Meny",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Menu max",
+			"Text": "Max antal i meny",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Menu search",
+			"Text": "Sök i menyer",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Message",
+			"Text": "Meddelande",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go",
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Method",
+			"Text": "Metod",
+			"Status": "draft",
+			"Files": [
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Methods",
+			"Text": "Metoder",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Mime",
+			"Text": "MIME",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Minimize",
+			"Text": "Minimera",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Mm",
+			"Text": "Mm",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Mm represents logical millimeters. 1mm is 1/10 cm.",
+			"Text": "Mm motsvarar logiska millimeter. 1mm är 1/10 cm.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Mod time",
+			"Text": "Ändringstid",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Mod time sorts the files by the time that they were last modified",
+			"Text": "Sorterar filerna efter när de senast ändrades",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Mode",
+			"Text": "Läge",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Model",
+			"Text": "Modell",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Model is a 3D model",
+			"Text": "En 3D-modell",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Modified",
+			"Text": "Ändrad",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Modified means file is under VCS control, and has been modified in working copy",
+			"Text": "Filen är versionshanterad och har ändrats i arbetskopian",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Monospace",
+			"Text": "Fast bredd",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Monospace fonts have all glyphs with the same fixed width. Example monospace fonts include Courier, Fira Mono, DejaVu Sans Mono, Menlo, Consolas, Liberation Mono, Monaco, and Lucida Console.",
+			"Text": "I typsnitt med fast bredd är alla glyfer lika breda. Exempel på typsnitt med fast bredd är Courier, Fira Mono, DejaVu Sans Mono, Menlo, Consolas, Liberation Mono, Monaco och Lucida Console.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Move down",
+			"Text": "Flytta nedåt",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Move left",
+			"Text": "Flytta åt vänster",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Move right",
+			"Text": "Flytta åt höger",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Move up",
+			"Text": "Flytta uppåt",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Multi A",
+			"Text": "Multi A",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Multi B",
+			"Text": "Multi B",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Mute",
+			"Text": "Ljud av",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Name",
+			"Text": "Namn",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go",
+				"core/filepicker.go",
+				"core/settings.go",
+				"core/splits.go",
+				"core/values.go",
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go",
+				"keymap/keymap.go",
+				"types/field.go",
+				"types/func.go",
+				"types/type.go",
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "Name sorts the files by their names",
+			"Text": "Sorterar filerna efter namn",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Navigate",
+			"Text": "Navigera",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Navigate pages and headings",
+			"Text": "Navigera bland sidor och rubriker",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "New",
+			"Text": "Nytt",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New %s",
+			"Text": "Nytt värde: %s",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "New alt1",
+			"Text": "Nytt (alt. 1)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New alt2",
+			"Text": "Nytt (alt. 2)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New are menu specific functions -- use these as shortcuts for menu buttons allows uniqueness of mapping and easy customization of all key buttons",
+			"Text": "Menyspecifika funktioner – använd dem som kortkommandon för menyknappar, så att varje tangent bara får en betydelse och alla tangenter är lätta att anpassa",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New file",
+			"Text": "Ny fil",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New file makes a new file in this directory node",
+			"Text": "Skapar en ny fil i den här mappen",
+			"Status": "draft",
+			"Files": [
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New files",
+			"Text": "Nya filer",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "New files makes a new file in selected directory",
+			"Text": "Skapar en ny fil i den markerade mappen",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "New folder",
+			"Text": "Ny mapp",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New folder creates a new folder with the given name in the current directory",
+			"Text": "Skapar en ny mapp med det angivna namnet i den aktuella mappen",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "New folder makes a new folder (directory) in this directory node",
+			"Text": "Skapar en ny mapp i den här mappen",
+			"Status": "draft",
+			"Files": [
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New item",
+			"Text": "Nytt objekt",
+			"Status": "draft",
+			"Files": [
+				"core/chooser.go"
+			]
+		},
+		{
+			"Source": "New items data",
+			"Text": "Data för nya objekt",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "New macro",
+			"Text": "Nytt makro",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "New script",
+			"Text": "Nytt skript",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "New tab",
+			"Text": "Ny flik",
+			"Status": "draft",
+			"Files": [
+				"core/tabs.go"
+			]
+		},
+		{
+			"Source": "New window",
+			"Text": "Nytt fönster",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Newline",
+			"Text": "Ny rad",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Next",
+			"Text": "Nästa",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Next page shows the next page",
+			"Text": "Visar nästa sida",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Next tab",
+			"Text": "Nästa flik",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Next tab selects the next tab of the tabs that the focus is in, after the last one the first, when no widget in them handles the key, which is bound to a navigation key with Shift: see [OfFallback]",
+			"Text": "Växlar till nästa flik bland de flikar som har fokus, och från den sista till den första, när ingen widget i dem hanterar tangenten, som är en navigeringstangent med Shift: se [OfFallback]",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "No",
+			"Text": "Nej",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "No document",
+			"Text": "Inget dokument",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "No inherit",
+			"Text": "Ärv inte",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "No inherit indicates to not inherit these settings from sub-category or category levels.\nOtherwise everything with a Pass is inherited.",
+			"Text": "Anger att dessa inställningar inte ska ärvas från underkategori- eller kategorinivåer.\nAnnars ärvs allt som är Ej angivet.",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "No suggestions",
+			"Text": "Inga förslag",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "No values of %s",
+			"Text": "Inga värden för %s",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "None",
+			"Text": "Ingen",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"core/funcbutton.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Not found in any page",
+			"Text": "Hittades inte på någon sida",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Not selectable",
+			"Text": "Ej markerbar",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Not selectable means that selection events are ignored entirely",
+			"Text": "Markeringshändelser ignoreras helt",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Number",
+			"Text": "Antal",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "Number and type of items to insert:",
+			"Text": "Antal och typ av objekt att infoga:",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "OK",
+			"Text": "OK",
+			"Status": "draft",
+			"Files": [
+				"core/dialog.go"
+			]
+		},
+		{
+			"Source": "On",
+			"Text": "På",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Only close active tab",
+			"Text": "Stäng bara aktiv flik",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Only find words exactly as they are typed, with the same uppercase and lowercase letters, and not other forms of them",
+			"Text": "Hitta bara ord exakt som de är skrivna, med samma stora och små bokstäver, och inte andra former av dem",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Open",
+			"Text": "Öppna",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/image.go",
+				"core/inspector.go",
+				"core/menu.go",
+				"core/svg.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"pdfcore/pages.go",
+				"pdfcore/viewer.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Open all",
+			"Text": "Öppna alla",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open all opens all directories under this one",
+			"Text": "Öppnar alla mappar under den här",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open all opens the node and all of its sub-nodes",
+			"Text": "Öppnar noden och alla dess undernoder",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Open alt1",
+			"Text": "Öppna (alt. 1)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Open alt2",
+			"Text": "Öppna (alt. 2)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Open file",
+			"Text": "Öppna fil",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Open from disk, losing changes",
+			"Text": "Öppna från disk, ändringar går förlorade",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Open from file",
+			"Text": "Öppna från fil",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Open hi styles from a JSON-formatted file. You can save and open\nstyles to / from files to share, experiment, transfer, etc.",
+			"Text": "Öppnar syntaxfärgningsstilar från en JSON-fil. Du kan spara stilar till\noch öppna dem från filer för att dela dem, experimentera, överföra dem osv.",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Open in dialog",
+			"Text": "Öppna i dialogruta",
+			"Status": "draft",
+			"Files": [
+				"core/inlinelist.go",
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Open loads the given file into the buffer",
+			"Text": "Läser in den angivna filen i bufferten",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Open opens an XML-formatted SVG file",
+			"Text": "Öppnar en SVG-fil i XML-format",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Open opens selected files with default app for that file type (os defined).\nruns open on Mac, xdg-open on Linux, and start on Windows",
+			"Text": "Öppnar markerade filer med operativsystemets standardapp för filtypen.\nKör open på Mac, xdg-open på Linux och start på Windows",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open opens the PDF file of the given name, at its first page",
+			"Text": "Öppnar PDF-filen med det angivna namnet på första sidan",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "Open opens the PDF file of the given name, showing its first page",
+			"Text": "Öppnar PDF-filen med det angivna namnet och visar första sidan",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Open opens tree from given filename, in a standard JSON-formatted file",
+			"Text": "Öppnar trädet från den angivna filen, i vanligt JSON-format",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Open sets the image to the image located at the given filename.\nAn animated GIF is an [imagex.Animated], which plays when its play\nwedge is clicked.",
+			"Text": "Använder bilden i den angivna filen.\nEn animerad GIF blir en [imagex.Animated], som spelas upp när du\nklickar på uppspelningssymbolen.",
+			"Status": "draft",
+			"Files": [
+				"core/image.go"
+			]
+		},
+		{
+			"Source": "Open the file with one of all of the apps",
+			"Text": "Öppna filen med någon av alla appar",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Open the file with one of the apps that can open it",
+			"Text": "Öppna filen med någon av de appar som kan öppna den",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Open the selected file using the default app",
+			"Text": "Öppna den markerade filen med standardappen",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Open with",
+			"Text": "Öppna med",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Option",
+			"Text": "Alternativ",
+			"Status": "draft",
+			"Files": [
+				"option/option.go"
+			]
+		},
+		{
+			"Source": "Outdent",
+			"Text": "Minska indrag",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Outline",
+			"Text": "Kontur",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Overwrite",
+			"Text": "Skriv över",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/keyedlist.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite existing",
+			"Text": "Skriv över befintlig",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite existing file(s) in %s: %s?",
+			"Text": "Skriva över befintliga filer i %s: %s?",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target",
+			"Text": "Skriv över mål",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file of same name?, or diff (compare) two files?",
+			"Text": "Vill du skriva över målfilen: %s med källfilen med samma namn, eller jämföra (diff) de två filerna?",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file: %s, or copy to: %s in current folder (which doesn't yet exist), or diff (compare) the two files?",
+			"Text": "Vill du skriva över målfilen: %s med källfilen: %s, kopiera till: %s i den aktuella mappen (där den inte finns än) eller jämföra (diff) de två filerna?",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file: %s, or diff (compare) the two files?",
+			"Text": "Vill du skriva över målfilen: %s med källfilen: %s, eller jämföra (diff) de två filerna?",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file: %s, or overwrite existing file with same name as source file (%s), or diff (compare) files?",
+			"Text": "Vill du skriva över målfilen: %s med källfilen: %s, skriva över den befintliga filen med samma namn som källfilen (%s) eller jämföra (diff) filerna?",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite?",
+			"Text": "Skriva över?",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "PDF",
+			"Text": "PDF",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "PDF generates and opens / downloads the current page as a printable PDF file. See the Settings/Printer panel (Command+,) for settings.",
+			"Text": "Skapar en utskrivbar PDF-fil av den aktuella sidan och öppnar / laddar ner den. Inställningarna finns på panelen Inställningar/Skrivare (Command+,).",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "PDF saved to: %s",
+			"Text": "PDF sparad i: %s",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "Page",
+			"Text": "Sida",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Page %d of %d",
+			"Text": "Sida %d av %d",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Page down",
+			"Text": "Page Down",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Page size",
+			"Text": "Sidstorlek",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Page size specifies a standard page size, or Custom",
+			"Text": "En standardsidstorlek, eller Anpassat",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Page up",
+			"Text": "Page Up",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Pan",
+			"Text": "Panorera",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Pan:",
+			"Text": "Panorera:",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Pass",
+			"Text": "Ej angivet",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Paste",
+			"Text": "Klistra in",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/textfield.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"terminal/view.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Paste copies the files on the clipboard, from [Node.Copy] or as\nabsolute paths in text, into this directory, or the directory of this file.",
+			"Text": "Kopierar filerna i urklipp, från [Node.Copy] eller som\nabsoluta sökvägar i text, till den här mappen eller till mappen med den här filen.",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Paste hist",
+			"Text": "Klistra in från historik",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Paste inserts text from the clipboard at current cursor position; if\ncursor is within a current selection, that selection is replaced",
+			"Text": "Infogar text från urklipp vid markören. Om\nmarkören är i en markering ersätts markeringen",
+			"Status": "draft",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "Path",
+			"Text": "Sökväg",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Pause",
+			"Text": "Pausa",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Pc",
+			"Text": "Pc",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pc represents logical picas. 1pc is 1/6 in.",
+			"Text": "Pc motsvarar logiska pica. 1pc är 1/6 in.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ph",
+			"Text": "Ph",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ph represents percentage of parent height, which is equivalent to CSS % in some contexts",
+			"Text": "Ph motsvarar procent av det överordnade elementets höjd, vilket är detsamma som % i CSS i vissa sammanhang",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Play",
+			"Text": "Spela upp",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Prev",
+			"Text": "Föregående",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Prev tab",
+			"Text": "Föregående flik",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Prev tab selects the previous tab of the tabs that the focus is in, before the first one the last, as [NextTab]",
+			"Text": "Växlar till föregående flik bland de flikar som har fokus, och från den första till den sista, som [NextTab]",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Previous",
+			"Text": "Föregående",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Previous color",
+			"Text": "Föregående färg",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Previous page shows the previous page",
+			"Text": "Visar föregående sida",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Print a trace of DND event handling",
+			"Text": "Skriv ut en spårning av händelser för dra och släpp",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of Go language completion and lookup process",
+			"Text": "Skriv ut en spårning av komplettering och uppslag för Go",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of Go language type parsing and inference process",
+			"Text": "Skriv ut en spårning av tolkning och härledning av typer för Go",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of all layouts",
+			"Text": "Skriv ut en spårning av alla layouter",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of event handling",
+			"Text": "Skriv ut en spårning av händelsehanteringen",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of focus changes",
+			"Text": "Skriv ut en spårning av fokusändringar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of keyboard events",
+			"Text": "Skriv ut en spårning av tangentbordshändelser",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of the nodes rendering",
+			"Text": "Skriv ut en spårning av de noder som renderas",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of updates that trigger re-rendering",
+			"Text": "Skriv ut en spårning av uppdateringar som leder till ny rendering",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of window events",
+			"Text": "Skriv ut en spårning av fönsterhändelser",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of window geometry saving / loading functions",
+			"Text": "Skriv ut en spårning av funktioner som sparar / läser in fönsterpositioner",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print more detailed info about the underlying layout computations",
+			"Text": "Skriv ut mer detaljerad information om de underliggande layoutberäkningarna",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print the stack trace leading up to win publish events\nwhich are expensive",
+			"Text": "Skriv ut stackspårningen fram till händelser som publicerar\nfönstret, vilka är kostsamma",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Printer",
+			"Text": "Skrivare",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Profile performance",
+			"Text": "Profilera prestanda",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Profile performance turns profiling on or off, which does both\ntargeted profiling and global CPU and memory profiling",
+			"Text": "Slår på eller av profilering, både riktad\nprofilering och global profilering av CPU och minne",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Pt",
+			"Text": "Pt",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pt represents points. 1pt is 1/72 in.",
+			"Text": "Pt motsvarar punkter. 1pt är 1/72 in.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pw",
+			"Text": "Pw",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pw represents percentage of parent width, which is equivalent to CSS % in some contexts",
+			"Text": "Pw motsvarar procent av det överordnade elementets bredd, vilket är detsamma som % i CSS i vissa sammanhang",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Px",
+			"Text": "Px",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Px represents logical pixels. 1px is 1/96 in. These are not raw display pixels, for which you should use dots. Dp is a more common unit for general use.",
+			"Text": "Px motsvarar logiska pixlar. 1px är 1/96 in. De är inte skärmens faktiska bildpunkter, som du använder dots för. Dp är en vanligare enhet för allmänt bruk.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Q",
+			"Text": "Q",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Q represents logical quarter-millimeters. 1q is 1/40 cm.",
+			"Text": "Q motsvarar logiska kvartsmillimeter. 1q är 1/40 cm.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Query-Replace",
+			"Text": "Ersätt med bekräftelse",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "Quit",
+			"Text": "Avsluta",
+			"Status": "draft",
+			"Files": [
+				"core/app.go",
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "R",
+			"Text": "R",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Reading the help of %s...",
+			"Text": "Läser hjälpen för %s...",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Recent file paths",
+			"Text": "Senaste filsökvägar",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Recenter",
+			"Text": "Centrera om",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Redirected from %s",
+			"Text": "Omdirigerad från %s",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Redo",
+			"Text": "Gör om",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Refresh",
+			"Text": "Uppdatera",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Reload",
+			"Text": "Läs in igen",
+			"Status": "draft",
+			"Files": [
+				"core/init_js.go"
+			]
+		},
+		{
+			"Source": "Rem",
+			"Text": "Rem",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Rem represents the font size of the root element, which is always 16dp",
+			"Text": "Rem motsvarar rotelementets teckenstorlek, som alltid är 16dp",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Remove from externs",
+			"Text": "Ta bort från externa filer",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Remove from externs removes file from list of external files",
+			"Text": "Tar bort filen från listan över externa filer",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rename",
+			"Text": "Byt namn",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rename renames any selected files",
+			"Text": "Byter namn på markerade filer",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rename the selected file",
+			"Text": "Byt namn på den markerade filen",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Render trace",
+			"Text": "Spåra rendering",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Repeat click time",
+			"Text": "Tid för upprepade klick",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Replace",
+			"Text": "Ersätt",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Replace all of the commands and categories with the standard ones?",
+			"Text": "Vill du ersätta alla kommandon och kategorier med standarduppsättningen?",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Replace the commands with the standard ones",
+			"Text": "Ersätt kommandona med standardkommandona",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Reread help",
+			"Text": "Läs hjälpen igen",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Reset",
+			"Text": "Återställ",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"core/renderwindow.go"
+			]
+		},
+		{
+			"Source": "Reset commands",
+			"Text": "Återställ kommandon",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Reset settings",
+			"Text": "Återställ inställningar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Reset settings resets all of the settings to their default values",
+			"Text": "Återställer alla inställningar till standardvärdena",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Resource at: %s not found",
+			"Text": "Resursen i: %s hittades inte",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Result of %s",
+			"Text": "Resultat av %s",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "Returns",
+			"Text": "Returvärden",
+			"Status": "draft",
+			"Files": [
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Rev",
+			"Text": "Rev.",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Rev A",
+			"Text": "Rev. A",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rev B",
+			"Text": "Rev. B",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Revert",
+			"Text": "Återställ",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Revert from VCS",
+			"Text": "Återställ från versionshantering",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Revert from disk",
+			"Text": "Återställ från disk",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Revert re-opens text from the current file,\nif the filename is set; returns false if not.\nIt uses an optimized diff-based update to preserve\nexisting formatting, making it very fast if not very different.",
+			"Text": "Öppnar texten i den aktuella filen igen, om filnamnet\när angivet. Returnerar annars false.\nUppdateringen bygger på skillnaderna, så att befintlig\nformatering behålls, och går mycket snabbt om skillnaderna är små.",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Revert the selected files to their last committed version",
+			"Text": "Återställ de markerade filerna till den senast incheckade versionen",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Right",
+			"Text": "Höger",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Rot:",
+			"Text": "Rotera:",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Run",
+			"Text": "Kör",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/macro.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Run this command?",
+			"Text": "Köra kommandot?",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Run this script?",
+			"Text": "Köra skriptet?",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Rune",
+			"Text": "Rune",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Rune hex",
+			"Text": "Rune (hex)",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Rune int",
+			"Text": "Rune (heltal)",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "SVG",
+			"Text": "SVG",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Sans serif",
+			"Text": "Sans-serif",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Sans serif is a font without serifs, where glyphs have plain stroke endings, without ornamentation. Example sans-serif fonts include Arial, Helvetica, Open Sans, Fira Sans, Lucida Sans, Lucida Sans Unicode, Trebuchet MS, Liberation Sans, and Nimbus Sans L.",
+			"Text": "Sans-serif är ett typsnitt utan seriffer, där glyferna har enkla strecksavslut utan utsmyckning. Exempel på sans-serif-typsnitt är Arial, Helvetica, Open Sans, Fira Sans, Lucida Sans, Lucida Sans Unicode, Trebuchet MS, Liberation Sans och Nimbus Sans L.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Save",
+			"Text": "Spara",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/macro.go",
+				"commands/scriptgui.go",
+				"core/inspector.go",
+				"keymap/keymap.go",
+				"textcore/diffeditor.go",
+				"textcore/editor.go",
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save SVG",
+			"Text": "Spara SVG",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save SVG saves the current SVG to an XML-encoded standard SVG file",
+			"Text": "Sparar den aktuella SVG-bilden i en vanlig SVG-fil i XML-format",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save a snapshot of the window as %s and open it",
+			"Text": "Spara en ögonblicksbild av fönstret som %s och öppna den",
+			"Status": "draft",
+			"Files": [
+				"core/scene.go"
+			]
+		},
+		{
+			"Source": "Save alt",
+			"Text": "Spara (alternativ)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Save as",
+			"Text": "Spara som",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go",
+				"keymap/keymap.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save as saves the current text into given file; does an editDone first to save edits\nand checks for an existing file; if it does exist then prompts to overwrite or not",
+			"Text": "Sparar den aktuella texten i den angivna filen. Pågående redigering sparas\nförst, och om filen redan finns får du frågan om den ska skrivas över",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save as saves tree to given filename, in a standard JSON-formatted file",
+			"Text": "Sparar trädet i den angivna filen, i vanligt JSON-format",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Save as to different file",
+			"Text": "Spara som en annan fil",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save file A",
+			"Text": "Spara fil A",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file A saves the current state of file A to given filename",
+			"Text": "Sparar det aktuella innehållet i fil A med det angivna filnamnet",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file B",
+			"Text": "Spara fil B",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file B saves the current state of file B to given filename",
+			"Text": "Sparar det aktuella innehållet i fil B med det angivna filnamnet",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file as",
+			"Text": "Spara fil som",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save file, overwriting",
+			"Text": "Spara filen och skriv över",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save hi styles to a JSON-formatted file. You can save and open\nstyles to / from files to share, experiment, transfer, etc.",
+			"Text": "Sparar syntaxfärgningsstilar i en JSON-fil. Du kan spara stilar till\noch öppna dem från filer för att dela dem, experimentera, överföra dem osv.",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Save image",
+			"Text": "Spara bild",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save image saves the current rendered SVG image to an image file,\nusing the filename extension to determine the file type",
+			"Text": "Sparar den aktuella renderade SVG-bilden i en bildfil,\ndär filtillägget avgör filtypen",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save layout as",
+			"Text": "Spara layout som",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Save layout as saves the current layout of the splits as a named layout\nwith the given name, which the user can then choose, for all of the\nwindows of the app that have splits with the same [Splits.SaveName].",
+			"Text": "Sparar den aktuella layouten för de delade ytorna under det angivna namnet,\nså att den sedan kan väljas i alla fönster i appen som har\ndelade ytor med samma [Splits.SaveName].",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Save saves the current text into the current filename associated with this buffer.\nDo NOT use this in an OnChange event handler as it emits a Change event! Use\n[Editor.SaveQuiet] instead.",
+			"Text": "Sparar den aktuella texten i den fil som hör till bufferten.\nAnvänd INTE detta i en OnChange-händelsehanterare, eftersom det skickar en Change-händelse!\nAnvänd [Editor.SaveQuiet] i stället.",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save saves the tree to current filename, in a standard JSON-formatted file",
+			"Text": "Sparar trädet i den aktuella filen, i vanligt JSON-format",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Save screen zoom",
+			"Text": "Spara skärmzoom",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Save screen zoom saves the current zoom factor for the current screen,\nwhich will then be used for this screen instead of overall default.\nUse the Control +/- keyboard shortcut to modify the screen zoom level.",
+			"Text": "Sparar den aktuella zoomfaktorn för den aktuella skärmen,\nsom sedan används för skärmen i stället för det allmänna standardvärdet.\nAnvänd kortkommandot Control +/- för att ändra zoomnivån.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Save the edited version of the file, prompting for the file name",
+			"Text": "Spara den redigerade versionen av filen, med fråga om filnamn",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save to different file",
+			"Text": "Spara i en annan fil",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save to file",
+			"Text": "Spara i fil",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Save unicodes",
+			"Text": "Spara Unicode-tecken",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Save:",
+			"Text": "Spara:",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Saved paths max",
+			"Text": "Max antal sparade sökvägar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Saved screenshots to: %s",
+			"Text": "Sparade skärmbilder i: %s",
+			"Status": "draft",
+			"Files": [
+				"core/events.go"
+			]
+		},
+		{
+			"Source": "Saved snapshot to: %s",
+			"Text": "Sparade ögonblicksbild i: %s",
+			"Status": "draft",
+			"Files": [
+				"core/scene.go"
+			]
+		},
+		{
+			"Source": "Saved the choosers",
+			"Text": "Väljarna sparades",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Saved the macro %s",
+			"Text": "Makrot %s sparades",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Saved the script %s",
+			"Text": "Skriptet %s sparades",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Scene init",
+			"Text": "Sceninitiering",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Scene init is a function called on every newly created [Scene].\nThis can be used to set global configuration and styling for all\nwidgets in conjunction with [Scene.WidgetInit].",
+			"Text": "En funktion som anropas för varje nyskapad [Scene].\nDen kan användas för att ange global konfiguration och stil för alla\nwidgetar, tillsammans med [Scene.WidgetInit].",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Screen settings",
+			"Text": "Skärminställningar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Screens",
+			"Text": "Skärmar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Script arg",
+			"Text": "Skriptargument",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Scripts",
+			"Text": "Skript",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Scroll focus time",
+			"Text": "Tid för rullningsfokus",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Scroll wheel speed",
+			"Text": "Rullhjulets hastighet",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Search",
+			"Text": "Sök",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"core/search.go",
+				"core/values.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Search for pages by name (use Find to search the text of all of the pages)",
+			"Text": "Sök efter sidor efter namn (använd Sök för att söka i texten på alla sidor)",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Search in page",
+			"Text": "Sök på sidan",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Search within content of current page",
+			"Text": "Sök i innehållet på den aktuella sidan",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Select Font",
+			"Text": "Välj typsnitt",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go",
+				"fontbrowser/tex.go"
+			]
+		},
+		{
+			"Source": "Select a chooser to try",
+			"Text": "Välj en väljare att prova",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Select a color map",
+			"Text": "Välj en färgkarta",
+			"Status": "draft",
+			"Files": [
+				"core/colormapbutton.go"
+			]
+		},
+		{
+			"Source": "Select a font family",
+			"Text": "Välj en typsnittsfamilj",
+			"Status": "draft",
+			"Files": [
+				"core/values.go",
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select a key map",
+			"Text": "Välj ett tangentschema",
+			"Status": "draft",
+			"Files": [
+				"core/keybutton.go"
+			]
+		},
+		{
+			"Source": "Select a mesh",
+			"Text": "Välj ett polygonnät",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select a syntax highlighting style",
+			"Text": "Välj en stil för syntaxfärgning",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Select a texture",
+			"Text": "Välj en textur",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select all",
+			"Text": "Markera allt",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go",
+				"terminal/view.go"
+			]
+		},
+		{
+			"Source": "Select an embedded font",
+			"Text": "Välj ett inbäddat typsnitt",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/tex.go"
+			]
+		},
+		{
+			"Source": "Select an icon",
+			"Text": "Välj en ikon",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Select date",
+			"Text": "Välj datum",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "Select element",
+			"Text": "Välj element",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Select element toggles the editor between selection mode or not.\nIn selection mode, bounding boxes are rendered around each Widget,\nand clicking on a Widget pulls it up in the inspector.",
+			"Text": "Slår på eller av redigerarens markeringsläge.\nI markeringsläget ritas en ram runt varje widget,\noch när du klickar på en widget visas den i inspektören.",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Select embedded",
+			"Text": "Välj inbäddat",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select file",
+			"Text": "Välj fil",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Select font",
+			"Text": "Välj typsnitt",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select glyph ID",
+			"Text": "Välj glyf-ID",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select items",
+			"Text": "Markera objekt",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Select mesh",
+			"Text": "Välj polygonnät",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select mode",
+			"Text": "Markeringsläge",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Select rune",
+			"Text": "Välj rune",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select rune int",
+			"Text": "Välj rune (heltal)",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select several items by tapping (clicking) them, as to move them together; on desktop, Shift and Command (Control) clicks do this too",
+			"Text": "Markera flera objekt genom att trycka (klicka) på dem, till exempel för att flytta dem tillsammans. På datorn fungerar även Shift- och Command-klick (Control-klick)",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Select texture",
+			"Text": "Välj textur",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select the entry of a script to edit it",
+			"Text": "Markera ett skripts post för att redigera det",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Selectable",
+			"Text": "Markerbar",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Selectable means that nodes can be selected but no visible consequence occurs",
+			"Text": "Noder kan markeras, men det syns inte",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Selected Node",
+			"Text": "Markerad nod",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Selection box",
+			"Text": "Markeringsram",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Selection box means that a selection bounding box is drawn around selected nodes",
+			"Text": "En ram ritas runt markerade noder",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Serif",
+			"Text": "Serif",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Serif is a small line or stroke attached to the end of a larger stroke in a letter. In serif fonts, glyphs have finishing strokes, flared or tapering ends. Examples include Times New Roman, Lucida Bright, Lucida Fax, Palatino, Palatino Linotype, Palladio, and URW Palladio.",
+			"Text": "En seriff är en liten linje eller ett streck i änden av ett större streck i en bokstav. I seriftypsnitt har glyferna avslutande streck eller utsvängda eller avsmalnande ändar. Exempel är Times New Roman, Lucida Bright, Lucida Fax, Palatino, Palatino Linotype, Palladio och URW Palladio.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Set",
+			"Text": "Angivet",
+			"Status": "draft",
+			"Files": [
+				"option/option.go"
+			]
+		},
+		{
+			"Source": "Set Buffer A's revision to this",
+			"Text": "Använd den här revisionen för buffert A",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set Buffer B's revision to this",
+			"Text": "Använd den här revisionen för buffert B",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set Revision A",
+			"Text": "Ange revision A",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set Revision B",
+			"Text": "Ange revision B",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set default",
+			"Text": "Ange som standard",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Set editable",
+			"Text": "Gör redigerbar",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Set the choosers of the arguments, such as a git branch, whose values are chosen from the output of a shell command",
+			"Text": "Ange väljarna för argumenten, till exempel en git-gren, vars värden väljs från utdata från ett skalkommando",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Settings",
+			"Text": "Inställningar",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Settings base",
+			"Text": "Grund för inställningar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Settings data",
+			"Text": "Inställningsdata",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go",
+				"rich/settings.go"
+			]
+		},
+		{
+			"Source": "Settings opens a window for editing user settings",
+			"Text": "Öppnar ett fönster för att redigera användarinställningar",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Sheet",
+			"Text": "Kalkylblad",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Sheet is a spreadsheet file (.xls etc)",
+			"Text": "En kalkylbladsfil (.xls osv.)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Show %s",
+			"Text": "Visa %s",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Show all",
+			"Text": "Visa alla",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Show the differences between versions of the selected files",
+			"Text": "Visa skillnaderna mellan versioner av de markerade filerna",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Show the diffs between two revisions; if blank, A is current HEAD, and B is current working copy",
+			"Text": "Visa skillnaderna mellan två revisioner. Om de lämnas tomma är A aktuell HEAD och B den aktuella arbetskopian",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Show the log of the commits of the selected files",
+			"Text": "Visa loggen över incheckningar för de markerade filerna",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Show the revision and author of the last change of each line of the selected files",
+			"Text": "Visa revision och författare för den senaste ändringen av varje rad i de markerade filerna",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Show the values of the selected chooser, in the directory of the commands",
+			"Text": "Visa den markerade väljarens värden i kommandonas mapp",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Shows file information about selected file(s)",
+			"Text": "Visar filinformation om markerade filer",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Sign in",
+			"Text": "Logga in",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Sign in with Google",
+			"Text": "Logga in med Google",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Size",
+			"Text": "Storlek",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go",
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Size is the size in given units.\nWill automatically be set if PageSize != Custom.",
+			"Text": "Storleken i de angivna enheterna.\nAnges automatiskt om PageSize != Custom.",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Size sorts the files by their sizes",
+			"Text": "Sorterar filerna efter storlek",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Slice",
+			"Text": "Slice",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Slide start time",
+			"Text": "Starttid för glidning",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Snackbar timeout",
+			"Text": "Visningstid för snackbar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Snackbar timeout is the default amount of time until snackbars\ndisappear (snackbars show short updates about app processes\nat the bottom of the screen)",
+			"Text": "Standardtiden innan en snackbar försvinner\n(den visar korta meddelanden om vad appen gör\nlängst ned på skärmen)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Snapshot",
+			"Text": "Ögonblicksbild",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Sort",
+			"Text": "Sortera",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Sort by",
+			"Text": "Sortera efter",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Sort bys",
+			"Text": "Sortera efter",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Sort bys sets the sort order of the selected directories, by the given\nfield of their files, up (ascending) or down, which is their sort order\nin all apps (see [dirsort.Set]).",
+			"Text": "Anger sorteringsordningen för de markerade mapparna, efter det angivna\nfältet för filerna, stigande eller fallande. Ordningen gäller\ni alla appar (se [dirsort.Set]).",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Space indent",
+			"Text": "Indrag med blanksteg",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Spacing",
+			"Text": "Avstånd",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Spell check delay",
+			"Text": "Fördröjning för stavningskontroll",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Spell correct",
+			"Text": "Rätta stavning",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Stored",
+			"Text": "Lagrad",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Stored means file is stored under VCS control, and has not been modified in working copy",
+			"Text": "Filen är versionshanterad och har inte ändrats i arbetskopian",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "String",
+			"Text": "Sträng",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "String is text, such as a name or a message",
+			"Text": "Text, till exempel ett namn eller ett meddelande",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Struct",
+			"Text": "Struct",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Style entry",
+			"Text": "Stilpost",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Subcommand",
+			"Text": "Underkommando",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Subcommands",
+			"Text": "Underkommandon",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Swipe animation time",
+			"Text": "Animeringstid för svep",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Swipe start distance",
+			"Text": "Startavstånd för svep",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Switch",
+			"Text": "Växel",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Switch between sorting by the keys and the values",
+			"Text": "Växla mellan sortering efter nycklar och efter värden",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Switch is a switch that is on or off (see [ScriptArg.On]).",
+			"Text": "En växel som är på eller av (se [ScriptArg.On]).",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "System",
+			"Text": "System",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "System settings data",
+			"Text": "Data för systeminställningar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Tab size",
+			"Text": "Tabbstorlek",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Test",
+			"Text": "Test",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "Text",
+			"Text": "Text",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Text display check",
+			"Text": "Kontrollera textvisning",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Text display check checks that each render of a text editor shows the\ntext of its lines, as they are wrapped, at its scroll position, and\nlogs the state of the editor and the keys typed before when it does\nnot (as for the start of a line not shown after typing at its end)",
+			"Text": "Kontrollerar att varje rendering av en textredigerare visar\ntexten på dess rader, så som de radbryts, vid rullningspositionen, och\nloggar redigerarens tillstånd och de senast tryckta tangenterna när det\ninte stämmer (till exempel om början av en rad inte visas efter inmatning i slutet)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Text is some other kind of text file",
+			"Text": "Någon annan typ av textfil",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Text specifies text settings including the language, and the\nfont families for different styles of fonts",
+			"Text": "Textinställningar, inklusive språk och\ntypsnittsfamiljer för olika typer av typsnitt",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Text, typed",
+			"Text": "Text, skrivs in",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait after a change in a document before checking\nthe spelling of all of it",
+			"Text": "Tiden att vänta efter en ändring i ett dokument innan\nstavningen kontrolleras i hela dokumentet",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a drag (drag and drop) event\n(as opposed to a basic press or slide event)",
+			"Text": "Tiden att vänta innan en dragning (dra och släpp) startar\n(till skillnad från ett vanligt tryck eller en glidning)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a long hover event (e.g., for opening a tooltip)",
+			"Text": "Tiden att vänta innan en lång hovring startar (t.ex. för att visa ett verktygstips)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a long press event (e.g., for opening a tooltip)",
+			"Text": "Tiden att vänta innan ett långt tryck startar (t.ex. för att visa ett verktygstips)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a slide event\n(as opposed to a basic press event)",
+			"Text": "Tiden att vänta innan en glidning startar\n(till skillnad från ett vanligt tryck)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before trying to autoscroll again",
+			"Text": "Tiden att vänta innan automatisk rullning görs igen",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait between each repeat click event,\nwhen the mouse is pressed down.  The first click is 8x this.",
+			"Text": "Tiden att vänta mellan upprepade klick\nnär musknappen hålls ned. Det första klicket kommer efter 8 gånger så lång tid.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The app to open %s with: it may not open this type of file",
+			"Text": "Appen att öppna %s med: den kanske inte kan öppna den här filtypen",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "The arguments, $1, $2, and so on, in order, which are prompted for when the script runs: text, a switch (passed as its On value, or empty if it is off), or a file. Text can have a chooser of its values, such as a git branch. Add one with Add argument at the top, or the context menu of the table (right-click).",
+			"Text": "Argumenten, $1, $2 och så vidare, i ordning, som du får ange när skriptet körs: text, en växel (som skickas som sitt På-värde, eller tomt om den är av) eller en fil. Text kan ha en väljare med värden, till exempel en git-gren. Lägg till ett argument med Lägg till argument längst upp eller via tabellens kontextmeny (högerklicka).",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "The choosers of the arguments of commands: the argument is Arguments for the other arguments, such as files and branches, or the name of a flag, such as --set-upstream-to. They can also be set with Choosers at the top of the form of a command, and those of scripts in their arguments.",
+			"Text": "Väljarna för kommandonas argument: argumentet är Arguments för övriga argument, till exempel filer och grenar, eller namnet på en flagga, till exempel --set-upstream-to. De kan också anges med Väljare längst upp i ett kommandos formulär, och skriptens väljare i skriptens argument.",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "The chroma, which is the colorfulness/saturation of the color",
+			"Text": "Kroma, det vill säga hur färgstark / mättad färgen är",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The date, as %s",
+			"Text": "Datumet, som %s",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The default app for files like %s, which opens them in all apps",
+			"Text": "Standardappen för filer som %s, som används i alla appar",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "The distance of a swipe, as to switch tabs or go back to the previous\npage, or of a pull down to refresh, before the content starts to move\nwith it, in dp (1/160 inch). A higher distance has more resistance.",
+			"Text": "Avståndet för ett svep, till exempel för att byta flik eller gå tillbaka\ntill föregående sida, eller för att dra nedåt för att uppdatera, innan innehållet\nbörjar följa med, i dp (1/160 tum). Ett längre avstånd ger mer motstånd.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The documentation of %s",
+			"Text": "Dokumentationen för %s",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "The duration over which the current scroll widget retains scroll focus,\nsuch that subsequent scroll events are sent to it",
+			"Text": "Hur länge den aktuella rullningswidgeten behåller rullningsfokus,\nså att följande rullningshändelser skickas till den",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The extension(s) of the files to show; if there are several, separate them with commas",
+			"Text": "Filtillägg för de filer som ska visas. Om det finns flera avgränsar du dem med kommatecken",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "The hue, which is the spectral identity of the color (red, green, blue, etc) in degrees",
+			"Text": "Nyansen, det vill säga färgens spektrala identitet (röd, grön, blå osv.) i grader",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The key %q already exists",
+			"Text": "Nyckeln %q finns redan",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "The keyboard shortcut map to use",
+			"Text": "Det tangentschema som ska användas",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The keyboard shortcut maps available as options for Key map.\nTo modify the standard default maps, click Set on, and then\nyou can edit the maps -- any changes will be saved. To use\nthe standard maps, including automatic updates from updated\nversions of the software, leave Set off.",
+			"Text": "De tangentscheman som kan väljas för Tangentschema.\nOm du vill ändra standardschemana slår du på Angivet och\nredigerar dem sedan. Alla ändringar sparas. Lämna Angivet\nav för att använda standardschemana, som uppdateras automatiskt\nmed nya versioner av programmet.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The look of all apps: the color theme, zoom, spacing, and fonts",
+			"Text": "Utseendet för alla appar: färgtema, zoom, avstånd och typsnitt",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum number of pixels that mouse can move and still register a long hover event",
+			"Text": "Hur många pixlar musen högst får röra sig för att det ändå ska räknas som en lång hovring",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum number of pixels that mouse/finger can move and still register a long press event",
+			"Text": "Hur många pixlar musen/fingret högst får röra sig för att det ändå ska räknas som ett långt tryck",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum time interval between button press events to count as a double-click",
+			"Text": "Den längsta tiden mellan två knapptryckningar för att de ska räknas som ett dubbelklick",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The number of pixels that must be moved before initiating a slide/drag\nevent (as opposed to a basic press event)",
+			"Text": "Antalet pixlar som rörelsen måste omfatta innan en glidning/dragning\nstartar (till skillnad från ett vanligt tryck)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The opacity of the color",
+			"Text": "Färgens opacitet",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The page size, margins, and fonts for printing and generating PDFs",
+			"Text": "Sidstorlek, marginaler och typsnitt för att skriva ut och skapa PDF-filer",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "The script starts with the #! line of the program that runs it, such as #!/bin/bash, #!/usr/bin/env python3, or #!/usr/bin/env goal. Its arguments are prompted for when it runs, and passed to it as $1, $2, and so on.",
+			"Text": "Skriptet börjar med #!-raden för programmet som kör det, till exempel #!/bin/bash, #!/usr/bin/env python3 eller #!/usr/bin/env goal. Du får ange argumenten när skriptet körs, och de skickas till det som $1, $2 och så vidare.",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "The time for the content to move into place after a swipe",
+			"Text": "Tiden det tar för innehållet att hamna på plats efter ett svep",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The time, as %s",
+			"Text": "Tiden, som %s",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The tone, which is the lightness of the color",
+			"Text": "Tonen, det vill säga färgens ljushet",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The unit of time",
+			"Text": "Tidsenheten",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The value of time",
+			"Text": "Tidsvärdet",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The values are used when the macro runs: those that are checked are prompted for, with these values as their defaults.",
+			"Text": "Värdena används när makrot körs: de som är markerade får du ange, med dessa värden som standard.",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "The values of an argument with a chooser, such as a git branch, are chosen from the lines of the output of its shell command, run in the directory of the commands, in a menu of the button of its text field. Add rows with the buttons at the top, or the context menu of a table (right-click).",
+			"Text": "Värdena för ett argument med en väljare, till exempel en git-gren, väljs bland raderna i utdata från argumentets skalkommando, som körs i kommandonas mapp, i en meny på textfältets knapp. Lägg till rader med knapparna längst upp eller via tabellens kontextmeny (högerklicka).",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Theme",
+			"Text": "Tema",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "There is no scene to select from: this is only available when editing a node of a scene.",
+			"Text": "Det finns ingen scen att välja från: detta är bara tillgängligt när du redigerar en nod i en scen.",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Time format",
+			"Text": "Tidsformat",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Time format is the format of times of the system, as set in its\nsettings for language and region (as a 24-hour clock), which is used\nby time inputs",
+			"Text": "Systemets tidsformat, enligt systeminställningarna\nför språk och region (som 24-timmarsklocka), som används\ni tidsfält",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Toggle indexes",
+			"Text": "Visa/dölj index",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Toggle the ability to zoom and pan",
+			"Text": "Slå på eller av möjligheten att zooma och panorera",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Tool",
+			"Text": "Verktyg",
+			"Status": "draft",
+			"Files": [
+				"types/directives.go"
+			]
+		},
+		{
+			"Source": "Top",
+			"Text": "Överkant",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Traces of updates, rendering, layout, and events, for developers",
+			"Text": "Spårning av uppdateringar, rendering, layout och händelser, för utvecklare",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Transpose",
+			"Text": "Byt plats på tecken",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Transpose word",
+			"Text": "Byt plats på ord",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Try",
+			"Text": "Prova",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Type",
+			"Text": "Typ",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go",
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Type words to find the sections with all of them, a phrase in \"quotes\", or a -word to leave out",
+			"Text": "Skriv ord för att hitta de avsnitt som innehåller alla orden, en fras inom \"citattecken\" eller ett -ord som ska uteslutas",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Uid",
+			"Text": "UID",
+			"Status": "draft",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "Underline",
+			"Text": "Understrykning",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Undo",
+			"Text": "Ångra",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Unit is the unit used for the value",
+			"Text": "Enheten som används för värdet",
+			"Status": "draft",
+			"Files": [
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Units",
+			"Text": "Enheter",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Units are the units in which size is specified.\nWill automatically be set if PageSize != Custom.",
+			"Text": "Enheterna som storleken anges i.\nAnges automatiskt om PageSize != Custom.",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Unknown category",
+			"Text": "Okänd kategori",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Unknown category is an unknown file category",
+			"Text": "En okänd filkategori",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Unmute",
+			"Text": "Ljud på",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Untracked",
+			"Text": "Ospårad",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Untracked means file is not under VCS control",
+			"Text": "Filen är inte versionshanterad",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Up",
+			"Text": "Upp",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Up moves up one directory in the path",
+			"Text": "Går upp en mapp i sökvägen",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Update",
+			"Text": "Uppdatera",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Update trace",
+			"Text": "Spåra uppdateringar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Update updates the list of files and other views for the current path",
+			"Text": "Uppdaterar listan med filer och andra vyer för den aktuella sökvägen",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Updated",
+			"Text": "Uppdaterad",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Updated means file has been updated in the remote but not locally",
+			"Text": "Filen har uppdaterats på fjärrservern men inte lokalt",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Use case",
+			"Text": "Matcha skiftläge",
+			"Status": "draft",
+			"Files": [
+				"core/search.go"
+			]
+		},
+		{
+			"Source": "Use case sensitive search.",
+			"Text": "Gör skillnad på stora och små bokstäver i sökningen.",
+			"Status": "draft",
+			"Files": [
+				"core/search.go"
+			]
+		},
+		{
+			"Source": "Use the language of the system, if there are translations for it",
+			"Text": "Använd systemets språk om det finns översättningar till det",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "User",
+			"Text": "Användare",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Username",
+			"Text": "Användarnamn",
+			"Status": "draft",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "VCS",
+			"Text": "Versionshantering",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Value",
+			"Text": "Värde",
+			"Status": "draft",
+			"Files": [
+				"option/option.go",
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Value is the value in terms of the specified unit",
+			"Text": "Värdet i den angivna enheten",
+			"Status": "draft",
+			"Files": [
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Vector2",
+			"Text": "Vector2",
+			"Status": "draft",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Vh",
+			"Text": "Vh",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vh represents percentage of viewport (Scene) height",
+			"Text": "Vh motsvarar procent av visningsområdets (Scene) höjd",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Video",
+			"Text": "Video",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Video is a video file",
+			"Text": "En videofil",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "View",
+			"Text": "Visa",
+			"Status": "draft",
+			"Files": [
+				"core/table.go",
+				"core/tree.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "View A",
+			"Text": "Visa A",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View B",
+			"Text": "Visa B",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View Diffs",
+			"Text": "Visa skillnader",
+			"Status": "draft",
+			"Files": [
+				"diffbrowser/node.go"
+			]
+		},
+		{
+			"Source": "View Revision",
+			"Text": "Visa revision",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View file at revision A",
+			"Text": "Visa filen vid revision A",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View file at revision B",
+			"Text": "Visa filen vid revision B",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View information about the selected file",
+			"Text": "Visa information om den markerade filen",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "View pulls up a [Form] dialog for the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "Öppnar en [Form]-dialogruta för noden.\nOm SyncNode är angiven utförs åtgärden på det synkroniserade trädet.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "View standard",
+			"Text": "Visa standard",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "View standard to see the builtin styles, from which you can add and customize by saving ones from the standard and then loading them into a custom file to modify.",
+			"Text": "Visa de inbyggda stilarna. Du kan lägga till och anpassa stilar genom att spara några av dem och sedan läsa in dem i en egen fil och ändra dem.",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Views the file at this revision",
+			"Text": "Visar filen vid den här revisionen",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Vmax",
+			"Text": "Vmax",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmax represents percentage of the larger dimension of the viewport (Scene)",
+			"Text": "Vmax motsvarar procent av visningsområdets (Scene) större dimension",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmin",
+			"Text": "Vmin",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmin represents percentage of the smaller dimension of the viewport (Scene)",
+			"Text": "Vmin motsvarar procent av visningsområdets (Scene) mindre dimension",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vw",
+			"Text": "Vw",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vw represents percentage of viewport (Scene) width",
+			"Text": "Vw motsvarar procent av visningsområdets (Scene) bredd",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Win close",
+			"Text": "Stäng fönster",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Win focus next",
+			"Text": "Fokus på nästa fönster",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Win snapshot",
+			"Text": "Ögonblicksbild av fönster",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Window",
+			"Text": "Fönster",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Window event trace",
+			"Text": "Spåra fönsterhändelser",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Window geometry trace",
+			"Text": "Spåra fönsterpositioner",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Window render trace",
+			"Text": "Spåra fönsterrendering",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Word left",
+			"Text": "Ett ord åt vänster",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part left",
+			"Text": "En orddel åt vänster",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part right",
+			"Text": "En orddel åt höger",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part right and WordPartLeft move by parts of camelCase and snake_case words, as well as other words",
+			"Text": "WordPartRight och WordPartLeft flyttar mellan delarna i ord som camelCase och snake_case, samt mellan andra ord",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word right",
+			"Text": "Ett ord åt höger",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word wrap",
+			"Text": "Radbrytning",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "X",
+			"Text": "X",
+			"Status": "draft",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Y",
+			"Text": "Y",
+			"Status": "draft",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Yes",
+			"Text": "Ja",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "You can delete paths you no longer use",
+			"Text": "Du kan ta bort sökvägar som du inte längre använder",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Zebra stripes",
+			"Text": "Zebraränder",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Zoom",
+			"Text": "Zoom",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Zoom in",
+			"Text": "Zooma in",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Zoom in makes the pages larger",
+			"Text": "Gör sidorna större",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "Zoom out",
+			"Text": "Zooma ut",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Zoom out makes the pages smaller",
+			"Text": "Gör sidorna mindre",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "[Shift: new window]",
+			"Text": "[Shift: nytt fönster]",
+			"Status": "draft",
+			"Files": [
+				"core/value.go"
+			]
+		},
+		{
+			"Source": "add a new element to the slice",
+			"Text": "lägg till ett nytt element i listan",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "automatically indent lines when enter, tab, }, etc pressed",
+			"Text": "dra in rader automatiskt vid enter, tabb, } osv.",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "bottom/bottom-right value",
+			"Text": "värde nederst/nederst till höger",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "colorize the background according to nesting depth",
+			"Text": "färglägg bakgrunden efter nästlingsdjup",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "default email address -- e.g., for recording changes in a version control system",
+			"Text": "standardadress för e-post – t.ex. för att registrera ändringar i ett versionshanteringssystem",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "description of keymap; good idea to include source it was derived from",
+			"Text": "beskrivning av tangentschemat; ange gärna vilken källa det bygger på",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "edit the 3D Scene object (for access to meshes, textures etc)",
+			"Text": "redigera 3D-scenobjektet (för åtkomst till polygonnät, texturer osv.)",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "edit the currently selected object",
+			"Text": "redigera det markerade objektet",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "favorite paths, shown in FilePicker and also editable there",
+			"Text": "favoritsökvägar, som visas i filväljaren och även kan redigeras där",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "file mode bits",
+			"Text": "filens behörighetsbitar",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "first click (or + Shift) saves current view, second click restores to saved state",
+			"Text": "första klicket (eller + Shift) sparar den aktuella vyn, det andra klicket återgår till den sparade vyn",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "for current diff region, apply change from corresponding version in A, and move to next diff",
+			"Text": "för den aktuella skillnaden: tillämpa ändringen från motsvarande version i A och gå till nästa skillnad",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "for current diff region, apply change from corresponding version in B, and move to next diff",
+			"Text": "för den aktuella skillnaden: tillämpa ändringen från motsvarande version i B och gå till nästa skillnad",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "full official mime type of the contents",
+			"Text": "innehållets fullständiga officiella MIME-typ",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "full path to file, including name; for file functions",
+			"Text": "filens fullständiga sökväg, inklusive namnet; för filfunktioner",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "functional category of the file, based on mime data etc",
+			"Text": "filens funktionella kategori, baserad på MIME-data osv.",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "glyph id not found!",
+			"Text": "glyf-ID hittades inte!",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "icon for file",
+			"Text": "filens ikon",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "icon for item",
+			"Text": "objektets ikon",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "ignore",
+			"Text": "ignorera",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "image (%d x %d)",
+			"Text": "bild (%d x %d)",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "known file type",
+			"Text": "känd filtyp",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "learn",
+			"Text": "lär in",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "left/bottom-left value",
+			"Text": "värde till vänster/nederst till vänster",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "length of inline elements to display for containers in Form widgets",
+			"Text": "längd på inbäddade element som visas för behållare i formulärwidgetar",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "makes a new folder in the given selected directory",
+			"Text": "skapar en ny mapp i den markerade mappen",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "maximum number of saved paths to save in FilePicker",
+			"Text": "max antal sparade sökvägar i filväljaren",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "move down to next diff region",
+			"Text": "gå ned till nästa skillnad",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "move up to previous diff region",
+			"Text": "gå upp till föregående skillnad",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "name of keymap",
+			"Text": "tangentschemats namn",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "name of the favorite item",
+			"Text": "favoritens namn",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "name of the file, without any path",
+			"Text": "filens namn, utan sökväg",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "nil",
+			"Text": "nil",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "nil image",
+			"Text": "nil-bild",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "no runes!",
+			"Text": "inga runes!",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "no suggestion",
+			"Text": "inget förslag",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "number of steps to take in PageUp / Down events in terms of number of items",
+			"Text": "antal steg per PageUp / Down, räknat i objekt",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "only support closing the currently selected active tab;\nif this is set to true, pressing the close button on other tabs\nwill take you to that tab, from which you can close it",
+			"Text": "tillåt bara att den aktiva fliken stängs.\nOm detta är på går du till fliken när du trycker på stängknappen\npå en annan flik, och därifrån kan du stänga den",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "overall zoom factor as a percentage of the default zoom",
+			"Text": "total zoomfaktor i procent av standardzoomen",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "overall zoom factor as a percentage of the default zoom.\nUse Control +/- keyboard shortcut to change zoom level anytime.\nScreen-specific zoom factor will be used if present, see 'Screens' field.",
+			"Text": "total zoomfaktor i procent av standardzoomen.\nAnvänd kortkommandot Control +/- för att ändra zoomnivån när som helst.\nEn skärmspecifik zoomfaktor används om den finns, se fältet Skärmar.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "pan display",
+			"Text": "panorera vyn",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "references page not generated, use mdcite in csl package",
+			"Text": "sidan med referenser har inte skapats, använd mdcite i csl-paketet",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "reset to default initial display",
+			"Text": "återställ till den ursprungliga vyn",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "right/top-right value",
+			"Text": "värde till höger/överst till höger",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "rotate display",
+			"Text": "rotera vyn",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "rune %s at index: %d GID: %d",
+			"Text": "rune %s på index: %d GID: %d",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "rune not found!",
+			"Text": "rune hittades inte!",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "save edited version of file -- prompts for filename -- this will convert file back to its original form (removing side-by-side alignment) and end the diff editing function",
+			"Text": "spara den redigerade versionen av filen – frågar efter filnamn – filen återgår till sin ursprungliga form (utan justering sida vid sida) och diff-redigeringen avslutas",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "screen-specific settings, which will override overall defaults if set,\nso different screens can use different zoom levels.\nUse 'Save screen zoom' in the toolbar to save the current zoom for the current\nscreen, and Control +/- keyboard shortcut to change this zoom level anytime.",
+			"Text": "skärmspecifika inställningar, som åsidosätter de allmänna standardvärdena\nom de är angivna, så att olika skärmar kan ha olika zoomnivåer.\nAnvänd Spara skärmzoom i verktygsfältet för att spara den aktuella zoomen\nför den aktuella skärmen och kortkommandot Control +/- för att ändra zoomnivån när som helst.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "search matches entire lexically tagged items -- good for finding local variable names like 'i' and not matching everything",
+			"Text": "sökningen matchar hela lexikala element – bra för att hitta lokala variabelnamn som ”i” utan att matcha allt",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "size of a tab, in chars; also determines indent level for space indent",
+			"Text": "storleken på en tabb, i tecken; avgör även indragsnivån för indrag med blanksteg",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "size of the file",
+			"Text": "filens storlek",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "suggest corrections for unknown words while typing",
+			"Text": "föreslå rättningar för okända ord medan du skriver",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "text editor settings",
+			"Text": "inställningar för textredigeraren",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "text highlighting style / theme",
+			"Text": "stil / tema för syntaxfärgning",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time between keypresses to combine characters into name\nto search for within layout -- starts over after this delay",
+			"Text": "tiden mellan tangenttryckningar för att kombinera tecken till ett namn\natt söka efter i layouten – börjar om efter den här tiden",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time since last focus name event to allow tab to focus\non next element with same name",
+			"Text": "tiden sedan det senaste fokuset på namn då tabb kan flytta fokus\ntill nästa element med samma namn",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time to wait before offering completions",
+			"Text": "tiden att vänta innan kompletteringar visas",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount that alternating rows are highlighted when showing\ntabular data (set to 0 to disable zebra striping)",
+			"Text": "hur mycket varannan rad framhävs när tabelldata\nvisas (ange 0 för att stänga av zebraränder)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the color theme",
+			"Text": "färgtemat",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the language of the text of user interfaces, which is that of the\nsystem by default. Text that there is no translation of is in English.",
+			"Text": "språket för texten i användargränssnitt, som standard systemets\nspråk. Text som saknar översättning visas på engelska.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the limit of file size, above which user will be prompted before\nopening / copying, etc",
+			"Text": "gränsen för filstorlek; för större filer får du en fråga innan de\nöppnas, kopieras osv.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the maximum number of items in a menu popup panel;\nscroll bars are enforced beyond that size, or for\ncompletion, this is the max number of items shown",
+			"Text": "max antal objekt i en popup-meny.\nÖver den storleken visas rullningslister, och för\nkomplettering är detta max antal objekt som visas",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the overall font size factor applied to all text as a percentage\nof the default font size (higher numbers lead to larger text)",
+			"Text": "den faktor för teckenstorlek som används för all text, i procent\nav standardstorleken (högre tal ger större text)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the overall spacing factor as a percentage of the default amount of spacing\n(higher numbers lead to more space and lower numbers lead to higher density).\nIts default depends on the platform (see [DefaultSpacing]), so that\nit is always saved, as there is no fixed default value to compare with.",
+			"Text": "den allmänna faktorn för avstånd, i procent av standardavståndet\n(högre tal ger mer utrymme och lägre tal ett tätare utseende).\nStandardvärdet beror på plattformen (se [DefaultSpacing]), så värdet\nsparas alltid, eftersom det inte finns något fast standardvärde att jämföra med.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the path of the favorite item",
+			"Text": "favoritens sökväg",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the primary color used to generate the color scheme",
+			"Text": "den primärfärg som färgschemat skapas från",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the size of the mouse cursor, as a percentage of its default size\n(32 dp), which can be larger for accessibility",
+			"Text": "muspekarens storlek, i procent av standardstorleken\n(32 dp). Den kan ökas för bättre tillgänglighet",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "time interval for cursor blinking on and off -- set to 0 to disable blinking",
+			"Text": "tidsintervall för markörens blinkning – ange 0 för att stänga av blinkningen",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "time that contents (only) were last modified",
+			"Text": "när innehållet (enbart) senast ändrades",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "to edit key sequence click button and type new key combination; to edit function mapped to key sequence choose from menu",
+			"Text": "klicka på knappen och tryck en ny tangentkombination för att ändra tangenterna; välj i menyn för att ändra den funktion som hör till dem",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "top/top-left value",
+			"Text": "värde överst/överst till vänster",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "type of file / directory; shorter, more user-friendly\nversion of mime type, based on category",
+			"Text": "typ av fil / mapp; en kortare, mer användarvänlig\nversion av MIME-typen, baserad på kategorin",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "undo last diff apply action (A &lt;- B)",
+			"Text": "ångra den senast tillämpade ändringen (A &lt;- B)",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "undo last diff apply action (A -&gt; B)",
+			"Text": "ångra den senast tillämpade ändringen (A -&gt; B)",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "unlearn",
+			"Text": "glöm",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "unlearn the last learned word",
+			"Text": "glöm det senast inlärda ordet",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "use emacs-style undo, where after a non-undo command, all the current undo actions are added to the undo stack, such that a subsequent undo is actually a redo",
+			"Text": "använd ångra som i Emacs, där alla utförda ångringar läggs i ångra-stacken efter ett annat kommando, så att nästa ångring i själva verket gör om",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "use spaces for indentation, otherwise tabs",
+			"Text": "använd blanksteg för indrag, annars tabbar",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "use the completion system to suggest options while typing",
+			"Text": "använd kompletteringssystemet för att föreslå alternativ medan du skriver",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "user info, which is partially filled-out automatically if empty\nwhen settings are first created",
+			"Text": "användaruppgifter, som delvis fylls i automatiskt om de är\ntomma när inställningarna skapas första gången",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "version control system status, when enabled",
+			"Text": "status i versionshanteringssystemet, när det är aktiverat",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "web-update-available",
+			"Text": "web-update-available",
+			"Status": "draft",
+			"Files": [
+				"core/init_js.go"
+			]
+		},
+		{
+			"Source": "whether to show line numbers",
+			"Text": "om radnummer ska visas",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "wrap lines at word boundaries; otherwise long lines scroll off the end",
+			"Text": "radbryt vid ordgränser; annars fortsätter långa rader utanför kanten",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "xyz.Scene",
+			"Text": "xyz.Scene",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "zoom in",
+			"Text": "zooma in",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "zoom out",
+			"Text": "zooma ut",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		}
+	]
+}

@@ -254,7 +254,7 @@ func testCallFuncFilename(t *testing.T, menu bool) {
 	time.Sleep(200 * time.Millisecond)
 
 	var dw *renderWindow
-	for _, w := range AllRenderWindows.windows() {
+	for _, w := range AllRenderWindows.Windows() {
 		if w != rwa {
 			dw = w
 		}

@@ -1,0 +1,8410 @@
+{
+	"Messages": [
+		{
+			"Source": "%s already exists. Do you want to replace it?",
+			"Text": "%s از قبل وجود دارد. آیا می‌خواهید آن را جایگزین کنید؟",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "%s failed",
+			"Text": "%s ناموفق بود",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "%s help",
+			"Text": "راهنمای %s",
+			"Status": "draft",
+			"Files": [
+				"content/help.go"
+			]
+		},
+		{
+			"Source": "%s succeeded",
+			"Text": "%s با موفقیت انجام شد",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "(Default: %s)",
+			"Text": "(پیش‌فرض: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "(Double click to mark as not modified)",
+			"Text": "(برای علامت‌گذاری به‌عنوان تغییرنکرده دوبار کلیک کنید)",
+			"Status": "draft",
+			"Files": [
+				"core/form.go"
+			]
+		},
+		{
+			"Source": "(Double click to reset to default)",
+			"Text": "(برای بازنشانی به پیش‌فرض دوبار کلیک کنید)",
+			"Status": "draft",
+			"Files": [
+				"core/form.go"
+			]
+		},
+		{
+			"Source": "(click to sort by; shift / ctrl to add to sort)",
+			"Text": "(برای مرتب‌سازی کلیک کنید؛ با Shift یا Ctrl به مرتب‌سازی افزوده می‌شود)",
+			"Status": "draft",
+			"Files": [
+				"core/table.go"
+			]
+		},
+		{
+			"Source": "(default)",
+			"Text": "(پیش‌فرض)",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "(maximum: %s)",
+			"Text": "(حداکثر: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/spinner.go"
+			]
+		},
+		{
+			"Source": "(minimum: %s)",
+			"Text": "(حداقل: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/spinner.go"
+			]
+		},
+		{
+			"Source": "(minimum: %s, maximum: %s)",
+			"Text": "(حداقل: %s، حداکثر: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/spinner.go"
+			]
+		},
+		{
+			"Source": "(no commands)",
+			"Text": "(بدون دستور)",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "(value: %.4g, minimum: %.4g, maximum: %.4g)",
+			"Text": "(مقدار: %.4g، حداقل: %.4g، حداکثر: %.4g)",
+			"Status": "draft",
+			"Files": [
+				"core/slider.go"
+			]
+		},
+		{
+			"Source": "(value: %.4g, minimum: %g, maximum: %g)",
+			"Text": "(مقدار: %.4g، حداقل: %g، حداکثر: %g)",
+			"Status": "draft",
+			"Files": [
+				"core/meter.go"
+			]
+		},
+		{
+			"Source": "<b>Categories</b>",
+			"Text": "<b>دسته‌ها</b>",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "<b>Contents</b>",
+			"Text": "<b>فهرست مطالب</b>",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "<b>Pages</b>",
+			"Text": "<b>صفحه‌ها</b>",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "A &lt;- B",
+			"Text": "A &lt;- B",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "A -&gt; B",
+			"Text": "A -&gt; B",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "A Rev: ",
+			"Text": "بازبینی A: ",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "A new version is available",
+			"Text": "نسخهٔ جدیدی در دسترس است",
+			"Status": "draft",
+			"Files": [
+				"core/init_js.go"
+			]
+		},
+		{
+			"Source": "A revision: typically this is the older, base revision to compare",
+			"Text": "یک بازبینی: معمولاً بازبینی قدیمی‌تر و پایه برای مقایسه است",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Abort",
+			"Text": "قطع عملیات",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "About",
+			"Text": "درباره",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Abstract:",
+			"Text": "چکیده:",
+			"Status": "draft",
+			"Files": [
+				"paginate/runners.go"
+			]
+		},
+		{
+			"Source": "Accept",
+			"Text": "پذیرفتن",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Add",
+			"Text": "افزودن",
+			"Status": "draft",
+			"Files": [
+				"core/chooser.go",
+				"core/inlinelist.go",
+				"core/keyedlist.go",
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Add %s to the dictionary of the user",
+			"Text": "%s را به واژه‌نامهٔ کاربر اضافه می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Add a category of commands at the end",
+			"Text": "یک دستهٔ دستور به انتها اضافه می‌کند",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add a chooser at the end",
+			"Text": "یک انتخابگر به انتها اضافه می‌کند",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Add a command at the end, such as git log, to be entered",
+			"Text": "دستوری مانند git log را که وارد می‌کنید به انتها اضافه می‌کند",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add a new element to the map",
+			"Text": "یک عنصر جدید به نگاشت اضافه می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Add a new item to the chooser",
+			"Text": "یک مورد جدید به انتخابگر اضافه می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/chooser.go"
+			]
+		},
+		{
+			"Source": "Add a new tab",
+			"Text": "یک برگهٔ جدید اضافه می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/tabs.go"
+			]
+		},
+		{
+			"Source": "Add a script at the end, written in its editor, for things that are more than a command line",
+			"Text": "اسکریپتی به انتها اضافه می‌کند که در ویرایشگر خودش نوشته می‌شود، برای کارهایی که بیش از یک خط فرمان هستند",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add an argument at the end",
+			"Text": "یک آرگومان به انتها اضافه می‌کند",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Add argument",
+			"Text": "افزودن آرگومان",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Add category",
+			"Text": "افزودن دسته",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add child",
+			"Text": "افزودن فرزند",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Add child adds a new child node to this one in the tree,\nprompting the user for the type of node to add\nIf SyncNode is set, operates on Sync Tree",
+			"Text": "یک گرهٔ فرزند جدید به این گرهٔ درخت اضافه می‌کند\nو نوع گره را از کاربر می‌پرسد.\nاگر SyncNode تنظیم شده باشد، روی درخت همگام عمل می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Add chooser",
+			"Text": "افزودن انتخابگر",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Add command",
+			"Text": "افزودن دستور",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add row",
+			"Text": "افزودن ردیف",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Add script",
+			"Text": "افزودن اسکریپت",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add the chooser of an argument of a command at the end",
+			"Text": "انتخابگر آرگومان یک دستور را به انتها اضافه می‌کند",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Add the selected files to the version control system",
+			"Text": "پرونده‌های انتخاب‌شده را به سامانهٔ کنترل نسخه اضافه می‌کند",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Add to Children",
+			"Text": "افزودن به فرزندان",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Add to VCS",
+			"Text": "افزودن به VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "Added",
+			"Text": "افزوده‌شده",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Added means file has just been added to VCS but is not yet committed",
+			"Text": "پرونده به‌تازگی به VCS افزوده شده ولی هنوز کامیت نشده است",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Adding new file to VCS: %s",
+			"Text": "در حال افزودن پروندهٔ جدید به VCS: %s",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Additional menu items",
+			"Text": "موارد بیشتر منو",
+			"Status": "draft",
+			"Files": [
+				"core/toolbar.go"
+			]
+		},
+		{
+			"Source": "App",
+			"Text": "برنامه",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "App version: %s",
+			"Text": "نسخهٔ برنامه: %s",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Appearance",
+			"Text": "ظاهر",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Appearance settings data",
+			"Text": "داده‌های تنظیمات ظاهر",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Archive",
+			"Text": "بایگانی",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Archive is a collection of files, e.g., zip tar",
+			"Text": "مجموعه‌ای از پرونده‌ها، مانند zip یا tar",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Are you sure you want to %s?",
+			"Text": "آیا مطمئن هستید که می‌خواهید «%s» را انجام دهید؟",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "Args",
+			"Text": "آرگومان‌ها",
+			"Status": "draft",
+			"Files": [
+				"types/directives.go",
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Argument",
+			"Text": "آرگومان",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Arguments",
+			"Text": "آرگومان‌ها",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Assign To",
+			"Text": "انتساب به",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Assign to",
+			"Text": "انتساب به",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Audio",
+			"Text": "صدا",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Audio is an audio file",
+			"Text": "پروندهٔ صوتی",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Author",
+			"Text": "نویسنده",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Auto",
+			"Text": "خودکار",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Auto indent",
+			"Text": "تورفتگی خودکار",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Auto indicates to use the theme specified by the operating system",
+			"Text": "از پوستهٔ تعیین‌شده در سیستم‌عامل استفاده می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Auto represents the auto keyword of CSS: no length, whose meaning depends on where it is used, such as an inset or margin that is not set (see styles.Style.Inset). It is 0 dots. See [Units.IsKeyword].",
+			"Text": "نمایندهٔ کلیدواژهٔ auto در CSS است: طولی ندارد و معنای آن به محل استفاده بستگی دارد، مانند inset یا حاشیه‌ای که تنظیم نشده است (styles.Style.Inset را ببینید). برابر 0 نقطه است. [Units.IsKeyword] را ببینید.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "B Rev: ",
+			"Text": "بازبینی B: ",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "B revision: typically this is the newer revision to compare.  Leave blank for the current working directory.",
+			"Text": "بازبینی B: معمولاً بازبینی جدیدتر برای مقایسه است. برای پوشهٔ کاری فعلی خالی بگذارید.",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Back",
+			"Text": "برگشتن",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"core/bars.go"
+			]
+		},
+		{
+			"Source": "Background",
+			"Text": "پس‌زمینه",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Background color.\nIn general it is not good to use this because it obscures highlighting.",
+			"Text": "رنگ پس‌زمینه.\nدر کل استفاده از آن توصیه نمی‌شود، چون برجسته‌سازی را می‌پوشاند.",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Backspace",
+			"Text": "پس‌بر",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace line",
+			"Text": "حذف تا ابتدای خط",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace word",
+			"Text": "حذف واژهٔ قبل",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace word part",
+			"Text": "حذف بخش قبلی واژه",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backup",
+			"Text": "پشتیبان",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Backup is a backup file (# ~ etc)",
+			"Text": "پروندهٔ پشتیبان (# ~ و غیره)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Big file size",
+			"Text": "اندازهٔ پروندهٔ بزرگ",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Bin",
+			"Text": "دودویی",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Bin is some other type of binary (object files, libraries, etc)",
+			"Text": "نوع دیگری از پروندهٔ دودویی (پرونده‌های شیء، کتابخانه‌ها و غیره)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Blame VCS",
+			"Text": "منشأ خطوط در VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Bold",
+			"Text": "توپر",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Bold font",
+			"Text": "قلم توپر",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Bottom",
+			"Text": "پایین",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "By",
+			"Text": "برحسب",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Cancel",
+			"Text": "لغو",
+			"Status": "draft",
+			"Files": [
+				"core/dialog.go",
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Cancel select",
+			"Text": "لغو انتخاب",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Cannot %s the root of the tree",
+			"Text": "نمی‌توان «%s» را روی ریشهٔ درخت انجام داد",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Cat",
+			"Text": "دسته",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Ch",
+			"Text": "Ch",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ch represents width of the &#39;0&#39; glyph in the element&#39;s font. It falls back to a default of 0.5em.",
+			"Text": "عرض نویسهٔ &#39;0&#39; در قلم عنصر. در نبود آن، از پیش‌فرض 0.5em استفاده می‌شود.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Change default app",
+			"Text": "تغییر برنامهٔ پیش‌فرض",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Change the default app for this type of file",
+			"Text": "برنامهٔ پیش‌فرض این نوع پرونده را تغییر می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Checked out revision %s",
+			"Text": "بازبینی %s چک‌اوت شد",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Checkout Revision",
+			"Text": "چک‌اوت بازبینی",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Checks out this revision",
+			"Text": "این بازبینی را چک‌اوت می‌کند",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Choose from all of the apps",
+			"Text": "انتخاب از میان همهٔ برنامه‌ها",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Chooser",
+			"Text": "انتخابگر",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Chooser arg",
+			"Text": "آرگومان انتخابگر",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Choosers",
+			"Text": "انتخابگرها",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Clear",
+			"Text": "پاک کردن",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"core/keybutton.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Clear scrollback",
+			"Text": "پاک کردن سابقهٔ پایانه",
+			"Status": "draft",
+			"Files": [
+				"terminal/view.go"
+			]
+		},
+		{
+			"Source": "Clear the flags and arguments",
+			"Text": "پرچم‌ها و آرگومان‌ها را پاک می‌کند",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Close all",
+			"Text": "بستن همه",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Close all closes the node and all of its sub-nodes",
+			"Text": "گره و همهٔ زیرگره‌های آن را می‌بندد",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Close alt1",
+			"Text": "بستن (جایگزین 1)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Close alt2",
+			"Text": "بستن (جایگزین 2)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Close find, and show the contents again",
+			"Text": "یافتن را می‌بندد و دوباره فهرست مطالب را نشان می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Close search dialog",
+			"Text": "بستن کادر جستجو",
+			"Status": "draft",
+			"Files": [
+				"core/search.go"
+			]
+		},
+		{
+			"Source": "Close window",
+			"Text": "بستن پنجره",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Close without saving",
+			"Text": "بستن بدون ذخیره",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Close without saving?",
+			"Text": "بدون ذخیره بسته شود؟",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Cm",
+			"Text": "Cm",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Cm represents logical centimeters. 1cm is 1/2.54 in.",
+			"Text": "سانتی‌متر منطقی. 1cm برابر 1/2.54 اینچ است.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Code",
+			"Text": "کد",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go",
+				"content/handlers.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Code is a programming language file",
+			"Text": "پروندهٔ زبان برنامه‌نویسی",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Collapse bottom",
+			"Text": "جمع کردن پایین",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Collapse left",
+			"Text": "جمع کردن چپ",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Collapse right",
+			"Text": "جمع کردن راست",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Collapse top",
+			"Text": "جمع کردن بالا",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Color",
+			"Text": "رنگ",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Color is the text color",
+			"Text": "رنگ متن",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Command",
+			"Text": "دستور",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Commands",
+			"Text": "دستورها",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Commit",
+			"Text": "کامیت",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Commit Info: %s",
+			"Text": "اطلاعات کامیت: %s",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Commit the changes to the version control system of the last selected file",
+			"Text": "تغییرات را در سامانهٔ کنترل نسخهٔ آخرین پروندهٔ انتخاب‌شده کامیت می‌کند",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Commit to VCS",
+			"Text": "کامیت در VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Complete",
+			"Text": "تکمیل",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Complete wait duration",
+			"Text": "مدت انتظار تکمیل",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Completion",
+			"Text": "تکمیل",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Conflicted",
+			"Text": "دارای تداخل",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Conflicted means file is in conflict -- has not been merged",
+			"Text": "پرونده تداخل دارد و ادغام نشده است",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Content",
+			"Text": "محتوا",
+			"Status": "draft",
+			"Files": [
+				"content/content.go",
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Content represents the size of the content of the element, whose meaning depends on where it is used: as a Min width, the width of its content without wrapping (as max-content in CSS), and as a Max width, the width that its content needs (its min-content width in CSS), when that is more than its Min (see styles.Style.Min and Max). It is 0 dots. See [Units.IsKeyword].",
+			"Text": "اندازهٔ محتوای عنصر که معنای آن به محل استفاده بستگی دارد: به‌عنوان عرض Min، عرض محتوا بدون شکستن خطوط (مانند max-content در CSS)، و به‌عنوان عرض Max، عرضی که محتوا نیاز دارد (عرض min-content در CSS)، اگر از Min بیشتر باشد (styles.Style.Min و Max را ببینید). برابر 0 نقطه است. [Units.IsKeyword] را ببینید.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Context menu",
+			"Text": "منوی زمینه",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Copies the revision number / hash for this",
+			"Text": "شماره یا هش این بازبینی را کپی می‌کند",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Copy",
+			"Text": "کپی",
+			"Status": "draft",
+			"Files": [
+				"core/app.go",
+				"core/list.go",
+				"core/text.go",
+				"core/textfield.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"terminal/view.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Copy Revision ID",
+			"Text": "کپی شناسهٔ بازبینی",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Copy copies any selected text to the clipboard, and then\nclears the selection, which shows that it was copied",
+			"Text": "متن انتخاب‌شده را در کلیپ‌بورد کپی می‌کند و سپس\nانتخاب را برمی‌دارد تا نشان دهد کپی انجام شده است",
+			"Status": "draft",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "Copy copies the selected items to the clipboard.\nThis must be called on the first item in the selected list.",
+			"Text": "موارد انتخاب‌شده را در کلیپ‌بورد کپی می‌کند.\nباید روی اولین مورد در فهرست انتخاب‌شده اجرا شود.",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Copy link",
+			"Text": "کپی پیوند",
+			"Status": "draft",
+			"Files": [
+				"core/text.go",
+				"htmlengine/element.go"
+			]
+		},
+		{
+			"Source": "Copy new file",
+			"Text": "کپی به پروندهٔ جدید",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Copy to clipboard",
+			"Text": "کپی در کلیپ‌بورد",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Core version: %s",
+			"Text": "نسخهٔ Core: %s",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Could not save resource at: %s",
+			"Text": "ذخیرهٔ منبع ممکن نشد: %s",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Could not save the sort order",
+			"Text": "ذخیرهٔ ترتیب مرتب‌سازی ممکن نشد",
+			"Status": "draft",
+			"Files": [
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "Crash details",
+			"Text": "جزئیات خرابی",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Current color",
+			"Text": "رنگ فعلی",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Cursive",
+			"Text": "شکسته",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Cursive glyphs generally have either joining strokes or other cursive characteristics beyond those of italic typefaces. The glyphs are partially or completely connected, and the result looks more like handwritten pen or brush writing than printed letter work. Example cursive fonts include Brush Script MT, Brush Script Std, Lucida Calligraphy, Lucida Handwriting, and Apple Chancery.",
+			"Text": "نویسه‌های قلم شکسته معمولاً خط‌های اتصال یا ویژگی‌های دیگری از خط پیوسته دارند که فراتر از قلم‌های کج است. نویسه‌ها به‌طور جزئی یا کامل به هم وصل‌اند و نتیجه بیشتر به دست‌نویس با قلم یا قلم‌مو شبیه است تا حروف چاپی. نمونه‌ها: Brush Script MT، Brush Script Std، Lucida Calligraphy، Lucida Handwriting و Apple Chancery.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Cursor blink time",
+			"Text": "زمان چشمک‌زدن مکان‌نما",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Cursor size",
+			"Text": "اندازهٔ نشانگر",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Custom",
+			"Text": "سفارشی",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Custom is a custom font name that is specified in the [text.Style] CustomFont name.",
+			"Text": "نام قلمی سفارشی که در نام CustomFont از [text.Style] مشخص شده است.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Cut",
+			"Text": "برش",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/textfield.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Cut copies the selected files to the clipboard and then deletes them",
+			"Text": "پرونده‌های انتخاب‌شده را در کلیپ‌بورد کپی و سپس حذف می‌کند",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Cut cuts any selected text and adds it to the clipboard",
+			"Text": "متن انتخاب‌شده را برش می‌دهد و در کلیپ‌بورد می‌گذارد",
+			"Status": "draft",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "DND trace",
+			"Text": "ردیابی کشیدن و رها کردن",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dark",
+			"Text": "تیره",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dark indicates to use a dark theme",
+			"Text": "از پوستهٔ تیره استفاده می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Data",
+			"Text": "داده",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Data is some kind of data format (csv, json, database, etc)",
+			"Text": "نوعی قالب داده (csv، json، پایگاه داده و غیره)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Date",
+			"Text": "تاریخ",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Date format",
+			"Text": "قالب تاریخ",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Date format is the format of dates of the system, as set in its\nsettings for language and region, which is used by date inputs",
+			"Text": "قالب تاریخ سیستم، مطابق تنظیمات زبان و منطقهٔ آن،\nکه در ورودی‌های تاریخ به کار می‌رود",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Debug",
+			"Text": "اشکال‌زدایی",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Debug settings data",
+			"Text": "داده‌های تنظیمات اشکال‌زدایی",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Default",
+			"Text": "پیش‌فرض",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Default app",
+			"Text": "برنامهٔ پیش‌فرض",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Delete",
+			"Text": "حذف",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/inlinelist.go",
+				"core/keyedlist.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Delete Files",
+			"Text": "حذف پرونده‌ها",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Delete Files?",
+			"Text": "پرونده‌ها حذف شوند؟",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Delete deletes any selected files",
+			"Text": "پرونده‌های انتخاب‌شده را حذف می‌کند",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Delete deletes selected items.\nMust be called from first node in selection.",
+			"Text": "موارد انتخاب‌شده را حذف می‌کند.\nباید از اولین گرهٔ انتخاب اجرا شود.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Delete from VCS",
+			"Text": "حذف از VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Delete layout",
+			"Text": "حذف چیدمان",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Delete macro",
+			"Text": "حذف ماکرو",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Delete moves the file to the trash / recycling bin.\nOn mobile and web, and when testing, it deletes it directly.",
+			"Text": "پرونده را به سطل زباله یا بازیافت منتقل می‌کند.\nدر موبایل و وب، و هنگام آزمایش، آن را مستقیماً حذف می‌کند.",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Delete row",
+			"Text": "حذف ردیف",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Delete saved window geometries",
+			"Text": "حذف هندسهٔ ذخیره‌شدهٔ پنجره‌ها",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Delete saved window geometries deletes the file that saves the position and size of\neach window, by screen, and clear current in-memory cache. You shouldn't generally\nneed to do this, but sometimes it is useful for testing or windows that are\nshowing up in bad places that you can't recover from.",
+			"Text": "پرونده‌ای را که موقعیت و اندازهٔ هر پنجره را به تفکیک صفحهٔ نمایش\nذخیره می‌کند حذف و حافظهٔ نهان فعلی را پاک می‌کند. معمولاً نیازی به این کار\nنیست، ولی گاهی برای آزمایش مفید است، یا برای پنجره‌هایی که در جای\nنامناسبی باز می‌شوند و نمی‌توان آن‌ها را برگرداند.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Delete script",
+			"Text": "حذف اسکریپت",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Delete the selected files from the version control system",
+			"Text": "پرونده‌های انتخاب‌شده را از سامانهٔ کنترل نسخه حذف می‌کند",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Delete word",
+			"Text": "حذف واژه",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Delete word part",
+			"Text": "حذف بخشی از واژه",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Deleted",
+			"Text": "حذف‌شده",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Deleted means file has been deleted from VCS",
+			"Text": "پرونده از VCS حذف شده است",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Depth color",
+			"Text": "رنگ عمق",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Details",
+			"Text": "جزئیات",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Developer tools for inspecting the content of the app",
+			"Text": "ابزارهای توسعه‌دهنده برای بازرسی محتوای برنامه",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Diff",
+			"Text": "تفاوت‌ها",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Diff (compare)",
+			"Text": "تفاوت‌ها (مقایسه)",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Diff VCS",
+			"Text": "تفاوت‌ها در VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Diff browser",
+			"Text": "مرورگر تفاوت‌ها",
+			"Status": "draft",
+			"Files": [
+				"diffbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Diff editor",
+			"Text": "ویرایشگر تفاوت‌ها",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Diff to existing",
+			"Text": "مقایسه با موجود",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Diff to target",
+			"Text": "مقایسه با مقصد",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Directive",
+			"Text": "رهنمود",
+			"Status": "draft",
+			"Files": [
+				"types/directives.go"
+			]
+		},
+		{
+			"Source": "Directives",
+			"Text": "رهنمودها",
+			"Status": "draft",
+			"Files": [
+				"types/func.go",
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Disable window geometry saver",
+			"Text": "غیرفعال کردن ذخیرهٔ هندسهٔ پنجره",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Disable window geometry saver disables the saving and loading of window geometry\ndata to allow for easier testing of window manipulation code",
+			"Text": "ذخیره و بارگذاری داده‌های هندسهٔ پنجره‌ها را غیرفعال می‌کند\nتا آزمایش کدهای دستکاری پنجره آسان‌تر شود",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Do you want to save your changes (no filename for this buffer yet)?  If so, Cancel and then do Save As",
+			"Text": "آیا می‌خواهید تغییرات ذخیره شوند (این بافر هنوز نام پرونده ندارد)؟ اگر بله، «لغو» و سپس «ذخیره با نام» را بزنید",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Do you want to save your changes to file: %v?",
+			"Text": "آیا می‌خواهید تغییرات در این پرونده ذخیره شود: %v؟",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Doc",
+			"Text": "توضیحات",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go",
+				"fileinfo/filecat.go",
+				"keymap/keymap.go",
+				"types/field.go",
+				"types/func.go",
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Doc end",
+			"Text": "انتهای سند",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Doc home",
+			"Text": "ابتدای سند",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Doc is an editable word processing file including latex, markdown, html, css, etc",
+			"Text": "پروندهٔ واژه‌پردازی قابل ویرایش، شامل latex، markdown، html، css و غیره",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Docs font size",
+			"Text": "اندازهٔ قلم مستندات",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Done selecting",
+			"Text": "پایان انتخاب",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Dot",
+			"Text": "نقطه",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dot represents real display pixels. They are generally only used internally.",
+			"Text": "پیکسل‌های واقعی نمایشگر. معمولاً فقط به‌صورت داخلی استفاده می‌شوند.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dotted underline",
+			"Text": "زیرخط نقطه‌چین",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Double click interval",
+			"Text": "فاصلهٔ زمانی دوبار کلیک",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Down",
+			"Text": "نزولی",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Download",
+			"Text": "بارگیری",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Download this file to your device",
+			"Text": "این پرونده را در دستگاه شما بارگیری می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Dp",
+			"Text": "Dp",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dp represents density-independent pixels. 1dp is 1/160 in. Inches are not necessarily the same as actual physical inches, as they depend on the DPI, so dp values may correspond to different physical sizes on different displays, but they will look correct.",
+			"Text": "پیکسل‌های مستقل از تراکم. 1dp برابر 1/160 اینچ است. این اینچ لزوماً با اینچ فیزیکی یکی نیست، چون به DPI بستگی دارد؛ بنابراین مقدارهای dp ممکن است در نمایشگرهای مختلف اندازهٔ فیزیکی متفاوتی داشته باشند، ولی درست به نظر می‌رسند.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Drag start distance",
+			"Text": "فاصلهٔ شروع کشیدن",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Drag start time",
+			"Text": "زمان شروع کشیدن",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Drag to resize, double-click to collapse or expand, and right-click for more",
+			"Text": "برای تغییر اندازه بکشید، برای جمع یا باز کردن دوبار کلیک کنید و برای گزینه‌های بیشتر راست‌کلیک کنید",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Drag to set the width of the column, or double click for the automatic width",
+			"Text": "برای تنظیم عرض ستون بکشید، یا برای عرض خودکار دوبار کلیک کنید",
+			"Status": "draft",
+			"Files": [
+				"core/table.go"
+			]
+		},
+		{
+			"Source": "Duplicate",
+			"Text": "تکثیر",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Duplicate duplicates this node, and inserts the duplicate after this node\n(as a new sibling). If SyncNode is set, operates on Sync Tree.",
+			"Text": "این گره را تکثیر می‌کند و نسخهٔ آن را پس از این گره\n(به‌عنوان هم‌نیای جدید) درج می‌کند. اگر SyncNode تنظیم شده باشد، روی درخت همگام عمل می‌کند.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Duplicate makes a copy of selected files",
+			"Text": "از پرونده‌های انتخاب‌شده کپی می‌سازد",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Dynamics",
+			"Text": "پویایی",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dynamics settings data",
+			"Text": "داده‌های تنظیمات پویایی",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Edit",
+			"Text": "ویرایش",
+			"Status": "draft",
+			"Files": [
+				"core/table.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Edit %s",
+			"Text": "ویرایش %s",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Edit Scene",
+			"Text": "ویرایش صحنه",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Edit choosers",
+			"Text": "ویرایش انتخابگرها",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit color",
+			"Text": "ویرایش رنگ",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Edit commands",
+			"Text": "ویرایش دستورها",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit macro",
+			"Text": "ویرایش ماکرو",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Edit pulls up a [Form] dialog for the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "یک کادر گفتگوی [Form] برای گره باز می‌کند.\nاگر SyncNode تنظیم شده باشد، روی درخت همگام عمل می‌کند.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Edit script",
+			"Text": "ویرایش اسکریپت",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Edit the choosers, whose values are the lines of the output of a shell command",
+			"Text": "انتخابگرهایی را ویرایش می‌کند که مقدارهایشان خطوط خروجی یک دستور پوسته است",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Edit the commands and their categories",
+			"Text": "دستورها و دسته‌های آن‌ها را ویرایش می‌کند",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit the macros of %s",
+			"Text": "ماکروهای %s را ویرایش می‌کند",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Edit the script of the selected entry (or double-click it, or use its context menu)",
+			"Text": "اسکریپت ورودی انتخاب‌شده را ویرایش می‌کند (یا روی آن دوبار کلیک کنید، یا از منوی زمینهٔ آن استفاده کنید)",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit time",
+			"Text": "ویرایش زمان",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "Editor",
+			"Text": "ویرایشگر",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Editor settings",
+			"Text": "تنظیمات ویرایشگر",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Eh",
+			"Text": "Eh",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Eh represents percentage of element height, which is equivalent to CSS % in some contexts",
+			"Text": "درصدی از ارتفاع عنصر، که در برخی موارد معادل % در CSS است",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Em",
+			"Text": "Em",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Em represents the font size of the element",
+			"Text": "اندازهٔ قلم عنصر",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Emacs undo",
+			"Text": "واگرد به سبک Emacs",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Email",
+			"Text": "ایمیل",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Embeds",
+			"Text": "جاسازی‌ها",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Emoji",
+			"Text": "اموجی",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Emoji fonts are specifically designed to render emoji",
+			"Text": "قلم‌های اموجی به‌طور ویژه برای نمایش اموجی طراحی شده‌اند",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Empty",
+			"Text": "خالی",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "End",
+			"Text": "پایان",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "End selecting items by tapping (clicking) them",
+			"Text": "به انتخاب موارد با ضربه (کلیک) روی آن‌ها پایان می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Enter",
+			"Text": "Enter",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Enter file name here (or select from list above)",
+			"Text": "نام پرونده را اینجا وارد کنید (یا از فهرست بالا انتخاب کنید)",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Enter strings for find and replace, then select Query-Replace; with dialog dismissed press <b>y</b> to replace current match, <b>n</b> to skip, <b>Enter</b> or <b>q</b> to quit, <b>!</b> to replace-all remaining",
+			"Text": "رشته‌های یافتن و جایگزینی را وارد کنید و سپس «جایگزینی با پرسش» را انتخاب کنید؛ پس از بسته شدن کادر، <b>y</b> را برای جایگزینی مورد فعلی، <b>n</b> را برای رد شدن، <b>Enter</b> یا <b>q</b> را برای خروج و <b>!</b> را برای جایگزینی همهٔ موارد باقی‌مانده بزنید",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "Enter the file name. Special keys: up/down to move selection; %s or %s to go up to parent folder; %s or %s or %s or %s to select current file (if directory, goes into it, if file, selects and closes); %s or %s for prev / next history item; %s return to this field",
+			"Text": "نام پرونده را وارد کنید. کلیدهای ویژه: بالا/پایین برای جابه‌جایی انتخاب؛ %s یا %s برای رفتن به پوشهٔ والد؛ %s یا %s یا %s یا %s برای انتخاب پروندهٔ فعلی (اگر پوشه باشد وارد آن می‌شود، اگر پرونده باشد آن را انتخاب می‌کند و می‌بندد)؛ %s یا %s برای مورد قبلی/بعدی تاریخچه؛ %s برای برگشتن به این فیلد",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Enter the folder name here (or select it in the list above), or leave it empty for the current folder",
+			"Text": "نام پوشه را اینجا وارد کنید (یا در فهرست بالا انتخاب کنید)، یا برای پوشهٔ فعلی خالی بگذارید",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Error adding file to VCS",
+			"Text": "خطا در افزودن پرونده به VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error checking out revision",
+			"Text": "خطا در چک‌اوت بازبینی",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Error copying file",
+			"Text": "خطا در کپی پرونده",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Error creating file",
+			"Text": "خطا در ایجاد پرونده",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error creating folder",
+			"Text": "خطا در ایجاد پوشه",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error deleting file",
+			"Text": "خطا در حذف پرونده",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error deleting file from VCS",
+			"Text": "خطا در حذف پرونده از VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error duplicating file",
+			"Text": "خطا در تکثیر پرونده",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error encoding node",
+			"Text": "خطا در کدگذاری گره",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "Error getting commit info",
+			"Text": "خطا در دریافت اطلاعات کامیت",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Error getting the values of %s",
+			"Text": "خطا در دریافت مقدارهای %s",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Error loading node",
+			"Text": "خطا در بارگذاری گره",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "Error moving file",
+			"Text": "خطا در انتقال پرونده",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Error reverting file",
+			"Text": "خطا در بازگردانی پرونده",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error running %s code",
+			"Text": "خطا در اجرای کد %s",
+			"Status": "draft",
+			"Files": [
+				"content/code.go"
+			]
+		},
+		{
+			"Source": "Error running Goal code",
+			"Text": "خطا در اجرای کد Goal",
+			"Status": "draft",
+			"Files": [
+				"content/goalcode.go"
+			]
+		},
+		{
+			"Source": "Error saving %s settings",
+			"Text": "خطا در ذخیرهٔ تنظیمات %s",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Error saving file",
+			"Text": "خطا در ذخیرهٔ پرونده",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Error saving settings",
+			"Text": "خطا در ذخیرهٔ تنظیمات",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Error saving snapshot",
+			"Text": "خطا در ذخیرهٔ تصویر لحظه‌ای",
+			"Status": "draft",
+			"Files": [
+				"core/scene.go"
+			]
+		},
+		{
+			"Source": "Error saving the script",
+			"Text": "خطا در ذخیرهٔ اسکریپت",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Error searching for the saved auth token file of %s",
+			"Text": "خطا در جستجوی پروندهٔ توکن احراز هویت ذخیره‌شدهٔ %s",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Error setting default value",
+			"Text": "خطا در تنظیم مقدار پیش‌فرض",
+			"Status": "draft",
+			"Files": [
+				"core/form.go"
+			]
+		},
+		{
+			"Source": "Error showing VCS blame",
+			"Text": "خطا در نمایش منشأ خطوط در VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error showing VCS diffs",
+			"Text": "خطا در نمایش تفاوت‌های VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error showing VCS log",
+			"Text": "خطا در نمایش تاریخچهٔ VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error signing in with %s",
+			"Text": "خطا در ورود با %s",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Error updating VCS repository",
+			"Text": "خطا در به‌روزرسانی مخزن VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error writing the script %s",
+			"Text": "خطا در نوشتن اسکریپت %s",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Error: cannot insert after the root of the tree",
+			"Text": "خطا: نمی‌توان پس از ریشهٔ درخت درج کرد",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Error: path is already on the favorites list",
+			"Text": "خطا: مسیر از قبل در فهرست دلخواه‌ها وجود دارد",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Even sizes",
+			"Text": "اندازه‌های برابر",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Event trace",
+			"Text": "ردیابی رویدادها",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Ew",
+			"Text": "Ew",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ew represents percentage of element width, which is equivalent to CSS % in some contexts",
+			"Text": "درصدی از عرض عنصر، که در برخی موارد معادل % در CSS است",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ex",
+			"Text": "Ex",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ex represents x-height of the element&#39;s font (size of &#39;x&#39; glyph). It falls back to a default of 0.5em.",
+			"Text": "ارتفاع x در قلم عنصر (اندازهٔ نویسهٔ &#39;x&#39;). در نبود آن، از پیش‌فرض 0.5em استفاده می‌شود.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Example",
+			"Text": "نمونه",
+			"Status": "draft",
+			"Files": [
+				"fonts/fontinfo.go"
+			]
+		},
+		{
+			"Source": "Exe",
+			"Text": "اجرایی",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Exe is a binary executable file (scripts go in Code)",
+			"Text": "پروندهٔ اجرایی دودویی (اسکریپت‌ها در «کد» قرار می‌گیرند)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Exit fullscreen",
+			"Text": "خروج از تمام‌صفحه",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Expand bottom",
+			"Text": "باز کردن پایین",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Expand left",
+			"Text": "باز کردن چپ",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Expand right",
+			"Text": "باز کردن راست",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Expand top",
+			"Text": "باز کردن بالا",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Extension(s):",
+			"Text": "پسوند(ها):",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Extents",
+			"Text": "ابعاد",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Family",
+			"Text": "خانواده",
+			"Status": "draft",
+			"Files": [
+				"fonts/fontinfo.go"
+			]
+		},
+		{
+			"Source": "Fangsong",
+			"Text": "فانگ‌سونگ",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fangsong are a particular style of Chinese characters that are between serif-style Song and cursive-style Kai forms. This style is often used for government documents.",
+			"Text": "سبک ویژه‌ای از نویسه‌های چینی که بین سبک سونگ (سریف‌دار) و کای (شکسته) قرار دارد. این سبک اغلب برای اسناد دولتی به کار می‌رود.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fantasy",
+			"Text": "فانتزی",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fantasy fonts are primarily decorative fonts that contain playful representations of characters. Example fantasy fonts include Papyrus, Herculanum, Party LET, Curlz MT, and Harrington.",
+			"Text": "قلم‌های فانتزی عمدتاً تزئینی هستند و نویسه‌ها را به شکلی بازیگوشانه نمایش می‌دهند. نمونه‌ها: Papyrus، Herculanum، Party LET، Curlz MT و Harrington.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fav paths",
+			"Text": "مسیرهای دلخواه",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Favorite",
+			"Text": "دلخواه",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Favorite adds the current path to favorites",
+			"Text": "مسیر فعلی را به دلخواه‌ها اضافه می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Favorite path item",
+			"Text": "مورد مسیر دلخواه",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Field",
+			"Text": "فیلد",
+			"Status": "draft",
+			"Files": [
+				"types/field.go"
+			]
+		},
+		{
+			"Source": "Fields",
+			"Text": "فیلدها",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "File",
+			"Text": "پرونده",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "File Changed on Disk",
+			"Text": "پرونده روی دیسک تغییر کرده است",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File Exists, Overwrite?",
+			"Text": "پرونده وجود دارد، بازنویسی شود؟",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "File already exists, overwrite?  File: %v",
+			"Text": "پرونده از قبل وجود دارد، بازنویسی شود؟ پرونده: %v",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "File changed on disk: %s",
+			"Text": "پرونده روی دیسک تغییر کرده است: %s",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File has changed on disk since being opened or saved by you; what do you want to do?  If you <code>Revert from Disk</code>, you will lose any existing edits in open buffer.  If you <code>Ignore and Proceed</code>, the next save will overwrite the changed file on disk, losing any changes there.  File: %v",
+			"Text": "از زمانی که پرونده را باز یا ذخیره کرده‌اید، روی دیسک تغییر کرده است؛ چه می‌خواهید بکنید؟ اگر <code>بازگردانی از دیسک</code> را بزنید، ویرایش‌های موجود در بافر باز از دست می‌روند. اگر <code>نادیده گرفتن و ادامه</code> را بزنید، ذخیرهٔ بعدی پروندهٔ تغییرکردهٔ روی دیسک را بازنویسی می‌کند و تغییرات آن از دست می‌رود. پرونده: %v",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File has changed on disk since you opened or saved it; what do you want to do?  File: %v",
+			"Text": "از زمانی که پرونده را باز یا ذخیره کرده‌اید، روی دیسک تغییر کرده است؛ چه می‌خواهید بکنید؟ پرونده: %v",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File info",
+			"Text": "اطلاعات پرونده",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go",
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "File is the path of a file or directory, which can be chosen",
+			"Text": "مسیر یک پرونده یا پوشه که می‌توان آن را انتخاب کرد",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "File names were copied to clipboard and can be pasted to copy elsewhere, but files are not deleted because contents of files are not placed on the clipboard and thus cannot be pasted as such.  Use Delete to delete files.",
+			"Text": "نام پرونده‌ها در کلیپ‌بورد کپی شد و می‌توان آن‌ها را در جای دیگری جای‌گذاری کرد، ولی پرونده‌ها حذف نمی‌شوند، چون محتوای آن‌ها در کلیپ‌بورد قرار نمی‌گیرد و قابل جای‌گذاری نیست. برای حذف پرونده‌ها از «حذف» استفاده کنید.",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "File: ",
+			"Text": "پرونده: ",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "File: %s",
+			"Text": "پرونده: %s",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Filename",
+			"Text": "نام پرونده",
+			"Status": "draft",
+			"Files": [
+				"core/image.go",
+				"core/inspector.go",
+				"core/svg.go",
+				"core/values.go",
+				"filetree/menu.go",
+				"filetree/node.go",
+				"pdfcore/pages.go",
+				"pdfcore/viewer.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Files can only be moved or copied within the same filesystem",
+			"Text": "پرونده‌ها را فقط در همان سامانهٔ پرونده می‌توان منتقل یا کپی کرد",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Find",
+			"Text": "یافتن",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Find in all pages",
+			"Text": "یافتن در همهٔ صفحه‌ها",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Find text in all of the pages",
+			"Text": "متنی را در همهٔ صفحه‌ها پیدا می‌کند",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Floats",
+			"Text": "مقدارهای اعشاری",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Fname",
+			"Text": "نام پرونده",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Focus next",
+			"Text": "تمرکز روی بعدی",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Focus prev",
+			"Text": "تمرکز روی قبلی",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Focus trace",
+			"Text": "ردیابی تمرکز",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Folder",
+			"Text": "پوشه",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Folder is a folder / directory",
+			"Text": "یک پوشه (دایرکتوری)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Folder: ",
+			"Text": "پوشه: ",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Foldername",
+			"Text": "نام پوشه",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "Font",
+			"Text": "قلم",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Font family",
+			"Text": "خانوادهٔ قلم",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Font is a font file",
+			"Text": "پروندهٔ قلم",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Font size",
+			"Text": "اندازهٔ قلم",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Font size factor applied only to documentation and other\ndense text contexts, not normal interactive elements.\nIt is a percentage of the base Font size setting (higher numbers\nlead to larger text).",
+			"Text": "ضریب اندازهٔ قلم که فقط برای مستندات و دیگر متن‌های فشرده\nاعمال می‌شود، نه برای عناصر تعاملی عادی.\nدرصدی از تنظیم پایهٔ «اندازهٔ قلم» است (عدد بزرگ‌تر\nمتن را بزرگ‌تر می‌کند).",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "For developers: show the text that can be translated with accents, and longer, in brackets",
+			"Text": "برای توسعه‌دهندگان: متن‌های قابل ترجمه را با نشانه‌های آوایی، بلندتر و درون کروشه نشان می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "Forward",
+			"Text": "جلو",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Fullscreen",
+			"Text": "تمام‌صفحه",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "GID",
+			"Text": "GID",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Generated",
+			"Text": "تولیدشده",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Generated indicates that the file is generated and should not be edited.\nFor Go files, this regex: `^// Code generated .* DO NOT EDIT\\.$` is used.",
+			"Text": "نشان می‌دهد که پرونده به‌طور خودکار تولید شده و نباید ویرایش شود.\nبرای پرونده‌های Go از این عبارت منظم استفاده می‌شود: `^// Code generated .* DO NOT EDIT\\.$`",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Generating PDF...",
+			"Text": "در حال تولید PDF…",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "Gid",
+			"Text": "Gid",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go",
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "Glyph Info",
+			"Text": "اطلاعات نویسه",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Glyph info",
+			"Text": "اطلاعات نویسه",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Go complete trace",
+			"Text": "ردیابی تکمیل Go",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Go type trace",
+			"Text": "ردیابی نوع‌های Go",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "H advance",
+			"Text": "پیشروی افقی",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "H extents",
+			"Text": "ابعاد افقی",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Help",
+			"Text": "راهنما",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Hex color",
+			"Text": "رنگ هگز",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Highlighting",
+			"Text": "برجسته‌سازی",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Highlighting styles",
+			"Text": "سبک‌های برجسته‌سازی",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Hist next",
+			"Text": "بعدی در تاریخچه",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Hist prev",
+			"Text": "قبلی در تاریخچه",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home",
+			"Text": "ابتدای سطر",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home",
+			"Context": "content",
+			"Text": "صفحهٔ اصلی",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home dir",
+			"Text": "پوشهٔ خانگی",
+			"Status": "draft",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "How apps respond to you: the times, distances, and speeds of clicks, scrolling, swipes, drags, and tooltips. Only the settings that differ from their default values are saved.",
+			"Text": "نحوهٔ پاسخ برنامه‌ها به شما: زمان، فاصله و سرعت کلیک، پیمایش، تند کشیدن، کشیدن و راهنمای ابزار. فقط تنظیماتی ذخیره می‌شوند که با مقدار پیش‌فرض تفاوت دارند.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "How fast the scroll wheel moves, which is typically pixels per wheel step\nbut units can be arbitrary. It is generally impossible to standardize speed\nand variable across devices, and we don't have access to the system settings,\nso unfortunately you have to set it here.",
+			"Text": "سرعت حرکت چرخ پیمایش، که معمولاً برحسب پیکسل در هر گام چرخ است\nولی واحد آن می‌تواند دلخواه باشد. یکسان‌سازی سرعت در دستگاه‌های\nمختلف معمولاً ممکن نیست و به تنظیمات سیستم هم دسترسی نداریم،\nبنابراین متأسفانه باید آن را اینجا تنظیم کنید.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "ID",
+			"Text": "شناسه",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "ID name",
+			"Text": "نام شناسه",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Ic",
+			"Text": "نماد",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Icon",
+			"Text": "نماد",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Icon choice",
+			"Text": "انتخاب نماد",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "If selected, clicking in log will set this A Revision to use for Diff",
+			"Text": "اگر انتخاب شود، کلیک در تاریخچه این بازبینی A را برای مقایسه تنظیم می‌کند",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "If selected, clicking in log will set this B Revision to use for Diff",
+			"Text": "اگر انتخاب شود، کلیک در تاریخچه این بازبینی B را برای مقایسه تنظیم می‌کند",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Ignore",
+			"Text": "نادیده گرفتن",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Ignore %s while the app runs",
+			"Text": "%s را تا زمانی که برنامه اجراست نادیده می‌گیرد",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Ignore and proceed",
+			"Text": "نادیده گرفتن و ادامه",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Image",
+			"Text": "تصویر",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Image is an image (jpeg, png, svg, etc) *including* PDF",
+			"Text": "تصویر (jpeg، png، svg و غیره) *از جمله* PDF",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "In",
+			"Text": "In",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "In represents logical inches. 1in is 2.54cm or 96px. This is similar to CSS inches in that it is not necessarily the same as an actual physical inch; it is dependent on the DPI of the display.",
+			"Text": "اینچ منطقی. 1in برابر 2.54cm یا 96px است. مانند اینچ در CSS، لزوماً با اینچ فیزیکی واقعی یکی نیست و به DPI نمایشگر بستگی دارد.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Indent",
+			"Text": "افزایش تورفتگی",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Index",
+			"Text": "شاخص",
+			"Status": "draft",
+			"Files": [
+				"core/table.go"
+			]
+		},
+		{
+			"Source": "Info",
+			"Text": "اطلاعات",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Info: %s",
+			"Text": "اطلاعات: %s",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Inline lengths",
+			"Text": "طول عناصر درون‌خطی",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Insert",
+			"Text": "درج",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Insert After",
+			"Text": "درج پس از",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert Before",
+			"Text": "درج پیش از",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert after",
+			"Text": "درج پس از",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Insert after inserts a new node in the tree\nafter this node, at the same (sibling) level,\nprompting for the type of node to insert.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "یک گرهٔ جدید پس از این گره و در همان سطح (هم‌نیا)\nدر درخت درج می‌کند و نوع گره را می‌پرسد.\nاگر SyncNode تنظیم شده باشد، روی درخت همگام عمل می‌کند.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert before",
+			"Text": "درج پیش از",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Insert before inserts a new node in the tree\nbefore this node, at the same (sibling) level,\nprompting for the type of node to insert\nIf SyncNode is set, operates on Sync Tree",
+			"Text": "یک گرهٔ جدید پیش از این گره و در همان سطح (هم‌نیا)\nدر درخت درج می‌کند و نوع گره را می‌پرسد.\nاگر SyncNode تنظیم شده باشد، روی درخت همگام عمل می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert child",
+			"Text": "درج فرزند",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Inspect",
+			"Text": "بازرسی",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Inspect app",
+			"Text": "بازرسی برنامه",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspect app displays [TheApp]",
+			"Text": "[TheApp] را نمایش می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspect pulls up a new Inspector window on the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "یک پنجرهٔ بازرس جدید برای گره باز می‌کند.\nاگر SyncNode تنظیم شده باشد، روی درخت همگام عمل می‌کند.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Inspector",
+			"Text": "بازرس",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspector of %s (%s)",
+			"Text": "بازرس %s (%s)",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspector: tree node missing: %v",
+			"Text": "بازرس: گرهٔ درخت پیدا نشد: %v",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Install",
+			"Text": "نصب",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Install this app to your device as a Progressive Web App (PWA)",
+			"Text": "این برنامه را به‌صورت برنامهٔ وب پیش‌رونده (PWA) در دستگاه شما نصب می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Instance",
+			"Text": "نمونه",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Italic",
+			"Text": "کج",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Italic font",
+			"Text": "قلم کج",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Jump",
+			"Text": "پرش",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Jump to line",
+			"Text": "پرش به خط",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Key already exists",
+			"Text": "کلید از قبل وجود دارد",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Key event trace",
+			"Text": "ردیابی رویدادهای صفحه‌کلید",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Key map",
+			"Text": "نگاشت کلیدها",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Key maps",
+			"Text": "نگاشت‌های کلید",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Keyboard shortcuts, text editing, your user information, and favorite paths",
+			"Text": "میان‌برهای صفحه‌کلید، ویرایش متن، اطلاعات کاربری شما و مسیرهای دلخواه",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Kill",
+			"Text": "برش تا انتهای خط",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Kind",
+			"Text": "نوع",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go",
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Kind sorts the files by their kinds (as Folder, or Code: Go)",
+			"Text": "پرونده‌ها را برحسب نوع مرتب می‌کند (مانند «پوشه» یا «کد: Go»)",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Known",
+			"Text": "نوع شناخته‌شده",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Language",
+			"Text": "زبان",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Last modified",
+			"Text": "آخرین تغییر",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Layout auto scroll delay",
+			"Text": "تأخیر پیمایش خودکار چیدمان",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout focus name tab time",
+			"Text": "زمان Tab در تمرکز با نام",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout focus name timeout",
+			"Text": "مهلت تمرکز با نام",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout page steps",
+			"Text": "گام‌های صفحه در چیدمان",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout trace",
+			"Text": "ردیابی چیدمان",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout trace detail",
+			"Text": "ردیابی دقیق چیدمان",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Learn",
+			"Text": "یادگیری",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Left",
+			"Text": "چپ",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Lexical Items",
+			"Text": "موارد واژگانی",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "Light",
+			"Text": "روشن",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Light indicates to use a light theme",
+			"Text": "از پوستهٔ روشن استفاده می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Line height",
+			"Text": "ارتفاع خط",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Line number",
+			"Text": "شمارهٔ خط",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Line number to jump to",
+			"Text": "شمارهٔ خطی که باید به آن پرش شود",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Line numbers",
+			"Text": "شمارهٔ خطوط",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Loading the text of the pages…",
+			"Text": "در حال بارگذاری متن صفحه‌ها…",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Log VCS",
+			"Text": "تاریخچهٔ VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Long hover stop distance",
+			"Text": "فاصلهٔ توقف مکث طولانی",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long hover time",
+			"Text": "زمان مکث طولانی نشانگر",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long press stop distance",
+			"Text": "فاصلهٔ توقف فشار طولانی",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long press time",
+			"Text": "زمان فشار طولانی",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Lookup",
+			"Text": "جستجوی تعریف",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Macros",
+			"Text": "ماکروها",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Make a copy of the selected file",
+			"Text": "از پروندهٔ انتخاب‌شده یک کپی می‌سازد",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Make a macro of the command with these values, at the top of the menu of the command, which can prompt for some of them",
+			"Text": "از دستور با این مقدارها ماکرویی در بالای منوی دستور می‌سازد که می‌تواند برخی از مقدارها را بپرسد",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Make a script of the command, starting with this command line, in the menu of the command, for things that are more than a command line",
+			"Text": "از دستور اسکریپتی در منوی دستور می‌سازد که با این خط فرمان شروع می‌شود، برای کارهایی که بیش از یک خط فرمان هستند",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Manipulable",
+			"Text": "قابل دستکاری",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Manipulable means that a manipulation box will be created for selected nodes, which can update the Pose parameters dynamically",
+			"Text": "برای گره‌های انتخاب‌شده کادر دستکاری ساخته می‌شود که می‌تواند پارامترهای Pose را به‌صورت پویا به‌روز کند",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Map",
+			"Text": "نگاشت",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Maps item",
+			"Text": "مورد نگاشت‌ها",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Margins",
+			"Text": "حاشیه‌ها",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Margins specify the page margins in the size units",
+			"Text": "حاشیه‌های صفحه را برحسب واحد اندازه مشخص می‌کند",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Match case",
+			"Text": "تطبیق بزرگی و کوچکی حروف",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Math",
+			"Text": "ریاضی",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Math fonts are for displaying mathematical expressions, for example superscript and subscript, brackets that cross several lines, nesting expressions, and double-struck glyphs with distinct meanings",
+			"Text": "قلم‌های ریاضی برای نمایش عبارت‌های ریاضی هستند، مانند بالانویس و زیرنویس، پرانتزهایی که چند خط را در بر می‌گیرند، عبارت‌های تودرتو و نویسه‌های دوخطی با معنای متمایز",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Menu",
+			"Text": "منو",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Menu max",
+			"Text": "حداکثر موارد منو",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Menu search",
+			"Text": "جستجوی منو",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Message",
+			"Text": "پیام",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go",
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Method",
+			"Text": "متد",
+			"Status": "draft",
+			"Files": [
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Methods",
+			"Text": "متدها",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Mime",
+			"Text": "Mime",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Minimize",
+			"Text": "کمینه کردن",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Mm",
+			"Text": "Mm",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Mm represents logical millimeters. 1mm is 1/10 cm.",
+			"Text": "میلی‌متر منطقی. 1mm برابر 1/10 سانتی‌متر است.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Mod time",
+			"Text": "زمان تغییر",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Mod time sorts the files by the time that they were last modified",
+			"Text": "پرونده‌ها را برحسب زمان آخرین تغییر مرتب می‌کند",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Mode",
+			"Text": "حالت",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Model",
+			"Text": "مدل",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Model is a 3D model",
+			"Text": "یک مدل سه‌بعدی",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Modified",
+			"Text": "تغییرکرده",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Modified means file is under VCS control, and has been modified in working copy",
+			"Text": "پرونده تحت کنترل VCS است و در نسخهٔ کاری تغییر کرده است",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Monospace",
+			"Text": "هم‌عرض",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Monospace fonts have all glyphs with the same fixed width. Example monospace fonts include Courier, Fira Mono, DejaVu Sans Mono, Menlo, Consolas, Liberation Mono, Monaco, and Lucida Console.",
+			"Text": "در قلم‌های هم‌عرض همهٔ نویسه‌ها عرض ثابت و یکسانی دارند. نمونه‌ها: Courier، Fira Mono، DejaVu Sans Mono، Menlo، Consolas، Liberation Mono، Monaco و Lucida Console.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Move down",
+			"Text": "انتقال به پایین",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Move left",
+			"Text": "انتقال به چپ",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Move right",
+			"Text": "انتقال به راست",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Move up",
+			"Text": "انتقال به بالا",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Multi A",
+			"Text": "چندکلیدی A",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Multi B",
+			"Text": "چندکلیدی B",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Mute",
+			"Text": "بی‌صدا",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Name",
+			"Text": "نام",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go",
+				"core/filepicker.go",
+				"core/settings.go",
+				"core/splits.go",
+				"core/values.go",
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go",
+				"keymap/keymap.go",
+				"types/field.go",
+				"types/func.go",
+				"types/type.go",
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "Name sorts the files by their names",
+			"Text": "پرونده‌ها را برحسب نام مرتب می‌کند",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Navigate",
+			"Text": "پیمایش",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Navigate pages and headings",
+			"Text": "پیمایش صفحه‌ها و عنوان‌ها",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "New",
+			"Text": "جدید",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New %s",
+			"Text": "%s جدید",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "New alt1",
+			"Text": "جدید (جایگزین 1)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New alt2",
+			"Text": "جدید (جایگزین 2)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New are menu specific functions -- use these as shortcuts for menu buttons allows uniqueness of mapping and easy customization of all key buttons",
+			"Text": "عملکردهای ویژهٔ منو؛ استفاده از آن‌ها به‌عنوان میان‌بر دکمه‌های منو، نگاشت‌ها را یکتا نگه می‌دارد و سفارشی‌سازی همهٔ دکمه‌های کلید را آسان می‌کند",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New file",
+			"Text": "پروندهٔ جدید",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New file makes a new file in this directory node",
+			"Text": "یک پروندهٔ جدید در این گرهٔ پوشه می‌سازد",
+			"Status": "draft",
+			"Files": [
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New files",
+			"Text": "پرونده‌های جدید",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "New files makes a new file in selected directory",
+			"Text": "یک پروندهٔ جدید در پوشهٔ انتخاب‌شده می‌سازد",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "New folder",
+			"Text": "پوشهٔ جدید",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New folder creates a new folder with the given name in the current directory",
+			"Text": "یک پوشهٔ جدید با نام داده‌شده در پوشهٔ فعلی ایجاد می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "New folder makes a new folder (directory) in this directory node",
+			"Text": "یک پوشهٔ جدید در این گرهٔ پوشه می‌سازد",
+			"Status": "draft",
+			"Files": [
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New item",
+			"Text": "مورد جدید",
+			"Status": "draft",
+			"Files": [
+				"core/chooser.go"
+			]
+		},
+		{
+			"Source": "New items data",
+			"Text": "داده‌های موارد جدید",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "New macro",
+			"Text": "ماکروی جدید",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "New script",
+			"Text": "اسکریپت جدید",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "New tab",
+			"Text": "برگهٔ جدید",
+			"Status": "draft",
+			"Files": [
+				"core/tabs.go"
+			]
+		},
+		{
+			"Source": "New window",
+			"Text": "پنجرهٔ جدید",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Newline",
+			"Text": "خط جدید",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Next",
+			"Text": "بعدی",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Next page shows the next page",
+			"Text": "صفحهٔ بعدی را نشان می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Next tab",
+			"Text": "برگهٔ بعدی",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Next tab selects the next tab of the tabs that the focus is in, after the last one the first, when no widget in them handles the key, which is bound to a navigation key with Shift: see [OfFallback]",
+			"Text": "برگهٔ بعدی را در برگه‌هایی که تمرکز در آن‌هاست انتخاب می‌کند (پس از آخرین برگه، اولین)، وقتی هیچ ابزارکی در آن‌ها این کلید را پردازش نکند؛ کلید آن یک کلید پیمایش همراه با Shift است: [OfFallback] را ببینید",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "No",
+			"Text": "خیر",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "No document",
+			"Text": "بدون سند",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "No inherit",
+			"Text": "بدون ارث‌بری",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "No inherit indicates to not inherit these settings from sub-category or category levels.\nOtherwise everything with a Pass is inherited.",
+			"Text": "این تنظیمات از سطح زیردسته یا دسته به ارث برده نمی‌شوند.\nدر غیر این صورت هر چیزی که «موروثی» باشد به ارث برده می‌شود.",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "No suggestions",
+			"Text": "بدون پیشنهاد",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "No values of %s",
+			"Text": "مقداری برای %s وجود ندارد",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "None",
+			"Text": "هیچ‌کدام",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"core/funcbutton.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Not found in any page",
+			"Text": "در هیچ صفحه‌ای پیدا نشد",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Not selectable",
+			"Text": "غیرقابل انتخاب",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Not selectable means that selection events are ignored entirely",
+			"Text": "رویدادهای انتخاب کاملاً نادیده گرفته می‌شوند",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Number",
+			"Text": "تعداد",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "Number and type of items to insert:",
+			"Text": "تعداد و نوع مواردی که درج می‌شوند:",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "OK",
+			"Text": "تأیید",
+			"Status": "draft",
+			"Files": [
+				"core/dialog.go"
+			]
+		},
+		{
+			"Source": "On",
+			"Text": "روشن",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Only close active tab",
+			"Text": "فقط بستن برگهٔ فعال",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Only find words exactly as they are typed, with the same uppercase and lowercase letters, and not other forms of them",
+			"Text": "فقط واژه‌ها را دقیقاً همان‌طور که نوشته شده‌اند، با همان حروف بزرگ و کوچک، پیدا می‌کند و نه شکل‌های دیگر آن‌ها را",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Open",
+			"Text": "باز کردن",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/image.go",
+				"core/inspector.go",
+				"core/menu.go",
+				"core/svg.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"pdfcore/pages.go",
+				"pdfcore/viewer.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Open all",
+			"Text": "باز کردن همه",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open all opens all directories under this one",
+			"Text": "همهٔ پوشه‌های زیر این پوشه را باز می‌کند",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open all opens the node and all of its sub-nodes",
+			"Text": "گره و همهٔ زیرگره‌های آن را باز می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Open alt1",
+			"Text": "باز کردن (جایگزین 1)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Open alt2",
+			"Text": "باز کردن (جایگزین 2)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Open file",
+			"Text": "باز کردن پرونده",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Open from disk, losing changes",
+			"Text": "باز کردن از دیسک، با از دست رفتن تغییرات",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Open from file",
+			"Text": "باز کردن از پرونده",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Open hi styles from a JSON-formatted file. You can save and open\nstyles to / from files to share, experiment, transfer, etc.",
+			"Text": "سبک‌های برجسته‌سازی را از پرونده‌ای با قالب JSON باز می‌کند. می‌توانید\nسبک‌ها را برای اشتراک‌گذاری، آزمایش، انتقال و غیره در پرونده ذخیره و از آن باز کنید.",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Open in dialog",
+			"Text": "باز کردن در کادر گفتگو",
+			"Status": "draft",
+			"Files": [
+				"core/inlinelist.go",
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Open loads the given file into the buffer",
+			"Text": "پروندهٔ داده‌شده را در بافر بارگذاری می‌کند",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Open opens an XML-formatted SVG file",
+			"Text": "یک پروندهٔ SVG با قالب XML را باز می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Open opens selected files with default app for that file type (os defined).\nruns open on Mac, xdg-open on Linux, and start on Windows",
+			"Text": "پرونده‌های انتخاب‌شده را با برنامهٔ پیش‌فرض آن نوع پرونده (تعریف‌شده در سیستم‌عامل) باز می‌کند.\nدر Mac دستور open، در Linux دستور xdg-open و در Windows دستور start را اجرا می‌کند",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open opens the PDF file of the given name, at its first page",
+			"Text": "پروندهٔ PDF با نام داده‌شده را در صفحهٔ اول آن باز می‌کند",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "Open opens the PDF file of the given name, showing its first page",
+			"Text": "پروندهٔ PDF با نام داده‌شده را باز می‌کند و صفحهٔ اول آن را نشان می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Open opens tree from given filename, in a standard JSON-formatted file",
+			"Text": "درخت را از پروندهٔ داده‌شده با قالب استاندارد JSON باز می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Open sets the image to the image located at the given filename.\nAn animated GIF is an [imagex.Animated], which plays when its play\nwedge is clicked.",
+			"Text": "تصویر را برابر تصویر موجود در پروندهٔ داده‌شده قرار می‌دهد.\nGIF متحرک یک [imagex.Animated] است که با کلیک روی\nنشانهٔ پخش آن پخش می‌شود.",
+			"Status": "draft",
+			"Files": [
+				"core/image.go"
+			]
+		},
+		{
+			"Source": "Open the file with one of all of the apps",
+			"Text": "پرونده را با یکی از همهٔ برنامه‌ها باز می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Open the file with one of the apps that can open it",
+			"Text": "پرونده را با یکی از برنامه‌هایی که می‌توانند آن را باز کنند باز می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Open the selected file using the default app",
+			"Text": "پروندهٔ انتخاب‌شده را با برنامهٔ پیش‌فرض باز می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Open with",
+			"Text": "باز کردن با",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Option",
+			"Text": "گزینه",
+			"Status": "draft",
+			"Files": [
+				"option/option.go"
+			]
+		},
+		{
+			"Source": "Outdent",
+			"Text": "کاهش تورفتگی",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Outline",
+			"Text": "طرح کلی",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Overwrite",
+			"Text": "بازنویسی",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/keyedlist.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite existing",
+			"Text": "بازنویسی موجود",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite existing file(s) in %s: %s?",
+			"Text": "پرونده(های) موجود در %s بازنویسی شوند: %s؟",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target",
+			"Text": "بازنویسی مقصد",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file of same name?, or diff (compare) two files?",
+			"Text": "پروندهٔ مقصد %s با پروندهٔ مبدأ هم‌نام بازنویسی شود، یا دو پرونده مقایسه شوند؟",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file: %s, or copy to: %s in current folder (which doesn't yet exist), or diff (compare) the two files?",
+			"Text": "پروندهٔ مقصد %s با پروندهٔ مبدأ %s بازنویسی شود، یا به %s در پوشهٔ فعلی (که هنوز وجود ندارد) کپی شود، یا دو پرونده مقایسه شوند؟",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file: %s, or diff (compare) the two files?",
+			"Text": "پروندهٔ مقصد %s با پروندهٔ مبدأ %s بازنویسی شود، یا دو پرونده مقایسه شوند؟",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file: %s, or overwrite existing file with same name as source file (%s), or diff (compare) files?",
+			"Text": "پروندهٔ مقصد %s با پروندهٔ مبدأ %s بازنویسی شود، یا پروندهٔ موجود هم‌نام با پروندهٔ مبدأ (%s) بازنویسی شود، یا پرونده‌ها مقایسه شوند؟",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite?",
+			"Text": "بازنویسی شود؟",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "PDF",
+			"Text": "PDF",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "PDF generates and opens / downloads the current page as a printable PDF file. See the Settings/Printer panel (Command+,) for settings.",
+			"Text": "صفحهٔ فعلی را به‌صورت پروندهٔ PDF قابل چاپ تولید و باز یا بارگیری می‌کند. برای تنظیمات، پانل «تنظیمات/چاپگر» (Command+,) را ببینید.",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "PDF saved to: %s",
+			"Text": "PDF ذخیره شد در: %s",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "Page",
+			"Text": "صفحه",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Page %d of %d",
+			"Text": "صفحهٔ %d از %d",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Page down",
+			"Text": "صفحهٔ پایین",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Page size",
+			"Text": "اندازهٔ صفحه",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Page size specifies a standard page size, or Custom",
+			"Text": "یک اندازهٔ استاندارد صفحه یا «سفارشی» را مشخص می‌کند",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Page up",
+			"Text": "صفحهٔ بالا",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Pan",
+			"Text": "جابه‌جایی نما",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Pan:",
+			"Text": "جابه‌جایی:",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Pass",
+			"Text": "موروثی",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Paste",
+			"Text": "جای‌گذاری",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/textfield.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"terminal/view.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Paste copies the files on the clipboard, from [Node.Copy] or as\nabsolute paths in text, into this directory, or the directory of this file.",
+			"Text": "پرونده‌های موجود در کلیپ‌بورد را، از [Node.Copy] یا به‌صورت\nمسیر کامل در متن، در این پوشه یا پوشهٔ این پرونده کپی می‌کند.",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Paste hist",
+			"Text": "جای‌گذاری از تاریخچه",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Paste inserts text from the clipboard at current cursor position; if\ncursor is within a current selection, that selection is replaced",
+			"Text": "متن کلیپ‌بورد را در محل فعلی مکان‌نما درج می‌کند؛ اگر\nمکان‌نما درون انتخاب فعلی باشد، آن انتخاب جایگزین می‌شود",
+			"Status": "draft",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "Path",
+			"Text": "مسیر",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Pause",
+			"Text": "مکث",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Pc",
+			"Text": "Pc",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pc represents logical picas. 1pc is 1/6 in.",
+			"Text": "پیکای منطقی. 1pc برابر 1/6 اینچ است.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ph",
+			"Text": "Ph",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ph represents percentage of parent height, which is equivalent to CSS % in some contexts",
+			"Text": "درصدی از ارتفاع والد، که در برخی موارد معادل % در CSS است",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Play",
+			"Text": "پخش",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Prev",
+			"Text": "قبلی",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Prev tab",
+			"Text": "برگهٔ قبلی",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Prev tab selects the previous tab of the tabs that the focus is in, before the first one the last, as [NextTab]",
+			"Text": "برگهٔ قبلی را در برگه‌هایی که تمرکز در آن‌هاست انتخاب می‌کند (پیش از اولین برگه، آخرین)، مانند [NextTab]",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Previous",
+			"Text": "قبلی",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Previous color",
+			"Text": "رنگ قبلی",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Previous page shows the previous page",
+			"Text": "صفحهٔ قبلی را نشان می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Print a trace of DND event handling",
+			"Text": "ردی از پردازش رویدادهای کشیدن و رها کردن چاپ می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of Go language completion and lookup process",
+			"Text": "ردی از فرایند تکمیل و جستجوی زبان Go چاپ می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of Go language type parsing and inference process",
+			"Text": "ردی از فرایند تجزیه و استنتاج نوع‌های زبان Go چاپ می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of all layouts",
+			"Text": "ردی از همهٔ چیدمان‌ها چاپ می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of event handling",
+			"Text": "ردی از پردازش رویدادها چاپ می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of focus changes",
+			"Text": "ردی از تغییرات تمرکز چاپ می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of keyboard events",
+			"Text": "ردی از رویدادهای صفحه‌کلید چاپ می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of the nodes rendering",
+			"Text": "ردی از گره‌های در حال رندر چاپ می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of updates that trigger re-rendering",
+			"Text": "ردی از به‌روزرسانی‌هایی که باعث رندر دوباره می‌شوند چاپ می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of window events",
+			"Text": "ردی از رویدادهای پنجره چاپ می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of window geometry saving / loading functions",
+			"Text": "ردی از توابع ذخیره و بارگذاری هندسهٔ پنجره چاپ می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print more detailed info about the underlying layout computations",
+			"Text": "اطلاعات دقیق‌تری دربارهٔ محاسبات زیربنایی چیدمان چاپ می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print the stack trace leading up to win publish events\nwhich are expensive",
+			"Text": "رد پشته را تا رویدادهای انتشار پنجره،\nکه پرهزینه هستند، چاپ می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Printer",
+			"Text": "چاپگر",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Profile performance",
+			"Text": "نمایه‌برداری از کارایی",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Profile performance turns profiling on or off, which does both\ntargeted profiling and global CPU and memory profiling",
+			"Text": "نمایه‌برداری را روشن یا خاموش می‌کند، که هم نمایه‌برداری\nهدفمند و هم نمایه‌برداری کلی از CPU و حافظه را انجام می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Pt",
+			"Text": "Pt",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pt represents points. 1pt is 1/72 in.",
+			"Text": "پوینت. 1pt برابر 1/72 اینچ است.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pw",
+			"Text": "Pw",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pw represents percentage of parent width, which is equivalent to CSS % in some contexts",
+			"Text": "درصدی از عرض والد، که در برخی موارد معادل % در CSS است",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Px",
+			"Text": "Px",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Px represents logical pixels. 1px is 1/96 in. These are not raw display pixels, for which you should use dots. Dp is a more common unit for general use.",
+			"Text": "پیکسل منطقی. 1px برابر 1/96 اینچ است. این‌ها پیکسل‌های خام نمایشگر نیستند؛ برای آن‌ها از نقطه استفاده کنید. برای استفادهٔ عمومی، dp واحد رایج‌تری است.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Q",
+			"Text": "Q",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Q represents logical quarter-millimeters. 1q is 1/40 cm.",
+			"Text": "ربع میلی‌متر منطقی. 1q برابر 1/40 سانتی‌متر است.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Query-Replace",
+			"Text": "جایگزینی با پرسش",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "Quit",
+			"Text": "خروج",
+			"Status": "draft",
+			"Files": [
+				"core/app.go",
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "R",
+			"Text": "R",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Reading the help of %s...",
+			"Text": "در حال خواندن راهنمای %s…",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Recent file paths",
+			"Text": "مسیرهای اخیر پرونده",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Recenter",
+			"Text": "وسط‌چین کردن نما",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Redirected from %s",
+			"Text": "تغییر مسیر از %s",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Redo",
+			"Text": "بازانجام",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Refresh",
+			"Text": "بازآوری",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Reload",
+			"Text": "بارگذاری مجدد",
+			"Status": "draft",
+			"Files": [
+				"core/init_js.go"
+			]
+		},
+		{
+			"Source": "Rem",
+			"Text": "Rem",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Rem represents the font size of the root element, which is always 16dp",
+			"Text": "اندازهٔ قلم عنصر ریشه، که همیشه 16dp است",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Remove from externs",
+			"Text": "برداشتن از خارجی‌ها",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Remove from externs removes file from list of external files",
+			"Text": "پرونده را از فهرست پرونده‌های خارجی برمی‌دارد",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rename",
+			"Text": "تغییر نام",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rename renames any selected files",
+			"Text": "نام پرونده‌های انتخاب‌شده را تغییر می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rename the selected file",
+			"Text": "نام پروندهٔ انتخاب‌شده را تغییر می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Render trace",
+			"Text": "ردیابی رندر",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Repeat click time",
+			"Text": "زمان تکرار کلیک",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Replace",
+			"Text": "جایگزینی",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Replace all of the commands and categories with the standard ones?",
+			"Text": "همهٔ دستورها و دسته‌ها با موارد استاندارد جایگزین شوند؟",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Replace the commands with the standard ones",
+			"Text": "دستورها را با دستورهای استاندارد جایگزین می‌کند",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Reread help",
+			"Text": "بازخوانی راهنما",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Reset",
+			"Text": "بازنشانی",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"core/renderwindow.go"
+			]
+		},
+		{
+			"Source": "Reset commands",
+			"Text": "بازنشانی دستورها",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Reset settings",
+			"Text": "بازنشانی تنظیمات",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Reset settings resets all of the settings to their default values",
+			"Text": "همهٔ تنظیمات را به مقدارهای پیش‌فرض بازنشانی می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Resource at: %s not found",
+			"Text": "منبع پیدا نشد: %s",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Result of %s",
+			"Text": "نتیجهٔ %s",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "Returns",
+			"Text": "مقدارهای بازگشتی",
+			"Status": "draft",
+			"Files": [
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Rev",
+			"Text": "بازبینی",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Rev A",
+			"Text": "بازبینی A",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rev B",
+			"Text": "بازبینی B",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Revert",
+			"Text": "بازگردانی",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Revert from VCS",
+			"Text": "بازگردانی از VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Revert from disk",
+			"Text": "بازگردانی از دیسک",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Revert re-opens text from the current file,\nif the filename is set; returns false if not.\nIt uses an optimized diff-based update to preserve\nexisting formatting, making it very fast if not very different.",
+			"Text": "متن را دوباره از پروندهٔ فعلی باز می‌کند،\nاگر نام پرونده تنظیم شده باشد؛ وگرنه false برمی‌گرداند.\nاز به‌روزرسانی بهینهٔ مبتنی بر تفاوت‌ها استفاده می‌کند تا قالب‌بندی\nموجود حفظ شود، و اگر تفاوت زیاد نباشد بسیار سریع است.",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Revert the selected files to their last committed version",
+			"Text": "پرونده‌های انتخاب‌شده را به آخرین نسخهٔ کامیت‌شده برمی‌گرداند",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Right",
+			"Text": "راست",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Rot:",
+			"Text": "چرخش:",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Run",
+			"Text": "اجرا",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/macro.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Run this command?",
+			"Text": "این دستور اجرا شود؟",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Run this script?",
+			"Text": "این اسکریپت اجرا شود؟",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Rune",
+			"Text": "کاراکتر",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Rune hex",
+			"Text": "کد هگز کاراکتر",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Rune int",
+			"Text": "کد عددی کاراکتر",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "SVG",
+			"Text": "SVG",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Sans serif",
+			"Text": "بدون سریف",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Sans serif is a font without serifs, where glyphs have plain stroke endings, without ornamentation. Example sans-serif fonts include Arial, Helvetica, Open Sans, Fira Sans, Lucida Sans, Lucida Sans Unicode, Trebuchet MS, Liberation Sans, and Nimbus Sans L.",
+			"Text": "قلمی بدون سریف که در آن انتهای خط‌های نویسه‌ها ساده و بدون تزئین است. نمونه‌ها: Arial، Helvetica، Open Sans، Fira Sans، Lucida Sans، Lucida Sans Unicode، Trebuchet MS، Liberation Sans و Nimbus Sans L.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Save",
+			"Text": "ذخیره",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/macro.go",
+				"commands/scriptgui.go",
+				"core/inspector.go",
+				"keymap/keymap.go",
+				"textcore/diffeditor.go",
+				"textcore/editor.go",
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save SVG",
+			"Text": "ذخیرهٔ SVG",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save SVG saves the current SVG to an XML-encoded standard SVG file",
+			"Text": "SVG فعلی را در یک پروندهٔ استاندارد SVG با کدگذاری XML ذخیره می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save a snapshot of the window as %s and open it",
+			"Text": "تصویر لحظه‌ای پنجره را با نام %s ذخیره و باز می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/scene.go"
+			]
+		},
+		{
+			"Source": "Save alt",
+			"Text": "ذخیره (جایگزین)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Save as",
+			"Text": "ذخیره با نام",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go",
+				"keymap/keymap.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save as saves the current text into given file; does an editDone first to save edits\nand checks for an existing file; if it does exist then prompts to overwrite or not",
+			"Text": "متن فعلی را در پروندهٔ داده‌شده ذخیره می‌کند؛ ابتدا ویرایش‌ها را با editDone نهایی\nو وجود پرونده را بررسی می‌کند؛ اگر وجود داشته باشد، می‌پرسد که بازنویسی شود یا نه",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save as saves tree to given filename, in a standard JSON-formatted file",
+			"Text": "درخت را با نام داده‌شده در پرونده‌ای با قالب استاندارد JSON ذخیره می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Save as to different file",
+			"Text": "ذخیره در پرونده‌ای دیگر",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save file A",
+			"Text": "ذخیرهٔ پروندهٔ A",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file A saves the current state of file A to given filename",
+			"Text": "وضعیت فعلی پروندهٔ A را با نام داده‌شده ذخیره می‌کند",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file B",
+			"Text": "ذخیرهٔ پروندهٔ B",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file B saves the current state of file B to given filename",
+			"Text": "وضعیت فعلی پروندهٔ B را با نام داده‌شده ذخیره می‌کند",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file as",
+			"Text": "ذخیرهٔ پرونده با نام",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save file, overwriting",
+			"Text": "ذخیرهٔ پرونده با بازنویسی",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save hi styles to a JSON-formatted file. You can save and open\nstyles to / from files to share, experiment, transfer, etc.",
+			"Text": "سبک‌های برجسته‌سازی را در پرونده‌ای با قالب JSON ذخیره می‌کند. می‌توانید\nسبک‌ها را برای اشتراک‌گذاری، آزمایش، انتقال و غیره در پرونده ذخیره و از آن باز کنید.",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Save image",
+			"Text": "ذخیرهٔ تصویر",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save image saves the current rendered SVG image to an image file,\nusing the filename extension to determine the file type",
+			"Text": "تصویر SVG رندرشدهٔ فعلی را در یک پروندهٔ تصویر ذخیره می‌کند\nو نوع پرونده را از پسوند نام آن تعیین می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save layout as",
+			"Text": "ذخیرهٔ چیدمان با نام",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Save layout as saves the current layout of the splits as a named layout\nwith the given name, which the user can then choose, for all of the\nwindows of the app that have splits with the same [Splits.SaveName].",
+			"Text": "چیدمان فعلی بخش‌ها را با نام داده‌شده ذخیره می‌کند تا\nکاربر بتواند آن را در همهٔ پنجره‌های برنامه که بخش‌هایی\nبا همان [Splits.SaveName] دارند انتخاب کند.",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Save saves the current text into the current filename associated with this buffer.\nDo NOT use this in an OnChange event handler as it emits a Change event! Use\n[Editor.SaveQuiet] instead.",
+			"Text": "متن فعلی را در پروندهٔ مرتبط با این بافر ذخیره می‌کند.\nآن را در پردازشگر رویداد OnChange به کار نبرید، چون رویداد Change می‌فرستد! به‌جای آن از\n[Editor.SaveQuiet] استفاده کنید.",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save saves the tree to current filename, in a standard JSON-formatted file",
+			"Text": "درخت را در پروندهٔ فعلی با قالب استاندارد JSON ذخیره می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Save screen zoom",
+			"Text": "ذخیرهٔ بزرگ‌نمایی صفحهٔ نمایش",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Save screen zoom saves the current zoom factor for the current screen,\nwhich will then be used for this screen instead of overall default.\nUse the Control +/- keyboard shortcut to modify the screen zoom level.",
+			"Text": "ضریب بزرگ‌نمایی فعلی را برای صفحهٔ نمایش فعلی ذخیره می‌کند\nتا به‌جای پیش‌فرض کلی برای این صفحه به کار رود.\nبرای تغییر بزرگ‌نمایی صفحه از میان‌بر Control +/- استفاده کنید.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Save the edited version of the file, prompting for the file name",
+			"Text": "نسخهٔ ویرایش‌شدهٔ پرونده را ذخیره می‌کند و نام پرونده را می‌پرسد",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save to different file",
+			"Text": "ذخیره در پرونده‌ای دیگر",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save to file",
+			"Text": "ذخیره در پرونده",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Save unicodes",
+			"Text": "ذخیرهٔ کدهای یونی‌کد",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Save:",
+			"Text": "ذخیره:",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Saved paths max",
+			"Text": "حداکثر مسیرهای ذخیره‌شده",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Saved screenshots to: %s",
+			"Text": "تصاویر صفحه ذخیره شدند در: %s",
+			"Status": "draft",
+			"Files": [
+				"core/events.go"
+			]
+		},
+		{
+			"Source": "Saved snapshot to: %s",
+			"Text": "تصویر لحظه‌ای ذخیره شد در: %s",
+			"Status": "draft",
+			"Files": [
+				"core/scene.go"
+			]
+		},
+		{
+			"Source": "Saved the choosers",
+			"Text": "انتخابگرها ذخیره شدند",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Saved the macro %s",
+			"Text": "ماکروی %s ذخیره شد",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Saved the script %s",
+			"Text": "اسکریپت %s ذخیره شد",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Scene init",
+			"Text": "مقداردهی اولیهٔ صحنه",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Scene init is a function called on every newly created [Scene].\nThis can be used to set global configuration and styling for all\nwidgets in conjunction with [Scene.WidgetInit].",
+			"Text": "تابعی که روی هر [Scene] تازه‌ساخته‌شده فراخوانی می‌شود.\nمی‌توان از آن همراه با [Scene.WidgetInit] برای پیکربندی و\nسبک‌دهی سراسری همهٔ ابزارک‌ها استفاده کرد.",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Screen settings",
+			"Text": "تنظیمات صفحهٔ نمایش",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Screens",
+			"Text": "صفحه‌های نمایش",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Script arg",
+			"Text": "آرگومان اسکریپت",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Scripts",
+			"Text": "اسکریپت‌ها",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Scroll focus time",
+			"Text": "زمان تمرکز پیمایش",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Scroll wheel speed",
+			"Text": "سرعت چرخ پیمایش",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Search",
+			"Text": "جستجو",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"core/search.go",
+				"core/values.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Search for pages by name (use Find to search the text of all of the pages)",
+			"Text": "صفحه‌ها را برحسب نام جستجو می‌کند (برای جستجو در متن همهٔ صفحه‌ها از «یافتن» استفاده کنید)",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Search in page",
+			"Text": "جستجو در صفحه",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Search within content of current page",
+			"Text": "در محتوای صفحهٔ فعلی جستجو می‌کند",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Select Font",
+			"Text": "انتخاب قلم",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go",
+				"fontbrowser/tex.go"
+			]
+		},
+		{
+			"Source": "Select a chooser to try",
+			"Text": "انتخابگری را برای امتحان انتخاب کنید",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Select a color map",
+			"Text": "انتخاب نقشهٔ رنگ",
+			"Status": "draft",
+			"Files": [
+				"core/colormapbutton.go"
+			]
+		},
+		{
+			"Source": "Select a font family",
+			"Text": "انتخاب خانوادهٔ قلم",
+			"Status": "draft",
+			"Files": [
+				"core/values.go",
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select a key map",
+			"Text": "انتخاب نگاشت کلیدها",
+			"Status": "draft",
+			"Files": [
+				"core/keybutton.go"
+			]
+		},
+		{
+			"Source": "Select a mesh",
+			"Text": "انتخاب مش",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select a syntax highlighting style",
+			"Text": "انتخاب سبک برجسته‌سازی نحو",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Select a texture",
+			"Text": "انتخاب بافت",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select all",
+			"Text": "انتخاب همه",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go",
+				"terminal/view.go"
+			]
+		},
+		{
+			"Source": "Select an embedded font",
+			"Text": "انتخاب قلم جاسازی‌شده",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/tex.go"
+			]
+		},
+		{
+			"Source": "Select an icon",
+			"Text": "انتخاب نماد",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Select date",
+			"Text": "انتخاب تاریخ",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "Select element",
+			"Text": "انتخاب عنصر",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Select element toggles the editor between selection mode or not.\nIn selection mode, bounding boxes are rendered around each Widget,\nand clicking on a Widget pulls it up in the inspector.",
+			"Text": "حالت انتخاب را در ویرایشگر روشن یا خاموش می‌کند.\nدر حالت انتخاب، دور هر ابزارک کادر مرزی رسم می‌شود\nو با کلیک روی ابزارک، آن در بازرس باز می‌شود.",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Select embedded",
+			"Text": "انتخاب جاسازی‌شده",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select file",
+			"Text": "انتخاب پرونده",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Select font",
+			"Text": "انتخاب قلم",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select glyph ID",
+			"Text": "انتخاب شناسهٔ نویسه",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select items",
+			"Text": "انتخاب موارد",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Select mesh",
+			"Text": "انتخاب مش",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select mode",
+			"Text": "حالت انتخاب",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Select rune",
+			"Text": "انتخاب کاراکتر",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select rune int",
+			"Text": "انتخاب کد عددی کاراکتر",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select several items by tapping (clicking) them, as to move them together; on desktop, Shift and Command (Control) clicks do this too",
+			"Text": "چند مورد را با ضربه (کلیک) روی آن‌ها انتخاب کنید، مثلاً برای انتقال با هم؛ در رایانه، کلیک با Shift و Command (Control) نیز همین کار را می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Select texture",
+			"Text": "انتخاب بافت",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select the entry of a script to edit it",
+			"Text": "برای ویرایش، ورودی یک اسکریپت را انتخاب کنید",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Selectable",
+			"Text": "قابل انتخاب",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Selectable means that nodes can be selected but no visible consequence occurs",
+			"Text": "گره‌ها را می‌توان انتخاب کرد ولی اثر قابل مشاهده‌ای ندارد",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Selected Node",
+			"Text": "گرهٔ انتخاب‌شده",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Selection box",
+			"Text": "کادر انتخاب",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Selection box means that a selection bounding box is drawn around selected nodes",
+			"Text": "دور گره‌های انتخاب‌شده یک کادر مرزی انتخاب رسم می‌شود",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Serif",
+			"Text": "سریف‌دار",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Serif is a small line or stroke attached to the end of a larger stroke in a letter. In serif fonts, glyphs have finishing strokes, flared or tapering ends. Examples include Times New Roman, Lucida Bright, Lucida Fax, Palatino, Palatino Linotype, Palladio, and URW Palladio.",
+			"Text": "سریف خط یا زائدهٔ کوچکی است که به انتهای خط بزرگ‌تر یک حرف متصل است. در قلم‌های سریف‌دار، نویسه‌ها خط پایانی یا انتهای پهن‌شونده یا باریک‌شونده دارند. نمونه‌ها: Times New Roman، Lucida Bright، Lucida Fax، Palatino، Palatino Linotype، Palladio و URW Palladio.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Set",
+			"Text": "تنظیم‌شده",
+			"Status": "draft",
+			"Files": [
+				"option/option.go"
+			]
+		},
+		{
+			"Source": "Set Buffer A's revision to this",
+			"Text": "بازبینی بافر A را برابر این قرار می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set Buffer B's revision to this",
+			"Text": "بازبینی بافر B را برابر این قرار می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set Revision A",
+			"Text": "تنظیم بازبینی A",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set Revision B",
+			"Text": "تنظیم بازبینی B",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set default",
+			"Text": "تنظیم پیش‌فرض",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Set editable",
+			"Text": "قابل ویرایش کردن",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Set the choosers of the arguments, such as a git branch, whose values are chosen from the output of a shell command",
+			"Text": "انتخابگرهای آرگومان‌ها را تنظیم می‌کند، مانند شاخهٔ git، که مقدارهایشان از خروجی یک دستور پوسته انتخاب می‌شود",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Settings",
+			"Text": "تنظیمات",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Settings base",
+			"Text": "پایهٔ تنظیمات",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Settings data",
+			"Text": "داده‌های تنظیمات",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go",
+				"rich/settings.go"
+			]
+		},
+		{
+			"Source": "Settings opens a window for editing user settings",
+			"Text": "پنجره‌ای برای ویرایش تنظیمات کاربر باز می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Sheet",
+			"Text": "صفحه‌گسترده",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Sheet is a spreadsheet file (.xls etc)",
+			"Text": "پروندهٔ صفحه‌گسترده (.xls و غیره)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Show %s",
+			"Text": "نمایش %s",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Show all",
+			"Text": "نمایش همه",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Show the differences between versions of the selected files",
+			"Text": "تفاوت نسخه‌های پرونده‌های انتخاب‌شده را نشان می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Show the diffs between two revisions; if blank, A is current HEAD, and B is current working copy",
+			"Text": "تفاوت‌های دو بازبینی را نشان می‌دهد؛ اگر خالی باشند، A همان HEAD فعلی و B نسخهٔ کاری فعلی است",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Show the log of the commits of the selected files",
+			"Text": "تاریخچهٔ کامیت‌های پرونده‌های انتخاب‌شده را نشان می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Show the revision and author of the last change of each line of the selected files",
+			"Text": "بازبینی و نویسندهٔ آخرین تغییر هر خط از پرونده‌های انتخاب‌شده را نشان می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Show the values of the selected chooser, in the directory of the commands",
+			"Text": "مقدارهای انتخابگر انتخاب‌شده را در پوشهٔ دستورها نشان می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Shows file information about selected file(s)",
+			"Text": "اطلاعات پرونده(های) انتخاب‌شده را نشان می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Sign in",
+			"Text": "ورود",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Sign in with Google",
+			"Text": "ورود با Google",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Size",
+			"Text": "اندازه",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go",
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Size is the size in given units.\nWill automatically be set if PageSize != Custom.",
+			"Text": "اندازه برحسب واحد داده‌شده.\nاگر PageSize برابر Custom نباشد، خودکار تنظیم می‌شود.",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Size sorts the files by their sizes",
+			"Text": "پرونده‌ها را برحسب اندازه مرتب می‌کند",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Slice",
+			"Text": "Slice",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Slide start time",
+			"Text": "زمان شروع لغزاندن",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Snackbar timeout",
+			"Text": "مهلت اعلان",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Snackbar timeout is the default amount of time until snackbars\ndisappear (snackbars show short updates about app processes\nat the bottom of the screen)",
+			"Text": "مدت پیش‌فرض تا ناپدید شدن اعلان‌ها (اعلان‌ها\nخبرهای کوتاهی دربارهٔ فرایندهای برنامه را\nدر پایین صفحه نشان می‌دهند)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Snapshot",
+			"Text": "تصویر لحظه‌ای",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Sort",
+			"Text": "مرتب‌سازی",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Sort by",
+			"Text": "مرتب‌سازی برحسب",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Sort bys",
+			"Text": "مرتب‌سازی برحسب",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Sort bys sets the sort order of the selected directories, by the given\nfield of their files, up (ascending) or down, which is their sort order\nin all apps (see [dirsort.Set]).",
+			"Text": "ترتیب پوشه‌های انتخاب‌شده را برحسب فیلد داده‌شدهٔ پرونده‌ها،\nصعودی یا نزولی، تنظیم می‌کند؛ این ترتیب در همهٔ برنامه‌ها\nبه کار می‌رود ([dirsort.Set] را ببینید).",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Space indent",
+			"Text": "تورفتگی با فاصله",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Spacing",
+			"Text": "فاصله‌گذاری",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Spell check delay",
+			"Text": "تأخیر بررسی املا",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Spell correct",
+			"Text": "تصحیح املا",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Stored",
+			"Text": "ذخیره‌شده",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Stored means file is stored under VCS control, and has not been modified in working copy",
+			"Text": "پرونده تحت کنترل VCS است و در نسخهٔ کاری تغییر نکرده است",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "String",
+			"Text": "رشته",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "String is text, such as a name or a message",
+			"Text": "متن، مانند یک نام یا پیام",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Struct",
+			"Text": "Struct",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Style entry",
+			"Text": "ورودی سبک",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Subcommand",
+			"Text": "زیردستور",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Subcommands",
+			"Text": "زیردستورها",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Swipe animation time",
+			"Text": "زمان پویانمایی تند کشیدن",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Swipe start distance",
+			"Text": "فاصلهٔ شروع تند کشیدن",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Switch",
+			"Text": "کلید روشن/خاموش",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Switch between sorting by the keys and the values",
+			"Text": "بین مرتب‌سازی برحسب کلیدها و مقدارها جابه‌جا می‌شود",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Switch is a switch that is on or off (see [ScriptArg.On]).",
+			"Text": "کلیدی که روشن یا خاموش است ([ScriptArg.On] را ببینید).",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "System",
+			"Text": "سیستم",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "System settings data",
+			"Text": "داده‌های تنظیمات سیستم",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Tab size",
+			"Text": "اندازهٔ Tab",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Test",
+			"Text": "آزمایش",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "Text",
+			"Text": "متن",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Text display check",
+			"Text": "بررسی نمایش متن",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Text display check checks that each render of a text editor shows the\ntext of its lines, as they are wrapped, at its scroll position, and\nlogs the state of the editor and the keys typed before when it does\nnot (as for the start of a line not shown after typing at its end)",
+			"Text": "بررسی می‌کند که هر رندر ویرایشگر متن، متن خطوط آن را\nبا شکست خط و در موقعیت پیمایش درست نشان دهد، و اگر چنین\nنباشد وضعیت ویرایشگر و کلیدهای زده‌شدهٔ پیش از آن را ثبت می‌کند\n(مثلاً وقتی پس از نوشتن در انتهای خط، ابتدای آن نشان داده نمی‌شود)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Text is some other kind of text file",
+			"Text": "نوع دیگری از پروندهٔ متنی",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Text specifies text settings including the language, and the\nfont families for different styles of fonts",
+			"Text": "تنظیمات متن را مشخص می‌کند، از جمله زبان و\nخانواده‌های قلم برای سبک‌های مختلف قلم",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Text, typed",
+			"Text": "متن، با نوشتن",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait after a change in a document before checking\nthe spelling of all of it",
+			"Text": "مدت انتظار پس از تغییر در سند، پیش از بررسی\nاملای همهٔ آن",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a drag (drag and drop) event\n(as opposed to a basic press or slide event)",
+			"Text": "مدت انتظار پیش از شروع رویداد کشیدن (کشیدن و رها کردن)\n(در برابر رویداد سادهٔ فشردن یا لغزاندن)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a long hover event (e.g., for opening a tooltip)",
+			"Text": "مدت انتظار پیش از شروع رویداد مکث طولانی نشانگر (مثلاً برای باز کردن راهنمای ابزار)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a long press event (e.g., for opening a tooltip)",
+			"Text": "مدت انتظار پیش از شروع رویداد فشار طولانی (مثلاً برای باز کردن راهنمای ابزار)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a slide event\n(as opposed to a basic press event)",
+			"Text": "مدت انتظار پیش از شروع رویداد لغزاندن\n(در برابر رویداد سادهٔ فشردن)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before trying to autoscroll again",
+			"Text": "مدت انتظار پیش از تلاش دوباره برای پیمایش خودکار",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait between each repeat click event,\nwhen the mouse is pressed down.  The first click is 8x this.",
+			"Text": "مدت انتظار بین هر رویداد تکرار کلیک، هنگامی که\nدکمهٔ ماوس پایین نگه داشته شده است. برای کلیک اول 8 برابر این مقدار است.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The app to open %s with: it may not open this type of file",
+			"Text": "برنامه‌ای که %s با آن باز می‌شود: ممکن است این نوع پرونده را باز نکند",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "The arguments, $1, $2, and so on, in order, which are prompted for when the script runs: text, a switch (passed as its On value, or empty if it is off), or a file. Text can have a chooser of its values, such as a git branch. Add one with Add argument at the top, or the context menu of the table (right-click).",
+			"Text": "آرگومان‌ها، $1 و $2 و غیره، به‌ترتیب، که هنگام اجرای اسکریپت پرسیده می‌شوند: متن، یک کلید (که مقدار «روشن» آن ارسال می‌شود، یا اگر خاموش باشد خالی است) یا یک پرونده. متن می‌تواند انتخابگری برای مقدارهایش داشته باشد، مانند شاخهٔ git. با «افزودن آرگومان» در بالا یا منوی زمینهٔ جدول (راست‌کلیک) آرگومان اضافه کنید.",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "The choosers of the arguments of commands: the argument is Arguments for the other arguments, such as files and branches, or the name of a flag, such as --set-upstream-to. They can also be set with Choosers at the top of the form of a command, and those of scripts in their arguments.",
+			"Text": "انتخابگرهای آرگومان‌های دستورها: آرگومان یا Arguments است، برای بقیهٔ آرگومان‌ها مانند پرونده‌ها و شاخه‌ها، یا نام یک پرچم مانند --set-upstream-to. آن‌ها را می‌توان با «انتخابگرها» در بالای فرم یک دستور هم تنظیم کرد، و انتخابگرهای اسکریپت‌ها را در آرگومان‌هایشان.",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "The chroma, which is the colorfulness/saturation of the color",
+			"Text": "کروما، یعنی میزان رنگینی یا اشباع رنگ",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The date, as %s",
+			"Text": "تاریخ، به‌صورت %s",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The default app for files like %s, which opens them in all apps",
+			"Text": "برنامهٔ پیش‌فرض برای پرونده‌هایی مانند %s، که آن‌ها را در همهٔ برنامه‌ها باز می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "The distance of a swipe, as to switch tabs or go back to the previous\npage, or of a pull down to refresh, before the content starts to move\nwith it, in dp (1/160 inch). A higher distance has more resistance.",
+			"Text": "فاصلهٔ تند کشیدن، مثلاً برای تعویض برگه یا برگشتن به صفحهٔ\nقبلی، یا پایین کشیدن برای بازآوری، پیش از آنکه محتوا همراه آن\nحرکت کند، برحسب dp (1/160 اینچ). فاصلهٔ بیشتر مقاومت بیشتری دارد.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The documentation of %s",
+			"Text": "مستندات %s",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "The duration over which the current scroll widget retains scroll focus,\nsuch that subsequent scroll events are sent to it",
+			"Text": "مدتی که ابزارک پیمایش فعلی تمرکز پیمایش را حفظ می‌کند،\nتا رویدادهای پیمایش بعدی به آن فرستاده شوند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The extension(s) of the files to show; if there are several, separate them with commas",
+			"Text": "پسوند(های) پرونده‌هایی که نشان داده می‌شوند؛ اگر چند پسوند هست، آن‌ها را با ویرگول انگلیسی (,) جدا کنید",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "The hue, which is the spectral identity of the color (red, green, blue, etc) in degrees",
+			"Text": "فام، یعنی هویت طیفی رنگ (قرمز، سبز، آبی و غیره) برحسب درجه",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The key %q already exists",
+			"Text": "کلید %q از قبل وجود دارد",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "The keyboard shortcut map to use",
+			"Text": "نگاشت میان‌برهای صفحه‌کلید که استفاده می‌شود",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The keyboard shortcut maps available as options for Key map.\nTo modify the standard default maps, click Set on, and then\nyou can edit the maps -- any changes will be saved. To use\nthe standard maps, including automatic updates from updated\nversions of the software, leave Set off.",
+			"Text": "نگاشت‌های میان‌بر صفحه‌کلید که به‌عنوان گزینه برای «نگاشت کلیدها» در دسترس‌اند.\nبرای تغییر نگاشت‌های پیش‌فرض استاندارد، «تنظیم‌شده» را روشن کنید تا\nبتوانید نگاشت‌ها را ویرایش کنید؛ همهٔ تغییرات ذخیره می‌شوند. برای استفاده\nاز نگاشت‌های استاندارد، همراه با به‌روزرسانی خودکار در نسخه‌های\nجدید نرم‌افزار، «تنظیم‌شده» را خاموش بگذارید.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The look of all apps: the color theme, zoom, spacing, and fonts",
+			"Text": "ظاهر همهٔ برنامه‌ها: پوستهٔ رنگ، بزرگ‌نمایی، فاصله‌گذاری و قلم‌ها",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum number of pixels that mouse can move and still register a long hover event",
+			"Text": "حداکثر تعداد پیکسلی که ماوس می‌تواند حرکت کند و همچنان رویداد مکث طولانی ثبت شود",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum number of pixels that mouse/finger can move and still register a long press event",
+			"Text": "حداکثر تعداد پیکسلی که ماوس یا انگشت می‌تواند حرکت کند و همچنان رویداد فشار طولانی ثبت شود",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum time interval between button press events to count as a double-click",
+			"Text": "حداکثر فاصلهٔ زمانی بین رویدادهای فشردن دکمه که دوبار کلیک به حساب آید",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The number of pixels that must be moved before initiating a slide/drag\nevent (as opposed to a basic press event)",
+			"Text": "تعداد پیکسلی که باید پیش از شروع رویداد لغزاندن/کشیدن\nجابه‌جا شود (در برابر رویداد سادهٔ فشردن)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The opacity of the color",
+			"Text": "میزان ماتی رنگ",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The page size, margins, and fonts for printing and generating PDFs",
+			"Text": "اندازهٔ صفحه، حاشیه‌ها و قلم‌ها برای چاپ و تولید PDF",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "The script starts with the #! line of the program that runs it, such as #!/bin/bash, #!/usr/bin/env python3, or #!/usr/bin/env goal. Its arguments are prompted for when it runs, and passed to it as $1, $2, and so on.",
+			"Text": "اسکریپت با خط #! برنامه‌ای که آن را اجرا می‌کند شروع می‌شود، مانند #!/bin/bash یا #!/usr/bin/env python3 یا #!/usr/bin/env goal. آرگومان‌های آن هنگام اجرا پرسیده می‌شوند و به‌صورت $1 و $2 و غیره به آن داده می‌شوند.",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "The time for the content to move into place after a swipe",
+			"Text": "زمان قرار گرفتن محتوا در جای خود پس از تند کشیدن",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The time, as %s",
+			"Text": "زمان، به‌صورت %s",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The tone, which is the lightness of the color",
+			"Text": "تُن، یعنی میزان روشنی رنگ",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The unit of time",
+			"Text": "واحد زمان",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The value of time",
+			"Text": "مقدار زمان",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The values are used when the macro runs: those that are checked are prompted for, with these values as their defaults.",
+			"Text": "این مقدارها هنگام اجرای ماکرو به کار می‌روند: مواردی که علامت زده شده‌اند پرسیده می‌شوند و این مقدارها پیش‌فرض آن‌هاست.",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "The values of an argument with a chooser, such as a git branch, are chosen from the lines of the output of its shell command, run in the directory of the commands, in a menu of the button of its text field. Add rows with the buttons at the top, or the context menu of a table (right-click).",
+			"Text": "مقدارهای آرگومانی که انتخابگر دارد، مانند شاخهٔ git، از خطوط خروجی دستور پوستهٔ آن، که در پوشهٔ دستورها اجرا می‌شود، در منوی دکمهٔ فیلد متن آن انتخاب می‌شوند. با دکمه‌های بالا یا منوی زمینهٔ جدول (راست‌کلیک) ردیف اضافه کنید.",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Theme",
+			"Text": "پوسته",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "There is no scene to select from: this is only available when editing a node of a scene.",
+			"Text": "صحنه‌ای برای انتخاب وجود ندارد: این فقط هنگام ویرایش گرهٔ یک صحنه در دسترس است.",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Time format",
+			"Text": "قالب زمان",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Time format is the format of times of the system, as set in its\nsettings for language and region (as a 24-hour clock), which is used\nby time inputs",
+			"Text": "قالب زمان سیستم، مطابق تنظیمات زبان و منطقهٔ آن\n(مانند ساعت 24 ساعته)، که در ورودی‌های\nزمان به کار می‌رود",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Toggle indexes",
+			"Text": "نمایش/پنهان کردن شاخص‌ها",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Toggle the ability to zoom and pan",
+			"Text": "امکان بزرگ‌نمایی و جابه‌جایی نما را روشن یا خاموش می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Tool",
+			"Text": "ابزار",
+			"Status": "draft",
+			"Files": [
+				"types/directives.go"
+			]
+		},
+		{
+			"Source": "Top",
+			"Text": "بالا",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Traces of updates, rendering, layout, and events, for developers",
+			"Text": "ردیابی به‌روزرسانی‌ها، رندر، چیدمان و رویدادها، برای توسعه‌دهندگان",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Transpose",
+			"Text": "جابه‌جا کردن نویسه‌ها",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Transpose word",
+			"Text": "جابه‌جا کردن واژه‌ها",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Try",
+			"Text": "امتحان",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Type",
+			"Text": "نوع",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go",
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Type words to find the sections with all of them, a phrase in \"quotes\", or a -word to leave out",
+			"Text": "واژه‌هایی بنویسید تا بخش‌هایی که همهٔ آن‌ها را دارند پیدا شوند، یا یک عبارت در \"گیومه\"، یا -واژه برای کنار گذاشتن",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Uid",
+			"Text": "Uid",
+			"Status": "draft",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "Underline",
+			"Text": "زیرخط",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Undo",
+			"Text": "واگرد",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Unit is the unit used for the value",
+			"Text": "واحد مورد استفاده برای مقدار",
+			"Status": "draft",
+			"Files": [
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Units",
+			"Text": "واحدها",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Units are the units in which size is specified.\nWill automatically be set if PageSize != Custom.",
+			"Text": "واحدهایی که اندازه با آن‌ها مشخص می‌شود.\nاگر PageSize برابر Custom نباشد، خودکار تنظیم می‌شود.",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Unknown category",
+			"Text": "دستهٔ ناشناخته",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Unknown category is an unknown file category",
+			"Text": "دستهٔ پروندهٔ ناشناخته",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Unmute",
+			"Text": "باصدا کردن",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Untracked",
+			"Text": "ردیابی‌نشده",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Untracked means file is not under VCS control",
+			"Text": "پرونده تحت کنترل VCS نیست",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Up",
+			"Text": "بالا",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Up moves up one directory in the path",
+			"Text": "در مسیر یک پوشه بالاتر می‌رود",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Update",
+			"Text": "به‌روزرسانی",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Update trace",
+			"Text": "ردیابی به‌روزرسانی",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Update updates the list of files and other views for the current path",
+			"Text": "فهرست پرونده‌ها و نماهای دیگر مسیر فعلی را به‌روز می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Updated",
+			"Text": "به‌روزشده",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Updated means file has been updated in the remote but not locally",
+			"Text": "پرونده در مخزن دوردست به‌روز شده ولی در نسخهٔ محلی نه",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Use case",
+			"Text": "تفکیک حروف بزرگ و کوچک",
+			"Status": "draft",
+			"Files": [
+				"core/search.go"
+			]
+		},
+		{
+			"Source": "Use case sensitive search.",
+			"Text": "در جستجو حروف بزرگ و کوچک را از هم تفکیک می‌کند.",
+			"Status": "draft",
+			"Files": [
+				"core/search.go"
+			]
+		},
+		{
+			"Source": "Use the language of the system, if there are translations for it",
+			"Text": "استفاده از زبان سیستم، اگر ترجمه‌ای برای آن وجود داشته باشد",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "User",
+			"Text": "کاربر",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Username",
+			"Text": "نام کاربری",
+			"Status": "draft",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "VCS",
+			"Text": "VCS",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Value",
+			"Text": "مقدار",
+			"Status": "draft",
+			"Files": [
+				"option/option.go",
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Value is the value in terms of the specified unit",
+			"Text": "مقدار بر حسب واحد مشخص‌شده",
+			"Status": "draft",
+			"Files": [
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Vector2",
+			"Text": "Vector2",
+			"Status": "draft",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Vh",
+			"Text": "Vh",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vh represents percentage of viewport (Scene) height",
+			"Text": "درصدی از ارتفاع ناحیهٔ دید (صحنه)",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Video",
+			"Text": "ویدئو",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Video is a video file",
+			"Text": "پروندهٔ ویدئویی",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "View",
+			"Text": "مشاهده",
+			"Status": "draft",
+			"Files": [
+				"core/table.go",
+				"core/tree.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "View A",
+			"Text": "مشاهدهٔ A",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View B",
+			"Text": "مشاهدهٔ B",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View Diffs",
+			"Text": "مشاهدهٔ تفاوت‌ها",
+			"Status": "draft",
+			"Files": [
+				"diffbrowser/node.go"
+			]
+		},
+		{
+			"Source": "View Revision",
+			"Text": "مشاهدهٔ بازبینی",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View file at revision A",
+			"Text": "پرونده را در بازبینی A نشان می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View file at revision B",
+			"Text": "پرونده را در بازبینی B نشان می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View information about the selected file",
+			"Text": "اطلاعات پروندهٔ انتخاب‌شده را نشان می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "View pulls up a [Form] dialog for the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "یک کادر گفتگوی [Form] برای گره باز می‌کند.\nاگر SyncNode تنظیم شده باشد، روی درخت همگام عمل می‌کند.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "View standard",
+			"Text": "مشاهدهٔ استاندارد",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "View standard to see the builtin styles, from which you can add and customize by saving ones from the standard and then loading them into a custom file to modify.",
+			"Text": "سبک‌های داخلی را نشان می‌دهد؛ با ذخیرهٔ سبک‌های استاندارد و سپس بارگذاری آن‌ها در یک پروندهٔ سفارشی می‌توانید سبک‌ها را اضافه و سفارشی کنید.",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Views the file at this revision",
+			"Text": "پرونده را در این بازبینی نشان می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Vmax",
+			"Text": "Vmax",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmax represents percentage of the larger dimension of the viewport (Scene)",
+			"Text": "درصدی از بُعد بزرگ‌تر ناحیهٔ دید (صحنه)",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmin",
+			"Text": "Vmin",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmin represents percentage of the smaller dimension of the viewport (Scene)",
+			"Text": "درصدی از بُعد کوچک‌تر ناحیهٔ دید (صحنه)",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vw",
+			"Text": "Vw",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vw represents percentage of viewport (Scene) width",
+			"Text": "درصدی از عرض ناحیهٔ دید (صحنه)",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Win close",
+			"Text": "بستن پنجره",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Win focus next",
+			"Text": "تمرکز روی پنجرهٔ بعدی",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Win snapshot",
+			"Text": "تصویر لحظه‌ای پنجره",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Window",
+			"Text": "پنجره",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Window event trace",
+			"Text": "ردیابی رویدادهای پنجره",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Window geometry trace",
+			"Text": "ردیابی هندسهٔ پنجره",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Window render trace",
+			"Text": "ردیابی رندر پنجره",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Word left",
+			"Text": "یک واژه به چپ",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part left",
+			"Text": "یک بخش واژه به چپ",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part right",
+			"Text": "یک بخش واژه به راست",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part right and WordPartLeft move by parts of camelCase and snake_case words, as well as other words",
+			"Text": "این عملکرد و WordPartLeft به اندازهٔ بخش‌هایی از واژه‌های camelCase و snake_case، و نیز واژه‌های دیگر، حرکت می‌کنند",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word right",
+			"Text": "یک واژه به راست",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word wrap",
+			"Text": "شکستن خط در مرز واژه",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "X",
+			"Text": "X",
+			"Status": "draft",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Y",
+			"Text": "Y",
+			"Status": "draft",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Yes",
+			"Text": "بله",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "You can delete paths you no longer use",
+			"Text": "می‌توانید مسیرهایی را که دیگر استفاده نمی‌کنید حذف کنید",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Zebra stripes",
+			"Text": "ردیف‌های راه‌راه",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Zoom",
+			"Text": "بزرگ‌نمایی",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Zoom in",
+			"Text": "بزرگ‌نمایی",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Zoom in makes the pages larger",
+			"Text": "صفحه‌ها را بزرگ‌تر می‌کند",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "Zoom out",
+			"Text": "کوچک‌نمایی",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Zoom out makes the pages smaller",
+			"Text": "صفحه‌ها را کوچک‌تر می‌کند",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "[Shift: new window]",
+			"Text": "[Shift: پنجرهٔ جدید]",
+			"Status": "draft",
+			"Files": [
+				"core/value.go"
+			]
+		},
+		{
+			"Source": "add a new element to the slice",
+			"Text": "یک عنصر جدید به فهرست اضافه می‌کند",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "automatically indent lines when enter, tab, }, etc pressed",
+			"Text": "تورفتگی خودکار خطوط هنگام زدن Enter، Tab، } و غیره",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "bottom/bottom-right value",
+			"Text": "مقدار پایین/پایین-راست",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "colorize the background according to nesting depth",
+			"Text": "رنگ کردن پس‌زمینه برحسب عمق تودرتویی",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "default email address -- e.g., for recording changes in a version control system",
+			"Text": "نشانی ایمیل پیش‌فرض، مثلاً برای ثبت تغییرات در سامانهٔ کنترل نسخه",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "description of keymap; good idea to include source it was derived from",
+			"Text": "توضیح نگاشت کلیدها؛ بهتر است منبعی که از آن گرفته شده ذکر شود",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "edit the 3D Scene object (for access to meshes, textures etc)",
+			"Text": "شیء صحنهٔ سه‌بعدی را ویرایش می‌کند (برای دسترسی به مش‌ها، بافت‌ها و غیره)",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "edit the currently selected object",
+			"Text": "شیء انتخاب‌شدهٔ فعلی را ویرایش می‌کند",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "favorite paths, shown in FilePicker and also editable there",
+			"Text": "مسیرهای دلخواه، که در انتخابگر پرونده نشان داده می‌شوند و آنجا هم قابل ویرایش‌اند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "file mode bits",
+			"Text": "بیت‌های حالت پرونده",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "first click (or + Shift) saves current view, second click restores to saved state",
+			"Text": "اولین کلیک (یا همراه با Shift) نمای فعلی را ذخیره و کلیک دوم وضعیت ذخیره‌شده را بازیابی می‌کند",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "for current diff region, apply change from corresponding version in A, and move to next diff",
+			"Text": "برای ناحیهٔ تفاوت فعلی، تغییر نسخهٔ متناظر در A را اعمال می‌کند و به تفاوت بعدی می‌رود",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "for current diff region, apply change from corresponding version in B, and move to next diff",
+			"Text": "برای ناحیهٔ تفاوت فعلی، تغییر نسخهٔ متناظر در B را اعمال می‌کند و به تفاوت بعدی می‌رود",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "full official mime type of the contents",
+			"Text": "نوع mime رسمی و کامل محتوا",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "full path to file, including name; for file functions",
+			"Text": "مسیر کامل پرونده، شامل نام؛ برای توابع پرونده",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "functional category of the file, based on mime data etc",
+			"Text": "دستهٔ کاربردی پرونده، براساس داده‌های mime و غیره",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "glyph id not found!",
+			"Text": "شناسهٔ نویسه پیدا نشد!",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "icon for file",
+			"Text": "نماد پرونده",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "icon for item",
+			"Text": "نماد مورد",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "ignore",
+			"Text": "نادیده گرفتن",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "image (%d x %d)",
+			"Text": "تصویر (%d x %d)",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "known file type",
+			"Text": "نوع شناخته‌شدهٔ پرونده",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "learn",
+			"Text": "یادگیری",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "left/bottom-left value",
+			"Text": "مقدار چپ/پایین-چپ",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "length of inline elements to display for containers in Form widgets",
+			"Text": "تعداد عناصر درون‌خطی که برای مجموعه‌ها در ابزارک‌های فرم نشان داده می‌شود",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "makes a new folder in the given selected directory",
+			"Text": "یک پوشهٔ جدید در پوشهٔ انتخاب‌شده می‌سازد",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "maximum number of saved paths to save in FilePicker",
+			"Text": "حداکثر تعداد مسیرهایی که در انتخابگر پرونده ذخیره می‌شوند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "move down to next diff region",
+			"Text": "به ناحیهٔ تفاوت بعدی می‌رود",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "move up to previous diff region",
+			"Text": "به ناحیهٔ تفاوت قبلی می‌رود",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "name of keymap",
+			"Text": "نام نگاشت کلیدها",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "name of the favorite item",
+			"Text": "نام مورد دلخواه",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "name of the file, without any path",
+			"Text": "نام پرونده، بدون مسیر",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "nil",
+			"Text": "nil",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "nil image",
+			"Text": "تصویر nil",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "no runes!",
+			"Text": "بدون کاراکتر!",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "no suggestion",
+			"Text": "بدون پیشنهاد",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "number of steps to take in PageUp / Down events in terms of number of items",
+			"Text": "تعداد گام‌ها در رویدادهای PageUp / Down برحسب تعداد موارد",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "only support closing the currently selected active tab;\nif this is set to true, pressing the close button on other tabs\nwill take you to that tab, from which you can close it",
+			"Text": "فقط بستن برگهٔ فعال انتخاب‌شده مجاز است؛\nاگر روشن باشد، زدن دکمهٔ بستن در برگه‌های دیگر\nشما را به آن برگه می‌برد تا از آنجا آن را ببندید",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "overall zoom factor as a percentage of the default zoom",
+			"Text": "ضریب کلی بزرگ‌نمایی به‌صورت درصدی از بزرگ‌نمایی پیش‌فرض",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "overall zoom factor as a percentage of the default zoom.\nUse Control +/- keyboard shortcut to change zoom level anytime.\nScreen-specific zoom factor will be used if present, see 'Screens' field.",
+			"Text": "ضریب کلی بزرگ‌نمایی به‌صورت درصدی از بزرگ‌نمایی پیش‌فرض.\nهر زمان می‌توانید با میان‌بر Control +/- آن را تغییر دهید.\nاگر ضریب ویژهٔ صفحهٔ نمایش وجود داشته باشد، همان به کار می‌رود؛ فیلد «صفحه‌های نمایش» را ببینید.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "pan display",
+			"Text": "جابه‌جایی نما",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "references page not generated, use mdcite in csl package",
+			"Text": "صفحهٔ مراجع تولید نشده است؛ از mdcite در بستهٔ csl استفاده کنید",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "reset to default initial display",
+			"Text": "بازنشانی به نمای اولیهٔ پیش‌فرض",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "right/top-right value",
+			"Text": "مقدار راست/بالا-راست",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "rotate display",
+			"Text": "چرخاندن نما",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "rune %s at index: %d GID: %d",
+			"Text": "کاراکتر %s در شاخص: %d GID: %d",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "rune not found!",
+			"Text": "کاراکتر پیدا نشد!",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "save edited version of file -- prompts for filename -- this will convert file back to its original form (removing side-by-side alignment) and end the diff editing function",
+			"Text": "نسخهٔ ویرایش‌شدهٔ پرونده را ذخیره می‌کند و نام پرونده را می‌پرسد؛ این کار پرونده را به شکل اصلی آن برمی‌گرداند (تراز کنار هم را حذف می‌کند) و به ویرایش تفاوت‌ها پایان می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "screen-specific settings, which will override overall defaults if set,\nso different screens can use different zoom levels.\nUse 'Save screen zoom' in the toolbar to save the current zoom for the current\nscreen, and Control +/- keyboard shortcut to change this zoom level anytime.",
+			"Text": "تنظیمات ویژهٔ هر صفحهٔ نمایش، که در صورت تنظیم بر پیش‌فرض‌های کلی مقدم‌اند\nتا صفحه‌های مختلف بتوانند بزرگ‌نمایی متفاوتی داشته باشند.\nبا «ذخیرهٔ بزرگ‌نمایی صفحهٔ نمایش» در نوار ابزار، بزرگ‌نمایی فعلی را برای صفحهٔ فعلی\nذخیره کنید و هر زمان با میان‌بر Control +/- آن را تغییر دهید.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "search matches entire lexically tagged items -- good for finding local variable names like 'i' and not matching everything",
+			"Text": "جستجو با کل موارد دارای برچسب واژگانی تطبیق داده می‌شود؛ برای یافتن نام متغیرهای محلی مانند 'i' بدون تطبیق با همه چیز مناسب است",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "size of a tab, in chars; also determines indent level for space indent",
+			"Text": "اندازهٔ Tab برحسب نویسه؛ مقدار تورفتگی با فاصله را هم تعیین می‌کند",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "size of the file",
+			"Text": "اندازهٔ پرونده",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "suggest corrections for unknown words while typing",
+			"Text": "هنگام نوشتن، برای واژه‌های ناشناخته تصحیح پیشنهاد می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "text editor settings",
+			"Text": "تنظیمات ویرایشگر متن",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "text highlighting style / theme",
+			"Text": "سبک یا پوستهٔ برجسته‌سازی متن",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time between keypresses to combine characters into name\nto search for within layout -- starts over after this delay",
+			"Text": "فاصلهٔ زمانی بین زدن کلیدها برای ترکیب نویسه‌ها در نامی که\nدر چیدمان جستجو می‌شود؛ پس از این تأخیر از نو شروع می‌شود",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time since last focus name event to allow tab to focus\non next element with same name",
+			"Text": "مدت پس از آخرین رویداد تمرکز با نام که در آن کلید Tab\nمی‌تواند روی عنصر بعدی هم‌نام تمرکز کند",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time to wait before offering completions",
+			"Text": "مدت انتظار پیش از پیشنهاد تکمیل‌ها",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount that alternating rows are highlighted when showing\ntabular data (set to 0 to disable zebra striping)",
+			"Text": "میزان برجسته شدن ردیف‌های یک‌درمیان هنگام نمایش\nداده‌های جدولی (برای غیرفعال کردن راه‌راه، 0 بگذارید)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the color theme",
+			"Text": "پوستهٔ رنگ",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the language of the text of user interfaces, which is that of the\nsystem by default. Text that there is no translation of is in English.",
+			"Text": "زبان متن رابط‌های کاربری، که به‌طور پیش‌فرض\nزبان سیستم است. متن‌هایی که ترجمه ندارند به انگلیسی هستند.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the limit of file size, above which user will be prompted before\nopening / copying, etc",
+			"Text": "حد اندازهٔ پرونده که برای بیش از آن، پیش از باز کردن\nیا کپی و غیره از کاربر پرسیده می‌شود",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the maximum number of items in a menu popup panel;\nscroll bars are enforced beyond that size, or for\ncompletion, this is the max number of items shown",
+			"Text": "حداکثر تعداد موارد در پانل منوی بازشو؛\nبرای بیش از آن نوار پیمایش اضافه می‌شود، و\nدر تکمیل، حداکثر تعداد موارد نمایش‌داده‌شده است",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the overall font size factor applied to all text as a percentage\nof the default font size (higher numbers lead to larger text)",
+			"Text": "ضریب کلی اندازهٔ قلم که روی همهٔ متن‌ها اعمال می‌شود، به‌صورت درصدی\nاز اندازهٔ پیش‌فرض قلم (عدد بزرگ‌تر متن را بزرگ‌تر می‌کند)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the overall spacing factor as a percentage of the default amount of spacing\n(higher numbers lead to more space and lower numbers lead to higher density).\nIts default depends on the platform (see [DefaultSpacing]), so that\nit is always saved, as there is no fixed default value to compare with.",
+			"Text": "ضریب کلی فاصله‌گذاری به‌صورت درصدی از فاصله‌گذاری پیش‌فرض\n(عدد بزرگ‌تر فاصلهٔ بیشتر و عدد کوچک‌تر تراکم بیشتر ایجاد می‌کند).\nپیش‌فرض آن به سکو بستگی دارد ([DefaultSpacing] را ببینید)، بنابراین\nهمیشه ذخیره می‌شود، چون پیش‌فرض ثابتی برای مقایسه وجود ندارد.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the path of the favorite item",
+			"Text": "مسیر مورد دلخواه",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the primary color used to generate the color scheme",
+			"Text": "رنگ اصلی که طرح رنگ از آن تولید می‌شود",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the size of the mouse cursor, as a percentage of its default size\n(32 dp), which can be larger for accessibility",
+			"Text": "اندازهٔ نشانگر ماوس، به‌صورت درصدی از اندازهٔ پیش‌فرض آن\n(32 dp)، که می‌تواند برای دسترس‌پذیری بزرگ‌تر باشد",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "time interval for cursor blinking on and off -- set to 0 to disable blinking",
+			"Text": "فاصلهٔ زمانی چشمک‌زدن مکان‌نما؛ برای غیرفعال کردن آن 0 بگذارید",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "time that contents (only) were last modified",
+			"Text": "زمان آخرین تغییر (فقط) محتوا",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "to edit key sequence click button and type new key combination; to edit function mapped to key sequence choose from menu",
+			"Text": "برای ویرایش ترکیب کلید، دکمه را کلیک کنید و ترکیب جدید را بزنید؛ برای ویرایش عملکرد متناظر آن، از منو انتخاب کنید",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "top/top-left value",
+			"Text": "مقدار بالا/بالا-چپ",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "type of file / directory; shorter, more user-friendly\nversion of mime type, based on category",
+			"Text": "نوع پرونده یا پوشه؛ شکل کوتاه‌تر و ساده‌تر\nنوع mime، براساس دسته",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "undo last diff apply action (A &lt;- B)",
+			"Text": "واگرد آخرین اعمال تفاوت (A &lt;- B)",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "undo last diff apply action (A -&gt; B)",
+			"Text": "واگرد آخرین اعمال تفاوت (A -&gt; B)",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "unlearn",
+			"Text": "فراموش کردن",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "unlearn the last learned word",
+			"Text": "آخرین واژهٔ یادگرفته‌شده را فراموش می‌کند",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "use emacs-style undo, where after a non-undo command, all the current undo actions are added to the undo stack, such that a subsequent undo is actually a redo",
+			"Text": "استفاده از واگرد به سبک emacs، که در آن پس از هر دستوری غیر از واگرد، همهٔ کنش‌های واگرد فعلی به پشتهٔ واگرد افزوده می‌شوند، به‌طوری که واگرد بعدی در واقع بازانجام است",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "use spaces for indentation, otherwise tabs",
+			"Text": "برای تورفتگی از فاصله استفاده می‌کند، وگرنه از Tab",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "use the completion system to suggest options while typing",
+			"Text": "هنگام نوشتن با سامانهٔ تکمیل گزینه‌ها را پیشنهاد می‌دهد",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "user info, which is partially filled-out automatically if empty\nwhen settings are first created",
+			"Text": "اطلاعات کاربر، که اگر هنگام ایجاد اولیهٔ تنظیمات\nخالی باشد، بخشی از آن خودکار پر می‌شود",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "version control system status, when enabled",
+			"Text": "وضعیت سامانهٔ کنترل نسخه، در صورت فعال بودن",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "web-update-available",
+			"Text": "web-update-available",
+			"Status": "draft",
+			"Files": [
+				"core/init_js.go"
+			]
+		},
+		{
+			"Source": "whether to show line numbers",
+			"Text": "نمایش یا عدم نمایش شمارهٔ خطوط",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "wrap lines at word boundaries; otherwise long lines scroll off the end",
+			"Text": "خطوط را در مرز واژه‌ها می‌شکند؛ وگرنه خطوط بلند از انتهای نما بیرون می‌روند",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "xyz.Scene",
+			"Text": "xyz.Scene",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "zoom in",
+			"Text": "بزرگ‌نمایی",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "zoom out",
+			"Text": "کوچک‌نمایی",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		}
+	]
+}

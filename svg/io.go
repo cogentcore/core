@@ -230,8 +230,14 @@ func (sv *SVG) UnmarshalXML(decoder *xml.Decoder, se xml.StartElement) error {
 						sv.PhysicalHeight.ToDots(&curSvg.Paint.UnitContext)
 					case "preserveAspectRatio":
 						curSvg.ViewBox.PreserveAspectRatio.SetString(attr.Value)
+					case "style": // over the attributes, below
 					default:
 						curPar.AsTree().SetProperty(attr.Name.Local, attr.Value)
+					}
+				}
+				for _, attr := range se.Attr {
+					if attr.Name.Local == "style" {
+						SetStandardXMLAttr(curPar, "style", attr.Value)
 					}
 				}
 				// without a view box, a user unit is a px of its width and height

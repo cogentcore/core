@@ -45,6 +45,9 @@ func HTMLPreToRich(str []byte, sty *rich.Style, cssProps map[string]any) (rich.T
 
 	tagstack := make(stack.Stack[string], 0)
 
+	// whether each of the tags started a special, which must be ended
+	specials := make(stack.Stack[bool], 0)
+
 	tmpbuf := make([]byte, 0, 1020)
 
 	bidx := 0
@@ -80,8 +83,11 @@ func HTMLPreToRich(str []byte, sty *rich.Style, cssProps map[string]any) (rich.T
 				case "br":
 					curSp.AddRunes([]rune{'\n'})
 					nextIsParaStart = false
-				case "a", "q", "math", "sub", "sup": // important: any special must be ended!
-					curSp.EndSpecial()
+				}
+				if len(specials) > 0 && specials.Pop() { // important: any special must be ended!
+					nsp := rich.Text{} // (curSp is already on the stack, without what is added to it)
+					nsp.EndSpecial()
+					spstack.Push(nsp)
 				}
 				if len(fstack) > 1 { // (the first is the base style, not of a tag)
 					fstack.Pop()
@@ -115,6 +121,12 @@ func HTMLPreToRich(str []byte, sty *rich.Style, cssProps map[string]any) (rich.T
 					fs.Decoration.SetFlag(true, rich.ParagraphStart)
 				}
 				nextIsParaStart = false
+				if stag == "br" || stag == "br/" { // br is standalone, with no end
+					spstack.Push(rich.NewText(fs, []rune{'\n'}))
+					curSp = rich.NewText(fstack.Peek(), nil)
+					spstack.Push(curSp)
+					continue
+				}
 				insertText := []rune{}
 				special := rich.Nothing
 				linkURL := ""
@@ -152,10 +164,6 @@ func HTMLPreToRich(str []byte, sty *rich.Style, cssProps map[string]any) (rich.T
 					case "pre": // nop
 					case "p":
 						fs.Decoration.SetFlag(true, rich.ParagraphStart)
-					case "br":
-						curSp = rich.NewText(fs, []rune{'\n'}) // br is standalone: do it!
-						spstack.Push(curSp)
-						nextIsParaStart = false
 					default:
 						err := fmt.Errorf("%q tag not recognized", stag)
 						errs = append(errs, err)
@@ -194,7 +202,8 @@ func HTMLPreToRich(str []byte, sty *rich.Style, cssProps map[string]any) (rich.T
 				fstack.Push(fs)
 				curTag = stag
 				tagstack.Push(curTag)
-				if curSp.Len() == 0 && len(spstack) > 0 { // we started something but added nothing to it.
+				specials.Push(special != rich.Nothing)
+				if curSp.Len() == 0 && len(spstack) > 0 && !startsSpecial(curSp) { // we started something but added nothing to it.
 					spstack.Pop()
 				}
 				if special != rich.Nothing {

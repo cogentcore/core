@@ -1,0 +1,8410 @@
+{
+	"Messages": [
+		{
+			"Source": "%s already exists. Do you want to replace it?",
+			"Text": "%s już istnieje. Czy chcesz zastąpić ten element?",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "%s failed",
+			"Text": "Niepowodzenie: %s",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "%s help",
+			"Text": "Pomoc: %s",
+			"Status": "draft",
+			"Files": [
+				"content/help.go"
+			]
+		},
+		{
+			"Source": "%s succeeded",
+			"Text": "Wykonano: %s",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "(Default: %s)",
+			"Text": "(Domyślnie: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "(Double click to mark as not modified)",
+			"Text": "(Kliknij dwukrotnie, aby oznaczyć jako niezmodyfikowane)",
+			"Status": "draft",
+			"Files": [
+				"core/form.go"
+			]
+		},
+		{
+			"Source": "(Double click to reset to default)",
+			"Text": "(Kliknij dwukrotnie, aby przywrócić wartość domyślną)",
+			"Status": "draft",
+			"Files": [
+				"core/form.go"
+			]
+		},
+		{
+			"Source": "(click to sort by; shift / ctrl to add to sort)",
+			"Text": "(kliknij, aby sortować; Shift / Ctrl – dodaj do sortowania)",
+			"Status": "draft",
+			"Files": [
+				"core/table.go"
+			]
+		},
+		{
+			"Source": "(default)",
+			"Text": "(domyślnie)",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "(maximum: %s)",
+			"Text": "(maksimum: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/spinner.go"
+			]
+		},
+		{
+			"Source": "(minimum: %s)",
+			"Text": "(minimum: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/spinner.go"
+			]
+		},
+		{
+			"Source": "(minimum: %s, maximum: %s)",
+			"Text": "(minimum: %s, maksimum: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/spinner.go"
+			]
+		},
+		{
+			"Source": "(no commands)",
+			"Text": "(brak poleceń)",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "(value: %.4g, minimum: %.4g, maximum: %.4g)",
+			"Text": "(wartość: %.4g, minimum: %.4g, maksimum: %.4g)",
+			"Status": "draft",
+			"Files": [
+				"core/slider.go"
+			]
+		},
+		{
+			"Source": "(value: %.4g, minimum: %g, maximum: %g)",
+			"Text": "(wartość: %.4g, minimum: %g, maksimum: %g)",
+			"Status": "draft",
+			"Files": [
+				"core/meter.go"
+			]
+		},
+		{
+			"Source": "<b>Categories</b>",
+			"Text": "<b>Kategorie</b>",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "<b>Contents</b>",
+			"Text": "<b>Spis treści</b>",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "<b>Pages</b>",
+			"Text": "<b>Strony</b>",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "A &lt;- B",
+			"Text": "A &lt;- B",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "A -&gt; B",
+			"Text": "A -&gt; B",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "A Rev: ",
+			"Text": "Rewizja A: ",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "A new version is available",
+			"Text": "Dostępna jest nowa wersja",
+			"Status": "draft",
+			"Files": [
+				"core/init_js.go"
+			]
+		},
+		{
+			"Source": "A revision: typically this is the older, base revision to compare",
+			"Text": "Rewizja A: zwykle starsza, bazowa rewizja do porównania",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Abort",
+			"Text": "Przerwij",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "About",
+			"Text": "Informacje",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Abstract:",
+			"Text": "Streszczenie:",
+			"Status": "draft",
+			"Files": [
+				"paginate/runners.go"
+			]
+		},
+		{
+			"Source": "Accept",
+			"Text": "Akceptuj",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Add",
+			"Text": "Dodaj",
+			"Status": "draft",
+			"Files": [
+				"core/chooser.go",
+				"core/inlinelist.go",
+				"core/keyedlist.go",
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Add %s to the dictionary of the user",
+			"Text": "Dodaj „%s” do słownika użytkownika",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Add a category of commands at the end",
+			"Text": "Dodaj kategorię poleceń na końcu",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add a chooser at the end",
+			"Text": "Dodaj listę wyboru na końcu",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Add a command at the end, such as git log, to be entered",
+			"Text": "Dodaj na końcu polecenie do wpisania, na przykład git log",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add a new element to the map",
+			"Text": "Dodaj nowy element do mapy",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Add a new item to the chooser",
+			"Text": "Dodaj nowy element do listy wyboru",
+			"Status": "draft",
+			"Files": [
+				"core/chooser.go"
+			]
+		},
+		{
+			"Source": "Add a new tab",
+			"Text": "Dodaj nową kartę",
+			"Status": "draft",
+			"Files": [
+				"core/tabs.go"
+			]
+		},
+		{
+			"Source": "Add a script at the end, written in its editor, for things that are more than a command line",
+			"Text": "Dodaj na końcu skrypt, pisany w osobnym edytorze, do zadań wykraczających poza jeden wiersz poleceń",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add an argument at the end",
+			"Text": "Dodaj argument na końcu",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Add argument",
+			"Text": "Dodaj argument",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Add category",
+			"Text": "Dodaj kategorię",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add child",
+			"Text": "Dodaj element podrzędny",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Add child adds a new child node to this one in the tree,\nprompting the user for the type of node to add\nIf SyncNode is set, operates on Sync Tree",
+			"Text": "Dodaje do tego węzła drzewa nowy węzeł podrzędny,\npytając o typ węzła do dodania.\nJeśli ustawiono SyncNode, działa na drzewie synchronizowanym.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Add chooser",
+			"Text": "Dodaj listę wyboru",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Add command",
+			"Text": "Dodaj polecenie",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add row",
+			"Text": "Dodaj wiersz",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Add script",
+			"Text": "Dodaj skrypt",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add the chooser of an argument of a command at the end",
+			"Text": "Dodaj na końcu listę wyboru dla argumentu polecenia",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Add the selected files to the version control system",
+			"Text": "Dodaj wybrane pliki do systemu kontroli wersji",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Add to Children",
+			"Text": "Dodaj do podrzędnych",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Add to VCS",
+			"Text": "Dodaj do VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "Added",
+			"Text": "Dodany",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Added means file has just been added to VCS but is not yet committed",
+			"Text": "Plik został właśnie dodany do VCS, ale nie jest jeszcze zatwierdzony",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Adding new file to VCS: %s",
+			"Text": "Dodawanie nowego pliku do VCS: %s",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Additional menu items",
+			"Text": "Dodatkowe pozycje menu",
+			"Status": "draft",
+			"Files": [
+				"core/toolbar.go"
+			]
+		},
+		{
+			"Source": "App",
+			"Text": "Aplikacja",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "App version: %s",
+			"Text": "Wersja aplikacji: %s",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Appearance",
+			"Text": "Wygląd",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Appearance settings data",
+			"Text": "Dane ustawień wyglądu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Archive",
+			"Text": "Archiwum",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Archive is a collection of files, e.g., zip tar",
+			"Text": "Archiwum to zbiór plików, np. zip lub tar",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Are you sure you want to %s?",
+			"Text": "Czy na pewno chcesz wykonać „%s”?",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "Args",
+			"Text": "Argumenty",
+			"Status": "draft",
+			"Files": [
+				"types/directives.go",
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Argument",
+			"Text": "Argument",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Arguments",
+			"Text": "Argumenty",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Assign To",
+			"Text": "Przypisz",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Assign to",
+			"Text": "Przypisz",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Audio",
+			"Text": "Dźwięk",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Audio is an audio file",
+			"Text": "Plik dźwiękowy",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Author",
+			"Text": "Autor",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Auto",
+			"Text": "Automatycznie",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Auto indent",
+			"Text": "Automatyczne wcięcia",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Auto indicates to use the theme specified by the operating system",
+			"Text": "Używa motywu określonego przez system operacyjny",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Auto represents the auto keyword of CSS: no length, whose meaning depends on where it is used, such as an inset or margin that is not set (see styles.Style.Inset). It is 0 dots. See [Units.IsKeyword].",
+			"Text": "Odpowiada słowu kluczowemu auto w CSS: brak długości, a znaczenie zależy od miejsca użycia, na przykład nieustawiony inset lub margines (zob. styles.Style.Inset). Wynosi 0 punktów (dot). Zob. [Units.IsKeyword].",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "B Rev: ",
+			"Text": "Rewizja B: ",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "B revision: typically this is the newer revision to compare.  Leave blank for the current working directory.",
+			"Text": "Rewizja B: zwykle nowsza rewizja do porównania. Pozostaw puste, aby użyć bieżącego katalogu roboczego.",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Back",
+			"Text": "Wstecz",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"core/bars.go"
+			]
+		},
+		{
+			"Source": "Background",
+			"Text": "Tło",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Background color.\nIn general it is not good to use this because it obscures highlighting.",
+			"Text": "Kolor tła.\nZwykle lepiej go nie używać, ponieważ zasłania podświetlenie.",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Backspace",
+			"Text": "Usuń wstecz",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace line",
+			"Text": "Usuń wiersz wstecz",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace word",
+			"Text": "Usuń słowo wstecz",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace word part",
+			"Text": "Usuń część słowa wstecz",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backup",
+			"Text": "Kopia zapasowa",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Backup is a backup file (# ~ etc)",
+			"Text": "Plik kopii zapasowej (# ~ itp.)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Big file size",
+			"Text": "Rozmiar dużego pliku",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Bin",
+			"Text": "Binarny",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Bin is some other type of binary (object files, libraries, etc)",
+			"Text": "Inny rodzaj pliku binarnego (pliki obiektowe, biblioteki itp.)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Blame VCS",
+			"Text": "Autorstwo wierszy (VCS)",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Bold",
+			"Text": "Pogrubienie",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Bold font",
+			"Text": "Pogrubiona czcionka",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Bottom",
+			"Text": "Dół",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "By",
+			"Text": "Według",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Cancel",
+			"Text": "Anuluj",
+			"Status": "draft",
+			"Files": [
+				"core/dialog.go",
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Cancel select",
+			"Text": "Anuluj zaznaczanie",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Cannot %s the root of the tree",
+			"Text": "Nie można wykonać „%s” na korzeniu drzewa",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Cat",
+			"Text": "Kategoria",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Ch",
+			"Text": "Ch",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ch represents width of the &#39;0&#39; glyph in the element&#39;s font. It falls back to a default of 0.5em.",
+			"Text": "Szerokość glifu &#39;0&#39; w czcionce elementu. Gdy nie jest znana, przyjmuje się 0.5em.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Change default app",
+			"Text": "Zmień domyślną aplikację",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Change the default app for this type of file",
+			"Text": "Zmień domyślną aplikację dla plików tego typu",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Checked out revision %s",
+			"Text": "Pobrano rewizję %s",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Checkout Revision",
+			"Text": "Pobierz rewizję",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Checks out this revision",
+			"Text": "Przełącza kopię roboczą na tę rewizję",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Choose from all of the apps",
+			"Text": "Wybierz spośród wszystkich aplikacji",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Chooser",
+			"Text": "Lista wyboru",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Chooser arg",
+			"Text": "Argument listy wyboru",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Choosers",
+			"Text": "Listy wyboru",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Clear",
+			"Text": "Wyczyść",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"core/keybutton.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Clear scrollback",
+			"Text": "Wyczyść historię przewijania",
+			"Status": "draft",
+			"Files": [
+				"terminal/view.go"
+			]
+		},
+		{
+			"Source": "Clear the flags and arguments",
+			"Text": "Wyczyść flagi i argumenty",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Close all",
+			"Text": "Zwiń wszystko",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Close all closes the node and all of its sub-nodes",
+			"Text": "Zwija węzeł i wszystkie jego węzły podrzędne",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Close alt1",
+			"Text": "Zamknij (wariant 1)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Close alt2",
+			"Text": "Zamknij (wariant 2)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Close find, and show the contents again",
+			"Text": "Zamknij wyszukiwanie i pokaż ponownie spis treści",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Close search dialog",
+			"Text": "Zamknij okno wyszukiwania",
+			"Status": "draft",
+			"Files": [
+				"core/search.go"
+			]
+		},
+		{
+			"Source": "Close window",
+			"Text": "Zamknij okno",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Close without saving",
+			"Text": "Zamknij bez zapisywania",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Close without saving?",
+			"Text": "Zamknąć bez zapisywania?",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Cm",
+			"Text": "Cm",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Cm represents logical centimeters. 1cm is 1/2.54 in.",
+			"Text": "Centymetry logiczne. 1cm to 1/2.54 in.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Code",
+			"Text": "Kod",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go",
+				"content/handlers.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Code is a programming language file",
+			"Text": "Plik w języku programowania",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Collapse bottom",
+			"Text": "Zwiń dół",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Collapse left",
+			"Text": "Zwiń lewą stronę",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Collapse right",
+			"Text": "Zwiń prawą stronę",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Collapse top",
+			"Text": "Zwiń górę",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Color",
+			"Text": "Kolor",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Color is the text color",
+			"Text": "Kolor tekstu",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Command",
+			"Text": "Polecenie",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Commands",
+			"Text": "Polecenia",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Commit",
+			"Text": "Commit",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Commit Info: %s",
+			"Text": "Informacje o commicie: %s",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Commit the changes to the version control system of the last selected file",
+			"Text": "Zatwierdź zmiany w systemie kontroli wersji ostatniego wybranego pliku",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Commit to VCS",
+			"Text": "Zatwierdź w VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Complete",
+			"Text": "Uzupełnij",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Complete wait duration",
+			"Text": "Opóźnienie uzupełniania",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Completion",
+			"Text": "Uzupełnianie",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Conflicted",
+			"Text": "Konflikt",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Conflicted means file is in conflict -- has not been merged",
+			"Text": "Plik jest w konflikcie – nie został scalony",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Content",
+			"Text": "Zawartość",
+			"Status": "draft",
+			"Files": [
+				"content/content.go",
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Content represents the size of the content of the element, whose meaning depends on where it is used: as a Min width, the width of its content without wrapping (as max-content in CSS), and as a Max width, the width that its content needs (its min-content width in CSS), when that is more than its Min (see styles.Style.Min and Max). It is 0 dots. See [Units.IsKeyword].",
+			"Text": "Rozmiar zawartości elementu, którego znaczenie zależy od miejsca użycia: jako szerokość Min – szerokość zawartości bez zawijania (jak max-content w CSS), a jako szerokość Max – szerokość, której wymaga zawartość (min-content w CSS), jeśli jest większa niż Min (zob. styles.Style.Min i Max). Wynosi 0 punktów (dot). Zob. [Units.IsKeyword].",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Context menu",
+			"Text": "Menu kontekstowe",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Copies the revision number / hash for this",
+			"Text": "Kopiuje numer (hash) tej rewizji",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Copy",
+			"Text": "Kopiuj",
+			"Status": "draft",
+			"Files": [
+				"core/app.go",
+				"core/list.go",
+				"core/text.go",
+				"core/textfield.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"terminal/view.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Copy Revision ID",
+			"Text": "Kopiuj identyfikator rewizji",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Copy copies any selected text to the clipboard, and then\nclears the selection, which shows that it was copied",
+			"Text": "Kopiuje zaznaczony tekst do schowka, a następnie\nusuwa zaznaczenie, co pokazuje, że tekst został skopiowany",
+			"Status": "draft",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "Copy copies the selected items to the clipboard.\nThis must be called on the first item in the selected list.",
+			"Text": "Kopiuje wybrane elementy do schowka.\nNależy wywołać na pierwszym elemencie listy wybranych.",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Copy link",
+			"Text": "Kopiuj link",
+			"Status": "draft",
+			"Files": [
+				"core/text.go",
+				"htmlengine/element.go"
+			]
+		},
+		{
+			"Source": "Copy new file",
+			"Text": "Kopiuj nowy plik",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Copy to clipboard",
+			"Text": "Kopiuj do schowka",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Core version: %s",
+			"Text": "Wersja Core: %s",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Could not save resource at: %s",
+			"Text": "Nie można zapisać zasobu: %s",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Could not save the sort order",
+			"Text": "Nie można zapisać kolejności sortowania",
+			"Status": "draft",
+			"Files": [
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "Crash details",
+			"Text": "Szczegóły awarii",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Current color",
+			"Text": "Bieżący kolor",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Cursive",
+			"Text": "Kursywna",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Cursive glyphs generally have either joining strokes or other cursive characteristics beyond those of italic typefaces. The glyphs are partially or completely connected, and the result looks more like handwritten pen or brush writing than printed letter work. Example cursive fonts include Brush Script MT, Brush Script Std, Lucida Calligraphy, Lucida Handwriting, and Apple Chancery.",
+			"Text": "Glify kursywne mają zwykle kreski łączące lub inne cechy pisma odręcznego, wykraczające poza zwykłą kursywę. Są częściowo lub całkowicie połączone, a efekt przypomina raczej pismo piórem lub pędzlem niż druk. Przykłady czcionek kursywnych: Brush Script MT, Brush Script Std, Lucida Calligraphy, Lucida Handwriting i Apple Chancery.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Cursor blink time",
+			"Text": "Czas migania kursora",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Cursor size",
+			"Text": "Rozmiar kursora",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Custom",
+			"Text": "Niestandardowa",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Custom is a custom font name that is specified in the [text.Style] CustomFont name.",
+			"Text": "Niestandardowa nazwa czcionki, podana w polu CustomFont stylu [text.Style].",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Cut",
+			"Text": "Wytnij",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/textfield.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Cut copies the selected files to the clipboard and then deletes them",
+			"Text": "Kopiuje wybrane pliki do schowka, a następnie je usuwa",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Cut cuts any selected text and adds it to the clipboard",
+			"Text": "Wycina zaznaczony tekst i umieszcza go w schowku",
+			"Status": "draft",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "DND trace",
+			"Text": "Śledzenie przeciągania i upuszczania",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dark",
+			"Text": "Ciemny",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dark indicates to use a dark theme",
+			"Text": "Używa ciemnego motywu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Data",
+			"Text": "Dane",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Data is some kind of data format (csv, json, database, etc)",
+			"Text": "Format danych (csv, json, baza danych itp.)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Date",
+			"Text": "Data",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Date format",
+			"Text": "Format daty",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Date format is the format of dates of the system, as set in its\nsettings for language and region, which is used by date inputs",
+			"Text": "Format dat systemu, określony w jego ustawieniach\njęzyka i regionu, używany w polach daty",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Debug",
+			"Text": "Debugowanie",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Debug settings data",
+			"Text": "Dane ustawień debugowania",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Default",
+			"Text": "Wartość domyślna",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Default app",
+			"Text": "Domyślna aplikacja",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Delete",
+			"Text": "Usuń",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/inlinelist.go",
+				"core/keyedlist.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Delete Files",
+			"Text": "Usuń pliki",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Delete Files?",
+			"Text": "Usunąć pliki?",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Delete deletes any selected files",
+			"Text": "Usuwa wybrane pliki",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Delete deletes selected items.\nMust be called from first node in selection.",
+			"Text": "Usuwa wybrane elementy.\nNależy wywołać z pierwszego wybranego węzła.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Delete from VCS",
+			"Text": "Usuń z VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Delete layout",
+			"Text": "Usuń układ",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Delete macro",
+			"Text": "Usuń makro",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Delete moves the file to the trash / recycling bin.\nOn mobile and web, and when testing, it deletes it directly.",
+			"Text": "Przenosi plik do kosza.\nNa urządzeniach mobilnych, w przeglądarce i podczas testów usuwa go bezpośrednio.",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Delete row",
+			"Text": "Usuń wiersz",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Delete saved window geometries",
+			"Text": "Usuń zapisane geometrie okien",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Delete saved window geometries deletes the file that saves the position and size of\neach window, by screen, and clear current in-memory cache. You shouldn't generally\nneed to do this, but sometimes it is useful for testing or windows that are\nshowing up in bad places that you can't recover from.",
+			"Text": "Usuwa plik z zapisanym położeniem i rozmiarem\nkażdego okna na poszczególnych ekranach i czyści bieżącą pamięć podręczną. Zwykle\nnie jest to potrzebne, ale bywa przydatne przy testowaniu lub gdy okna\npojawiają się w miejscach, z których nie można ich odzyskać.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Delete script",
+			"Text": "Usuń skrypt",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Delete the selected files from the version control system",
+			"Text": "Usuń wybrane pliki z systemu kontroli wersji",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Delete word",
+			"Text": "Usuń słowo",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Delete word part",
+			"Text": "Usuń część słowa",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Deleted",
+			"Text": "Usunięty",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Deleted means file has been deleted from VCS",
+			"Text": "Plik został usunięty z VCS",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Depth color",
+			"Text": "Kolor zagnieżdżenia",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Details",
+			"Text": "Szczegóły",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Developer tools for inspecting the content of the app",
+			"Text": "Narzędzia programistyczne do badania zawartości aplikacji",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Diff",
+			"Text": "Porównaj",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Diff (compare)",
+			"Text": "Porównaj (różnice)",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Diff VCS",
+			"Text": "Porównaj (VCS)",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Diff browser",
+			"Text": "Przeglądarka różnic",
+			"Status": "draft",
+			"Files": [
+				"diffbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Diff editor",
+			"Text": "Edytor różnic",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Diff to existing",
+			"Text": "Porównaj z istniejącym",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Diff to target",
+			"Text": "Porównaj z docelowym",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Directive",
+			"Text": "Dyrektywa",
+			"Status": "draft",
+			"Files": [
+				"types/directives.go"
+			]
+		},
+		{
+			"Source": "Directives",
+			"Text": "Dyrektywy",
+			"Status": "draft",
+			"Files": [
+				"types/func.go",
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Disable window geometry saver",
+			"Text": "Wyłącz zapisywanie geometrii okien",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Disable window geometry saver disables the saving and loading of window geometry\ndata to allow for easier testing of window manipulation code",
+			"Text": "Wyłącza zapisywanie i wczytywanie geometrii okien,\nco ułatwia testowanie kodu, który nimi manipuluje",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Do you want to save your changes (no filename for this buffer yet)?  If so, Cancel and then do Save As",
+			"Text": "Czy chcesz zapisać zmiany? (Ten bufor nie ma jeszcze nazwy pliku.) Jeśli tak, wybierz Anuluj, a następnie Zapisz jako",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Do you want to save your changes to file: %v?",
+			"Text": "Czy chcesz zapisać zmiany w pliku: %v?",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Doc",
+			"Text": "Opis",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go",
+				"fileinfo/filecat.go",
+				"keymap/keymap.go",
+				"types/field.go",
+				"types/func.go",
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Doc end",
+			"Text": "Koniec dokumentu",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Doc home",
+			"Text": "Początek dokumentu",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Doc is an editable word processing file including latex, markdown, html, css, etc",
+			"Text": "Edytowalny dokument tekstowy, w tym latex, markdown, html, css itp.",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Docs font size",
+			"Text": "Rozmiar czcionki dokumentacji",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Done selecting",
+			"Text": "Zakończ wybieranie",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Dot",
+			"Text": "Dot",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dot represents real display pixels. They are generally only used internally.",
+			"Text": "Rzeczywiste piksele ekranu. Zwykle używane tylko wewnętrznie.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dotted underline",
+			"Text": "Podkreślenie kropkowane",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Double click interval",
+			"Text": "Czas dwukrotnego kliknięcia",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Down",
+			"Text": "Malejąco",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Download",
+			"Text": "Pobierz",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Download this file to your device",
+			"Text": "Pobierz ten plik na swoje urządzenie",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Dp",
+			"Text": "Dp",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dp represents density-independent pixels. 1dp is 1/160 in. Inches are not necessarily the same as actual physical inches, as they depend on the DPI, so dp values may correspond to different physical sizes on different displays, but they will look correct.",
+			"Text": "Piksele niezależne od gęstości. 1dp to 1/160 in. Cale nie muszą odpowiadać rzeczywistym calom fizycznym, ponieważ zależą od DPI, więc wartości dp mogą mieć różne rozmiary fizyczne na różnych ekranach, ale będą wyglądać prawidłowo.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Drag start distance",
+			"Text": "Odległość rozpoczęcia przeciągania",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Drag start time",
+			"Text": "Czas rozpoczęcia przeciągania",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Drag to resize, double-click to collapse or expand, and right-click for more",
+			"Text": "Przeciągnij, aby zmienić rozmiar, kliknij dwukrotnie, aby zwinąć lub rozwinąć, a prawym przyciskiem, aby zobaczyć więcej opcji",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Drag to set the width of the column, or double click for the automatic width",
+			"Text": "Przeciągnij, aby ustawić szerokość kolumny, lub kliknij dwukrotnie, aby dobrać ją automatycznie",
+			"Status": "draft",
+			"Files": [
+				"core/table.go"
+			]
+		},
+		{
+			"Source": "Duplicate",
+			"Text": "Powiel",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Duplicate duplicates this node, and inserts the duplicate after this node\n(as a new sibling). If SyncNode is set, operates on Sync Tree.",
+			"Text": "Powiela ten węzeł i wstawia kopię za nim\n(jako nowy węzeł równorzędny). Jeśli ustawiono SyncNode, działa na drzewie synchronizowanym.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Duplicate makes a copy of selected files",
+			"Text": "Tworzy kopię wybranych plików",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Dynamics",
+			"Text": "Dynamika",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dynamics settings data",
+			"Text": "Dane ustawień dynamiki",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Edit",
+			"Text": "Edytuj",
+			"Status": "draft",
+			"Files": [
+				"core/table.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Edit %s",
+			"Text": "Edycja: %s",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Edit Scene",
+			"Text": "Edytuj scenę",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Edit choosers",
+			"Text": "Edytuj listy wyboru",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit color",
+			"Text": "Edytuj kolor",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Edit commands",
+			"Text": "Edytuj polecenia",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit macro",
+			"Text": "Edytuj makro",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Edit pulls up a [Form] dialog for the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "Otwiera dla węzła okno dialogowe [Form].\nJeśli ustawiono SyncNode, działa na drzewie synchronizowanym.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Edit script",
+			"Text": "Edytuj skrypt",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Edit the choosers, whose values are the lines of the output of a shell command",
+			"Text": "Edytuj listy wyboru, których wartościami są wiersze wyniku polecenia powłoki",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Edit the commands and their categories",
+			"Text": "Edytuj polecenia i ich kategorie",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit the macros of %s",
+			"Text": "Edytuj makra polecenia %s",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Edit the script of the selected entry (or double-click it, or use its context menu)",
+			"Text": "Edytuj skrypt wybranej pozycji (albo kliknij ją dwukrotnie lub użyj jej menu kontekstowego)",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit time",
+			"Text": "Edytuj godzinę",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "Editor",
+			"Text": "Edytor",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Editor settings",
+			"Text": "Ustawienia edytora",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Eh",
+			"Text": "Eh",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Eh represents percentage of element height, which is equivalent to CSS % in some contexts",
+			"Text": "Procent wysokości elementu, co w niektórych kontekstach odpowiada % w CSS",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Em",
+			"Text": "Em",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Em represents the font size of the element",
+			"Text": "Rozmiar czcionki elementu",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Emacs undo",
+			"Text": "Cofanie jak w Emacsie",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Email",
+			"Text": "E-mail",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Embeds",
+			"Text": "Typy osadzone",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Emoji",
+			"Text": "Emoji",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Emoji fonts are specifically designed to render emoji",
+			"Text": "Czcionki przeznaczone specjalnie do wyświetlania emoji",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Empty",
+			"Text": "Pusta",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "End",
+			"Text": "Koniec",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "End selecting items by tapping (clicking) them",
+			"Text": "Zakończ wybieranie elementów przez dotknięcie (kliknięcie)",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Enter",
+			"Text": "Enter",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Enter file name here (or select from list above)",
+			"Text": "Wpisz tutaj nazwę pliku (lub wybierz z listy powyżej)",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Enter strings for find and replace, then select Query-Replace; with dialog dismissed press <b>y</b> to replace current match, <b>n</b> to skip, <b>Enter</b> or <b>q</b> to quit, <b>!</b> to replace-all remaining",
+			"Text": "Wpisz tekst do znalezienia i tekst zastępujący, a następnie wybierz Zamień z pytaniem; po zamknięciu okna naciśnij <b>y</b>, aby zamienić bieżące dopasowanie, <b>n</b>, aby je pominąć, <b>Enter</b> lub <b>q</b>, aby zakończyć, <b>!</b>, aby zamienić wszystkie pozostałe",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "Enter the file name. Special keys: up/down to move selection; %s or %s to go up to parent folder; %s or %s or %s or %s to select current file (if directory, goes into it, if file, selects and closes); %s or %s for prev / next history item; %s return to this field",
+			"Text": "Wpisz nazwę pliku. Klawisze specjalne: góra/dół – przenoszenie zaznaczenia; %s lub %s – przejście do folderu nadrzędnego; %s, %s, %s lub %s – wybór bieżącego pliku (jeśli to katalog, otwiera go, jeśli plik, wybiera go i zamyka okno); %s lub %s – poprzednia / następna pozycja historii; %s – powrót do tego pola",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Enter the folder name here (or select it in the list above), or leave it empty for the current folder",
+			"Text": "Wpisz tutaj nazwę folderu (lub wybierz go z listy powyżej) albo pozostaw puste, aby użyć bieżącego folderu",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Error adding file to VCS",
+			"Text": "Błąd podczas dodawania pliku do VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error checking out revision",
+			"Text": "Błąd podczas pobierania rewizji",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Error copying file",
+			"Text": "Błąd podczas kopiowania pliku",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Error creating file",
+			"Text": "Błąd podczas tworzenia pliku",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error creating folder",
+			"Text": "Błąd podczas tworzenia folderu",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error deleting file",
+			"Text": "Błąd podczas usuwania pliku",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error deleting file from VCS",
+			"Text": "Błąd podczas usuwania pliku z VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error duplicating file",
+			"Text": "Błąd podczas powielania pliku",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error encoding node",
+			"Text": "Błąd podczas kodowania węzła",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "Error getting commit info",
+			"Text": "Błąd podczas pobierania informacji o commicie",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Error getting the values of %s",
+			"Text": "Błąd podczas pobierania wartości: %s",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Error loading node",
+			"Text": "Błąd podczas wczytywania węzła",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "Error moving file",
+			"Text": "Błąd podczas przenoszenia pliku",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Error reverting file",
+			"Text": "Błąd podczas przywracania pliku",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error running %s code",
+			"Text": "Błąd podczas uruchamiania kodu %s",
+			"Status": "draft",
+			"Files": [
+				"content/code.go"
+			]
+		},
+		{
+			"Source": "Error running Goal code",
+			"Text": "Błąd podczas uruchamiania kodu Goal",
+			"Status": "draft",
+			"Files": [
+				"content/goalcode.go"
+			]
+		},
+		{
+			"Source": "Error saving %s settings",
+			"Text": "Błąd podczas zapisywania ustawień: %s",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Error saving file",
+			"Text": "Błąd podczas zapisywania pliku",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Error saving settings",
+			"Text": "Błąd podczas zapisywania ustawień",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Error saving snapshot",
+			"Text": "Błąd podczas zapisywania zrzutu",
+			"Status": "draft",
+			"Files": [
+				"core/scene.go"
+			]
+		},
+		{
+			"Source": "Error saving the script",
+			"Text": "Błąd podczas zapisywania skryptu",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Error searching for the saved auth token file of %s",
+			"Text": "Błąd podczas wyszukiwania zapisanego pliku tokenu uwierzytelniania: %s",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Error setting default value",
+			"Text": "Błąd podczas ustawiania wartości domyślnej",
+			"Status": "draft",
+			"Files": [
+				"core/form.go"
+			]
+		},
+		{
+			"Source": "Error showing VCS blame",
+			"Text": "Błąd podczas pokazywania autorstwa wierszy (VCS)",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error showing VCS diffs",
+			"Text": "Błąd podczas pokazywania różnic (VCS)",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error showing VCS log",
+			"Text": "Błąd podczas pokazywania dziennika VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error signing in with %s",
+			"Text": "Błąd podczas logowania przez %s",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Error updating VCS repository",
+			"Text": "Błąd podczas aktualizacji repozytorium VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error writing the script %s",
+			"Text": "Błąd podczas zapisywania skryptu %s",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Error: cannot insert after the root of the tree",
+			"Text": "Błąd: nie można wstawić elementu za korzeniem drzewa",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Error: path is already on the favorites list",
+			"Text": "Błąd: ścieżka jest już na liście ulubionych",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Even sizes",
+			"Text": "Wyrównaj rozmiary",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Event trace",
+			"Text": "Śledzenie zdarzeń",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Ew",
+			"Text": "Ew",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ew represents percentage of element width, which is equivalent to CSS % in some contexts",
+			"Text": "Procent szerokości elementu, co w niektórych kontekstach odpowiada % w CSS",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ex",
+			"Text": "Ex",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ex represents x-height of the element&#39;s font (size of &#39;x&#39; glyph). It falls back to a default of 0.5em.",
+			"Text": "Wysokość x czcionki elementu (rozmiar glifu &#39;x&#39;). Gdy nie jest znana, przyjmuje się 0.5em.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Example",
+			"Text": "Przykład",
+			"Status": "draft",
+			"Files": [
+				"fonts/fontinfo.go"
+			]
+		},
+		{
+			"Source": "Exe",
+			"Text": "Wykonywalny",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Exe is a binary executable file (scripts go in Code)",
+			"Text": "Binarny plik wykonywalny (skrypty należą do kategorii Kod)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Exit fullscreen",
+			"Text": "Zamknij pełny ekran",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Expand bottom",
+			"Text": "Rozwiń dół",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Expand left",
+			"Text": "Rozwiń lewą stronę",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Expand right",
+			"Text": "Rozwiń prawą stronę",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Expand top",
+			"Text": "Rozwiń górę",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Extension(s):",
+			"Text": "Rozszerzenia:",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Extents",
+			"Text": "Wymiary",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Family",
+			"Text": "Rodzina",
+			"Status": "draft",
+			"Files": [
+				"fonts/fontinfo.go"
+			]
+		},
+		{
+			"Source": "Fangsong",
+			"Text": "Fangsong",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fangsong are a particular style of Chinese characters that are between serif-style Song and cursive-style Kai forms. This style is often used for government documents.",
+			"Text": "Fangsong to styl chińskich znaków pośredni między szeryfowym stylem Song a kursywnym Kai. Często używany w dokumentach urzędowych.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fantasy",
+			"Text": "Ozdobna",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fantasy fonts are primarily decorative fonts that contain playful representations of characters. Example fantasy fonts include Papyrus, Herculanum, Party LET, Curlz MT, and Harrington.",
+			"Text": "Czcionki przede wszystkim dekoracyjne, zawierające zabawne formy znaków. Przykłady: Papyrus, Herculanum, Party LET, Curlz MT i Harrington.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fav paths",
+			"Text": "Ulubione ścieżki",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Favorite",
+			"Text": "Ulubione",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Favorite adds the current path to favorites",
+			"Text": "Dodaje bieżącą ścieżkę do ulubionych",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Favorite path item",
+			"Text": "Pozycja ulubionej ścieżki",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Field",
+			"Text": "Pole",
+			"Status": "draft",
+			"Files": [
+				"types/field.go"
+			]
+		},
+		{
+			"Source": "Fields",
+			"Text": "Pola",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "File",
+			"Text": "Plik",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "File Changed on Disk",
+			"Text": "Plik zmienił się na dysku",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File Exists, Overwrite?",
+			"Text": "Plik istnieje. Zastąpić?",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "File already exists, overwrite?  File: %v",
+			"Text": "Plik już istnieje. Zastąpić go? Plik: %v",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "File changed on disk: %s",
+			"Text": "Plik zmienił się na dysku: %s",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File has changed on disk since being opened or saved by you; what do you want to do?  If you <code>Revert from Disk</code>, you will lose any existing edits in open buffer.  If you <code>Ignore and Proceed</code>, the next save will overwrite the changed file on disk, losing any changes there.  File: %v",
+			"Text": "Plik zmienił się na dysku od czasu jego otwarcia lub zapisania. Co chcesz zrobić? Jeśli wybierzesz <code>Przywróć z dysku</code>, utracisz niezapisane zmiany w otwartym buforze. Jeśli wybierzesz <code>Zignoruj i kontynuuj</code>, następny zapis zastąpi zmieniony plik na dysku i tamte zmiany zostaną utracone. Plik: %v",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File has changed on disk since you opened or saved it; what do you want to do?  File: %v",
+			"Text": "Plik zmienił się na dysku od czasu jego otwarcia lub zapisania. Co chcesz zrobić? Plik: %v",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File info",
+			"Text": "Informacje o pliku",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go",
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "File is the path of a file or directory, which can be chosen",
+			"Text": "Ścieżka pliku lub katalogu, który można wybrać",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "File names were copied to clipboard and can be pasted to copy elsewhere, but files are not deleted because contents of files are not placed on the clipboard and thus cannot be pasted as such.  Use Delete to delete files.",
+			"Text": "Nazwy plików skopiowano do schowka i można je wkleić, aby skopiować pliki w inne miejsce, ale pliki nie zostały usunięte, ponieważ ich zawartość nie trafia do schowka i nie można jej wkleić. Aby usunąć pliki, użyj polecenia Usuń.",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "File: ",
+			"Text": "Plik: ",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "File: %s",
+			"Text": "Plik: %s",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Filename",
+			"Text": "Nazwa pliku",
+			"Status": "draft",
+			"Files": [
+				"core/image.go",
+				"core/inspector.go",
+				"core/svg.go",
+				"core/values.go",
+				"filetree/menu.go",
+				"filetree/node.go",
+				"pdfcore/pages.go",
+				"pdfcore/viewer.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Files can only be moved or copied within the same filesystem",
+			"Text": "Pliki można przenosić i kopiować tylko w obrębie tego samego systemu plików",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Find",
+			"Text": "Znajdź",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Find in all pages",
+			"Text": "Znajdź na wszystkich stronach",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Find text in all of the pages",
+			"Text": "Znajdź tekst na wszystkich stronach",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Floats",
+			"Text": "Liczby zmiennoprzecinkowe",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Fname",
+			"Text": "Nazwa pliku",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Focus next",
+			"Text": "Następny element",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Focus prev",
+			"Text": "Poprzedni element",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Focus trace",
+			"Text": "Śledzenie fokusu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Folder",
+			"Text": "Folder",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Folder is a folder / directory",
+			"Text": "Folder (katalog)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Folder: ",
+			"Text": "Folder: ",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Foldername",
+			"Text": "Nazwa folderu",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "Font",
+			"Text": "Czcionka",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Font family",
+			"Text": "Rodzina czcionek",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Font is a font file",
+			"Text": "Plik czcionki",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Font size",
+			"Text": "Rozmiar czcionki",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Font size factor applied only to documentation and other\ndense text contexts, not normal interactive elements.\nIt is a percentage of the base Font size setting (higher numbers\nlead to larger text).",
+			"Text": "Współczynnik rozmiaru czcionki stosowany tylko w dokumentacji i innych\ngęstych tekstach, a nie w zwykłych elementach interaktywnych.\nJest to procent podstawowego rozmiaru czcionki (większe liczby\noznaczają większy tekst).",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "For developers: show the text that can be translated with accents, and longer, in brackets",
+			"Text": "Dla programistów: pokazuje tekst możliwy do przetłumaczenia z akcentami, wydłużony i w nawiasach",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "Forward",
+			"Text": "Dalej",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Fullscreen",
+			"Text": "Pełny ekran",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "GID",
+			"Text": "GID",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Generated",
+			"Text": "Wygenerowany",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Generated indicates that the file is generated and should not be edited.\nFor Go files, this regex: `^// Code generated .* DO NOT EDIT\\.$` is used.",
+			"Text": "Oznacza, że plik został wygenerowany i nie należy go edytować.\nDla plików Go używane jest wyrażenie regularne: `^// Code generated .* DO NOT EDIT\\.$`.",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Generating PDF...",
+			"Text": "Generowanie pliku PDF...",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "Gid",
+			"Text": "Gid",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go",
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "Glyph Info",
+			"Text": "Informacje o glifie",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Glyph info",
+			"Text": "Informacje o glifie",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Go complete trace",
+			"Text": "Śledzenie uzupełniania Go",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Go type trace",
+			"Text": "Śledzenie typów Go",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "H advance",
+			"Text": "Szerokość kroku (poziomo)",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "H extents",
+			"Text": "Wymiary w poziomie",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Help",
+			"Text": "Pomoc",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Hex color",
+			"Text": "Kolor szesnastkowy",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Highlighting",
+			"Text": "Podświetlanie",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Highlighting styles",
+			"Text": "Style podświetlania",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Hist next",
+			"Text": "Następny w historii",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Hist prev",
+			"Text": "Poprzedni w historii",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home",
+			"Text": "Początek wiersza",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home",
+			"Context": "content",
+			"Text": "Strona główna",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home dir",
+			"Text": "Katalog domowy",
+			"Status": "draft",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "How apps respond to you: the times, distances, and speeds of clicks, scrolling, swipes, drags, and tooltips. Only the settings that differ from their default values are saved.",
+			"Text": "Sposób, w jaki aplikacje reagują na Twoje działania: czasy, odległości i szybkości kliknięć, przewijania, przesunięć palcem, przeciągania i etykietek. Zapisywane są tylko ustawienia różniące się od wartości domyślnych.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "How fast the scroll wheel moves, which is typically pixels per wheel step\nbut units can be arbitrary. It is generally impossible to standardize speed\nand variable across devices, and we don't have access to the system settings,\nso unfortunately you have to set it here.",
+			"Text": "Szybkość kółka przewijania, zwykle w pikselach na krok kółka,\nale jednostki mogą być dowolne. Zasadniczo nie da się ujednolicić tej szybkości\nmiędzy urządzeniami, a ustawienia systemowe nie są dla nas dostępne,\nwięc niestety trzeba ją ustawić tutaj.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "ID",
+			"Text": "ID",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "ID name",
+			"Text": "Nazwa ID",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Ic",
+			"Text": "Ikona",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Icon",
+			"Text": "Ikona",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Icon choice",
+			"Text": "Wybór ikony",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "If selected, clicking in log will set this A Revision to use for Diff",
+			"Text": "Jeśli zaznaczono, kliknięcie w dzienniku ustawi tę rewizję A do porównania",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "If selected, clicking in log will set this B Revision to use for Diff",
+			"Text": "Jeśli zaznaczono, kliknięcie w dzienniku ustawi tę rewizję B do porównania",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Ignore",
+			"Text": "Ignoruj",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Ignore %s while the app runs",
+			"Text": "Ignoruj „%s” do zamknięcia aplikacji",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Ignore and proceed",
+			"Text": "Zignoruj i kontynuuj",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Image",
+			"Text": "Obraz",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Image is an image (jpeg, png, svg, etc) *including* PDF",
+			"Text": "Obraz (jpeg, png, svg itp.), *w tym* PDF",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "In",
+			"Text": "In",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "In represents logical inches. 1in is 2.54cm or 96px. This is similar to CSS inches in that it is not necessarily the same as an actual physical inch; it is dependent on the DPI of the display.",
+			"Text": "Cale logiczne. 1in to 2.54cm lub 96px. Podobnie jak cale w CSS nie muszą one odpowiadać rzeczywistemu calowi fizycznemu, lecz zależą od DPI ekranu.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Indent",
+			"Text": "Zwiększ wcięcie",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Index",
+			"Text": "Indeks",
+			"Status": "draft",
+			"Files": [
+				"core/table.go"
+			]
+		},
+		{
+			"Source": "Info",
+			"Text": "Informacje",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Info: %s",
+			"Text": "Informacje: %s",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Inline lengths",
+			"Text": "Długość wyświetlania w wierszu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Insert",
+			"Text": "Wstaw",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Insert After",
+			"Text": "Wstaw po",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert Before",
+			"Text": "Wstaw przed",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert after",
+			"Text": "Wstaw po",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Insert after inserts a new node in the tree\nafter this node, at the same (sibling) level,\nprompting for the type of node to insert.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "Wstawia do drzewa nowy węzeł\nza tym węzłem, na tym samym poziomie,\npytając o typ węzła do wstawienia.\nJeśli ustawiono SyncNode, działa na drzewie synchronizowanym.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert before",
+			"Text": "Wstaw przed",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Insert before inserts a new node in the tree\nbefore this node, at the same (sibling) level,\nprompting for the type of node to insert\nIf SyncNode is set, operates on Sync Tree",
+			"Text": "Wstawia do drzewa nowy węzeł\nprzed tym węzłem, na tym samym poziomie,\npytając o typ węzła do wstawienia.\nJeśli ustawiono SyncNode, działa na drzewie synchronizowanym.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert child",
+			"Text": "Wstaw element podrzędny",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Inspect",
+			"Text": "Zbadaj",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Inspect app",
+			"Text": "Zbadaj aplikację",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspect app displays [TheApp]",
+			"Text": "Pokazuje [TheApp]",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspect pulls up a new Inspector window on the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "Otwiera nowe okno inspektora dla węzła.\nJeśli ustawiono SyncNode, działa na drzewie synchronizowanym.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Inspector",
+			"Text": "Inspektor",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspector of %s (%s)",
+			"Text": "Inspektor: %s (%s)",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspector: tree node missing: %v",
+			"Text": "Inspektor: brak węzła drzewa: %v",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Install",
+			"Text": "Zainstaluj",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Install this app to your device as a Progressive Web App (PWA)",
+			"Text": "Zainstaluj tę aplikację na swoim urządzeniu jako progresywną aplikację internetową (PWA)",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Instance",
+			"Text": "Instancja",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Italic",
+			"Text": "Kursywa",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Italic font",
+			"Text": "Pochylona czcionka (kursywa)",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Jump",
+			"Text": "Przejdź",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Jump to line",
+			"Text": "Przejdź do wiersza",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Key already exists",
+			"Text": "Klucz już istnieje",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Key event trace",
+			"Text": "Śledzenie zdarzeń klawiatury",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Key map",
+			"Text": "Mapa klawiszy",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Key maps",
+			"Text": "Mapy klawiszy",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Keyboard shortcuts, text editing, your user information, and favorite paths",
+			"Text": "Skróty klawiszowe, edycja tekstu, informacje o użytkowniku i ulubione ścieżki",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Kill",
+			"Text": "Usuń do końca wiersza",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Kind",
+			"Text": "Rodzaj",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go",
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Kind sorts the files by their kinds (as Folder, or Code: Go)",
+			"Text": "Sortuje pliki według rodzaju (np. Folder lub Kod: Go)",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Known",
+			"Text": "Znany typ",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Language",
+			"Text": "Język",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Last modified",
+			"Text": "Ostatnia modyfikacja",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Layout auto scroll delay",
+			"Text": "Opóźnienie automatycznego przewijania układu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout focus name tab time",
+			"Text": "Czas klawisza Tab w wyszukiwaniu fokusu po nazwie",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout focus name timeout",
+			"Text": "Limit czasu wyszukiwania fokusu po nazwie",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout page steps",
+			"Text": "Kroki strony w układzie",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout trace",
+			"Text": "Śledzenie układu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout trace detail",
+			"Text": "Szczegółowe śledzenie układu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Learn",
+			"Text": "Dodaj do słownika",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Left",
+			"Text": "Lewo",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Lexical Items",
+			"Text": "Elementy leksykalne",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "Light",
+			"Text": "Jasny",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Light indicates to use a light theme",
+			"Text": "Używa jasnego motywu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Line height",
+			"Text": "Wysokość wiersza",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Line number",
+			"Text": "Numer wiersza",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Line number to jump to",
+			"Text": "Numer wiersza, do którego chcesz przejść",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Line numbers",
+			"Text": "Numery wierszy",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Loading the text of the pages…",
+			"Text": "Wczytywanie tekstu stron…",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Log VCS",
+			"Text": "Dziennik (VCS)",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Long hover stop distance",
+			"Text": "Odległość przerwania długiego wskazania",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long hover time",
+			"Text": "Czas długiego wskazania",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long press stop distance",
+			"Text": "Odległość przerwania długiego naciśnięcia",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long press time",
+			"Text": "Czas długiego naciśnięcia",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Lookup",
+			"Text": "Wyszukaj informacje",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Macros",
+			"Text": "Makra",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Make a copy of the selected file",
+			"Text": "Utwórz kopię wybranego pliku",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Make a macro of the command with these values, at the top of the menu of the command, which can prompt for some of them",
+			"Text": "Utwórz z polecenia i tych wartości makro, umieszczone na górze menu polecenia, które może pytać o niektóre z nich",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Make a script of the command, starting with this command line, in the menu of the command, for things that are more than a command line",
+			"Text": "Utwórz z polecenia skrypt, zaczynający się od tego wiersza poleceń, w menu polecenia, do zadań wykraczających poza jeden wiersz poleceń",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Manipulable",
+			"Text": "Z manipulatorem",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Manipulable means that a manipulation box will be created for selected nodes, which can update the Pose parameters dynamically",
+			"Text": "Dla wybranych węzłów tworzony jest prostopadłościan manipulacyjny, który dynamicznie zmienia parametry Pose",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Map",
+			"Text": "Mapa",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Maps item",
+			"Text": "Pozycja mapy klawiszy",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Margins",
+			"Text": "Marginesy",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Margins specify the page margins in the size units",
+			"Text": "Marginesy strony w jednostkach rozmiaru",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Match case",
+			"Text": "Uwzględnij wielkość liter",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Math",
+			"Text": "Matematyczna",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Math fonts are for displaying mathematical expressions, for example superscript and subscript, brackets that cross several lines, nesting expressions, and double-struck glyphs with distinct meanings",
+			"Text": "Czcionki matematyczne służą do wyświetlania wyrażeń matematycznych, na przykład indeksów górnych i dolnych, nawiasów obejmujących kilka wierszy, wyrażeń zagnieżdżonych i znaków z podwójną kreską o odrębnym znaczeniu",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Menu",
+			"Text": "Menu",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Menu max",
+			"Text": "Maksimum pozycji menu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Menu search",
+			"Text": "Wyszukiwanie w menu",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Message",
+			"Text": "Wiadomość",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go",
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Method",
+			"Text": "Metoda",
+			"Status": "draft",
+			"Files": [
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Methods",
+			"Text": "Metody",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Mime",
+			"Text": "Typ MIME",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Minimize",
+			"Text": "Minimalizuj",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Mm",
+			"Text": "Mm",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Mm represents logical millimeters. 1mm is 1/10 cm.",
+			"Text": "Milimetry logiczne. 1mm to 1/10 cm.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Mod time",
+			"Text": "Czas modyfikacji",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Mod time sorts the files by the time that they were last modified",
+			"Text": "Sortuje pliki według czasu ostatniej modyfikacji",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Mode",
+			"Text": "Uprawnienia",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Model",
+			"Text": "Model",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Model is a 3D model",
+			"Text": "Model 3D",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Modified",
+			"Text": "Zmodyfikowany",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Modified means file is under VCS control, and has been modified in working copy",
+			"Text": "Plik jest pod kontrolą VCS i został zmodyfikowany w kopii roboczej",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Monospace",
+			"Text": "O stałej szerokości",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Monospace fonts have all glyphs with the same fixed width. Example monospace fonts include Courier, Fira Mono, DejaVu Sans Mono, Menlo, Consolas, Liberation Mono, Monaco, and Lucida Console.",
+			"Text": "W czcionkach o stałej szerokości wszystkie glify mają tę samą szerokość. Przykłady: Courier, Fira Mono, DejaVu Sans Mono, Menlo, Consolas, Liberation Mono, Monaco i Lucida Console.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Move down",
+			"Text": "Przenieś w dół",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Move left",
+			"Text": "Przenieś w lewo",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Move right",
+			"Text": "Przenieś w prawo",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Move up",
+			"Text": "Przenieś w górę",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Multi A",
+			"Text": "Kombinacja A",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Multi B",
+			"Text": "Kombinacja B",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Mute",
+			"Text": "Wycisz",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Name",
+			"Text": "Nazwa",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go",
+				"core/filepicker.go",
+				"core/settings.go",
+				"core/splits.go",
+				"core/values.go",
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go",
+				"keymap/keymap.go",
+				"types/field.go",
+				"types/func.go",
+				"types/type.go",
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "Name sorts the files by their names",
+			"Text": "Sortuje pliki według nazwy",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Navigate",
+			"Text": "Nawigacja",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Navigate pages and headings",
+			"Text": "Nawiguj po stronach i nagłówkach",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "New",
+			"Text": "Nowy",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New %s",
+			"Text": "Nowy element: %s",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "New alt1",
+			"Text": "Nowy (wariant 1)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New alt2",
+			"Text": "Nowy (wariant 2)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New are menu specific functions -- use these as shortcuts for menu buttons allows uniqueness of mapping and easy customization of all key buttons",
+			"Text": "Funkcje przeznaczone dla menu – użycie ich jako skrótów przycisków menu zapewnia niepowtarzalność przypisań i ułatwia dostosowanie wszystkich klawiszy",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New file",
+			"Text": "Nowy plik",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New file makes a new file in this directory node",
+			"Text": "Tworzy nowy plik w tym katalogu",
+			"Status": "draft",
+			"Files": [
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New files",
+			"Text": "Nowe pliki",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "New files makes a new file in selected directory",
+			"Text": "Tworzy nowy plik w wybranym katalogu",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "New folder",
+			"Text": "Nowy folder",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New folder creates a new folder with the given name in the current directory",
+			"Text": "Tworzy w bieżącym katalogu nowy folder o podanej nazwie",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "New folder makes a new folder (directory) in this directory node",
+			"Text": "Tworzy nowy folder (katalog) w tym katalogu",
+			"Status": "draft",
+			"Files": [
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New item",
+			"Text": "Nowy element",
+			"Status": "draft",
+			"Files": [
+				"core/chooser.go"
+			]
+		},
+		{
+			"Source": "New items data",
+			"Text": "Dane nowych elementów",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "New macro",
+			"Text": "Nowe makro",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "New script",
+			"Text": "Nowy skrypt",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "New tab",
+			"Text": "Nowa karta",
+			"Status": "draft",
+			"Files": [
+				"core/tabs.go"
+			]
+		},
+		{
+			"Source": "New window",
+			"Text": "Nowe okno",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Newline",
+			"Text": "Nowy wiersz",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Next",
+			"Text": "Następny",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Next page shows the next page",
+			"Text": "Pokazuje następną stronę",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Next tab",
+			"Text": "Następna karta",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Next tab selects the next tab of the tabs that the focus is in, after the last one the first, when no widget in them handles the key, which is bound to a navigation key with Shift: see [OfFallback]",
+			"Text": "Wybiera następną kartę z grupy, w której znajduje się fokus (po ostatniej – pierwszą), gdy żaden widżet w niej nie obsługuje klawisza, przypisanego do klawisza nawigacji z Shift: zob. [OfFallback]",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "No",
+			"Text": "Nie",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "No document",
+			"Text": "Brak dokumentu",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "No inherit",
+			"Text": "Bez dziedziczenia",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "No inherit indicates to not inherit these settings from sub-category or category levels.\nOtherwise everything with a Pass is inherited.",
+			"Text": "Nie dziedziczy tych ustawień z poziomu podkategorii ani kategorii.\nW przeciwnym razie dziedziczone jest wszystko, co ma wartość Pomiń.",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "No suggestions",
+			"Text": "Brak sugestii",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "No values of %s",
+			"Text": "Brak wartości: %s",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "None",
+			"Text": "Brak",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"core/funcbutton.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Not found in any page",
+			"Text": "Nie znaleziono na żadnej stronie",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Not selectable",
+			"Text": "Bez możliwości wyboru",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Not selectable means that selection events are ignored entirely",
+			"Text": "Zdarzenia wyboru są całkowicie ignorowane",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Number",
+			"Text": "Liczba",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "Number and type of items to insert:",
+			"Text": "Liczba i typ elementów do wstawienia:",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "OK",
+			"Text": "OK",
+			"Status": "draft",
+			"Files": [
+				"core/dialog.go"
+			]
+		},
+		{
+			"Source": "On",
+			"Text": "Wartość włączenia",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Only close active tab",
+			"Text": "Zamykaj tylko aktywną kartę",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Only find words exactly as they are typed, with the same uppercase and lowercase letters, and not other forms of them",
+			"Text": "Znajduj słowa tylko dokładnie we wpisanej postaci, z tymi samymi wielkimi i małymi literami, bez innych ich form",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Open",
+			"Text": "Otwórz",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/image.go",
+				"core/inspector.go",
+				"core/menu.go",
+				"core/svg.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"pdfcore/pages.go",
+				"pdfcore/viewer.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Open all",
+			"Text": "Rozwiń wszystko",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open all opens all directories under this one",
+			"Text": "Rozwija wszystkie katalogi w tym katalogu",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open all opens the node and all of its sub-nodes",
+			"Text": "Rozwija węzeł i wszystkie jego węzły podrzędne",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Open alt1",
+			"Text": "Otwórz (wariant 1)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Open alt2",
+			"Text": "Otwórz (wariant 2)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Open file",
+			"Text": "Otwórz plik",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Open from disk, losing changes",
+			"Text": "Otwórz z dysku, tracąc zmiany",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Open from file",
+			"Text": "Otwórz z pliku",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Open hi styles from a JSON-formatted file. You can save and open\nstyles to / from files to share, experiment, transfer, etc.",
+			"Text": "Otwiera style podświetlania z pliku w formacie JSON. Style można zapisywać\nw plikach i otwierać z nich, aby je udostępniać, wypróbowywać, przenosić itp.",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Open in dialog",
+			"Text": "Otwórz w oknie dialogowym",
+			"Status": "draft",
+			"Files": [
+				"core/inlinelist.go",
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Open loads the given file into the buffer",
+			"Text": "Wczytuje podany plik do bufora",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Open opens an XML-formatted SVG file",
+			"Text": "Otwiera plik SVG w formacie XML",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Open opens selected files with default app for that file type (os defined).\nruns open on Mac, xdg-open on Linux, and start on Windows",
+			"Text": "Otwiera wybrane pliki w domyślnej aplikacji dla danego typu (określonej przez system).\nUruchamia open na Macu, xdg-open w systemie Linux i start w systemie Windows",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open opens the PDF file of the given name, at its first page",
+			"Text": "Otwiera plik PDF o podanej nazwie na pierwszej stronie",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "Open opens the PDF file of the given name, showing its first page",
+			"Text": "Otwiera plik PDF o podanej nazwie i pokazuje jego pierwszą stronę",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Open opens tree from given filename, in a standard JSON-formatted file",
+			"Text": "Otwiera drzewo z podanego pliku w standardowym formacie JSON",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Open sets the image to the image located at the given filename.\nAn animated GIF is an [imagex.Animated], which plays when its play\nwedge is clicked.",
+			"Text": "Ustawia obraz z podanego pliku.\nAnimowany GIF to [imagex.Animated], odtwarzany po kliknięciu\ntrójkąta odtwarzania.",
+			"Status": "draft",
+			"Files": [
+				"core/image.go"
+			]
+		},
+		{
+			"Source": "Open the file with one of all of the apps",
+			"Text": "Otwórz plik w dowolnej ze wszystkich aplikacji",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Open the file with one of the apps that can open it",
+			"Text": "Otwórz plik w jednej z aplikacji, które go obsługują",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Open the selected file using the default app",
+			"Text": "Otwórz wybrany plik w domyślnej aplikacji",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Open with",
+			"Text": "Otwórz za pomocą",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Option",
+			"Text": "Opcja",
+			"Status": "draft",
+			"Files": [
+				"option/option.go"
+			]
+		},
+		{
+			"Source": "Outdent",
+			"Text": "Zmniejsz wcięcie",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Outline",
+			"Text": "Obrys",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Overwrite",
+			"Text": "Zastąp",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/keyedlist.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite existing",
+			"Text": "Zastąp istniejący",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite existing file(s) in %s: %s?",
+			"Text": "Zastąpić istniejące pliki w %s: %s?",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target",
+			"Text": "Zastąp docelowy",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file of same name?, or diff (compare) two files?",
+			"Text": "Zastąpić plik docelowy: %s plikiem źródłowym o tej samej nazwie, czy porównać oba pliki?",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file: %s, or copy to: %s in current folder (which doesn't yet exist), or diff (compare) the two files?",
+			"Text": "Zastąpić plik docelowy: %s plikiem źródłowym: %s, skopiować do: %s w bieżącym folderze (jeszcze nie istnieje), czy porównać oba pliki?",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file: %s, or diff (compare) the two files?",
+			"Text": "Zastąpić plik docelowy: %s plikiem źródłowym: %s, czy porównać oba pliki?",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file: %s, or overwrite existing file with same name as source file (%s), or diff (compare) files?",
+			"Text": "Zastąpić plik docelowy: %s plikiem źródłowym: %s, zastąpić istniejący plik o tej samej nazwie co źródłowy (%s), czy porównać pliki?",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite?",
+			"Text": "Zastąpić?",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "PDF",
+			"Text": "PDF",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "PDF generates and opens / downloads the current page as a printable PDF file. See the Settings/Printer panel (Command+,) for settings.",
+			"Text": "Generuje i otwiera / pobiera bieżącą stronę jako plik PDF do druku. Ustawienia znajdują się w panelu Ustawienia/Drukarka (Command+,).",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "PDF saved to: %s",
+			"Text": "Plik PDF zapisano w: %s",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "Page",
+			"Text": "Strona",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Page %d of %d",
+			"Text": "Strona %d z %d",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Page down",
+			"Text": "Strona w dół",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Page size",
+			"Text": "Rozmiar strony",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Page size specifies a standard page size, or Custom",
+			"Text": "Standardowy rozmiar strony lub Niestandardowy",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Page up",
+			"Text": "Strona w górę",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Pan",
+			"Text": "Przesuwanie",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Pan:",
+			"Text": "Przesuń:",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Pass",
+			"Text": "Pomiń",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Paste",
+			"Text": "Wklej",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/textfield.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"terminal/view.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Paste copies the files on the clipboard, from [Node.Copy] or as\nabsolute paths in text, into this directory, or the directory of this file.",
+			"Text": "Kopiuje pliki ze schowka, z [Node.Copy] lub podane jako\nścieżki bezwzględne w tekście, do tego katalogu lub katalogu tego pliku.",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Paste hist",
+			"Text": "Wklej z historii",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Paste inserts text from the clipboard at current cursor position; if\ncursor is within a current selection, that selection is replaced",
+			"Text": "Wstawia tekst ze schowka w bieżącym położeniu kursora; jeśli\nkursor znajduje się w zaznaczeniu, zastępuje je",
+			"Status": "draft",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "Path",
+			"Text": "Ścieżka",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Pause",
+			"Text": "Wstrzymaj",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Pc",
+			"Text": "Pc",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pc represents logical picas. 1pc is 1/6 in.",
+			"Text": "Pica logiczna. 1pc to 1/6 in.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ph",
+			"Text": "Ph",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ph represents percentage of parent height, which is equivalent to CSS % in some contexts",
+			"Text": "Procent wysokości elementu nadrzędnego, co w niektórych kontekstach odpowiada % w CSS",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Play",
+			"Text": "Odtwórz",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Prev",
+			"Text": "Poprzedni",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Prev tab",
+			"Text": "Poprzednia karta",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Prev tab selects the previous tab of the tabs that the focus is in, before the first one the last, as [NextTab]",
+			"Text": "Wybiera poprzednią kartę z grupy, w której znajduje się fokus (przed pierwszą – ostatnią), tak jak [NextTab]",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Previous",
+			"Text": "Poprzedni",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Previous color",
+			"Text": "Poprzedni kolor",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Previous page shows the previous page",
+			"Text": "Pokazuje poprzednią stronę",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Print a trace of DND event handling",
+			"Text": "Wypisuj ślad obsługi zdarzeń przeciągania i upuszczania",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of Go language completion and lookup process",
+			"Text": "Wypisuj ślad uzupełniania i wyszukiwania w języku Go",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of Go language type parsing and inference process",
+			"Text": "Wypisuj ślad analizy i wnioskowania typów języka Go",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of all layouts",
+			"Text": "Wypisuj ślad wszystkich układów",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of event handling",
+			"Text": "Wypisuj ślad obsługi zdarzeń",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of focus changes",
+			"Text": "Wypisuj ślad zmian fokusu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of keyboard events",
+			"Text": "Wypisuj ślad zdarzeń klawiatury",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of the nodes rendering",
+			"Text": "Wypisuj ślad renderowania węzłów",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of updates that trigger re-rendering",
+			"Text": "Wypisuj ślad aktualizacji powodujących ponowne renderowanie",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of window events",
+			"Text": "Wypisuj ślad zdarzeń okien",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of window geometry saving / loading functions",
+			"Text": "Wypisuj ślad funkcji zapisywania i wczytywania geometrii okien",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print more detailed info about the underlying layout computations",
+			"Text": "Wypisuj bardziej szczegółowe informacje o obliczeniach układu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print the stack trace leading up to win publish events\nwhich are expensive",
+			"Text": "Wypisuj ślad stosu prowadzący do kosztownych\nzdarzeń publikowania okna",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Printer",
+			"Text": "Drukarka",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Profile performance",
+			"Text": "Profiluj wydajność",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Profile performance turns profiling on or off, which does both\ntargeted profiling and global CPU and memory profiling",
+			"Text": "Włącza lub wyłącza profilowanie, zarówno\nukierunkowane, jak i globalne profilowanie procesora i pamięci",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Pt",
+			"Text": "Pt",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pt represents points. 1pt is 1/72 in.",
+			"Text": "Punkty. 1pt to 1/72 in.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pw",
+			"Text": "Pw",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pw represents percentage of parent width, which is equivalent to CSS % in some contexts",
+			"Text": "Procent szerokości elementu nadrzędnego, co w niektórych kontekstach odpowiada % w CSS",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Px",
+			"Text": "Px",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Px represents logical pixels. 1px is 1/96 in. These are not raw display pixels, for which you should use dots. Dp is a more common unit for general use.",
+			"Text": "Piksele logiczne. 1px to 1/96 in. Nie są to surowe piksele ekranu, dla których należy używać jednostki dot. Do ogólnych zastosowań częściej używa się dp.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Q",
+			"Text": "Q",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Q represents logical quarter-millimeters. 1q is 1/40 cm.",
+			"Text": "Logiczne ćwierćmilimetry. 1q to 1/40 cm.",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Query-Replace",
+			"Text": "Zamień z pytaniem",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "Quit",
+			"Text": "Zakończ",
+			"Status": "draft",
+			"Files": [
+				"core/app.go",
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "R",
+			"Text": "R",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Reading the help of %s...",
+			"Text": "Odczytywanie pomocy polecenia %s...",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Recent file paths",
+			"Text": "Ostatnie ścieżki plików",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Recenter",
+			"Text": "Wyśrodkuj",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Redirected from %s",
+			"Text": "Przekierowano z %s",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Redo",
+			"Text": "Ponów",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Refresh",
+			"Text": "Odśwież",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Reload",
+			"Text": "Wczytaj ponownie",
+			"Status": "draft",
+			"Files": [
+				"core/init_js.go"
+			]
+		},
+		{
+			"Source": "Rem",
+			"Text": "Rem",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Rem represents the font size of the root element, which is always 16dp",
+			"Text": "Rozmiar czcionki elementu głównego, zawsze równy 16dp",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Remove from externs",
+			"Text": "Usuń z zewnętrznych",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Remove from externs removes file from list of external files",
+			"Text": "Usuwa plik z listy plików zewnętrznych",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rename",
+			"Text": "Zmień nazwę",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rename renames any selected files",
+			"Text": "Zmienia nazwy wybranych plików",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rename the selected file",
+			"Text": "Zmień nazwę wybranego pliku",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Render trace",
+			"Text": "Śledzenie renderowania",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Repeat click time",
+			"Text": "Czas powtarzania kliknięcia",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Replace",
+			"Text": "Zamień",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Replace all of the commands and categories with the standard ones?",
+			"Text": "Zastąpić wszystkie polecenia i kategorie standardowymi?",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Replace the commands with the standard ones",
+			"Text": "Zastąp polecenia standardowymi",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Reread help",
+			"Text": "Odczytaj pomoc ponownie",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Reset",
+			"Text": "Resetuj",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"core/renderwindow.go"
+			]
+		},
+		{
+			"Source": "Reset commands",
+			"Text": "Resetuj polecenia",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Reset settings",
+			"Text": "Resetuj ustawienia",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Reset settings resets all of the settings to their default values",
+			"Text": "Przywraca wartości domyślne wszystkich ustawień",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Resource at: %s not found",
+			"Text": "Nie znaleziono zasobu: %s",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Result of %s",
+			"Text": "Wynik: %s",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "Returns",
+			"Text": "Zwraca",
+			"Status": "draft",
+			"Files": [
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Rev",
+			"Text": "Rew.",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Rev A",
+			"Text": "Rewizja A",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rev B",
+			"Text": "Rewizja B",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Revert",
+			"Text": "Przywróć",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Revert from VCS",
+			"Text": "Przywróć z VCS",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Revert from disk",
+			"Text": "Przywróć z dysku",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Revert re-opens text from the current file,\nif the filename is set; returns false if not.\nIt uses an optimized diff-based update to preserve\nexisting formatting, making it very fast if not very different.",
+			"Text": "Ponownie otwiera tekst z bieżącego pliku,\njeśli ustawiono jego nazwę; w przeciwnym razie zwraca false.\nUżywa zoptymalizowanej aktualizacji opartej na różnicach, która zachowuje\nistniejące formatowanie i jest bardzo szybka, gdy różnic jest niewiele.",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Revert the selected files to their last committed version",
+			"Text": "Przywróć wybrane pliki do ostatniej zatwierdzonej wersji",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Right",
+			"Text": "Prawo",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Rot:",
+			"Text": "Obróć:",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Run",
+			"Text": "Uruchom",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/macro.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Run this command?",
+			"Text": "Uruchomić to polecenie?",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Run this script?",
+			"Text": "Uruchomić ten skrypt?",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Rune",
+			"Text": "Znak (rune)",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Rune hex",
+			"Text": "Znak (szesnastkowo)",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Rune int",
+			"Text": "Znak (dziesiętnie)",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "SVG",
+			"Text": "SVG",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Sans serif",
+			"Text": "Bezszeryfowa",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Sans serif is a font without serifs, where glyphs have plain stroke endings, without ornamentation. Example sans-serif fonts include Arial, Helvetica, Open Sans, Fira Sans, Lucida Sans, Lucida Sans Unicode, Trebuchet MS, Liberation Sans, and Nimbus Sans L.",
+			"Text": "Czcionka bez szeryfów, w której glify mają proste zakończenia kresek, bez ozdób. Przykłady: Arial, Helvetica, Open Sans, Fira Sans, Lucida Sans, Lucida Sans Unicode, Trebuchet MS, Liberation Sans i Nimbus Sans L.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Save",
+			"Text": "Zapisz",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/macro.go",
+				"commands/scriptgui.go",
+				"core/inspector.go",
+				"keymap/keymap.go",
+				"textcore/diffeditor.go",
+				"textcore/editor.go",
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save SVG",
+			"Text": "Zapisz SVG",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save SVG saves the current SVG to an XML-encoded standard SVG file",
+			"Text": "Zapisuje bieżący rysunek SVG w standardowym pliku SVG w formacie XML",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save a snapshot of the window as %s and open it",
+			"Text": "Zapisz zrzut okna jako %s i otwórz go",
+			"Status": "draft",
+			"Files": [
+				"core/scene.go"
+			]
+		},
+		{
+			"Source": "Save alt",
+			"Text": "Zapisz (wariant)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Save as",
+			"Text": "Zapisz jako",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go",
+				"keymap/keymap.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save as saves the current text into given file; does an editDone first to save edits\nand checks for an existing file; if it does exist then prompts to overwrite or not",
+			"Text": "Zapisuje bieżący tekst w podanym pliku; najpierw kończy edycję, aby zapisać zmiany,\ni sprawdza, czy plik już istnieje; jeśli tak, pyta, czy go zastąpić",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save as saves tree to given filename, in a standard JSON-formatted file",
+			"Text": "Zapisuje drzewo w podanym pliku w standardowym formacie JSON",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Save as to different file",
+			"Text": "Zapisz jako inny plik",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save file A",
+			"Text": "Zapisz plik A",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file A saves the current state of file A to given filename",
+			"Text": "Zapisuje bieżący stan pliku A pod podaną nazwą",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file B",
+			"Text": "Zapisz plik B",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file B saves the current state of file B to given filename",
+			"Text": "Zapisuje bieżący stan pliku B pod podaną nazwą",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file as",
+			"Text": "Zapisz plik jako",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save file, overwriting",
+			"Text": "Zapisz plik, zastępując istniejący",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save hi styles to a JSON-formatted file. You can save and open\nstyles to / from files to share, experiment, transfer, etc.",
+			"Text": "Zapisuje style podświetlania w pliku w formacie JSON. Style można zapisywać\nw plikach i otwierać z nich, aby je udostępniać, wypróbowywać, przenosić itp.",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Save image",
+			"Text": "Zapisz obraz",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save image saves the current rendered SVG image to an image file,\nusing the filename extension to determine the file type",
+			"Text": "Zapisuje bieżący wyrenderowany obraz SVG w pliku graficznym,\nokreślając typ pliku na podstawie rozszerzenia nazwy",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save layout as",
+			"Text": "Zapisz układ jako",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Save layout as saves the current layout of the splits as a named layout\nwith the given name, which the user can then choose, for all of the\nwindows of the app that have splits with the same [Splits.SaveName].",
+			"Text": "Zapisuje bieżący układ paneli pod podaną nazwą,\ndzięki czemu można go potem wybrać we wszystkich\noknach aplikacji z panelami o tej samej nazwie [Splits.SaveName].",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Save saves the current text into the current filename associated with this buffer.\nDo NOT use this in an OnChange event handler as it emits a Change event! Use\n[Editor.SaveQuiet] instead.",
+			"Text": "Zapisuje bieżący tekst w pliku powiązanym z tym buforem.\nNIE używaj tego w procedurze obsługi OnChange, ponieważ emituje zdarzenie Change! Użyj\nzamiast tego [Editor.SaveQuiet].",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save saves the tree to current filename, in a standard JSON-formatted file",
+			"Text": "Zapisuje drzewo w bieżącym pliku w standardowym formacie JSON",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Save screen zoom",
+			"Text": "Zapisz powiększenie ekranu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Save screen zoom saves the current zoom factor for the current screen,\nwhich will then be used for this screen instead of overall default.\nUse the Control +/- keyboard shortcut to modify the screen zoom level.",
+			"Text": "Zapisuje bieżący współczynnik powiększenia dla bieżącego ekranu,\nużywany potem na tym ekranie zamiast ogólnej wartości domyślnej.\nPowiększenie ekranu można zmienić skrótem klawiszowym Control +/-.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Save the edited version of the file, prompting for the file name",
+			"Text": "Zapisz edytowaną wersję pliku, pytając o nazwę",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save to different file",
+			"Text": "Zapisz w innym pliku",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save to file",
+			"Text": "Zapisz w pliku",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Save unicodes",
+			"Text": "Zapisz znaki Unicode",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Save:",
+			"Text": "Zapisz:",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Saved paths max",
+			"Text": "Maksimum zapisanych ścieżek",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Saved screenshots to: %s",
+			"Text": "Zrzuty ekranu zapisano w: %s",
+			"Status": "draft",
+			"Files": [
+				"core/events.go"
+			]
+		},
+		{
+			"Source": "Saved snapshot to: %s",
+			"Text": "Zrzut zapisano w: %s",
+			"Status": "draft",
+			"Files": [
+				"core/scene.go"
+			]
+		},
+		{
+			"Source": "Saved the choosers",
+			"Text": "Zapisano listy wyboru",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Saved the macro %s",
+			"Text": "Zapisano makro %s",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Saved the script %s",
+			"Text": "Zapisano skrypt %s",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Scene init",
+			"Text": "Inicjalizacja sceny",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Scene init is a function called on every newly created [Scene].\nThis can be used to set global configuration and styling for all\nwidgets in conjunction with [Scene.WidgetInit].",
+			"Text": "Funkcja wywoływana dla każdej nowo utworzonej sceny [Scene].\nWraz z [Scene.WidgetInit] może służyć do ustawienia globalnej\nkonfiguracji i stylów wszystkich widżetów.",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Screen settings",
+			"Text": "Ustawienia ekranu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Screens",
+			"Text": "Ekrany",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Script arg",
+			"Text": "Argument skryptu",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Scripts",
+			"Text": "Skrypty",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Scroll focus time",
+			"Text": "Czas utrzymania fokusu przewijania",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Scroll wheel speed",
+			"Text": "Szybkość kółka przewijania",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Search",
+			"Text": "Szukaj",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"core/search.go",
+				"core/values.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Search for pages by name (use Find to search the text of all of the pages)",
+			"Text": "Szukaj stron według nazwy (aby przeszukać tekst wszystkich stron, użyj polecenia Znajdź)",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Search in page",
+			"Text": "Szukaj na stronie",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Search within content of current page",
+			"Text": "Szukaj w treści bieżącej strony",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Select Font",
+			"Text": "Wybierz czcionkę",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go",
+				"fontbrowser/tex.go"
+			]
+		},
+		{
+			"Source": "Select a chooser to try",
+			"Text": "Wybierz listę wyboru do wypróbowania",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Select a color map",
+			"Text": "Wybierz mapę kolorów",
+			"Status": "draft",
+			"Files": [
+				"core/colormapbutton.go"
+			]
+		},
+		{
+			"Source": "Select a font family",
+			"Text": "Wybierz rodzinę czcionek",
+			"Status": "draft",
+			"Files": [
+				"core/values.go",
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select a key map",
+			"Text": "Wybierz mapę klawiszy",
+			"Status": "draft",
+			"Files": [
+				"core/keybutton.go"
+			]
+		},
+		{
+			"Source": "Select a mesh",
+			"Text": "Wybierz siatkę",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select a syntax highlighting style",
+			"Text": "Wybierz styl podświetlania składni",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Select a texture",
+			"Text": "Wybierz teksturę",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select all",
+			"Text": "Zaznacz wszystko",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go",
+				"terminal/view.go"
+			]
+		},
+		{
+			"Source": "Select an embedded font",
+			"Text": "Wybierz osadzoną czcionkę",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/tex.go"
+			]
+		},
+		{
+			"Source": "Select an icon",
+			"Text": "Wybierz ikonę",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Select date",
+			"Text": "Wybierz datę",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "Select element",
+			"Text": "Wybierz element",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Select element toggles the editor between selection mode or not.\nIn selection mode, bounding boxes are rendered around each Widget,\nand clicking on a Widget pulls it up in the inspector.",
+			"Text": "Włącza lub wyłącza tryb wyboru w edytorze.\nW trybie wyboru wokół każdego widżetu rysowana jest ramka,\na kliknięcie widżetu otwiera go w inspektorze.",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Select embedded",
+			"Text": "Wybierz osadzoną",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select file",
+			"Text": "Wybierz plik",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Select font",
+			"Text": "Wybierz czcionkę",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select glyph ID",
+			"Text": "Wybierz ID glifu",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select items",
+			"Text": "Wybierz elementy",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Select mesh",
+			"Text": "Wybierz siatkę",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select mode",
+			"Text": "Tryb zaznaczania",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Select rune",
+			"Text": "Wybierz znak",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select rune int",
+			"Text": "Wybierz znak (dziesiętnie)",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select several items by tapping (clicking) them, as to move them together; on desktop, Shift and Command (Control) clicks do this too",
+			"Text": "Wybierz kilka elementów przez dotknięcie (kliknięcie), na przykład aby przenieść je razem; na komputerze działa też kliknięcie z klawiszem Shift lub Command (Control)",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Select texture",
+			"Text": "Wybierz teksturę",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select the entry of a script to edit it",
+			"Text": "Wybierz pozycję skryptu, aby go edytować",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Selectable",
+			"Text": "Z możliwością wyboru",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Selectable means that nodes can be selected but no visible consequence occurs",
+			"Text": "Węzły można wybierać, ale nie ma to widocznego efektu",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Selected Node",
+			"Text": "Wybrany węzeł",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Selection box",
+			"Text": "Ramka zaznaczenia",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Selection box means that a selection bounding box is drawn around selected nodes",
+			"Text": "Wokół wybranych węzłów rysowana jest ramka zaznaczenia",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Serif",
+			"Text": "Szeryfowa",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Serif is a small line or stroke attached to the end of a larger stroke in a letter. In serif fonts, glyphs have finishing strokes, flared or tapering ends. Examples include Times New Roman, Lucida Bright, Lucida Fax, Palatino, Palatino Linotype, Palladio, and URW Palladio.",
+			"Text": "Szeryf to mała linia lub kreska na końcu większej kreski litery. W czcionkach szeryfowych glify mają kreski wykończeniowe, rozszerzane lub zwężane zakończenia. Przykłady: Times New Roman, Lucida Bright, Lucida Fax, Palatino, Palatino Linotype, Palladio i URW Palladio.",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Set",
+			"Text": "Ustawione",
+			"Status": "draft",
+			"Files": [
+				"option/option.go"
+			]
+		},
+		{
+			"Source": "Set Buffer A's revision to this",
+			"Text": "Ustaw tę rewizję dla bufora A",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set Buffer B's revision to this",
+			"Text": "Ustaw tę rewizję dla bufora B",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set Revision A",
+			"Text": "Ustaw rewizję A",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set Revision B",
+			"Text": "Ustaw rewizję B",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set default",
+			"Text": "Ustaw jako domyślną",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Set editable",
+			"Text": "Zezwól na edycję",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Set the choosers of the arguments, such as a git branch, whose values are chosen from the output of a shell command",
+			"Text": "Ustaw listy wyboru argumentów, takich jak gałąź git, których wartości wybiera się z wyniku polecenia powłoki",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Settings",
+			"Text": "Ustawienia",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Settings base",
+			"Text": "Podstawa ustawień",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Settings data",
+			"Text": "Dane ustawień",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go",
+				"rich/settings.go"
+			]
+		},
+		{
+			"Source": "Settings opens a window for editing user settings",
+			"Text": "Otwiera okno edycji ustawień użytkownika",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Sheet",
+			"Text": "Arkusz",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Sheet is a spreadsheet file (.xls etc)",
+			"Text": "Plik arkusza kalkulacyjnego (.xls itp.)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Show %s",
+			"Text": "Pokaż: %s",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Show all",
+			"Text": "Pokaż wszystko",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Show the differences between versions of the selected files",
+			"Text": "Pokaż różnice między wersjami wybranych plików",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Show the diffs between two revisions; if blank, A is current HEAD, and B is current working copy",
+			"Text": "Pokaż różnice między dwiema rewizjami; jeśli pola są puste, A to bieżący HEAD, a B – bieżąca kopia robocza",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Show the log of the commits of the selected files",
+			"Text": "Pokaż dziennik commitów wybranych plików",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Show the revision and author of the last change of each line of the selected files",
+			"Text": "Pokaż rewizję i autora ostatniej zmiany każdego wiersza wybranych plików",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Show the values of the selected chooser, in the directory of the commands",
+			"Text": "Pokaż wartości wybranej listy wyboru w katalogu poleceń",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Shows file information about selected file(s)",
+			"Text": "Pokazuje informacje o wybranych plikach",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Sign in",
+			"Text": "Zaloguj się",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Sign in with Google",
+			"Text": "Zaloguj się przez Google",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Size",
+			"Text": "Rozmiar",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go",
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Size is the size in given units.\nWill automatically be set if PageSize != Custom.",
+			"Text": "Rozmiar w podanych jednostkach.\nUstawiany automatycznie, jeśli rozmiar strony nie jest niestandardowy.",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Size sorts the files by their sizes",
+			"Text": "Sortuje pliki według rozmiaru",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Slice",
+			"Text": "Lista",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Slide start time",
+			"Text": "Czas rozpoczęcia przesuwania",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Snackbar timeout",
+			"Text": "Czas wyświetlania powiadomienia",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Snackbar timeout is the default amount of time until snackbars\ndisappear (snackbars show short updates about app processes\nat the bottom of the screen)",
+			"Text": "Domyślny czas, po którym znikają powiadomienia\n(krótkie informacje o działaniach aplikacji\nu dołu ekranu)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Snapshot",
+			"Text": "Zrzut okna",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Sort",
+			"Text": "Sortuj",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Sort by",
+			"Text": "Sortuj według",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Sort bys",
+			"Text": "Kolejność sortowania",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Sort bys sets the sort order of the selected directories, by the given\nfield of their files, up (ascending) or down, which is their sort order\nin all apps (see [dirsort.Set]).",
+			"Text": "Ustawia kolejność sortowania wybranych katalogów według podanego\npola ich plików, rosnąco lub malejąco; obowiązuje ona\nwe wszystkich aplikacjach (zob. [dirsort.Set]).",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Space indent",
+			"Text": "Wcięcia ze spacji",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Spacing",
+			"Text": "Odstępy",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Spell check delay",
+			"Text": "Opóźnienie sprawdzania pisowni",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Spell correct",
+			"Text": "Poprawianie pisowni",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Stored",
+			"Text": "Przechowywany",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Stored means file is stored under VCS control, and has not been modified in working copy",
+			"Text": "Plik jest pod kontrolą VCS i nie został zmodyfikowany w kopii roboczej",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "String",
+			"Text": "Tekst",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "String is text, such as a name or a message",
+			"Text": "Tekst, na przykład nazwa lub wiadomość",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Struct",
+			"Text": "Struktura",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Style entry",
+			"Text": "Element stylu",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Subcommand",
+			"Text": "Polecenie podrzędne",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Subcommands",
+			"Text": "Polecenia podrzędne",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Swipe animation time",
+			"Text": "Czas animacji przesunięcia palcem",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Swipe start distance",
+			"Text": "Odległość rozpoczęcia przesunięcia palcem",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Switch",
+			"Text": "Przełącznik",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Switch between sorting by the keys and the values",
+			"Text": "Przełącz między sortowaniem według kluczy i według wartości",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Switch is a switch that is on or off (see [ScriptArg.On]).",
+			"Text": "Przełącznik, który jest włączony lub wyłączony (zob. [ScriptArg.On]).",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "System",
+			"Text": "Systemowe",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "System settings data",
+			"Text": "Dane ustawień systemowych",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Tab size",
+			"Text": "Szerokość tabulatora",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Test",
+			"Text": "Test",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "Text",
+			"Text": "Tekst",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Text display check",
+			"Text": "Kontrola wyświetlania tekstu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Text display check checks that each render of a text editor shows the\ntext of its lines, as they are wrapped, at its scroll position, and\nlogs the state of the editor and the keys typed before when it does\nnot (as for the start of a line not shown after typing at its end)",
+			"Text": "Sprawdza, czy każde renderowanie edytora tekstu pokazuje\ntekst jego zawiniętych wierszy w bieżącym położeniu przewijania,\ni jeśli nie, zapisuje w dzienniku stan edytora oraz wcześniej naciśnięte\nklawisze (np. gdy początek wiersza znika po pisaniu na jego końcu)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Text is some other kind of text file",
+			"Text": "Inny rodzaj pliku tekstowego",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Text specifies text settings including the language, and the\nfont families for different styles of fonts",
+			"Text": "Ustawienia tekstu, w tym język i rodziny czcionek\ndla poszczególnych stylów",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Text, typed",
+			"Text": "Tekst, wpisywany",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait after a change in a document before checking\nthe spelling of all of it",
+			"Text": "Czas od zmiany w dokumencie do sprawdzenia\npisowni całego tekstu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a drag (drag and drop) event\n(as opposed to a basic press or slide event)",
+			"Text": "Czas oczekiwania przed rozpoczęciem przeciągania (przeciągnij i upuść),\nw odróżnieniu od zwykłego naciśnięcia lub przesuwania",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a long hover event (e.g., for opening a tooltip)",
+			"Text": "Czas oczekiwania przed zdarzeniem długiego wskazania (np. aby otworzyć etykietkę)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a long press event (e.g., for opening a tooltip)",
+			"Text": "Czas oczekiwania przed zdarzeniem długiego naciśnięcia (np. aby otworzyć etykietkę)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a slide event\n(as opposed to a basic press event)",
+			"Text": "Czas oczekiwania przed rozpoczęciem przesuwania\n(w odróżnieniu od zwykłego naciśnięcia)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before trying to autoscroll again",
+			"Text": "Czas oczekiwania przed kolejną próbą automatycznego przewijania",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait between each repeat click event,\nwhen the mouse is pressed down.  The first click is 8x this.",
+			"Text": "Czas oczekiwania między kolejnymi powtórzeniami kliknięcia,\ngdy przycisk myszy jest wciśnięty. Pierwsze następuje po czasie 8x dłuższym.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The app to open %s with: it may not open this type of file",
+			"Text": "Aplikacja, w której ma zostać otwarty plik %s: może ona nie obsługiwać tego typu pliku",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "The arguments, $1, $2, and so on, in order, which are prompted for when the script runs: text, a switch (passed as its On value, or empty if it is off), or a file. Text can have a chooser of its values, such as a git branch. Add one with Add argument at the top, or the context menu of the table (right-click).",
+			"Text": "Argumenty $1, $2 itd., w tej kolejności, o które skrypt pyta przy uruchomieniu: tekst, przełącznik (przekazywany jako jego wartość włączenia lub pusty, gdy jest wyłączony) albo plik. Tekst może mieć listę wyboru wartości, na przykład gałęzi git. Dodaj argument przyciskiem Dodaj argument u góry lub w menu kontekstowym tabeli (prawy przycisk myszy).",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "The choosers of the arguments of commands: the argument is Arguments for the other arguments, such as files and branches, or the name of a flag, such as --set-upstream-to. They can also be set with Choosers at the top of the form of a command, and those of scripts in their arguments.",
+			"Text": "Listy wyboru argumentów poleceń: argument to Arguments dla pozostałych argumentów, takich jak pliki i gałęzie, albo nazwa flagi, na przykład --set-upstream-to. Można je też ustawić przyciskiem Listy wyboru u góry formularza polecenia, a dla skryptów – w ich argumentach.",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "The chroma, which is the colorfulness/saturation of the color",
+			"Text": "Chroma, czyli barwność/nasycenie koloru",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The date, as %s",
+			"Text": "Data w formacie %s",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The default app for files like %s, which opens them in all apps",
+			"Text": "Domyślna aplikacja dla plików takich jak %s, używana do ich otwierania we wszystkich aplikacjach",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "The distance of a swipe, as to switch tabs or go back to the previous\npage, or of a pull down to refresh, before the content starts to move\nwith it, in dp (1/160 inch). A higher distance has more resistance.",
+			"Text": "Odległość przesunięcia palcem (np. przy przełączaniu kart lub powrocie do poprzedniej\nstrony) lub pociągnięcia w dół w celu odświeżenia, po której zawartość zaczyna się\nprzesuwać, w dp (1/160 cala). Większa odległość oznacza większy opór.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The documentation of %s",
+			"Text": "Dokumentacja: %s",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "The duration over which the current scroll widget retains scroll focus,\nsuch that subsequent scroll events are sent to it",
+			"Text": "Czas, przez który bieżący widżet przewijania zachowuje fokus przewijania,\ntak że kolejne zdarzenia przewijania trafiają do niego",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The extension(s) of the files to show; if there are several, separate them with commas",
+			"Text": "Rozszerzenia plików do pokazania; jeśli jest ich kilka, rozdziel je przecinkami",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "The hue, which is the spectral identity of the color (red, green, blue, etc) in degrees",
+			"Text": "Barwa, czyli widmowa tożsamość koloru (czerwony, zielony, niebieski itd.), w stopniach",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The key %q already exists",
+			"Text": "Klucz %q już istnieje",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "The keyboard shortcut map to use",
+			"Text": "Używana mapa skrótów klawiszowych",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The keyboard shortcut maps available as options for Key map.\nTo modify the standard default maps, click Set on, and then\nyou can edit the maps -- any changes will be saved. To use\nthe standard maps, including automatic updates from updated\nversions of the software, leave Set off.",
+			"Text": "Mapy skrótów klawiszowych dostępne w opcji Mapa klawiszy.\nAby zmienić standardowe mapy domyślne, włącz Ustawione,\na następnie edytuj mapy – wszystkie zmiany zostaną zapisane. Aby używać\nstandardowych map, w tym ich automatycznych aktualizacji z nowymi\nwersjami oprogramowania, pozostaw Ustawione wyłączone.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The look of all apps: the color theme, zoom, spacing, and fonts",
+			"Text": "Wygląd wszystkich aplikacji: motyw kolorów, powiększenie, odstępy i czcionki",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum number of pixels that mouse can move and still register a long hover event",
+			"Text": "Maksymalna liczba pikseli, o którą może przesunąć się mysz, aby nadal liczyło się to jako długie wskazanie",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum number of pixels that mouse/finger can move and still register a long press event",
+			"Text": "Maksymalna liczba pikseli, o którą może przesunąć się mysz lub palec, aby nadal liczyło się to jako długie naciśnięcie",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum time interval between button press events to count as a double-click",
+			"Text": "Maksymalny odstęp między naciśnięciami przycisku, które liczą się jako dwukrotne kliknięcie",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The number of pixels that must be moved before initiating a slide/drag\nevent (as opposed to a basic press event)",
+			"Text": "Liczba pikseli przesunięcia potrzebna do rozpoczęcia przesuwania/przeciągania\n(w odróżnieniu od zwykłego naciśnięcia)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The opacity of the color",
+			"Text": "Krycie koloru",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The page size, margins, and fonts for printing and generating PDFs",
+			"Text": "Rozmiar strony, marginesy i czcionki do drukowania i generowania plików PDF",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "The script starts with the #! line of the program that runs it, such as #!/bin/bash, #!/usr/bin/env python3, or #!/usr/bin/env goal. Its arguments are prompted for when it runs, and passed to it as $1, $2, and so on.",
+			"Text": "Skrypt zaczyna się od wiersza #! programu, który go uruchamia, na przykład #!/bin/bash, #!/usr/bin/env python3 lub #!/usr/bin/env goal. Przy uruchomieniu pyta o argumenty, które są mu przekazywane jako $1, $2 itd.",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "The time for the content to move into place after a swipe",
+			"Text": "Czas, w którym zawartość wraca na miejsce po przesunięciu palcem",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The time, as %s",
+			"Text": "Godzina w formacie %s",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The tone, which is the lightness of the color",
+			"Text": "Ton, czyli jasność koloru",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The unit of time",
+			"Text": "Jednostka czasu",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The value of time",
+			"Text": "Wartość czasu",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The values are used when the macro runs: those that are checked are prompted for, with these values as their defaults.",
+			"Text": "Wartości używane przy uruchomieniu makra: o zaznaczone makro pyta, podając te wartości jako domyślne.",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "The values of an argument with a chooser, such as a git branch, are chosen from the lines of the output of its shell command, run in the directory of the commands, in a menu of the button of its text field. Add rows with the buttons at the top, or the context menu of a table (right-click).",
+			"Text": "Wartości argumentu z listą wyboru, na przykład gałęzi git, wybiera się spośród wierszy wyniku jej polecenia powłoki, uruchamianego w katalogu poleceń, w menu przycisku pola tekstowego. Wiersze można dodawać przyciskami u góry lub w menu kontekstowym tabeli (prawy przycisk myszy).",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Theme",
+			"Text": "Motyw",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "There is no scene to select from: this is only available when editing a node of a scene.",
+			"Text": "Brak sceny, z której można wybierać: opcja jest dostępna tylko podczas edycji węzła sceny.",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Time format",
+			"Text": "Format godziny",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Time format is the format of times of the system, as set in its\nsettings for language and region (as a 24-hour clock), which is used\nby time inputs",
+			"Text": "Format godziny systemu, określony w jego ustawieniach\njęzyka i regionu (jako zegar 24-godzinny), używany\nw polach godziny",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Toggle indexes",
+			"Text": "Pokaż lub ukryj indeksy",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Toggle the ability to zoom and pan",
+			"Text": "Włącz lub wyłącz możliwość powiększania i przesuwania",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Tool",
+			"Text": "Narzędzie",
+			"Status": "draft",
+			"Files": [
+				"types/directives.go"
+			]
+		},
+		{
+			"Source": "Top",
+			"Text": "Góra",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Traces of updates, rendering, layout, and events, for developers",
+			"Text": "Ślady aktualizacji, renderowania, układu i zdarzeń, dla programistów",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Transpose",
+			"Text": "Zamień miejscami znaki",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Transpose word",
+			"Text": "Zamień miejscami słowa",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Try",
+			"Text": "Wypróbuj",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Type",
+			"Text": "Typ",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go",
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Type words to find the sections with all of them, a phrase in \"quotes\", or a -word to leave out",
+			"Text": "Wpisz słowa, aby znaleźć sekcje zawierające je wszystkie, frazę w \"cudzysłowie\" lub -słowo do pominięcia",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Uid",
+			"Text": "Uid",
+			"Status": "draft",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "Underline",
+			"Text": "Podkreślenie",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Undo",
+			"Text": "Cofnij",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Unit is the unit used for the value",
+			"Text": "Jednostka używana dla wartości",
+			"Status": "draft",
+			"Files": [
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Units",
+			"Text": "Jednostki",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Units are the units in which size is specified.\nWill automatically be set if PageSize != Custom.",
+			"Text": "Jednostki, w których podano rozmiar.\nUstawiane automatycznie, jeśli rozmiar strony nie jest niestandardowy.",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Unknown category",
+			"Text": "Nieznana kategoria",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Unknown category is an unknown file category",
+			"Text": "Nieznana kategoria pliku",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Unmute",
+			"Text": "Wyłącz wyciszenie",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Untracked",
+			"Text": "Nieśledzony",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Untracked means file is not under VCS control",
+			"Text": "Plik nie jest pod kontrolą VCS",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Up",
+			"Text": "W górę",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Up moves up one directory in the path",
+			"Text": "Przechodzi o jeden katalog w górę ścieżki",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Update",
+			"Text": "Aktualizuj",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Update trace",
+			"Text": "Śledzenie aktualizacji",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Update updates the list of files and other views for the current path",
+			"Text": "Aktualizuje listę plików i inne widoki dla bieżącej ścieżki",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Updated",
+			"Text": "Zaktualizowany",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Updated means file has been updated in the remote but not locally",
+			"Text": "Plik został zaktualizowany w repozytorium zdalnym, ale nie lokalnie",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Use case",
+			"Text": "Uwzględnij wielkość liter",
+			"Status": "draft",
+			"Files": [
+				"core/search.go"
+			]
+		},
+		{
+			"Source": "Use case sensitive search.",
+			"Text": "Podczas wyszukiwania uwzględniaj wielkość liter.",
+			"Status": "draft",
+			"Files": [
+				"core/search.go"
+			]
+		},
+		{
+			"Source": "Use the language of the system, if there are translations for it",
+			"Text": "Używaj języka systemu, jeśli są dla niego tłumaczenia",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "User",
+			"Text": "Użytkownik",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Username",
+			"Text": "Nazwa użytkownika",
+			"Status": "draft",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "VCS",
+			"Text": "VCS",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Value",
+			"Text": "Wartość",
+			"Status": "draft",
+			"Files": [
+				"option/option.go",
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Value is the value in terms of the specified unit",
+			"Text": "Wartość w podanej jednostce",
+			"Status": "draft",
+			"Files": [
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Vector2",
+			"Text": "Vector2",
+			"Status": "draft",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Vh",
+			"Text": "Vh",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vh represents percentage of viewport (Scene) height",
+			"Text": "Procent wysokości obszaru wyświetlania (Scene)",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Video",
+			"Text": "Wideo",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Video is a video file",
+			"Text": "Plik wideo",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "View",
+			"Text": "Wyświetl",
+			"Status": "draft",
+			"Files": [
+				"core/table.go",
+				"core/tree.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "View A",
+			"Text": "Wyświetl A",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View B",
+			"Text": "Wyświetl B",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View Diffs",
+			"Text": "Wyświetl różnice",
+			"Status": "draft",
+			"Files": [
+				"diffbrowser/node.go"
+			]
+		},
+		{
+			"Source": "View Revision",
+			"Text": "Wyświetl rewizję",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View file at revision A",
+			"Text": "Wyświetl plik w rewizji A",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View file at revision B",
+			"Text": "Wyświetl plik w rewizji B",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View information about the selected file",
+			"Text": "Wyświetl informacje o wybranym pliku",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "View pulls up a [Form] dialog for the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "Otwiera dla węzła okno dialogowe [Form].\nJeśli ustawiono SyncNode, działa na drzewie synchronizowanym.",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "View standard",
+			"Text": "Wyświetl standardowe",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "View standard to see the builtin styles, from which you can add and customize by saving ones from the standard and then loading them into a custom file to modify.",
+			"Text": "Pokazuje wbudowane style, które można dodawać i dostosowywać, zapisując wybrane ze standardowych, a następnie wczytując je do własnego pliku w celu zmiany.",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Views the file at this revision",
+			"Text": "Wyświetla plik w tej rewizji",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Vmax",
+			"Text": "Vmax",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmax represents percentage of the larger dimension of the viewport (Scene)",
+			"Text": "Procent większego wymiaru obszaru wyświetlania (Scene)",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmin",
+			"Text": "Vmin",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmin represents percentage of the smaller dimension of the viewport (Scene)",
+			"Text": "Procent mniejszego wymiaru obszaru wyświetlania (Scene)",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vw",
+			"Text": "Vw",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vw represents percentage of viewport (Scene) width",
+			"Text": "Procent szerokości obszaru wyświetlania (Scene)",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Win close",
+			"Text": "Zamknij okno",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Win focus next",
+			"Text": "Następne okno",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Win snapshot",
+			"Text": "Zrzut okna",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Window",
+			"Text": "Okno",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Window event trace",
+			"Text": "Śledzenie zdarzeń okien",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Window geometry trace",
+			"Text": "Śledzenie geometrii okien",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Window render trace",
+			"Text": "Śledzenie renderowania okien",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Word left",
+			"Text": "Słowo w lewo",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part left",
+			"Text": "Część słowa w lewo",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part right",
+			"Text": "Część słowa w prawo",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part right and WordPartLeft move by parts of camelCase and snake_case words, as well as other words",
+			"Text": "Wraz z WordPartLeft przesuwa kursor o części słów w stylu camelCase i snake_case, a także o inne słowa",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word right",
+			"Text": "Słowo w prawo",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word wrap",
+			"Text": "Zawijanie wierszy",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "X",
+			"Text": "X",
+			"Status": "draft",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Y",
+			"Text": "Y",
+			"Status": "draft",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Yes",
+			"Text": "Tak",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "You can delete paths you no longer use",
+			"Text": "Możesz usunąć ścieżki, których już nie używasz",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Zebra stripes",
+			"Text": "Naprzemienne kolorowanie wierszy",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Zoom",
+			"Text": "Powiększenie",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Zoom in",
+			"Text": "Powiększ",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Zoom in makes the pages larger",
+			"Text": "Powiększa strony",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "Zoom out",
+			"Text": "Pomniejsz",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Zoom out makes the pages smaller",
+			"Text": "Pomniejsza strony",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "[Shift: new window]",
+			"Text": "[Shift: nowe okno]",
+			"Status": "draft",
+			"Files": [
+				"core/value.go"
+			]
+		},
+		{
+			"Source": "add a new element to the slice",
+			"Text": "dodaj nowy element do listy",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "automatically indent lines when enter, tab, }, etc pressed",
+			"Text": "automatycznie stosuj wcięcia wierszy po naciśnięciu klawiszy enter, tab, } itp.",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "bottom/bottom-right value",
+			"Text": "wartość dla dołu / prawego dolnego rogu",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "colorize the background according to nesting depth",
+			"Text": "koloruj tło zależnie od głębokości zagnieżdżenia",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "default email address -- e.g., for recording changes in a version control system",
+			"Text": "domyślny adres e-mail, np. do zapisywania zmian w systemie kontroli wersji",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "description of keymap; good idea to include source it was derived from",
+			"Text": "opis mapy klawiszy; warto podać źródło, z którego pochodzi",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "edit the 3D Scene object (for access to meshes, textures etc)",
+			"Text": "edytuj obiekt sceny 3D (dostęp do siatek, tekstur itp.)",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "edit the currently selected object",
+			"Text": "edytuj wybrany obiekt",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "favorite paths, shown in FilePicker and also editable there",
+			"Text": "ulubione ścieżki, pokazywane w oknie wyboru plików i tam też edytowalne",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "file mode bits",
+			"Text": "bity uprawnień pliku",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "first click (or + Shift) saves current view, second click restores to saved state",
+			"Text": "pierwsze kliknięcie (lub kliknięcie z Shift) zapisuje bieżący widok, drugie przywraca zapisany stan",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "for current diff region, apply change from corresponding version in A, and move to next diff",
+			"Text": "zastosuj w bieżącym obszarze różnic zmianę z odpowiadającej wersji A i przejdź do następnej różnicy",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "for current diff region, apply change from corresponding version in B, and move to next diff",
+			"Text": "zastosuj w bieżącym obszarze różnic zmianę z odpowiadającej wersji B i przejdź do następnej różnicy",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "full official mime type of the contents",
+			"Text": "pełny oficjalny typ MIME zawartości",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "full path to file, including name; for file functions",
+			"Text": "pełna ścieżka pliku wraz z nazwą, dla funkcji plikowych",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "functional category of the file, based on mime data etc",
+			"Text": "funkcjonalna kategoria pliku, na podstawie danych MIME itp.",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "glyph id not found!",
+			"Text": "nie znaleziono ID glifu!",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "icon for file",
+			"Text": "ikona pliku",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "icon for item",
+			"Text": "ikona elementu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "ignore",
+			"Text": "ignoruj",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "image (%d x %d)",
+			"Text": "obraz (%d x %d)",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "known file type",
+			"Text": "znany typ pliku",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "learn",
+			"Text": "dodaj do słownika",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "left/bottom-left value",
+			"Text": "wartość dla lewej strony / lewego dolnego rogu",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "length of inline elements to display for containers in Form widgets",
+			"Text": "długość elementów wyświetlanych w wierszu dla kontenerów w formularzach",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "makes a new folder in the given selected directory",
+			"Text": "tworzy nowy folder w wybranym katalogu",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "maximum number of saved paths to save in FilePicker",
+			"Text": "maksymalna liczba ścieżek zapisywanych w oknie wyboru plików",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "move down to next diff region",
+			"Text": "przejdź w dół do następnego obszaru różnic",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "move up to previous diff region",
+			"Text": "przejdź w górę do poprzedniego obszaru różnic",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "name of keymap",
+			"Text": "nazwa mapy klawiszy",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "name of the favorite item",
+			"Text": "nazwa ulubionej pozycji",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "name of the file, without any path",
+			"Text": "nazwa pliku bez ścieżki",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "nil",
+			"Text": "nil",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "nil image",
+			"Text": "brak obrazu (nil)",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "no runes!",
+			"Text": "brak znaków!",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "no suggestion",
+			"Text": "brak sugestii",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "number of steps to take in PageUp / Down events in terms of number of items",
+			"Text": "liczba elementów, o którą przesuwają zdarzenia PageUp / Down",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "only support closing the currently selected active tab;\nif this is set to true, pressing the close button on other tabs\nwill take you to that tab, from which you can close it",
+			"Text": "zezwalaj na zamykanie tylko aktywnej karty;\njeśli włączono, naciśnięcie przycisku zamykania na innej karcie\nprzechodzi do niej i dopiero wtedy można ją zamknąć",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "overall zoom factor as a percentage of the default zoom",
+			"Text": "ogólny współczynnik powiększenia jako procent powiększenia domyślnego",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "overall zoom factor as a percentage of the default zoom.\nUse Control +/- keyboard shortcut to change zoom level anytime.\nScreen-specific zoom factor will be used if present, see 'Screens' field.",
+			"Text": "ogólny współczynnik powiększenia jako procent powiększenia domyślnego.\nPowiększenie można w każdej chwili zmienić skrótem klawiszowym Control +/-.\nJeśli istnieje współczynnik dla danego ekranu, używany jest on; zob. pole „Ekrany”.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "pan display",
+			"Text": "przesuń widok",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "references page not generated, use mdcite in csl package",
+			"Text": "nie wygenerowano strony z bibliografią, użyj mdcite z pakietu csl",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "reset to default initial display",
+			"Text": "przywróć domyślny widok początkowy",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "right/top-right value",
+			"Text": "wartość dla prawej strony / prawego górnego rogu",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "rotate display",
+			"Text": "obróć widok",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "rune %s at index: %d GID: %d",
+			"Text": "znak %s pod indeksem: %d GID: %d",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "rune not found!",
+			"Text": "nie znaleziono znaku!",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "save edited version of file -- prompts for filename -- this will convert file back to its original form (removing side-by-side alignment) and end the diff editing function",
+			"Text": "zapisz edytowaną wersję pliku – pyta o nazwę – przywraca plikowi pierwotną postać (usuwa wyrównanie obok siebie) i kończy edycję różnic",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "screen-specific settings, which will override overall defaults if set,\nso different screens can use different zoom levels.\nUse 'Save screen zoom' in the toolbar to save the current zoom for the current\nscreen, and Control +/- keyboard shortcut to change this zoom level anytime.",
+			"Text": "ustawienia poszczególnych ekranów, które zastępują ogólne wartości domyślne,\ndzięki czemu różne ekrany mogą mieć różne powiększenie.\nAby zapisać bieżące powiększenie dla bieżącego ekranu, użyj polecenia „Zapisz powiększenie ekranu”\nna pasku narzędzi; powiększenie można w każdej chwili zmienić skrótem klawiszowym Control +/-.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "search matches entire lexically tagged items -- good for finding local variable names like 'i' and not matching everything",
+			"Text": "wyszukiwanie dopasowuje całe elementy leksykalne – pomaga znaleźć nazwy zmiennych lokalnych, takie jak 'i', bez dopasowywania wszystkiego",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "size of a tab, in chars; also determines indent level for space indent",
+			"Text": "szerokość tabulatora w znakach; określa też poziom wcięcia ze spacji",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "size of the file",
+			"Text": "rozmiar pliku",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "suggest corrections for unknown words while typing",
+			"Text": "sugeruj poprawki nieznanych słów podczas pisania",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "text editor settings",
+			"Text": "ustawienia edytora tekstu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "text highlighting style / theme",
+			"Text": "styl / motyw podświetlania tekstu",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time between keypresses to combine characters into name\nto search for within layout -- starts over after this delay",
+			"Text": "czas między naciśnięciami klawiszy, w którym znaki łączą się w nazwę\nwyszukiwaną w układzie – po jego upływie zaczyna się od nowa",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time since last focus name event to allow tab to focus\non next element with same name",
+			"Text": "czas od ostatniego przeniesienia fokusu według nazwy, w którym Tab przenosi fokus\nna następny element o tej samej nazwie",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time to wait before offering completions",
+			"Text": "czas oczekiwania przed zaproponowaniem uzupełnień",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount that alternating rows are highlighted when showing\ntabular data (set to 0 to disable zebra striping)",
+			"Text": "stopień wyróżnienia co drugiego wiersza podczas wyświetlania\ndanych tabelarycznych (0 wyłącza naprzemienne kolorowanie)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the color theme",
+			"Text": "motyw kolorów",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the language of the text of user interfaces, which is that of the\nsystem by default. Text that there is no translation of is in English.",
+			"Text": "język tekstu interfejsu użytkownika, domyślnie język\nsystemu. Tekst bez tłumaczenia jest wyświetlany po angielsku.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the limit of file size, above which user will be prompted before\nopening / copying, etc",
+			"Text": "limit rozmiaru pliku, powyżej którego przed otwarciem,\nkopiowaniem itp. wyświetlane jest pytanie",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the maximum number of items in a menu popup panel;\nscroll bars are enforced beyond that size, or for\ncompletion, this is the max number of items shown",
+			"Text": "maksymalna liczba pozycji w wyskakującym menu;\npowyżej niej pojawiają się paski przewijania, a przy\nuzupełnianiu jest to maksymalna liczba pokazywanych pozycji",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the overall font size factor applied to all text as a percentage\nof the default font size (higher numbers lead to larger text)",
+			"Text": "ogólny współczynnik rozmiaru czcionki stosowany do całego tekstu, jako procent\ndomyślnego rozmiaru czcionki (większe liczby oznaczają większy tekst)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the overall spacing factor as a percentage of the default amount of spacing\n(higher numbers lead to more space and lower numbers lead to higher density).\nIts default depends on the platform (see [DefaultSpacing]), so that\nit is always saved, as there is no fixed default value to compare with.",
+			"Text": "ogólny współczynnik odstępów jako procent domyślnych odstępów\n(większe liczby oznaczają więcej miejsca, mniejsze – większą gęstość).\nWartość domyślna zależy od platformy (zob. [DefaultSpacing]), dlatego\nustawienie jest zawsze zapisywane: nie ma stałej wartości domyślnej do porównania.",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the path of the favorite item",
+			"Text": "ścieżka ulubionej pozycji",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the primary color used to generate the color scheme",
+			"Text": "kolor podstawowy, z którego generowany jest schemat kolorów",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the size of the mouse cursor, as a percentage of its default size\n(32 dp), which can be larger for accessibility",
+			"Text": "rozmiar kursora myszy jako procent rozmiaru domyślnego\n(32 dp); większy może ułatwiać dostępność",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "time interval for cursor blinking on and off -- set to 0 to disable blinking",
+			"Text": "odstęp między mignięciami kursora – 0 wyłącza miganie",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "time that contents (only) were last modified",
+			"Text": "czas ostatniej modyfikacji (samej zawartości)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "to edit key sequence click button and type new key combination; to edit function mapped to key sequence choose from menu",
+			"Text": "aby zmienić sekwencję klawiszy, kliknij przycisk i naciśnij nową kombinację; aby zmienić funkcję przypisaną do sekwencji, wybierz ją z menu",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "top/top-left value",
+			"Text": "wartość dla góry / lewego górnego rogu",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "type of file / directory; shorter, more user-friendly\nversion of mime type, based on category",
+			"Text": "typ pliku / katalogu; krótsza, bardziej przyjazna\nwersja typu MIME, na podstawie kategorii",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "undo last diff apply action (A &lt;- B)",
+			"Text": "cofnij ostatnie zastosowanie różnicy (A &lt;- B)",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "undo last diff apply action (A -&gt; B)",
+			"Text": "cofnij ostatnie zastosowanie różnicy (A -&gt; B)",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "unlearn",
+			"Text": "usuń ze słownika",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "unlearn the last learned word",
+			"Text": "usuń ze słownika ostatnio dodane słowo",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "use emacs-style undo, where after a non-undo command, all the current undo actions are added to the undo stack, such that a subsequent undo is actually a redo",
+			"Text": "cofaj jak w Emacsie: po poleceniu innym niż cofnięcie wszystkie bieżące operacje cofnięcia trafiają na stos cofania, więc kolejne cofnięcie jest w istocie ponowieniem",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "use spaces for indentation, otherwise tabs",
+			"Text": "używaj do wcięć spacji zamiast tabulatorów",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "use the completion system to suggest options while typing",
+			"Text": "używaj systemu uzupełniania do sugerowania opcji podczas pisania",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "user info, which is partially filled-out automatically if empty\nwhen settings are first created",
+			"Text": "informacje o użytkowniku, częściowo wypełniane automatycznie,\njeśli są puste przy pierwszym utworzeniu ustawień",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "version control system status, when enabled",
+			"Text": "stan w systemie kontroli wersji, jeśli jest włączony",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "web-update-available",
+			"Text": "web-update-available",
+			"Status": "draft",
+			"Files": [
+				"core/init_js.go"
+			]
+		},
+		{
+			"Source": "whether to show line numbers",
+			"Text": "czy pokazywać numery wierszy",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "wrap lines at word boundaries; otherwise long lines scroll off the end",
+			"Text": "zawijaj wiersze na granicach słów; w przeciwnym razie długie wiersze wychodzą poza krawędź",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "xyz.Scene",
+			"Text": "xyz.Scene",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "zoom in",
+			"Text": "powiększ",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "zoom out",
+			"Text": "pomniejsz",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		}
+	]
+}

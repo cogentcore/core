@@ -6,7 +6,6 @@ package core
 
 import (
 	"bytes"
-	"fmt"
 	"image"
 	"log/slog"
 	"strings"
@@ -14,6 +13,7 @@ import (
 	"cogentcore.org/core/base/fileinfo"
 	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/base/iox/jsonx"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/cursors"
 	"cogentcore.org/core/events"
@@ -221,6 +221,7 @@ func (tr *Tree) rootSetViewIndex() int {
 
 func (tr *Tree) Init() {
 	tr.WidgetBase.Init()
+	tr.Styles.SetAbilities(false, abilities.Translate) // it displays data
 	tr.AddContextMenu(tr.contextMenu)
 	tr.IconOpen = icons.KeyboardArrowDown
 	tr.IconClosed = icons.KeyboardArrowRight
@@ -291,7 +292,7 @@ func (tr *Tree) Init() {
 		tri := tr.This.(Treer)
 
 		// first all the keys that work for ReadOnly and active
-		switch kf {
+		switch tr.directionKey(kf) {
 		case keymap.CancelSelect:
 			tr.UnselectAll()
 			tr.SetSelectMode(false)
@@ -1353,7 +1354,7 @@ func (tr *Tree) contextMenu(m *Scene, pos image.Point) {
 func (tr *Tree) IsRoot(action ...string) bool {
 	if tr.This == tr.Root.AsCoreTree().This {
 		if len(action) > 0 {
-			MessageSnackbar(tr, fmt.Sprintf("Cannot %v the root of the tree", action[0]))
+			MessageSnackbar(tr, translate.Sprintf("Cannot %s the root of the tree", translate.Text(action[0])))
 		}
 		return true
 	}

@@ -35,6 +35,9 @@ type Run interface {
 	// RuneBounds returns the maximal line-bounds level bounding box for given rune index.
 	RuneBounds(ri int) math32.Box2
 
+	// RightToLeft returns whether the text of the run is right to left.
+	RightToLeft() bool
+
 	// RuneAtPoint returns the rune index in Lines source, at given rendered location,
 	// based on given starting location for rendering. If the point is out of the
 	// line bounds, the nearest point is returned (e.g., start of line based on Y coordinate).

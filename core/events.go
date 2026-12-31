@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"cogentcore.org/core/base/errors"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/colors/gradient"
 	"cogentcore.org/core/cursors"
 	"cogentcore.org/core/events"
@@ -1860,7 +1861,7 @@ func (em *Events) managerKeyChordEvents(e events.Event) {
 			}
 		}
 		if len(saved) > 0 {
-			MessageSnackbar(sc, "Saved screenshots to: "+strings.ReplaceAll(strings.Join(saved, ", "), " ", `\ `))
+			MessageSnackbar(sc, translate.Sprintf("Saved screenshots to: %s", strings.ReplaceAll(strings.Join(saved, ", "), " ", `\ `)))
 		}
 		e.SetHandled()
 	case keymap.ZoomIn:

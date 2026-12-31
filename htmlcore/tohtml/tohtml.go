@@ -177,9 +177,18 @@ func toHTML(w core.Widget, e *xml.Encoder, b *bytes.Buffer) error {
 		if _, ok := w.(*core.Button); ok && se.Name.Local == "a" {
 			css += ";text-decoration:none" // link button
 		}
-		// A widget of an inline element (as a span with a width) is a box.
+		// A widget of an inline element (as a span with a width) is a box,
+		// which keeps the layout of its children (as the icon and the text
+		// of a link button, in a row).
 		if inlineElements[se.Name.Local] {
-			css += ";display:inline-block"
+			inline := "inline-block"
+			switch {
+			case strings.Contains(";"+css, ";display:flex;"):
+				inline = "inline-flex"
+			case strings.Contains(";"+css, ";display:grid;"):
+				inline = "inline-grid"
+			}
+			css += ";display:" + inline
 		}
 		addAttr(se, "style", strings.TrimPrefix(css, ";"))
 	}

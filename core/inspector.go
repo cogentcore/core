@@ -5,11 +5,11 @@
 package core
 
 import (
-	"fmt"
 	"reflect"
 
 	"cogentcore.org/core/base/iox/jsonx"
 	"cogentcore.org/core/base/labels"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
@@ -51,7 +51,7 @@ func (is *Inspector) Init() {
 			s.Align.Self = styles.Center
 		})
 		w.Updater(func() {
-			w.SetText(fmt.Sprintf("Inspector of %s (%s)", is.currentNode.AsTree().Name, labels.FriendlyTypeName(reflect.TypeOf(is.currentNode))))
+			w.SetText(translate.Sprintf("Inspector of %s (%s)", is.currentNode.AsTree().Name, labels.FriendlyTypeName(reflect.TypeOf(is.currentNode))))
 		})
 	})
 	renderRebuild := func() {
@@ -222,7 +222,7 @@ func (is *Inspector) selectionMonitor(sc *Scene, ch chan Widget) {
 	}
 	tv := is.treeNodeOf(sw)
 	if tv == nil {
-		MessageSnackbar(is, fmt.Sprintf("Inspector: tree node missing: %v", sw))
+		MessageSnackbar(is, translate.Sprintf("Inspector: tree node missing: %v", sw))
 		return
 	}
 	is.AsyncLock() // coming from other tree

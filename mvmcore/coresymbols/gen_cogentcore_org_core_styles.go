@@ -139,6 +139,7 @@ var _ = register(func() {
 			"Text":                      reflect.ValueOf((*p_cogentcore_org_core_styles.Text)(nil)),
 			"ToCSS":                     reflect.ValueOf(p_cogentcore_org_core_styles.ToCSS),
 			"ToCSSLength":               reflect.ValueOf(p_cogentcore_org_core_styles.ToCSSLength),
+			"TranslucentBackground":     reflect.ValueOf((*p_cogentcore_org_core_styles.TranslucentBackground)(nil)),
 			"VirtualKeyboards":          reflect.ValueOf((*p_cogentcore_org_core_styles.VirtualKeyboards)(nil)),
 			"VirtualKeyboardsN":         reflect.ValueOf(p_cogentcore_org_core_styles.VirtualKeyboardsN),
 			"VirtualKeyboardsValues":    reflect.ValueOf(p_cogentcore_org_core_styles.VirtualKeyboardsValues),

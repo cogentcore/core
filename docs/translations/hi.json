@@ -1,0 +1,8410 @@
+{
+	"Messages": [
+		{
+			"Source": "%s already exists. Do you want to replace it?",
+			"Text": "%s पहले से मौजूद है। क्या आप इसे बदलना चाहते हैं?",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "%s failed",
+			"Text": "%s विफल रहा",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "%s help",
+			"Text": "%s की मदद",
+			"Status": "draft",
+			"Files": [
+				"content/help.go"
+			]
+		},
+		{
+			"Source": "%s succeeded",
+			"Text": "%s सफल रहा",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "(Default: %s)",
+			"Text": "(डिफ़ॉल्ट: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "(Double click to mark as not modified)",
+			"Text": "(बिना बदलाव वाला मार्क करने के लिए डबल-क्लिक करें)",
+			"Status": "draft",
+			"Files": [
+				"core/form.go"
+			]
+		},
+		{
+			"Source": "(Double click to reset to default)",
+			"Text": "(डिफ़ॉल्ट पर रीसेट करने के लिए डबल-क्लिक करें)",
+			"Status": "draft",
+			"Files": [
+				"core/form.go"
+			]
+		},
+		{
+			"Source": "(click to sort by; shift / ctrl to add to sort)",
+			"Text": "(इसके हिसाब से क्रम में लगाने के लिए क्लिक करें; क्रम में जोड़ने के लिए Shift / Ctrl)",
+			"Status": "draft",
+			"Files": [
+				"core/table.go"
+			]
+		},
+		{
+			"Source": "(default)",
+			"Text": "(डिफ़ॉल्ट)",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "(maximum: %s)",
+			"Text": "(अधिकतम: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/spinner.go"
+			]
+		},
+		{
+			"Source": "(minimum: %s)",
+			"Text": "(न्यूनतम: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/spinner.go"
+			]
+		},
+		{
+			"Source": "(minimum: %s, maximum: %s)",
+			"Text": "(न्यूनतम: %s, अधिकतम: %s)",
+			"Status": "draft",
+			"Files": [
+				"core/spinner.go"
+			]
+		},
+		{
+			"Source": "(no commands)",
+			"Text": "(कोई कमांड नहीं)",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "(value: %.4g, minimum: %.4g, maximum: %.4g)",
+			"Text": "(मान: %.4g, न्यूनतम: %.4g, अधिकतम: %.4g)",
+			"Status": "draft",
+			"Files": [
+				"core/slider.go"
+			]
+		},
+		{
+			"Source": "(value: %.4g, minimum: %g, maximum: %g)",
+			"Text": "(मान: %.4g, न्यूनतम: %g, अधिकतम: %g)",
+			"Status": "draft",
+			"Files": [
+				"core/meter.go"
+			]
+		},
+		{
+			"Source": "<b>Categories</b>",
+			"Text": "<b>श्रेणियां</b>",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "<b>Contents</b>",
+			"Text": "<b>विषय सूची</b>",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "<b>Pages</b>",
+			"Text": "<b>पेज</b>",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "A &lt;- B",
+			"Text": "A &lt;- B",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "A -&gt; B",
+			"Text": "A -&gt; B",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "A Rev: ",
+			"Text": "रिविज़न A: ",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "A new version is available",
+			"Text": "नया वर्शन उपलब्ध है",
+			"Status": "draft",
+			"Files": [
+				"core/init_js.go"
+			]
+		},
+		{
+			"Source": "A revision: typically this is the older, base revision to compare",
+			"Text": "रिविज़न A: आम तौर पर यह तुलना के लिए पुराना, आधार रिविज़न होता है",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Abort",
+			"Text": "रोकें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "About",
+			"Text": "परिचय",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Abstract:",
+			"Text": "सारांश:",
+			"Status": "draft",
+			"Files": [
+				"paginate/runners.go"
+			]
+		},
+		{
+			"Source": "Accept",
+			"Text": "स्वीकार करें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Add",
+			"Text": "जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"core/chooser.go",
+				"core/inlinelist.go",
+				"core/keyedlist.go",
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Add %s to the dictionary of the user",
+			"Text": "%s को उपयोगकर्ता के शब्दकोश में जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Add a category of commands at the end",
+			"Text": "आखिर में कमांड की एक श्रेणी जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add a chooser at the end",
+			"Text": "आखिर में एक विकल्प सूची जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Add a command at the end, such as git log, to be entered",
+			"Text": "आखिर में एक कमांड जोड़ें, जैसे कि git log, जिसे टाइप करना होगा",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add a new element to the map",
+			"Text": "मैप में नया एलिमेंट जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Add a new item to the chooser",
+			"Text": "विकल्प सूची में नया आइटम जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"core/chooser.go"
+			]
+		},
+		{
+			"Source": "Add a new tab",
+			"Text": "नया टैब जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"core/tabs.go"
+			]
+		},
+		{
+			"Source": "Add a script at the end, written in its editor, for things that are more than a command line",
+			"Text": "आखिर में एक स्क्रिप्ट जोड़ें, जो अपने एडिटर में लिखी जाती है; यह उन कामों के लिए है जो एक कमांड लाइन से ज़्यादा के हैं",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add an argument at the end",
+			"Text": "आखिर में एक आर्ग्युमेंट जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Add argument",
+			"Text": "आर्ग्युमेंट जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Add category",
+			"Text": "श्रेणी जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add child",
+			"Text": "चाइल्ड जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Add child adds a new child node to this one in the tree,\nprompting the user for the type of node to add\nIf SyncNode is set, operates on Sync Tree",
+			"Text": "ट्री में इस नोड में नया चाइल्ड नोड जोड़ें;\nजोड़े जाने वाले नोड का प्रकार पूछा जाएगा\nअगर SyncNode सेट है, तो यह Sync Tree पर काम करता है",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Add chooser",
+			"Text": "विकल्प सूची जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Add command",
+			"Text": "कमांड जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add row",
+			"Text": "पंक्ति जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Add script",
+			"Text": "स्क्रिप्ट जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Add the chooser of an argument of a command at the end",
+			"Text": "आखिर में किसी कमांड के आर्ग्युमेंट की विकल्प सूची जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Add the selected files to the version control system",
+			"Text": "चुनी गई फ़ाइलें वर्शन कंट्रोल सिस्टम में जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Add to Children",
+			"Text": "चाइल्ड में जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Add to VCS",
+			"Text": "VCS में जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "Added",
+			"Text": "जोड़ी गई",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Added means file has just been added to VCS but is not yet committed",
+			"Text": "फ़ाइल अभी-अभी VCS में जोड़ी गई है, लेकिन अब तक कमिट नहीं हुई है",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Adding new file to VCS: %s",
+			"Text": "VCS में नई फ़ाइल जोड़ी जा रही है: %s",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Additional menu items",
+			"Text": "मेन्यू के अतिरिक्त आइटम",
+			"Status": "draft",
+			"Files": [
+				"core/toolbar.go"
+			]
+		},
+		{
+			"Source": "App",
+			"Text": "ऐप",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "App version: %s",
+			"Text": "ऐप का वर्शन: %s",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Appearance",
+			"Text": "दिखावट",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Appearance settings data",
+			"Text": "दिखावट की सेटिंग का डेटा",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Archive",
+			"Text": "आर्काइव",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Archive is a collection of files, e.g., zip tar",
+			"Text": "आर्काइव, फ़ाइलों का संग्रह होता है, जैसे कि zip, tar",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Are you sure you want to %s?",
+			"Text": "क्या आप वाकई यह करना चाहते हैं: %s?",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "Args",
+			"Text": "आर्ग्युमेंट",
+			"Status": "draft",
+			"Files": [
+				"types/directives.go",
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Argument",
+			"Text": "आर्ग्युमेंट",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Arguments",
+			"Text": "आर्ग्युमेंट",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Assign To",
+			"Text": "असाइन करें",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Assign to",
+			"Text": "असाइन करें",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Audio",
+			"Text": "ऑडियो",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Audio is an audio file",
+			"Text": "ऑडियो फ़ाइल",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Author",
+			"Text": "लेखक",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Auto",
+			"Text": "ऑटो",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Auto indent",
+			"Text": "ऑटो इंडेंट",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Auto indicates to use the theme specified by the operating system",
+			"Text": "ऑपरेटिंग सिस्टम में चुनी गई थीम का इस्तेमाल करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Auto represents the auto keyword of CSS: no length, whose meaning depends on where it is used, such as an inset or margin that is not set (see styles.Style.Inset). It is 0 dots. See [Units.IsKeyword].",
+			"Text": "CSS का auto कीवर्ड: कोई लंबाई नहीं; इसका मतलब इस पर निर्भर करता है कि इसे कहां इस्तेमाल किया गया है, जैसे कि ऐसा इनसेट या मार्जिन जो सेट नहीं है (styles.Style.Inset देखें)। यह 0 डॉट है। [Units.IsKeyword] देखें।",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "B Rev: ",
+			"Text": "रिविज़न B: ",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "B revision: typically this is the newer revision to compare.  Leave blank for the current working directory.",
+			"Text": "रिविज़न B: आम तौर पर यह तुलना के लिए नया रिविज़न होता है। मौजूदा वर्किंग डायरेक्टरी के लिए इसे खाली छोड़ें।",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Back",
+			"Text": "वापस जाएं",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"core/bars.go"
+			]
+		},
+		{
+			"Source": "Background",
+			"Text": "बैकग्राउंड",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Background color.\nIn general it is not good to use this because it obscures highlighting.",
+			"Text": "बैकग्राउंड का रंग।\nआम तौर पर इसका इस्तेमाल ठीक नहीं है, क्योंकि इससे हाइलाइटिंग छिप जाती है।",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Backspace",
+			"Text": "बैकस्पेस",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace line",
+			"Text": "बैकस्पेस: लाइन",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace word",
+			"Text": "बैकस्पेस: शब्द",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backspace word part",
+			"Text": "बैकस्पेस: शब्द का हिस्सा",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Backup",
+			"Text": "बैकअप",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Backup is a backup file (# ~ etc)",
+			"Text": "बैकअप फ़ाइल (# ~ वगैरह)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Big file size",
+			"Text": "बड़ी फ़ाइल का साइज़",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Bin",
+			"Text": "बाइनरी",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Bin is some other type of binary (object files, libraries, etc)",
+			"Text": "किसी और तरह की बाइनरी फ़ाइल (ऑब्जेक्ट फ़ाइलें, लाइब्रेरी वगैरह)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Blame VCS",
+			"Text": "VCS ब्लेम",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Bold",
+			"Text": "बोल्ड",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Bold font",
+			"Text": "बोल्ड फ़ॉन्ट",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Bottom",
+			"Text": "नीचे",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "By",
+			"Text": "इसके हिसाब से",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Cancel",
+			"Text": "रद्द करें",
+			"Status": "draft",
+			"Files": [
+				"core/dialog.go",
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Cancel select",
+			"Text": "चयन रद्द करें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Cannot %s the root of the tree",
+			"Text": "ट्री के रूट पर यह कार्रवाई नहीं की जा सकती: %s",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Cat",
+			"Text": "श्रेणी",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Ch",
+			"Text": "Ch",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ch represents width of the &#39;0&#39; glyph in the element&#39;s font. It falls back to a default of 0.5em.",
+			"Text": "एलिमेंट के फ़ॉन्ट में &#39;0&#39; ग्लिफ़ की चौड़ाई। यह पता न होने पर डिफ़ॉल्ट 0.5em होता है।",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Change default app",
+			"Text": "डिफ़ॉल्ट ऐप बदलें",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Change the default app for this type of file",
+			"Text": "इस प्रकार की फ़ाइल के लिए डिफ़ॉल्ट ऐप बदलें",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Checked out revision %s",
+			"Text": "रिविज़न %s चेकआउट किया गया",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Checkout Revision",
+			"Text": "रिविज़न चेकआउट करें",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Checks out this revision",
+			"Text": "इस रिविज़न को चेकआउट करें",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Choose from all of the apps",
+			"Text": "सभी ऐप में से चुनें",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Chooser",
+			"Text": "विकल्प सूची",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Chooser arg",
+			"Text": "विकल्प सूची वाला आर्ग्युमेंट",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Choosers",
+			"Text": "विकल्प सूचियां",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Clear",
+			"Text": "साफ़ करें",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"core/keybutton.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Clear scrollback",
+			"Text": "स्क्रोलबैक साफ़ करें",
+			"Status": "draft",
+			"Files": [
+				"terminal/view.go"
+			]
+		},
+		{
+			"Source": "Clear the flags and arguments",
+			"Text": "फ़्लैग और आर्ग्युमेंट साफ़ करें",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Close all",
+			"Text": "सभी बंद करें",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Close all closes the node and all of its sub-nodes",
+			"Text": "इस नोड और इसके सभी सब-नोड को बंद करें",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Close alt1",
+			"Text": "बंद करें (विकल्प 1)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Close alt2",
+			"Text": "बंद करें (विकल्प 2)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Close find, and show the contents again",
+			"Text": "खोज बंद करें और विषय सूची फिर से दिखाएं",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Close search dialog",
+			"Text": "खोज डायलॉग बंद करें",
+			"Status": "draft",
+			"Files": [
+				"core/search.go"
+			]
+		},
+		{
+			"Source": "Close window",
+			"Text": "विंडो बंद करें",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Close without saving",
+			"Text": "सेव किए बिना बंद करें",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Close without saving?",
+			"Text": "सेव किए बिना बंद करें?",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Cm",
+			"Text": "Cm",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Cm represents logical centimeters. 1cm is 1/2.54 in.",
+			"Text": "लॉजिकल सेंटीमीटर। 1cm = 1/2.54 in।",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Code",
+			"Text": "कोड",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go",
+				"content/handlers.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Code is a programming language file",
+			"Text": "प्रोग्रामिंग भाषा की फ़ाइल",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Collapse bottom",
+			"Text": "नीचे का हिस्सा छोटा करें",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Collapse left",
+			"Text": "बायां हिस्सा छोटा करें",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Collapse right",
+			"Text": "दायां हिस्सा छोटा करें",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Collapse top",
+			"Text": "ऊपर का हिस्सा छोटा करें",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Color",
+			"Text": "रंग",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Color is the text color",
+			"Text": "टेक्स्ट का रंग",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Command",
+			"Text": "कमांड",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Commands",
+			"Text": "कमांड",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Commit",
+			"Text": "कमिट",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Commit Info: %s",
+			"Text": "कमिट की जानकारी: %s",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Commit the changes to the version control system of the last selected file",
+			"Text": "आखिर में चुनी गई फ़ाइल के वर्शन कंट्रोल सिस्टम में बदलाव कमिट करें",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Commit to VCS",
+			"Text": "VCS में कमिट करें",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Complete",
+			"Text": "पूरा करें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Complete wait duration",
+			"Text": "ऑटो-कंप्लीट से पहले इंतज़ार",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Completion",
+			"Text": "ऑटो-कंप्लीट",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Conflicted",
+			"Text": "टकराव",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Conflicted means file is in conflict -- has not been merged",
+			"Text": "फ़ाइल में टकराव है -- इसे मर्ज नहीं किया गया है",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Content",
+			"Text": "सामग्री",
+			"Status": "draft",
+			"Files": [
+				"content/content.go",
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Content represents the size of the content of the element, whose meaning depends on where it is used: as a Min width, the width of its content without wrapping (as max-content in CSS), and as a Max width, the width that its content needs (its min-content width in CSS), when that is more than its Min (see styles.Style.Min and Max). It is 0 dots. See [Units.IsKeyword].",
+			"Text": "एलिमेंट की सामग्री का साइज़, जिसका मतलब इस पर निर्भर करता है कि इसे कहां इस्तेमाल किया गया है: न्यूनतम चौड़ाई के तौर पर, रैप किए बिना सामग्री की चौड़ाई (CSS के max-content की तरह); और अधिकतम चौड़ाई के तौर पर, सामग्री के लिए ज़रूरी चौड़ाई (CSS में इसकी min-content चौड़ाई), जब वह इसके Min से ज़्यादा हो (styles.Style.Min और Max देखें)। यह 0 डॉट है। [Units.IsKeyword] देखें।",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Context menu",
+			"Text": "संदर्भ मेन्यू",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Copies the revision number / hash for this",
+			"Text": "इसका रिविज़न नंबर / हैश कॉपी करें",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Copy",
+			"Text": "कॉपी करें",
+			"Status": "draft",
+			"Files": [
+				"core/app.go",
+				"core/list.go",
+				"core/text.go",
+				"core/textfield.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"terminal/view.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Copy Revision ID",
+			"Text": "रिविज़न आईडी कॉपी करें",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Copy copies any selected text to the clipboard, and then\nclears the selection, which shows that it was copied",
+			"Text": "चुने गए टेक्स्ट को क्लिपबोर्ड पर कॉपी करें और फिर\nचयन हटा दें, जिससे पता चलता है कि वह कॉपी हो गया है",
+			"Status": "draft",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "Copy copies the selected items to the clipboard.\nThis must be called on the first item in the selected list.",
+			"Text": "चुने गए आइटम क्लिपबोर्ड पर कॉपी करें।\nइसे चुनी गई सूची के पहले आइटम पर ही कॉल करना चाहिए।",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Copy link",
+			"Text": "लिंक कॉपी करें",
+			"Status": "draft",
+			"Files": [
+				"core/text.go",
+				"htmlengine/element.go"
+			]
+		},
+		{
+			"Source": "Copy new file",
+			"Text": "नई फ़ाइल के तौर पर कॉपी करें",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Copy to clipboard",
+			"Text": "क्लिपबोर्ड पर कॉपी करें",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Core version: %s",
+			"Text": "Core का वर्शन: %s",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Could not save resource at: %s",
+			"Text": "रिसोर्स यहां सेव नहीं हो सका: %s",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Could not save the sort order",
+			"Text": "क्रम सेव नहीं हो सका",
+			"Status": "draft",
+			"Files": [
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "Crash details",
+			"Text": "क्रैश की जानकारी",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Current color",
+			"Text": "मौजूदा रंग",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Cursive",
+			"Text": "कर्सिव",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Cursive glyphs generally have either joining strokes or other cursive characteristics beyond those of italic typefaces. The glyphs are partially or completely connected, and the result looks more like handwritten pen or brush writing than printed letter work. Example cursive fonts include Brush Script MT, Brush Script Std, Lucida Calligraphy, Lucida Handwriting, and Apple Chancery.",
+			"Text": "कर्सिव फ़ॉन्ट के ग्लिफ़ में आम तौर पर जोड़ने वाले स्ट्रोक या इटैलिक से आगे की कर्सिव विशेषताएं होती हैं। ग्लिफ़ आंशिक या पूरी तरह जुड़े होते हैं और नतीजा छपे हुए अक्षरों के बजाय पेन या ब्रश की लिखावट जैसा दिखता है। कर्सिव फ़ॉन्ट के उदाहरण हैं Brush Script MT, Brush Script Std, Lucida Calligraphy, Lucida Handwriting और Apple Chancery।",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Cursor blink time",
+			"Text": "कर्सर झपकने का समय",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Cursor size",
+			"Text": "कर्सर का साइज़",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Custom",
+			"Text": "कस्टम",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Custom is a custom font name that is specified in the [text.Style] CustomFont name.",
+			"Text": "कस्टम फ़ॉन्ट का नाम, जो [text.Style] के CustomFont में दिया गया है।",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Cut",
+			"Text": "काटें",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/textfield.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Cut copies the selected files to the clipboard and then deletes them",
+			"Text": "चुनी गई फ़ाइलों को क्लिपबोर्ड पर कॉपी करें और फिर उन्हें मिटाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Cut cuts any selected text and adds it to the clipboard",
+			"Text": "चुने गए टेक्स्ट को काटें और उसे क्लिपबोर्ड में जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "DND trace",
+			"Text": "ड्रैग-एंड-ड्रॉप ट्रेस",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dark",
+			"Text": "गहरे रंग वाली",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dark indicates to use a dark theme",
+			"Text": "गहरे रंग वाली थीम का इस्तेमाल करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Data",
+			"Text": "डेटा",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Data is some kind of data format (csv, json, database, etc)",
+			"Text": "किसी तरह का डेटा फ़ॉर्मैट (csv, json, डेटाबेस वगैरह)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Date",
+			"Text": "तारीख",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Date format",
+			"Text": "तारीख का फ़ॉर्मैट",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Date format is the format of dates of the system, as set in its\nsettings for language and region, which is used by date inputs",
+			"Text": "सिस्टम में तारीखों का फ़ॉर्मैट, जैसा कि उसकी भाषा और इलाके की\nसेटिंग में सेट है; तारीख डालने वाले इनपुट इसका इस्तेमाल करते हैं",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Debug",
+			"Text": "डीबग",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Debug settings data",
+			"Text": "डीबग सेटिंग का डेटा",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Default",
+			"Text": "डिफ़ॉल्ट",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Default app",
+			"Text": "डिफ़ॉल्ट ऐप",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Delete",
+			"Text": "मिटाएं",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/inlinelist.go",
+				"core/keyedlist.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Delete Files",
+			"Text": "फ़ाइलें मिटाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Delete Files?",
+			"Text": "फ़ाइलें मिटाएं?",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Delete deletes any selected files",
+			"Text": "चुनी गई सभी फ़ाइलें मिटाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Delete deletes selected items.\nMust be called from first node in selection.",
+			"Text": "चुने गए आइटम मिटाएं।\nइसे चयन के पहले नोड से ही कॉल करना चाहिए।",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Delete from VCS",
+			"Text": "VCS से मिटाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Delete layout",
+			"Text": "लेआउट मिटाएं",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Delete macro",
+			"Text": "मैक्रो मिटाएं",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Delete moves the file to the trash / recycling bin.\nOn mobile and web, and when testing, it deletes it directly.",
+			"Text": "फ़ाइल को ट्रैश / रीसाइकल बिन में ले जाएं।\nमोबाइल और वेब पर, और टेस्टिंग के दौरान, फ़ाइल सीधे मिटा दी जाती है।",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Delete row",
+			"Text": "पंक्ति मिटाएं",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "Delete saved window geometries",
+			"Text": "विंडो की सेव की गई जगहें मिटाएं",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Delete saved window geometries deletes the file that saves the position and size of\neach window, by screen, and clear current in-memory cache. You shouldn't generally\nneed to do this, but sometimes it is useful for testing or windows that are\nshowing up in bad places that you can't recover from.",
+			"Text": "उस फ़ाइल को मिटाएं जिसमें हर विंडो की जगह और साइज़ स्क्रीन के हिसाब से\nसेव रहते हैं, और मेमोरी में मौजूद कैश साफ़ करें। आम तौर पर इसकी ज़रूरत\nनहीं होती, लेकिन कभी-कभी यह टेस्टिंग के लिए या तब काम आता है, जब विंडो\nऐसी गलत जगह खुलती हों जहां से उन्हें वापस लाना मुमकिन न हो।",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Delete script",
+			"Text": "स्क्रिप्ट मिटाएं",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Delete the selected files from the version control system",
+			"Text": "चुनी गई फ़ाइलें वर्शन कंट्रोल सिस्टम से मिटाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Delete word",
+			"Text": "शब्द मिटाएं",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Delete word part",
+			"Text": "शब्द का हिस्सा मिटाएं",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Deleted",
+			"Text": "मिटाई गई",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Deleted means file has been deleted from VCS",
+			"Text": "फ़ाइल VCS से मिटा दी गई है",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Depth color",
+			"Text": "गहराई के हिसाब से रंग",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Details",
+			"Text": "विवरण",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Developer tools for inspecting the content of the app",
+			"Text": "ऐप की सामग्री की जांच करने के लिए डेवलपर टूल",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Diff",
+			"Text": "अंतर",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Diff (compare)",
+			"Text": "अंतर देखें (तुलना)",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Diff VCS",
+			"Text": "VCS अंतर",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Diff browser",
+			"Text": "अंतर ब्राउज़र",
+			"Status": "draft",
+			"Files": [
+				"diffbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Diff editor",
+			"Text": "अंतर एडिटर",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Diff to existing",
+			"Text": "मौजूदा फ़ाइल से तुलना करें",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Diff to target",
+			"Text": "टारगेट से तुलना करें",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Directive",
+			"Text": "डायरेक्टिव",
+			"Status": "draft",
+			"Files": [
+				"types/directives.go"
+			]
+		},
+		{
+			"Source": "Directives",
+			"Text": "डायरेक्टिव",
+			"Status": "draft",
+			"Files": [
+				"types/func.go",
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Disable window geometry saver",
+			"Text": "विंडो की जगह सेव करना बंद करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Disable window geometry saver disables the saving and loading of window geometry\ndata to allow for easier testing of window manipulation code",
+			"Text": "विंडो की जगह और साइज़ के डेटा को सेव और लोड करना बंद करें, ताकि\nविंडो को बदलने वाले कोड की टेस्टिंग आसान हो",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Do you want to save your changes (no filename for this buffer yet)?  If so, Cancel and then do Save As",
+			"Text": "क्या आप अपने बदलाव सेव करना चाहते हैं (इस बफ़र का अभी कोई फ़ाइल नाम नहीं है)? अगर हां, तो रद्द करें और फिर \"इस रूप में सेव करें\" चुनें",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Do you want to save your changes to file: %v?",
+			"Text": "क्या आप अपने बदलाव इस फ़ाइल में सेव करना चाहते हैं: %v?",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Doc",
+			"Text": "दस्तावेज़",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go",
+				"fileinfo/filecat.go",
+				"keymap/keymap.go",
+				"types/field.go",
+				"types/func.go",
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Doc end",
+			"Text": "दस्तावेज़ के आखिर में",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Doc home",
+			"Text": "दस्तावेज़ की शुरुआत में",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Doc is an editable word processing file including latex, markdown, html, css, etc",
+			"Text": "एडिट की जा सकने वाली वर्ड प्रोसेसिंग फ़ाइल, जैसे कि latex, markdown, html, css वगैरह",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Docs font size",
+			"Text": "दस्तावेज़ों का फ़ॉन्ट साइज़",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Done selecting",
+			"Text": "चुनना खत्म करें",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Dot",
+			"Text": "डॉट",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dot represents real display pixels. They are generally only used internally.",
+			"Text": "डिसप्ले के असली पिक्सेल। इनका इस्तेमाल आम तौर पर सिर्फ़ अंदरूनी तौर पर होता है।",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dotted underline",
+			"Text": "डॉट वाली अंडरलाइन",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Double click interval",
+			"Text": "डबल-क्लिक का अंतराल",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Down",
+			"Text": "घटता क्रम",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Download",
+			"Text": "डाउनलोड करें",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Download this file to your device",
+			"Text": "यह फ़ाइल अपने डिवाइस पर डाउनलोड करें",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Dp",
+			"Text": "Dp",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Dp represents density-independent pixels. 1dp is 1/160 in. Inches are not necessarily the same as actual physical inches, as they depend on the DPI, so dp values may correspond to different physical sizes on different displays, but they will look correct.",
+			"Text": "डेंसिटी से स्वतंत्र पिक्सेल। 1dp = 1/160 in। ज़रूरी नहीं कि ये इंच असली इंच के बराबर हों, क्योंकि ये DPI पर निर्भर करते हैं; इसलिए अलग-अलग डिसप्ले पर dp मानों का असली साइज़ अलग हो सकता है, लेकिन वे सही दिखेंगे।",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Drag start distance",
+			"Text": "ड्रैग शुरू होने की दूरी",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Drag start time",
+			"Text": "ड्रैग शुरू होने का समय",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Drag to resize, double-click to collapse or expand, and right-click for more",
+			"Text": "साइज़ बदलने के लिए खींचें, छोटा या बड़ा करने के लिए डबल-क्लिक करें और ज़्यादा विकल्पों के लिए राइट-क्लिक करें",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Drag to set the width of the column, or double click for the automatic width",
+			"Text": "कॉलम की चौड़ाई सेट करने के लिए खींचें, या अपने-आप तय होने वाली चौड़ाई के लिए डबल-क्लिक करें",
+			"Status": "draft",
+			"Files": [
+				"core/table.go"
+			]
+		},
+		{
+			"Source": "Duplicate",
+			"Text": "डुप्लीकेट बनाएं",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Duplicate duplicates this node, and inserts the duplicate after this node\n(as a new sibling). If SyncNode is set, operates on Sync Tree.",
+			"Text": "इस नोड का डुप्लीकेट बनाएं और उसे इस नोड के बाद डालें\n(नए सिबलिंग के तौर पर)। अगर SyncNode सेट है, तो यह Sync Tree पर काम करता है।",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Duplicate makes a copy of selected files",
+			"Text": "चुनी गई फ़ाइलों की कॉपी बनाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Dynamics",
+			"Text": "डायनैमिक्स",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Dynamics settings data",
+			"Text": "डायनैमिक्स सेटिंग का डेटा",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Edit",
+			"Text": "एडिट करें",
+			"Status": "draft",
+			"Files": [
+				"core/table.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Edit %s",
+			"Text": "%s में बदलाव करें",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Edit Scene",
+			"Text": "सीन एडिट करें",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Edit choosers",
+			"Text": "विकल्प सूचियां एडिट करें",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit color",
+			"Text": "रंग एडिट करें",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Edit commands",
+			"Text": "कमांड एडिट करें",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit macro",
+			"Text": "मैक्रो एडिट करें",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Edit pulls up a [Form] dialog for the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "नोड के लिए [Form] डायलॉग खोलें।\nअगर SyncNode सेट है, तो यह Sync Tree पर काम करता है।",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Edit script",
+			"Text": "स्क्रिप्ट एडिट करें",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Edit the choosers, whose values are the lines of the output of a shell command",
+			"Text": "उन विकल्प सूचियों को एडिट करें जिनके मान किसी शेल कमांड के आउटपुट की लाइनें होते हैं",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Edit the commands and their categories",
+			"Text": "कमांड और उनकी श्रेणियां एडिट करें",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit the macros of %s",
+			"Text": "%s के मैक्रो एडिट करें",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Edit the script of the selected entry (or double-click it, or use its context menu)",
+			"Text": "चुनी गई एंट्री की स्क्रिप्ट एडिट करें (या उस पर डबल-क्लिक करें, या उसका संदर्भ मेन्यू इस्तेमाल करें)",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Edit time",
+			"Text": "समय एडिट करें",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "Editor",
+			"Text": "एडिटर",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Editor settings",
+			"Text": "एडिटर की सेटिंग",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Eh",
+			"Text": "Eh",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Eh represents percentage of element height, which is equivalent to CSS % in some contexts",
+			"Text": "एलिमेंट की ऊंचाई का प्रतिशत, जो कुछ संदर्भों में CSS के % के बराबर है",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Em",
+			"Text": "Em",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Em represents the font size of the element",
+			"Text": "एलिमेंट का फ़ॉन्ट साइज़",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Emacs undo",
+			"Text": "Emacs जैसा अनडू",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Email",
+			"Text": "ईमेल",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Embeds",
+			"Text": "एम्बेड किए गए",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Emoji",
+			"Text": "इमोजी",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Emoji fonts are specifically designed to render emoji",
+			"Text": "इमोजी फ़ॉन्ट खास तौर पर इमोजी दिखाने के लिए बनाए जाते हैं",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Empty",
+			"Text": "खाली",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "End",
+			"Text": "आखिर में",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "End selecting items by tapping (clicking) them",
+			"Text": "टैप (क्लिक) करके आइटम चुनना खत्म करें",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Enter",
+			"Text": "Enter",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Enter file name here (or select from list above)",
+			"Text": "फ़ाइल का नाम यहां डालें (या ऊपर की सूची से चुनें)",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Enter strings for find and replace, then select Query-Replace; with dialog dismissed press <b>y</b> to replace current match, <b>n</b> to skip, <b>Enter</b> or <b>q</b> to quit, <b>!</b> to replace-all remaining",
+			"Text": "ढूंढने और बदलने के लिए टेक्स्ट डालें, फिर \"पूछकर बदलें\" चुनें; डायलॉग बंद होने पर मौजूदा नतीजे को बदलने के लिए <b>y</b>, छोड़ने के लिए <b>n</b>, बाहर निकलने के लिए <b>Enter</b> या <b>q</b>, और बाकी सभी को बदलने के लिए <b>!</b> दबाएं",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "Enter the file name. Special keys: up/down to move selection; %s or %s to go up to parent folder; %s or %s or %s or %s to select current file (if directory, goes into it, if file, selects and closes); %s or %s for prev / next history item; %s return to this field",
+			"Text": "फ़ाइल का नाम डालें। खास कुंजियां: चयन को आगे-पीछे करने के लिए ऊपर/नीचे; पैरंट फ़ोल्डर में जाने के लिए %s या %s; मौजूदा फ़ाइल चुनने के लिए %s या %s या %s या %s (डायरेक्टरी हो, तो उसमें जाता है; फ़ाइल हो, तो उसे चुनकर बंद करता है); इतिहास के पिछले / अगले आइटम के लिए %s या %s; इस फ़ील्ड पर लौटने के लिए %s",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Enter the folder name here (or select it in the list above), or leave it empty for the current folder",
+			"Text": "फ़ोल्डर का नाम यहां डालें (या ऊपर की सूची में चुनें), या मौजूदा फ़ोल्डर के लिए इसे खाली छोड़ें",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Error adding file to VCS",
+			"Text": "फ़ाइल को VCS में जोड़ने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error checking out revision",
+			"Text": "रिविज़न चेकआउट करने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Error copying file",
+			"Text": "फ़ाइल कॉपी करने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Error creating file",
+			"Text": "फ़ाइल बनाने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error creating folder",
+			"Text": "फ़ोल्डर बनाने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error deleting file",
+			"Text": "फ़ाइल मिटाने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error deleting file from VCS",
+			"Text": "फ़ाइल को VCS से मिटाने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error duplicating file",
+			"Text": "फ़ाइल का डुप्लीकेट बनाने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "Error encoding node",
+			"Text": "नोड को एन्कोड करने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "Error getting commit info",
+			"Text": "कमिट की जानकारी पाने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Error getting the values of %s",
+			"Text": "%s के मान पाने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Error loading node",
+			"Text": "नोड लोड करने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "Error moving file",
+			"Text": "फ़ाइल को दूसरी जगह ले जाने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Error reverting file",
+			"Text": "फ़ाइल को वापस पुरानी स्थिति में लाने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error running %s code",
+			"Text": "%s कोड चलाने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"content/code.go"
+			]
+		},
+		{
+			"Source": "Error running Goal code",
+			"Text": "Goal कोड चलाने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"content/goalcode.go"
+			]
+		},
+		{
+			"Source": "Error saving %s settings",
+			"Text": "%s सेटिंग सेव करने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Error saving file",
+			"Text": "फ़ाइल सेव करने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Error saving settings",
+			"Text": "सेटिंग सेव करने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Error saving snapshot",
+			"Text": "स्नैपशॉट सेव करने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"core/scene.go"
+			]
+		},
+		{
+			"Source": "Error saving the script",
+			"Text": "स्क्रिप्ट सेव करने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Error searching for the saved auth token file of %s",
+			"Text": "%s की सेव की गई प्रमाणीकरण टोकन फ़ाइल खोजने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Error setting default value",
+			"Text": "डिफ़ॉल्ट मान सेट करने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"core/form.go"
+			]
+		},
+		{
+			"Source": "Error showing VCS blame",
+			"Text": "VCS ब्लेम दिखाने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error showing VCS diffs",
+			"Text": "VCS अंतर दिखाने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error showing VCS log",
+			"Text": "VCS लॉग दिखाने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error signing in with %s",
+			"Text": "%s से साइन इन करने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Error updating VCS repository",
+			"Text": "VCS रिपॉज़िटरी अपडेट करने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go"
+			]
+		},
+		{
+			"Source": "Error writing the script %s",
+			"Text": "स्क्रिप्ट %s लिखने में गड़बड़ी हुई",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Error: cannot insert after the root of the tree",
+			"Text": "गड़बड़ी: ट्री के रूट के बाद कुछ नहीं डाला जा सकता",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Error: path is already on the favorites list",
+			"Text": "गड़बड़ी: पाथ पहले से पसंदीदा सूची में है",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Even sizes",
+			"Text": "बराबर साइज़",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Event trace",
+			"Text": "इवेंट ट्रेस",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Ew",
+			"Text": "Ew",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ew represents percentage of element width, which is equivalent to CSS % in some contexts",
+			"Text": "एलिमेंट की चौड़ाई का प्रतिशत, जो कुछ संदर्भों में CSS के % के बराबर है",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ex",
+			"Text": "Ex",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ex represents x-height of the element&#39;s font (size of &#39;x&#39; glyph). It falls back to a default of 0.5em.",
+			"Text": "एलिमेंट के फ़ॉन्ट की x-ऊंचाई (&#39;x&#39; ग्लिफ़ का साइज़)। यह पता न होने पर डिफ़ॉल्ट 0.5em होता है।",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Example",
+			"Text": "उदाहरण",
+			"Status": "draft",
+			"Files": [
+				"fonts/fontinfo.go"
+			]
+		},
+		{
+			"Source": "Exe",
+			"Text": "Exe",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Exe is a binary executable file (scripts go in Code)",
+			"Text": "बाइनरी एक्ज़ीक्यूटेबल फ़ाइल (स्क्रिप्ट, कोड में आती हैं)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Exit fullscreen",
+			"Text": "फ़ुल स्क्रीन से बाहर निकलें",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Expand bottom",
+			"Text": "नीचे का हिस्सा बड़ा करें",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Expand left",
+			"Text": "बायां हिस्सा बड़ा करें",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Expand right",
+			"Text": "दायां हिस्सा बड़ा करें",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Expand top",
+			"Text": "ऊपर का हिस्सा बड़ा करें",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Extension(s):",
+			"Text": "एक्सटेंशन:",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Extents",
+			"Text": "विस्तार",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Family",
+			"Text": "फ़ैमिली",
+			"Status": "draft",
+			"Files": [
+				"fonts/fontinfo.go"
+			]
+		},
+		{
+			"Source": "Fangsong",
+			"Text": "फ़ांगसोंग",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fangsong are a particular style of Chinese characters that are between serif-style Song and cursive-style Kai forms. This style is often used for government documents.",
+			"Text": "फ़ांगसोंग चीनी अक्षरों की एक खास शैली है, जो सेरिफ़ वाली सोंग और कर्सिव वाली काई शैलियों के बीच की है। इस शैली का इस्तेमाल अक्सर सरकारी दस्तावेज़ों के लिए होता है।",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fantasy",
+			"Text": "फ़ैंटेसी",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fantasy fonts are primarily decorative fonts that contain playful representations of characters. Example fantasy fonts include Papyrus, Herculanum, Party LET, Curlz MT, and Harrington.",
+			"Text": "फ़ैंटेसी फ़ॉन्ट मुख्य रूप से सजावटी फ़ॉन्ट होते हैं, जिनमें अक्षरों को मज़ेदार ढंग से दिखाया जाता है। फ़ैंटेसी फ़ॉन्ट के उदाहरण हैं Papyrus, Herculanum, Party LET, Curlz MT और Harrington।",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Fav paths",
+			"Text": "पसंदीदा पाथ",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Favorite",
+			"Text": "पसंदीदा",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Favorite adds the current path to favorites",
+			"Text": "मौजूदा पाथ को पसंदीदा में जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Favorite path item",
+			"Text": "पसंदीदा पाथ आइटम",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Field",
+			"Text": "फ़ील्ड",
+			"Status": "draft",
+			"Files": [
+				"types/field.go"
+			]
+		},
+		{
+			"Source": "Fields",
+			"Text": "फ़ील्ड",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "File",
+			"Text": "फ़ाइल",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "File Changed on Disk",
+			"Text": "डिस्क पर फ़ाइल बदल गई है",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File Exists, Overwrite?",
+			"Text": "फ़ाइल मौजूद है, ओवरराइट करें?",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "File already exists, overwrite?  File: %v",
+			"Text": "फ़ाइल पहले से मौजूद है, ओवरराइट करें? फ़ाइल: %v",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "File changed on disk: %s",
+			"Text": "डिस्क पर फ़ाइल बदल गई है: %s",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File has changed on disk since being opened or saved by you; what do you want to do?  If you <code>Revert from Disk</code>, you will lose any existing edits in open buffer.  If you <code>Ignore and Proceed</code>, the next save will overwrite the changed file on disk, losing any changes there.  File: %v",
+			"Text": "आपके खोलने या सेव करने के बाद डिस्क पर फ़ाइल बदल गई है; आप क्या करना चाहते हैं? अगर आप <code>डिस्क से वापस लाएं</code> चुनते हैं, तो खुले हुए बफ़र के सभी मौजूदा बदलाव खो जाएंगे। अगर आप <code>अनदेखा करें और आगे बढ़ें</code> चुनते हैं, तो अगली बार सेव करने पर डिस्क की बदली हुई फ़ाइल ओवरराइट हो जाएगी और उसके बदलाव खो जाएंगे। फ़ाइल: %v",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File has changed on disk since you opened or saved it; what do you want to do?  File: %v",
+			"Text": "आपके खोलने या सेव करने के बाद डिस्क पर फ़ाइल बदल गई है; आप क्या करना चाहते हैं? फ़ाइल: %v",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "File info",
+			"Text": "फ़ाइल की जानकारी",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go",
+				"filetree/file.go"
+			]
+		},
+		{
+			"Source": "File is the path of a file or directory, which can be chosen",
+			"Text": "किसी फ़ाइल या डायरेक्टरी का पाथ, जिसे चुना जा सकता है",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "File names were copied to clipboard and can be pasted to copy elsewhere, but files are not deleted because contents of files are not placed on the clipboard and thus cannot be pasted as such.  Use Delete to delete files.",
+			"Text": "फ़ाइलों के नाम क्लिपबोर्ड पर कॉपी कर दिए गए हैं और उन्हें कहीं और कॉपी करने के लिए चिपकाया जा सकता है, लेकिन फ़ाइलें मिटाई नहीं गई हैं, क्योंकि फ़ाइलों की सामग्री क्लिपबोर्ड पर नहीं रखी जाती और इसलिए उसे चिपकाया नहीं जा सकता। फ़ाइलें मिटाने के लिए \"मिटाएं\" का इस्तेमाल करें।",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "File: ",
+			"Text": "फ़ाइल: ",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "File: %s",
+			"Text": "फ़ाइल: %s",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Filename",
+			"Text": "फ़ाइल का नाम",
+			"Status": "draft",
+			"Files": [
+				"core/image.go",
+				"core/inspector.go",
+				"core/svg.go",
+				"core/values.go",
+				"filetree/menu.go",
+				"filetree/node.go",
+				"pdfcore/pages.go",
+				"pdfcore/viewer.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Files can only be moved or copied within the same filesystem",
+			"Text": "फ़ाइलों को सिर्फ़ उसी फ़ाइल सिस्टम के अंदर दूसरी जगह ले जाया या कॉपी किया जा सकता है",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Find",
+			"Text": "ढूंढें",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Find in all pages",
+			"Text": "सभी पेजों में ढूंढें",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Find text in all of the pages",
+			"Text": "सभी पेजों में टेक्स्ट ढूंढें",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Floats",
+			"Text": "संख्याएं",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Fname",
+			"Text": "फ़ाइल का नाम",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Focus next",
+			"Text": "अगले पर फ़ोकस करें",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Focus prev",
+			"Text": "पिछले पर फ़ोकस करें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Focus trace",
+			"Text": "फ़ोकस ट्रेस",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Folder",
+			"Text": "फ़ोल्डर",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Folder is a folder / directory",
+			"Text": "फ़ोल्डर / डायरेक्टरी",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Folder: ",
+			"Text": "फ़ोल्डर: ",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Foldername",
+			"Text": "फ़ोल्डर का नाम",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "Font",
+			"Text": "फ़ॉन्ट",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Font family",
+			"Text": "फ़ॉन्ट फ़ैमिली",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Font is a font file",
+			"Text": "फ़ॉन्ट फ़ाइल",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Font size",
+			"Text": "फ़ॉन्ट साइज़",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Font size factor applied only to documentation and other\ndense text contexts, not normal interactive elements.\nIt is a percentage of the base Font size setting (higher numbers\nlead to larger text).",
+			"Text": "फ़ॉन्ट साइज़ का गुणक, जो सिर्फ़ दस्तावेज़ों और घने टेक्स्ट वाली\nदूसरी जगहों पर लागू होता है, सामान्य इंटरैक्टिव एलिमेंट पर नहीं।\nयह मूल फ़ॉन्ट साइज़ सेटिंग का प्रतिशत है (बड़ी संख्या से\nटेक्स्ट बड़ा होता है)।",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "For developers: show the text that can be translated with accents, and longer, in brackets",
+			"Text": "डेवलपर के लिए: अनुवाद किए जा सकने वाले टेक्स्ट को एक्सेंट के साथ, लंबा करके और ब्रैकेट में दिखाएं",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "Forward",
+			"Text": "आगे जाएं",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Fullscreen",
+			"Text": "फ़ुल स्क्रीन",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "GID",
+			"Text": "GID",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Generated",
+			"Text": "जनरेट की गई",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Generated indicates that the file is generated and should not be edited.\nFor Go files, this regex: `^// Code generated .* DO NOT EDIT\\.$` is used.",
+			"Text": "फ़ाइल अपने-आप जनरेट हुई है और इसे एडिट नहीं करना चाहिए।\nGo फ़ाइलों के लिए यह रेगुलर एक्सप्रेशन इस्तेमाल होता है: `^// Code generated .* DO NOT EDIT\\.$`।",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Generating PDF...",
+			"Text": "PDF बनाई जा रही है...",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "Gid",
+			"Text": "Gid",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go",
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "Glyph Info",
+			"Text": "ग्लिफ़ की जानकारी",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Glyph info",
+			"Text": "ग्लिफ़ की जानकारी",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Go complete trace",
+			"Text": "Go ऑटो-कंप्लीट ट्रेस",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Go type trace",
+			"Text": "Go टाइप ट्रेस",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "H advance",
+			"Text": "क्षैतिज एडवांस",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "H extents",
+			"Text": "क्षैतिज विस्तार",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Help",
+			"Text": "मदद",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Hex color",
+			"Text": "हेक्स रंग",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Highlighting",
+			"Text": "हाइलाइटिंग",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Highlighting styles",
+			"Text": "हाइलाइटिंग स्टाइल",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Hist next",
+			"Text": "इतिहास: अगला",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Hist prev",
+			"Text": "इतिहास: पिछला",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home",
+			"Text": "पंक्ति का आरंभ",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home",
+			"Context": "content",
+			"Text": "होम",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home dir",
+			"Text": "होम डायरेक्टरी",
+			"Status": "draft",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "How apps respond to you: the times, distances, and speeds of clicks, scrolling, swipes, drags, and tooltips. Only the settings that differ from their default values are saved.",
+			"Text": "ऐप आपको कैसे जवाब देते हैं: क्लिक, स्क्रोल, स्वाइप, ड्रैग और टूलटिप के समय, दूरियां और रफ़्तार। सिर्फ़ वे सेटिंग सेव की जाती हैं जो डिफ़ॉल्ट मान से अलग हैं।",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "How fast the scroll wheel moves, which is typically pixels per wheel step\nbut units can be arbitrary. It is generally impossible to standardize speed\nand variable across devices, and we don't have access to the system settings,\nso unfortunately you have to set it here.",
+			"Text": "स्क्रोल व्हील कितनी तेज़ी से चलता है; आम तौर पर यह व्हील के हर कदम पर पिक्सेल की संख्या है,\nलेकिन इकाइयां कुछ भी हो सकती हैं। अलग-अलग डिवाइस पर रफ़्तार को एक जैसा बनाना आम तौर पर\nनामुमकिन है और हमारे पास सिस्टम की सेटिंग का ऐक्सेस नहीं है,\nइसलिए इसे यहां सेट करना पड़ता है।",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "ID",
+			"Text": "आईडी",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "ID name",
+			"Text": "आईडी का नाम",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Ic",
+			"Text": "आइकॉन",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Icon",
+			"Text": "आइकॉन",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Icon choice",
+			"Text": "आइकॉन का विकल्प",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "If selected, clicking in log will set this A Revision to use for Diff",
+			"Text": "यह चुने होने पर, लॉग में क्लिक करने से वह रिविज़न तुलना के लिए A के तौर पर सेट होगा",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "If selected, clicking in log will set this B Revision to use for Diff",
+			"Text": "यह चुने होने पर, लॉग में क्लिक करने से वह रिविज़न तुलना के लिए B के तौर पर सेट होगा",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Ignore",
+			"Text": "अनदेखा करें",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Ignore %s while the app runs",
+			"Text": "ऐप के चलने तक %s को अनदेखा करें",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Ignore and proceed",
+			"Text": "अनदेखा करें और आगे बढ़ें",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Image",
+			"Text": "इमेज",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Image is an image (jpeg, png, svg, etc) *including* PDF",
+			"Text": "इमेज (jpeg, png, svg वगैरह), PDF *सहित*",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "In",
+			"Text": "In",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "In represents logical inches. 1in is 2.54cm or 96px. This is similar to CSS inches in that it is not necessarily the same as an actual physical inch; it is dependent on the DPI of the display.",
+			"Text": "लॉजिकल इंच। 1in = 2.54cm या 96px। CSS के इंच की तरह ही, ज़रूरी नहीं कि यह असली इंच के बराबर हो; यह डिसप्ले के DPI पर निर्भर करता है।",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Indent",
+			"Text": "इंडेंट करें",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Index",
+			"Text": "इंडेक्स",
+			"Status": "draft",
+			"Files": [
+				"core/table.go"
+			]
+		},
+		{
+			"Source": "Info",
+			"Text": "जानकारी",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Info: %s",
+			"Text": "जानकारी: %s",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Inline lengths",
+			"Text": "इनलाइन लंबाइयां",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Insert",
+			"Text": "डालें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Insert After",
+			"Text": "बाद में डालें",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert Before",
+			"Text": "पहले डालें",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert after",
+			"Text": "बाद में डालें",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Insert after inserts a new node in the tree\nafter this node, at the same (sibling) level,\nprompting for the type of node to insert.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "ट्री में इस नोड के बाद, इसी (सिबलिंग) स्तर पर\nनया नोड डालें;\nडाले जाने वाले नोड का प्रकार पूछा जाएगा।\nअगर SyncNode सेट है, तो यह Sync Tree पर काम करता है।",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert before",
+			"Text": "पहले डालें",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/tree.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Insert before inserts a new node in the tree\nbefore this node, at the same (sibling) level,\nprompting for the type of node to insert\nIf SyncNode is set, operates on Sync Tree",
+			"Text": "ट्री में इस नोड से पहले, इसी (सिबलिंग) स्तर पर\nनया नोड डालें;\nडाले जाने वाले नोड का प्रकार पूछा जाएगा\nअगर SyncNode सेट है, तो यह Sync Tree पर काम करता है",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Insert child",
+			"Text": "चाइल्ड डालें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Inspect",
+			"Text": "जांच करें",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Inspect app",
+			"Text": "ऐप की जांच करें",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspect app displays [TheApp]",
+			"Text": "[TheApp] दिखाएं",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspect pulls up a new Inspector window on the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "नोड के लिए नई इंस्पेक्टर विंडो खोलें।\nअगर SyncNode सेट है, तो यह Sync Tree पर काम करता है।",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Inspector",
+			"Text": "इंस्पेक्टर",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspector of %s (%s)",
+			"Text": "%s का इंस्पेक्टर (%s)",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Inspector: tree node missing: %v",
+			"Text": "इंस्पेक्टर: ट्री नोड मौजूद नहीं है: %v",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Install",
+			"Text": "इंस्टॉल करें",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Install this app to your device as a Progressive Web App (PWA)",
+			"Text": "इस ऐप को अपने डिवाइस पर प्रोग्रेसिव वेब ऐप (PWA) के तौर पर इंस्टॉल करें",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Instance",
+			"Text": "इंस्टेंस",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Italic",
+			"Text": "इटैलिक",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Italic font",
+			"Text": "इटैलिक फ़ॉन्ट",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Jump",
+			"Text": "यहां जाएं",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Jump to line",
+			"Text": "लाइन पर जाएं",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Key already exists",
+			"Text": "यह की पहले से मौजूद है",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Key event trace",
+			"Text": "कीबोर्ड इवेंट ट्रेस",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Key map",
+			"Text": "कीमैप",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Key maps",
+			"Text": "कीमैप",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Keyboard shortcuts, text editing, your user information, and favorite paths",
+			"Text": "कीबोर्ड शॉर्टकट, टेक्स्ट एडिटिंग, आपकी उपयोगकर्ता जानकारी और पसंदीदा पाथ",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Kill",
+			"Text": "लाइन के आखिर तक काटें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Kind",
+			"Text": "प्रकार",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go",
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Kind sorts the files by their kinds (as Folder, or Code: Go)",
+			"Text": "फ़ाइलों को उनके प्रकार के हिसाब से क्रम में लगाएं (जैसे कि फ़ोल्डर, या कोड: Go)",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Known",
+			"Text": "पहचाना गया प्रकार",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Language",
+			"Text": "भाषा",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Last modified",
+			"Text": "पिछला बदलाव",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Layout auto scroll delay",
+			"Text": "लेआउट: ऑटो-स्क्रोल में देरी",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout focus name tab time",
+			"Text": "लेआउट: नाम से फ़ोकस, Tab का समय",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout focus name timeout",
+			"Text": "लेआउट: नाम से फ़ोकस, टाइम आउट",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout page steps",
+			"Text": "लेआउट: एक पेज में कदम",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout trace",
+			"Text": "लेआउट ट्रेस",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Layout trace detail",
+			"Text": "लेआउट ट्रेस का विवरण",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Learn",
+			"Text": "सीखें",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "Left",
+			"Text": "बाएं",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Lexical Items",
+			"Text": "लेक्सिकल आइटम",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "Light",
+			"Text": "हल्के रंग वाली",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Light indicates to use a light theme",
+			"Text": "हल्के रंग वाली थीम का इस्तेमाल करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Line height",
+			"Text": "लाइन की ऊंचाई",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Line number",
+			"Text": "लाइन नंबर",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Line number to jump to",
+			"Text": "जिस लाइन पर जाना है, उसका नंबर",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Line numbers",
+			"Text": "लाइन नंबर",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Loading the text of the pages…",
+			"Text": "पेजों का टेक्स्ट लोड हो रहा है…",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Log VCS",
+			"Text": "VCS लॉग",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Long hover stop distance",
+			"Text": "लंबा होवर रुकने की दूरी",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long hover time",
+			"Text": "लंबे होवर का समय",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long press stop distance",
+			"Text": "देर तक दबाना रुकने की दूरी",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Long press time",
+			"Text": "देर तक दबाने का समय",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Lookup",
+			"Text": "लुक अप करें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Macros",
+			"Text": "मैक्रो",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Make a copy of the selected file",
+			"Text": "चुनी गई फ़ाइल की कॉपी बनाएं",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Make a macro of the command with these values, at the top of the menu of the command, which can prompt for some of them",
+			"Text": "इन मानों के साथ कमांड का मैक्रो बनाएं, जो कमांड के मेन्यू में सबसे ऊपर दिखेगा और इनमें से कुछ मान पूछ सकता है",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Make a script of the command, starting with this command line, in the menu of the command, for things that are more than a command line",
+			"Text": "इस कमांड लाइन से शुरू करके कमांड की स्क्रिप्ट बनाएं, जो कमांड के मेन्यू में दिखेगी; यह उन कामों के लिए है जो एक कमांड लाइन से ज़्यादा के हैं",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Manipulable",
+			"Text": "बदला जा सकने वाला",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Manipulable means that a manipulation box will be created for selected nodes, which can update the Pose parameters dynamically",
+			"Text": "चुने गए नोड के लिए एक मैनिपुलेशन बॉक्स बनाया जाएगा, जिससे पोज़ के पैरामीटर सीधे बदले जा सकते हैं",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Map",
+			"Text": "मैप",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Maps item",
+			"Text": "मैप का आइटम",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Margins",
+			"Text": "मार्जिन",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Margins specify the page margins in the size units",
+			"Text": "पेज के मार्जिन, साइज़ की इकाइयों में",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Match case",
+			"Text": "केस मिलाएं",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Math",
+			"Text": "गणित",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Math fonts are for displaying mathematical expressions, for example superscript and subscript, brackets that cross several lines, nesting expressions, and double-struck glyphs with distinct meanings",
+			"Text": "गणित के फ़ॉन्ट गणितीय व्यंजक दिखाने के लिए होते हैं, जैसे कि सुपरस्क्रिप्ट और सबस्क्रिप्ट, कई लाइनों तक फैले ब्रैकेट, नेस्ट किए गए व्यंजक और अलग मतलब वाले डबल-स्ट्रक ग्लिफ़",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Menu",
+			"Text": "मेन्यू",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Menu max",
+			"Text": "मेन्यू में अधिकतम आइटम",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Menu search",
+			"Text": "मेन्यू में खोज",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Message",
+			"Text": "मैसेज",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcs.go",
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Method",
+			"Text": "मेथड",
+			"Status": "draft",
+			"Files": [
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Methods",
+			"Text": "मेथड",
+			"Status": "draft",
+			"Files": [
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Mime",
+			"Text": "MIME",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Minimize",
+			"Text": "मिनिमाइज़ करें",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Mm",
+			"Text": "Mm",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Mm represents logical millimeters. 1mm is 1/10 cm.",
+			"Text": "लॉजिकल मिलीमीटर। 1mm = 1/10 cm।",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Mod time",
+			"Text": "बदलाव का समय",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Mod time sorts the files by the time that they were last modified",
+			"Text": "फ़ाइलों को पिछले बदलाव के समय के हिसाब से क्रम में लगाएं",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Mode",
+			"Text": "मोड",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Model",
+			"Text": "मॉडल",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Model is a 3D model",
+			"Text": "3D मॉडल",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Modified",
+			"Text": "बदली गई",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Modified means file is under VCS control, and has been modified in working copy",
+			"Text": "फ़ाइल VCS के कंट्रोल में है और वर्किंग कॉपी में बदली गई है",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Monospace",
+			"Text": "मोनोस्पेस",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Monospace fonts have all glyphs with the same fixed width. Example monospace fonts include Courier, Fira Mono, DejaVu Sans Mono, Menlo, Consolas, Liberation Mono, Monaco, and Lucida Console.",
+			"Text": "मोनोस्पेस फ़ॉन्ट में सभी ग्लिफ़ की चौड़ाई एक जैसी होती है। मोनोस्पेस फ़ॉन्ट के उदाहरण हैं Courier, Fira Mono, DejaVu Sans Mono, Menlo, Consolas, Liberation Mono, Monaco और Lucida Console।",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Move down",
+			"Text": "नीचे ले जाएं",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Move left",
+			"Text": "बाएं ले जाएं",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Move right",
+			"Text": "दाएं ले जाएं",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Move up",
+			"Text": "ऊपर ले जाएं",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Multi A",
+			"Text": "मल्टी A",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Multi B",
+			"Text": "मल्टी B",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Mute",
+			"Text": "म्यूट करें",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Name",
+			"Text": "नाम",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/script.go",
+				"core/filepicker.go",
+				"core/settings.go",
+				"core/splits.go",
+				"core/values.go",
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go",
+				"keymap/keymap.go",
+				"types/field.go",
+				"types/func.go",
+				"types/type.go",
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "Name sorts the files by their names",
+			"Text": "फ़ाइलों को उनके नाम के हिसाब से क्रम में लगाएं",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Navigate",
+			"Text": "नेविगेट करें",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Navigate pages and headings",
+			"Text": "पेजों और हेडिंग पर जाएं",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "New",
+			"Text": "नया",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New %s",
+			"Text": "नया %s",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "New alt1",
+			"Text": "नया (विकल्प 1)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New alt2",
+			"Text": "नया (विकल्प 2)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New are menu specific functions -- use these as shortcuts for menu buttons allows uniqueness of mapping and easy customization of all key buttons",
+			"Text": "मेन्यू के खास फ़ंक्शन -- मेन्यू बटन के शॉर्टकट के तौर पर इनका इस्तेमाल करने से हर मैपिंग अलग रहती है और सभी कुंजियों को आसानी से पसंद के मुताबिक बनाया जा सकता है",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "New file",
+			"Text": "नई फ़ाइल",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New file makes a new file in this directory node",
+			"Text": "इस डायरेक्टरी नोड में नई फ़ाइल बनाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New files",
+			"Text": "नई फ़ाइलें",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "New files makes a new file in selected directory",
+			"Text": "चुनी गई डायरेक्टरी में नई फ़ाइल बनाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "New folder",
+			"Text": "नया फ़ोल्डर",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go",
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New folder creates a new folder with the given name in the current directory",
+			"Text": "मौजूदा डायरेक्टरी में दिए गए नाम का नया फ़ोल्डर बनाएं",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "New folder makes a new folder (directory) in this directory node",
+			"Text": "इस डायरेक्टरी नोड में नया फ़ोल्डर (डायरेक्टरी) बनाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/node.go"
+			]
+		},
+		{
+			"Source": "New item",
+			"Text": "नया आइटम",
+			"Status": "draft",
+			"Files": [
+				"core/chooser.go"
+			]
+		},
+		{
+			"Source": "New items data",
+			"Text": "नए आइटम का डेटा",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "New macro",
+			"Text": "नया मैक्रो",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "New script",
+			"Text": "नई स्क्रिप्ट",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "New tab",
+			"Text": "नया टैब",
+			"Status": "draft",
+			"Files": [
+				"core/tabs.go"
+			]
+		},
+		{
+			"Source": "New window",
+			"Text": "नई विंडो",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Newline",
+			"Text": "नई लाइन",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Next",
+			"Text": "अगला",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Next page shows the next page",
+			"Text": "अगला पेज दिखाएं",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Next tab",
+			"Text": "अगला टैब",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Next tab selects the next tab of the tabs that the focus is in, after the last one the first, when no widget in them handles the key, which is bound to a navigation key with Shift: see [OfFallback]",
+			"Text": "जिन टैब में फ़ोकस है, उनमें से अगला टैब चुनें, और आखिरी के बाद पहला; यह तब होता है, जब उनका कोई विजेट उस कुंजी को हैंडल न करे जो Shift के साथ नेविगेशन कुंजी से जुड़ी है: [OfFallback] देखें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "No",
+			"Text": "नहीं",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "No document",
+			"Text": "कोई दस्तावेज़ नहीं",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "No inherit",
+			"Text": "इनहेरिट न करें",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "No inherit indicates to not inherit these settings from sub-category or category levels.\nOtherwise everything with a Pass is inherited.",
+			"Text": "इन सेटिंग को सब-श्रेणी या श्रेणी के स्तर से इनहेरिट न करें।\nवरना \"इनहेरिट\" वाली हर सेटिंग इनहेरिट की जाती है।",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "No suggestions",
+			"Text": "कोई सुझाव नहीं",
+			"Status": "draft",
+			"Files": [
+				"core/textfieldspell.go"
+			]
+		},
+		{
+			"Source": "No values of %s",
+			"Text": "%s के कोई मान नहीं",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "None",
+			"Text": "कोई नहीं",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"core/funcbutton.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Not found in any page",
+			"Text": "किसी भी पेज में नहीं मिला",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Not selectable",
+			"Text": "चुना नहीं जा सकता",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Not selectable means that selection events are ignored entirely",
+			"Text": "चयन के इवेंट पूरी तरह अनदेखा किए जाते हैं",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Number",
+			"Text": "संख्या",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "Number and type of items to insert:",
+			"Text": "डाले जाने वाले आइटम की संख्या और प्रकार:",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go"
+			]
+		},
+		{
+			"Source": "OK",
+			"Text": "ठीक है",
+			"Status": "draft",
+			"Files": [
+				"core/dialog.go"
+			]
+		},
+		{
+			"Source": "On",
+			"Text": "चालू",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Only close active tab",
+			"Text": "सिर्फ़ सक्रिय टैब बंद करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Only find words exactly as they are typed, with the same uppercase and lowercase letters, and not other forms of them",
+			"Text": "सिर्फ़ वे शब्द ढूंढें जो ठीक वैसे ही हों जैसे टाइप किए गए हैं, उन्हीं बड़े और छोटे अक्षरों के साथ, उनके दूसरे रूप नहीं",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Open",
+			"Text": "खोलें",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/image.go",
+				"core/inspector.go",
+				"core/menu.go",
+				"core/svg.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"pdfcore/pages.go",
+				"pdfcore/viewer.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Open all",
+			"Text": "सभी खोलें",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open all opens all directories under this one",
+			"Text": "इसके अंदर की सभी डायरेक्टरी खोलें",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open all opens the node and all of its sub-nodes",
+			"Text": "इस नोड और इसके सभी सब-नोड को खोलें",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "Open alt1",
+			"Text": "खोलें (विकल्प 1)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Open alt2",
+			"Text": "खोलें (विकल्प 2)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Open file",
+			"Text": "फ़ाइल खोलें",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Open from disk, losing changes",
+			"Text": "डिस्क से खोलें, बदलाव खो जाएंगे",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Open from file",
+			"Text": "फ़ाइल से खोलें",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Open hi styles from a JSON-formatted file. You can save and open\nstyles to / from files to share, experiment, transfer, etc.",
+			"Text": "JSON फ़ॉर्मैट वाली फ़ाइल से हाइलाइटिंग स्टाइल खोलें। शेयर करने, आज़माने,\nट्रांसफ़र करने वगैरह के लिए स्टाइल को फ़ाइलों में सेव किया और उनसे खोला जा सकता है।",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Open in dialog",
+			"Text": "डायलॉग में खोलें",
+			"Status": "draft",
+			"Files": [
+				"core/inlinelist.go",
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Open loads the given file into the buffer",
+			"Text": "दी गई फ़ाइल को बफ़र में लोड करें",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Open opens an XML-formatted SVG file",
+			"Text": "XML फ़ॉर्मैट वाली SVG फ़ाइल खोलें",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Open opens selected files with default app for that file type (os defined).\nruns open on Mac, xdg-open on Linux, and start on Windows",
+			"Text": "चुनी गई फ़ाइलें उस प्रकार की फ़ाइल के डिफ़ॉल्ट ऐप से खोलें (जो ऑपरेटिंग सिस्टम तय करता है)।\nMac पर open, Linux पर xdg-open और Windows पर start चलता है",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Open opens the PDF file of the given name, at its first page",
+			"Text": "दिए गए नाम की PDF फ़ाइल को उसके पहले पेज पर खोलें",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "Open opens the PDF file of the given name, showing its first page",
+			"Text": "दिए गए नाम की PDF फ़ाइल खोलें और उसका पहला पेज दिखाएं",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Open opens tree from given filename, in a standard JSON-formatted file",
+			"Text": "दी गई फ़ाइल से ट्री खोलें, जो सामान्य JSON फ़ॉर्मैट में हो",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Open sets the image to the image located at the given filename.\nAn animated GIF is an [imagex.Animated], which plays when its play\nwedge is clicked.",
+			"Text": "दी गई फ़ाइल की इमेज सेट करें।\nऐनिमेटेड GIF एक [imagex.Animated] होती है, जो उसके प्ले\nनिशान पर क्लिक करने पर चलती है।",
+			"Status": "draft",
+			"Files": [
+				"core/image.go"
+			]
+		},
+		{
+			"Source": "Open the file with one of all of the apps",
+			"Text": "फ़ाइल को सभी ऐप में से किसी एक से खोलें",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Open the file with one of the apps that can open it",
+			"Text": "फ़ाइल को उन ऐप में से किसी एक से खोलें जो उसे खोल सकते हैं",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Open the selected file using the default app",
+			"Text": "चुनी गई फ़ाइल को डिफ़ॉल्ट ऐप से खोलें",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Open with",
+			"Text": "इससे खोलें",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Option",
+			"Text": "विकल्प",
+			"Status": "draft",
+			"Files": [
+				"option/option.go"
+			]
+		},
+		{
+			"Source": "Outdent",
+			"Text": "आउटडेंट करें",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Outline",
+			"Text": "आउटलाइन",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Overwrite",
+			"Text": "ओवरराइट करें",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"core/keyedlist.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite existing",
+			"Text": "मौजूदा फ़ाइल ओवरराइट करें",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite existing file(s) in %s: %s?",
+			"Text": "%s में मौजूद फ़ाइलें ओवरराइट करें: %s?",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target",
+			"Text": "टारगेट ओवरराइट करें",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file of same name?, or diff (compare) two files?",
+			"Text": "टारगेट फ़ाइल %s को इसी नाम की सोर्स फ़ाइल से ओवरराइट करें, या दोनों फ़ाइलों का अंतर देखें (तुलना)?",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file: %s, or copy to: %s in current folder (which doesn't yet exist), or diff (compare) the two files?",
+			"Text": "टारगेट फ़ाइल %s को सोर्स फ़ाइल %s से ओवरराइट करें, या मौजूदा फ़ोल्डर में %s के नाम से कॉपी करें (जो अभी मौजूद नहीं है), या दोनों फ़ाइलों का अंतर देखें (तुलना)?",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file: %s, or diff (compare) the two files?",
+			"Text": "टारगेट फ़ाइल %s को सोर्स फ़ाइल %s से ओवरराइट करें, या दोनों फ़ाइलों का अंतर देखें (तुलना)?",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite target file: %s with source file: %s, or overwrite existing file with same name as source file (%s), or diff (compare) files?",
+			"Text": "टारगेट फ़ाइल %s को सोर्स फ़ाइल %s से ओवरराइट करें, या सोर्स फ़ाइल के ही नाम वाली मौजूदा फ़ाइल (%s) को ओवरराइट करें, या फ़ाइलों का अंतर देखें (तुलना)?",
+			"Status": "draft",
+			"Files": [
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "Overwrite?",
+			"Text": "ओवरराइट करें?",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/copypaste.go"
+			]
+		},
+		{
+			"Source": "PDF",
+			"Text": "PDF",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "PDF generates and opens / downloads the current page as a printable PDF file. See the Settings/Printer panel (Command+,) for settings.",
+			"Text": "मौजूदा पेज की प्रिंट की जा सकने वाली PDF फ़ाइल बनाएं और उसे खोलें / डाउनलोड करें। इसकी सेटिंग के लिए, सेटिंग/प्रिंटर पैनल (Command+,) देखें।",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "PDF saved to: %s",
+			"Text": "PDF यहां सेव की गई: %s",
+			"Status": "draft",
+			"Files": [
+				"content/content.go"
+			]
+		},
+		{
+			"Source": "Page",
+			"Text": "पेज",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Page %d of %d",
+			"Text": "%[2]d में से पेज %[1]d",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Page down",
+			"Text": "पेज डाउन",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Page size",
+			"Text": "पेज का साइज़",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Page size specifies a standard page size, or Custom",
+			"Text": "पेज का कोई मानक साइज़, या कस्टम",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Page up",
+			"Text": "पेज अप",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Pan",
+			"Text": "पैन करें",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Pan:",
+			"Text": "पैन:",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Pass",
+			"Text": "इनहेरिट",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Paste",
+			"Text": "चिपकाएं",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/textfield.go",
+				"core/tree.go",
+				"core/treetable.go",
+				"filetree/menu.go",
+				"keymap/keymap.go",
+				"terminal/view.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Paste copies the files on the clipboard, from [Node.Copy] or as\nabsolute paths in text, into this directory, or the directory of this file.",
+			"Text": "क्लिपबोर्ड की फ़ाइलों को, जो [Node.Copy] से या टेक्स्ट में\nपूरे पाथ के तौर पर हों, इस डायरेक्टरी में या इस फ़ाइल की डायरेक्टरी में कॉपी करें।",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Paste hist",
+			"Text": "इतिहास से चिपकाएं",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Paste inserts text from the clipboard at current cursor position; if\ncursor is within a current selection, that selection is replaced",
+			"Text": "क्लिपबोर्ड का टेक्स्ट कर्सर की मौजूदा जगह पर डालें; अगर\nकर्सर मौजूदा चयन के अंदर है, तो वह चयन बदल दिया जाता है",
+			"Status": "draft",
+			"Files": [
+				"core/textfield.go"
+			]
+		},
+		{
+			"Source": "Path",
+			"Text": "पाथ",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Pause",
+			"Text": "रोकें",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Pc",
+			"Text": "Pc",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pc represents logical picas. 1pc is 1/6 in.",
+			"Text": "लॉजिकल पाइका। 1pc = 1/6 in।",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ph",
+			"Text": "Ph",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Ph represents percentage of parent height, which is equivalent to CSS % in some contexts",
+			"Text": "पैरंट की ऊंचाई का प्रतिशत, जो कुछ संदर्भों में CSS के % के बराबर है",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Play",
+			"Text": "चलाएं",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Prev",
+			"Text": "पिछला",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Prev tab",
+			"Text": "पिछला टैब",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Prev tab selects the previous tab of the tabs that the focus is in, before the first one the last, as [NextTab]",
+			"Text": "जिन टैब में फ़ोकस है, उनमें से पिछला टैब चुनें, और पहले से पहले आखिरी; [NextTab] की तरह",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Previous",
+			"Text": "पिछला",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Previous color",
+			"Text": "पिछला रंग",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "Previous page shows the previous page",
+			"Text": "पिछला पेज दिखाएं",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/viewer.go"
+			]
+		},
+		{
+			"Source": "Print a trace of DND event handling",
+			"Text": "ड्रैग-एंड-ड्रॉप इवेंट की हैंडलिंग का ट्रेस प्रिंट करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of Go language completion and lookup process",
+			"Text": "Go भाषा के ऑटो-कंप्लीट और लुक अप की प्रक्रिया का ट्रेस प्रिंट करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of Go language type parsing and inference process",
+			"Text": "Go भाषा में टाइप की पार्सिंग और अनुमान की प्रक्रिया का ट्रेस प्रिंट करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of all layouts",
+			"Text": "सभी लेआउट का ट्रेस प्रिंट करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of event handling",
+			"Text": "इवेंट की हैंडलिंग का ट्रेस प्रिंट करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of focus changes",
+			"Text": "फ़ोकस के बदलावों का ट्रेस प्रिंट करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of keyboard events",
+			"Text": "कीबोर्ड इवेंट का ट्रेस प्रिंट करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of the nodes rendering",
+			"Text": "रेंडर होने वाले नोड का ट्रेस प्रिंट करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of updates that trigger re-rendering",
+			"Text": "फिर से रेंडर कराने वाले अपडेट का ट्रेस प्रिंट करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of window events",
+			"Text": "विंडो इवेंट का ट्रेस प्रिंट करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print a trace of window geometry saving / loading functions",
+			"Text": "विंडो की जगह और साइज़ सेव / लोड करने वाले फ़ंक्शन का ट्रेस प्रिंट करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print more detailed info about the underlying layout computations",
+			"Text": "लेआउट की गणनाओं के बारे में ज़्यादा विस्तृत जानकारी प्रिंट करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Print the stack trace leading up to win publish events\nwhich are expensive",
+			"Text": "विंडो के पब्लिश इवेंट तक पहुंचने वाला स्टैक ट्रेस प्रिंट करें;\nये इवेंट महंगे होते हैं",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Printer",
+			"Text": "प्रिंटर",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Profile performance",
+			"Text": "परफ़ॉर्मेंस की प्रोफ़ाइल बनाएं",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Profile performance turns profiling on or off, which does both\ntargeted profiling and global CPU and memory profiling",
+			"Text": "प्रोफ़ाइलिंग चालू या बंद करें; इसमें खास हिस्सों की प्रोफ़ाइलिंग\nऔर पूरे CPU व मेमोरी की प्रोफ़ाइलिंग, दोनों होती हैं",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Pt",
+			"Text": "Pt",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pt represents points. 1pt is 1/72 in.",
+			"Text": "पॉइंट। 1pt = 1/72 in।",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pw",
+			"Text": "Pw",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Pw represents percentage of parent width, which is equivalent to CSS % in some contexts",
+			"Text": "पैरंट की चौड़ाई का प्रतिशत, जो कुछ संदर्भों में CSS के % के बराबर है",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Px",
+			"Text": "Px",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Px represents logical pixels. 1px is 1/96 in. These are not raw display pixels, for which you should use dots. Dp is a more common unit for general use.",
+			"Text": "लॉजिकल पिक्सेल। 1px = 1/96 in। ये डिसप्ले के असली पिक्सेल नहीं हैं; उनके लिए डॉट का इस्तेमाल करें। सामान्य इस्तेमाल के लिए dp ज़्यादा प्रचलित इकाई है।",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Q",
+			"Text": "Q",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Q represents logical quarter-millimeters. 1q is 1/40 cm.",
+			"Text": "लॉजिकल चौथाई-मिलीमीटर। 1q = 1/40 cm।",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Query-Replace",
+			"Text": "पूछकर बदलें",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "Quit",
+			"Text": "बाहर निकलें",
+			"Status": "draft",
+			"Files": [
+				"core/app.go",
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "R",
+			"Text": "R",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Reading the help of %s...",
+			"Text": "%s की मदद पढ़ी जा रही है...",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Recent file paths",
+			"Text": "हाल के फ़ाइल पाथ",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Recenter",
+			"Text": "बीच में लाएं",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Redirected from %s",
+			"Text": "%s से रीडायरेक्ट किया गया",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Redo",
+			"Text": "फिर से करें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Refresh",
+			"Text": "रीफ़्रेश करें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Reload",
+			"Text": "फिर से लोड करें",
+			"Status": "draft",
+			"Files": [
+				"core/init_js.go"
+			]
+		},
+		{
+			"Source": "Rem",
+			"Text": "Rem",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Rem represents the font size of the root element, which is always 16dp",
+			"Text": "रूट एलिमेंट का फ़ॉन्ट साइज़, जो हमेशा 16dp होता है",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Remove from externs",
+			"Text": "बाहरी फ़ाइलों से हटाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Remove from externs removes file from list of external files",
+			"Text": "फ़ाइल को बाहरी फ़ाइलों की सूची से हटाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rename",
+			"Text": "नाम बदलें",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go",
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rename renames any selected files",
+			"Text": "चुनी गई सभी फ़ाइलों के नाम बदलें",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rename the selected file",
+			"Text": "चुनी गई फ़ाइल का नाम बदलें",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Render trace",
+			"Text": "रेंडर ट्रेस",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Repeat click time",
+			"Text": "दोहराए गए क्लिक का समय",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Replace",
+			"Text": "बदलें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Replace all of the commands and categories with the standard ones?",
+			"Text": "सभी कमांड और श्रेणियों को मानक कमांड और श्रेणियों से बदलें?",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Replace the commands with the standard ones",
+			"Text": "कमांड को मानक कमांड से बदलें",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Reread help",
+			"Text": "मदद फिर से पढ़ें",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Reset",
+			"Text": "रीसेट करें",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"core/renderwindow.go"
+			]
+		},
+		{
+			"Source": "Reset commands",
+			"Text": "कमांड रीसेट करें",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Reset settings",
+			"Text": "सेटिंग रीसेट करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Reset settings resets all of the settings to their default values",
+			"Text": "सभी सेटिंग को उनके डिफ़ॉल्ट मान पर रीसेट करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Resource at: %s not found",
+			"Text": "रिसोर्स यहां नहीं मिला: %s",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Result of %s",
+			"Text": "%s का नतीजा",
+			"Status": "draft",
+			"Files": [
+				"core/funcbutton.go"
+			]
+		},
+		{
+			"Source": "Returns",
+			"Text": "रिटर्न मान",
+			"Status": "draft",
+			"Files": [
+				"types/func.go"
+			]
+		},
+		{
+			"Source": "Rev",
+			"Text": "रिविज़न",
+			"Status": "draft",
+			"Files": [
+				"vcs/log.go"
+			]
+		},
+		{
+			"Source": "Rev A",
+			"Text": "रिविज़न A",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Rev B",
+			"Text": "रिविज़न B",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Revert",
+			"Text": "वापस लाएं",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Revert from VCS",
+			"Text": "VCS से वापस लाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Revert from disk",
+			"Text": "डिस्क से वापस लाएं",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Revert re-opens text from the current file,\nif the filename is set; returns false if not.\nIt uses an optimized diff-based update to preserve\nexisting formatting, making it very fast if not very different.",
+			"Text": "अगर फ़ाइल का नाम सेट है, तो मौजूदा फ़ाइल से टेक्स्ट\nफिर से खोलें; वरना false लौटाता है।\nइसमें अंतर पर आधारित ऑप्टिमाइज़ किया गया अपडेट होता है, जो मौजूदा\nफ़ॉर्मैटिंग बनाए रखता है और ज़्यादा अंतर न होने पर बहुत तेज़ होता है।",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Revert the selected files to their last committed version",
+			"Text": "चुनी गई फ़ाइलों को उनके आखिरी कमिट किए गए वर्शन पर वापस लाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Right",
+			"Text": "दाएं",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Rot:",
+			"Text": "रोटेशन:",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Run",
+			"Text": "चलाएं",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go",
+				"commands/macro.go",
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Run this command?",
+			"Text": "यह कमांड चलाएं?",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Run this script?",
+			"Text": "यह स्क्रिप्ट चलाएं?",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Rune",
+			"Text": "रून",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Rune hex",
+			"Text": "रून (हेक्स)",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "Rune int",
+			"Text": "रून (पूर्णांक)",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/glyph.go"
+			]
+		},
+		{
+			"Source": "SVG",
+			"Text": "SVG",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "Sans serif",
+			"Text": "सैन्स सेरिफ़",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Sans serif is a font without serifs, where glyphs have plain stroke endings, without ornamentation. Example sans-serif fonts include Arial, Helvetica, Open Sans, Fira Sans, Lucida Sans, Lucida Sans Unicode, Trebuchet MS, Liberation Sans, and Nimbus Sans L.",
+			"Text": "सैन्स सेरिफ़ बिना सेरिफ़ वाला फ़ॉन्ट है, जिसमें ग्लिफ़ के स्ट्रोक सादे ढंग से, बिना सजावट के खत्म होते हैं। सैन्स सेरिफ़ फ़ॉन्ट के उदाहरण हैं Arial, Helvetica, Open Sans, Fira Sans, Lucida Sans, Lucida Sans Unicode, Trebuchet MS, Liberation Sans और Nimbus Sans L।",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Save",
+			"Text": "सेव करें",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go",
+				"commands/macro.go",
+				"commands/scriptgui.go",
+				"core/inspector.go",
+				"keymap/keymap.go",
+				"textcore/diffeditor.go",
+				"textcore/editor.go",
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save SVG",
+			"Text": "SVG सेव करें",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save SVG saves the current SVG to an XML-encoded standard SVG file",
+			"Text": "मौजूदा SVG को XML एन्कोडिंग वाली मानक SVG फ़ाइल में सेव करें",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save a snapshot of the window as %s and open it",
+			"Text": "विंडो का स्नैपशॉट %s के तौर पर सेव करें और उसे खोलें",
+			"Status": "draft",
+			"Files": [
+				"core/scene.go"
+			]
+		},
+		{
+			"Source": "Save alt",
+			"Text": "सेव करें (विकल्प)",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Save as",
+			"Text": "इस रूप में सेव करें",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go",
+				"keymap/keymap.go",
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save as saves the current text into given file; does an editDone first to save edits\nand checks for an existing file; if it does exist then prompts to overwrite or not",
+			"Text": "मौजूदा टेक्स्ट को दी गई फ़ाइल में सेव करें; पहले बाकी बदलाव सेव किए जाते हैं\nऔर देखा जाता है कि फ़ाइल मौजूद है या नहीं; अगर है, तो पूछा जाता है कि उसे ओवरराइट करना है या नहीं",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save as saves tree to given filename, in a standard JSON-formatted file",
+			"Text": "ट्री को दी गई फ़ाइल में सामान्य JSON फ़ॉर्मैट में सेव करें",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Save as to different file",
+			"Text": "दूसरी फ़ाइल में सेव करें",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save file A",
+			"Text": "फ़ाइल A सेव करें",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file A saves the current state of file A to given filename",
+			"Text": "फ़ाइल A की मौजूदा स्थिति को दी गई फ़ाइल में सेव करें",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file B",
+			"Text": "फ़ाइल B सेव करें",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file B saves the current state of file B to given filename",
+			"Text": "फ़ाइल B की मौजूदा स्थिति को दी गई फ़ाइल में सेव करें",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save file as",
+			"Text": "फ़ाइल को इस रूप में सेव करें",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save file, overwriting",
+			"Text": "फ़ाइल सेव करें, ओवरराइट करके",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save hi styles to a JSON-formatted file. You can save and open\nstyles to / from files to share, experiment, transfer, etc.",
+			"Text": "हाइलाइटिंग स्टाइल को JSON फ़ॉर्मैट वाली फ़ाइल में सेव करें। शेयर करने, आज़माने,\nट्रांसफ़र करने वगैरह के लिए स्टाइल को फ़ाइलों में सेव किया और उनसे खोला जा सकता है।",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Save image",
+			"Text": "इमेज सेव करें",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save image saves the current rendered SVG image to an image file,\nusing the filename extension to determine the file type",
+			"Text": "मौजूदा रेंडर की गई SVG इमेज को इमेज फ़ाइल में सेव करें;\nफ़ाइल का प्रकार उसके एक्सटेंशन से तय होता है",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Save layout as",
+			"Text": "लेआउट को इस रूप में सेव करें",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Save layout as saves the current layout of the splits as a named layout\nwith the given name, which the user can then choose, for all of the\nwindows of the app that have splits with the same [Splits.SaveName].",
+			"Text": "स्प्लिट के मौजूदा लेआउट को दिए गए नाम से सेव करें, जिसे\nबाद में ऐप की उन सभी विंडो के लिए चुना जा सकता है,\nजिनमें इसी [Splits.SaveName] वाले स्प्लिट हैं।",
+			"Status": "draft",
+			"Files": [
+				"core/splits.go"
+			]
+		},
+		{
+			"Source": "Save saves the current text into the current filename associated with this buffer.\nDo NOT use this in an OnChange event handler as it emits a Change event! Use\n[Editor.SaveQuiet] instead.",
+			"Text": "मौजूदा टेक्स्ट को इस बफ़र से जुड़ी मौजूदा फ़ाइल में सेव करें।\nइसे OnChange इवेंट हैंडलर में इस्तेमाल न करें, क्योंकि इससे Change इवेंट निकलता है! इसके बजाय\n[Editor.SaveQuiet] का इस्तेमाल करें।",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Save saves the tree to current filename, in a standard JSON-formatted file",
+			"Text": "ट्री को मौजूदा फ़ाइल में सामान्य JSON फ़ॉर्मैट में सेव करें",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Save screen zoom",
+			"Text": "स्क्रीन का ज़ूम सेव करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Save screen zoom saves the current zoom factor for the current screen,\nwhich will then be used for this screen instead of overall default.\nUse the Control +/- keyboard shortcut to modify the screen zoom level.",
+			"Text": "मौजूदा स्क्रीन के लिए मौजूदा ज़ूम सेव करें, जिसे फिर\nइस स्क्रीन के लिए सामान्य डिफ़ॉल्ट के बजाय इस्तेमाल किया जाएगा।\nस्क्रीन का ज़ूम लेवल बदलने के लिए Control +/- कीबोर्ड शॉर्टकट इस्तेमाल करें।",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Save the edited version of the file, prompting for the file name",
+			"Text": "फ़ाइल का एडिट किया गया वर्शन सेव करें; फ़ाइल का नाम पूछा जाएगा",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Save to different file",
+			"Text": "दूसरी फ़ाइल में सेव करें",
+			"Status": "draft",
+			"Files": [
+				"textcore/files.go"
+			]
+		},
+		{
+			"Source": "Save to file",
+			"Text": "फ़ाइल में सेव करें",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Save unicodes",
+			"Text": "यूनिकोड सेव करें",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Save:",
+			"Text": "सेव करें:",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Saved paths max",
+			"Text": "सेव किए गए अधिकतम पाथ",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Saved screenshots to: %s",
+			"Text": "स्क्रीनशॉट यहां सेव किए गए: %s",
+			"Status": "draft",
+			"Files": [
+				"core/events.go"
+			]
+		},
+		{
+			"Source": "Saved snapshot to: %s",
+			"Text": "स्नैपशॉट यहां सेव किया गया: %s",
+			"Status": "draft",
+			"Files": [
+				"core/scene.go"
+			]
+		},
+		{
+			"Source": "Saved the choosers",
+			"Text": "विकल्प सूचियां सेव की गईं",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Saved the macro %s",
+			"Text": "मैक्रो %s सेव किया गया",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "Saved the script %s",
+			"Text": "स्क्रिप्ट %s सेव की गई",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Scene init",
+			"Text": "सीन की शुरुआत",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Scene init is a function called on every newly created [Scene].\nThis can be used to set global configuration and styling for all\nwidgets in conjunction with [Scene.WidgetInit].",
+			"Text": "हर नए बने [Scene] पर कॉल किया जाने वाला फ़ंक्शन।\n[Scene.WidgetInit] के साथ इसका इस्तेमाल सभी विजेट का\nग्लोबल कॉन्फ़िगरेशन और स्टाइल सेट करने के लिए किया जा सकता है।",
+			"Status": "draft",
+			"Files": [
+				"core/app.go"
+			]
+		},
+		{
+			"Source": "Screen settings",
+			"Text": "स्क्रीन की सेटिंग",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Screens",
+			"Text": "स्क्रीन",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Script arg",
+			"Text": "स्क्रिप्ट का आर्ग्युमेंट",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Scripts",
+			"Text": "स्क्रिप्ट",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "Scroll focus time",
+			"Text": "स्क्रोल फ़ोकस का समय",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Scroll wheel speed",
+			"Text": "स्क्रोल व्हील की रफ़्तार",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Search",
+			"Text": "खोजें",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"core/search.go",
+				"core/values.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Search for pages by name (use Find to search the text of all of the pages)",
+			"Text": "नाम से पेज खोजें (सभी पेजों के टेक्स्ट में खोजने के लिए \"ढूंढें\" इस्तेमाल करें)",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Search in page",
+			"Text": "पेज में खोजें",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Search within content of current page",
+			"Text": "मौजूदा पेज की सामग्री में खोजें",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go"
+			]
+		},
+		{
+			"Source": "Select Font",
+			"Text": "फ़ॉन्ट चुनें",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go",
+				"fontbrowser/tex.go"
+			]
+		},
+		{
+			"Source": "Select a chooser to try",
+			"Text": "आज़माने के लिए विकल्प सूची चुनें",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Select a color map",
+			"Text": "कलर मैप चुनें",
+			"Status": "draft",
+			"Files": [
+				"core/colormapbutton.go"
+			]
+		},
+		{
+			"Source": "Select a font family",
+			"Text": "फ़ॉन्ट फ़ैमिली चुनें",
+			"Status": "draft",
+			"Files": [
+				"core/values.go",
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select a key map",
+			"Text": "कीमैप चुनें",
+			"Status": "draft",
+			"Files": [
+				"core/keybutton.go"
+			]
+		},
+		{
+			"Source": "Select a mesh",
+			"Text": "मेश चुनें",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select a syntax highlighting style",
+			"Text": "सिंटैक्स हाइलाइटिंग स्टाइल चुनें",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Select a texture",
+			"Text": "टेक्सचर चुनें",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select all",
+			"Text": "सभी को चुनें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go",
+				"terminal/view.go"
+			]
+		},
+		{
+			"Source": "Select an embedded font",
+			"Text": "एम्बेड किया गया फ़ॉन्ट चुनें",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/tex.go"
+			]
+		},
+		{
+			"Source": "Select an icon",
+			"Text": "आइकॉन चुनें",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Select date",
+			"Text": "तारीख चुनें",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "Select element",
+			"Text": "एलिमेंट चुनें",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Select element toggles the editor between selection mode or not.\nIn selection mode, bounding boxes are rendered around each Widget,\nand clicking on a Widget pulls it up in the inspector.",
+			"Text": "एडिटर का चयन मोड चालू या बंद करें।\nचयन मोड में हर विजेट के चारों ओर बाउंडिंग बॉक्स दिखता है\nऔर किसी विजेट पर क्लिक करने से वह इंस्पेक्टर में खुलता है।",
+			"Status": "draft",
+			"Files": [
+				"core/inspector.go"
+			]
+		},
+		{
+			"Source": "Select embedded",
+			"Text": "एम्बेड किया गया चुनें",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select file",
+			"Text": "फ़ाइल चुनें",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Select font",
+			"Text": "फ़ॉन्ट चुनें",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select glyph ID",
+			"Text": "ग्लिफ़ आईडी चुनें",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select items",
+			"Text": "आइटम चुनें",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Select mesh",
+			"Text": "मेश चुनें",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select mode",
+			"Text": "चयन मोड",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Select rune",
+			"Text": "रून चुनें",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select rune int",
+			"Text": "रून पूर्णांक चुनें",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "Select several items by tapping (clicking) them, as to move them together; on desktop, Shift and Command (Control) clicks do this too",
+			"Text": "टैप (क्लिक) करके कई आइटम चुनें, जैसे कि उन्हें एक साथ दूसरी जगह ले जाने के लिए; डेस्कटॉप पर Shift और Command (Control) के साथ क्लिक करने से भी ऐसा होता है",
+			"Status": "draft",
+			"Files": [
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Select texture",
+			"Text": "टेक्सचर चुनें",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Select the entry of a script to edit it",
+			"Text": "स्क्रिप्ट एडिट करने के लिए उसकी एंट्री चुनें",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Selectable",
+			"Text": "चुना जा सकने वाला",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Selectable means that nodes can be selected but no visible consequence occurs",
+			"Text": "नोड चुने जा सकते हैं, लेकिन कोई असर दिखाई नहीं देता",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Selected Node",
+			"Text": "चुना गया नोड",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "Selection box",
+			"Text": "चयन बॉक्स",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Selection box means that a selection bounding box is drawn around selected nodes",
+			"Text": "चुने गए नोड के चारों ओर चयन का बाउंडिंग बॉक्स बनाया जाता है",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/manip.go"
+			]
+		},
+		{
+			"Source": "Serif",
+			"Text": "सेरिफ़",
+			"Status": "draft",
+			"Files": [
+				"rich/settings.go",
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Serif is a small line or stroke attached to the end of a larger stroke in a letter. In serif fonts, glyphs have finishing strokes, flared or tapering ends. Examples include Times New Roman, Lucida Bright, Lucida Fax, Palatino, Palatino Linotype, Palladio, and URW Palladio.",
+			"Text": "सेरिफ़, अक्षर के किसी बड़े स्ट्रोक के सिरे से जुड़ी छोटी लाइन या स्ट्रोक होती है। सेरिफ़ फ़ॉन्ट में ग्लिफ़ के सिरों पर फ़िनिशिंग स्ट्रोक, या फैले हुए या पतले होते सिरे होते हैं। इसके उदाहरण हैं Times New Roman, Lucida Bright, Lucida Fax, Palatino, Palatino Linotype, Palladio और URW Palladio।",
+			"Status": "draft",
+			"Files": [
+				"rich/style.go"
+			]
+		},
+		{
+			"Source": "Set",
+			"Text": "सेट है",
+			"Status": "draft",
+			"Files": [
+				"option/option.go"
+			]
+		},
+		{
+			"Source": "Set Buffer A's revision to this",
+			"Text": "बफ़र A का रिविज़न यह सेट करें",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set Buffer B's revision to this",
+			"Text": "बफ़र B का रिविज़न यह सेट करें",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set Revision A",
+			"Text": "रिविज़न A सेट करें",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set Revision B",
+			"Text": "रिविज़न B सेट करें",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Set default",
+			"Text": "डिफ़ॉल्ट बनाएं",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Set editable",
+			"Text": "एडिट करने लायक बनाएं",
+			"Status": "draft",
+			"Files": [
+				"textcore/editor.go"
+			]
+		},
+		{
+			"Source": "Set the choosers of the arguments, such as a git branch, whose values are chosen from the output of a shell command",
+			"Text": "उन आर्ग्युमेंट की विकल्प सूचियां सेट करें, जैसे कि git ब्रांच, जिनके मान किसी शेल कमांड के आउटपुट से चुने जाते हैं",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Settings",
+			"Text": "सेटिंग",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go",
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Settings base",
+			"Text": "सेटिंग का आधार",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Settings data",
+			"Text": "सेटिंग का डेटा",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go",
+				"rich/settings.go"
+			]
+		},
+		{
+			"Source": "Settings opens a window for editing user settings",
+			"Text": "उपयोगकर्ता की सेटिंग एडिट करने के लिए विंडो खोलें",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Sheet",
+			"Text": "स्प्रेडशीट",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Sheet is a spreadsheet file (.xls etc)",
+			"Text": "स्प्रेडशीट फ़ाइल (.xls वगैरह)",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Show %s",
+			"Text": "%s दिखाएं",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Show all",
+			"Text": "सभी दिखाएं",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Show the differences between versions of the selected files",
+			"Text": "चुनी गई फ़ाइलों के वर्शन के बीच का अंतर दिखाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Show the diffs between two revisions; if blank, A is current HEAD, and B is current working copy",
+			"Text": "दो रिविज़न के बीच का अंतर दिखाएं; खाली होने पर, A मौजूदा HEAD और B मौजूदा वर्किंग कॉपी होता है",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Show the log of the commits of the selected files",
+			"Text": "चुनी गई फ़ाइलों के कमिट का लॉग दिखाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Show the revision and author of the last change of each line of the selected files",
+			"Text": "चुनी गई फ़ाइलों की हर लाइन के पिछले बदलाव का रिविज़न और लेखक दिखाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Show the values of the selected chooser, in the directory of the commands",
+			"Text": "चुनी गई विकल्प सूची के मान, कमांड की डायरेक्टरी में दिखाएं",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Shows file information about selected file(s)",
+			"Text": "चुनी गई फ़ाइलों की जानकारी दिखाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Sign in",
+			"Text": "साइन इन करें",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Sign in with Google",
+			"Text": "Google से साइन इन करें",
+			"Status": "draft",
+			"Files": [
+				"auth/buttons.go"
+			]
+		},
+		{
+			"Source": "Size",
+			"Text": "साइज़",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go",
+				"fileinfo/fileinfo.go",
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Size is the size in given units.\nWill automatically be set if PageSize != Custom.",
+			"Text": "दी गई इकाइयों में साइज़।\nअगर PageSize != Custom है, तो यह अपने-आप सेट होता है।",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Size sorts the files by their sizes",
+			"Text": "फ़ाइलों को उनके साइज़ के हिसाब से क्रम में लगाएं",
+			"Status": "draft",
+			"Files": [
+				"dirsort/dirsort.go"
+			]
+		},
+		{
+			"Source": "Slice",
+			"Text": "स्लाइस",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Slide start time",
+			"Text": "स्लाइड शुरू होने का समय",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Snackbar timeout",
+			"Text": "स्नैकबार का टाइम आउट",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Snackbar timeout is the default amount of time until snackbars\ndisappear (snackbars show short updates about app processes\nat the bottom of the screen)",
+			"Text": "स्नैकबार कितनी देर बाद अपने-आप गायब होते हैं, इसका डिफ़ॉल्ट\nसमय (स्नैकबार स्क्रीन के निचले हिस्से में ऐप की प्रक्रियाओं के\nबारे में छोटे अपडेट दिखाते हैं)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Snapshot",
+			"Text": "स्नैपशॉट",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Sort",
+			"Text": "क्रम में लगाएं",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Sort by",
+			"Text": "इसके हिसाब से क्रम में लगाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Sort bys",
+			"Text": "क्रम सेट करें",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Sort bys sets the sort order of the selected directories, by the given\nfield of their files, up (ascending) or down, which is their sort order\nin all apps (see [dirsort.Set]).",
+			"Text": "चुनी गई डायरेक्टरी का क्रम, उनकी फ़ाइलों के दिए गए फ़ील्ड के हिसाब से,\nबढ़ते या घटते क्रम में सेट करें; सभी ऐप में उनका क्रम यही होता है\n([dirsort.Set] देखें)।",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "Space indent",
+			"Text": "स्पेस से इंडेंट",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Spacing",
+			"Text": "स्पेसिंग",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Spell check delay",
+			"Text": "वर्तनी जांच में देरी",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Spell correct",
+			"Text": "वर्तनी सुधार",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Stored",
+			"Text": "VCS में सेव है",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Stored means file is stored under VCS control, and has not been modified in working copy",
+			"Text": "फ़ाइल VCS के कंट्रोल में है और वर्किंग कॉपी में बदली नहीं गई है",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "String",
+			"Text": "स्ट्रिंग",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "String is text, such as a name or a message",
+			"Text": "टेक्स्ट, जैसे कि नाम या मैसेज",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Struct",
+			"Text": "स्ट्रक्ट",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Style entry",
+			"Text": "स्टाइल एंट्री",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Subcommand",
+			"Text": "सब-कमांड",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Subcommands",
+			"Text": "सब-कमांड",
+			"Status": "draft",
+			"Files": [
+				"commands/gui.go"
+			]
+		},
+		{
+			"Source": "Swipe animation time",
+			"Text": "स्वाइप ऐनिमेशन का समय",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Swipe start distance",
+			"Text": "स्वाइप शुरू होने की दूरी",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Switch",
+			"Text": "स्विच",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "Switch between sorting by the keys and the values",
+			"Text": "की और मान के हिसाब से क्रम के बीच स्विच करें",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "Switch is a switch that is on or off (see [ScriptArg.On]).",
+			"Text": "स्विच, जो चालू या बंद होता है ([ScriptArg.On] देखें)।",
+			"Status": "draft",
+			"Files": [
+				"commands/script.go"
+			]
+		},
+		{
+			"Source": "System",
+			"Text": "सिस्टम",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "System settings data",
+			"Text": "सिस्टम सेटिंग का डेटा",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Tab size",
+			"Text": "टैब का साइज़",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "Test",
+			"Text": "टेस्ट",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "Text",
+			"Text": "टेक्स्ट",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go",
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Text display check",
+			"Text": "टेक्स्ट दिखने की जांच",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Text display check checks that each render of a text editor shows the\ntext of its lines, as they are wrapped, at its scroll position, and\nlogs the state of the editor and the keys typed before when it does\nnot (as for the start of a line not shown after typing at its end)",
+			"Text": "जांचें कि टेक्स्ट एडिटर का हर रेंडर उसकी रैप की गई लाइनों का टेक्स्ट\nउसकी स्क्रोल स्थिति पर दिखाता है या नहीं; न दिखाने पर एडिटर की स्थिति\nऔर उससे पहले दबाई गई कुंजियां लॉग करें (जैसे कि लाइन के आखिर में\nटाइप करने के बाद उसकी शुरुआत का न दिखना)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Text is some other kind of text file",
+			"Text": "किसी और तरह की टेक्स्ट फ़ाइल",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Text specifies text settings including the language, and the\nfont families for different styles of fonts",
+			"Text": "टेक्स्ट की सेटिंग, जिनमें भाषा और फ़ॉन्ट की अलग-अलग\nस्टाइल के लिए फ़ॉन्ट फ़ैमिली शामिल हैं",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Text, typed",
+			"Text": "टेक्स्ट, टाइप किया गया",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait after a change in a document before checking\nthe spelling of all of it",
+			"Text": "दस्तावेज़ में बदलाव के बाद, उसकी पूरी वर्तनी जांचने से पहले\nइंतज़ार का समय",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a drag (drag and drop) event\n(as opposed to a basic press or slide event)",
+			"Text": "ड्रैग (ड्रैग-एंड-ड्रॉप) इवेंट शुरू करने से पहले इंतज़ार का समय\n(सामान्य दबाने या स्लाइड इवेंट के बजाय)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a long hover event (e.g., for opening a tooltip)",
+			"Text": "लंबा होवर इवेंट शुरू करने से पहले इंतज़ार का समय (जैसे कि टूलटिप खोलने के लिए)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a long press event (e.g., for opening a tooltip)",
+			"Text": "देर तक दबाने का इवेंट शुरू करने से पहले इंतज़ार का समय (जैसे कि टूलटिप खोलने के लिए)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before initiating a slide event\n(as opposed to a basic press event)",
+			"Text": "स्लाइड इवेंट शुरू करने से पहले इंतज़ार का समय\n(सामान्य दबाने के इवेंट के बजाय)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait before trying to autoscroll again",
+			"Text": "फिर से ऑटो-स्क्रोल करने से पहले इंतज़ार का समय",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The amount of time to wait between each repeat click event,\nwhen the mouse is pressed down.  The first click is 8x this.",
+			"Text": "माउस दबाए रखने पर, दोहराए गए हर क्लिक इवेंट के बीच\nइंतज़ार का समय। पहला क्लिक इसके 8 गुना समय पर होता है।",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The app to open %s with: it may not open this type of file",
+			"Text": "%s को खोलने के लिए ऐप: हो सकता है कि यह इस प्रकार की फ़ाइल न खोल पाए",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "The arguments, $1, $2, and so on, in order, which are prompted for when the script runs: text, a switch (passed as its On value, or empty if it is off), or a file. Text can have a chooser of its values, such as a git branch. Add one with Add argument at the top, or the context menu of the table (right-click).",
+			"Text": "आर्ग्युमेंट $1, $2 वगैरह, क्रम से, जो स्क्रिप्ट चलने पर पूछे जाते हैं: टेक्स्ट, स्विच (जो चालू होने पर अपने On मान के तौर पर, और बंद होने पर खाली भेजा जाता है), या फ़ाइल। टेक्स्ट के मानों की एक विकल्प सूची हो सकती है, जैसे कि git ब्रांच। ऊपर \"आर्ग्युमेंट जोड़ें\" से, या टेबल के संदर्भ मेन्यू (राइट-क्लिक) से नया आर्ग्युमेंट जोड़ें।",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "The choosers of the arguments of commands: the argument is Arguments for the other arguments, such as files and branches, or the name of a flag, such as --set-upstream-to. They can also be set with Choosers at the top of the form of a command, and those of scripts in their arguments.",
+			"Text": "कमांड के आर्ग्युमेंट की विकल्प सूचियां: आर्ग्युमेंट की जगह बाकी आर्ग्युमेंट (जैसे कि फ़ाइलें और ब्रांच) के लिए Arguments होता है, या किसी फ़्लैग का नाम, जैसे कि --set-upstream-to। इन्हें कमांड के फ़ॉर्म में ऊपर \"विकल्प सूचियां\" से भी सेट किया जा सकता है, और स्क्रिप्ट की सूचियां उनके आर्ग्युमेंट में।",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "The chroma, which is the colorfulness/saturation of the color",
+			"Text": "क्रोमा, यानी रंग की रंगीनी/सैचुरेशन",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The date, as %s",
+			"Text": "तारीख, इस रूप में: %s",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The default app for files like %s, which opens them in all apps",
+			"Text": "%s जैसी फ़ाइलों का डिफ़ॉल्ट ऐप, जो उन्हें सभी ऐप से खोलने पर खुलता है",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "The distance of a swipe, as to switch tabs or go back to the previous\npage, or of a pull down to refresh, before the content starts to move\nwith it, in dp (1/160 inch). A higher distance has more resistance.",
+			"Text": "सामग्री के साथ खिसकना शुरू होने से पहले स्वाइप की दूरी (जैसे कि\nटैब बदलने या पिछले पेज पर जाने के लिए) या रीफ़्रेश करने के लिए नीचे\nखींचने की दूरी, dp में (1/160 इंच)। ज़्यादा दूरी से रुकावट ज़्यादा होती है।",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The documentation of %s",
+			"Text": "%s का दस्तावेज़",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "The duration over which the current scroll widget retains scroll focus,\nsuch that subsequent scroll events are sent to it",
+			"Text": "वह समय जिसमें मौजूदा स्क्रोल विजेट के पास स्क्रोल फ़ोकस रहता है,\nताकि आगे के स्क्रोल इवेंट उसी को भेजे जाएं",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The extension(s) of the files to show; if there are several, separate them with commas",
+			"Text": "दिखाई जाने वाली फ़ाइलों के एक्सटेंशन; अगर एक से ज़्यादा हैं, तो उन्हें कॉमा से अलग करें",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "The hue, which is the spectral identity of the color (red, green, blue, etc) in degrees",
+			"Text": "ह्यू, यानी रंग की स्पेक्ट्रल पहचान (लाल, हरा, नीला वगैरह), डिग्री में",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The key %q already exists",
+			"Text": "की %q पहले से मौजूद है",
+			"Status": "draft",
+			"Files": [
+				"core/keyedlist.go"
+			]
+		},
+		{
+			"Source": "The keyboard shortcut map to use",
+			"Text": "इस्तेमाल किया जाने वाला कीबोर्ड शॉर्टकट मैप",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The keyboard shortcut maps available as options for Key map.\nTo modify the standard default maps, click Set on, and then\nyou can edit the maps -- any changes will be saved. To use\nthe standard maps, including automatic updates from updated\nversions of the software, leave Set off.",
+			"Text": "कीबोर्ड शॉर्टकट मैप, जो कीमैप के विकल्पों के तौर पर उपलब्ध हैं।\nमानक डिफ़ॉल्ट मैप बदलने के लिए, \"सेट है\" को चालू करें और फिर\nमैप एडिट करें -- सभी बदलाव सेव किए जाएंगे। मानक मैप\nइस्तेमाल करने के लिए, जिनमें सॉफ़्टवेयर के नए वर्शन से मिलने वाले\nअपडेट भी शामिल हैं, \"सेट है\" को बंद रहने दें।",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The look of all apps: the color theme, zoom, spacing, and fonts",
+			"Text": "सभी ऐप की दिखावट: रंगों की थीम, ज़ूम, स्पेसिंग और फ़ॉन्ट",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum number of pixels that mouse can move and still register a long hover event",
+			"Text": "माउस ज़्यादा से ज़्यादा कितने पिक्सेल हिल सकता है, ताकि फिर भी लंबा होवर इवेंट माना जाए",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum number of pixels that mouse/finger can move and still register a long press event",
+			"Text": "माउस/उंगली ज़्यादा से ज़्यादा कितने पिक्सेल हिल सकती है, ताकि फिर भी देर तक दबाने का इवेंट माना जाए",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The maximum time interval between button press events to count as a double-click",
+			"Text": "बटन दबाने के दो इवेंट के बीच का अधिकतम समय, जिसमें उन्हें डबल-क्लिक माना जाएगा",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The number of pixels that must be moved before initiating a slide/drag\nevent (as opposed to a basic press event)",
+			"Text": "स्लाइड/ड्रैग इवेंट शुरू होने से पहले जितने पिक्सेल हिलना ज़रूरी है\n(सामान्य दबाने के इवेंट के बजाय)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The opacity of the color",
+			"Text": "रंग की ओपैसिटी",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The page size, margins, and fonts for printing and generating PDFs",
+			"Text": "प्रिंट करने और PDF बनाने के लिए पेज का साइज़, मार्जिन और फ़ॉन्ट",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "The script starts with the #! line of the program that runs it, such as #!/bin/bash, #!/usr/bin/env python3, or #!/usr/bin/env goal. Its arguments are prompted for when it runs, and passed to it as $1, $2, and so on.",
+			"Text": "स्क्रिप्ट उस प्रोग्राम की #! लाइन से शुरू होती है जो उसे चलाता है, जैसे कि #!/bin/bash, #!/usr/bin/env python3, या #!/usr/bin/env goal। इसके आर्ग्युमेंट चलने पर पूछे जाते हैं और इसे $1, $2 वगैरह के तौर पर भेजे जाते हैं।",
+			"Status": "draft",
+			"Files": [
+				"commands/scriptgui.go"
+			]
+		},
+		{
+			"Source": "The time for the content to move into place after a swipe",
+			"Text": "स्वाइप के बाद सामग्री के अपनी जगह पर पहुंचने का समय",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "The time, as %s",
+			"Text": "समय, इस रूप में: %s",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The tone, which is the lightness of the color",
+			"Text": "टोन, यानी रंग का हल्कापन",
+			"Status": "draft",
+			"Files": [
+				"core/colorpicker.go"
+			]
+		},
+		{
+			"Source": "The unit of time",
+			"Text": "समय की इकाई",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The value of time",
+			"Text": "समय का मान",
+			"Status": "draft",
+			"Files": [
+				"core/timepicker.go"
+			]
+		},
+		{
+			"Source": "The values are used when the macro runs: those that are checked are prompted for, with these values as their defaults.",
+			"Text": "मैक्रो चलने पर ये मान इस्तेमाल होते हैं: जिन पर निशान लगा है, वे पूछे जाते हैं और ये मान उनके डिफ़ॉल्ट होते हैं।",
+			"Status": "draft",
+			"Files": [
+				"commands/macro.go"
+			]
+		},
+		{
+			"Source": "The values of an argument with a chooser, such as a git branch, are chosen from the lines of the output of its shell command, run in the directory of the commands, in a menu of the button of its text field. Add rows with the buttons at the top, or the context menu of a table (right-click).",
+			"Text": "विकल्प सूची वाले आर्ग्युमेंट के मान, जैसे कि git ब्रांच, उसकी शेल कमांड के आउटपुट की लाइनों से चुने जाते हैं; यह शेल कमांड, कमांड की डायरेक्टरी में चलती है और मान उसके टेक्स्ट फ़ील्ड के बटन के मेन्यू में दिखते हैं। ऊपर के बटन से, या टेबल के संदर्भ मेन्यू (राइट-क्लिक) से पंक्तियां जोड़ें।",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Theme",
+			"Text": "थीम",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "There is no scene to select from: this is only available when editing a node of a scene.",
+			"Text": "चुनने के लिए कोई सीन नहीं है: यह सिर्फ़ किसी सीन का नोड एडिट करते समय उपलब्ध होता है।",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/values.go"
+			]
+		},
+		{
+			"Source": "Time format",
+			"Text": "समय का फ़ॉर्मैट",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Time format is the format of times of the system, as set in its\nsettings for language and region (as a 24-hour clock), which is used\nby time inputs",
+			"Text": "सिस्टम में समय का फ़ॉर्मैट, जैसा कि उसकी भाषा और इलाके की\nसेटिंग में सेट है (जैसे कि 24-घंटे की घड़ी); समय डालने वाले\nइनपुट इसका इस्तेमाल करते हैं",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Toggle indexes",
+			"Text": "इंडेक्स दिखाएं/छिपाएं",
+			"Status": "draft",
+			"Files": [
+				"core/list.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "Toggle the ability to zoom and pan",
+			"Text": "ज़ूम और पैन करने की सुविधा चालू/बंद करें",
+			"Status": "draft",
+			"Files": [
+				"core/svg.go"
+			]
+		},
+		{
+			"Source": "Tool",
+			"Text": "टूल",
+			"Status": "draft",
+			"Files": [
+				"types/directives.go"
+			]
+		},
+		{
+			"Source": "Top",
+			"Text": "ऊपर",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "Traces of updates, rendering, layout, and events, for developers",
+			"Text": "अपडेट, रेंडरिंग, लेआउट और इवेंट के ट्रेस, डेवलपर के लिए",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Transpose",
+			"Text": "अक्षरों की अदला-बदली",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Transpose word",
+			"Text": "शब्दों की अदला-बदली",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Try",
+			"Text": "आज़माएं",
+			"Status": "draft",
+			"Files": [
+				"commands/chooser.go"
+			]
+		},
+		{
+			"Source": "Type",
+			"Text": "प्रकार",
+			"Status": "draft",
+			"Files": [
+				"core/treesync.go",
+				"types/type.go"
+			]
+		},
+		{
+			"Source": "Type words to find the sections with all of them, a phrase in \"quotes\", or a -word to leave out",
+			"Text": "शब्द टाइप करें, ताकि वे सेक्शन मिलें जिनमें वे सभी हों; पूरा वाक्यांश \"कोट\" में लिखें, या किसी शब्द को छोड़ने के लिए -शब्द लिखें",
+			"Status": "draft",
+			"Files": [
+				"content/find.go"
+			]
+		},
+		{
+			"Source": "Uid",
+			"Text": "यूज़र आईडी",
+			"Status": "draft",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "Underline",
+			"Text": "अंडरलाइन",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "Undo",
+			"Text": "पूर्ववत करें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go",
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "Unit is the unit used for the value",
+			"Text": "मान के लिए उपयोग की जाने वाली इकाई",
+			"Status": "draft",
+			"Files": [
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Units",
+			"Text": "इकाइयां",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Units are the units in which size is specified.\nWill automatically be set if PageSize != Custom.",
+			"Text": "वे इकाइयां जिनमें साइज़ बताया गया है।\nअगर PageSize != Custom है, तो ये अपने-आप सेट होती हैं।",
+			"Status": "draft",
+			"Files": [
+				"printer/settings.go"
+			]
+		},
+		{
+			"Source": "Unknown category",
+			"Text": "अज्ञात श्रेणी",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Unknown category is an unknown file category",
+			"Text": "फ़ाइल की अज्ञात श्रेणी",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Unmute",
+			"Text": "अनम्यूट करें",
+			"Status": "draft",
+			"Files": [
+				"video/controls.go"
+			]
+		},
+		{
+			"Source": "Untracked",
+			"Text": "ट्रैक नहीं की गई",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Untracked means file is not under VCS control",
+			"Text": "फ़ाइल VCS के कंट्रोल में नहीं है",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Up",
+			"Text": "ऊपर",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Up moves up one directory in the path",
+			"Text": "पाथ में एक डायरेक्टरी ऊपर जाएं",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Update",
+			"Text": "अपडेट करें",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Update trace",
+			"Text": "अपडेट ट्रेस",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Update updates the list of files and other views for the current path",
+			"Text": "मौजूदा पाथ के लिए फ़ाइलों की सूची और दूसरे व्यू अपडेट करें",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Updated",
+			"Text": "अपडेट की गई",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Updated means file has been updated in the remote but not locally",
+			"Text": "फ़ाइल रिमोट पर अपडेट हुई है, लेकिन यहां नहीं",
+			"Status": "draft",
+			"Files": [
+				"vcs/files.go"
+			]
+		},
+		{
+			"Source": "Use case",
+			"Text": "केस पर ध्यान दें",
+			"Status": "draft",
+			"Files": [
+				"core/search.go"
+			]
+		},
+		{
+			"Source": "Use case sensitive search.",
+			"Text": "बड़े और छोटे अक्षरों में फ़र्क करते हुए खोजें।",
+			"Status": "draft",
+			"Files": [
+				"core/search.go"
+			]
+		},
+		{
+			"Source": "Use the language of the system, if there are translations for it",
+			"Text": "सिस्टम की भाषा का इस्तेमाल करें, अगर उसके लिए अनुवाद मौजूद हैं",
+			"Status": "draft",
+			"Files": [
+				"core/translate.go"
+			]
+		},
+		{
+			"Source": "User",
+			"Text": "उपयोगकर्ता",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Username",
+			"Text": "उपयोगकर्ता नाम",
+			"Status": "draft",
+			"Files": [
+				"user/user.go"
+			]
+		},
+		{
+			"Source": "VCS",
+			"Text": "VCS",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "Value",
+			"Text": "मान",
+			"Status": "draft",
+			"Files": [
+				"option/option.go",
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Value is the value in terms of the specified unit",
+			"Text": "निर्दिष्ट इकाई में मान",
+			"Status": "draft",
+			"Files": [
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Vector2",
+			"Text": "Vector2",
+			"Status": "draft",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Vh",
+			"Text": "Vh",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vh represents percentage of viewport (Scene) height",
+			"Text": "व्यूपोर्ट (Scene) की ऊंचाई का प्रतिशत",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Video",
+			"Text": "वीडियो",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "Video is a video file",
+			"Text": "वीडियो फ़ाइल",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/filecat.go"
+			]
+		},
+		{
+			"Source": "View",
+			"Text": "देखें",
+			"Status": "draft",
+			"Files": [
+				"core/table.go",
+				"core/tree.go",
+				"core/treetable.go"
+			]
+		},
+		{
+			"Source": "View A",
+			"Text": "A देखें",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View B",
+			"Text": "B देखें",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View Diffs",
+			"Text": "अंतर देखें",
+			"Status": "draft",
+			"Files": [
+				"diffbrowser/node.go"
+			]
+		},
+		{
+			"Source": "View Revision",
+			"Text": "रिविज़न देखें",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View file at revision A",
+			"Text": "रिविज़न A पर फ़ाइल देखें",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View file at revision B",
+			"Text": "रिविज़न B पर फ़ाइल देखें",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "View information about the selected file",
+			"Text": "चुनी गई फ़ाइल की जानकारी देखें",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "View pulls up a [Form] dialog for the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "नोड के लिए [Form] डायलॉग खोलें।\nअगर SyncNode सेट है, तो यह Sync Tree पर काम करता है।",
+			"Status": "draft",
+			"Files": [
+				"core/tree.go"
+			]
+		},
+		{
+			"Source": "View standard",
+			"Text": "मानक स्टाइल देखें",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "View standard to see the builtin styles, from which you can add and customize by saving ones from the standard and then loading them into a custom file to modify.",
+			"Text": "पहले से मौजूद मानक स्टाइल देखें; अपनी पसंद की स्टाइल जोड़ने और बदलने के लिए, मानक स्टाइल को सेव करके कस्टम फ़ाइल में लोड करें और फिर बदलें।",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "Views the file at this revision",
+			"Text": "इस रिविज़न पर फ़ाइल देखें",
+			"Status": "draft",
+			"Files": [
+				"filetree/vcslog.go"
+			]
+		},
+		{
+			"Source": "Vmax",
+			"Text": "Vmax",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmax represents percentage of the larger dimension of the viewport (Scene)",
+			"Text": "व्यूपोर्ट (Scene) के बड़े आयाम का प्रतिशत",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmin",
+			"Text": "Vmin",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vmin represents percentage of the smaller dimension of the viewport (Scene)",
+			"Text": "व्यूपोर्ट (Scene) के छोटे आयाम का प्रतिशत",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vw",
+			"Text": "Vw",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Vw represents percentage of viewport (Scene) width",
+			"Text": "व्यूपोर्ट (Scene) की चौड़ाई का प्रतिशत",
+			"Status": "draft",
+			"Files": [
+				"units/units.go"
+			]
+		},
+		{
+			"Source": "Win close",
+			"Text": "विंडो बंद करें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Win focus next",
+			"Text": "अगली विंडो पर फ़ोकस करें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Win snapshot",
+			"Text": "विंडो का स्नैपशॉट",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Window",
+			"Text": "विंडो",
+			"Status": "draft",
+			"Files": [
+				"core/menu.go"
+			]
+		},
+		{
+			"Source": "Window event trace",
+			"Text": "विंडो इवेंट ट्रेस",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Window geometry trace",
+			"Text": "विंडो की जगह का ट्रेस",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Window render trace",
+			"Text": "विंडो रेंडर ट्रेस",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Word left",
+			"Text": "एक शब्द बाएं",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part left",
+			"Text": "शब्द का हिस्सा बाएं",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part right",
+			"Text": "शब्द का हिस्सा दाएं",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word part right and WordPartLeft move by parts of camelCase and snake_case words, as well as other words",
+			"Text": "WordPartRight और WordPartLeft, camelCase और snake_case वाले शब्दों के हिस्सों पर, और दूसरे शब्दों पर भी चलते हैं",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word right",
+			"Text": "एक शब्द दाएं",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Word wrap",
+			"Text": "वर्ड रैप",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "X",
+			"Text": "X",
+			"Status": "draft",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Y",
+			"Text": "Y",
+			"Status": "draft",
+			"Files": [
+				"math32/vector2.go"
+			]
+		},
+		{
+			"Source": "Yes",
+			"Text": "हां",
+			"Status": "draft",
+			"Files": [
+				"highlighting/style.go"
+			]
+		},
+		{
+			"Source": "You can delete paths you no longer use",
+			"Text": "जिन पाथ का अब इस्तेमाल नहीं होता, उन्हें मिटाया जा सकता है",
+			"Status": "draft",
+			"Files": [
+				"core/filepicker.go"
+			]
+		},
+		{
+			"Source": "Zebra stripes",
+			"Text": "ज़ेब्रा धारियां",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Zoom",
+			"Text": "ज़ूम",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "Zoom in",
+			"Text": "ज़ूम इन करें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Zoom in makes the pages larger",
+			"Text": "पेजों को बड़ा करें",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "Zoom out",
+			"Text": "ज़ूम आउट करें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Zoom out makes the pages smaller",
+			"Text": "पेजों को छोटा करें",
+			"Status": "draft",
+			"Files": [
+				"pdfcore/pages.go"
+			]
+		},
+		{
+			"Source": "[Shift: new window]",
+			"Text": "[Shift: नई विंडो]",
+			"Status": "draft",
+			"Files": [
+				"core/value.go"
+			]
+		},
+		{
+			"Source": "add a new element to the slice",
+			"Text": "स्लाइस में नया एलिमेंट जोड़ें",
+			"Status": "draft",
+			"Files": [
+				"core/list.go"
+			]
+		},
+		{
+			"Source": "automatically indent lines when enter, tab, }, etc pressed",
+			"Text": "Enter, Tab, } वगैरह दबाने पर लाइनों को अपने-आप इंडेंट करें",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "bottom/bottom-right value",
+			"Text": "नीचे/नीचे-दाएं का मान",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "colorize the background according to nesting depth",
+			"Text": "नेस्टिंग की गहराई के हिसाब से बैकग्राउंड को रंगें",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "default email address -- e.g., for recording changes in a version control system",
+			"Text": "डिफ़ॉल्ट ईमेल पता -- जैसे कि वर्शन कंट्रोल सिस्टम में बदलाव दर्ज करने के लिए",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "description of keymap; good idea to include source it was derived from",
+			"Text": "कीमैप का ब्यौरा; यह बताना अच्छा है कि वह किस मैप से बनाया गया है",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "edit the 3D Scene object (for access to meshes, textures etc)",
+			"Text": "3D सीन ऑब्जेक्ट एडिट करें (मेश, टेक्सचर वगैरह के लिए)",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "edit the currently selected object",
+			"Text": "अभी चुने गए ऑब्जेक्ट को एडिट करें",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "favorite paths, shown in FilePicker and also editable there",
+			"Text": "पसंदीदा पाथ, जो फ़ाइल चुनने के डायलॉग में दिखते हैं और वहां एडिट भी किए जा सकते हैं",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "file mode bits",
+			"Text": "फ़ाइल मोड बिट",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "first click (or + Shift) saves current view, second click restores to saved state",
+			"Text": "पहला क्लिक (या + Shift) मौजूदा व्यू सेव करता है, दूसरा क्लिक सेव की गई स्थिति वापस लाता है",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "for current diff region, apply change from corresponding version in A, and move to next diff",
+			"Text": "अंतर वाले मौजूदा हिस्से के लिए, A के संबंधित वर्शन का बदलाव लागू करें और अगले अंतर पर जाएं",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "for current diff region, apply change from corresponding version in B, and move to next diff",
+			"Text": "अंतर वाले मौजूदा हिस्से के लिए, B के संबंधित वर्शन का बदलाव लागू करें और अगले अंतर पर जाएं",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "full official mime type of the contents",
+			"Text": "सामग्री का पूरा आधिकारिक MIME टाइप",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "full path to file, including name; for file functions",
+			"Text": "फ़ाइल का पूरा पाथ, नाम सहित; फ़ाइल फ़ंक्शन के लिए",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "functional category of the file, based on mime data etc",
+			"Text": "फ़ाइल की कामकाजी श्रेणी, MIME डेटा वगैरह के आधार पर",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "glyph id not found!",
+			"Text": "ग्लिफ़ आईडी नहीं मिली!",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "icon for file",
+			"Text": "फ़ाइल का आइकॉन",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "icon for item",
+			"Text": "आइटम का आइकॉन",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "ignore",
+			"Text": "अनदेखा करें",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "image (%d x %d)",
+			"Text": "इमेज (%d x %d)",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "known file type",
+			"Text": "फ़ाइल का पहचाना गया प्रकार",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "learn",
+			"Text": "सीखें",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "left/bottom-left value",
+			"Text": "बाएं/नीचे-बाएं का मान",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "length of inline elements to display for containers in Form widgets",
+			"Text": "फ़ॉर्म विजेट में कंटेनर के लिए दिखाए जाने वाले इनलाइन एलिमेंट की संख्या",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "makes a new folder in the given selected directory",
+			"Text": "चुनी गई डायरेक्टरी में नया फ़ोल्डर बनाएं",
+			"Status": "draft",
+			"Files": [
+				"filetree/menu.go"
+			]
+		},
+		{
+			"Source": "maximum number of saved paths to save in FilePicker",
+			"Text": "फ़ाइल चुनने के डायलॉग में सेव किए जाने वाले अधिकतम पाथ",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "move down to next diff region",
+			"Text": "नीचे अगले अंतर पर जाएं",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "move up to previous diff region",
+			"Text": "ऊपर पिछले अंतर पर जाएं",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "name of keymap",
+			"Text": "कीमैप का नाम",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "name of the favorite item",
+			"Text": "पसंदीदा आइटम का नाम",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "name of the file, without any path",
+			"Text": "फ़ाइल का नाम, बिना पाथ के",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "nil",
+			"Text": "nil",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "nil image",
+			"Text": "nil इमेज",
+			"Status": "draft",
+			"Files": [
+				"core/values.go"
+			]
+		},
+		{
+			"Source": "no runes!",
+			"Text": "कोई रून नहीं!",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "no suggestion",
+			"Text": "कोई सुझाव नहीं",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "number of steps to take in PageUp / Down events in terms of number of items",
+			"Text": "PageUp / Down इवेंट में कितने कदम चलना है, आइटम की संख्या में",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "only support closing the currently selected active tab;\nif this is set to true, pressing the close button on other tabs\nwill take you to that tab, from which you can close it",
+			"Text": "सिर्फ़ अभी चुने गए सक्रिय टैब को बंद करने की अनुमति दें;\nइसे चालू करने पर, दूसरे टैब का बंद करने वाला बटन दबाने से\nआप उस टैब पर पहुंचेंगे, जहां से उसे बंद किया जा सकता है",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "overall zoom factor as a percentage of the default zoom",
+			"Text": "कुल ज़ूम, डिफ़ॉल्ट ज़ूम के प्रतिशत के तौर पर",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "overall zoom factor as a percentage of the default zoom.\nUse Control +/- keyboard shortcut to change zoom level anytime.\nScreen-specific zoom factor will be used if present, see 'Screens' field.",
+			"Text": "कुल ज़ूम, डिफ़ॉल्ट ज़ूम के प्रतिशत के तौर पर।\nज़ूम लेवल कभी भी बदलने के लिए Control +/- कीबोर्ड शॉर्टकट इस्तेमाल करें।\nअगर किसी स्क्रीन का अपना ज़ूम है, तो वही इस्तेमाल होगा; \"स्क्रीन\" फ़ील्ड देखें।",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "pan display",
+			"Text": "डिसप्ले को पैन करें",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "references page not generated, use mdcite in csl package",
+			"Text": "संदर्भों का पेज नहीं बनाया गया, csl पैकेज में mdcite इस्तेमाल करें",
+			"Status": "draft",
+			"Files": [
+				"content/handlers.go"
+			]
+		},
+		{
+			"Source": "reset to default initial display",
+			"Text": "शुरुआती डिफ़ॉल्ट डिसप्ले पर रीसेट करें",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "right/top-right value",
+			"Text": "दाएं/ऊपर-दाएं का मान",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "rotate display",
+			"Text": "डिसप्ले को घुमाएं",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "rune %s at index: %d GID: %d",
+			"Text": "रून %s, इंडेक्स: %d, GID: %d",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "rune not found!",
+			"Text": "रून नहीं मिला!",
+			"Status": "draft",
+			"Files": [
+				"fontbrowser/browser.go"
+			]
+		},
+		{
+			"Source": "save edited version of file -- prompts for filename -- this will convert file back to its original form (removing side-by-side alignment) and end the diff editing function",
+			"Text": "फ़ाइल का एडिट किया गया वर्शन सेव करें -- फ़ाइल का नाम पूछा जाएगा -- इससे फ़ाइल वापस अपने मूल रूप में आ जाएगी (आमने-सामने का मिलान हट जाएगा) और अंतर एडिट करना खत्म हो जाएगा",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "screen-specific settings, which will override overall defaults if set,\nso different screens can use different zoom levels.\nUse 'Save screen zoom' in the toolbar to save the current zoom for the current\nscreen, and Control +/- keyboard shortcut to change this zoom level anytime.",
+			"Text": "स्क्रीन की अपनी सेटिंग, जो सेट होने पर सामान्य डिफ़ॉल्ट की जगह लेंगी,\nताकि अलग-अलग स्क्रीन पर अलग ज़ूम लेवल इस्तेमाल किए जा सकें।\nमौजूदा स्क्रीन का मौजूदा ज़ूम सेव करने के लिए टूलबार में \"स्क्रीन का ज़ूम सेव करें\"\nइस्तेमाल करें, और यह ज़ूम लेवल कभी भी बदलने के लिए Control +/- कीबोर्ड शॉर्टकट।",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "search matches entire lexically tagged items -- good for finding local variable names like 'i' and not matching everything",
+			"Text": "खोज में पूरे लेक्सिकल आइटम मिलाए जाते हैं -- यह 'i' जैसे लोकल वेरिएबल के नाम ढूंढने के लिए अच्छा है, ताकि हर चीज़ मैच न हो",
+			"Status": "draft",
+			"Files": [
+				"textcore/find.go"
+			]
+		},
+		{
+			"Source": "size of a tab, in chars; also determines indent level for space indent",
+			"Text": "टैब का साइज़, वर्णों में; स्पेस से इंडेंट करने पर इंडेंट का स्तर भी इसी से तय होता है",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "size of the file",
+			"Text": "फ़ाइल का साइज़",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "suggest corrections for unknown words while typing",
+			"Text": "टाइप करते समय अज्ञात शब्दों के सुधार सुझाएं",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "text editor settings",
+			"Text": "टेक्स्ट एडिटर की सेटिंग",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "text highlighting style / theme",
+			"Text": "टेक्स्ट हाइलाइटिंग की स्टाइल / थीम",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time between keypresses to combine characters into name\nto search for within layout -- starts over after this delay",
+			"Text": "कुंजियां दबाने के बीच का समय, जिसमें वर्ण मिलकर वह नाम बनाते हैं\nजिसे लेआउट में खोजना है -- इस देरी के बाद नाम फिर से शुरू होता है",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time since last focus name event to allow tab to focus\non next element with same name",
+			"Text": "नाम से फ़ोकस करने के पिछले इवेंट के बाद का वह समय, जिसमें Tab से\nउसी नाम वाले अगले एलिमेंट पर फ़ोकस किया जा सकता है",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount of time to wait before offering completions",
+			"Text": "ऑटो-कंप्लीट के सुझाव देने से पहले इंतज़ार का समय",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the amount that alternating rows are highlighted when showing\ntabular data (set to 0 to disable zebra striping)",
+			"Text": "टेबल वाला डेटा दिखाते समय एक छोड़कर एक पंक्ति को कितना\nहाइलाइट करना है (ज़ेब्रा धारियां बंद करने के लिए 0 सेट करें)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the color theme",
+			"Text": "रंगों की थीम",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the language of the text of user interfaces, which is that of the\nsystem by default. Text that there is no translation of is in English.",
+			"Text": "यूज़र इंटरफ़ेस के टेक्स्ट की भाषा, जो डिफ़ॉल्ट रूप से सिस्टम की\nभाषा होती है। जिस टेक्स्ट का अनुवाद नहीं है, वह अंग्रेज़ी में रहता है।",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the limit of file size, above which user will be prompted before\nopening / copying, etc",
+			"Text": "फ़ाइल साइज़ की सीमा, जिससे बड़ी फ़ाइल को खोलने / कॉपी करने\nवगैरह से पहले पूछा जाएगा",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the maximum number of items in a menu popup panel;\nscroll bars are enforced beyond that size, or for\ncompletion, this is the max number of items shown",
+			"Text": "मेन्यू के पॉपअप पैनल में आइटम की अधिकतम संख्या;\nइससे ज़्यादा होने पर स्क्रोल बार दिखते हैं, या\nऑटो-कंप्लीट में, यह दिखाए जाने वाले आइटम की अधिकतम संख्या है",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the overall font size factor applied to all text as a percentage\nof the default font size (higher numbers lead to larger text)",
+			"Text": "पूरे टेक्स्ट पर लागू फ़ॉन्ट साइज़ का गुणक, डिफ़ॉल्ट फ़ॉन्ट साइज़ के\nप्रतिशत के तौर पर (बड़ी संख्या से टेक्स्ट बड़ा होता है)",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the overall spacing factor as a percentage of the default amount of spacing\n(higher numbers lead to more space and lower numbers lead to higher density).\nIts default depends on the platform (see [DefaultSpacing]), so that\nit is always saved, as there is no fixed default value to compare with.",
+			"Text": "कुल स्पेसिंग का गुणक, डिफ़ॉल्ट स्पेसिंग के प्रतिशत के तौर पर\n(बड़ी संख्या से जगह ज़्यादा होती है और छोटी संख्या से डेंसिटी ज़्यादा)।\nइसका डिफ़ॉल्ट प्लैटफ़ॉर्म पर निर्भर करता है ([DefaultSpacing] देखें), इसलिए\nयह हमेशा सेव होता है, क्योंकि तुलना के लिए कोई तय डिफ़ॉल्ट मान नहीं है।",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the path of the favorite item",
+			"Text": "पसंदीदा आइटम का पाथ",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the primary color used to generate the color scheme",
+			"Text": "कलर स्कीम बनाने के लिए इस्तेमाल होने वाला मुख्य रंग",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "the size of the mouse cursor, as a percentage of its default size\n(32 dp), which can be larger for accessibility",
+			"Text": "माउस कर्सर का साइज़, उसके डिफ़ॉल्ट साइज़ (32 dp) के प्रतिशत\nके तौर पर; सुलभता के लिए इसे बड़ा किया जा सकता है",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "time interval for cursor blinking on and off -- set to 0 to disable blinking",
+			"Text": "कर्सर के झपकने का अंतराल -- झपकना बंद करने के लिए 0 सेट करें",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "time that contents (only) were last modified",
+			"Text": "वह समय जब सामग्री (सिर्फ़) पिछली बार बदली गई थी",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "to edit key sequence click button and type new key combination; to edit function mapped to key sequence choose from menu",
+			"Text": "कुंजियों का क्रम एडिट करने के लिए बटन पर क्लिक करें और कुंजियों का नया संयोजन दबाएं; उस क्रम से जुड़ा फ़ंक्शन बदलने के लिए मेन्यू से चुनें",
+			"Status": "draft",
+			"Files": [
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "top/top-left value",
+			"Text": "ऊपर/ऊपर-बाएं का मान",
+			"Status": "draft",
+			"Files": [
+				"sides/sides.go"
+			]
+		},
+		{
+			"Source": "type of file / directory; shorter, more user-friendly\nversion of mime type, based on category",
+			"Text": "फ़ाइल / डायरेक्टरी का प्रकार; श्रेणी पर आधारित, MIME टाइप का\nछोटा और समझने में आसान रूप",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "undo last diff apply action (A &lt;- B)",
+			"Text": "अंतर लागू करने की पिछली कार्रवाई पूर्ववत करें (A &lt;- B)",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "undo last diff apply action (A -&gt; B)",
+			"Text": "अंतर लागू करने की पिछली कार्रवाई पूर्ववत करें (A -&gt; B)",
+			"Status": "draft",
+			"Files": [
+				"textcore/diffeditor.go"
+			]
+		},
+		{
+			"Source": "unlearn",
+			"Text": "भूल जाएं",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "unlearn the last learned word",
+			"Text": "आखिर में सीखा गया शब्द भूल जाएं",
+			"Status": "draft",
+			"Files": [
+				"textcore/spellcheck.go"
+			]
+		},
+		{
+			"Source": "use emacs-style undo, where after a non-undo command, all the current undo actions are added to the undo stack, such that a subsequent undo is actually a redo",
+			"Text": "Emacs जैसा अनडू इस्तेमाल करें, जिसमें अनडू के अलावा किसी भी कमांड के बाद, अनडू की सभी मौजूदा कार्रवाइयां अनडू स्टैक में जुड़ जाती हैं, इसलिए अगला अनडू असल में रीडू होता है",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "use spaces for indentation, otherwise tabs",
+			"Text": "इंडेंट के लिए स्पेस का इस्तेमाल करें, वरना टैब का",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "use the completion system to suggest options while typing",
+			"Text": "टाइप करते समय विकल्प सुझाने के लिए ऑटो-कंप्लीट का इस्तेमाल करें",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "user info, which is partially filled-out automatically if empty\nwhen settings are first created",
+			"Text": "उपयोगकर्ता की जानकारी, जो सेटिंग पहली बार बनाते समय\nखाली होने पर आंशिक रूप से अपने-आप भरी जाती है",
+			"Status": "draft",
+			"Files": [
+				"core/settings.go"
+			]
+		},
+		{
+			"Source": "version control system status, when enabled",
+			"Text": "वर्शन कंट्रोल सिस्टम की स्थिति, चालू होने पर",
+			"Status": "draft",
+			"Files": [
+				"fileinfo/fileinfo.go"
+			]
+		},
+		{
+			"Source": "web-update-available",
+			"Text": "web-update-available",
+			"Status": "draft",
+			"Files": [
+				"core/init_js.go"
+			]
+		},
+		{
+			"Source": "whether to show line numbers",
+			"Text": "लाइन नंबर दिखाने हैं या नहीं",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "wrap lines at word boundaries; otherwise long lines scroll off the end",
+			"Text": "लाइनों को शब्दों की सीमा पर रैप करें; वरना लंबी लाइनें स्क्रीन से बाहर चली जाती हैं",
+			"Status": "draft",
+			"Files": [
+				"text/settings.go"
+			]
+		},
+		{
+			"Source": "xyz.Scene",
+			"Text": "xyz.Scene",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "zoom in",
+			"Text": "ज़ूम इन करें",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		},
+		{
+			"Source": "zoom out",
+			"Text": "ज़ूम आउट करें",
+			"Status": "draft",
+			"Files": [
+				"xyzcore/sceneeditor.go"
+			]
+		}
+	]
+}

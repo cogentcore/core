@@ -523,7 +523,7 @@ func TestFileButtonConfigFunc(t *testing.T) {
 	deadline := time.Now().Add(5 * time.Second)
 	for (fp == nil || item == nil) && time.Now().Before(deadline) {
 		time.Sleep(50 * time.Millisecond)
-		for _, w := range AllRenderWindows.windows() {
+		for _, w := range AllRenderWindows.Windows() {
 			sc := w.mains.top().Scene
 			sc.AsyncLock()
 			sc.WalkDown(func(n tree.Node) bool {
@@ -552,10 +552,10 @@ func TestFileButtonConfigFunc(t *testing.T) {
 	// close the dialog with Escape (Cancel), and the window, for the
 	// other tests
 	dw.SystemWindow.Events().KeyChord(0, key.CodeEscape, 0)
-	for slices.Contains(AllRenderWindows.windows(), dw) && time.Now().Before(deadline) {
+	for slices.Contains(AllRenderWindows.Windows(), dw) && time.Now().Before(deadline) {
 		time.Sleep(10 * time.Millisecond)
 	}
-	assert.NotContains(t, AllRenderWindows.windows(), dw, "the dialog window is closed")
+	assert.NotContains(t, AllRenderWindows.Windows(), dw, "the dialog window is closed")
 	rc := b.Scene.renderContext()
 	rc.Lock()
 	b.Close()
@@ -639,7 +639,7 @@ func TestFileButtonSaveMode(t *testing.T) {
 	findButton := func(text string) *Button {
 		deadline := time.Now().Add(5 * time.Second)
 		for time.Now().Before(deadline) {
-			for _, w := range AllRenderWindows.windows() {
+			for _, w := range AllRenderWindows.Windows() {
 				var bt *Button
 				for _, st := range w.mains.stack.Values {
 					sc := st.Scene
@@ -698,7 +698,7 @@ func TestFileButtonSaveMode(t *testing.T) {
 	b.AsyncUnlock()
 
 	deadline := time.Now().Add(5 * time.Second)
-	for dw != rw && slices.Contains(AllRenderWindows.windows(), dw) && time.Now().Before(deadline) {
+	for dw != rw && slices.Contains(AllRenderWindows.Windows(), dw) && time.Now().Before(deadline) {
 		time.Sleep(10 * time.Millisecond)
 	}
 	rc := b.Scene.renderContext()

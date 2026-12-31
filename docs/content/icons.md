@@ -15,10 +15,10 @@ This shows all of the standard icons, which are only downloaded (0.8 MB) when yo
 
 ## Choosing icons
 
-Users can choose an icon for an [[doc:icons.Icon]] value, as in [[form]]s and [[settings]], with an icon button that opens a dialog with the icons that the app has used. The first time it is opened, it also gets all of the standard icons from this website, which can then be searched by name ([[doc:icons.All]]). On web, the browser downloads them, and on desktop, `curl` (or `wget`), so that apps do not include an HTTP client, which adds several megabytes. On desktop, they are saved in the cache directory of the user, so they are only downloaded again after a month. On mobile, they are only downloaded if the app imports the [[doc:icons/iconsfetch]] package, which uses the HTTP client of Go:
+Users can choose an icon for an [[doc:icons.Icon]] value, as in [[form]]s and [[settings]], with an icon button that opens a dialog with the icons that the app has used. The first time it is opened, it also gets all of the standard icons from this website, which can then be searched by name ([[doc:icons.All]]). On web, the browser downloads them, and on desktop, `curl` (or `wget`), so that apps do not include an HTTP client, which adds several megabytes. On desktop, they are saved in the cache directory of the user, so they are only downloaded again after a month. On mobile, they are only downloaded if the app imports the [[doc:base/fetch/httpfetch]] package, which uses the HTTP client of Go:
 
 ```go
-import _ "cogentcore.org/core/icons/iconsfetch"
+import _ "cogentcore.org/core/base/fetch/httpfetch"
 ```
 
 ```Go

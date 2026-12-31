@@ -7,6 +7,7 @@ package core
 import (
 	"fmt"
 	"image"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -42,7 +43,9 @@ import (
 type Text struct {
 	WidgetBase
 
-	// Text is the text to display.
+	// Text is the text to display. If the text has the
+	// [abilities.Translate] ability, which it does by default, its
+	// translation to the language of the user is displayed, if there is one.
 	Text string
 
 	// Type is the styling type of text to use.
@@ -70,6 +73,9 @@ type Text struct {
 	// a restyle that changes neither the text nor its style does not
 	// parse the HTML again.
 	richSource richTextSource
+
+	// paintSource is the richSource that paintText was made from.
+	paintSource richTextSource
 
 	// SelectRange is the selected range, in terms of rune indexes
 	// into the richText.Join() runes.
@@ -158,6 +164,10 @@ const (
 )
 
 func (tx *Text) WidgetValue() any { return &tx.Text }
+
+func (tx *Text) OnBind(value any, tags reflect.StructTag) {
+	tx.Styles.SetAbilities(false, abilities.Translate) // it displays data
+}
 
 // PaintText returns the shaped representation of the text,
 // which is needed for some specific special-case rendering
@@ -258,7 +268,12 @@ func (tx *Text) Init() {
 		}
 		tx.normalCursor = s.Cursor
 		tx.updateRichText() // note: critical to update with final styles
-		if tx.paintText != nil && tx.Text != "" {
+		if tx.paintText != nil && !tx.richSource.sameText(&tx.paintSource) {
+			// The lines are of another text (as in another language), so
+			// they need to be laid out again. The renderer of the web, which
+			// draws the text of the lines, panics if it does not match them.
+			tx.NeedsLayout()
+		} else if tx.paintText != nil && tx.Text != "" {
 			var sty rich.Style
 			var tsty text.Style
 			sty.Defaults()
@@ -360,7 +375,7 @@ func (tx *Text) Init() {
 
 // updateRichText gets the richtext from Text, using HTML parsing.
 func (tx *Text) updateRichText() {
-	src := richTextSource{text: tx.Text, pre: tx.Styles.Text.WhiteSpace.KeepWhiteSpace(), scheme: colors.Scheme}
+	src := richTextSource{text: tx.translate(tx.Text), pre: tx.Styles.Text.WhiteSpace.KeepWhiteSpace(), scheme: colors.Scheme}
 	src.style.Defaults()
 	tx.Styles.Font.SetRich(&src.style)
 	if tx.richText != nil && src == tx.richSource && !tx.NeedsRebuild() {
@@ -369,14 +384,14 @@ func (tx *Text) updateRichText() {
 	sty := src.style.Clone()
 	tx.richSource = src
 	if src.pre {
-		tx.richText, _ = htmltext.HTMLPreToRich([]byte(tx.Text), sty, nil)
+		tx.richText, _ = htmltext.HTMLPreToRich([]byte(src.text), sty, nil)
 	} else {
-		tx.richText, _ = htmltext.HTMLToRich([]byte(tx.Text), sty, nil)
+		tx.richText, _ = htmltext.HTMLToRich([]byte(src.text), sty, nil)
 	}
 	tx.Links = tx.richText.GetLinks()
 }
 
-// richTextSource is the source of the rich text of a [Text]: its text,
+// richTextSource is the source of the rich text of a [Text]: its text (translated),
 // whether its white space is kept, its rich text style, and
 // the color scheme, which gives the colors of links and of marked and
 // code text. [colors.SetSchemes] and [colors.SetScheme] (as in a change
@@ -389,13 +404,19 @@ type richTextSource struct {
 	scheme *matcolor.Scheme
 }
 
+// sameText returns whether the source has the same text as the given one,
+// apart from its style and colors.
+func (rs *richTextSource) sameText(o *richTextSource) bool {
+	return rs.text == o.text && rs.pre == o.pre
+}
+
 // findLink finds the text link at the given scene-local position. If it
 // finds it, it returns it and its bounds; otherwise, it returns nil.
 func (tx *Text) findLink(pos image.Point) (*rich.Hyperlink, image.Rectangle) {
 	if tx.paintText == nil || len(tx.Links) == 0 {
 		return nil, image.Rectangle{}
 	}
-	tpos := tx.Geom.Pos.Content
+	tpos := tx.textPos()
 	ri := tx.pixelToRune(pos)
 	for li := range tx.Links {
 		lr := &tx.Links[li]
@@ -484,7 +505,7 @@ func (tx *Text) Label() string {
 }
 
 func (tx *Text) pixelToRune(pt image.Point) int {
-	return tx.paintText.RuneAtPoint(math32.FromPoint(pt), tx.Geom.Pos.Content)
+	return tx.paintText.RuneAtPoint(math32.FromPoint(pt), tx.textPos())
 }
 
 // selectUpdate updates the selection to be between the anchor where it
@@ -539,9 +560,10 @@ func (tx *Text) configTextSize(sz math32.Vector2) {
 	if tx.Styles.Font.Size.Dots == 0 { // not init
 		return
 	}
-	sty, tsty := tx.Styles.NewRichText()
+	sty, tsty := newRichText(&tx.Styles, tx.richText.Join)
 	tsty.Align, tsty.AlignV = text.Start, text.Start
 	tx.paintText = tx.Scene.TextShaper().WrapLines(tx.richText, sty, tsty, sz)
+	tx.paintSource = tx.richSource
 	tx.setAnchorFromProperties()
 }
 
@@ -556,7 +578,7 @@ func (tx *Text) setAnchorFromProperties() {
 	}
 	if tag, ok := tx.Properties["tag"].(string); ok && len(tag) > 1 && tag[0] == 'h' { // header
 		if level, err := strconv.Atoi(tag[1:]); err == nil {
-			anc += fmt.Sprintf(";Header %d:%s", level, tx.Text)
+			anc += fmt.Sprintf(";Header %d:%s", level, tx.richSource.text)
 		}
 	}
 	tx.paintText.Anchor = anc
@@ -575,7 +597,7 @@ func (tx *Text) configTextAlloc(sz math32.Vector2) math32.Vector2 {
 		return sz // not init
 	}
 	tsh := tx.Scene.TextShaper()
-	sty, tsty := tx.Styles.NewRichText()
+	sty, tsty := newRichText(&tx.Styles, tx.richText.Join)
 	// The height of the text follows from wrapping it in the width, so it
 	// is not limited by the allocated height, which is only that of one
 	// line when it starts out at its preferred width.
@@ -588,6 +610,7 @@ func (tx *Text) configTextAlloc(sz math32.Vector2) math32.Vector2 {
 		rsz = tx.paintText.Bounds.Size().Ceil()
 	}
 	tx.paintText = tsh.WrapLines(tx.richText, sty, tsty, rsz)
+	tx.paintSource = tx.richSource
 	tx.setAnchorFromProperties()
 	return tx.paintText.Bounds.Size().Ceil()
 }
@@ -651,7 +674,7 @@ func (tx *Text) minContentWidth() float32 {
 		// about a character
 		return min(tx.Styles.Font.Size.Dots, tx.Geom.Size.Actual.Content.X)
 	}
-	key := minWordKey{text: tx.Text, size: tx.Styles.Font.Size.Dots}
+	key := minWordKey{text: tx.richSource.text, size: tx.Styles.Font.Size.Dots}
 	if tx.minWordKey == key {
 		return tx.minWord
 	}
@@ -762,13 +785,23 @@ func (tx *Text) inkBBox() image.Rectangle {
 	return ext.Intersect(pwb.childClipBBox(false)).Union(bb)
 }
 
+// textPos returns the position of the text, which is at the right of the
+// content of the widget if it is right to left and wider than the text.
+func (tx *Text) textPos() math32.Vector2 {
+	pos := tx.Geom.Pos.Content
+	if tx.rightToLeft() && tx.Styles.Text.Align == text.Start {
+		pos.X += math32.Floor(max(tx.Geom.Size.Actual.Content.X-tx.paintText.Bounds.Size().X, 0))
+	}
+	return pos
+}
+
 func (tx *Text) Render() {
 	tx.WidgetBase.Render()
 	tx.paintText.SelectReset()
 	tx.paintText.SelectRegion(tx.selectRange)
 	tx.paintText.HighlightReset()
 	tx.paintText.HighlightRegion(tx.highlights...)
-	tx.Scene.Painter.DrawText(tx.paintText, tx.Geom.Pos.Content)
+	tx.Scene.Painter.DrawText(tx.paintText, tx.textPos())
 }
 
 //////// Search interface

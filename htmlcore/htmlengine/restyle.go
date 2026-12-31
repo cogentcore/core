@@ -1050,6 +1050,9 @@ func (c *Context) restylable(n *html.Node, prop string) bool {
 	if !restylableProperties[prop] {
 		return false
 	}
+	if inMathBase(n) {
+		return false // in the box of the formula, as it is read
+	}
 	if c.displayOf(n) == "inline" {
 		// an inline element with a widget is a box by its padding and
 		// border (see isInlineBox), and its text is in a run
@@ -1068,7 +1071,7 @@ func (c *Context) restylable(n *html.Node, prop string) bool {
 		return paintProperties[prop] && prop != "opacity" && prop != "visibility"
 	}
 	switch n.Data {
-	case "input", "select", "textarea", "button", "img", "iframe", "video", "audio", "canvas", "object", "embed":
+	case "input", "select", "textarea", "button", "img", "iframe", "video", "audio", "canvas", "progress", "meter", "object", "embed":
 		// the widgets of controls and replaced elements, which are made
 		// for their styles in part
 		return paintProperties[prop] || prop == "margin" || strings.HasPrefix(prop, "margin-") ||

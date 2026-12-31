@@ -123,12 +123,21 @@ const (
 	// title bar of a [core.Stage.Borderless] window. A double click on it
 	// maximizes the window, or restores it if it is maximized.
 	WindowDrag
+
+	// Translate means that the text that it displays is translated to the
+	// language of the user, if there is a translation of it (see
+	// [cogentcore.org/core/base/translate]). It is set by default (see
+	// [Defaults]), and it is inherited: the text of a widget is not translated
+	// if that of one that it is in is not. It is turned off for widgets that
+	// display data, as the rows of lists and tables, trees, and content, as a
+	// file named Open is not to be translated.
+	Translate
 )
 
 // Defaults are the abilities that all widgets have unless they are turned
 // off, that are kept as a widget is styled again, and that are inherited:
-// [Enabled] and [Editable].
-const Defaults = Abilities(1<<Enabled | 1<<Editable)
+// [Enabled], [Editable] and [Translate].
+const Defaults = Abilities(1<<Enabled | 1<<Editable | 1<<Translate)
 
 var (
 	// Pressable is the list of abilities that makes something Pressable

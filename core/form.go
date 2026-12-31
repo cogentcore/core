@@ -14,6 +14,7 @@ import (
 	"cogentcore.org/core/base/keylist"
 	"cogentcore.org/core/base/reflectx"
 	"cogentcore.org/core/base/strcase"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/cursors"
 	"cogentcore.org/core/events"
@@ -155,6 +156,12 @@ func (fm *Form) getStructFields() {
 	fm.structFields = fields
 }
 
+// defaultNote returns the note about the given default value that the
+// tooltip of a field starts with, which [WidgetBase.translateTooltip] translates.
+func defaultNote(def string) string {
+	return "(Default: " + def + ") "
+}
+
 func (fm *Form) Init() {
 	fm.Frame.Init()
 	fm.Styler(func(s *styles.Style) {
@@ -233,15 +240,15 @@ func (fm *Form) Init() {
 				w.SetTooltip(doc)
 				if hasDef || fm.Modified != nil {
 					if hasDef {
-						w.SetTooltip("(Default: " + def + ") " + w.Tooltip)
+						w.SetTooltip(defaultNote(def) + w.Tooltip)
 					}
 					var isDef bool
 					w.Styler(func(s *styles.Style) {
 						f := fm.structFields.At(fieldPath)
-						dcr := "(Double click to reset to default) "
+						dcr := translate.Mark("(Double click to reset to default)") + " "
 						if fm.Modified != nil {
 							isDef = !fm.Modified[f.path]
-							dcr = "(Double click to mark as not modified) "
+							dcr = translate.Mark("(Double click to mark as not modified)") + " "
 						} else {
 							isDef = reflectx.ValueIsDefault(f.value, def)
 						}
@@ -316,7 +323,7 @@ func (fm *Form) Init() {
 					wb.SetTooltip(wb.Tooltip + " " + doc)
 				}
 				if hasDef {
-					wb.SetTooltip("(Default: " + def + ") " + wb.Tooltip)
+					wb.SetTooltip(defaultNote(def) + wb.Tooltip)
 				}
 				wb.OnInput(func(e events.Event) {
 					f := fm.structFields.At(fieldPath)

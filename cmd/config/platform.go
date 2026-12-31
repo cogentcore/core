@@ -92,7 +92,7 @@ var supportedOS = map[string]bool{
 	"android":   true,
 	"darwin":    true,
 	"dragonfly": false,
-	"freebsd":   true, // needs wgpu-native built for it (see docs/content/desktop.md)
+	"freebsd":   true, // experimental (see docs/content/desktop.md)
 	"hurd":      false,
 	"illumos":   false,
 	"ios":       true,
@@ -109,13 +109,6 @@ var supportedOS = map[string]bool{
 	"wasip1":       false,
 	"windows":      true,
 	"zos":          false,
-}
-
-// IsBSD returns whether the given operating system is one of the BSDs that
-// the desktop driver has build tags for, of which only FreeBSD is supported
-// and tested.
-func IsBSD(os string) bool {
-	return os == "freebsd" || os == "netbsd" || os == "openbsd"
 }
 
 // supportedArch is a map containing all computer architectures and whether they are supported by Cogent Core.

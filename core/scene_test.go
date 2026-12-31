@@ -369,7 +369,7 @@ func TestHideOnClose(t *testing.T) {
 	sw.CloseReq() // as the close button
 	assert.False(t, sw.IsClosed(), "not closed")
 	assert.False(t, sw.IsVisible(), "hidden")
-	assert.Contains(t, AllRenderWindows, w, "still a window")
+	assert.Contains(t, AllRenderWindows.Windows(), w, "still a window")
 
 	sw.Raise() // as the dock icon
 	assert.True(t, sw.IsVisible(), "shown again")

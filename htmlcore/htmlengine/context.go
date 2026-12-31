@@ -23,6 +23,7 @@ import (
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/htmlcore/css"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/system"
 	"cogentcore.org/core/tree"
 	"github.com/yuin/goldmark/v2/ast"
@@ -609,6 +610,7 @@ func (c *Context) Parent() core.Widget {
 // pathway.
 func (c *Context) config(w core.Widget) {
 	wb := w.AsWidget()
+	wb.Styles.SetAbilities(false, abilities.Translate) // the text of pages is not that of the app
 	for _, attr := range c.Node.Attr {
 		switch attr.Key {
 		case "id":

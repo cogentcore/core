@@ -10,6 +10,7 @@ import (
 
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/base/fileinfo/apps"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/icons"
@@ -38,7 +39,7 @@ func StyleMenuScene(msc *Scene) {
 			bt.Type = ButtonMenu
 			bt.OnKeyChord(func(e events.Event) {
 				kf := keymap.Of(e.KeyChord())
-				switch kf {
+				switch bt.directionKey(kf) {
 				case keymap.MoveRight:
 					if bt.openMenu(e) {
 						e.SetHandled()
@@ -295,7 +296,7 @@ func (sc *Scene) standardContextMenu(m *Scene, pos image.Point) { //types:add
 		sc.MenuSearchDialog("Menu search", msdesc)
 	})
 	if AppHelp != nil {
-		NewButton(m).SetText("Help").SetIcon(icons.Help).SetTooltip("The documentation of " + TheApp.Name()).OnClick(func(e events.Event) {
+		NewButton(m).SetText("Help").SetIcon(icons.Help).SetTooltip(translate.Sprintf("The documentation of %s", TheApp.Name())).OnClick(func(e events.Event) {
 			AppHelp(sc)
 		})
 	}
@@ -311,8 +312,8 @@ func (sc *Scene) standardContextMenu(m *Scene, pos image.Point) { //types:add
 		if AppAbout != "" {
 			NewText(d).SetText(AppAbout)
 		}
-		NewText(d).SetText("App version: " + system.AppVersion)
-		NewText(d).SetText("Core version: " + system.CoreVersion)
+		NewText(d).SetText(translate.Sprintf("App version: %s", system.AppVersion))
+		NewText(d).SetText(translate.Sprintf("Core version: %s", system.CoreVersion))
 		d.AddOKOnly().NewDialog(sc).SetDisplayTitle(false).Run()
 	})
 	NewFuncButton(m).SetFunc(SettingsWindow).SetText("Settings").SetIcon(icons.Settings).SetShortcut("Command+,")
@@ -396,7 +397,7 @@ func (sc *Scene) MenuSearchDialog(title, text string) {
 	w.AddItemsFunc(func() {
 		// The stages of other windows are read under the lock of their
 		// stack, and raised in the event loop of their window.
-		for _, rw := range AllRenderWindows.windows() {
+		for _, rw := range AllRenderWindows.Windows() {
 			for _, st := range rw.mains.list() {
 				// we do not include ourself
 				if st == sc.Stage || st == w.Scene.Stage {
@@ -405,7 +406,7 @@ func (sc *Scene) MenuSearchDialog(title, text string) {
 				w.Items = append(w.Items, ChooserItem{
 					Text:    st.Title,
 					Icon:    icons.Toolbar,
-					Tooltip: "Show " + st.Title,
+					Tooltip: translate.Sprintf("Show %s", translateTitle(st.Title)),
 					Func: func() {
 						if stsc := st.Scene; stsc != nil {
 							stsc.runInWindow(w.AsWidget(), st.raise)
@@ -605,7 +606,7 @@ func openWithOther(ctx Widget, file string) {
 	ctx = mainContext(ctx)
 	d := NewBody("Open with")
 	NewText(d).SetType(TextSupporting).
-		SetText("The app to open " + filepath.Base(file) + " with: it may not open this type of file")
+		SetText(translate.Sprintf("The app to open %s with: it may not open this type of file", filepath.Base(file)))
 	ch := newAppChooser(d, nil)
 	d.AddBottomBar(func(bar *Frame) {
 		d.AddCancel(bar)
@@ -628,7 +629,7 @@ func changeDefaultApp(ctx Widget, file string, as []apps.App) {
 		typ = filepath.Base(file)
 	}
 	NewText(d).SetType(TextSupporting).
-		SetText("The default app for files like " + typ + ", which opens them in all apps")
+		SetText(translate.Sprintf("The default app for files like %s, which opens them in all apps", typ))
 	ch := newAppChooser(d, as)
 	d.AddBottomBar(func(bar *Frame) {
 		d.AddCancel(bar)

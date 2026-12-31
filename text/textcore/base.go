@@ -266,6 +266,7 @@ func (ed *Base) Init() {
 		// 	s.Text.WhiteSpace = styles.WhiteSpacePre
 		// }
 		s.Text.NoIndent()
+		s.Text.Direction = rich.LTR // code is in all languages
 		s.Text.LineHeight = 1.3
 		s.Text.WhiteSpace = text.WrapNever
 		s.Font.Family = rich.Monospace

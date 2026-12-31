@@ -13,6 +13,7 @@ import (
 
 	"cogentcore.org/core/base/reflectx"
 	"cogentcore.org/core/base/strcase"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/cursors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/styles"
@@ -380,8 +381,13 @@ func funcArgValue(value any, typ reflect.Type) reflect.Value {
 // confirmDialog runs the confirm dialog.
 func (fb *FuncButton) confirmDialog() {
 	ctx := fb.goodContext()
-	d := NewBody(fb.Label() + "?")
-	NewText(d).SetType(TextSupporting).SetText("Are you sure you want to " + strings.ToLower(fb.Label()) + "? " + fb.Tooltip)
+	label := fb.translate(fb.Label())
+	action := label
+	if translate.Language() == translate.SourceLanguage {
+		action = strings.ToLower(label) // (nouns are capitalized in German, for example)
+	}
+	d := NewBody(label + "?")
+	NewText(d).SetType(TextSupporting).SetText(translate.Sprintf("Are you sure you want to %s?", action) + " " + fb.translateTooltip(fb.Tooltip))
 	d.AddBottomBar(func(bar *Frame) {
 		d.AddCancel(bar)
 		d.AddOK(bar).SetText(fb.Label()).OnClick(func(e events.Event) {
@@ -529,7 +535,7 @@ func (fb *FuncButton) showReturnsDialog(rets []reflect.Value) {
 	if !fb.ShowReturn {
 		for _, ret := range rets {
 			if err, ok := reflect.TypeAssert[error](ret); ok && err != nil {
-				ErrorSnackbar(fb, err, fb.Label()+" failed")
+				ErrorSnackbar(fb, err, translate.Sprintf("%s failed", fb.translate(fb.Label())))
 				return
 			}
 		}
@@ -542,9 +548,9 @@ func (fb *FuncButton) showReturnsDialog(rets []reflect.Value) {
 	for i, ret := range rets {
 		fb.Returns[i].Value = ret.Interface()
 	}
-	main := "Result of " + fb.Label()
+	main := translate.Sprintf("Result of %s", fb.translate(fb.Label()))
 	if len(rets) == 0 {
-		main = fb.Label() + " succeeded"
+		main = translate.Sprintf("%s succeeded", fb.translate(fb.Label()))
 	}
 	if !fb.ShowReturnAsDialog {
 		var txt strings.Builder

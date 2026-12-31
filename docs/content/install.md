@@ -67,6 +67,10 @@ Alpine:         sudo apk add gcc g++ libxcursor-dev libxrandr-dev libxinerama-de
 NixOS:          nix-shell -p libGL pkg-config xorg.libX11.dev xorg.libXcursor xorg.libXi xorg.libXinerama xorg.libXrandr xorg.libXxf86vm mesa.drivers vulkan-loader wayland libxkbcommon
 ```
 
+## FreeBSD
+
+FreeBSD support is experimental. Install the packages listed in [[desktop#freebsd]] first, as the `core` command needs them itself.
+
 ## Demo
 
 You can run the Cogent Core Demo to verify Cogent Core is properly installed on your system:

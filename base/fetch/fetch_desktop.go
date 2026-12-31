@@ -4,7 +4,7 @@
 
 //go:build !js && !android && !ios
 
-package icons
+package fetch
 
 import (
 	"bytes"
@@ -15,7 +15,7 @@ import (
 )
 
 func init() {
-	Fetch = fetchCommand
+	URL = fetchCommand
 }
 
 // fetchCommands are the commands that [fetchCommand] tries, with their
@@ -41,9 +41,9 @@ func fetchCommand(url string) ([]byte, error) {
 		cmd.Stderr = &stderr
 		b, err := cmd.Output()
 		if err != nil {
-			return nil, fmt.Errorf("icons: fetching %s with %s: %w: %s", url, fc[0], err, strings.TrimSpace(stderr.String()))
+			return nil, fmt.Errorf("fetch: %s with %s: %w: %s", url, fc[0], err, strings.TrimSpace(stderr.String()))
 		}
 		return b, nil
 	}
-	return nil, errors.New("icons: fetching " + url + ": neither curl nor wget is installed")
+	return nil, errors.New("fetch: " + url + ": neither curl nor wget is installed")
 }

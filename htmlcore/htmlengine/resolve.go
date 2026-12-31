@@ -1414,7 +1414,16 @@ func (r *resolver) margins() {
 	dots, parentDisplay, pad, bw := r.dots, r.parentDisplay, r.pad, r.bw
 	// margins: auto horizontal margins align a block that does not fill
 	// the width, which it then does not grow to fill
-	if st.marginAuto[1] || st.marginAuto[3] {
+	flexItem := (parentDisplay == "flex" || parentDisplay == "inline-flex") && ps != nil &&
+		(s.Position == styles.PositionInParent || s.Position == styles.PositionRelative || s.Position == styles.PositionSticky)
+	if flexItem && ps.Direction == styles.Row {
+		// they take its extra space (see below), as which an item is
+		// not stretched across it
+		if st.marginAuto[0] || st.marginAuto[2] {
+			s.Grow.Y = 0
+			s.Align.Self = styles.Start
+		}
+	} else if st.marginAuto[1] || st.marginAuto[3] {
 		if st.marginAuto[1] && st.marginAuto[3] {
 			s.Align.Self = styles.Center
 		} else if st.marginAuto[3] {
@@ -1456,6 +1465,15 @@ func (r *resolver) margins() {
 	c.collapseMargins(wb, s, ps, bs, pbs, pad, bw, &top, &bottom)
 	s.Margin.Top = units.Dot(top)
 	s.Margin.Bottom = units.Dot(bottom)
+	if flexItem {
+		row := ps.Direction == styles.Row
+		for i := range 4 {
+			// (across a column, they align the item, above)
+			if st.marginAuto[i] && (row || i%2 == 0) {
+				css.SetValueSide(&s.Margin, i, units.Auto())
+			}
+		}
+	}
 	// auto margins center a positioned element between its insets
 	// (see styles.Style.Inset); those of an element of an auto size are
 	// 0, which stretches it (see sizes)

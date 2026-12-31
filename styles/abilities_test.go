@@ -46,7 +46,7 @@ func TestInheritAbilities(t *testing.T) {
 	s.Reset()
 	assert.False(t, s.IsEditable())
 	assert.True(t, s.Is(states.Selected))
-	assert.Equal(t, abilities.Abilities(1<<abilities.Enabled), s.Abilities)
+	assert.Equal(t, abilities.Defaults&^(1<<abilities.Editable), s.Abilities)
 	s.SetReadOnly(false)
 	assert.True(t, s.IsEditable())
 

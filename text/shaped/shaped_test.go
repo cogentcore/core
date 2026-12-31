@@ -168,6 +168,35 @@ func TestHebrew(t *testing.T) {
 	})
 }
 
+// TestRightToLeftCursor tests the order of the runs of a line of Hebrew with
+// English in it, and the positions of a cursor and of a selection in it.
+func TestRightToLeftCursor(t *testing.T) {
+	sh := NewShaper()
+	tsty := text.NewStyle()
+	tsty.Direction = rich.RTL
+	plain := rich.NewStyle()
+	src := []rune("אבג light דהו")
+	lns := sh.WrapLines(rich.NewText(plain, src), plain, tsty, math32.Vec2(1000, 100))
+	assert.Len(t, lns.Lines, 1)
+
+	// Hebrew goes left from the right side, and English goes right within it
+	x := lns.CursorX
+	assert.InDelta(t, lns.Bounds.Size().X, x(0), 3)
+	assert.Less(t, x(1), x(0))
+	assert.Less(t, x(4), x(3)) // the l of light
+	assert.Greater(t, x(5), x(4))
+	assert.Less(t, x(11), x(4))
+	assert.InDelta(t, 0, x(len(src)), 3)
+
+	last := lns.Lines[0].Runs[0].(*shapedgt.Run)
+	assert.True(t, last.RightToLeft())
+	assert.Equal(t, len(src), last.Runes().End)
+	bb, ok := last.RangeBounds(textpos.Range{Start: 10, End: 12})
+	assert.True(t, ok)
+	assert.InDelta(t, x(10), bb.Max.X, 1)
+	assert.InDelta(t, x(12), bb.Min.X, 1)
+}
+
 func TestVertical(t *testing.T) {
 	RunTest(t, "nihongo_ttb", 300, 300, func(pc *paint.Painter, sh Shaper, tsty *text.Style) {
 		// these are correctly inferred:

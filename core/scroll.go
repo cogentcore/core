@@ -255,12 +255,22 @@ func (fr *Frame) setScrollsOff() {
 	}
 }
 
+// scrollSign returns the direction on the screen in which the scroll value
+// of the given dimension increases: 1, or -1 for horizontal scrolling
+// in a frame that is right to left, which starts at the right.
+func (fr *Frame) scrollSign(d math32.Dims) float32 {
+	if d == math32.X && fr.rightToLeft() {
+		return -1
+	}
+	return 1
+}
+
 // scrollActionDelta moves the scrollbar in given dimension by given delta.
 // returns whether actually scrolled.
 func (fr *Frame) scrollActionDelta(d math32.Dims, delta float32) bool {
 	if fr.HasScroll[d] && fr.Scrolls[d] != nil {
 		sb := fr.Scrolls[d]
-		nval := sb.Value + sb.scrollScale(delta)
+		nval := sb.Value + fr.scrollSign(d)*sb.scrollScale(delta)
 		chg := sb.setValueEvent(nval)
 		if chg {
 			fr.NeedsRender() // only render needed -- scroll updates pos
@@ -288,7 +298,7 @@ func (fr *Frame) scrollKey(kf keymap.Functions) bool {
 			return false
 		}
 		sb := fr.Scrolls[d]
-		if sb.setValueEvent(sb.Value + delta) {
+		if sb.setValueEvent(sb.Value + fr.scrollSign(d)*delta) {
 			fr.NeedsRender()
 		}
 		return true
@@ -446,6 +456,9 @@ func (fr *Frame) autoScrollDim(d math32.Dims, pos float32) bool {
 	ssz := sb.scrollThumbValue()
 	dst := sb.Step * autoScrollRate
 
+	if fr.scrollSign(d) < 0 {
+		pos = ssz - pos
+	}
 	fromMax := ssz - pos                      // distance from max in visible window
 	if pos < 0 || pos < math32.Abs(fromMax) { // pushing toward min
 		pct := pos / ssz
@@ -502,6 +515,9 @@ func (fr *Frame) scrollToBoxDim(d math32.Dims, tmini, tmaxi int) bool {
 	}
 	tmin, tmax := float32(tmini), float32(tmaxi)
 	cmin, cmax := fr.Geom.ContentRangeDim(d)
+	if fr.scrollSign(d) < 0 { // from the right
+		tmin, tmax = cmin+cmax-tmax, cmin+cmax-tmin
+	}
 	if tmin >= cmin && tmax <= cmax {
 		return false
 	}
@@ -560,7 +576,7 @@ func (fr *Frame) ScrollDimToStart(d math32.Dims, posi int) bool {
 		return false
 	}
 	sb := fr.Scrolls[d]
-	trg := math32.Clamp(sb.Value+(pos-cmin), 0, sb.effectiveMax())
+	trg := math32.Clamp(sb.Value+fr.scrollSign(d)*(pos-cmin), 0, sb.effectiveMax())
 	sb.setValueEvent(trg)
 	return true
 }
@@ -600,7 +616,7 @@ func (fr *Frame) ScrollDimToEnd(d math32.Dims, posi int) bool {
 		return false
 	}
 	sb := fr.Scrolls[d]
-	trg := math32.Clamp(sb.Value+(pos-cmax), 0, sb.effectiveMax())
+	trg := math32.Clamp(sb.Value+fr.scrollSign(d)*(pos-cmax), 0, sb.effectiveMax())
 	sb.setValueEvent(trg)
 	return true
 }
@@ -641,7 +657,7 @@ func (fr *Frame) ScrollDimToCenter(d math32.Dims, posi int) bool {
 		return false
 	}
 	sb := fr.Scrolls[d]
-	trg := math32.Clamp(sb.Value+(pos-mid), 0, sb.effectiveMax())
+	trg := math32.Clamp(sb.Value+fr.scrollSign(d)*(pos-mid), 0, sb.effectiveMax())
 	sb.setValueEvent(trg)
 	return true
 }

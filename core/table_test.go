@@ -515,7 +515,7 @@ func TestDragMovesTag(t *testing.T) {
 		b.AsyncUnlock()
 		time.Sleep(200 * time.Millisecond)
 		var tb *Table
-		for _, rw := range AllRenderWindows {
+		for _, rw := range AllRenderWindows.Windows() {
 			sc := rw.MainScene()
 			sc.AsyncLock()
 			sc.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {
@@ -633,7 +633,7 @@ func TestTableHeaderFunc(t *testing.T) {
 		return texts
 	}
 	RenderImage(b, Locked(b, func() {
-		assert.Equal(t, []string{"Nom|Nom", "Évaluation|Évaluation", "|Attachments (click to sort by; shift / ctrl to add to sort)"}, headers())
+		assert.Equal(t, []string{"Nom|Nom", "Évaluation|Évaluation", "|(click to sort by; shift / ctrl to add to sort) Attachments"}, headers())
 		assert.Equal(t, []int{3, 10, 2}, tb.headerWidths, "the widths of the texts")
 		lang["lang_name"] = "Name"
 		tb.Update()

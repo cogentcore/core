@@ -25,6 +25,7 @@ import (
 	"cogentcore.org/core/base/errors"
 	"cogentcore.org/core/base/fsx"
 	"cogentcore.org/core/base/strcase"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/content/bcontent"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
@@ -32,11 +33,13 @@ import (
 	"cogentcore.org/core/htmlcore"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/states"
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/system"
 	"cogentcore.org/core/text/csl"
 	"cogentcore.org/core/text/paginate"
+	"cogentcore.org/core/text/rich"
 	"cogentcore.org/core/text/textindex"
 	"cogentcore.org/core/tree"
 )
@@ -319,8 +322,10 @@ func (ct *Content) pageMaker(p *tree.Plan, tabIdx int) {
 		if system.GenerateHTMLArg() {
 			w.SetProperty("class", "cc-page-frame") // responsive padding in the web content.css
 		}
+		w.Styles.SetAbilities(false, abilities.Translate) // the content is translated in itself
 		w.Styler(func(s *styles.Style) {
 			s.Direction = styles.Column
+			s.Text.Direction = rich.LTR // that of the content, not of the app
 			s.Grow.Set(1, 1)
 			s.Shrink.X = 1 // as wide as the page panel, in which the text wraps
 			switch w.SizeClass() {
@@ -1012,7 +1017,7 @@ func (ct *Content) PagePDF(path string) error {
 
 	ct.reloadPage()
 
-	core.MessageSnackbar(ct, "PDF saved to: "+fname)
+	core.MessageSnackbar(ct, translate.Sprintf("PDF saved to: %s", fname))
 	af := errors.Log1(filepath.Abs(fname))
 	core.TheApp.OpenURL(fsx.FileURL(af))
 	return err

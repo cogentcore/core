@@ -173,8 +173,8 @@ func (fr *Frame) sizeDownOutOfFlow() {
 
 // setPosOutOfFlow sets the position of the widget, which is out of the flow
 // of its parent, from its inset and its containing block, using the given
-// position in the parent for the dimensions in which no inset is set.
-func (wb *WidgetBase) setPosOutOfFlow(parPos math32.Vector2) {
+// position in the flow for the dimensions in which no inset is set.
+func (wb *WidgetBase) setPosOutOfFlow(flow math32.Vector2) {
 	cb := wb.containingBlock()
 	off, cbsz := layout.PaddingBox(&cb.Styles, &cb.Geom)
 	cbpos := cb.Geom.Pos.Total.Add(off).Add(cb.Geom.Scroll.Round()) // with its content
@@ -186,7 +186,7 @@ func (wb *WidgetBase) setPosOutOfFlow(parPos math32.Vector2) {
 			cbpos = cb.Geom.Pos.Total.Add(off)
 		}
 	}
-	wb.Geom.Pos.Total = layout.OutOfFlowPos(&wb.Styles, wb.Geom.Size.Actual.Total, wb.Geom.RelPos.Add(parPos), cbpos, cbsz)
+	wb.Geom.Pos.Total = layout.OutOfFlowPos(&wb.Styles, wb.Geom.Size.Actual.Total, flow, cbpos, cbsz)
 }
 
 // stickyOffset returns the offset of a [styles.PositionSticky] widget at

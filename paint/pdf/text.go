@@ -94,10 +94,7 @@ func (r *PDF) textRegionFill(_ math32.Matrix2, run *shapedgt.Run, off math32.Vec
 		if rsel.Len() == 0 {
 			continue
 		}
-		fi := run.FirstGlyphAt(rsel.Start)
-		li := run.LastGlyphAt(rsel.End - 1)
-		if fi >= 0 && li >= fi {
-			sbb := run.GlyphRegionBounds(fi, li).Canon()
+		if sbb, ok := run.RangeBounds(rsel); ok {
 			r.FillBox(idm, sbb.Translate(off), fill)
 		}
 	}

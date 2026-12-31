@@ -1005,6 +1005,11 @@ func (fr *Frame) positionStatic() {
 		var pos math32.Vector2
 		if prev != nil {
 			pos = prev.Geom.RelPos
+			if b, ok := cwb.This.(Baseliner); ok && !column && fr.Styles.Align.Items == styles.Baseline {
+				if pb, ok := prev.firstBaseline(); ok { // on the line of the text before it
+					pos.Y += pb - b.Baseline()
+				}
+			}
 			if column {
 				pos.X = 0
 				pos.Y += prev.Geom.Size.Actual.Total.Y
@@ -1017,12 +1022,23 @@ func (fr *Frame) positionStatic() {
 	})
 }
 
+// Baseliner is implemented by widgets that render text themselves, for
+// aligning them with others on the baseline of their (first line of) text.
+type Baseliner interface {
+
+	// Baseline returns the distance from the top of the widget to the
+	// baseline, once it has its size.
+	Baseline() float32
+}
+
 // firstBaseline returns the distance from the top of the widget to the
 // baseline of its first line of text: that of a [Text], or of the first
 // child of a [Frame] that has one, and whether there is one.
 func (wb *WidgetBase) firstBaseline() (float32, bool) {
 	top := wb.Styles.BoxSpace().Top
 	switch w := wb.This.(type) {
+	case Baseliner:
+		return w.Baseline(), true
 	case *Text:
 		if w.paintText == nil || len(w.paintText.Lines) == 0 {
 			return 0, false
@@ -1125,28 +1141,24 @@ func (wb *WidgetBase) setContentPosFromPos() {
 
 func (wb *WidgetBase) setPosFromParent() {
 	pwb := wb.parentWidget()
-	var parPos math32.Vector2
+	pos := wb.Geom.RelPos
 	if pwb != nil {
-		// critical that parent adds here but not to self; the scroll
-		// offset is in whole dots, so that the content is always at the
-		// same position relative to the pixels (otherwise lines thinner
-		// than a pixel come and go while scrolling)
-		parPos = pwb.Geom.Pos.Content.Add(pwb.Geom.Scroll.Add(pwb.Geom.Swipe).Round())
+		pos = pwb.childPos(wb)
 	}
 	switch {
 	case pwb != nil && wb.outOfFlow():
-		wb.setPosOutOfFlow(parPos)
+		wb.setPosOutOfFlow(pos)
 	case wb.Styles.Position == styles.PositionRelative:
-		wb.Geom.Pos.Total = wb.Geom.RelPos.Add(parPos).Add(layout.RelativeOffset(&wb.Styles))
+		wb.Geom.Pos.Total = pos.Add(layout.RelativeOffset(&wb.Styles))
 	case pwb != nil && wb.Styles.Position == styles.PositionSticky:
-		wb.Geom.Pos.Total = wb.Geom.RelPos.Add(parPos).Add(wb.stickyOffset(pwb, wb.Geom.RelPos.Add(parPos)))
+		wb.Geom.Pos.Total = pos.Add(wb.stickyOffset(pwb, pos))
 	default:
-		wb.Geom.Pos.Total = wb.Geom.RelPos.Add(parPos)
+		wb.Geom.Pos.Total = pos
 	}
 	wb.Geom.Pos.Total.SetAdd(layout.TranslateOffset(&wb.Styles, wb.Geom.Size.Actual.Total))
 	wb.setContentPosFromPos()
 	if DebugSettings.LayoutTrace {
-		fmt.Println(wb, "pos:", wb.Geom.Pos.Total, "parPos:", parPos)
+		fmt.Println(wb, "pos:", wb.Geom.Pos.Total, "flow:", pos)
 	}
 }
 

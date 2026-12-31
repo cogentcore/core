@@ -1440,7 +1440,7 @@ func (tt *TreeTable) makeBranch(p *tree.Plan, i int) {
 		w.On(events.ContextMenu, tt.rowContextMenu(i))
 		w.On(events.KeyChord, func(e events.Event) {
 			si, _, _ := tt.GridSliceRow(i)
-			switch keymap.Of(e.KeyChord()) {
+			switch w.directionKey(keymap.Of(e.KeyChord())) {
 			case keymap.MoveRight:
 				tt.Open(si)
 				e.SetHandled()
@@ -1541,7 +1541,7 @@ func (tt *TreeTable) keyInput(e events.Event) {
 		return
 	}
 	if tt.IsReadOnly() {
-		switch kf {
+		switch tt.directionKey(kf) {
 		case keymap.MoveRight:
 			tt.Open(idx)
 			e.SetHandled()

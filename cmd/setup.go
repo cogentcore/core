@@ -166,7 +166,7 @@ func (ld *linuxDistro) String() string {
 // freeBSDPackages has the packages of FreeBSD, whose compiler is in the
 // base system. Vulkan needs mesa-dri, with its software driver lavapipe.
 var freeBSDPackages = &linuxDistro{name: "FreeBSD", sudo: true, tool: "pkg", command: []string{"install"}, packages: []string{
-	"pkgconf", "libX11", "libXcursor", "libXrandr", "libXinerama", "libXi", "libXxf86vm", "mesa-libs", "mesa-dri", "vulkan-loader",
+	"pkgconf", "libX11", "libXcursor", "libXrandr", "libXinerama", "libXi", "libXxf86vm", "wayland", "libxkbcommon", "libepoll-shim", "mesa-libs", "mesa-dri", "vulkan-loader",
 }}
 
 // linuxDistros contains the supported Linux distributions,

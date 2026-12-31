@@ -12,6 +12,7 @@ import (
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/styles/abilities"
 	"cogentcore.org/core/styles/units"
 	"cogentcore.org/core/tree"
 )
@@ -104,6 +105,9 @@ func (st *Stage) runPopup() *Stage {
 		sz.Y = min(maxht, sz.Y)
 		if sz.X > maxGeom.Size.X { // room for the horizontal scroll bar
 			sz.Y += scrollWd
+		}
+		if sc.rightToLeft() { // to the left of its position
+			sc.SceneGeom.Pos.X -= sz.X
 		}
 	case SnackbarStage:
 		b := msc.SceneGeom.Bounds()
@@ -530,7 +534,8 @@ func newTooltipScene(w Widget, tooltip string, pos, sz image.Point) *Scene {
 		s.Color = colors.Scheme.InverseOnSurface
 		s.BoxShadow = styles.BoxShadow1()
 	})
-	NewText(sc).SetType(TextBodyMedium).SetText(tooltip).
+	sc.Styles.SetAbilities(false, abilities.Translate) // it is already translated
+	NewText(sc).SetType(TextBodyMedium).SetText(w.AsWidget().translateTooltip(tooltip)).
 		Styler(func(s *styles.Style) {
 			s.SetTextWrap(true)
 			s.Max.X.Em(20)

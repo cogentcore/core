@@ -93,3 +93,9 @@ slot { display: contents; }
 input[type=hidden] { display: none; }
 audio:not([controls]) { display: none !important; }
 textarea { font-family: monospace; padding: 2px; white-space: pre-wrap; }
+progress, meter {
+    box-sizing: border-box; height: 1em; vertical-align: -0.2em; border: 1px solid #b2b2b2; border-radius: 1em;
+    background-color: #efefef;
+}
+progress { width: 10em; }
+meter { width: 5em; }

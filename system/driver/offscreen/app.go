@@ -115,6 +115,12 @@ func (a *App) Platform() system.Platforms {
 	return system.Offscreen
 }
 
+// SystemLocale returns the locale of the US, so that the text and the images
+// of the tests do not depend on the locale of the machine.
+func (a *App) SystemLocale() system.Locale {
+	return "en-US"
+}
+
 // LocaleFormats returns the formats of the US, so that the images of the
 // tests do not depend on the locale of the machine.
 func (a *App) LocaleFormats() system.LocaleFormats {

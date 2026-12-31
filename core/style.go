@@ -85,6 +85,7 @@ func (wb *WidgetBase) Style() {
 
 	wb.resetStyleSettings()
 	wb.runStylers()
+	wb.mirrorSides()
 	wb.styleSettings()
 }
 

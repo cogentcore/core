@@ -121,7 +121,7 @@ func TestFileModPromptButtons(t *testing.T) {
 	}), core.Locked(b, func() {
 		click("Save as to different file")
 	}), core.Locked(b, func() {
-		for _, w := range core.AllRenderWindows {
+		for _, w := range core.AllRenderWindows.Windows() {
 			sc := w.MainScene()
 			if sc == nil {
 				continue

@@ -111,10 +111,7 @@ func (rs *Renderer) TextRegionFill(ctx *render.Context, run *shapedgt.Run, off m
 		if rsel.Len() == 0 {
 			continue
 		}
-		fi := run.FirstGlyphAt(rsel.Start)
-		li := run.LastGlyphAt(rsel.End - 1)
-		if fi >= 0 && li >= fi {
-			sbb := run.GlyphRegionBounds(fi, li).Canon()
+		if sbb, ok := run.RangeBounds(rsel); ok {
 			rs.FillBounds(ctx, sbb.Translate(off), fill)
 		}
 	}

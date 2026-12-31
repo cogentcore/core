@@ -165,7 +165,12 @@ func (c *Context) browserStyler(node *html.Node, w core.Widget, decls []*cssDecl
 	wb := w.AsWidget()
 	_, isText := w.(*core.Text)
 	isFrame := frameOf(w) != nil
-	plain := isText || isFrame // widgets whose look is all from CSS
+	drawn := false // by itself, as a formula or a progress bar
+	switch w.(type) {
+	case *MathBox, *ProgressBox:
+		drawn = true
+	}
+	plain := isText || isFrame || drawn // widgets whose look is all from CSS
 	tag := ""
 	if node != nil {
 		tag = node.Data

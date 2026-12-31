@@ -10,6 +10,7 @@ package printer
 import (
 	"path/filepath"
 
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/math32"
 	"cogentcore.org/core/styles/sides"
 	"cogentcore.org/core/styles/units"
@@ -89,7 +90,7 @@ func (ps *SettingsData) Apply() {
 }
 
 func (ps *SettingsData) Label() string {
-	return "Printer"
+	return translate.Mark("Printer")
 }
 
 func (ps *SettingsData) Filename() string {
@@ -97,7 +98,7 @@ func (ps *SettingsData) Filename() string {
 }
 
 func (ps *SettingsData) SettingsTooltip() string {
-	return "The page size, margins, and fonts for printing and generating PDFs"
+	return translate.Mark("The page size, margins, and fonts for printing and generating PDFs")
 }
 
 func (ps *SettingsData) MakeToolbar(p *tree.Plan) {

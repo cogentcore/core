@@ -55,6 +55,9 @@ func (vs *videoSource) Draw(c composer.Composer) {
 
 // RenderSource returns the [composer.Source] for direct rendering.
 func (v *Video) RenderSource(op draw.Op) composer.Source {
+	if !v.IsVisible() { // (as in a tab that is not the current one)
+		return nil
+	}
 	frame, unchanged := v.CurrentFrame()
 	if frame == nil {
 		return nil

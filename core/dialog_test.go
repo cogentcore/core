@@ -129,10 +129,10 @@ func TestDialogWindowCloseFromOwnLoop(t *testing.T) {
 	assert.NotSame(t, b.Scene.RenderWindow(), dw, "in a new window")
 	dw.SystemWindow.Events().KeyChord(0, key.CodeReturnEnter, key.Meta) // the OK button
 	deadline := time.Now().Add(5 * time.Second)
-	for slices.Contains(AllRenderWindows.windows(), dw) && time.Now().Before(deadline) {
+	for slices.Contains(AllRenderWindows.Windows(), dw) && time.Now().Before(deadline) {
 		time.Sleep(10 * time.Millisecond)
 	}
-	assert.NotContains(t, AllRenderWindows.windows(), dw, "the dialog window is closed")
+	assert.NotContains(t, AllRenderWindows.Windows(), dw, "the dialog window is closed")
 }
 
 // TestDialogMoveResize tests moving and resizing a dialog in its window by

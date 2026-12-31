@@ -2527,6 +2527,7 @@ type ListGrid struct { //core:no-new
 func (lg *ListGrid) Init() {
 	lg.Frame.Init()
 	lg.handleKeyNav = false
+	lg.Styles.SetAbilities(false, abilities.Translate) // it displays data
 	lg.Styler(func(s *styles.Style) {
 		s.Display = styles.Grid
 	})

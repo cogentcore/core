@@ -379,7 +379,7 @@ func (st *Stage) getValidContext() bool {
 			top = cw.mains.top()
 		}
 		if top == nil { // the current window is closing, such as a dialog
-			ws := mainRenderWindows.windows()
+			ws := mainRenderWindows.Windows()
 			for i := len(ws) - 1; i >= 0 && top == nil; i-- {
 				top = ws[i].mains.top()
 			}

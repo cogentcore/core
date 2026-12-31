@@ -69,22 +69,28 @@ func (ic *Icon) renderSVG() *svg.SVG {
 	if ic.pixels != nil {
 		isz = ic.pixels.Bounds().Size()
 	}
+	icon := ic.Icon
+	if ic.rightToLeft() {
+		if m, ok := mirroredIcons[icon]; ok {
+			icon = m
+		}
+	}
 	cc := colors.ToUniform(ic.Styles.Color)
-	if ic.Icon == ic.prevIcon && sz == isz && ic.prevColor == cc && ic.prevOpacity == ic.Styles.Opacity && !ic.NeedsRebuild() {
+	if icon == ic.prevIcon && sz == isz && ic.prevColor == cc && ic.prevOpacity == ic.Styles.Opacity && !ic.NeedsRebuild() {
 		return nil
 	}
 	ic.pixels = nil
-	if !ic.Icon.IsSet() {
-		ic.prevIcon = ic.Icon
+	if !icon.IsSet() {
+		ic.prevIcon = icon
 		return nil
 	}
 	sv := svg.NewSVG(ic.Geom.Size.Actual.Content)
-	err := sv.ReadXML(strings.NewReader(string(ic.Icon)))
+	err := sv.ReadXML(strings.NewReader(string(icon)))
 	if errors.Log(err) != nil || sv.Root == nil || !sv.Root.HasChildren() {
 		return nil
 	}
-	icons.AddUsed(ic.Icon)
-	ic.prevIcon = ic.Icon
+	icons.AddUsed(icon)
+	ic.prevIcon = icon
 	sv.Root.ViewBox.PreserveAspectRatio.SetFromStyle(&ic.Styles)
 	sv.TextShaper = ic.Scene.TextShaper()
 	clr := gradient.ApplyOpacity(ic.Styles.Color, ic.Styles.Opacity)

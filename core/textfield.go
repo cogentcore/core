@@ -621,6 +621,7 @@ func (tf *TextField) clear() {
 	tf.renderVisible = nil
 	tf.edited = true
 	tf.editText = tf.editText[:0]
+	tf.cursorPos = 0
 	tf.dispRange.Start = 0
 	tf.dispRange.End = 0
 	tf.selectReset()
@@ -1319,7 +1320,13 @@ func (tf *TextField) hasWordWrap() bool {
 // in the overall RenderAll of all the text.
 // These positions can be out of visible range: see CharRenderPos
 func (tf *TextField) charPos(idx int) math32.Vector2 {
-	if idx <= 0 || len(tf.renderAll.Lines) == 0 {
+	if len(tf.renderAll.Lines) == 0 {
+		return math32.Vector2{}
+	}
+	if len(tf.editText) > 0 && !(idx >= len(tf.editText) && endsLine(tf.editText)) && hasRightToLeft(tf.editText) {
+		return math32.Vec2(tf.renderAll.CursorX(idx), tf.renderAll.RuneBounds(idx).Min.Y)
+	}
+	if idx <= 0 {
 		return math32.Vector2{}
 	}
 	bb := tf.renderAll.RuneBounds(idx)
@@ -1342,6 +1349,43 @@ func (tf *TextField) relCharPos(st, ed int) math32.Vector2 {
 	return tf.charPos(ed).Sub(tf.charPos(st))
 }
 
+// cursorRange returns the range of the horizontal positions, as in
+// [TextField.charPos], of a cursor at all of the positions in the given
+// range of the text: those of its start and end, unless it has text that is
+// right to left.
+func (tf *TextField) cursorRange(st, ed int) (left, right float32) {
+	left, right = tf.charPos(st).X, tf.charPos(ed).X
+	if !hasRightToLeft(tf.editText) {
+		return left, right
+	}
+	left, right = min(left, right), max(left, right)
+	for i := st + 1; i < ed; i++ {
+		x := tf.charPos(i).X
+		left, right = min(left, x), max(right, x)
+	}
+	return left, right
+}
+
+// visibleWidth returns the width of the given range of the text.
+func (tf *TextField) visibleWidth(st, ed int) float32 {
+	left, right := tf.cursorRange(st, ed)
+	return right - left
+}
+
+// visibleCharPos returns the position of the given rune relative
+// to the start of the text that is visible, on its left.
+func (tf *TextField) visibleCharPos(idx int) math32.Vector2 {
+	pos := tf.relCharPos(tf.dispRange.Start, idx)
+	if hasRightToLeft(tf.editText) {
+		pos.X = tf.charPos(idx).X
+		if !tf.hasWordWrap() {
+			left, _ := tf.cursorRange(tf.dispRange.Start, tf.dispRange.End)
+			pos.X -= left
+		}
+	}
+	return pos
+}
+
 // charRenderPos returns the starting render coords for the given character
 // position in string -- makes no attempt to rationalize that pos (i.e., if
 // not in visible range, position will be out of range too).
@@ -1349,7 +1393,7 @@ func (tf *TextField) charRenderPos(charidx int) math32.Vector2 {
 	pos := tf.effPos
 	sc := tf.Scene
 	pos = pos.Add(math32.FromPoint(sc.SceneGeom.Pos))
-	cpos := tf.relCharPos(tf.dispRange.Start, charidx)
+	cpos := tf.visibleCharPos(charidx)
 	return pos.Add(cpos)
 }
 
@@ -1435,7 +1479,7 @@ func (tf *TextField) scrollCursorIntoView() {
 	if fr == nil {
 		return
 	}
-	cs := textFieldCursorShown{pos: tf.cursorPos, n: len(tf.editText), cursor: tf.relCharPos(tf.dispRange.Start, tf.cursorPos),
+	cs := textFieldCursorShown{pos: tf.cursorPos, n: len(tf.editText), cursor: tf.visibleCharPos(tf.cursorPos),
 		fieldSize: tf.Geom.Size.Actual.Total, frameSize: fr.Geom.Size.Actual.Content, sceneSize: math32.FromPoint(tf.Scene.SceneGeom.Size)}
 	if cs == tf.cursorShown {
 		return
@@ -1491,7 +1535,7 @@ func (tf *TextField) autoScroll() {
 	tf.configTextSize(availSz)
 	n := len(tf.editText)
 	tf.cursorPos = math32.Clamp(tf.cursorPos, 0, n)
-	if tf.Styles.Text.Align != text.Start && tf.numLines <= 1 && len(tf.renderAll.Lines) <= 1 {
+	if fact := tf.Styles.Text.Align.DirectionFactor(tf.Styles.Text.Direction); fact != 0 && tf.numLines <= 1 && len(tf.renderAll.Lines) <= 1 {
 		tf.alignEffPos() // the width of the text changes as it is edited
 	}
 
@@ -1551,14 +1595,13 @@ func (tf *TextField) autoScroll() {
 
 	if startIsAnchor {
 		gotWidth := false
-		spos := tf.charPos(tf.dispRange.Start).X
 		for {
-			w := tf.charPos(tf.dispRange.End).X - spos
+			w := tf.visibleWidth(tf.dispRange.Start, tf.dispRange.End)
 			if w < maxw {
 				if tf.dispRange.End == n {
 					break
 				}
-				nw := tf.charPos(tf.dispRange.End+1).X - spos
+				nw := tf.visibleWidth(tf.dispRange.Start, tf.dispRange.End+1)
 				if nw >= maxw {
 					gotWidth = true
 					break
@@ -1575,14 +1618,13 @@ func (tf *TextField) autoScroll() {
 	}
 
 	// end is now anchor
-	epos := tf.charPos(tf.dispRange.End).X
 	for {
-		w := epos - tf.charPos(tf.dispRange.Start).X
+		w := tf.visibleWidth(tf.dispRange.Start, tf.dispRange.End)
 		if w < maxw {
 			if tf.dispRange.Start == 0 {
 				break
 			}
-			nw := epos - tf.charPos(tf.dispRange.Start-1).X
+			nw := tf.visibleWidth(tf.dispRange.Start-1, tf.dispRange.End)
 			if nw >= maxw {
 				break
 			}
@@ -1593,12 +1635,34 @@ func (tf *TextField) autoScroll() {
 	}
 }
 
+// nearestCursor returns the cursor position that is nearest to the given
+// position relative to the text, on its line. The horizontal positions of text
+// that is right to left are in any order.
+func (tf *TextField) nearestCursor(pt math32.Vector2) int {
+	cur, dist := tf.dispRange.Start, float32(math32.MaxFloat32)
+	for i := tf.dispRange.Start; i <= tf.dispRange.End; i++ {
+		pos := tf.visibleCharPos(i)
+		d := math32.Abs(pos.X - pt.X)
+		if line := pt.Y - pos.Y; line < 0 || line >= tf.lineHeight {
+			d += 1e6 + 1e3*math32.Abs(line) // on another line
+		}
+		if d < dist {
+			cur, dist = i, d
+		}
+	}
+	return cur
+}
+
 // pixelToCursor finds the cursor position that corresponds to the given pixel location
 func (tf *TextField) pixelToCursor(pt image.Point) int {
 	ptf := math32.FromPoint(pt)
 	rpt := ptf.Sub(tf.effPos)
-	if rpt.X <= 0 || rpt.Y < 0 {
+	rtl := hasRightToLeft(tf.editText)
+	if (rpt.X <= 0 && !rtl) || rpt.Y < 0 {
 		return tf.dispRange.Start
+	}
+	if rtl {
+		return tf.nearestCursor(rpt)
 	}
 	n := len(tf.editText)
 	if tf.hasWordWrap() {
@@ -1696,6 +1760,9 @@ func (tf *TextField) handleKeyEvents() {
 		}
 		tf.startCursor()
 
+		if hasRightToLeft(tf.editText) {
+			kf = reverseKey(kf)
+		}
 		// first all the keys that work for both inactive and active
 		switch kf {
 		case keymap.MoveRight:
@@ -1912,12 +1979,12 @@ func (tf *TextField) Style() {
 func (tf *TextField) configTextSize(sz math32.Vector2) math32.Vector2 {
 	txt := tf.editText
 	if len(txt) == 0 && len(tf.Placeholder) > 0 {
-		txt = []rune(tf.Placeholder)
+		txt = []rune(tf.translate(tf.Placeholder))
 	}
 	if tf.NoEcho {
 		txt = concealDots(len(tf.editText))
 	}
-	sty, tsty := tf.Styles.NewRichText()
+	sty, tsty := newRichText(&tf.Styles, func() []rune { return txt })
 	etxs := *tsty
 	etxs.Align, etxs.AlignV = text.Start, text.Start // only works with this
 	tx := rich.NewText(sty, shapedRunes(txt))
@@ -1958,7 +2025,7 @@ func (tf *TextField) SizeUp() {
 	tf.Frame.SizeUp()
 	txt := tf.editText
 	if len(txt) == 0 && len(tf.Placeholder) > 0 {
-		txt = []rune(tf.Placeholder)
+		txt = []rune(tf.translate(tf.Placeholder))
 	}
 	tf.dispRange.Start = 0
 	tf.dispRange.End = len(txt)
@@ -2018,7 +2085,7 @@ const textFieldMinWidth = 4
 func (tf *TextField) minContentWidth() float32 {
 	txt := string(tf.editText)
 	if len(txt) == 0 {
-		txt = tf.Placeholder
+		txt = tf.translate(tf.Placeholder)
 	}
 	if tf.NoEcho {
 		txt = string(concealDots(len(tf.editText)))
@@ -2086,8 +2153,14 @@ func (tf *TextField) ApplyScenePos() {
 func (tf *TextField) setEffPosAndSize() {
 	sz := tf.Geom.Size.Actual.Content
 	pos := tf.Geom.Pos.Content
+	left := tf.leadingIconButton
+	if tf.rightToLeft() {
+		left = tf.trailingIconButton
+	}
+	if left != nil {
+		pos.X += left.Geom.Size.Actual.Total.X
+	}
 	if lead := tf.leadingIconButton; lead != nil {
-		pos.X += lead.Geom.Size.Actual.Total.X
 		sz.X -= lead.Geom.Size.Actual.Total.X
 	}
 	if trail := tf.trailingIconButton; trail != nil {
@@ -2104,7 +2177,7 @@ func (tf *TextField) setEffPosAndSize() {
 	tf.effSize = sz.Ceil()
 	tf.effPos = pos.Ceil()
 	tf.effStartX = tf.effPos.X
-	if tf.numLines <= 1 {
+	if tf.numLines <= 1 || tf.rightToLeft() {
 		tf.alignEffPos()
 	}
 }
@@ -2121,7 +2194,7 @@ func (tf *TextField) alignEffPos() {
 // from the start, so that the cursor, selection and clicks use the same
 // positions (#876). Wrapped text is aligned to the start.
 func (tf *TextField) alignOffset(avail float32) float32 {
-	fact := tf.Styles.Text.Align.Factor()
+	fact := tf.Styles.Text.Align.DirectionFactor(tf.Styles.Text.Direction)
 	if fact == 0 || tf.renderAll == nil {
 		return 0
 	}
@@ -2129,6 +2202,10 @@ func (tf *TextField) alignOffset(avail float32) float32 {
 	wd := tf.renderAll.Bounds.Size().X + tf.CursorWidth.Dots
 	if len(tf.editText) == 0 && len(tf.Placeholder) == 0 {
 		wd = tf.CursorWidth.Dots
+	}
+	if wd >= avail && tf.rightToLeft() && !tf.hasWordWrap() && hasRightToLeft(tf.editText) {
+		// scrolled from the start, on the right, as it is edited
+		wd = tf.visibleWidth(tf.dispRange.Start, tf.dispRange.End) + tf.CursorWidth.Dots
 	}
 	if wd >= avail {
 		return 0 // scrolled from the start as it is edited
@@ -2154,14 +2231,14 @@ func (tf *TextField) layoutCurrent() {
 	clr := tf.Styles.Color
 	if len(tf.editText) == 0 && len(tf.Placeholder) > 0 {
 		clr = tf.PlaceholderColor
-		cur = []rune(tf.Placeholder)
+		cur = []rune(tf.translate(tf.Placeholder))
 	} else if tf.NoEcho {
 		cur = concealDots(len(cur))
 	}
 	sz := &tf.Geom.Size
 	icsz := tf.iconsSize()
 	availSz := sz.Actual.Content.Sub(icsz)
-	sty, tsty := tf.Styles.NewRichText()
+	sty, tsty := newRichText(&tf.Styles, func() []rune { return cur })
 	tsty.Align = text.Start // aligned with [TextField.alignOffset]
 	// the opacity fades the text when disabled
 	tsty.Color = colors.ApplyOpacity(colors.ToUniform(clr), tf.Styles.Opacity)
@@ -2179,6 +2256,9 @@ func (tf *TextField) layoutCurrent() {
 
 func (tf *TextField) Render() {
 	tf.autoScroll() // does all update checking, inits paint with our style
+	if tf.rightToLeft() {
+		tf.alignEffPos() // for the text that is now visible
+	}
 	tf.RenderAllocBox()
 	if tf.dispRange.Start < 0 || tf.dispRange.End > len(tf.editText) {
 		return

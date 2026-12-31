@@ -5,7 +5,6 @@
 package filetree
 
 import (
-	"fmt"
 	"io/fs"
 	"log/slog"
 	"os"
@@ -17,6 +16,7 @@ import (
 	"cogentcore.org/core/base/fileinfo"
 	"cogentcore.org/core/base/fileinfo/mimedata"
 	"cogentcore.org/core/base/fsx"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
 	"cogentcore.org/core/text/textcore"
@@ -280,7 +280,7 @@ func (fn *Node) pasteToDir(tdir *Node, paths []string, move bool, dropFinal func
 		return
 	}
 	d := core.NewBody("Overwrite?")
-	core.NewText(d).SetType(core.TextSupporting).SetText(fmt.Sprintf("Overwrite existing file(s) in %s: %s?", dir, strings.Join(existing, ", ")))
+	core.NewText(d).SetType(core.TextSupporting).SetText(translate.Sprintf("Overwrite existing file(s) in %s: %s?", dir, strings.Join(existing, ", ")))
 	d.AddBottomBar(func(bar *core.Frame) {
 		d.AddCancel(bar)
 		d.AddOK(bar).SetText("Overwrite").OnClick(func(e events.Event) {
@@ -328,7 +328,7 @@ func overwriteDialog(ctx core.Widget, tpath, npath, srcpath string, exists, diff
 		d.AddCancel(bar)
 		switch {
 		case npath == tpath:
-			text.SetText(fmt.Sprintf("Overwrite target file: %s with source file of same name?, or diff (compare) two files?", tname))
+			text.SetText(translate.Sprintf("Overwrite target file: %s with source file of same name?, or diff (compare) two files?", tname))
 			if diff {
 				d.AddOK(bar).SetText("Diff (compare)").OnClick(func(e events.Event) {
 					textcore.DiffFiles(ctx, tpath, srcpath)
@@ -339,9 +339,9 @@ func overwriteDialog(ctx core.Widget, tpath, npath, srcpath string, exists, diff
 			})
 		case npath == srcpath || !exists:
 			if npath == srcpath { // in this directory: can only replace the target
-				text.SetText(fmt.Sprintf("Overwrite target file: %s with source file: %s, or diff (compare) the two files?", tname, fname))
+				text.SetText(translate.Sprintf("Overwrite target file: %s with source file: %s, or diff (compare) the two files?", tname, fname))
 			} else {
-				text.SetText(fmt.Sprintf("Overwrite target file: %s with source file: %s, or copy to: %s in current folder (which doesn't yet exist), or diff (compare) the two files?", tname, fname, fname))
+				text.SetText(translate.Sprintf("Overwrite target file: %s with source file: %s, or copy to: %s in current folder (which doesn't yet exist), or diff (compare) the two files?", tname, fname, fname))
 			}
 			if diff {
 				d.AddOK(bar).SetText("Diff (compare)").OnClick(func(e events.Event) {
@@ -357,7 +357,7 @@ func overwriteDialog(ctx core.Widget, tpath, npath, srcpath string, exists, diff
 				})
 			}
 		default:
-			text.SetText(fmt.Sprintf("Overwrite target file: %s with source file: %s, or overwrite existing file with same name as source file (%s), or diff (compare) files?", tname, fname, fname))
+			text.SetText(translate.Sprintf("Overwrite target file: %s with source file: %s, or overwrite existing file with same name as source file (%s), or diff (compare) files?", tname, fname, fname))
 			if diff {
 				d.AddOK(bar).SetText("Diff to target").OnClick(func(e events.Event) {
 					textcore.DiffFiles(ctx, tpath, srcpath)

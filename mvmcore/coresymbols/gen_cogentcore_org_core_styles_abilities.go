@@ -35,6 +35,7 @@ var _ = register(func() {
 			"SkipTab":              reflect.ValueOf(p_cogentcore_org_core_styles_abilities.SkipTab),
 			"SlidePriority":        reflect.ValueOf(p_cogentcore_org_core_styles_abilities.SlidePriority),
 			"Slideable":            reflect.ValueOf(p_cogentcore_org_core_styles_abilities.Slideable),
+			"Translate":            reflect.ValueOf(p_cogentcore_org_core_styles_abilities.Translate),
 			"TripleClickable":      reflect.ValueOf(p_cogentcore_org_core_styles_abilities.TripleClickable),
 			"WindowDrag":           reflect.ValueOf(p_cogentcore_org_core_styles_abilities.WindowDrag),
 		},

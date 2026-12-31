@@ -18,6 +18,7 @@ import (
 	"cogentcore.org/core/base/fsx"
 	"cogentcore.org/core/base/imagex"
 	"cogentcore.org/core/base/strcase"
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/cursors"
 	"cogentcore.org/core/enums"
@@ -263,6 +264,7 @@ func (sc *Scene) Init() {
 		// we never want borders on scenes
 		s.MaxBorder = styles.Border{}
 		s.Direction = styles.Column
+		setLanguageDirection(s)
 		s.Overflow.Set(styles.OverflowAuto) // screen is always scroller of last resort
 
 		// insets and minimum window padding
@@ -801,14 +803,14 @@ func (sc *Scene) SaveSnapshot(format string) (string, error) {
 // (downloading it on web).
 func (sc *Scene) snapshotMenu(m *Scene) {
 	for _, format := range []string{"PNG", "PDF", "SVG"} {
-		NewButton(m).SetText(format).SetTooltip("Save a snapshot of the window as " + format + " and open it").
+		NewButton(m).SetText(format).SetTooltip(translate.Sprintf("Save a snapshot of the window as %s and open it", format)).
 			OnClick(func(e events.Event) {
 				fnm, err := sc.SaveSnapshot(strings.ToLower(format))
 				if err != nil {
 					ErrorSnackbar(sc, err, "Error saving snapshot")
 					return
 				}
-				MessageSnackbar(sc, "Saved snapshot to: "+fnm)
+				MessageSnackbar(sc, translate.Sprintf("Saved snapshot to: %s", fnm))
 				if af, err := filepath.Abs(fnm); err == nil {
 					TheApp.OpenURL(fsx.FileURL(af))
 				}

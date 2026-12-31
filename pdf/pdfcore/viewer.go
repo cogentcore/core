@@ -9,8 +9,7 @@ package pdfcore
 //go:generate core generate
 
 import (
-	"fmt"
-
+	"cogentcore.org/core/base/translate"
 	"cogentcore.org/core/colors"
 	"cogentcore.org/core/core"
 	"cogentcore.org/core/events"
@@ -163,7 +162,7 @@ func (vw *Viewer) MakeToolbar(p *tree.Plan) {
 				w.SetText("No document")
 				return
 			}
-			w.SetText(fmt.Sprintf("Page %d of %d", vw.Page+1, vw.NumPages()))
+			w.SetText(translate.Sprintf("Page %d of %d", vw.Page+1, vw.NumPages()))
 		})
 		update(w)
 	})

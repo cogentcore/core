@@ -68,7 +68,7 @@ func RunTests(m *testing.M) {
 func inspectTestWindow(b *Body, rw *renderWindow) {
 	closeOpened := TrackWindows()
 	InspectorWindow(b)
-	for slices.Contains(AllRenderWindows.windows(), rw) {
+	for slices.Contains(AllRenderWindows.Windows(), rw) {
 		time.Sleep(100 * time.Millisecond)
 	}
 	closeOpened()
@@ -183,7 +183,7 @@ func runTestFunc(fun func()) {
 // with AsyncLock, which is presumed to have been locked by a test function
 // that ended without unlocking it.
 func unlockAbandoned() {
-	for _, w := range AllRenderWindows.windows() {
+	for _, w := range AllRenderWindows.Windows() {
 		rc := w.renderContext()
 		if rc == nil {
 			continue
@@ -272,17 +272,17 @@ func Locked(w Widget, fun func()) func() {
 //
 //	defer TrackWindows()()
 func TrackWindows() func() {
-	before := AllRenderWindows.windows()
+	before := AllRenderWindows.Windows()
 	return func() {
 		var opened []*renderWindow
-		for _, w := range AllRenderWindows.windows() {
+		for _, w := range AllRenderWindows.Windows() {
 			if !slices.Contains(before, w) {
 				opened = append(opened, w)
 				w.SystemWindow.CloseReq()
 			}
 		}
 		for range 500 {
-			open := slices.ContainsFunc(AllRenderWindows.windows(), func(w *renderWindow) bool {
+			open := slices.ContainsFunc(AllRenderWindows.Windows(), func(w *renderWindow) bool {
 				return slices.Contains(opened, w)
 			})
 			if !open {

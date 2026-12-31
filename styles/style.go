@@ -49,8 +49,9 @@ type Style struct { //types:add
 	// CSS: none (determined by the type of an element in HTML, as a link
 	// or a button being clickable and focusable).
 	//
-	// [abilities.Enabled] and [abilities.Editable] are inherited: an element
-	// only has them if its parent does (see [Style.InheritAbilities]).
+	// [abilities.Enabled], [abilities.Editable] and [abilities.Translate] are
+	// inherited: an element only has them if its parent does
+	// (see [Style.InheritAbilities]).
 	Abilities abilities.Abilities
 
 	// ownOff has those of [abilities.Defaults] that are turned off for this
@@ -187,10 +188,12 @@ type Style struct { //types:add
 	// Margin is the outer-most transparent space around box element,
 	// which is _excluded_ from standard box rendering. Auto margins
 	// ([units.Auto]) center a positioned element between its insets
-	// (see [Style.Inset]).
+	// (see [Style.Inset]), and take the extra space along the main axis
+	// of a [Flex] parent (as a Left one, which moves the element, and those
+	// after it, to the end of a row), and that across a row.
 	//
-	// CSS: margin (in CSS, auto margins also align blocks in the layout,
-	// which [Style.Align] does here).
+	// CSS: margin (in CSS, auto margins also align blocks, and the items
+	// of a flex column across it, which [Style.Align] does here).
 	Margin sides.Values `display:"inline"`
 
 	// Gap is the extra space added between the elements in the layout.
@@ -525,8 +528,9 @@ func (s *Style) Defaults() {
 
 // Reset resets the style to the default values (see [Style.Defaults]), as
 // before styling an element again, keeping what is not set anew each time:
-// the State, and the [abilities.Defaults] abilities ([abilities.Enabled] and
-// [abilities.Editable]), as set for the element and inherited by it.
+// the State, and the [abilities.Defaults] abilities ([abilities.Enabled],
+// [abilities.Editable] and [abilities.Translate]), as set for the element and
+// inherited by it.
 func (s *Style) Reset() {
 	state, ownOff, inheritedOff, notInherited := s.State, s.ownOff, s.inheritedOff, s.notInherited
 	*s = Style{}
@@ -686,9 +690,9 @@ func (s *Style) setOwn(on bool, able abilities.Abilities) {
 	}
 }
 
-// InheritAbilities updates the [abilities.Defaults] ([abilities.Enabled] and
-// [abilities.Editable]) of this element for those of the given parent (nil if
-// it has none): an element does not have those that its parent does not have,
+// InheritAbilities updates the [abilities.Defaults] ([abilities.Enabled],
+// [abilities.Editable] and [abilities.Translate]) of this element for those of
+// the given parent (nil if it has none): an element does not have those that its parent does not have,
 // whatever its own setting is (as with [Style.SetEnabled]), which applies
 // again once the parent has them, except for those that are not inherited
 // (see [Style.SetInherited]).
@@ -706,8 +710,8 @@ func (s *Style) InheritAbilities(parent *Style) {
 	s.Abilities &^= off
 }
 
-// SetInherited sets whether the given abilities, of [abilities.Enabled] and
-// [abilities.Editable], are inherited from the parent, which they are by
+// SetInherited sets whether the given abilities, of [abilities.Enabled],
+// [abilities.Editable] and [abilities.Translate], are inherited from the parent, which they are by
 // default (see [Style.InheritAbilities]). It is for controls that do not
 // change the content of what they are in, and thus work if it is read-only,
 // as those that scroll it or open and close its parts. It is kept as the
@@ -742,8 +746,8 @@ func (s *Style) IsReadOnly() bool {
 }
 
 // SetAbilities sets the given [abilities.Abilities] flags to the given value.
-// [abilities.Enabled] and [abilities.Editable] are set for this element, as
-// with [Style.SetEnabled] and [Style.SetReadOnly].
+// [abilities.Enabled], [abilities.Editable] and [abilities.Translate] are set
+// for this element, as with [Style.SetEnabled] and [Style.SetReadOnly].
 func (s *Style) SetAbilities(on bool, able ...abilities.Abilities) {
 	var m abilities.Abilities
 	for _, ab := range able {

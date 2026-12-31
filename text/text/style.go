@@ -181,9 +181,24 @@ func (ts *Style) LineHeightDots(sty *rich.Style) float32 {
 	return math32.Ceil(ts.FontHeight(sty) * ts.LineHeight)
 }
 
+// DirectionFactor returns the [Aligns.Factor] for aligning horizontally
+// in text of the given direction: the start of right to left text
+// is on the right.
+func (al Aligns) DirectionFactor(dir rich.Directions) float32 {
+	if dir == rich.RTL {
+		switch al {
+		case Start:
+			return 1
+		case End:
+			return 0
+		}
+	}
+	return al.Factor()
+}
+
 // AlignFactors gets basic text alignment factors
 func (ts *Style) AlignFactors() (ax, ay float32) {
-	ax = ts.Align.Factor()
+	ax = ts.Align.DirectionFactor(ts.Direction)
 	val := ts.AlignV
 	switch val {
 	case Start:

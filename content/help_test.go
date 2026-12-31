@@ -25,7 +25,7 @@ func TestOpenHelp(t *testing.T) {
 	core.AssertRender(t, b, "help", func() {
 		helps := func() []*Content {
 			var cts []*Content
-			for _, rw := range core.AllRenderWindows {
+			for _, rw := range core.AllRenderWindows.Windows() {
 				sc := rw.MainScene()
 				sc.AsyncLock()
 				sc.WidgetWalkDown(func(cw core.Widget, cwb *core.WidgetBase) bool {

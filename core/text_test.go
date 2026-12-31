@@ -504,3 +504,19 @@ func TestCopySelectionNoFocus(t *testing.T) {
 		assert.Equal(t, "focus", copyKey(), "the focused field copies its own")
 	})
 }
+
+// TestTextRestyleNewText tests that a text that is only restyled after it
+// changed, as when the language is set, is laid out again: otherwise its
+// lines are those of the previous text, which panics on the web.
+func TestTextRestyleNewText(t *testing.T) {
+	b := NewBody()
+	tx := NewText(b).SetText("A longer text")
+	RenderImage(b, Locked(b, func() {
+		tx.SetText("Short")
+		tx.Restyle()
+	}), Locked(b, func() {
+		lns := tx.paintText.Lines
+		assert.Equal(t, "Short", string(tx.paintText.Source.Join()))
+		assert.Equal(t, len("Short"), lns[len(lns)-1].SourceRange.End)
+	}))
+}

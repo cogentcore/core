@@ -291,7 +291,7 @@ func (w *renderWindow) setNameTitle(title string) {
 func (w *renderWindow) setTitle(title string) {
 	w.title = title
 	if w.SystemWindow != nil {
-		w.SystemWindow.SetTitle(title)
+		w.SystemWindow.SetTitle(translateTitle(title))
 	}
 }
 
@@ -299,9 +299,11 @@ func (w *renderWindow) setTitle(title string) {
 // combined with the [renderWindow] title.
 func (w *renderWindow) SetStageTitle(title string) {
 	if title == "" {
-		title = w.title
+		title = translateTitle(w.title)
 	} else if title != w.title {
-		title = title + " • " + w.title
+		title = translateTitle(title) + " • " + translateTitle(w.title)
+	} else {
+		title = translateTitle(title)
 	}
 	if w.SystemWindow != nil {
 		w.SystemWindow.SetTitle(title)
@@ -1263,9 +1265,11 @@ func (wl *renderWindowList) delete(w *renderWindow) {
 	})
 }
 
-// windows returns a copy of the list, which can be used without
-// the lock that protects the list.
-func (wl *renderWindowList) windows() []*renderWindow {
+// Windows returns a copy of the list, which can be used without
+// the lock that protects the list. Use it to go through the windows:
+// the list itself changes when a window is opened, closed or gets the
+// focus, while which an element of it can be nil.
+func (wl *renderWindowList) Windows() []*renderWindow {
 	renderWindowGlobalMu.Lock()
 	defer renderWindowGlobalMu.Unlock()
 	return slices.Clone(*wl)
@@ -1386,7 +1390,8 @@ func (wl *renderWindowList) focusNext() (*renderWindow, int) {
 }
 
 // AllRenderWindows is the list of all [renderWindow]s that have been created
-// (dialogs, main windows, etc).
+// (dialogs, main windows, etc). Use [renderWindowList.Windows] to go through
+// them, as the list can change at any time.
 var AllRenderWindows renderWindowList
 
 // dialogRenderWindows is the list of only dialog [renderWindow]s that
