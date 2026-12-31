@@ -465,6 +465,16 @@ func handleInputButton(ctx *Context, typ string) {
 	buttonText(tx) // the button gets the clicks on its label
 }
 
+// numberValue returns the number of the value of an input element, which is
+// 0 if it is none or not valid, which is not an error in HTML.
+func numberValue(val string) float32 {
+	v, err := strconv.ParseFloat(strings.TrimSpace(val), 32)
+	if err != nil {
+		return 0
+	}
+	return float32(v)
+}
+
 // handleInput handles an input element.
 func handleInput(ctx *Context) core.Widget {
 	var newWidget core.Widget
@@ -473,7 +483,7 @@ func handleInput(ctx *Context) core.Widget {
 		val := GetAttr(ctx.Node, "value")
 		switch ityp {
 		case "number":
-			fval := float32(errors.Log1(strconv.ParseFloat(val, 32)))
+			fval := numberValue(val)
 			sp := New[core.Spinner](ctx).SetValue(fval)
 			// a field of its value, as in browsers, which step it with
 			// the arrow keys (without the buttons of a spinner)
@@ -491,7 +501,7 @@ func handleInput(ctx *Context) core.Widget {
 			sw.SetState(ctx.isChecked(ctx.Node), states.Checked)
 			newWidget = sw
 		case "range":
-			fval := float32(errors.Log1(strconv.ParseFloat(val, 32)))
+			fval := numberValue(val)
 			newWidget = New[core.Slider](ctx).SetValue(fval)
 		case "button", "submit":
 			newWidget = New[core.Button](ctx).SetText(val)

@@ -59,6 +59,14 @@ type Image struct {
 	// 0 is 1.
 	Density float32 `set:"-" display:"-"`
 
+	// LazyLoad, if set, is called once, when the image is first shown or
+	// near to being shown: within the size of the view of each of the frames
+	// that it is in that scroll, from the view. It is for getting the image
+	// (in another goroutine, setting it with [WidgetBase.AsyncLock]) only if
+	// it is needed, as for the many images of a long list. It is called in the
+	// layout and scrolling of the scene, so it must return right away.
+	LazyLoad func() `set:"-" display:"-" json:"-" xml:"-" copier:"-"`
+
 	// prevImage is the cached last [Image.Image].
 	prevImage image.Image
 
@@ -344,6 +352,39 @@ func (im *Image) SizeDown(iter int) bool {
 	}
 	sz.Actual.Content.Y = h
 	sz.SetTotalFromContent(&sz.Actual)
+	return true
+}
+
+func (im *Image) ApplyScenePos() {
+	im.WidgetBase.ApplyScenePos()
+	if im.LazyLoad != nil && im.nearView() {
+		load := im.LazyLoad
+		im.LazyLoad = nil
+		load()
+	}
+}
+
+// nearView returns whether the image is in the view of each of the frames
+// that it is in that scroll, or within the size of that view from it.
+func (im *Image) nearView() bool {
+	r := im.Geom.TotalRect()
+	r.Max = r.Max.Add(image.Pt(1, 1)) // (it can have no size yet)
+	for p := im.parentWidget(); p != nil; p = p.parentWidget() {
+		view := image.Rectangle{}
+		if fr := AsFrame(p.This); fr != nil && (fr.HasScroll[math32.X] || fr.HasScroll[math32.Y]) {
+			view = p.Geom.ContentRect()
+		} else if p.parentWidget() == nil {
+			view = p.Geom.ContentBBox // the scene
+		} else {
+			continue
+		}
+		size := view.Size()
+		view.Min = view.Min.Sub(size)
+		view.Max = view.Max.Add(size)
+		if !r.Overlaps(view) {
+			return false
+		}
+	}
 	return true
 }
 

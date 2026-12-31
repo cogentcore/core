@@ -23,7 +23,7 @@ import (
 // style sheets (and those that they import, and their web fonts, if they
 // are inline; see [StyleSheetURLs] for those of the others), its scripts
 // (if [Context.Scripting]), and its images (as chosen from their srcsets
-// for the width of the context), in that order. It does not change the
+// for the width of the context, except for lazy ones), in that order. It does not change the
 // context.
 func (c *Context) PrefetchURLs(doc *html.Node) []string {
 	var sheets, scripts, images []string
@@ -79,6 +79,9 @@ func (c *Context) PrefetchURLs(doc *html.Node) []string {
 					add(&scripts, GetAttr(n, "src"), c.PageURL)
 				}
 			case "img":
+				if c.lazyImage(n) {
+					break // (gotten as it is shown)
+				}
 				src, _ := c.imageSource(n)
 				if src == "" {
 					src, _ = c.noscriptImage(n) // (shown until its scripts set its source)

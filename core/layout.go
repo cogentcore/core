@@ -276,7 +276,7 @@ func (wb *WidgetBase) updateParentRelSizes() bool {
 	if wb.outOfFlow() {
 		// of its containing block (see [WidgetBase.percentBase]), as the
 		// max-height of a dialog in an element that is of no height itself
-		if cb := wb.containingBlock(); cb != nil && cb != pwb {
+		if cb := wb.containingBlock(); cb != nil {
 			if _, sz := layout.PaddingBox(&cb.Styles, &cb.Geom); sz.X > 0 && sz.Y > 0 {
 				var cbsz layout.GeomSize
 				cbsz.Alloc.Content = sz
@@ -1162,22 +1162,45 @@ func (wb *WidgetBase) setBBoxesFromAllocs() {
 // are clipped to: its content box, or, if it does not clip its children
 // ([styles.Style.NoClip]), that of the nearest widget that it is in that does,
 // going from a widget out of flow to its containing block, as in CSS, where
-// the boxes between them do not clip it.
-func (wb *WidgetBase) childClipBBox() image.Rectangle {
+// the boxes between them do not clip it. The children are those that are out
+// of flow (positioned in the padding box of the widget) if outOfFlow is true,
+// which are clipped to its padding box (see [WidgetBase.paddingBBox]).
+func (wb *WidgetBase) childClipBBox(outOfFlow bool) image.Rectangle {
 	clip := wb
 	for clip.noClip() {
 		var p *WidgetBase
 		if clip.outOfFlow() {
 			p = clip.containingBlock()
+			outOfFlow = true
 		} else {
 			p = clip.parentWidget()
+			outOfFlow = false
 		}
 		if p == nil || p == clip {
 			break
 		}
 		clip = p
 	}
+	if outOfFlow {
+		return clip.paddingBBox()
+	}
 	return clip.Geom.ContentBBox
+}
+
+// paddingBBox returns the visible part of the padding box of the widget,
+// which clips the widgets positioned in it (absolute and fixed), as in CSS:
+// a box can be only padding, as one of an aspect ratio that has a padding of
+// a percentage of its width, and no height, with an absolute image over it
+// (as the examples of threejs.org, whose images were not shown). It is the
+// content box of a frame that has scrollbars, which are not in it.
+func (wb *WidgetBase) paddingBBox() image.Rectangle {
+	if fr := AsFrame(wb.This); fr != nil && (fr.HasScroll[math32.X] || fr.HasScroll[math32.Y]) {
+		return wb.Geom.ContentBBox
+	}
+	m := wb.Styles.TotalMargin() // margin and border
+	pos := wb.Geom.Pos.Total.Add(math32.Vec2(m.Left, m.Top))
+	size := wb.Geom.Size.Actual.Total.Sub(math32.Vec2(m.Left+m.Right, m.Top+m.Bottom))
+	return wb.Geom.TotalBBox.Intersect(math32.RectFromPosSizeMax(pos, size))
 }
 
 // noClip returns whether the widget does not clip its children
@@ -1211,7 +1234,7 @@ func (wb *WidgetBase) setBBoxes() {
 				clip = gp
 			}
 		}
-		parBB = clip.childClipBBox()
+		parBB = clip.childClipBBox(wb.outOfFlow())
 		bb := wb.Geom.TotalRect()
 		if m := wb.Styles.Margin.Dots(); m.Left < 0 || m.Right < 0 || m.Top < 0 || m.Bottom < 0 {
 			// The box inside negative margins (as for a CSS float pulled
