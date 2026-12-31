@@ -3119,14 +3119,6 @@
 			]
 		},
 		{
-			"Source": "Home PageLeft",
-			"Text": "Inicio / página izquierda",
-			"Status": "draft",
-			"Files": [
-				"keymap/keymap.go"
-			]
-		},
-		{
 			"Source": "Home dir",
 			"Text": "Directorio personal",
 			"Status": "draft",

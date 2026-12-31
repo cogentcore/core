@@ -3119,14 +3119,6 @@
 			]
 		},
 		{
-			"Source": "Home PageLeft",
-			"Text": "Home PageLeft",
-			"Status": "draft",
-			"Files": [
-				"keymap/keymap.go"
-			]
-		},
-		{
 			"Source": "Home dir",
 			"Text": "होम डायरेक्टरी",
 			"Status": "draft",

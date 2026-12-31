@@ -3119,14 +3119,6 @@
 			]
 		},
 		{
-			"Source": "Home PageLeft",
-			"Text": "줄 처음으로",
-			"Status": "draft",
-			"Files": [
-				"keymap/keymap.go"
-			]
-		},
-		{
 			"Source": "Home dir",
 			"Text": "홈 디렉터리",
 			"Status": "draft",

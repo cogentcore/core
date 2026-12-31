@@ -3119,14 +3119,6 @@
 			]
 		},
 		{
-			"Source": "Home PageLeft",
-			"Text": "Home (ページ左)",
-			"Status": "draft",
-			"Files": [
-				"keymap/keymap.go"
-			]
-		},
-		{
 			"Source": "Home dir",
 			"Text": "ホームディレクトリ",
 			"Status": "draft",

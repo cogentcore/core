@@ -37,6 +37,7 @@ const (
 	PageDown
 	// PageRight
 	// PageLeft
+
 	Home    // start-of-line
 	End     // end-of-line
 	DocHome // start-of-doc -- Control / Alt / Shift +Home
