@@ -3101,7 +3101,7 @@
 		},
 		{
 			"Source": "Home",
-			"Text": "Home",
+			"Text": "Inizio riga",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",
@@ -3110,8 +3110,8 @@
 		},
 		{
 			"Source": "Home",
-			"Context": "keymap",
-			"Text": "Inizio riga",
+			"Context": "content",
+			"Text": "Home",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",

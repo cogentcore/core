@@ -3101,7 +3101,7 @@
 		},
 		{
 			"Source": "Home",
-			"Text": "Strona główna",
+			"Text": "Początek wiersza",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",
@@ -3110,8 +3110,8 @@
 		},
 		{
 			"Source": "Home",
-			"Context": "keymap",
-			"Text": "Początek wiersza",
+			"Context": "content",
+			"Text": "Strona główna",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",

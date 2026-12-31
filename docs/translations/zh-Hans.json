@@ -3101,7 +3101,7 @@
 		},
 		{
 			"Source": "Home",
-			"Text": "主页",
+			"Text": "行首",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",
@@ -3110,8 +3110,8 @@
 		},
 		{
 			"Source": "Home",
-			"Context": "keymap",
-			"Text": "行首",
+			"Context": "content",
+			"Text": "主页",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",

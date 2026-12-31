@@ -3101,7 +3101,7 @@
 		},
 		{
 			"Source": "Home",
-			"Text": "ホーム",
+			"Text": "行頭へ",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",
@@ -3110,8 +3110,8 @@
 		},
 		{
 			"Source": "Home",
-			"Context": "keymap",
-			"Text": "行頭へ",
+			"Context": "content",
+			"Text": "ホーム",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",

@@ -3101,7 +3101,7 @@
 		},
 		{
 			"Source": "Home",
-			"Text": "Главная",
+			"Text": "В начало строки",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",
@@ -3110,8 +3110,8 @@
 		},
 		{
 			"Source": "Home",
-			"Context": "keymap",
-			"Text": "В начало строки",
+			"Context": "content",
+			"Text": "Главная",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",

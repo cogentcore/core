@@ -3101,7 +3101,7 @@
 		},
 		{
 			"Source": "Home",
-			"Text": "صفحهٔ اصلی",
+			"Text": "ابتدای سطر",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",
@@ -3110,8 +3110,8 @@
 		},
 		{
 			"Source": "Home",
-			"Context": "keymap",
-			"Text": "ابتدای سطر",
+			"Context": "content",
+			"Text": "صفحهٔ اصلی",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",

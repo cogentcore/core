@@ -3101,7 +3101,7 @@
 		},
 		{
 			"Source": "Home",
-			"Text": "דף הבית",
+			"Text": "תחילת השורה",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",
@@ -3110,8 +3110,8 @@
 		},
 		{
 			"Source": "Home",
-			"Context": "keymap",
-			"Text": "תחילת השורה",
+			"Context": "content",
+			"Text": "דף הבית",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",

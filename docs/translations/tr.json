@@ -3101,7 +3101,7 @@
 		},
 		{
 			"Source": "Home",
-			"Text": "Ana sayfa",
+			"Text": "Satır başı",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",
@@ -3110,8 +3110,8 @@
 		},
 		{
 			"Source": "Home",
-			"Context": "keymap",
-			"Text": "Satır başı",
+			"Context": "content",
+			"Text": "Ana sayfa",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",

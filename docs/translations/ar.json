@@ -3101,7 +3101,7 @@
 		},
 		{
 			"Source": "Home",
-			"Text": "الرئيسية",
+			"Text": "بداية السطر",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",
@@ -3110,8 +3110,8 @@
 		},
 		{
 			"Source": "Home",
-			"Context": "keymap",
-			"Text": "بداية السطر",
+			"Context": "content",
+			"Text": "الرئيسية",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",

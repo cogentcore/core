@@ -3101,7 +3101,7 @@
 		},
 		{
 			"Source": "Home",
-			"Text": "홈",
+			"Text": "줄의 처음",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",
@@ -3110,8 +3110,8 @@
 		},
 		{
 			"Source": "Home",
-			"Context": "keymap",
-			"Text": "줄의 처음",
+			"Context": "content",
+			"Text": "홈",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",

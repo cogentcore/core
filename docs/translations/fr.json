@@ -3101,7 +3101,7 @@
 		},
 		{
 			"Source": "Home",
-			"Text": "Accueil",
+			"Text": "Début de ligne",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",
@@ -3110,8 +3110,8 @@
 		},
 		{
 			"Source": "Home",
-			"Context": "keymap",
-			"Text": "Début de ligne",
+			"Context": "content",
+			"Text": "Accueil",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",

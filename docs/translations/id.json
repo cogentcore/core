@@ -3101,7 +3101,7 @@
 		},
 		{
 			"Source": "Home",
-			"Text": "Beranda",
+			"Text": "Awal baris",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",
@@ -3110,8 +3110,8 @@
 		},
 		{
 			"Source": "Home",
-			"Context": "keymap",
-			"Text": "Awal baris",
+			"Context": "content",
+			"Text": "Beranda",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",
