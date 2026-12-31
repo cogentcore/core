@@ -1,18 +1,6 @@
 {
 	"Messages": [
 		{
-			"Source": " is the unit used for the value",
-			"Files": [
-				"units/value.go"
-			]
-		},
-		{
-			"Source": " is the value in terms of the specified unit",
-			"Files": [
-				"units/value.go"
-			]
-		},
-		{
 			"Source": "%s already exists. Do you want to replace it?",
 			"Files": [
 				"core/filepicker.go"
@@ -5412,6 +5400,12 @@
 			]
 		},
 		{
+			"Source": "Unit is the unit used for the value",
+			"Files": [
+				"units/value.go"
+			]
+		},
+		{
 			"Source": "Units",
 			"Files": [
 				"printer/settings.go"
@@ -5535,6 +5529,12 @@
 			"Source": "Value",
 			"Files": [
 				"option/option.go",
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Value is the value in terms of the specified unit",
+			"Files": [
 				"units/value.go"
 			]
 		},

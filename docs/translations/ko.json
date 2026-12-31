@@ -1,22 +1,6 @@
 {
 	"Messages": [
 		{
-			"Source": " is the unit used for the value",
-			"Text": " 값에 사용되는 단위",
-			"Status": "draft",
-			"Files": [
-				"units/value.go"
-			]
-		},
-		{
-			"Source": " is the value in terms of the specified unit",
-			"Text": " 지정된 단위로 나타낸 값",
-			"Status": "draft",
-			"Files": [
-				"units/value.go"
-			]
-		},
-		{
 			"Source": "%s already exists. Do you want to replace it?",
 			"Text": "%s이(가) 이미 있습니다. 바꾸시겠습니까?",
 			"Status": "draft",
@@ -7164,6 +7148,14 @@
 			]
 		},
 		{
+			"Source": "Unit is the unit used for the value",
+			"Text": "값에 사용되는 단위",
+			"Status": "draft",
+			"Files": [
+				"units/value.go"
+			]
+		},
+		{
 			"Source": "Units",
 			"Text": "단위",
 			"Status": "draft",
@@ -7329,6 +7321,14 @@
 			"Status": "draft",
 			"Files": [
 				"option/option.go",
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Value is the value in terms of the specified unit",
+			"Text": "지정된 단위로 나타낸 값",
+			"Status": "draft",
+			"Files": [
 				"units/value.go"
 			]
 		},

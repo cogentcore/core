@@ -21,6 +21,7 @@ func TestFormatDoc(t *testing.T) {
 		{"NegativeX is whether to draw. It uses [Plot.NegativeX], not NegativeXAxis or NegativeX.On.", "NegativeX", "Negative X", "Negative X is whether to draw. It uses [Plot.NegativeX], not NegativeXAxis or NegativeX.On."},
 		{"cut cuts the text", "cut", "Cut", "Cut cuts the text"},
 		{"The Größe", "Größe", "Size", "The Size"},
+		{"Unit is the unit of the value", "Unit", "", "Unit is the unit of the value"},
 	}
 	for _, test := range tests {
 		have := FormatDoc(test.doc, test.name, test.label)

@@ -188,8 +188,11 @@ func replaceName(doc, name, label string) string {
 // FormatDoc formats the given Go documentation string for an identifier with the given
 // CamelCase name and intended label. It replaces the name with the label, except where
 // it is part of another name, as in [Plot.Name] or NameOf, and cleans up trailing punctuation.
+// The name is kept if there is no label.
 func FormatDoc(doc, name, label string) string {
-	doc = replaceName(doc, name, label)
+	if label != "" {
+		doc = replaceName(doc, name, label)
+	}
 
 	// if we only have one period, get rid of it if it is at the end
 	if strings.Count(doc, ".") == 1 {

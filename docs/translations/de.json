@@ -1,22 +1,6 @@
 {
 	"Messages": [
 		{
-			"Source": " is the unit used for the value",
-			"Text": " ist die für den Wert verwendete Einheit",
-			"Status": "draft",
-			"Files": [
-				"units/value.go"
-			]
-		},
-		{
-			"Source": " is the value in terms of the specified unit",
-			"Text": " ist der Wert in der angegebenen Einheit",
-			"Status": "draft",
-			"Files": [
-				"units/value.go"
-			]
-		},
-		{
 			"Source": "%s already exists. Do you want to replace it?",
 			"Text": "%s ist bereits vorhanden. Möchten Sie die Datei ersetzen?",
 			"Status": "draft",
@@ -7164,6 +7148,14 @@
 			]
 		},
 		{
+			"Source": "Unit is the unit used for the value",
+			"Text": "Die für den Wert verwendete Einheit",
+			"Status": "draft",
+			"Files": [
+				"units/value.go"
+			]
+		},
+		{
 			"Source": "Units",
 			"Text": "Einheiten",
 			"Status": "draft",
@@ -7329,6 +7321,14 @@
 			"Status": "draft",
 			"Files": [
 				"option/option.go",
+				"units/value.go"
+			]
+		},
+		{
+			"Source": "Value is the value in terms of the specified unit",
+			"Text": "Der Wert in der angegebenen Einheit",
+			"Status": "draft",
+			"Files": [
 				"units/value.go"
 			]
 		},
