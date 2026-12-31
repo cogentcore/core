@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"cogentcore.org/core/core"
+	"cogentcore.org/core/icons"
 	"cogentcore.org/core/styles"
 
 	"github.com/stretchr/testify/assert"
@@ -70,4 +71,16 @@ func TestWidgetProperties(t *testing.T) {
 	assert.Contains(t, h, "<pre>custom</pre>")
 	assert.NotContains(t, h, `id="text-0"`) // automatic names are not ids
 	assert.NotContains(t, h, ">custom</p>")
+}
+
+// TestLinkButton tests that a button that is a link keeps its icon and its
+// text in a row, in an inline element.
+func TestLinkButton(t *testing.T) {
+	b := core.NewBody()
+	bt := core.NewButton(b).SetText("Next").SetIcon(icons.ArrowForward)
+	bt.SetProperty("tag", "a")
+	bt.SetProperty("href", "next")
+	h := Generate(bt)
+	assert.Contains(t, h, `display:inline-flex" href="next"`)
+	assert.NotContains(t, h, "display:inline-block")
 }
