@@ -515,7 +515,7 @@ func TestDragMovesTag(t *testing.T) {
 		b.AsyncUnlock()
 		time.Sleep(200 * time.Millisecond)
 		var tb *Table
-		for _, rw := range AllRenderWindows {
+		for _, rw := range AllRenderWindows.Windows() {
 			sc := rw.MainScene()
 			sc.AsyncLock()
 			sc.WidgetWalkDown(func(cw Widget, cwb *WidgetBase) bool {

@@ -190,7 +190,7 @@ func (ws *windowGeometrySaver) logScreenUpdate(from string) {
 	}
 	changes, available := TheApp.ScreensState()
 	system.ScreenLogf("core: %s: screens: %q, available: %v, changes: %d", from, screenConfig(), available, changes)
-	for _, w := range AllRenderWindows.windows() {
+	for _, w := range AllRenderWindows.Windows() {
 		scn := ""
 		if sc := w.SystemWindow.Screen(); sc != nil {
 			scn = sc.Name
@@ -584,7 +584,7 @@ func (ws *windowGeometrySaver) restoreWindows() {
 		pos    image.Point
 	}
 	taken := map[place]bool{}
-	for _, w := range AllRenderWindows.windows() {
+	for _, w := range AllRenderWindows.Windows() {
 		sw := w.SystemWindow
 		if sw.IsClosed() || sw.Is(system.Fullscreen) {
 			continue

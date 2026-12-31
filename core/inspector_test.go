@@ -146,7 +146,7 @@ func TestInspectorWindowProfile(t *testing.T) {
 	// title, as other windows can open and close meanwhile)
 	inspectors := func() int {
 		n := 0
-		for _, w := range AllRenderWindows.windows() {
+		for _, w := range AllRenderWindows.Windows() {
 			if w.title == "Inspector: inspected" {
 				n++
 			}
@@ -217,7 +217,7 @@ func TestInspectorWindowSharesLock(t *testing.T) {
 	b.AsyncUnlock()
 	var iw *renderWindow
 	require.Eventually(t, func() bool {
-		for _, w := range AllRenderWindows.windows() {
+		for _, w := range AllRenderWindows.Windows() {
 			if w.title == "Inspector: shared-lock" {
 				iw = w
 				return true

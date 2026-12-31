@@ -505,7 +505,7 @@ func (as *AppearanceSettingsData) updateLogicalDPI() {
 // settings and zoom factor, and then updates all open windows as well.
 func (as *AppearanceSettingsData) applyDPI() {
 	as.updateLogicalDPI()
-	for _, w := range AllRenderWindows.windows() {
+	for _, w := range AllRenderWindows.Windows() {
 		w.SystemWindow.SetLogicalDPI(w.SystemWindow.Screen().LogicalDPI)
 		// this isn't DPI-related, but this is the most efficient place to do it
 		w.SystemWindow.SetTitleBarIsDark(matcolor.SchemeIsDark)

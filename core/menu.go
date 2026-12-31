@@ -397,7 +397,7 @@ func (sc *Scene) MenuSearchDialog(title, text string) {
 	w.AddItemsFunc(func() {
 		// The stages of other windows are read under the lock of their
 		// stack, and raised in the event loop of their window.
-		for _, rw := range AllRenderWindows.windows() {
+		for _, rw := range AllRenderWindows.Windows() {
 			for _, st := range rw.mains.list() {
 				// we do not include ourself
 				if st == sc.Stage || st == w.Scene.Stage {

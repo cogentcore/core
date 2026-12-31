@@ -177,7 +177,7 @@ func (wb *WidgetBase) runInWindow(from *WidgetBase, f func()) {
 // of its own window, and waiting on another window while holding it could
 // deadlock with that window waiting on this one.
 func runInEachWindow(f func(w *renderWindow, rc *renderContext)) {
-	for _, w := range AllRenderWindows.windows() {
+	for _, w := range AllRenderWindows.Windows() {
 		w.SystemWindow.Events().Custom(windowFunc(func() {
 			f(w, w.renderContext())
 		}))
