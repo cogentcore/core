@@ -287,7 +287,7 @@ func styleFromTags(w Widget, tags reflect.StructTag) {
 // Wikipedia, of its item, which was a long bar as a margin of its parent).
 func (wb *WidgetBase) percentBase(pw *WidgetBase) math32.Vector2 {
 	if wb.outOfFlow() {
-		if cb := wb.containingBlock(); cb != nil && cb != pw {
+		if cb := wb.containingBlock(); cb != nil {
 			if _, sz := layout.PaddingBox(&cb.Styles, &cb.Geom); sz.X > 0 || sz.Y > 0 {
 				return sz
 			}

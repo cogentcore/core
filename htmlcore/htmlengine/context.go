@@ -252,10 +252,12 @@ type Context struct {
 	ImageCache *ImageCache
 
 	// AsyncImages, if set, is how the images of the noscripts of lazy
-	// images (see Context.noscriptImage) are set as they are gotten in the
-	// background: it calls the given function, which sets them, with the
-	// lock of the widgets of the page held (or not, if the page is gone).
-	// If it is nil, they are gotten as the page is read.
+	// images (see Context.noscriptImage), and those of loading="lazy" (which
+	// are gotten when they are near to being shown; see Context.lazyImage),
+	// are set as they are gotten in the background: it calls the given
+	// function, which sets them, with the lock of the widgets of the page
+	// held (or not, if the page is gone). If it is nil, they are gotten as the
+	// page is read.
 	AsyncImages func(f func())
 
 	// StageSize, if positive, is the size of the content of the body (in

@@ -686,3 +686,11 @@ func TestAcceptExtensions(t *testing.T) {
 		assert.Equal(t, want, AcceptExtensions(in), in)
 	}
 }
+
+// TestNumberValue tests the numbers of inputs, for which none or one that
+// is not valid is 0, without an error in the log.
+func TestNumberValue(t *testing.T) {
+	for in, want := range map[string]float32{"": 0, " 2.5 ": 2.5, "-3": -3, "x": 0} {
+		assert.Equal(t, want, numberValue(in), in)
+	}
+}
