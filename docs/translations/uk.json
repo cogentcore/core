@@ -1819,7 +1819,7 @@
 		},
 		{
 			"Source": "Down",
-			"Text": "Вниз",
+			"Text": "За спаданням",
 			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"

@@ -1819,7 +1819,7 @@
 		},
 		{
 			"Source": "Down",
-			"Text": "Aşağı",
+			"Text": "Azalan",
 			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
