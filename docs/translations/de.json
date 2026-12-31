@@ -3117,7 +3117,17 @@
 		},
 		{
 			"Source": "Home",
-			"Text": "Home",
+			"Text": "Startseite",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
+			"Source": "Home",
+			"Context": "keymap",
+			"Text": "Zeilenanfang",
 			"Status": "draft",
 			"Files": [
 				"content/buttons.go",

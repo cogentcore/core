@@ -3125,6 +3125,16 @@
 			]
 		},
 		{
+			"Source": "Home",
+			"Context": "keymap",
+			"Text": "行頭へ",
+			"Status": "draft",
+			"Files": [
+				"content/buttons.go",
+				"keymap/keymap.go"
+			]
+		},
+		{
 			"Source": "Home PageLeft",
 			"Text": "Home (ページ左)",
 			"Status": "draft",
