@@ -92,7 +92,7 @@ var supportedOS = map[string]bool{
 	"android":   true,
 	"darwin":    true,
 	"dragonfly": false,
-	"freebsd":   true, // needs wgpu-native built for it (see docs/content/desktop.md)
+	"freebsd":   true, // experimental (see docs/content/desktop.md)
 	"hurd":      false,
 	"illumos":   false,
 	"ios":       true,

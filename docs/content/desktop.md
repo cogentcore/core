@@ -2,7 +2,7 @@
 Categories = ["Platforms"]
 +++
 
-Cogent Core apps run natively on **desktop** platforms (macOS, Linux, and Windows), where they draw their windows with the GPU through [WebGPU](https://www.w3.org/TR/webgpu/). Most install problems on desktop come from the graphics drivers. This page explains what each platform needs, and how to find and fix GPU problems. See [[install]] to install Cogent Core, [[build]] to build apps, and [[#cross compiling]] to build them for another desktop platform.
+Cogent Core apps run natively on **desktop** platforms (macOS, Linux, and Windows, with experimental support for [[#freebsd|FreeBSD]]), where they draw their windows with the GPU through [WebGPU](https://www.w3.org/TR/webgpu/). Most install problems on desktop come from the graphics drivers. This page explains what each platform needs, and how to find and fix GPU problems. See [[install]] to install Cogent Core, [[build]] to build apps, and [[#cross compiling]] to build them for another desktop platform.
 
 ## WebGPU
 
@@ -11,7 +11,7 @@ On desktop, WebGPU is provided by [wgpu](https://github.com/gfx-rs/wgpu), throug
 | Platform | Backend | Fallbacks |
 |----------|---------|-----------|
 | macOS | [Metal](https://developer.apple.com/metal/) | none |
-| Linux | [Vulkan](https://www.vulkan.org/) | OpenGL (EGL) |
+| Linux, FreeBSD | [Vulkan](https://www.vulkan.org/) | OpenGL (EGL) |
 | Windows | [DirectX 12](https://learn.microsoft.com/en-us/windows/win32/direct3d12/directx-12-programming-guide) | Vulkan, OpenGL |
 
 So the app does not need anything installed for WebGPU itself, but it does need a working driver for the backend of its platform. See the [wgpu README](https://github.com/gfx-rs/wgpu#supported-platforms) for the details of each backend.
@@ -42,35 +42,23 @@ Linux apps use Vulkan, which needs the Vulkan loader and a Vulkan driver for you
 
 ## FreeBSD
 
-FreeBSD support is experimental: apps build and run there with X11 and Vulkan, tested on FreeBSD 15.2 (arm64) with the software Vulkan driver of Mesa. It works as on Linux (and [[doc:system.App.Platform]] is `Linux` there), except that there is no prebuilt wgpu-native for FreeBSD, so you need to build it first. The code also has build tags for NetBSD and OpenBSD, which are **not** tested.
+FreeBSD support is experimental: apps build and run there as on Linux, with Vulkan and either Wayland or X11, on amd64 and arm64. The [webgpu](https://github.com/oliverbestmann/webgpu) module includes the wgpu-native library for FreeBSD, so you do not need to build it. [[doc:system.App.Platform]] is `Linux` there. Apps have been tested on FreeBSD 15.2 (arm64), with X11 and the software Vulkan driver of Mesa. Running on Wayland, on amd64, or on a real GPU is **not** tested.
 
-`core setup` installs the X11 and Wayland libraries and Mesa, but it is itself a Cogent Core app that needs wgpu-native, so install the packages first:
-
-```sh
-sudo pkg install go127 git rust llvm pkgconf libX11 libXcursor libXrandr libXinerama libXi libXxf86vm wayland libxkbcommon libepoll-shim mesa-libs mesa-dri vulkan-loader
-```
-
-Then build the version of wgpu-native that the `webgpu` module uses (`VERSION` in its `update-wgpu.sh`), and copy its library and headers to a directory, here `~/wgpu`:
+`core setup` installs the libraries that apps need (X11, Wayland, and Mesa), but the `core` command is itself a Cogent Core app, so install the packages first:
 
 ```sh
-git clone --depth 1 --branch v29.0.1.1 --recurse-submodules https://github.com/gfx-rs/wgpu-native
-cd wgpu-native
-LIBCLANG_PATH=$(llvm-config --libdir) cargo build --release
-mkdir -p ~/wgpu/lib ~/wgpu/include
-cp target/release/libwgpu_native.a ~/wgpu/lib
-cp ffi/wgpu.h ffi/webgpu-headers/webgpu.h ~/wgpu/include
-llvm-objcopy --remove-section=.llvmbc --remove-section=.llvmcmd ~/wgpu/lib/libwgpu_native.a
+sudo pkg install go127 git pkgconf libX11 libXcursor libXrandr libXinerama libXi libXxf86vm wayland libxkbcommon libepoll-shim mesa-libs mesa-dri vulkan-loader
 ```
 
-Set these environment variables to build apps with it (such as in `~/.profile`):
+Add Go and the programs that it installs to your `PATH` (such as in `~/.profile`):
 
 ```sh
 export PATH="/usr/local/go127/bin:$HOME/go/bin:$PATH"
-export CGO_CFLAGS="-O2 -g -I$HOME/wgpu/include"
-export CGO_LDFLAGS="-O2 -g -L$HOME/wgpu/lib -lwgpu_native -lm -lpthread"
 ```
 
-`core build`, `core run`, and `core install` then work as on Linux. Windows use Wayland or X11 as on Linux, but only X11 has been tested on FreeBSD. Add the `novideo` tag for apps that use [[video]], unless you have the version of FFmpeg that it needs.
+Then install the `core` command (see [[install]]). `core build`, `core run`, and `core install` work as on Linux, and so do `go build` and `go run`, with no build tags or environment variables needed. The exception is apps that use [[video]]: add the `novideo` tag, unless you have the version of FFmpeg that it needs.
+
+The code also has build tags for NetBSD and OpenBSD, but these are **not** tested, and there is no wgpu-native library for them in the webgpu module, so you need to build it yourself. OpenBSD only uses X11.
 
 ## Windows
 
