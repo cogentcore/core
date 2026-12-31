@@ -9,5 +9,5 @@ package translations
 import "cogentcore.org/core/base/translate"
 
 func init() {
-	translate.AddURL("https://cogentcore.org/core/translations", "ar", "de", "es", "fr", "he", "ja", "pt-BR", "zh-Hans")
+	translate.AddURL("https://cogentcore.org/core/translations", "ar", "de", "es", "fr", "he", "it", "ja", "pt-BR", "zh-Hans")
 }
