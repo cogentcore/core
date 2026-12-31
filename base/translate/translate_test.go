@@ -126,6 +126,12 @@ func TestMatch(t *testing.T) {
 	} {
 		assert.Equal(t, want, match(tag, av), tag)
 	}
+	av = []string{"he", "nb", "pt-BR", "zh-Hans"}
+	for tag, want := range map[string]string{
+		"pt": "pt-BR", "pt-PT": "pt-BR", "iw_IL": "he", "no": "nb", "nn-NO": "nb", "zh-TW": "en", "en-XA": "en-XA", "en-GB": "en",
+	} {
+		assert.Equal(t, want, match(tag, av), tag)
+	}
 }
 
 func TestTestText(t *testing.T) {

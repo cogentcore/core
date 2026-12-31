@@ -157,6 +157,9 @@ func match(tag string, available []string) string {
 		return TestLanguage
 	}
 	parts := strings.Split(tag, "-")
+	if l, ok := languageAliases[strings.ToLower(parts[0])]; ok {
+		parts[0] = l
+	}
 	if strings.EqualFold(parts[0], "zh") {
 		// the script matters more than the region, which implies it
 		script := "Hans"
@@ -180,8 +183,19 @@ func match(tag string, available []string) string {
 			}
 		}
 	}
+	if parts[0] != "zh" { // the language of another region, as pt-BR for pt-PT
+		for _, l := range available {
+			if strings.EqualFold(baseLanguage(l), parts[0]) {
+				return l
+			}
+		}
+	}
 	return SourceLanguage
 }
+
+// languageAliases are the tags of the translations for other tags that
+// systems have for a language: old ones, and those of Norwegian.
+var languageAliases = map[string]string{"iw": "he", "in": "id", "no": "nb", "nn": "nb"}
 
 // newTable returns the table for the given language, with the lock held.
 func newTable(language string) *table {
