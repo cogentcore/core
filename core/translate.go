@@ -160,7 +160,7 @@ var languageNames = map[string]string{
 	"nl": "Nederlands", "pl": "Polski", "pt": "Português", "pt-BR": "Português (Brasil)",
 	"ro": "Română", "ru": "Русский", "sk": "Slovenčina", "sl": "Slovenščina",
 	"sr": "Српски", "sv": "Svenska", "th": "ไทย", "tr": "Türkçe", "uk": "Українська",
-	"vi": "Tiếng Việt", "zh-Hans": "简体中文", "zh-Hant": "繁體中文",
+	"ur": "اردو", "vi": "Tiếng Việt", "zh-Hans": "简体中文", "zh-Hant": "繁體中文",
 }
 
 // LanguageChooser represents a [LanguageName] with a chooser

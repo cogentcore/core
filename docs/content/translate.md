@@ -45,7 +45,7 @@ import _ "example.com/myapp/translations"
 
 Fill in the `Text` of each message in the file, with a `Status` of `draft`, or `reviewed` when someone who knows the language has checked it. Run `core translate` again whenever the text of your app changes: it adds the new text to all of the files, and marks the translations that are no longer used. Use `core translate -built` to list the text in your app that is built from parts without the functions above.
 
-The text of Cogent Core itself is translated in the same way, in its own files. It has translations for 20 languages: Arabic, Brazilian Portuguese, Chinese (simplified and traditional), Dutch, French, German, Hebrew, Hindi, Indonesian, Italian, Japanese, Korean, Persian, Polish, Russian, Spanish, Turkish, Ukrainian, and Vietnamese. They are drafts that need review by people who know the languages well: corrections and new languages are welcome, in `docs/translations`.
+The text of Cogent Core itself is translated in the same way, in its own files. It has translations for 30 languages: Arabic, Brazilian Portuguese, Chinese (simplified and traditional), Czech, Danish, Dutch, Finnish, French, German, Greek, Hebrew, Hindi, Hungarian, Indonesian, Italian, Japanese, Korean, Norwegian, Persian, Polish, Romanian, Russian, Spanish, Swedish, Thai, Turkish, Ukrainian, Urdu, and Vietnamese. They are drafts that need review by people who know the languages well: corrections and new languages are welcome, in `docs/translations`.
 
 ## Languages written from right to left
 
