@@ -2,180 +2,240 @@
 	"Messages": [
 		{
 			"Source": " is the unit used for the value",
+			"Text": " 是该值所用的单位",
+			"Status": "draft",
 			"Files": [
 				"units/value.go"
 			]
 		},
 		{
 			"Source": " is the value in terms of the specified unit",
+			"Text": " 是以指定单位表示的值",
+			"Status": "draft",
 			"Files": [
 				"units/value.go"
 			]
 		},
 		{
 			"Source": "%s already exists. Do you want to replace it?",
+			"Text": "%s 已存在。要替换它吗？",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "%s failed",
+			"Text": "%s 失败",
+			"Status": "draft",
 			"Files": [
 				"core/funcbutton.go"
 			]
 		},
 		{
 			"Source": "%s help",
+			"Text": "%s 帮助",
+			"Status": "draft",
 			"Files": [
 				"content/help.go"
 			]
 		},
 		{
 			"Source": "%s succeeded",
+			"Text": "%s 成功",
+			"Status": "draft",
 			"Files": [
 				"core/funcbutton.go"
 			]
 		},
 		{
 			"Source": "(Default: %s)",
+			"Text": "(默认：%s)",
+			"Status": "draft",
 			"Files": [
 				"core/translate.go"
 			]
 		},
 		{
 			"Source": "(Double click to mark as not modified)",
+			"Text": "(双击以标记为未修改)",
+			"Status": "draft",
 			"Files": [
 				"core/form.go"
 			]
 		},
 		{
 			"Source": "(Double click to reset to default)",
+			"Text": "(双击以重置为默认值)",
+			"Status": "draft",
 			"Files": [
 				"core/form.go"
 			]
 		},
 		{
 			"Source": "(click to sort by; shift / ctrl to add to sort)",
+			"Text": "(点击以按此列排序；按住 Shift / Ctrl 点击可添加排序列)",
+			"Status": "draft",
 			"Files": [
 				"core/table.go"
 			]
 		},
 		{
 			"Source": "(default)",
+			"Text": "(默认)",
+			"Status": "draft",
 			"Files": [
 				"core/values.go"
 			]
 		},
 		{
 			"Source": "(maximum: %s)",
+			"Text": "(最大值：%s)",
+			"Status": "draft",
 			"Files": [
 				"core/spinner.go"
 			]
 		},
 		{
 			"Source": "(minimum: %s)",
+			"Text": "(最小值：%s)",
+			"Status": "draft",
 			"Files": [
 				"core/spinner.go"
 			]
 		},
 		{
 			"Source": "(minimum: %s, maximum: %s)",
+			"Text": "(最小值：%s，最大值：%s)",
+			"Status": "draft",
 			"Files": [
 				"core/spinner.go"
 			]
 		},
 		{
 			"Source": "(no commands)",
+			"Text": "(无命令)",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "(value: %.4g, minimum: %.4g, maximum: %.4g)",
+			"Text": "(值：%.4g，最小值：%.4g，最大值：%.4g)",
+			"Status": "draft",
 			"Files": [
 				"core/slider.go"
 			]
 		},
 		{
 			"Source": "(value: %.4g, minimum: %g, maximum: %g)",
+			"Text": "(值：%.4g，最小值：%g，最大值：%g)",
+			"Status": "draft",
 			"Files": [
 				"core/meter.go"
 			]
 		},
 		{
 			"Source": "<b>Categories</b>",
+			"Text": "<b>分类</b>",
+			"Status": "draft",
 			"Files": [
 				"content/content.go"
 			]
 		},
 		{
 			"Source": "<b>Contents</b>",
+			"Text": "<b>目录</b>",
+			"Status": "draft",
 			"Files": [
 				"content/content.go"
 			]
 		},
 		{
 			"Source": "<b>Pages</b>",
+			"Text": "<b>页面</b>",
+			"Status": "draft",
 			"Files": [
 				"content/content.go"
 			]
 		},
 		{
 			"Source": "A &lt;- B",
+			"Text": "A &lt;- B",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "A -&gt; B",
+			"Text": "A -&gt; B",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "A Rev: ",
+			"Text": "版本 A： ",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "A new version is available",
+			"Text": "有新版本可用",
+			"Status": "draft",
 			"Files": [
 				"core/init_js.go"
 			]
 		},
 		{
 			"Source": "A revision: typically this is the older, base revision to compare",
+			"Text": "版本 A：通常是用于比较的较旧的基准版本",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Abort",
+			"Text": "中止",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "About",
+			"Text": "关于",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Abstract:",
+			"Text": "摘要：",
+			"Status": "draft",
 			"Files": [
 				"paginate/runners.go"
 			]
 		},
 		{
 			"Source": "Accept",
+			"Text": "接受",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Add",
+			"Text": "添加",
+			"Status": "draft",
 			"Files": [
 				"core/chooser.go",
 				"core/inlinelist.go",
@@ -185,60 +245,80 @@
 		},
 		{
 			"Source": "Add %s to the dictionary of the user",
+			"Text": "将 %s 添加到用户词典",
+			"Status": "draft",
 			"Files": [
 				"core/textfieldspell.go"
 			]
 		},
 		{
 			"Source": "Add a category of commands at the end",
+			"Text": "在末尾添加一个命令类别",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Add a chooser at the end",
+			"Text": "在末尾添加一个选择器",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "Add a command at the end, such as git log, to be entered",
+			"Text": "在末尾添加一条待输入的命令，例如 git log",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Add a new element to the map",
+			"Text": "向映射中添加新元素",
+			"Status": "draft",
 			"Files": [
 				"core/keyedlist.go"
 			]
 		},
 		{
 			"Source": "Add a new item to the chooser",
+			"Text": "向选择器中添加新项目",
+			"Status": "draft",
 			"Files": [
 				"core/chooser.go"
 			]
 		},
 		{
 			"Source": "Add a new tab",
+			"Text": "添加新标签页",
+			"Status": "draft",
 			"Files": [
 				"core/tabs.go"
 			]
 		},
 		{
 			"Source": "Add a script at the end, written in its editor, for things that are more than a command line",
+			"Text": "在末尾添加一个脚本，在脚本编辑器中编写，用于一行命令无法完成的操作",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Add an argument at the end",
+			"Text": "在末尾添加一个参数",
+			"Status": "draft",
 			"Files": [
 				"commands/scriptgui.go"
 			]
 		},
 		{
 			"Source": "Add argument",
+			"Text": "添加参数",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go",
 				"commands/scriptgui.go"
@@ -246,12 +326,16 @@
 		},
 		{
 			"Source": "Add category",
+			"Text": "添加类别",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Add child",
+			"Text": "添加子节点",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go",
 				"core/treetable.go"
@@ -259,54 +343,72 @@
 		},
 		{
 			"Source": "Add child adds a new child node to this one in the tree,\nprompting the user for the type of node to add\nIf SyncNode is set, operates on Sync Tree",
+			"Text": "在树中为此节点添加新的子节点，并提示用户选择要添加的节点类型。\n如果设置了 SyncNode，则对同步树进行操作",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go"
 			]
 		},
 		{
 			"Source": "Add chooser",
+			"Text": "添加选择器",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "Add command",
+			"Text": "添加命令",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Add row",
+			"Text": "添加行",
+			"Status": "draft",
 			"Files": [
 				"core/list.go"
 			]
 		},
 		{
 			"Source": "Add script",
+			"Text": "添加脚本",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Add the chooser of an argument of a command at the end",
+			"Text": "在末尾为命令的某个参数添加选择器",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "Add the selected files to the version control system",
+			"Text": "将所选文件添加到版本控制系统",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Add to Children",
+			"Text": "添加到子节点",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go"
 			]
 		},
 		{
 			"Source": "Add to VCS",
+			"Text": "添加到版本控制",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go",
 				"filetree/node.go"
@@ -314,72 +416,96 @@
 		},
 		{
 			"Source": "Added",
+			"Text": "已添加",
+			"Status": "draft",
 			"Files": [
 				"vcs/files.go"
 			]
 		},
 		{
 			"Source": "Added means file has just been added to VCS but is not yet committed",
+			"Text": "文件刚添加到版本控制，但尚未提交",
+			"Status": "draft",
 			"Files": [
 				"vcs/files.go"
 			]
 		},
 		{
 			"Source": "Adding new file to VCS: %s",
+			"Text": "正在将新文件添加到版本控制：%s",
+			"Status": "draft",
 			"Files": [
 				"filetree/file.go"
 			]
 		},
 		{
 			"Source": "Additional menu items",
+			"Text": "更多菜单项",
+			"Status": "draft",
 			"Files": [
 				"core/toolbar.go"
 			]
 		},
 		{
 			"Source": "App",
+			"Text": "应用",
+			"Status": "draft",
 			"Files": [
 				"core/app.go"
 			]
 		},
 		{
 			"Source": "App version: %s",
+			"Text": "应用版本：%s",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Appearance",
+			"Text": "外观",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Appearance settings data",
+			"Text": "外观设置数据",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Archive",
+			"Text": "归档",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Archive is a collection of files, e.g., zip tar",
+			"Text": "多个文件的集合，例如 zip、tar",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Are you sure you want to %s?",
+			"Text": "确定要执行“%s”吗？",
+			"Status": "draft",
 			"Files": [
 				"core/funcbutton.go"
 			]
 		},
 		{
 			"Source": "Args",
+			"Text": "参数",
+			"Status": "draft",
 			"Files": [
 				"types/directives.go",
 				"types/func.go"
@@ -387,12 +513,16 @@
 		},
 		{
 			"Source": "Argument",
+			"Text": "参数",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "Arguments",
+			"Text": "参数",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go",
 				"commands/scriptgui.go"
@@ -400,36 +530,48 @@
 		},
 		{
 			"Source": "Assign To",
+			"Text": "指定给",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go"
 			]
 		},
 		{
 			"Source": "Assign to",
+			"Text": "指定给",
+			"Status": "draft",
 			"Files": [
 				"core/list.go"
 			]
 		},
 		{
 			"Source": "Audio",
+			"Text": "音频",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Audio is an audio file",
+			"Text": "音频文件",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Author",
+			"Text": "作者",
+			"Status": "draft",
 			"Files": [
 				"vcs/log.go"
 			]
 		},
 		{
 			"Source": "Auto",
+			"Text": "自动",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go",
 				"units/units.go"
@@ -437,36 +579,48 @@
 		},
 		{
 			"Source": "Auto indent",
+			"Text": "自动缩进",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "Auto indicates to use the theme specified by the operating system",
+			"Text": "使用操作系统指定的主题",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Auto represents the auto keyword of CSS: no length, whose meaning depends on where it is used, such as an inset or margin that is not set (see styles.Style.Inset). It is 0 dots. See [Units.IsKeyword].",
+			"Text": "表示 CSS 的 auto 关键字：没有长度，其含义取决于使用的位置，例如未设置的 inset 或 margin（参见 styles.Style.Inset）。它的值为 0 dots。参见 [Units.IsKeyword]。",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "B Rev: ",
+			"Text": "版本 B： ",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "B revision: typically this is the newer revision to compare.  Leave blank for the current working directory.",
+			"Text": "版本 B：通常是用于比较的较新版本。留空则表示当前工作目录。",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Back",
+			"Text": "后退",
+			"Status": "draft",
 			"Files": [
 				"content/buttons.go",
 				"core/bars.go"
@@ -474,102 +628,136 @@
 		},
 		{
 			"Source": "Background",
+			"Text": "背景",
+			"Status": "draft",
 			"Files": [
 				"highlighting/style.go"
 			]
 		},
 		{
 			"Source": "Background color.\nIn general it is not good to use this because it obscures highlighting.",
+			"Text": "背景颜色。\n一般不建议使用，因为它会遮盖高亮显示。",
+			"Status": "draft",
 			"Files": [
 				"highlighting/style.go"
 			]
 		},
 		{
 			"Source": "Backspace",
+			"Text": "退格",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Backspace line",
+			"Text": "删除到行首",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Backspace word",
+			"Text": "删除前一个单词",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Backspace word part",
+			"Text": "删除前一个单词部分",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Backup",
+			"Text": "备份",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Backup is a backup file (# ~ etc)",
+			"Text": "备份文件（# ~ 等）",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Big file size",
+			"Text": "大文件阈值",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Bin",
+			"Text": "二进制",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Bin is some other type of binary (object files, libraries, etc)",
+			"Text": "其他类型的二进制文件（目标文件、库等）",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Blame VCS",
+			"Text": "版本控制追溯",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Bold",
+			"Text": "粗体",
+			"Status": "draft",
 			"Files": [
 				"highlighting/style.go"
 			]
 		},
 		{
 			"Source": "Bold font",
+			"Text": "粗体字体",
+			"Status": "draft",
 			"Files": [
 				"highlighting/style.go"
 			]
 		},
 		{
 			"Source": "Bottom",
+			"Text": "底部",
+			"Status": "draft",
 			"Files": [
 				"sides/sides.go"
 			]
 		},
 		{
 			"Source": "By",
+			"Text": "依据",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Cancel",
+			"Text": "取消",
+			"Status": "draft",
 			"Files": [
 				"core/dialog.go",
 				"core/list.go",
@@ -580,72 +768,96 @@
 		},
 		{
 			"Source": "Cancel select",
+			"Text": "取消选择",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Cannot %s the root of the tree",
+			"Text": "无法更改树的根节点：%s",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go"
 			]
 		},
 		{
 			"Source": "Cat",
+			"Text": "类别",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "Ch",
+			"Text": "Ch",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Ch represents width of the &#39;0&#39; glyph in the element&#39;s font. It falls back to a default of 0.5em.",
+			"Text": "表示元素字体中“0”字形（&#39;0&#39;）的宽度。无法获取时默认为 0.5em。",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Change default app",
+			"Text": "更改默认应用",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Change the default app for this type of file",
+			"Text": "更改此类文件的默认应用",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Checked out revision %s",
+			"Text": "已检出修订版本 %s",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Checkout Revision",
+			"Text": "检出修订版本",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Checks out this revision",
+			"Text": "检出此修订版本",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Choose from all of the apps",
+			"Text": "从所有应用中选择",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Chooser",
+			"Text": "选择器",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go",
 				"commands/script.go"
@@ -653,12 +865,16 @@
 		},
 		{
 			"Source": "Chooser arg",
+			"Text": "选择器参数",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "Choosers",
+			"Text": "选择器",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go",
 				"commands/gui.go"
@@ -666,6 +882,8 @@
 		},
 		{
 			"Source": "Clear",
+			"Text": "清除",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go",
 				"core/keybutton.go",
@@ -674,18 +892,24 @@
 		},
 		{
 			"Source": "Clear scrollback",
+			"Text": "清除回滚内容",
+			"Status": "draft",
 			"Files": [
 				"terminal/view.go"
 			]
 		},
 		{
 			"Source": "Clear the flags and arguments",
+			"Text": "清除标志和参数",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Close all",
+			"Text": "全部关闭",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go",
 				"core/treetable.go",
@@ -694,6 +918,8 @@
 		},
 		{
 			"Source": "Close all closes the node and all of its sub-nodes",
+			"Text": "关闭此节点及其所有子节点",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go",
 				"filetree/menu.go"
@@ -701,60 +927,80 @@
 		},
 		{
 			"Source": "Close alt1",
+			"Text": "关闭（备选 1）",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Close alt2",
+			"Text": "关闭（备选 2）",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Close find, and show the contents again",
+			"Text": "关闭查找，重新显示目录",
+			"Status": "draft",
 			"Files": [
 				"content/find.go"
 			]
 		},
 		{
 			"Source": "Close search dialog",
+			"Text": "关闭搜索对话框",
+			"Status": "draft",
 			"Files": [
 				"core/search.go"
 			]
 		},
 		{
 			"Source": "Close window",
+			"Text": "关闭窗口",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Close without saving",
+			"Text": "关闭而不保存",
+			"Status": "draft",
 			"Files": [
 				"textcore/files.go"
 			]
 		},
 		{
 			"Source": "Close without saving?",
+			"Text": "关闭而不保存？",
+			"Status": "draft",
 			"Files": [
 				"textcore/files.go"
 			]
 		},
 		{
 			"Source": "Cm",
+			"Text": "Cm",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Cm represents logical centimeters. 1cm is 1/2.54 in.",
+			"Text": "表示逻辑厘米。1cm 等于 1/2.54 in。",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Code",
+			"Text": "代码",
+			"Status": "draft",
 			"Files": [
 				"commands/scriptgui.go",
 				"content/handlers.go",
@@ -763,36 +1009,48 @@
 		},
 		{
 			"Source": "Code is a programming language file",
+			"Text": "编程语言文件",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Collapse bottom",
+			"Text": "折叠底部",
+			"Status": "draft",
 			"Files": [
 				"core/splits.go"
 			]
 		},
 		{
 			"Source": "Collapse left",
+			"Text": "折叠左侧",
+			"Status": "draft",
 			"Files": [
 				"core/splits.go"
 			]
 		},
 		{
 			"Source": "Collapse right",
+			"Text": "折叠右侧",
+			"Status": "draft",
 			"Files": [
 				"core/splits.go"
 			]
 		},
 		{
 			"Source": "Collapse top",
+			"Text": "折叠顶部",
+			"Status": "draft",
 			"Files": [
 				"core/splits.go"
 			]
 		},
 		{
 			"Source": "Color",
+			"Text": "颜色",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go",
 				"highlighting/style.go"
@@ -800,42 +1058,56 @@
 		},
 		{
 			"Source": "Color is the text color",
+			"Text": "文本颜色",
+			"Status": "draft",
 			"Files": [
 				"highlighting/style.go"
 			]
 		},
 		{
 			"Source": "Command",
+			"Text": "命令",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "Commands",
+			"Text": "命令",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Commit",
+			"Text": "提交",
+			"Status": "draft",
 			"Files": [
 				"vcs/log.go"
 			]
 		},
 		{
 			"Source": "Commit Info: %s",
+			"Text": "提交信息：%s",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Commit the changes to the version control system of the last selected file",
+			"Text": "将最后所选文件的更改提交到版本控制系统",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Commit to VCS",
+			"Text": "提交到版本控制",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go",
 				"filetree/vcs.go"
@@ -843,36 +1115,48 @@
 		},
 		{
 			"Source": "Complete",
+			"Text": "补全",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Complete wait duration",
+			"Text": "补全等待时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Completion",
+			"Text": "补全",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "Conflicted",
+			"Text": "冲突",
+			"Status": "draft",
 			"Files": [
 				"vcs/files.go"
 			]
 		},
 		{
 			"Source": "Conflicted means file is in conflict -- has not been merged",
+			"Text": "文件存在冲突，尚未合并",
+			"Status": "draft",
 			"Files": [
 				"vcs/files.go"
 			]
 		},
 		{
 			"Source": "Content",
+			"Text": "内容",
+			"Status": "draft",
 			"Files": [
 				"content/content.go",
 				"units/units.go"
@@ -880,24 +1164,32 @@
 		},
 		{
 			"Source": "Content represents the size of the content of the element, whose meaning depends on where it is used: as a Min width, the width of its content without wrapping (as max-content in CSS), and as a Max width, the width that its content needs (its min-content width in CSS), when that is more than its Min (see styles.Style.Min and Max). It is 0 dots. See [Units.IsKeyword].",
+			"Text": "表示元素内容的大小，其含义取决于使用的位置：作为 Min 宽度时，是内容不换行时的宽度（即 CSS 中的 max-content）；作为 Max 宽度时，是内容所需的宽度（即 CSS 中的 min-content 宽度），前提是它大于 Min（参见 styles.Style.Min 和 Max）。它的值为 0 dots。参见 [Units.IsKeyword]。",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Context menu",
+			"Text": "上下文菜单",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Copies the revision number / hash for this",
+			"Text": "复制此项的修订版本号 / 哈希值",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Copy",
+			"Text": "复制",
+			"Status": "draft",
 			"Files": [
 				"core/app.go",
 				"core/list.go",
@@ -913,24 +1205,32 @@
 		},
 		{
 			"Source": "Copy Revision ID",
+			"Text": "复制修订版本 ID",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Copy copies any selected text to the clipboard, and then\nclears the selection, which shows that it was copied",
+			"Text": "将所选文本复制到剪贴板，然后清除选择，以表明已复制",
+			"Status": "draft",
 			"Files": [
 				"core/textfield.go"
 			]
 		},
 		{
 			"Source": "Copy copies the selected items to the clipboard.\nThis must be called on the first item in the selected list.",
+			"Text": "将所选项目复制到剪贴板。\n必须对所选列表中的第一个项目调用。",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Copy link",
+			"Text": "复制链接",
+			"Status": "draft",
 			"Files": [
 				"core/text.go",
 				"htmlengine/element.go"
@@ -938,12 +1238,16 @@
 		},
 		{
 			"Source": "Copy new file",
+			"Text": "复制新文件",
+			"Status": "draft",
 			"Files": [
 				"filetree/copypaste.go"
 			]
 		},
 		{
 			"Source": "Copy to clipboard",
+			"Text": "复制到剪贴板",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go",
 				"textcore/diffeditor.go"
@@ -951,36 +1255,48 @@
 		},
 		{
 			"Source": "Core version: %s",
+			"Text": "Core 版本：%s",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Could not save resource at: %s",
+			"Text": "无法保存位于 %s 的资源",
+			"Status": "draft",
 			"Files": [
 				"content/handlers.go"
 			]
 		},
 		{
 			"Source": "Could not save the sort order",
+			"Text": "无法保存排序顺序",
+			"Status": "draft",
 			"Files": [
 				"filetree/node.go"
 			]
 		},
 		{
 			"Source": "Crash details",
+			"Text": "崩溃详情",
+			"Status": "draft",
 			"Files": [
 				"core/app.go"
 			]
 		},
 		{
 			"Source": "Current color",
+			"Text": "当前颜色",
+			"Status": "draft",
 			"Files": [
 				"core/colorpicker.go"
 			]
 		},
 		{
 			"Source": "Cursive",
+			"Text": "手写体",
+			"Status": "draft",
 			"Files": [
 				"rich/settings.go",
 				"rich/style.go"
@@ -988,36 +1304,48 @@
 		},
 		{
 			"Source": "Cursive glyphs generally have either joining strokes or other cursive characteristics beyond those of italic typefaces. The glyphs are partially or completely connected, and the result looks more like handwritten pen or brush writing than printed letter work. Example cursive fonts include Brush Script MT, Brush Script Std, Lucida Calligraphy, Lucida Handwriting, and Apple Chancery.",
+			"Text": "手写体（草书）字形通常带有连笔或其他超出斜体字体的书写特征。字形部分或完全相连，效果更像用钢笔或毛笔手写，而不像印刷字体。手写体字体的例子有 Brush Script MT、Brush Script Std、Lucida Calligraphy、Lucida Handwriting 和 Apple Chancery。",
+			"Status": "draft",
 			"Files": [
 				"rich/style.go"
 			]
 		},
 		{
 			"Source": "Cursor blink time",
+			"Text": "光标闪烁时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Cursor size",
+			"Text": "光标大小",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Custom",
+			"Text": "自定义",
+			"Status": "draft",
 			"Files": [
 				"rich/style.go"
 			]
 		},
 		{
 			"Source": "Custom is a custom font name that is specified in the [text.Style] CustomFont name.",
+			"Text": "在 [text.Style] 的 CustomFont 名称中指定的自定义字体名称。",
+			"Status": "draft",
 			"Files": [
 				"rich/style.go"
 			]
 		},
 		{
 			"Source": "Cut",
+			"Text": "剪切",
+			"Status": "draft",
 			"Files": [
 				"core/list.go",
 				"core/textfield.go",
@@ -1030,90 +1358,120 @@
 		},
 		{
 			"Source": "Cut copies the selected files to the clipboard and then deletes them",
+			"Text": "将所选文件复制到剪贴板，然后删除它们",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Cut cuts any selected text and adds it to the clipboard",
+			"Text": "剪切所选文本并将其放入剪贴板",
+			"Status": "draft",
 			"Files": [
 				"core/textfield.go"
 			]
 		},
 		{
 			"Source": "DND trace",
+			"Text": "拖放跟踪",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Dark",
+			"Text": "深色",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Dark indicates to use a dark theme",
+			"Text": "使用深色主题",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Data",
+			"Text": "数据",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Data is some kind of data format (csv, json, database, etc)",
+			"Text": "某种数据格式（csv、json、数据库等）",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Date",
+			"Text": "日期",
+			"Status": "draft",
 			"Files": [
 				"vcs/log.go"
 			]
 		},
 		{
 			"Source": "Date format",
+			"Text": "日期格式",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Date format is the format of dates of the system, as set in its\nsettings for language and region, which is used by date inputs",
+			"Text": "系统的日期格式，由系统的语言与地区设置决定，用于日期输入框",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Debug",
+			"Text": "调试",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Debug settings data",
+			"Text": "调试设置数据",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Default",
+			"Text": "默认",
+			"Status": "draft",
 			"Files": [
 				"commands/script.go"
 			]
 		},
 		{
 			"Source": "Default app",
+			"Text": "默认应用",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Delete",
+			"Text": "删除",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go",
 				"core/inlinelist.go",
@@ -1126,174 +1484,232 @@
 		},
 		{
 			"Source": "Delete Files",
+			"Text": "删除文件",
+			"Status": "draft",
 			"Files": [
 				"filetree/file.go"
 			]
 		},
 		{
 			"Source": "Delete Files?",
+			"Text": "删除文件？",
+			"Status": "draft",
 			"Files": [
 				"filetree/file.go"
 			]
 		},
 		{
 			"Source": "Delete deletes any selected files",
+			"Text": "删除所选文件",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Delete deletes selected items.\nMust be called from first node in selection.",
+			"Text": "删除所选项目。\n必须从所选内容中的第一个节点调用。",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go"
 			]
 		},
 		{
 			"Source": "Delete from VCS",
+			"Text": "从版本控制中删除",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Delete layout",
+			"Text": "删除布局",
+			"Status": "draft",
 			"Files": [
 				"core/splits.go"
 			]
 		},
 		{
 			"Source": "Delete macro",
+			"Text": "删除宏",
+			"Status": "draft",
 			"Files": [
 				"commands/macro.go"
 			]
 		},
 		{
 			"Source": "Delete moves the file to the trash / recycling bin.\nOn mobile and web, and when testing, it deletes it directly.",
+			"Text": "将文件移到废纸篓 / 回收站。\n在移动设备和网页上，以及在测试时，会直接删除。",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Delete row",
+			"Text": "删除行",
+			"Status": "draft",
 			"Files": [
 				"core/list.go"
 			]
 		},
 		{
 			"Source": "Delete saved window geometries",
+			"Text": "删除已保存的窗口位置和大小",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Delete saved window geometries deletes the file that saves the position and size of\neach window, by screen, and clear current in-memory cache. You shouldn't generally\nneed to do this, but sometimes it is useful for testing or windows that are\nshowing up in bad places that you can't recover from.",
+			"Text": "删除按屏幕保存各窗口位置和大小的文件，并清除当前内存中的缓存。通常不需要这样做，但在测试时，或窗口出现在无法恢复的错误位置时，可能会有用。",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Delete script",
+			"Text": "删除脚本",
+			"Status": "draft",
 			"Files": [
 				"commands/scriptgui.go"
 			]
 		},
 		{
 			"Source": "Delete the selected files from the version control system",
+			"Text": "从版本控制系统中删除所选文件",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Delete word",
+			"Text": "删除后一个单词",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Delete word part",
+			"Text": "删除后一个单词部分",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Deleted",
+			"Text": "已删除",
+			"Status": "draft",
 			"Files": [
 				"vcs/files.go"
 			]
 		},
 		{
 			"Source": "Deleted means file has been deleted from VCS",
+			"Text": "文件已从版本控制中删除",
+			"Status": "draft",
 			"Files": [
 				"vcs/files.go"
 			]
 		},
 		{
 			"Source": "Depth color",
+			"Text": "深度颜色",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "Details",
+			"Text": "详细信息",
+			"Status": "draft",
 			"Files": [
 				"core/app.go"
 			]
 		},
 		{
 			"Source": "Developer tools for inspecting the content of the app",
+			"Text": "用于检查应用内容的开发者工具",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Diff",
+			"Text": "比较",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Diff (compare)",
+			"Text": "比较差异",
+			"Status": "draft",
 			"Files": [
 				"filetree/copypaste.go"
 			]
 		},
 		{
 			"Source": "Diff VCS",
+			"Text": "版本控制差异",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Diff browser",
+			"Text": "差异浏览器",
+			"Status": "draft",
 			"Files": [
 				"diffbrowser/browser.go"
 			]
 		},
 		{
 			"Source": "Diff editor",
+			"Text": "差异编辑器",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "Diff to existing",
+			"Text": "与现有文件比较",
+			"Status": "draft",
 			"Files": [
 				"filetree/copypaste.go"
 			]
 		},
 		{
 			"Source": "Diff to target",
+			"Text": "与目标文件比较",
+			"Status": "draft",
 			"Files": [
 				"filetree/copypaste.go"
 			]
 		},
 		{
 			"Source": "Directive",
+			"Text": "指令",
+			"Status": "draft",
 			"Files": [
 				"types/directives.go"
 			]
 		},
 		{
 			"Source": "Directives",
+			"Text": "指令",
+			"Status": "draft",
 			"Files": [
 				"types/func.go",
 				"types/type.go"
@@ -1301,30 +1717,40 @@
 		},
 		{
 			"Source": "Disable window geometry saver",
+			"Text": "停用窗口位置和大小保存",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Disable window geometry saver disables the saving and loading of window geometry\ndata to allow for easier testing of window manipulation code",
+			"Text": "停用窗口位置和大小数据的保存与加载，便于测试操作窗口的代码",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Do you want to save your changes (no filename for this buffer yet)?  If so, Cancel and then do Save As",
+			"Text": "要保存更改吗（此缓冲区尚无文件名）？如果要保存，请取消，然后使用“另存为”",
+			"Status": "draft",
 			"Files": [
 				"textcore/files.go"
 			]
 		},
 		{
 			"Source": "Do you want to save your changes to file: %v?",
+			"Text": "要将更改保存到文件 %v 吗？",
+			"Status": "draft",
 			"Files": [
 				"textcore/files.go"
 			]
 		},
 		{
 			"Source": "Doc",
+			"Text": "文档",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go",
 				"commands/script.go",
@@ -1337,66 +1763,88 @@
 		},
 		{
 			"Source": "Doc end",
+			"Text": "文档末尾",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Doc home",
+			"Text": "文档开头",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Doc is an editable word processing file including latex, markdown, html, css, etc",
+			"Text": "可编辑的文字处理文件，包括 latex、markdown、html、css 等",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Docs font size",
+			"Text": "文档字体大小",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Done selecting",
+			"Text": "完成选择",
+			"Status": "draft",
 			"Files": [
 				"core/treetable.go"
 			]
 		},
 		{
 			"Source": "Dot",
+			"Text": "Dot",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Dot represents real display pixels. They are generally only used internally.",
+			"Text": "表示实际的显示像素。通常仅在内部使用。",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Dotted underline",
+			"Text": "点状下划线",
+			"Status": "draft",
 			"Files": [
 				"highlighting/style.go"
 			]
 		},
 		{
 			"Source": "Double click interval",
+			"Text": "双击间隔",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Down",
+			"Text": "降序",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Download",
+			"Text": "下载",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go",
 				"filetree/menu.go"
@@ -1404,6 +1852,8 @@
 		},
 		{
 			"Source": "Download this file to your device",
+			"Text": "将此文件下载到您的设备",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go",
 				"filetree/menu.go"
@@ -1411,42 +1861,56 @@
 		},
 		{
 			"Source": "Dp",
+			"Text": "Dp",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Dp represents density-independent pixels. 1dp is 1/160 in. Inches are not necessarily the same as actual physical inches, as they depend on the DPI, so dp values may correspond to different physical sizes on different displays, but they will look correct.",
+			"Text": "表示与密度无关的像素。1dp 等于 1/160 in。这里的英寸不一定等于实际的物理英寸，因为它取决于 DPI，所以 dp 值在不同显示器上可能对应不同的物理尺寸，但看起来都是合适的。",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Drag start distance",
+			"Text": "拖动起始距离",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Drag start time",
+			"Text": "拖动起始时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Drag to resize, double-click to collapse or expand, and right-click for more",
+			"Text": "拖动以调整大小，双击以折叠或展开，右键点击可查看更多选项",
+			"Status": "draft",
 			"Files": [
 				"core/splits.go"
 			]
 		},
 		{
 			"Source": "Drag to set the width of the column, or double click for the automatic width",
+			"Text": "拖动以设置列宽，或双击以使用自动宽度",
+			"Status": "draft",
 			"Files": [
 				"core/table.go"
 			]
 		},
 		{
 			"Source": "Duplicate",
+			"Text": "创建副本",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go",
 				"core/list.go",
@@ -1458,30 +1922,40 @@
 		},
 		{
 			"Source": "Duplicate duplicates this node, and inserts the duplicate after this node\n(as a new sibling). If SyncNode is set, operates on Sync Tree.",
+			"Text": "创建此节点的副本，并将其插入到此节点之后（作为新的同级节点）。如果设置了 SyncNode，则对同步树进行操作。",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go"
 			]
 		},
 		{
 			"Source": "Duplicate makes a copy of selected files",
+			"Text": "创建所选文件的副本",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Dynamics",
+			"Text": "交互",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Dynamics settings data",
+			"Text": "交互设置数据",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Edit",
+			"Text": "编辑",
+			"Status": "draft",
 			"Files": [
 				"core/table.go",
 				"core/tree.go",
@@ -1491,18 +1965,24 @@
 		},
 		{
 			"Source": "Edit %s",
+			"Text": "编辑 %s",
+			"Status": "draft",
 			"Files": [
 				"commands/scriptgui.go"
 			]
 		},
 		{
 			"Source": "Edit Scene",
+			"Text": "编辑场景",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/sceneeditor.go"
 			]
 		},
 		{
 			"Source": "Edit choosers",
+			"Text": "编辑选择器",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go",
 				"commands/gui.go"
@@ -1510,30 +1990,40 @@
 		},
 		{
 			"Source": "Edit color",
+			"Text": "编辑颜色",
+			"Status": "draft",
 			"Files": [
 				"core/colorpicker.go"
 			]
 		},
 		{
 			"Source": "Edit commands",
+			"Text": "编辑命令",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Edit macro",
+			"Text": "编辑宏",
+			"Status": "draft",
 			"Files": [
 				"commands/macro.go"
 			]
 		},
 		{
 			"Source": "Edit pulls up a [Form] dialog for the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "打开此节点的 [Form] 对话框。\n如果设置了 SyncNode，则对同步树进行操作。",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go"
 			]
 		},
 		{
 			"Source": "Edit script",
+			"Text": "编辑脚本",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go",
 				"commands/scriptgui.go"
@@ -1541,78 +2031,104 @@
 		},
 		{
 			"Source": "Edit the choosers, whose values are the lines of the output of a shell command",
+			"Text": "编辑选择器，其值为 shell 命令输出的各行",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "Edit the commands and their categories",
+			"Text": "编辑命令及其类别",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Edit the macros of %s",
+			"Text": "编辑 %s 的宏",
+			"Status": "draft",
 			"Files": [
 				"commands/macro.go"
 			]
 		},
 		{
 			"Source": "Edit the script of the selected entry (or double-click it, or use its context menu)",
+			"Text": "编辑所选条目的脚本（也可以双击它，或使用其上下文菜单）",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Edit time",
+			"Text": "编辑时间",
+			"Status": "draft",
 			"Files": [
 				"core/timepicker.go"
 			]
 		},
 		{
 			"Source": "Editor",
+			"Text": "编辑器",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Editor settings",
+			"Text": "编辑器设置",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "Eh",
+			"Text": "Eh",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Eh represents percentage of element height, which is equivalent to CSS % in some contexts",
+			"Text": "表示元素高度的百分比，在某些情况下相当于 CSS %",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Em",
+			"Text": "Em",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Em represents the font size of the element",
+			"Text": "表示元素的字体大小",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Emacs undo",
+			"Text": "Emacs 式撤销",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "Email",
+			"Text": "电子邮件",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go",
 				"vcs/log.go"
@@ -1620,12 +2136,16 @@
 		},
 		{
 			"Source": "Embeds",
+			"Text": "嵌入字段",
+			"Status": "draft",
 			"Files": [
 				"types/type.go"
 			]
 		},
 		{
 			"Source": "Emoji",
+			"Text": "表情符号",
+			"Status": "draft",
 			"Files": [
 				"rich/settings.go",
 				"rich/style.go"
@@ -1633,72 +2153,96 @@
 		},
 		{
 			"Source": "Emoji fonts are specifically designed to render emoji",
+			"Text": "专门用于显示表情符号的字体",
+			"Status": "draft",
 			"Files": [
 				"rich/style.go"
 			]
 		},
 		{
 			"Source": "Empty",
+			"Text": "空值的含义",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "End",
+			"Text": "末尾",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "End selecting items by tapping (clicking) them",
+			"Text": "结束通过轻点（点击）选择项目",
+			"Status": "draft",
 			"Files": [
 				"core/treetable.go"
 			]
 		},
 		{
 			"Source": "Enter",
+			"Text": "回车",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Enter file name here (or select from list above)",
+			"Text": "在此输入文件名（或从上面的列表中选择）",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Enter strings for find and replace, then select Query-Replace; with dialog dismissed press <b>y</b> to replace current match, <b>n</b> to skip, <b>Enter</b> or <b>q</b> to quit, <b>!</b> to replace-all remaining",
+			"Text": "输入查找和替换的字符串，然后选择“逐个替换”；对话框关闭后，按 <b>y</b> 替换当前匹配项，按 <b>n</b> 跳过，按 <b>Enter</b> 或 <b>q</b> 退出，按 <b>!</b> 替换其余所有匹配项",
+			"Status": "draft",
 			"Files": [
 				"textcore/find.go"
 			]
 		},
 		{
 			"Source": "Enter the file name. Special keys: up/down to move selection; %s or %s to go up to parent folder; %s or %s or %s or %s to select current file (if directory, goes into it, if file, selects and closes); %s or %s for prev / next history item; %s return to this field",
+			"Text": "输入文件名。特殊按键：上/下方向键移动选择；%s 或 %s 转到上级文件夹；%s、%s、%s 或 %s 选择当前文件（如果是目录则进入，如果是文件则选择并关闭）；%s 或 %s 转到上一个 / 下一个历史记录；%s 返回此输入框",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Enter the folder name here (or select it in the list above), or leave it empty for the current folder",
+			"Text": "在此输入文件夹名称（或在上面的列表中选择），留空则使用当前文件夹",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Error adding file to VCS",
+			"Text": "将文件添加到版本控制时出错",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcs.go"
 			]
 		},
 		{
 			"Source": "Error checking out revision",
+			"Text": "检出修订版本时出错",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Error copying file",
+			"Text": "复制文件时出错",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go",
 				"filetree/copypaste.go"
@@ -1706,36 +2250,48 @@
 		},
 		{
 			"Source": "Error creating file",
+			"Text": "创建文件时出错",
+			"Status": "draft",
 			"Files": [
 				"filetree/file.go"
 			]
 		},
 		{
 			"Source": "Error creating folder",
+			"Text": "创建文件夹时出错",
+			"Status": "draft",
 			"Files": [
 				"filetree/file.go"
 			]
 		},
 		{
 			"Source": "Error deleting file",
+			"Text": "删除文件时出错",
+			"Status": "draft",
 			"Files": [
 				"filetree/file.go"
 			]
 		},
 		{
 			"Source": "Error deleting file from VCS",
+			"Text": "从版本控制中删除文件时出错",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcs.go"
 			]
 		},
 		{
 			"Source": "Error duplicating file",
+			"Text": "创建文件副本时出错",
+			"Status": "draft",
 			"Files": [
 				"filetree/file.go"
 			]
 		},
 		{
 			"Source": "Error encoding node",
+			"Text": "编码节点时出错",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go",
 				"core/treesync.go"
@@ -1743,18 +2299,24 @@
 		},
 		{
 			"Source": "Error getting commit info",
+			"Text": "获取提交信息时出错",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Error getting the values of %s",
+			"Text": "获取 %s 的值时出错",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "Error loading node",
+			"Text": "加载节点时出错",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go",
 				"core/treesync.go"
@@ -1762,222 +2324,296 @@
 		},
 		{
 			"Source": "Error moving file",
+			"Text": "移动文件时出错",
+			"Status": "draft",
 			"Files": [
 				"filetree/copypaste.go"
 			]
 		},
 		{
 			"Source": "Error reverting file",
+			"Text": "还原文件时出错",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcs.go"
 			]
 		},
 		{
 			"Source": "Error running %s code",
+			"Text": "运行 %s 代码时出错",
+			"Status": "draft",
 			"Files": [
 				"content/code.go"
 			]
 		},
 		{
 			"Source": "Error running Goal code",
+			"Text": "运行 Goal 代码时出错",
+			"Status": "draft",
 			"Files": [
 				"content/goalcode.go"
 			]
 		},
 		{
 			"Source": "Error saving %s settings",
+			"Text": "保存 %s 设置时出错",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Error saving file",
+			"Text": "保存文件时出错",
+			"Status": "draft",
 			"Files": [
 				"textcore/files.go"
 			]
 		},
 		{
 			"Source": "Error saving settings",
+			"Text": "保存设置时出错",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Error saving snapshot",
+			"Text": "保存快照时出错",
+			"Status": "draft",
 			"Files": [
 				"core/scene.go"
 			]
 		},
 		{
 			"Source": "Error saving the script",
+			"Text": "保存脚本时出错",
+			"Status": "draft",
 			"Files": [
 				"commands/scriptgui.go"
 			]
 		},
 		{
 			"Source": "Error searching for the saved auth token file of %s",
+			"Text": "查找 %s 的已保存身份验证令牌文件时出错",
+			"Status": "draft",
 			"Files": [
 				"auth/buttons.go"
 			]
 		},
 		{
 			"Source": "Error setting default value",
+			"Text": "设置默认值时出错",
+			"Status": "draft",
 			"Files": [
 				"core/form.go"
 			]
 		},
 		{
 			"Source": "Error showing VCS blame",
+			"Text": "显示版本控制追溯时出错",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcs.go"
 			]
 		},
 		{
 			"Source": "Error showing VCS diffs",
+			"Text": "显示版本控制差异时出错",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcs.go"
 			]
 		},
 		{
 			"Source": "Error showing VCS log",
+			"Text": "显示版本控制日志时出错",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcs.go"
 			]
 		},
 		{
 			"Source": "Error signing in with %s",
+			"Text": "使用 %s 登录时出错",
+			"Status": "draft",
 			"Files": [
 				"auth/buttons.go"
 			]
 		},
 		{
 			"Source": "Error updating VCS repository",
+			"Text": "更新版本控制仓库时出错",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcs.go"
 			]
 		},
 		{
 			"Source": "Error writing the script %s",
+			"Text": "写入脚本 %s 时出错",
+			"Status": "draft",
 			"Files": [
 				"commands/scriptgui.go"
 			]
 		},
 		{
 			"Source": "Error: cannot insert after the root of the tree",
+			"Text": "错误：无法在树的根节点之后插入",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go"
 			]
 		},
 		{
 			"Source": "Error: path is already on the favorites list",
+			"Text": "错误：路径已在收藏列表中",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Even sizes",
+			"Text": "均分大小",
+			"Status": "draft",
 			"Files": [
 				"core/splits.go"
 			]
 		},
 		{
 			"Source": "Event trace",
+			"Text": "事件跟踪",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Ew",
+			"Text": "Ew",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Ew represents percentage of element width, which is equivalent to CSS % in some contexts",
+			"Text": "表示元素宽度的百分比，在某些情况下相当于 CSS %",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Ex",
+			"Text": "Ex",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Ex represents x-height of the element&#39;s font (size of &#39;x&#39; glyph). It falls back to a default of 0.5em.",
+			"Text": "表示元素字体的 x 高度（&#39;x&#39; 字形的大小）。无法获取时默认为 0.5em。",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Example",
+			"Text": "示例",
+			"Status": "draft",
 			"Files": [
 				"fonts/fontinfo.go"
 			]
 		},
 		{
 			"Source": "Exe",
+			"Text": "可执行文件",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Exe is a binary executable file (scripts go in Code)",
+			"Text": "二进制可执行文件（脚本属于“代码”）",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Exit fullscreen",
+			"Text": "退出全屏",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Expand bottom",
+			"Text": "展开底部",
+			"Status": "draft",
 			"Files": [
 				"core/splits.go"
 			]
 		},
 		{
 			"Source": "Expand left",
+			"Text": "展开左侧",
+			"Status": "draft",
 			"Files": [
 				"core/splits.go"
 			]
 		},
 		{
 			"Source": "Expand right",
+			"Text": "展开右侧",
+			"Status": "draft",
 			"Files": [
 				"core/splits.go"
 			]
 		},
 		{
 			"Source": "Expand top",
+			"Text": "展开顶部",
+			"Status": "draft",
 			"Files": [
 				"core/splits.go"
 			]
 		},
 		{
 			"Source": "Extension(s):",
+			"Text": "扩展名：",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Extents",
+			"Text": "字形范围",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/glyph.go"
 			]
 		},
 		{
 			"Source": "Family",
+			"Text": "字体系列",
+			"Status": "draft",
 			"Files": [
 				"fonts/fontinfo.go"
 			]
 		},
 		{
 			"Source": "Fangsong",
+			"Text": "仿宋",
+			"Status": "draft",
 			"Files": [
 				"rich/settings.go",
 				"rich/style.go"
@@ -1985,12 +2621,16 @@
 		},
 		{
 			"Source": "Fangsong are a particular style of Chinese characters that are between serif-style Song and cursive-style Kai forms. This style is often used for government documents.",
+			"Text": "仿宋是一种介于衬线风格的宋体与手写风格的楷体之间的汉字字体样式，常用于政府公文。",
+			"Status": "draft",
 			"Files": [
 				"rich/style.go"
 			]
 		},
 		{
 			"Source": "Fantasy",
+			"Text": "装饰体",
+			"Status": "draft",
 			"Files": [
 				"rich/settings.go",
 				"rich/style.go"
@@ -1998,90 +2638,120 @@
 		},
 		{
 			"Source": "Fantasy fonts are primarily decorative fonts that contain playful representations of characters. Example fantasy fonts include Papyrus, Herculanum, Party LET, Curlz MT, and Harrington.",
+			"Text": "装饰体主要用于装饰，以富有趣味的形式表现字符。装饰体字体的例子有 Papyrus、Herculanum、Party LET、Curlz MT 和 Harrington。",
+			"Status": "draft",
 			"Files": [
 				"rich/style.go"
 			]
 		},
 		{
 			"Source": "Fav paths",
+			"Text": "收藏路径",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Favorite",
+			"Text": "收藏",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Favorite adds the current path to favorites",
+			"Text": "将当前路径添加到收藏",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Favorite path item",
+			"Text": "收藏路径项目",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Field",
+			"Text": "字段",
+			"Status": "draft",
 			"Files": [
 				"types/field.go"
 			]
 		},
 		{
 			"Source": "Fields",
+			"Text": "字段",
+			"Status": "draft",
 			"Files": [
 				"types/type.go"
 			]
 		},
 		{
 			"Source": "File",
+			"Text": "文件",
+			"Status": "draft",
 			"Files": [
 				"commands/script.go"
 			]
 		},
 		{
 			"Source": "File Changed on Disk",
+			"Text": "磁盘上的文件已更改",
+			"Status": "draft",
 			"Files": [
 				"textcore/files.go"
 			]
 		},
 		{
 			"Source": "File Exists, Overwrite?",
+			"Text": "文件已存在，要覆盖吗？",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "File already exists, overwrite?  File: %v",
+			"Text": "文件已存在，要覆盖吗？文件：%v",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "File changed on disk: %s",
+			"Text": "磁盘上的文件已更改：%s",
+			"Status": "draft",
 			"Files": [
 				"textcore/files.go"
 			]
 		},
 		{
 			"Source": "File has changed on disk since being opened or saved by you; what do you want to do?  If you <code>Revert from Disk</code>, you will lose any existing edits in open buffer.  If you <code>Ignore and Proceed</code>, the next save will overwrite the changed file on disk, losing any changes there.  File: %v",
+			"Text": "自您打开或保存文件以来，磁盘上的文件已更改；要如何处理？如果选择<code>从磁盘还原</code>，打开的缓冲区中的现有编辑将会丢失。如果选择<code>忽略并继续</code>，下次保存将覆盖磁盘上已更改的文件，其中的更改将会丢失。文件：%v",
+			"Status": "draft",
 			"Files": [
 				"textcore/files.go"
 			]
 		},
 		{
 			"Source": "File has changed on disk since you opened or saved it; what do you want to do?  File: %v",
+			"Text": "自您打开或保存文件以来，磁盘上的文件已更改；要如何处理？文件：%v",
+			"Status": "draft",
 			"Files": [
 				"textcore/files.go"
 			]
 		},
 		{
 			"Source": "File info",
+			"Text": "文件信息",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go",
 				"filetree/file.go"
@@ -2089,30 +2759,40 @@
 		},
 		{
 			"Source": "File is the path of a file or directory, which can be chosen",
+			"Text": "可供选择的文件或目录的路径",
+			"Status": "draft",
 			"Files": [
 				"commands/script.go"
 			]
 		},
 		{
 			"Source": "File names were copied to clipboard and can be pasted to copy elsewhere, but files are not deleted because contents of files are not placed on the clipboard and thus cannot be pasted as such.  Use Delete to delete files.",
+			"Text": "文件名已复制到剪贴板，可以粘贴以复制到其他位置；但文件并未删除，因为文件内容不会放入剪贴板，无法直接粘贴。要删除文件，请使用“删除”。",
+			"Status": "draft",
 			"Files": [
 				"filetree/copypaste.go"
 			]
 		},
 		{
 			"Source": "File: ",
+			"Text": "文件： ",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "File: %s",
+			"Text": "文件：%s",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Filename",
+			"Text": "文件名",
+			"Status": "draft",
 			"Files": [
 				"core/image.go",
 				"core/inspector.go",
@@ -2127,12 +2807,16 @@
 		},
 		{
 			"Source": "Files can only be moved or copied within the same filesystem",
+			"Text": "只能在同一文件系统内移动或复制文件",
+			"Status": "draft",
 			"Files": [
 				"filetree/copypaste.go"
 			]
 		},
 		{
 			"Source": "Find",
+			"Text": "查找",
+			"Status": "draft",
 			"Files": [
 				"content/buttons.go",
 				"keymap/keymap.go"
@@ -2140,24 +2824,32 @@
 		},
 		{
 			"Source": "Find in all pages",
+			"Text": "在所有页面中查找",
+			"Status": "draft",
 			"Files": [
 				"content/find.go"
 			]
 		},
 		{
 			"Source": "Find text in all of the pages",
+			"Text": "在所有页面中查找文本",
+			"Status": "draft",
 			"Files": [
 				"content/buttons.go"
 			]
 		},
 		{
 			"Source": "Floats",
+			"Text": "浮点数",
+			"Status": "draft",
 			"Files": [
 				"sides/sides.go"
 			]
 		},
 		{
 			"Source": "Fname",
+			"Text": "文件名",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/browser.go",
 				"textcore/diffeditor.go"
@@ -2165,6 +2857,8 @@
 		},
 		{
 			"Source": "Focus next",
+			"Text": "聚焦下一个",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go",
 				"keymap/keymap.go"
@@ -2172,36 +2866,48 @@
 		},
 		{
 			"Source": "Focus prev",
+			"Text": "聚焦上一个",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Focus trace",
+			"Text": "焦点跟踪",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Folder",
+			"Text": "文件夹",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Folder is a folder / directory",
+			"Text": "文件夹 / 目录",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Folder: ",
+			"Text": "文件夹： ",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Foldername",
+			"Text": "文件夹名称",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go",
 				"filetree/node.go"
@@ -2209,24 +2915,32 @@
 		},
 		{
 			"Source": "Font",
+			"Text": "字体",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Font family",
+			"Text": "字体系列",
+			"Status": "draft",
 			"Files": [
 				"printer/settings.go"
 			]
 		},
 		{
 			"Source": "Font is a font file",
+			"Text": "字体文件",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Font size",
+			"Text": "字体大小",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go",
 				"printer/settings.go"
@@ -2234,54 +2948,72 @@
 		},
 		{
 			"Source": "Font size factor applied only to documentation and other\ndense text contexts, not normal interactive elements.\nIt is a percentage of the base Font size setting (higher numbers\nlead to larger text).",
+			"Text": "仅应用于文档和其他文字密集场合的字体大小系数，不影响普通的交互元素。它是基础“字体大小”设置的百分比（数值越大，文字越大）。",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "For developers: show the text that can be translated with accents, and longer, in brackets",
+			"Text": "供开发者使用：将可翻译的文本以带重音符号、加长并置于方括号中的形式显示",
+			"Status": "draft",
 			"Files": [
 				"core/translate.go"
 			]
 		},
 		{
 			"Source": "Forward",
+			"Text": "前进",
+			"Status": "draft",
 			"Files": [
 				"content/buttons.go"
 			]
 		},
 		{
 			"Source": "Fullscreen",
+			"Text": "全屏",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "GID",
+			"Text": "GID",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/glyph.go"
 			]
 		},
 		{
 			"Source": "Generated",
+			"Text": "生成的文件",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "Generated indicates that the file is generated and should not be edited.\nFor Go files, this regex: `^// Code generated .* DO NOT EDIT\\.$` is used.",
+			"Text": "表示该文件是自动生成的，不应编辑。\n对于 Go 文件，使用以下正则表达式判断：`^// Code generated .* DO NOT EDIT\\.$`。",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "Generating PDF...",
+			"Text": "正在生成 PDF…",
+			"Status": "draft",
 			"Files": [
 				"content/content.go"
 			]
 		},
 		{
 			"Source": "Gid",
+			"Text": "Gid",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/browser.go",
 				"user/user.go"
@@ -2289,78 +3021,104 @@
 		},
 		{
 			"Source": "Glyph Info",
+			"Text": "字形信息",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/glyph.go"
 			]
 		},
 		{
 			"Source": "Glyph info",
+			"Text": "字形信息",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/glyph.go"
 			]
 		},
 		{
 			"Source": "Go complete trace",
+			"Text": "Go 补全跟踪",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Go type trace",
+			"Text": "Go 类型跟踪",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "H advance",
+			"Text": "水平步进宽度",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/glyph.go"
 			]
 		},
 		{
 			"Source": "H extents",
+			"Text": "水平范围",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/glyph.go"
 			]
 		},
 		{
 			"Source": "Help",
+			"Text": "帮助",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Hex color",
+			"Text": "十六进制颜色",
+			"Status": "draft",
 			"Files": [
 				"core/colorpicker.go"
 			]
 		},
 		{
 			"Source": "Highlighting",
+			"Text": "高亮",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Highlighting styles",
+			"Text": "高亮样式",
+			"Status": "draft",
 			"Files": [
 				"core/values.go"
 			]
 		},
 		{
 			"Source": "Hist next",
+			"Text": "下一条历史记录",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Hist prev",
+			"Text": "上一条历史记录",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Home",
+			"Text": "主页",
+			"Status": "draft",
 			"Files": [
 				"content/buttons.go",
 				"keymap/keymap.go"
@@ -2368,48 +3126,64 @@
 		},
 		{
 			"Source": "Home PageLeft",
+			"Text": "行首（PageLeft）",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Home dir",
+			"Text": "主目录",
+			"Status": "draft",
 			"Files": [
 				"user/user.go"
 			]
 		},
 		{
 			"Source": "How apps respond to you: the times, distances, and speeds of clicks, scrolling, swipes, drags, and tooltips. Only the settings that differ from their default values are saved.",
+			"Text": "应用响应操作的方式：点击、滚动、轻扫、拖动和工具提示的时间、距离和速度。仅保存与默认值不同的设置。",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "How fast the scroll wheel moves, which is typically pixels per wheel step\nbut units can be arbitrary. It is generally impossible to standardize speed\nand variable across devices, and we don't have access to the system settings,\nso unfortunately you have to set it here.",
+			"Text": "滚轮的移动速度，通常为每格滚动的像素数，但单位可以是任意的。各种设备的速度差异很大，通常无法统一，而且我们无法读取系统设置，因此只能在此处设置。",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "ID",
+			"Text": "ID",
+			"Status": "draft",
 			"Files": [
 				"types/type.go"
 			]
 		},
 		{
 			"Source": "ID name",
+			"Text": "ID 名称",
+			"Status": "draft",
 			"Files": [
 				"types/type.go"
 			]
 		},
 		{
 			"Source": "Ic",
+			"Text": "图标",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "Icon",
+			"Text": "图标",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go",
 				"core/values.go"
@@ -2417,42 +3191,56 @@
 		},
 		{
 			"Source": "Icon choice",
+			"Text": "图标选择",
+			"Status": "draft",
 			"Files": [
 				"core/values.go"
 			]
 		},
 		{
 			"Source": "If selected, clicking in log will set this A Revision to use for Diff",
+			"Text": "如果选中，在日志中点击会将其设为用于比较的修订版本 A",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "If selected, clicking in log will set this B Revision to use for Diff",
+			"Text": "如果选中，在日志中点击会将其设为用于比较的修订版本 B",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Ignore",
+			"Text": "忽略",
+			"Status": "draft",
 			"Files": [
 				"core/textfieldspell.go"
 			]
 		},
 		{
 			"Source": "Ignore %s while the app runs",
+			"Text": "在应用运行期间忽略 %s",
+			"Status": "draft",
 			"Files": [
 				"core/textfieldspell.go"
 			]
 		},
 		{
 			"Source": "Ignore and proceed",
+			"Text": "忽略并继续",
+			"Status": "draft",
 			"Files": [
 				"textcore/files.go"
 			]
 		},
 		{
 			"Source": "Image",
+			"Text": "图像",
+			"Status": "draft",
 			"Files": [
 				"content/handlers.go",
 				"fileinfo/filecat.go"
@@ -2460,36 +3248,48 @@
 		},
 		{
 			"Source": "Image is an image (jpeg, png, svg, etc) *including* PDF",
+			"Text": "图像（jpeg、png、svg 等），也包括 PDF",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "In",
+			"Text": "In",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "In represents logical inches. 1in is 2.54cm or 96px. This is similar to CSS inches in that it is not necessarily the same as an actual physical inch; it is dependent on the DPI of the display.",
+			"Text": "表示逻辑英寸。1in 等于 2.54cm 或 96px。与 CSS 英寸类似，它不一定等于实际的物理英寸，而是取决于显示器的 DPI。",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Indent",
+			"Text": "缩进",
+			"Status": "draft",
 			"Files": [
 				"core/treetable.go"
 			]
 		},
 		{
 			"Source": "Index",
+			"Text": "索引",
+			"Status": "draft",
 			"Files": [
 				"core/table.go"
 			]
 		},
 		{
 			"Source": "Info",
+			"Text": "信息",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go",
 				"filetree/menu.go"
@@ -2497,36 +3297,48 @@
 		},
 		{
 			"Source": "Info: %s",
+			"Text": "信息：%s",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Inline lengths",
+			"Text": "内联长度",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Insert",
+			"Text": "插入",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Insert After",
+			"Text": "在后面插入",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go"
 			]
 		},
 		{
 			"Source": "Insert Before",
+			"Text": "在前面插入",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go"
 			]
 		},
 		{
 			"Source": "Insert after",
+			"Text": "在后面插入",
+			"Status": "draft",
 			"Files": [
 				"core/list.go",
 				"core/tree.go",
@@ -2536,12 +3348,16 @@
 		},
 		{
 			"Source": "Insert after inserts a new node in the tree\nafter this node, at the same (sibling) level,\nprompting for the type of node to insert.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "在树中此节点之后的同级位置插入新节点，并提示选择要插入的节点类型。\n如果设置了 SyncNode，则对同步树进行操作。",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go"
 			]
 		},
 		{
 			"Source": "Insert before",
+			"Text": "在前面插入",
+			"Status": "draft",
 			"Files": [
 				"core/list.go",
 				"core/tree.go",
@@ -2550,18 +3366,24 @@
 		},
 		{
 			"Source": "Insert before inserts a new node in the tree\nbefore this node, at the same (sibling) level,\nprompting for the type of node to insert\nIf SyncNode is set, operates on Sync Tree",
+			"Text": "在树中此节点之前的同级位置插入新节点，并提示选择要插入的节点类型。\n如果设置了 SyncNode，则对同步树进行操作",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go"
 			]
 		},
 		{
 			"Source": "Insert child",
+			"Text": "插入子节点",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Inspect",
+			"Text": "检查",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go",
 				"core/tree.go"
@@ -2569,72 +3391,96 @@
 		},
 		{
 			"Source": "Inspect app",
+			"Text": "检查应用",
+			"Status": "draft",
 			"Files": [
 				"core/inspector.go"
 			]
 		},
 		{
 			"Source": "Inspect app displays [TheApp]",
+			"Text": "在检查器中显示 [TheApp]",
+			"Status": "draft",
 			"Files": [
 				"core/inspector.go"
 			]
 		},
 		{
 			"Source": "Inspect pulls up a new Inspector window on the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "为此节点打开新的检查器窗口。\n如果设置了 SyncNode，则对同步树进行操作。",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go"
 			]
 		},
 		{
 			"Source": "Inspector",
+			"Text": "检查器",
+			"Status": "draft",
 			"Files": [
 				"core/inspector.go"
 			]
 		},
 		{
 			"Source": "Inspector of %s (%s)",
+			"Text": "%s 的检查器 (%s)",
+			"Status": "draft",
 			"Files": [
 				"core/inspector.go"
 			]
 		},
 		{
 			"Source": "Inspector: tree node missing: %v",
+			"Text": "检查器：缺少树节点：%v",
+			"Status": "draft",
 			"Files": [
 				"core/inspector.go"
 			]
 		},
 		{
 			"Source": "Install",
+			"Text": "安装",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Install this app to your device as a Progressive Web App (PWA)",
+			"Text": "将此应用作为渐进式 Web 应用 (PWA) 安装到您的设备",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Instance",
+			"Text": "实例",
+			"Status": "draft",
 			"Files": [
 				"types/type.go"
 			]
 		},
 		{
 			"Source": "Italic",
+			"Text": "斜体",
+			"Status": "draft",
 			"Files": [
 				"highlighting/style.go"
 			]
 		},
 		{
 			"Source": "Italic font",
+			"Text": "斜体字体",
+			"Status": "draft",
 			"Files": [
 				"highlighting/style.go"
 			]
 		},
 		{
 			"Source": "Jump",
+			"Text": "跳转",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go",
 				"textcore/editor.go"
@@ -2642,48 +3488,64 @@
 		},
 		{
 			"Source": "Jump to line",
+			"Text": "跳转到行",
+			"Status": "draft",
 			"Files": [
 				"textcore/editor.go"
 			]
 		},
 		{
 			"Source": "Key already exists",
+			"Text": "键已存在",
+			"Status": "draft",
 			"Files": [
 				"core/keyedlist.go"
 			]
 		},
 		{
 			"Source": "Key event trace",
+			"Text": "按键事件跟踪",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Key map",
+			"Text": "键盘映射",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Key maps",
+			"Text": "键盘映射",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Keyboard shortcuts, text editing, your user information, and favorite paths",
+			"Text": "键盘快捷键、文本编辑、您的用户信息和收藏路径",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Kill",
+			"Text": "删除到行尾",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Kind",
+			"Text": "种类",
+			"Status": "draft",
 			"Files": [
 				"commands/script.go",
 				"dirsort/dirsort.go",
@@ -2692,198 +3554,264 @@
 		},
 		{
 			"Source": "Kind sorts the files by their kinds (as Folder, or Code: Go)",
+			"Text": "按种类对文件排序（例如“文件夹”或“代码：Go”）",
+			"Status": "draft",
 			"Files": [
 				"dirsort/dirsort.go"
 			]
 		},
 		{
 			"Source": "Known",
+			"Text": "已知类型",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "Language",
+			"Text": "语言",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Last modified",
+			"Text": "上次修改时间",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "Layout auto scroll delay",
+			"Text": "布局自动滚动延迟",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Layout focus name tab time",
+			"Text": "布局按名称聚焦的 Tab 键时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Layout focus name timeout",
+			"Text": "布局按名称聚焦的超时时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Layout page steps",
+			"Text": "布局翻页步数",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Layout trace",
+			"Text": "布局跟踪",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Layout trace detail",
+			"Text": "布局跟踪详情",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Learn",
+			"Text": "学习拼写",
+			"Status": "draft",
 			"Files": [
 				"core/textfieldspell.go"
 			]
 		},
 		{
 			"Source": "Left",
+			"Text": "左侧",
+			"Status": "draft",
 			"Files": [
 				"sides/sides.go"
 			]
 		},
 		{
 			"Source": "Lexical Items",
+			"Text": "词法项",
+			"Status": "draft",
 			"Files": [
 				"textcore/find.go"
 			]
 		},
 		{
 			"Source": "Light",
+			"Text": "浅色",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Light indicates to use a light theme",
+			"Text": "使用浅色主题",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Line height",
+			"Text": "行高",
+			"Status": "draft",
 			"Files": [
 				"printer/settings.go"
 			]
 		},
 		{
 			"Source": "Line number",
+			"Text": "行号",
+			"Status": "draft",
 			"Files": [
 				"textcore/editor.go"
 			]
 		},
 		{
 			"Source": "Line number to jump to",
+			"Text": "要跳转到的行号",
+			"Status": "draft",
 			"Files": [
 				"textcore/editor.go"
 			]
 		},
 		{
 			"Source": "Line numbers",
+			"Text": "行号",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "Loading the text of the pages…",
+			"Text": "正在加载页面文本…",
+			"Status": "draft",
 			"Files": [
 				"content/find.go"
 			]
 		},
 		{
 			"Source": "Log VCS",
+			"Text": "版本控制日志",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Long hover stop distance",
+			"Text": "长悬停停止距离",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Long hover time",
+			"Text": "长悬停时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Long press stop distance",
+			"Text": "长按停止距离",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Long press time",
+			"Text": "长按时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Lookup",
+			"Text": "查询",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Macros",
+			"Text": "宏",
+			"Status": "draft",
 			"Files": [
 				"commands/macro.go"
 			]
 		},
 		{
 			"Source": "Make a copy of the selected file",
+			"Text": "创建所选文件的副本",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Make a macro of the command with these values, at the top of the menu of the command, which can prompt for some of them",
+			"Text": "用这些值为该命令创建宏，置于该命令菜单的顶部，运行时可提示输入其中的某些值",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Make a script of the command, starting with this command line, in the menu of the command, for things that are more than a command line",
+			"Text": "以此命令行开头为该命令创建脚本，置于该命令的菜单中，用于一行命令无法完成的操作",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Manipulable",
+			"Text": "可操控",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/manip.go"
 			]
 		},
 		{
 			"Source": "Manipulable means that a manipulation box will be created for selected nodes, which can update the Pose parameters dynamically",
+			"Text": "为所选节点创建操控框，可动态更新 Pose 参数",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/manip.go"
 			]
 		},
 		{
 			"Source": "Map",
+			"Text": "映射",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go",
 				"keymap/keymap.go"
@@ -2891,30 +3819,40 @@
 		},
 		{
 			"Source": "Maps item",
+			"Text": "映射项目",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Margins",
+			"Text": "页边距",
+			"Status": "draft",
 			"Files": [
 				"printer/settings.go"
 			]
 		},
 		{
 			"Source": "Margins specify the page margins in the size units",
+			"Text": "页边距，以页面大小的单位表示",
+			"Status": "draft",
 			"Files": [
 				"printer/settings.go"
 			]
 		},
 		{
 			"Source": "Match case",
+			"Text": "区分大小写",
+			"Status": "draft",
 			"Files": [
 				"content/find.go"
 			]
 		},
 		{
 			"Source": "Math",
+			"Text": "数学",
+			"Status": "draft",
 			"Files": [
 				"rich/settings.go",
 				"rich/style.go"
@@ -2922,30 +3860,40 @@
 		},
 		{
 			"Source": "Math fonts are for displaying mathematical expressions, for example superscript and subscript, brackets that cross several lines, nesting expressions, and double-struck glyphs with distinct meanings",
+			"Text": "用于显示数学表达式的字体，例如上标和下标、跨越多行的括号、嵌套表达式，以及具有特定含义的双线体字形",
+			"Status": "draft",
 			"Files": [
 				"rich/style.go"
 			]
 		},
 		{
 			"Source": "Menu",
+			"Text": "菜单",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Menu max",
+			"Text": "菜单最大项数",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Menu search",
+			"Text": "菜单搜索",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Message",
+			"Text": "提交说明",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcs.go",
 				"vcs/log.go"
@@ -2953,84 +3901,112 @@
 		},
 		{
 			"Source": "Method",
+			"Text": "方法",
+			"Status": "draft",
 			"Files": [
 				"types/func.go"
 			]
 		},
 		{
 			"Source": "Methods",
+			"Text": "方法",
+			"Status": "draft",
 			"Files": [
 				"types/type.go"
 			]
 		},
 		{
 			"Source": "Mime",
+			"Text": "MIME 类型",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "Minimize",
+			"Text": "最小化",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Mm",
+			"Text": "Mm",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Mm represents logical millimeters. 1mm is 1/10 cm.",
+			"Text": "表示逻辑毫米。1mm 等于 1/10 cm。",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Mod time",
+			"Text": "修改时间",
+			"Status": "draft",
 			"Files": [
 				"dirsort/dirsort.go"
 			]
 		},
 		{
 			"Source": "Mod time sorts the files by the time that they were last modified",
+			"Text": "按上次修改时间对文件排序",
+			"Status": "draft",
 			"Files": [
 				"dirsort/dirsort.go"
 			]
 		},
 		{
 			"Source": "Mode",
+			"Text": "模式",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "Model",
+			"Text": "模型",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Model is a 3D model",
+			"Text": "3D 模型",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Modified",
+			"Text": "已修改",
+			"Status": "draft",
 			"Files": [
 				"vcs/files.go"
 			]
 		},
 		{
 			"Source": "Modified means file is under VCS control, and has been modified in working copy",
+			"Text": "文件受版本控制，并且在工作副本中已被修改",
+			"Status": "draft",
 			"Files": [
 				"vcs/files.go"
 			]
 		},
 		{
 			"Source": "Monospace",
+			"Text": "等宽",
+			"Status": "draft",
 			"Files": [
 				"rich/settings.go",
 				"rich/style.go"
@@ -3038,12 +4014,16 @@
 		},
 		{
 			"Source": "Monospace fonts have all glyphs with the same fixed width. Example monospace fonts include Courier, Fira Mono, DejaVu Sans Mono, Menlo, Consolas, Liberation Mono, Monaco, and Lucida Console.",
+			"Text": "等宽字体的所有字形具有相同的固定宽度。等宽字体的例子有 Courier、Fira Mono、DejaVu Sans Mono、Menlo、Consolas、Liberation Mono、Monaco 和 Lucida Console。",
+			"Status": "draft",
 			"Files": [
 				"rich/style.go"
 			]
 		},
 		{
 			"Source": "Move down",
+			"Text": "下移",
+			"Status": "draft",
 			"Files": [
 				"core/treetable.go",
 				"keymap/keymap.go"
@@ -3051,18 +4031,24 @@
 		},
 		{
 			"Source": "Move left",
+			"Text": "左移",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Move right",
+			"Text": "右移",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Move up",
+			"Text": "上移",
+			"Status": "draft",
 			"Files": [
 				"core/treetable.go",
 				"keymap/keymap.go"
@@ -3070,24 +4056,32 @@
 		},
 		{
 			"Source": "Multi A",
+			"Text": "组合键序列 A",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Multi B",
+			"Text": "组合键序列 B",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Mute",
+			"Text": "静音",
+			"Status": "draft",
 			"Files": [
 				"video/controls.go"
 			]
 		},
 		{
 			"Source": "Name",
+			"Text": "名称",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go",
 				"commands/script.go",
@@ -3106,54 +4100,72 @@
 		},
 		{
 			"Source": "Name sorts the files by their names",
+			"Text": "按名称对文件排序",
+			"Status": "draft",
 			"Files": [
 				"dirsort/dirsort.go"
 			]
 		},
 		{
 			"Source": "Navigate",
+			"Text": "导航",
+			"Status": "draft",
 			"Files": [
 				"content/buttons.go"
 			]
 		},
 		{
 			"Source": "Navigate pages and headings",
+			"Text": "导航页面和标题",
+			"Status": "draft",
 			"Files": [
 				"content/buttons.go"
 			]
 		},
 		{
 			"Source": "New",
+			"Text": "新建",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "New %s",
+			"Text": "新建 %s",
+			"Status": "draft",
 			"Files": [
 				"core/values.go"
 			]
 		},
 		{
 			"Source": "New alt1",
+			"Text": "新建（备选 1）",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "New alt2",
+			"Text": "新建（备选 2）",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "New are menu specific functions -- use these as shortcuts for menu buttons allows uniqueness of mapping and easy customization of all key buttons",
+			"Text": "以下为菜单专用功能：将其用作菜单按钮的快捷键，可保证映射的唯一性，并便于自定义所有按钮的按键",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "New file",
+			"Text": "新建文件",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go",
 				"filetree/node.go"
@@ -3161,24 +4173,32 @@
 		},
 		{
 			"Source": "New file makes a new file in this directory node",
+			"Text": "在此目录节点中新建文件",
+			"Status": "draft",
 			"Files": [
 				"filetree/node.go"
 			]
 		},
 		{
 			"Source": "New files",
+			"Text": "新建文件",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "New files makes a new file in selected directory",
+			"Text": "在所选目录中新建文件",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "New folder",
+			"Text": "新建文件夹",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go",
 				"filetree/menu.go",
@@ -3187,36 +4207,48 @@
 		},
 		{
 			"Source": "New folder creates a new folder with the given name in the current directory",
+			"Text": "在当前目录中以给定名称创建新文件夹",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "New folder makes a new folder (directory) in this directory node",
+			"Text": "在此目录节点中新建文件夹（目录）",
+			"Status": "draft",
 			"Files": [
 				"filetree/node.go"
 			]
 		},
 		{
 			"Source": "New item",
+			"Text": "新建项目",
+			"Status": "draft",
 			"Files": [
 				"core/chooser.go"
 			]
 		},
 		{
 			"Source": "New items data",
+			"Text": "新建项目数据",
+			"Status": "draft",
 			"Files": [
 				"core/treesync.go"
 			]
 		},
 		{
 			"Source": "New macro",
+			"Text": "新建宏",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "New script",
+			"Text": "新建脚本",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go",
 				"commands/scriptgui.go"
@@ -3224,24 +4256,32 @@
 		},
 		{
 			"Source": "New tab",
+			"Text": "新建标签页",
+			"Status": "draft",
 			"Files": [
 				"core/tabs.go"
 			]
 		},
 		{
 			"Source": "New window",
+			"Text": "新建窗口",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Newline",
+			"Text": "换行",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Next",
+			"Text": "下一个",
+			"Status": "draft",
 			"Files": [
 				"content/buttons.go",
 				"textcore/diffeditor.go"
@@ -3249,60 +4289,80 @@
 		},
 		{
 			"Source": "Next page shows the next page",
+			"Text": "显示下一页",
+			"Status": "draft",
 			"Files": [
 				"pdfcore/viewer.go"
 			]
 		},
 		{
 			"Source": "Next tab",
+			"Text": "下一个标签页",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Next tab selects the next tab of the tabs that the focus is in, after the last one the first, when no widget in them handles the key, which is bound to a navigation key with Shift: see [OfFallback]",
+			"Text": "选择焦点所在标签页组中的下一个标签页，最后一个之后回到第一个；仅当其中没有控件处理该按键时生效，该按键绑定为 Shift 加导航键：参见 [OfFallback]",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "No",
+			"Text": "否",
+			"Status": "draft",
 			"Files": [
 				"highlighting/style.go"
 			]
 		},
 		{
 			"Source": "No document",
+			"Text": "无文档",
+			"Status": "draft",
 			"Files": [
 				"pdfcore/viewer.go"
 			]
 		},
 		{
 			"Source": "No inherit",
+			"Text": "不继承",
+			"Status": "draft",
 			"Files": [
 				"highlighting/style.go"
 			]
 		},
 		{
 			"Source": "No inherit indicates to not inherit these settings from sub-category or category levels.\nOtherwise everything with a Pass is inherited.",
+			"Text": "不从子类别或类别级别继承这些设置。\n否则，所有值为“沿用”的项都会被继承。",
+			"Status": "draft",
 			"Files": [
 				"highlighting/style.go"
 			]
 		},
 		{
 			"Source": "No suggestions",
+			"Text": "无建议",
+			"Status": "draft",
 			"Files": [
 				"core/textfieldspell.go"
 			]
 		},
 		{
 			"Source": "No values of %s",
+			"Text": "%s 没有值",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "None",
+			"Text": "无",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go",
 				"core/funcbutton.go",
@@ -3311,60 +4371,80 @@
 		},
 		{
 			"Source": "Not found in any page",
+			"Text": "在任何页面中均未找到",
+			"Status": "draft",
 			"Files": [
 				"content/find.go"
 			]
 		},
 		{
 			"Source": "Not selectable",
+			"Text": "不可选择",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/manip.go"
 			]
 		},
 		{
 			"Source": "Not selectable means that selection events are ignored entirely",
+			"Text": "完全忽略选择事件",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/manip.go"
 			]
 		},
 		{
 			"Source": "Number",
+			"Text": "数量",
+			"Status": "draft",
 			"Files": [
 				"core/treesync.go"
 			]
 		},
 		{
 			"Source": "Number and type of items to insert:",
+			"Text": "要插入的项目的数量和类型：",
+			"Status": "draft",
 			"Files": [
 				"core/treesync.go"
 			]
 		},
 		{
 			"Source": "OK",
+			"Text": "确定",
+			"Status": "draft",
 			"Files": [
 				"core/dialog.go"
 			]
 		},
 		{
 			"Source": "On",
+			"Text": "开",
+			"Status": "draft",
 			"Files": [
 				"commands/script.go"
 			]
 		},
 		{
 			"Source": "Only close active tab",
+			"Text": "仅关闭活动标签页",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Only find words exactly as they are typed, with the same uppercase and lowercase letters, and not other forms of them",
+			"Text": "仅查找与输入完全一致的词（包括大小写），不包括其他词形",
+			"Status": "draft",
 			"Files": [
 				"content/find.go"
 			]
 		},
 		{
 			"Source": "Open",
+			"Text": "打开",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go",
 				"core/image.go",
@@ -3380,6 +4460,8 @@
 		},
 		{
 			"Source": "Open all",
+			"Text": "全部打开",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go",
 				"core/treetable.go",
@@ -3388,54 +4470,72 @@
 		},
 		{
 			"Source": "Open all opens all directories under this one",
+			"Text": "打开此目录下的所有目录",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Open all opens the node and all of its sub-nodes",
+			"Text": "打开此节点及其所有子节点",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go"
 			]
 		},
 		{
 			"Source": "Open alt1",
+			"Text": "打开（备选 1）",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Open alt2",
+			"Text": "打开（备选 2）",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Open file",
+			"Text": "打开文件",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/browser.go"
 			]
 		},
 		{
 			"Source": "Open from disk, losing changes",
+			"Text": "从磁盘打开，放弃更改",
+			"Status": "draft",
 			"Files": [
 				"textcore/files.go"
 			]
 		},
 		{
 			"Source": "Open from file",
+			"Text": "从文件打开",
+			"Status": "draft",
 			"Files": [
 				"core/values.go"
 			]
 		},
 		{
 			"Source": "Open hi styles from a JSON-formatted file. You can save and open\nstyles to / from files to share, experiment, transfer, etc.",
+			"Text": "从 JSON 格式的文件打开高亮样式。您可以将样式保存到文件或从文件打开，以便共享、试验、迁移等。",
+			"Status": "draft",
 			"Files": [
 				"core/values.go"
 			]
 		},
 		{
 			"Source": "Open in dialog",
+			"Text": "在对话框中打开",
+			"Status": "draft",
 			"Files": [
 				"core/inlinelist.go",
 				"core/keyedlist.go"
@@ -3443,90 +4543,120 @@
 		},
 		{
 			"Source": "Open loads the given file into the buffer",
+			"Text": "将给定文件加载到缓冲区",
+			"Status": "draft",
 			"Files": [
 				"textcore/editor.go"
 			]
 		},
 		{
 			"Source": "Open opens an XML-formatted SVG file",
+			"Text": "打开 XML 格式的 SVG 文件",
+			"Status": "draft",
 			"Files": [
 				"core/svg.go"
 			]
 		},
 		{
 			"Source": "Open opens selected files with default app for that file type (os defined).\nruns open on Mac, xdg-open on Linux, and start on Windows",
+			"Text": "使用该文件类型的默认应用（由操作系统定义）打开所选文件。\n在 Mac 上运行 open，在 Linux 上运行 xdg-open，在 Windows 上运行 start",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Open opens the PDF file of the given name, at its first page",
+			"Text": "打开给定名称的 PDF 文件，并定位到第一页",
+			"Status": "draft",
 			"Files": [
 				"pdfcore/pages.go"
 			]
 		},
 		{
 			"Source": "Open opens the PDF file of the given name, showing its first page",
+			"Text": "打开给定名称的 PDF 文件，并显示第一页",
+			"Status": "draft",
 			"Files": [
 				"pdfcore/viewer.go"
 			]
 		},
 		{
 			"Source": "Open opens tree from given filename, in a standard JSON-formatted file",
+			"Text": "从给定文件名打开树，文件为标准 JSON 格式",
+			"Status": "draft",
 			"Files": [
 				"core/inspector.go"
 			]
 		},
 		{
 			"Source": "Open sets the image to the image located at the given filename.\nAn animated GIF is an [imagex.Animated], which plays when its play\nwedge is clicked.",
+			"Text": "将图像设为给定文件名处的图像。\nGIF 动画为 [imagex.Animated]，点击其播放三角按钮即可播放。",
+			"Status": "draft",
 			"Files": [
 				"core/image.go"
 			]
 		},
 		{
 			"Source": "Open the file with one of all of the apps",
+			"Text": "从所有应用中选择一个打开文件",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Open the file with one of the apps that can open it",
+			"Text": "使用能够打开该文件的某个应用打开",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Open the selected file using the default app",
+			"Text": "使用默认应用打开所选文件",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Open with",
+			"Text": "打开方式",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Option",
+			"Text": "选项",
+			"Status": "draft",
 			"Files": [
 				"option/option.go"
 			]
 		},
 		{
 			"Source": "Outdent",
+			"Text": "减少缩进",
+			"Status": "draft",
 			"Files": [
 				"core/treetable.go"
 			]
 		},
 		{
 			"Source": "Outline",
+			"Text": "轮廓",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/glyph.go"
 			]
 		},
 		{
 			"Source": "Overwrite",
+			"Text": "覆盖",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go",
 				"core/keyedlist.go",
@@ -3535,12 +4665,16 @@
 		},
 		{
 			"Source": "Overwrite existing",
+			"Text": "覆盖现有文件",
+			"Status": "draft",
 			"Files": [
 				"filetree/copypaste.go"
 			]
 		},
 		{
 			"Source": "Overwrite existing file(s) in %s: %s?",
+			"Text": "要覆盖 %s 中的现有文件吗：%s？",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go",
 				"filetree/copypaste.go"
@@ -3548,36 +4682,48 @@
 		},
 		{
 			"Source": "Overwrite target",
+			"Text": "覆盖目标文件",
+			"Status": "draft",
 			"Files": [
 				"filetree/copypaste.go"
 			]
 		},
 		{
 			"Source": "Overwrite target file: %s with source file of same name?, or diff (compare) two files?",
+			"Text": "要用同名的源文件覆盖目标文件 %s，还是比较两个文件的差异？",
+			"Status": "draft",
 			"Files": [
 				"filetree/copypaste.go"
 			]
 		},
 		{
 			"Source": "Overwrite target file: %s with source file: %s, or copy to: %s in current folder (which doesn't yet exist), or diff (compare) the two files?",
+			"Text": "要覆盖目标文件 %s（使用源文件 %s），还是复制到当前文件夹中的 %s（尚不存在），或者比较两个文件的差异？",
+			"Status": "draft",
 			"Files": [
 				"filetree/copypaste.go"
 			]
 		},
 		{
 			"Source": "Overwrite target file: %s with source file: %s, or diff (compare) the two files?",
+			"Text": "要覆盖目标文件 %s（使用源文件 %s），还是比较两个文件的差异？",
+			"Status": "draft",
 			"Files": [
 				"filetree/copypaste.go"
 			]
 		},
 		{
 			"Source": "Overwrite target file: %s with source file: %s, or overwrite existing file with same name as source file (%s), or diff (compare) files?",
+			"Text": "要覆盖目标文件 %s（使用源文件 %s），还是覆盖与源文件同名的现有文件 (%s)，或者比较文件的差异？",
+			"Status": "draft",
 			"Files": [
 				"filetree/copypaste.go"
 			]
 		},
 		{
 			"Source": "Overwrite?",
+			"Text": "要覆盖吗？",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go",
 				"filetree/copypaste.go"
@@ -3585,78 +4731,104 @@
 		},
 		{
 			"Source": "PDF",
+			"Text": "PDF",
+			"Status": "draft",
 			"Files": [
 				"content/buttons.go"
 			]
 		},
 		{
 			"Source": "PDF generates and opens / downloads the current page as a printable PDF file. See the Settings/Printer panel (Command+,) for settings.",
+			"Text": "将当前页面生成为可打印的 PDF 文件并打开 / 下载。相关设置参见“设置”中的“打印机”面板 (Command+,)。",
+			"Status": "draft",
 			"Files": [
 				"content/buttons.go"
 			]
 		},
 		{
 			"Source": "PDF saved to: %s",
+			"Text": "PDF 已保存到：%s",
+			"Status": "draft",
 			"Files": [
 				"content/content.go"
 			]
 		},
 		{
 			"Source": "Page",
+			"Text": "页面",
+			"Status": "draft",
 			"Files": [
 				"content/buttons.go"
 			]
 		},
 		{
 			"Source": "Page %d of %d",
+			"Text": "第 %d 页，共 %d 页",
+			"Status": "draft",
 			"Files": [
 				"pdfcore/viewer.go"
 			]
 		},
 		{
 			"Source": "Page down",
+			"Text": "向下翻页",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Page size",
+			"Text": "页面大小",
+			"Status": "draft",
 			"Files": [
 				"printer/settings.go"
 			]
 		},
 		{
 			"Source": "Page size specifies a standard page size, or Custom",
+			"Text": "标准页面大小，或“自定义”",
+			"Status": "draft",
 			"Files": [
 				"printer/settings.go"
 			]
 		},
 		{
 			"Source": "Page up",
+			"Text": "向上翻页",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Pan",
+			"Text": "平移",
+			"Status": "draft",
 			"Files": [
 				"core/svg.go"
 			]
 		},
 		{
 			"Source": "Pan:",
+			"Text": "平移：",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/sceneeditor.go"
 			]
 		},
 		{
 			"Source": "Pass",
+			"Text": "沿用",
+			"Status": "draft",
 			"Files": [
 				"highlighting/style.go"
 			]
 		},
 		{
 			"Source": "Paste",
+			"Text": "粘贴",
+			"Status": "draft",
 			"Files": [
 				"core/list.go",
 				"core/textfield.go",
@@ -3670,24 +4842,32 @@
 		},
 		{
 			"Source": "Paste copies the files on the clipboard, from [Node.Copy] or as\nabsolute paths in text, into this directory, or the directory of this file.",
+			"Text": "将剪贴板中的文件（来自 [Node.Copy]，或文本形式的绝对路径）复制到此目录，或此文件所在的目录。",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Paste hist",
+			"Text": "粘贴历史记录",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Paste inserts text from the clipboard at current cursor position; if\ncursor is within a current selection, that selection is replaced",
+			"Text": "在当前光标位置插入剪贴板中的文本；如果光标位于当前选区内，则替换该选区",
+			"Status": "draft",
 			"Files": [
 				"core/textfield.go"
 			]
 		},
 		{
 			"Source": "Path",
+			"Text": "路径",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go",
 				"fileinfo/fileinfo.go"
@@ -3695,228 +4875,304 @@
 		},
 		{
 			"Source": "Pause",
+			"Text": "暂停",
+			"Status": "draft",
 			"Files": [
 				"video/controls.go"
 			]
 		},
 		{
 			"Source": "Pc",
+			"Text": "Pc",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Pc represents logical picas. 1pc is 1/6 in.",
+			"Text": "表示逻辑派卡。1pc 等于 1/6 in。",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Ph",
+			"Text": "Ph",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Ph represents percentage of parent height, which is equivalent to CSS % in some contexts",
+			"Text": "表示父元素高度的百分比，在某些情况下相当于 CSS %",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Play",
+			"Text": "播放",
+			"Status": "draft",
 			"Files": [
 				"video/controls.go"
 			]
 		},
 		{
 			"Source": "Prev",
+			"Text": "上一个",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "Prev tab",
+			"Text": "上一个标签页",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Prev tab selects the previous tab of the tabs that the focus is in, before the first one the last, as [NextTab]",
+			"Text": "选择焦点所在标签页组中的上一个标签页，第一个之前为最后一个，与 [NextTab] 相同",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Previous",
+			"Text": "上一个",
+			"Status": "draft",
 			"Files": [
 				"content/buttons.go"
 			]
 		},
 		{
 			"Source": "Previous color",
+			"Text": "先前的颜色",
+			"Status": "draft",
 			"Files": [
 				"core/colorpicker.go"
 			]
 		},
 		{
 			"Source": "Previous page shows the previous page",
+			"Text": "显示上一页",
+			"Status": "draft",
 			"Files": [
 				"pdfcore/viewer.go"
 			]
 		},
 		{
 			"Source": "Print a trace of DND event handling",
+			"Text": "打印拖放事件处理的跟踪信息",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Print a trace of Go language completion and lookup process",
+			"Text": "打印 Go 语言补全和查询过程的跟踪信息",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Print a trace of Go language type parsing and inference process",
+			"Text": "打印 Go 语言类型解析和推断过程的跟踪信息",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Print a trace of all layouts",
+			"Text": "打印所有布局的跟踪信息",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Print a trace of event handling",
+			"Text": "打印事件处理的跟踪信息",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Print a trace of focus changes",
+			"Text": "打印焦点变化的跟踪信息",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Print a trace of keyboard events",
+			"Text": "打印键盘事件的跟踪信息",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Print a trace of the nodes rendering",
+			"Text": "打印节点渲染的跟踪信息",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Print a trace of updates that trigger re-rendering",
+			"Text": "打印触发重新渲染的更新的跟踪信息",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Print a trace of window events",
+			"Text": "打印窗口事件的跟踪信息",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Print a trace of window geometry saving / loading functions",
+			"Text": "打印窗口位置和大小的保存 / 加载函数的跟踪信息",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Print more detailed info about the underlying layout computations",
+			"Text": "打印底层布局计算的更详细信息",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Print the stack trace leading up to win publish events\nwhich are expensive",
+			"Text": "打印引发窗口发布事件的堆栈跟踪，此类事件的开销很大",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Printer",
+			"Text": "打印机",
+			"Status": "draft",
 			"Files": [
 				"printer/settings.go"
 			]
 		},
 		{
 			"Source": "Profile performance",
+			"Text": "性能分析",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Profile performance turns profiling on or off, which does both\ntargeted profiling and global CPU and memory profiling",
+			"Text": "打开或关闭性能分析，包括针对性分析以及全局 CPU 和内存分析",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Pt",
+			"Text": "Pt",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Pt represents points. 1pt is 1/72 in.",
+			"Text": "表示磅。1pt 等于 1/72 in。",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Pw",
+			"Text": "Pw",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Pw represents percentage of parent width, which is equivalent to CSS % in some contexts",
+			"Text": "表示父元素宽度的百分比，在某些情况下相当于 CSS %",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Px",
+			"Text": "Px",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Px represents logical pixels. 1px is 1/96 in. These are not raw display pixels, for which you should use dots. Dp is a more common unit for general use.",
+			"Text": "表示逻辑像素。1px 等于 1/96 in。这不是原始的显示像素，后者应使用 dots。一般用途更常用的单位是 Dp。",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Q",
+			"Text": "Q",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Q represents logical quarter-millimeters. 1q is 1/40 cm.",
+			"Text": "表示逻辑四分之一毫米。1q 等于 1/40 cm。",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Query-Replace",
+			"Text": "逐个替换",
+			"Status": "draft",
 			"Files": [
 				"textcore/find.go"
 			]
 		},
 		{
 			"Source": "Quit",
+			"Text": "退出",
+			"Status": "draft",
 			"Files": [
 				"core/app.go",
 				"core/menu.go"
@@ -3924,12 +5180,16 @@
 		},
 		{
 			"Source": "R",
+			"Text": "R",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/browser.go"
 			]
 		},
 		{
 			"Source": "Reading the help of %s...",
+			"Text": "正在读取 %s 的帮助…",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go",
 				"commands/macro.go"
@@ -3937,66 +5197,88 @@
 		},
 		{
 			"Source": "Recent file paths",
+			"Text": "最近的文件路径",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Recenter",
+			"Text": "重新居中",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Redirected from %s",
+			"Text": "从 %s 重定向",
+			"Status": "draft",
 			"Files": [
 				"content/handlers.go"
 			]
 		},
 		{
 			"Source": "Redo",
+			"Text": "重做",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Refresh",
+			"Text": "刷新",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Reload",
+			"Text": "重新加载",
+			"Status": "draft",
 			"Files": [
 				"core/init_js.go"
 			]
 		},
 		{
 			"Source": "Rem",
+			"Text": "Rem",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Rem represents the font size of the root element, which is always 16dp",
+			"Text": "表示根元素的字体大小，始终为 16dp",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Remove from externs",
+			"Text": "从外部文件中移除",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Remove from externs removes file from list of external files",
+			"Text": "将文件从外部文件列表中移除",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Rename",
+			"Text": "重命名",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go",
 				"filetree/menu.go"
@@ -4004,54 +5286,72 @@
 		},
 		{
 			"Source": "Rename renames any selected files",
+			"Text": "重命名所选文件",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Rename the selected file",
+			"Text": "重命名所选文件",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Render trace",
+			"Text": "渲染跟踪",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Repeat click time",
+			"Text": "重复点击时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Replace",
+			"Text": "替换",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Replace all of the commands and categories with the standard ones?",
+			"Text": "要将所有命令和类别替换为标准命令和类别吗？",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Replace the commands with the standard ones",
+			"Text": "将命令替换为标准命令",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Reread help",
+			"Text": "重新读取帮助",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Reset",
+			"Text": "重置",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go",
 				"core/renderwindow.go"
@@ -4059,102 +5359,136 @@
 		},
 		{
 			"Source": "Reset commands",
+			"Text": "重置命令",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Reset settings",
+			"Text": "重置设置",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Reset settings resets all of the settings to their default values",
+			"Text": "将所有设置重置为默认值",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Resource at: %s not found",
+			"Text": "未找到位于 %s 的资源",
+			"Status": "draft",
 			"Files": [
 				"content/handlers.go"
 			]
 		},
 		{
 			"Source": "Result of %s",
+			"Text": "%s 的结果",
+			"Status": "draft",
 			"Files": [
 				"core/funcbutton.go"
 			]
 		},
 		{
 			"Source": "Returns",
+			"Text": "返回值",
+			"Status": "draft",
 			"Files": [
 				"types/func.go"
 			]
 		},
 		{
 			"Source": "Rev",
+			"Text": "版本",
+			"Status": "draft",
 			"Files": [
 				"vcs/log.go"
 			]
 		},
 		{
 			"Source": "Rev A",
+			"Text": "版本 A",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Rev B",
+			"Text": "版本 B",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Revert",
+			"Text": "还原",
+			"Status": "draft",
 			"Files": [
 				"textcore/editor.go"
 			]
 		},
 		{
 			"Source": "Revert from VCS",
+			"Text": "从版本控制还原",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Revert from disk",
+			"Text": "从磁盘还原",
+			"Status": "draft",
 			"Files": [
 				"textcore/files.go"
 			]
 		},
 		{
 			"Source": "Revert re-opens text from the current file,\nif the filename is set; returns false if not.\nIt uses an optimized diff-based update to preserve\nexisting formatting, making it very fast if not very different.",
+			"Text": "如果设置了文件名，则重新打开当前文件中的文本；否则返回 false。\n它使用优化的基于差异的更新来保留现有格式，因此在差异不大时非常快。",
+			"Status": "draft",
 			"Files": [
 				"textcore/editor.go"
 			]
 		},
 		{
 			"Source": "Revert the selected files to their last committed version",
+			"Text": "将所选文件还原到上次提交的版本",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Right",
+			"Text": "右侧",
+			"Status": "draft",
 			"Files": [
 				"sides/sides.go"
 			]
 		},
 		{
 			"Source": "Rot:",
+			"Text": "旋转：",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/sceneeditor.go"
 			]
 		},
 		{
 			"Source": "Run",
+			"Text": "运行",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go",
 				"commands/macro.go",
@@ -4163,42 +5497,56 @@
 		},
 		{
 			"Source": "Run this command?",
+			"Text": "要运行此命令吗？",
+			"Status": "draft",
 			"Files": [
 				"commands/macro.go"
 			]
 		},
 		{
 			"Source": "Run this script?",
+			"Text": "要运行此脚本吗？",
+			"Status": "draft",
 			"Files": [
 				"commands/scriptgui.go"
 			]
 		},
 		{
 			"Source": "Rune",
+			"Text": "字符",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/glyph.go"
 			]
 		},
 		{
 			"Source": "Rune hex",
+			"Text": "字符编码（十六进制）",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/glyph.go"
 			]
 		},
 		{
 			"Source": "Rune int",
+			"Text": "字符编码（整数）",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/glyph.go"
 			]
 		},
 		{
 			"Source": "SVG",
+			"Text": "SVG",
+			"Status": "draft",
 			"Files": [
 				"content/handlers.go"
 			]
 		},
 		{
 			"Source": "Sans serif",
+			"Text": "无衬线",
+			"Status": "draft",
 			"Files": [
 				"rich/settings.go",
 				"rich/style.go"
@@ -4206,12 +5554,16 @@
 		},
 		{
 			"Source": "Sans serif is a font without serifs, where glyphs have plain stroke endings, without ornamentation. Example sans-serif fonts include Arial, Helvetica, Open Sans, Fira Sans, Lucida Sans, Lucida Sans Unicode, Trebuchet MS, Liberation Sans, and Nimbus Sans L.",
+			"Text": "无衬线字体没有衬线，字形的笔画末端平直，不带装饰。无衬线字体的例子有 Arial、Helvetica、Open Sans、Fira Sans、Lucida Sans、Lucida Sans Unicode、Trebuchet MS、Liberation Sans 和 Nimbus Sans L。",
+			"Status": "draft",
 			"Files": [
 				"rich/style.go"
 			]
 		},
 		{
 			"Source": "Save",
+			"Text": "保存",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go",
 				"commands/macro.go",
@@ -4225,30 +5577,40 @@
 		},
 		{
 			"Source": "Save SVG",
+			"Text": "保存 SVG",
+			"Status": "draft",
 			"Files": [
 				"core/svg.go"
 			]
 		},
 		{
 			"Source": "Save SVG saves the current SVG to an XML-encoded standard SVG file",
+			"Text": "将当前 SVG 保存为 XML 编码的标准 SVG 文件",
+			"Status": "draft",
 			"Files": [
 				"core/svg.go"
 			]
 		},
 		{
 			"Source": "Save a snapshot of the window as %s and open it",
+			"Text": "将窗口快照保存为 %s 并打开",
+			"Status": "draft",
 			"Files": [
 				"core/scene.go"
 			]
 		},
 		{
 			"Source": "Save alt",
+			"Text": "保存（备选）",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Save as",
+			"Text": "另存为",
+			"Status": "draft",
 			"Files": [
 				"core/inspector.go",
 				"keymap/keymap.go",
@@ -4257,228 +5619,304 @@
 		},
 		{
 			"Source": "Save as saves the current text into given file; does an editDone first to save edits\nand checks for an existing file; if it does exist then prompts to overwrite or not",
+			"Text": "将当前文本保存到给定文件；会先执行 editDone 以保存编辑，并检查文件是否已存在，如果已存在则询问是否覆盖",
+			"Status": "draft",
 			"Files": [
 				"textcore/editor.go"
 			]
 		},
 		{
 			"Source": "Save as saves tree to given filename, in a standard JSON-formatted file",
+			"Text": "将树保存到给定文件名，文件为标准 JSON 格式",
+			"Status": "draft",
 			"Files": [
 				"core/inspector.go"
 			]
 		},
 		{
 			"Source": "Save as to different file",
+			"Text": "另存为其他文件",
+			"Status": "draft",
 			"Files": [
 				"textcore/files.go"
 			]
 		},
 		{
 			"Source": "Save file A",
+			"Text": "保存文件 A",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "Save file A saves the current state of file A to given filename",
+			"Text": "将文件 A 的当前状态保存到给定文件名",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "Save file B",
+			"Text": "保存文件 B",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "Save file B saves the current state of file B to given filename",
+			"Text": "将文件 B 的当前状态保存到给定文件名",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "Save file as",
+			"Text": "文件另存为",
+			"Status": "draft",
 			"Files": [
 				"textcore/files.go"
 			]
 		},
 		{
 			"Source": "Save file, overwriting",
+			"Text": "保存文件并覆盖",
+			"Status": "draft",
 			"Files": [
 				"textcore/files.go"
 			]
 		},
 		{
 			"Source": "Save hi styles to a JSON-formatted file. You can save and open\nstyles to / from files to share, experiment, transfer, etc.",
+			"Text": "将高亮样式保存到 JSON 格式的文件。您可以将样式保存到文件或从文件打开，以便共享、试验、迁移等。",
+			"Status": "draft",
 			"Files": [
 				"core/values.go"
 			]
 		},
 		{
 			"Source": "Save image",
+			"Text": "保存图像",
+			"Status": "draft",
 			"Files": [
 				"core/svg.go"
 			]
 		},
 		{
 			"Source": "Save image saves the current rendered SVG image to an image file,\nusing the filename extension to determine the file type",
+			"Text": "将当前渲染的 SVG 图像保存为图像文件，根据文件扩展名确定文件类型",
+			"Status": "draft",
 			"Files": [
 				"core/svg.go"
 			]
 		},
 		{
 			"Source": "Save layout as",
+			"Text": "布局另存为",
+			"Status": "draft",
 			"Files": [
 				"core/splits.go"
 			]
 		},
 		{
 			"Source": "Save layout as saves the current layout of the splits as a named layout\nwith the given name, which the user can then choose, for all of the\nwindows of the app that have splits with the same [Splits.SaveName].",
+			"Text": "将分栏的当前布局以给定名称保存为命名布局，之后用户即可选择它；适用于应用中分栏具有相同 [Splits.SaveName] 的所有窗口。",
+			"Status": "draft",
 			"Files": [
 				"core/splits.go"
 			]
 		},
 		{
 			"Source": "Save saves the current text into the current filename associated with this buffer.\nDo NOT use this in an OnChange event handler as it emits a Change event! Use\n[Editor.SaveQuiet] instead.",
+			"Text": "将当前文本保存到与此缓冲区关联的当前文件名。\n请勿在 OnChange 事件处理程序中使用，因为它会触发 Change 事件！请改用 [Editor.SaveQuiet]。",
+			"Status": "draft",
 			"Files": [
 				"textcore/editor.go"
 			]
 		},
 		{
 			"Source": "Save saves the tree to current filename, in a standard JSON-formatted file",
+			"Text": "将树保存到当前文件名，文件为标准 JSON 格式",
+			"Status": "draft",
 			"Files": [
 				"core/inspector.go"
 			]
 		},
 		{
 			"Source": "Save screen zoom",
+			"Text": "保存屏幕缩放",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Save screen zoom saves the current zoom factor for the current screen,\nwhich will then be used for this screen instead of overall default.\nUse the Control +/- keyboard shortcut to modify the screen zoom level.",
+			"Text": "保存当前屏幕的当前缩放系数，此后该屏幕将使用它，而不使用整体默认值。\n使用键盘快捷键 Control +/- 可调整屏幕缩放级别。",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Save the edited version of the file, prompting for the file name",
+			"Text": "用给定的文件名保存文件的编辑版本；会提示输入文件名",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "Save to different file",
+			"Text": "保存到其他文件",
+			"Status": "draft",
 			"Files": [
 				"textcore/files.go"
 			]
 		},
 		{
 			"Source": "Save to file",
+			"Text": "保存到文件",
+			"Status": "draft",
 			"Files": [
 				"core/values.go"
 			]
 		},
 		{
 			"Source": "Save unicodes",
+			"Text": "保存 Unicode 字符",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/browser.go"
 			]
 		},
 		{
 			"Source": "Save:",
+			"Text": "保存：",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/sceneeditor.go"
 			]
 		},
 		{
 			"Source": "Saved paths max",
+			"Text": "已保存路径的最大数量",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Saved screenshots to: %s",
+			"Text": "屏幕截图已保存到：%s",
+			"Status": "draft",
 			"Files": [
 				"core/events.go"
 			]
 		},
 		{
 			"Source": "Saved snapshot to: %s",
+			"Text": "快照已保存到：%s",
+			"Status": "draft",
 			"Files": [
 				"core/scene.go"
 			]
 		},
 		{
 			"Source": "Saved the choosers",
+			"Text": "已保存选择器",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "Saved the macro %s",
+			"Text": "已保存宏 %s",
+			"Status": "draft",
 			"Files": [
 				"commands/macro.go"
 			]
 		},
 		{
 			"Source": "Saved the script %s",
+			"Text": "已保存脚本 %s",
+			"Status": "draft",
 			"Files": [
 				"commands/scriptgui.go"
 			]
 		},
 		{
 			"Source": "Scene init",
+			"Text": "场景初始化",
+			"Status": "draft",
 			"Files": [
 				"core/app.go"
 			]
 		},
 		{
 			"Source": "Scene init is a function called on every newly created [Scene].\nThis can be used to set global configuration and styling for all\nwidgets in conjunction with [Scene.WidgetInit].",
+			"Text": "对每个新建的 [Scene] 调用的函数。\n可与 [Scene.WidgetInit] 结合使用，为所有控件设置全局配置和样式。",
+			"Status": "draft",
 			"Files": [
 				"core/app.go"
 			]
 		},
 		{
 			"Source": "Screen settings",
+			"Text": "屏幕设置",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Screens",
+			"Text": "屏幕",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Script arg",
+			"Text": "脚本参数",
+			"Status": "draft",
 			"Files": [
 				"commands/script.go"
 			]
 		},
 		{
 			"Source": "Scripts",
+			"Text": "脚本",
+			"Status": "draft",
 			"Files": [
 				"commands/scriptgui.go"
 			]
 		},
 		{
 			"Source": "Scroll focus time",
+			"Text": "滚动焦点时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Scroll wheel speed",
+			"Text": "滚轮速度",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Search",
+			"Text": "搜索",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go",
 				"core/search.go",
@@ -4488,24 +5926,32 @@
 		},
 		{
 			"Source": "Search for pages by name (use Find to search the text of all of the pages)",
+			"Text": "按名称搜索页面（要搜索所有页面的文本，请使用“查找”）",
+			"Status": "draft",
 			"Files": [
 				"content/buttons.go"
 			]
 		},
 		{
 			"Source": "Search in page",
+			"Text": "在页面中搜索",
+			"Status": "draft",
 			"Files": [
 				"content/buttons.go"
 			]
 		},
 		{
 			"Source": "Search within content of current page",
+			"Text": "在当前页面的内容中搜索",
+			"Status": "draft",
 			"Files": [
 				"content/buttons.go"
 			]
 		},
 		{
 			"Source": "Select Font",
+			"Text": "选择字体",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/browser.go",
 				"fontbrowser/tex.go"
@@ -4513,18 +5959,24 @@
 		},
 		{
 			"Source": "Select a chooser to try",
+			"Text": "选择要试用的选择器",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "Select a color map",
+			"Text": "选择颜色映射",
+			"Status": "draft",
 			"Files": [
 				"core/colormapbutton.go"
 			]
 		},
 		{
 			"Source": "Select a font family",
+			"Text": "选择字体系列",
+			"Status": "draft",
 			"Files": [
 				"core/values.go",
 				"fontbrowser/browser.go"
@@ -4532,30 +5984,40 @@
 		},
 		{
 			"Source": "Select a key map",
+			"Text": "选择键盘映射",
+			"Status": "draft",
 			"Files": [
 				"core/keybutton.go"
 			]
 		},
 		{
 			"Source": "Select a mesh",
+			"Text": "选择网格体",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/values.go"
 			]
 		},
 		{
 			"Source": "Select a syntax highlighting style",
+			"Text": "选择语法高亮样式",
+			"Status": "draft",
 			"Files": [
 				"core/values.go"
 			]
 		},
 		{
 			"Source": "Select a texture",
+			"Text": "选择纹理",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/values.go"
 			]
 		},
 		{
 			"Source": "Select all",
+			"Text": "全选",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go",
 				"terminal/view.go"
@@ -4563,138 +6025,184 @@
 		},
 		{
 			"Source": "Select an embedded font",
+			"Text": "选择嵌入字体",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/tex.go"
 			]
 		},
 		{
 			"Source": "Select an icon",
+			"Text": "选择图标",
+			"Status": "draft",
 			"Files": [
 				"core/values.go"
 			]
 		},
 		{
 			"Source": "Select date",
+			"Text": "选择日期",
+			"Status": "draft",
 			"Files": [
 				"core/timepicker.go"
 			]
 		},
 		{
 			"Source": "Select element",
+			"Text": "选择元素",
+			"Status": "draft",
 			"Files": [
 				"core/inspector.go"
 			]
 		},
 		{
 			"Source": "Select element toggles the editor between selection mode or not.\nIn selection mode, bounding boxes are rendered around each Widget,\nand clicking on a Widget pulls it up in the inspector.",
+			"Text": "开启或关闭编辑器的选择模式。\n在选择模式下，每个控件周围会显示边界框，点击控件会在检查器中显示它。",
+			"Status": "draft",
 			"Files": [
 				"core/inspector.go"
 			]
 		},
 		{
 			"Source": "Select embedded",
+			"Text": "选择嵌入字体",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/browser.go"
 			]
 		},
 		{
 			"Source": "Select file",
+			"Text": "选择文件",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Select font",
+			"Text": "选择字体",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/browser.go"
 			]
 		},
 		{
 			"Source": "Select glyph ID",
+			"Text": "选择字形 ID",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/browser.go"
 			]
 		},
 		{
 			"Source": "Select items",
+			"Text": "选择项目",
+			"Status": "draft",
 			"Files": [
 				"core/treetable.go"
 			]
 		},
 		{
 			"Source": "Select mesh",
+			"Text": "选择网格体",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/values.go"
 			]
 		},
 		{
 			"Source": "Select mode",
+			"Text": "选择模式",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Select rune",
+			"Text": "选择字符",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/browser.go"
 			]
 		},
 		{
 			"Source": "Select rune int",
+			"Text": "按整数编码选择字符",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/browser.go"
 			]
 		},
 		{
 			"Source": "Select several items by tapping (clicking) them, as to move them together; on desktop, Shift and Command (Control) clicks do this too",
+			"Text": "通过轻点（点击）选择多个项目，例如以便一起移动；在桌面设备上，也可以按住 Shift 或 Command (Control) 点击",
+			"Status": "draft",
 			"Files": [
 				"core/treetable.go"
 			]
 		},
 		{
 			"Source": "Select texture",
+			"Text": "选择纹理",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/values.go"
 			]
 		},
 		{
 			"Source": "Select the entry of a script to edit it",
+			"Text": "请选择要编辑的脚本条目",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Selectable",
+			"Text": "可选择",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/manip.go"
 			]
 		},
 		{
 			"Source": "Selectable means that nodes can be selected but no visible consequence occurs",
+			"Text": "节点可以被选择，但没有可见的效果",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/manip.go"
 			]
 		},
 		{
 			"Source": "Selected Node",
+			"Text": "所选节点",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/sceneeditor.go"
 			]
 		},
 		{
 			"Source": "Selection box",
+			"Text": "选择框",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/manip.go"
 			]
 		},
 		{
 			"Source": "Selection box means that a selection bounding box is drawn around selected nodes",
+			"Text": "在所选节点周围绘制选择边界框",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/manip.go"
 			]
 		},
 		{
 			"Source": "Serif",
+			"Text": "衬线",
+			"Status": "draft",
 			"Files": [
 				"rich/settings.go",
 				"rich/style.go"
@@ -4702,60 +6210,80 @@
 		},
 		{
 			"Source": "Serif is a small line or stroke attached to the end of a larger stroke in a letter. In serif fonts, glyphs have finishing strokes, flared or tapering ends. Examples include Times New Roman, Lucida Bright, Lucida Fax, Palatino, Palatino Linotype, Palladio, and URW Palladio.",
+			"Text": "衬线是附加在字母较粗笔画末端的细小线条或笔画。在衬线字体中，字形带有收笔笔画，末端外扩或渐细。例子有 Times New Roman、Lucida Bright、Lucida Fax、Palatino、Palatino Linotype、Palladio 和 URW Palladio。",
+			"Status": "draft",
 			"Files": [
 				"rich/style.go"
 			]
 		},
 		{
 			"Source": "Set",
+			"Text": "已设置",
+			"Status": "draft",
 			"Files": [
 				"option/option.go"
 			]
 		},
 		{
 			"Source": "Set Buffer A's revision to this",
+			"Text": "将缓冲区 A 的修订版本设为此版本",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Set Buffer B's revision to this",
+			"Text": "将缓冲区 B 的修订版本设为此版本",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Set Revision A",
+			"Text": "设为修订版本 A",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Set Revision B",
+			"Text": "设为修订版本 B",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Set default",
+			"Text": "设为默认",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Set editable",
+			"Text": "设为可编辑",
+			"Status": "draft",
 			"Files": [
 				"textcore/editor.go"
 			]
 		},
 		{
 			"Source": "Set the choosers of the arguments, such as a git branch, whose values are chosen from the output of a shell command",
+			"Text": "设置参数的选择器（例如 git 分支），其值从 shell 命令的输出中选择",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Settings",
+			"Text": "设置",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go",
 				"core/settings.go"
@@ -4763,12 +6291,16 @@
 		},
 		{
 			"Source": "Settings base",
+			"Text": "设置基础",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Settings data",
+			"Text": "设置数据",
+			"Status": "draft",
 			"Files": [
 				"printer/settings.go",
 				"rich/settings.go"
@@ -4776,84 +6308,112 @@
 		},
 		{
 			"Source": "Settings opens a window for editing user settings",
+			"Text": "打开用于编辑用户设置的窗口",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Sheet",
+			"Text": "电子表格",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Sheet is a spreadsheet file (.xls etc)",
+			"Text": "电子表格文件（.xls 等）",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Show %s",
+			"Text": "显示 %s",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Show all",
+			"Text": "全部显示",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Show the differences between versions of the selected files",
+			"Text": "显示所选文件各版本之间的差异",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Show the diffs between two revisions; if blank, A is current HEAD, and B is current working copy",
+			"Text": "显示两个修订版本之间的差异；如果留空，则 A 为当前 HEAD，B 为当前工作副本",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Show the log of the commits of the selected files",
+			"Text": "显示所选文件的提交日志",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Show the revision and author of the last change of each line of the selected files",
+			"Text": "显示所选文件每一行最后一次更改的修订版本和作者",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Show the values of the selected chooser, in the directory of the commands",
+			"Text": "在命令的目录中显示所选选择器的值",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "Shows file information about selected file(s)",
+			"Text": "显示所选文件的信息",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Sign in",
+			"Text": "登录",
+			"Status": "draft",
 			"Files": [
 				"auth/buttons.go"
 			]
 		},
 		{
 			"Source": "Sign in with Google",
+			"Text": "使用 Google 登录",
+			"Status": "draft",
 			"Files": [
 				"auth/buttons.go"
 			]
 		},
 		{
 			"Source": "Size",
+			"Text": "大小",
+			"Status": "draft",
 			"Files": [
 				"dirsort/dirsort.go",
 				"fileinfo/fileinfo.go",
@@ -4862,174 +6422,232 @@
 		},
 		{
 			"Source": "Size is the size in given units.\nWill automatically be set if PageSize != Custom.",
+			"Text": "以给定单位表示的大小。\n如果 PageSize != Custom，则会自动设置。",
+			"Status": "draft",
 			"Files": [
 				"printer/settings.go"
 			]
 		},
 		{
 			"Source": "Size sorts the files by their sizes",
+			"Text": "按大小对文件排序",
+			"Status": "draft",
 			"Files": [
 				"dirsort/dirsort.go"
 			]
 		},
 		{
 			"Source": "Slice",
+			"Text": "切片",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Slide start time",
+			"Text": "滑动起始时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Snackbar timeout",
+			"Text": "提示条超时时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Snackbar timeout is the default amount of time until snackbars\ndisappear (snackbars show short updates about app processes\nat the bottom of the screen)",
+			"Text": "提示条消失前的默认时长（提示条在屏幕底部显示有关应用进程的简短信息）",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Snapshot",
+			"Text": "快照",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Sort",
+			"Text": "排序",
+			"Status": "draft",
 			"Files": [
 				"core/keyedlist.go"
 			]
 		},
 		{
 			"Source": "Sort by",
+			"Text": "排序方式",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Sort bys",
+			"Text": "排序方式",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Sort bys sets the sort order of the selected directories, by the given\nfield of their files, up (ascending) or down, which is their sort order\nin all apps (see [dirsort.Set]).",
+			"Text": "设置所选目录的排序顺序：按文件的给定字段，以升序或降序排列；该顺序适用于所有应用（参见 [dirsort.Set]）。",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "Space indent",
+			"Text": "空格缩进",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "Spacing",
+			"Text": "间距",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Spell check delay",
+			"Text": "拼写检查延迟",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Spell correct",
+			"Text": "拼写更正",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "Stored",
+			"Text": "已存储",
+			"Status": "draft",
 			"Files": [
 				"vcs/files.go"
 			]
 		},
 		{
 			"Source": "Stored means file is stored under VCS control, and has not been modified in working copy",
+			"Text": "文件存储在版本控制中，并且在工作副本中未被修改",
+			"Status": "draft",
 			"Files": [
 				"vcs/files.go"
 			]
 		},
 		{
 			"Source": "String",
+			"Text": "字符串",
+			"Status": "draft",
 			"Files": [
 				"commands/script.go"
 			]
 		},
 		{
 			"Source": "String is text, such as a name or a message",
+			"Text": "文本，例如名称或消息",
+			"Status": "draft",
 			"Files": [
 				"commands/script.go"
 			]
 		},
 		{
 			"Source": "Struct",
+			"Text": "结构体",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Style entry",
+			"Text": "样式条目",
+			"Status": "draft",
 			"Files": [
 				"highlighting/style.go"
 			]
 		},
 		{
 			"Source": "Subcommand",
+			"Text": "子命令",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "Subcommands",
+			"Text": "子命令",
+			"Status": "draft",
 			"Files": [
 				"commands/gui.go"
 			]
 		},
 		{
 			"Source": "Swipe animation time",
+			"Text": "轻扫动画时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Swipe start distance",
+			"Text": "轻扫起始距离",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Switch",
+			"Text": "开关",
+			"Status": "draft",
 			"Files": [
 				"commands/script.go"
 			]
 		},
 		{
 			"Source": "Switch between sorting by the keys and the values",
+			"Text": "在按“键”排序和按“值”排序之间切换",
+			"Status": "draft",
 			"Files": [
 				"core/keyedlist.go"
 			]
 		},
 		{
 			"Source": "Switch is a switch that is on or off (see [ScriptArg.On]).",
+			"Text": "可打开或关闭的开关（参见 [ScriptArg.On]）。",
+			"Status": "draft",
 			"Files": [
 				"commands/script.go"
 			]
 		},
 		{
 			"Source": "System",
+			"Text": "系统",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go",
 				"core/translate.go"
@@ -5037,24 +6655,32 @@
 		},
 		{
 			"Source": "System settings data",
+			"Text": "系统设置数据",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Tab size",
+			"Text": "制表符宽度",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "Test",
+			"Text": "测试",
+			"Status": "draft",
 			"Files": [
 				"core/translate.go"
 			]
 		},
 		{
 			"Source": "Text",
+			"Text": "文本",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go",
 				"fileinfo/filecat.go"
@@ -5062,276 +6688,368 @@
 		},
 		{
 			"Source": "Text display check",
+			"Text": "文本显示检查",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Text display check checks that each render of a text editor shows the\ntext of its lines, as they are wrapped, at its scroll position, and\nlogs the state of the editor and the keys typed before when it does\nnot (as for the start of a line not shown after typing at its end)",
+			"Text": "检查文本编辑器的每次渲染是否在其滚动位置正确显示了各行（包括换行后）的文本；如果没有，则将编辑器的状态和之前输入的按键记录到日志（例如在行尾输入后行首未显示的情况）",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Text is some other kind of text file",
+			"Text": "其他类型的文本文件",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Text specifies text settings including the language, and the\nfont families for different styles of fonts",
+			"Text": "文本设置，包括语言以及不同字体样式所用的字体系列",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Text, typed",
+			"Text": "文本，手动输入",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "The amount of time to wait after a change in a document before checking\nthe spelling of all of it",
+			"Text": "文档更改后，等待多长时间再检查全文拼写",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "The amount of time to wait before initiating a drag (drag and drop) event\n(as opposed to a basic press or slide event)",
+			"Text": "启动拖放事件（区别于普通的按压或滑动事件）前等待的时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "The amount of time to wait before initiating a long hover event (e.g., for opening a tooltip)",
+			"Text": "启动长悬停事件（例如打开工具提示）前等待的时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "The amount of time to wait before initiating a long press event (e.g., for opening a tooltip)",
+			"Text": "启动长按事件（例如打开工具提示）前等待的时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "The amount of time to wait before initiating a slide event\n(as opposed to a basic press event)",
+			"Text": "启动滑动事件（区别于普通的按压事件）前等待的时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "The amount of time to wait before trying to autoscroll again",
+			"Text": "再次尝试自动滚动前等待的时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "The amount of time to wait between each repeat click event,\nwhen the mouse is pressed down.  The first click is 8x this.",
+			"Text": "按住鼠标时，每次重复点击事件之间的等待时间。首次点击的等待时间为该值的 8 倍。",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "The app to open %s with: it may not open this type of file",
+			"Text": "用于打开 %s 的应用：它可能无法打开此类文件",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "The arguments, $1, $2, and so on, in order, which are prompted for when the script runs: text, a switch (passed as its On value, or empty if it is off), or a file. Text can have a chooser of its values, such as a git branch. Add one with Add argument at the top, or the context menu of the table (right-click).",
+			"Text": "参数依次为 $1、$2 等，在脚本运行时提示输入：文本、开关（传递其“开”值，关闭时为空）或文件。文本可以带有值选择器，例如 git 分支。使用顶部的“添加参数”或表格的上下文菜单（右键点击）来添加参数。",
+			"Status": "draft",
 			"Files": [
 				"commands/scriptgui.go"
 			]
 		},
 		{
 			"Source": "The choosers of the arguments of commands: the argument is Arguments for the other arguments, such as files and branches, or the name of a flag, such as --set-upstream-to. They can also be set with Choosers at the top of the form of a command, and those of scripts in their arguments.",
+			"Text": "命令参数的选择器：参数为“参数”时，表示其他参数，例如文件和分支；也可以是标志的名称，例如 --set-upstream-to。还可以通过命令表单顶部的“选择器”进行设置，脚本的选择器则在其参数中设置。",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "The chroma, which is the colorfulness/saturation of the color",
+			"Text": "色度，即颜色的鲜艳程度/饱和度",
+			"Status": "draft",
 			"Files": [
 				"core/colorpicker.go"
 			]
 		},
 		{
 			"Source": "The date, as %s",
+			"Text": "日期，格式为 %s",
+			"Status": "draft",
 			"Files": [
 				"core/timepicker.go"
 			]
 		},
 		{
 			"Source": "The default app for files like %s, which opens them in all apps",
+			"Text": "%s 这类文件的默认应用，所有应用都会用它打开这类文件",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "The distance of a swipe, as to switch tabs or go back to the previous\npage, or of a pull down to refresh, before the content starts to move\nwith it, in dp (1/160 inch). A higher distance has more resistance.",
+			"Text": "轻扫（例如切换标签页或返回上一页）或下拉刷新时，内容开始随之移动前的距离，单位为 dp（1/160 英寸）。距离越大，阻力越大。",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "The documentation of %s",
+			"Text": "%s 的文档",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "The duration over which the current scroll widget retains scroll focus,\nsuch that subsequent scroll events are sent to it",
+			"Text": "当前滚动控件保持滚动焦点的时长，在此期间后续的滚动事件都会发送给它",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "The extension(s) of the files to show; if there are several, separate them with commas",
+			"Text": "要显示的文件的扩展名；如果有多个，请用逗号分隔",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "The hue, which is the spectral identity of the color (red, green, blue, etc) in degrees",
+			"Text": "色相，即颜色的光谱属性（红、绿、蓝等），单位为度",
+			"Status": "draft",
 			"Files": [
 				"core/colorpicker.go"
 			]
 		},
 		{
 			"Source": "The key %q already exists",
+			"Text": "键 %q 已存在",
+			"Status": "draft",
 			"Files": [
 				"core/keyedlist.go"
 			]
 		},
 		{
 			"Source": "The keyboard shortcut map to use",
+			"Text": "要使用的键盘快捷键映射",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "The keyboard shortcut maps available as options for Key map.\nTo modify the standard default maps, click Set on, and then\nyou can edit the maps -- any changes will be saved. To use\nthe standard maps, including automatic updates from updated\nversions of the software, leave Set off.",
+			"Text": "可在“键盘映射”中选用的键盘快捷键映射。\n要修改标准默认映射，请打开“已设置”开关，然后即可编辑映射，所有更改都会保存。要使用标准映射（包括随软件版本更新而自动更新），请让“已设置”开关保持关闭。",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "The look of all apps: the color theme, zoom, spacing, and fonts",
+			"Text": "所有应用的外观：颜色主题、缩放、间距和字体",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "The maximum number of pixels that mouse can move and still register a long hover event",
+			"Text": "鼠标移动不超过该像素数时，仍会识别为长悬停事件",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "The maximum number of pixels that mouse/finger can move and still register a long press event",
+			"Text": "鼠标/手指移动不超过该像素数时，仍会识别为长按事件",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "The maximum time interval between button press events to count as a double-click",
+			"Text": "两次按下按钮之间可计为双击的最长时间间隔",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "The number of pixels that must be moved before initiating a slide/drag\nevent (as opposed to a basic press event)",
+			"Text": "启动滑动/拖动事件（区别于普通的按压事件）前必须移动的像素数",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "The opacity of the color",
+			"Text": "颜色的不透明度",
+			"Status": "draft",
 			"Files": [
 				"core/colorpicker.go"
 			]
 		},
 		{
 			"Source": "The page size, margins, and fonts for printing and generating PDFs",
+			"Text": "打印和生成 PDF 所用的页面大小、页边距和字体",
+			"Status": "draft",
 			"Files": [
 				"printer/settings.go"
 			]
 		},
 		{
 			"Source": "The script starts with the #! line of the program that runs it, such as #!/bin/bash, #!/usr/bin/env python3, or #!/usr/bin/env goal. Its arguments are prompted for when it runs, and passed to it as $1, $2, and so on.",
+			"Text": "脚本以运行它的程序的 #! 行开头，例如 #!/bin/bash、#!/usr/bin/env python3 或 #!/usr/bin/env goal。运行时会提示输入其参数，并以 $1、$2 等传递给它。",
+			"Status": "draft",
 			"Files": [
 				"commands/scriptgui.go"
 			]
 		},
 		{
 			"Source": "The time for the content to move into place after a swipe",
+			"Text": "轻扫后内容移动到位所需的时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "The time, as %s",
+			"Text": "时间，格式为 %s",
+			"Status": "draft",
 			"Files": [
 				"core/timepicker.go"
 			]
 		},
 		{
 			"Source": "The tone, which is the lightness of the color",
+			"Text": "色调，即颜色的明度",
+			"Status": "draft",
 			"Files": [
 				"core/colorpicker.go"
 			]
 		},
 		{
 			"Source": "The unit of time",
+			"Text": "时间单位",
+			"Status": "draft",
 			"Files": [
 				"core/timepicker.go"
 			]
 		},
 		{
 			"Source": "The value of time",
+			"Text": "时间的值",
+			"Status": "draft",
 			"Files": [
 				"core/timepicker.go"
 			]
 		},
 		{
 			"Source": "The values are used when the macro runs: those that are checked are prompted for, with these values as their defaults.",
+			"Text": "宏运行时使用这些值：已勾选的值会提示输入，并以此处的值作为默认值。",
+			"Status": "draft",
 			"Files": [
 				"commands/macro.go"
 			]
 		},
 		{
 			"Source": "The values of an argument with a chooser, such as a git branch, are chosen from the lines of the output of its shell command, run in the directory of the commands, in a menu of the button of its text field. Add rows with the buttons at the top, or the context menu of a table (right-click).",
+			"Text": "带有选择器的参数（例如 git 分支）的值，在其文本框按钮的菜单中选择，菜单项来自在命令目录中运行的 shell 命令的各行输出。使用顶部的按钮或表格的上下文菜单（右键点击）来添加行。",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "Theme",
+			"Text": "主题",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "There is no scene to select from: this is only available when editing a node of a scene.",
+			"Text": "没有可供选择的场景：仅在编辑场景中的节点时可用。",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/values.go"
 			]
 		},
 		{
 			"Source": "Time format",
+			"Text": "时间格式",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Time format is the format of times of the system, as set in its\nsettings for language and region (as a 24-hour clock), which is used\nby time inputs",
+			"Text": "系统的时间格式，由系统的语言与地区设置决定（例如 24 小时制），用于时间输入框",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Toggle indexes",
+			"Text": "显示/隐藏索引",
+			"Status": "draft",
 			"Files": [
 				"core/list.go",
 				"core/treetable.go"
@@ -5339,48 +7057,64 @@
 		},
 		{
 			"Source": "Toggle the ability to zoom and pan",
+			"Text": "开启或关闭缩放和平移功能",
+			"Status": "draft",
 			"Files": [
 				"core/svg.go"
 			]
 		},
 		{
 			"Source": "Tool",
+			"Text": "工具",
+			"Status": "draft",
 			"Files": [
 				"types/directives.go"
 			]
 		},
 		{
 			"Source": "Top",
+			"Text": "顶部",
+			"Status": "draft",
 			"Files": [
 				"sides/sides.go"
 			]
 		},
 		{
 			"Source": "Traces of updates, rendering, layout, and events, for developers",
+			"Text": "更新、渲染、布局和事件的跟踪信息，供开发者使用",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Transpose",
+			"Text": "交换字符",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Transpose word",
+			"Text": "交换单词",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Try",
+			"Text": "试用",
+			"Status": "draft",
 			"Files": [
 				"commands/chooser.go"
 			]
 		},
 		{
 			"Source": "Type",
+			"Text": "类型",
+			"Status": "draft",
 			"Files": [
 				"core/treesync.go",
 				"types/type.go"
@@ -5388,24 +7122,32 @@
 		},
 		{
 			"Source": "Type words to find the sections with all of them, a phrase in \"quotes\", or a -word to leave out",
+			"Text": "输入词语以查找包含所有这些词的章节，用 \"引号\" 括起短语，用 -词 排除某个词",
+			"Status": "draft",
 			"Files": [
 				"content/find.go"
 			]
 		},
 		{
 			"Source": "Uid",
+			"Text": "用户 ID",
+			"Status": "draft",
 			"Files": [
 				"user/user.go"
 			]
 		},
 		{
 			"Source": "Underline",
+			"Text": "下划线",
+			"Status": "draft",
 			"Files": [
 				"highlighting/style.go"
 			]
 		},
 		{
 			"Source": "Undo",
+			"Text": "撤销",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go",
 				"textcore/diffeditor.go"
@@ -5413,126 +7155,168 @@
 		},
 		{
 			"Source": "Units",
+			"Text": "单位",
+			"Status": "draft",
 			"Files": [
 				"printer/settings.go"
 			]
 		},
 		{
 			"Source": "Units are the units in which size is specified.\nWill automatically be set if PageSize != Custom.",
+			"Text": "指定大小所用的单位。\n如果 PageSize != Custom，则会自动设置。",
+			"Status": "draft",
 			"Files": [
 				"printer/settings.go"
 			]
 		},
 		{
 			"Source": "Unknown category",
+			"Text": "未知类别",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Unknown category is an unknown file category",
+			"Text": "未知的文件类别",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Unmute",
+			"Text": "取消静音",
+			"Status": "draft",
 			"Files": [
 				"video/controls.go"
 			]
 		},
 		{
 			"Source": "Untracked",
+			"Text": "未跟踪",
+			"Status": "draft",
 			"Files": [
 				"vcs/files.go"
 			]
 		},
 		{
 			"Source": "Untracked means file is not under VCS control",
+			"Text": "文件不受版本控制",
+			"Status": "draft",
 			"Files": [
 				"vcs/files.go"
 			]
 		},
 		{
 			"Source": "Up",
+			"Text": "上一级",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Up moves up one directory in the path",
+			"Text": "转到路径中的上一级目录",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Update",
+			"Text": "更新",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Update trace",
+			"Text": "更新跟踪",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Update updates the list of files and other views for the current path",
+			"Text": "更新当前路径的文件列表和其他视图",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Updated",
+			"Text": "有更新",
+			"Status": "draft",
 			"Files": [
 				"vcs/files.go"
 			]
 		},
 		{
 			"Source": "Updated means file has been updated in the remote but not locally",
+			"Text": "文件已在远程更新，但本地尚未更新",
+			"Status": "draft",
 			"Files": [
 				"vcs/files.go"
 			]
 		},
 		{
 			"Source": "Use case",
+			"Text": "区分大小写",
+			"Status": "draft",
 			"Files": [
 				"core/search.go"
 			]
 		},
 		{
 			"Source": "Use case sensitive search.",
+			"Text": "搜索时区分大小写。",
+			"Status": "draft",
 			"Files": [
 				"core/search.go"
 			]
 		},
 		{
 			"Source": "Use the language of the system, if there are translations for it",
+			"Text": "使用系统语言（如果有该语言的翻译）",
+			"Status": "draft",
 			"Files": [
 				"core/translate.go"
 			]
 		},
 		{
 			"Source": "User",
+			"Text": "用户",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Username",
+			"Text": "用户名",
+			"Status": "draft",
 			"Files": [
 				"user/user.go"
 			]
 		},
 		{
 			"Source": "VCS",
+			"Text": "版本控制",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "Value",
+			"Text": "值",
+			"Status": "draft",
 			"Files": [
 				"option/option.go",
 				"units/value.go"
@@ -5540,36 +7324,48 @@
 		},
 		{
 			"Source": "Vector2",
+			"Text": "Vector2",
+			"Status": "draft",
 			"Files": [
 				"math32/vector2.go"
 			]
 		},
 		{
 			"Source": "Vh",
+			"Text": "Vh",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Vh represents percentage of viewport (Scene) height",
+			"Text": "表示视口（场景）高度的百分比",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Video",
+			"Text": "视频",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "Video is a video file",
+			"Text": "视频文件",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/filecat.go"
 			]
 		},
 		{
 			"Source": "View",
+			"Text": "查看",
+			"Status": "draft",
 			"Files": [
 				"core/table.go",
 				"core/tree.go",
@@ -5578,774 +7374,1032 @@
 		},
 		{
 			"Source": "View A",
+			"Text": "查看 A",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "View B",
+			"Text": "查看 B",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "View Diffs",
+			"Text": "查看差异",
+			"Status": "draft",
 			"Files": [
 				"diffbrowser/node.go"
 			]
 		},
 		{
 			"Source": "View Revision",
+			"Text": "查看修订版本",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "View file at revision A",
+			"Text": "查看修订版本 A 的文件",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "View file at revision B",
+			"Text": "查看修订版本 B 的文件",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "View information about the selected file",
+			"Text": "查看所选文件的信息",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "View pulls up a [Form] dialog for the node.\nIf SyncNode is set, operates on Sync Tree.",
+			"Text": "打开此节点的 [Form] 对话框。\n如果设置了 SyncNode，则对同步树进行操作。",
+			"Status": "draft",
 			"Files": [
 				"core/tree.go"
 			]
 		},
 		{
 			"Source": "View standard",
+			"Text": "查看标准",
+			"Status": "draft",
 			"Files": [
 				"core/values.go"
 			]
 		},
 		{
 			"Source": "View standard to see the builtin styles, from which you can add and customize by saving ones from the standard and then loading them into a custom file to modify.",
+			"Text": "查看内置样式；您可以保存其中的标准样式，然后加载到自定义文件中进行修改，从而添加和自定义样式。",
+			"Status": "draft",
 			"Files": [
 				"core/values.go"
 			]
 		},
 		{
 			"Source": "Views the file at this revision",
+			"Text": "查看此修订版本的文件",
+			"Status": "draft",
 			"Files": [
 				"filetree/vcslog.go"
 			]
 		},
 		{
 			"Source": "Vmax",
+			"Text": "Vmax",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Vmax represents percentage of the larger dimension of the viewport (Scene)",
+			"Text": "表示视口（场景）较大尺寸的百分比",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Vmin",
+			"Text": "Vmin",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Vmin represents percentage of the smaller dimension of the viewport (Scene)",
+			"Text": "表示视口（场景）较小尺寸的百分比",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Vw",
+			"Text": "Vw",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Vw represents percentage of viewport (Scene) width",
+			"Text": "表示视口（场景）宽度的百分比",
+			"Status": "draft",
 			"Files": [
 				"units/units.go"
 			]
 		},
 		{
 			"Source": "Win close",
+			"Text": "关闭窗口",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Win focus next",
+			"Text": "聚焦下一个窗口",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Win snapshot",
+			"Text": "窗口快照",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Window",
+			"Text": "窗口",
+			"Status": "draft",
 			"Files": [
 				"core/menu.go"
 			]
 		},
 		{
 			"Source": "Window event trace",
+			"Text": "窗口事件跟踪",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Window geometry trace",
+			"Text": "窗口位置和大小跟踪",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Window render trace",
+			"Text": "窗口渲染跟踪",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Word left",
+			"Text": "左移一个单词",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Word part left",
+			"Text": "左移单词的一部分",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Word part right",
+			"Text": "右移单词的一部分",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Word part right and WordPartLeft move by parts of camelCase and snake_case words, as well as other words",
+			"Text": "WordPartRight 和 WordPartLeft 按 camelCase 和 snake_case 单词的组成部分移动，也适用于其他单词",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Word right",
+			"Text": "右移一个单词",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Word wrap",
+			"Text": "自动换行",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "X",
+			"Text": "X",
+			"Status": "draft",
 			"Files": [
 				"math32/vector2.go"
 			]
 		},
 		{
 			"Source": "Y",
+			"Text": "Y",
+			"Status": "draft",
 			"Files": [
 				"math32/vector2.go"
 			]
 		},
 		{
 			"Source": "Yes",
+			"Text": "是",
+			"Status": "draft",
 			"Files": [
 				"highlighting/style.go"
 			]
 		},
 		{
 			"Source": "You can delete paths you no longer use",
+			"Text": "您可以删除不再使用的路径",
+			"Status": "draft",
 			"Files": [
 				"core/filepicker.go"
 			]
 		},
 		{
 			"Source": "Zebra stripes",
+			"Text": "斑马条纹",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Zoom",
+			"Text": "缩放",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "Zoom in",
+			"Text": "放大",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Zoom in makes the pages larger",
+			"Text": "放大页面",
+			"Status": "draft",
 			"Files": [
 				"pdfcore/pages.go"
 			]
 		},
 		{
 			"Source": "Zoom out",
+			"Text": "缩小",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "Zoom out makes the pages smaller",
+			"Text": "缩小页面",
+			"Status": "draft",
 			"Files": [
 				"pdfcore/pages.go"
 			]
 		},
 		{
 			"Source": "[Shift: new window]",
+			"Text": "[Shift：新窗口]",
+			"Status": "draft",
 			"Files": [
 				"core/value.go"
 			]
 		},
 		{
 			"Source": "add a new element to the slice",
+			"Text": "向切片中添加新元素",
+			"Status": "draft",
 			"Files": [
 				"core/list.go"
 			]
 		},
 		{
 			"Source": "automatically indent lines when enter, tab, }, etc pressed",
+			"Text": "按下 Enter、Tab、} 等键时自动缩进行",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "bottom/bottom-right value",
+			"Text": "底部/右下角的值",
+			"Status": "draft",
 			"Files": [
 				"sides/sides.go"
 			]
 		},
 		{
 			"Source": "colorize the background according to nesting depth",
+			"Text": "根据嵌套深度为背景着色",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "default email address -- e.g., for recording changes in a version control system",
+			"Text": "默认电子邮件地址，例如用于在版本控制系统中记录更改",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "description of keymap; good idea to include source it was derived from",
+			"Text": "键盘映射的说明；建议注明其来源",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "edit the 3D Scene object (for access to meshes, textures etc)",
+			"Text": "编辑 3D 场景对象（可访问网格体、纹理等）",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/sceneeditor.go"
 			]
 		},
 		{
 			"Source": "edit the currently selected object",
+			"Text": "编辑当前所选的对象",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/sceneeditor.go"
 			]
 		},
 		{
 			"Source": "favorite paths, shown in FilePicker and also editable there",
+			"Text": "收藏路径，显示在文件选择器中，也可以在那里编辑",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "file mode bits",
+			"Text": "文件模式位",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "first click (or + Shift) saves current view, second click restores to saved state",
+			"Text": "首次点击（或 Shift+点击）保存当前视图，再次点击恢复到已保存的状态",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/sceneeditor.go"
 			]
 		},
 		{
 			"Source": "for current diff region, apply change from corresponding version in A, and move to next diff",
+			"Text": "对当前差异区域，应用版本 A 中的对应更改，并移到下一处差异",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "for current diff region, apply change from corresponding version in B, and move to next diff",
+			"Text": "对当前差异区域，应用版本 B 中的对应更改，并移到下一处差异",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "full official mime type of the contents",
+			"Text": "内容的完整正式 MIME 类型",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "full path to file, including name; for file functions",
+			"Text": "文件的完整路径（包括文件名），供文件函数使用",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "functional category of the file, based on mime data etc",
+			"Text": "文件的功能类别，根据 MIME 数据等确定",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "glyph id not found!",
+			"Text": "未找到字形 ID！",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/browser.go"
 			]
 		},
 		{
 			"Source": "icon for file",
+			"Text": "文件的图标",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "icon for item",
+			"Text": "项目的图标",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "ignore",
+			"Text": "忽略",
+			"Status": "draft",
 			"Files": [
 				"textcore/spellcheck.go"
 			]
 		},
 		{
 			"Source": "image (%d x %d)",
+			"Text": "图像 (%d x %d)",
+			"Status": "draft",
 			"Files": [
 				"core/values.go"
 			]
 		},
 		{
 			"Source": "known file type",
+			"Text": "已知的文件类型",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "learn",
+			"Text": "学习拼写",
+			"Status": "draft",
 			"Files": [
 				"textcore/spellcheck.go"
 			]
 		},
 		{
 			"Source": "left/bottom-left value",
+			"Text": "左侧/左下角的值",
+			"Status": "draft",
 			"Files": [
 				"sides/sides.go"
 			]
 		},
 		{
 			"Source": "length of inline elements to display for containers in Form widgets",
+			"Text": "表单控件中容器显示内联元素的长度",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "makes a new folder in the given selected directory",
+			"Text": "在所选目录中新建文件夹",
+			"Status": "draft",
 			"Files": [
 				"filetree/menu.go"
 			]
 		},
 		{
 			"Source": "maximum number of saved paths to save in FilePicker",
+			"Text": "文件选择器中保存的路径的最大数量",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "move down to next diff region",
+			"Text": "移到下一处差异区域",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "move up to previous diff region",
+			"Text": "移到上一处差异区域",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "name of keymap",
+			"Text": "键盘映射的名称",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "name of the favorite item",
+			"Text": "收藏项目的名称",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "name of the file, without any path",
+			"Text": "文件名，不含路径",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "nil",
+			"Text": "nil",
+			"Status": "draft",
 			"Files": [
 				"core/values.go"
 			]
 		},
 		{
 			"Source": "nil image",
+			"Text": "nil 图像",
+			"Status": "draft",
 			"Files": [
 				"core/values.go"
 			]
 		},
 		{
 			"Source": "no runes!",
+			"Text": "没有字符！",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/browser.go"
 			]
 		},
 		{
 			"Source": "no suggestion",
+			"Text": "无建议",
+			"Status": "draft",
 			"Files": [
 				"textcore/spellcheck.go"
 			]
 		},
 		{
 			"Source": "number of steps to take in PageUp / Down events in terms of number of items",
+			"Text": "PageUp / Down 事件中移动的步数，以项目数计",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "only support closing the currently selected active tab;\nif this is set to true, pressing the close button on other tabs\nwill take you to that tab, from which you can close it",
+			"Text": "仅支持关闭当前选中的活动标签页；\n如果启用，按下其他标签页的关闭按钮会切换到该标签页，然后才可以将其关闭",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "overall zoom factor as a percentage of the default zoom",
+			"Text": "整体缩放系数，以默认缩放的百分比表示",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "overall zoom factor as a percentage of the default zoom.\nUse Control +/- keyboard shortcut to change zoom level anytime.\nScreen-specific zoom factor will be used if present, see 'Screens' field.",
+			"Text": "整体缩放系数，以默认缩放的百分比表示。\n可随时使用键盘快捷键 Control +/- 更改缩放级别。\n如果设置了特定屏幕的缩放系数，则使用该系数，参见“屏幕”字段。",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "pan display",
+			"Text": "平移显示",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/sceneeditor.go"
 			]
 		},
 		{
 			"Source": "references page not generated, use mdcite in csl package",
+			"Text": "未生成参考文献页面，请使用 csl 包中的 mdcite",
+			"Status": "draft",
 			"Files": [
 				"content/handlers.go"
 			]
 		},
 		{
 			"Source": "reset to default initial display",
+			"Text": "重置为默认的初始显示",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/sceneeditor.go"
 			]
 		},
 		{
 			"Source": "right/top-right value",
+			"Text": "右侧/右上角的值",
+			"Status": "draft",
 			"Files": [
 				"sides/sides.go"
 			]
 		},
 		{
 			"Source": "rotate display",
+			"Text": "旋转显示",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/sceneeditor.go"
 			]
 		},
 		{
 			"Source": "rune %s at index: %d GID: %d",
+			"Text": "字符 %s 位于索引：%d GID：%d",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/browser.go"
 			]
 		},
 		{
 			"Source": "rune not found!",
+			"Text": "未找到字符！",
+			"Status": "draft",
 			"Files": [
 				"fontbrowser/browser.go"
 			]
 		},
 		{
 			"Source": "save edited version of file -- prompts for filename -- this will convert file back to its original form (removing side-by-side alignment) and end the diff editing function",
+			"Text": "保存文件的编辑版本；会提示输入文件名。这会将文件恢复为原始形式（移除并排对齐），并结束差异编辑功能",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "screen-specific settings, which will override overall defaults if set,\nso different screens can use different zoom levels.\nUse 'Save screen zoom' in the toolbar to save the current zoom for the current\nscreen, and Control +/- keyboard shortcut to change this zoom level anytime.",
+			"Text": "特定屏幕的设置，设置后将覆盖整体默认值，使不同屏幕可以使用不同的缩放级别。\n使用工具栏中的“保存屏幕缩放”可保存当前屏幕的当前缩放，并可随时使用键盘快捷键 Control +/- 更改缩放级别。",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "search matches entire lexically tagged items -- good for finding local variable names like 'i' and not matching everything",
+			"Text": "搜索仅匹配完整的词法标记项；适合查找“i”之类的局部变量名，而不会匹配所有内容",
+			"Status": "draft",
 			"Files": [
 				"textcore/find.go"
 			]
 		},
 		{
 			"Source": "size of a tab, in chars; also determines indent level for space indent",
+			"Text": "制表符的宽度，以字符数计；也决定空格缩进的缩进量",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "size of the file",
+			"Text": "文件的大小",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "suggest corrections for unknown words while typing",
+			"Text": "输入时为未知单词提供更正建议",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "text editor settings",
+			"Text": "文本编辑器设置",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "text highlighting style / theme",
+			"Text": "文本高亮样式 / 主题",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "the amount of time between keypresses to combine characters into name\nto search for within layout -- starts over after this delay",
+			"Text": "在布局中按名称搜索时，将连续按键组合为名称的最大间隔时间；超过此时间后重新开始",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "the amount of time since last focus name event to allow tab to focus\non next element with same name",
+			"Text": "自上次按名称聚焦事件以来，允许按 Tab 键聚焦到下一个同名元素的时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "the amount of time to wait before offering completions",
+			"Text": "提供补全前等待的时间",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "the amount that alternating rows are highlighted when showing\ntabular data (set to 0 to disable zebra striping)",
+			"Text": "显示表格数据时，交替行的突出显示程度（设为 0 可停用斑马条纹）",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "the color theme",
+			"Text": "颜色主题",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "the language of the text of user interfaces, which is that of the\nsystem by default. Text that there is no translation of is in English.",
+			"Text": "用户界面文本的语言，默认为系统语言。没有翻译的文本以英文显示。",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "the limit of file size, above which user will be prompted before\nopening / copying, etc",
+			"Text": "文件大小上限，超过该大小时，在打开 / 复制等操作前会提示用户",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "the maximum number of items in a menu popup panel;\nscroll bars are enforced beyond that size, or for\ncompletion, this is the max number of items shown",
+			"Text": "弹出菜单面板中的最大项目数；\n超过该数量时会显示滚动条；对于补全，这是显示的最大项目数",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "the overall font size factor applied to all text as a percentage\nof the default font size (higher numbers lead to larger text)",
+			"Text": "应用于所有文本的整体字体大小系数，以默认字体大小的百分比表示（数值越大，文字越大）",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "the overall spacing factor as a percentage of the default amount of spacing\n(higher numbers lead to more space and lower numbers lead to higher density).\nIts default depends on the platform (see [DefaultSpacing]), so that\nit is always saved, as there is no fixed default value to compare with.",
+			"Text": "整体间距系数，以默认间距的百分比表示（数值越大，间距越大；数值越小，排列越紧凑）。\n其默认值取决于平台（参见 [DefaultSpacing]），因此总是会保存，因为没有可供比较的固定默认值。",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "the path of the favorite item",
+			"Text": "收藏项目的路径",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "the primary color used to generate the color scheme",
+			"Text": "用于生成配色方案的主色",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "the size of the mouse cursor, as a percentage of its default size\n(32 dp), which can be larger for accessibility",
+			"Text": "鼠标光标的大小，以默认大小（32 dp）的百分比表示；可以调大以便于辅助使用",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "time interval for cursor blinking on and off -- set to 0 to disable blinking",
+			"Text": "光标闪烁的时间间隔；设为 0 可停用闪烁",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "time that contents (only) were last modified",
+			"Text": "内容（仅内容）上次修改的时间",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "to edit key sequence click button and type new key combination; to edit function mapped to key sequence choose from menu",
+			"Text": "要编辑按键序列，请点击按钮并输入新的组合键；要编辑按键序列对应的功能，请从菜单中选择",
+			"Status": "draft",
 			"Files": [
 				"keymap/keymap.go"
 			]
 		},
 		{
 			"Source": "top/top-left value",
+			"Text": "顶部/左上角的值",
+			"Status": "draft",
 			"Files": [
 				"sides/sides.go"
 			]
 		},
 		{
 			"Source": "type of file / directory; shorter, more user-friendly\nversion of mime type, based on category",
+			"Text": "文件 / 目录的类型；根据类别得出，比 MIME 类型更简短易懂",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "undo last diff apply action (A &lt;- B)",
+			"Text": "撤销上次应用差异的操作 (A &lt;- B)",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "undo last diff apply action (A -&gt; B)",
+			"Text": "撤销上次应用差异的操作 (A -&gt; B)",
+			"Status": "draft",
 			"Files": [
 				"textcore/diffeditor.go"
 			]
 		},
 		{
 			"Source": "unlearn",
+			"Text": "取消学习拼写",
+			"Status": "draft",
 			"Files": [
 				"textcore/spellcheck.go"
 			]
 		},
 		{
 			"Source": "unlearn the last learned word",
+			"Text": "取消学习上次学习的单词",
+			"Status": "draft",
 			"Files": [
 				"textcore/spellcheck.go"
 			]
 		},
 		{
 			"Source": "use emacs-style undo, where after a non-undo command, all the current undo actions are added to the undo stack, such that a subsequent undo is actually a redo",
+			"Text": "使用 Emacs 式撤销：执行非撤销命令后，当前所有的撤销操作都会加入撤销栈，因此后续的撤销实际上是重做",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "use spaces for indentation, otherwise tabs",
+			"Text": "使用空格缩进，否则使用制表符",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "use the completion system to suggest options while typing",
+			"Text": "输入时使用补全系统提供建议",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "user info, which is partially filled-out automatically if empty\nwhen settings are first created",
+			"Text": "用户信息；首次创建设置时如果为空，会自动填写一部分",
+			"Status": "draft",
 			"Files": [
 				"core/settings.go"
 			]
 		},
 		{
 			"Source": "version control system status, when enabled",
+			"Text": "版本控制系统状态（启用时）",
+			"Status": "draft",
 			"Files": [
 				"fileinfo/fileinfo.go"
 			]
 		},
 		{
 			"Source": "web-update-available",
+			"Text": "web-update-available",
+			"Status": "draft",
 			"Files": [
 				"core/init_js.go"
 			]
 		},
 		{
 			"Source": "whether to show line numbers",
+			"Text": "是否显示行号",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "wrap lines at word boundaries; otherwise long lines scroll off the end",
+			"Text": "在单词边界处换行；否则长行会超出显示范围",
+			"Status": "draft",
 			"Files": [
 				"text/settings.go"
 			]
 		},
 		{
 			"Source": "xyz.Scene",
+			"Text": "xyz.Scene",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/sceneeditor.go"
 			]
 		},
 		{
 			"Source": "zoom in",
+			"Text": "放大",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/sceneeditor.go"
 			]
 		},
 		{
 			"Source": "zoom out",
+			"Text": "缩小",
+			"Status": "draft",
 			"Files": [
 				"xyzcore/sceneeditor.go"
 			]
