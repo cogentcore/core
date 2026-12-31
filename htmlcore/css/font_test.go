@@ -5,11 +5,14 @@
 package css
 
 import (
+	"os"
 	"testing"
 
 	"cogentcore.org/core/styles"
+	"cogentcore.org/core/text/fonts"
 	"cogentcore.org/core/text/rich"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestSetFontWeight(t *testing.T) {
@@ -42,6 +45,12 @@ func TestFontFamily(t *testing.T) {
 		assert.Equal(t, want, FontFamily(v), v)
 	}
 	assert.Equal(t, "", WebFontFamily("Not Loaded, serif"))
+
+	b, err := os.ReadFile("../../text/fonts/noto/NotoSans-Regular.ttf")
+	require.NoError(t, err)
+	require.NoError(t, fonts.AddWebFont("Web One", b))
+	require.NoError(t, fonts.AddWebFont("Web Two", b))
+	assert.Equal(t, "Web One, Web Two", WebFontFamily("'Web One', Not Loaded, Web Two, serif"), "the others are for what the first does not have")
 }
 
 func TestFontSource(t *testing.T) {

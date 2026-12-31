@@ -110,7 +110,7 @@ func (c *Context) blockInInline(n *xhtml.Node) bool {
 // the lines that they are in, but in the element, if at all.
 var replacedTags = map[string]bool{
 	"img": true, "button": true, "input": true, "select": true, "textarea": true, "svg": true, "video": true,
-	"audio": true, "iframe": true, "canvas": true, "progress": true, "meter": true, "object": true, "embed": true, "math": true,
+	"audio": true, "iframe": true, "canvas": true, "progress": true, "meter": true, "object": true, "embed": true, "math": true, "mjx-math": true,
 }
 
 // isInlineBox returns whether the given inline element is a box of its

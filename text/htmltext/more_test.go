@@ -112,6 +112,24 @@ func TestHTMLPre(t *testing.T) {
 	assert.Nil(t, tx)
 }
 
+// TestHTMLPreLinks tests the links in preformatted text (as those of the
+// types in the declarations of pkg.go.dev, which could not be clicked).
+func TestHTMLPreLinks(t *testing.T) {
+	src := `<pre>func F(u <a href="/builtin#string">string</a>,<br> v <a href="/net/url"><b>url</b></a>.<a href="#V">Val<br>ues</a>) <span class="math inline">e</span> end</pre>`
+	tx, err := HTMLPreToRich([]byte(src), rich.NewStyle(), nil)
+	assert.NoError(t, err)
+	assert.Equal(t, "func F(u string,\n v url.Val\nues) e end", string(tx.Join()))
+	links := tx.GetLinks()
+	if assert.Len(t, links, 3) {
+		for i, want := range [][2]string{{"/builtin#string", "string"}, {"/net/url", "url"}, {"#V", "Val\nues"}} {
+			assert.Equal(t, want, [2]string{links[i].URL, links[i].Label})
+		}
+		assert.Equal(t, 9, links[0].Range.Start)
+		assert.Equal(t, 15, links[0].Range.End)
+	}
+	assert.Equal(t, rich.Nothing, spanWith(t, tx, " end").Special)
+}
+
 // TestRichToHTML tests converting rich text to HTML, and back.
 func TestRichToHTML(t *testing.T) {
 	goscript.Skip(t, "HTML escaping")

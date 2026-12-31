@@ -24,6 +24,7 @@ func TestValidDeclaration(t *testing.T) {
 		{"height", "-webkit-fill-available", false}, {"display", "-webkit-box", true},
 		{"--x", "-moz-available", true}, {"width", "var(--x, -moz-available)", true},
 		{"background", "url(a-o-b.png)", true},
+		{"height", "NaNem", false}, {"margin", "0 undefinedpx", false}, {"font-family", "Undefined", true},
 	} {
 		assert.Equal(t, tt.want, ValidDeclaration(tt.prop, tt.v), tt.prop+": "+tt.v)
 	}

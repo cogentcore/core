@@ -129,14 +129,17 @@ func UnicodeRangeHas(urange string, r rune) bool {
 	return false
 }
 
-// WebFontFamily returns the first of the families of the given value of
-// font-family that is a web font that has been loaded, or "".
+// WebFontFamily returns the families of the given value of font-family that
+// are web fonts that have been loaded, in order, separated by commas, or "":
+// the others are for the characters that the first does not have (as for
+// the fonts of MathJax, of which the first has no characters).
 func WebFontFamily(v string) string {
+	var fs []string
 	for f := range strings.SplitSeq(v, ",") {
 		f = strings.Trim(strings.TrimSpace(f), `"'`)
 		if f != "" && fonts.HasWebFont(f) {
-			return f
+			fs = append(fs, f)
 		}
 	}
-	return ""
+	return strings.Join(fs, ", ")
 }

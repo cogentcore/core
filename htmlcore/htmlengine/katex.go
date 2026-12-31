@@ -6,6 +6,7 @@ package htmlengine
 
 import (
 	"image"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -34,14 +35,19 @@ import (
 // renders all of what is in it by the rules that KaTeX uses, instead of a
 // widget for each element.
 
-// MathBox is the box of a part of a formula typeset by KaTeX.
+// MathBox is the box of a part of a formula typeset by KaTeX, or of a
+// formula typeset by MathJax (see mathjax.go).
 type MathBox struct {
 	core.WidgetBase
 
 	// ctx is the context that the elements were read with, and root is
-	// the content of the box.
-	ctx  *Context
-	root *katexNode
+	// the content of the box, or mathJax if it is typeset by MathJax.
+	ctx     *Context
+	root    *katexNode
+	mathJax *mathJaxNode
+
+	// avail is the width that mathJax was placed in, if it depends on it.
+	avail float32
 
 	// laid is the content as it is placed, for the font size and color.
 	laid  mathLayout
@@ -65,21 +71,12 @@ type katexNode struct {
 	class    []string
 	children []*katexNode
 
-	// font is the change of the font from that of the parent.
-	scale  float32
-	family string
-	slant  *rich.Slants
-	weight rich.Weights
-	color  image.Image
-	hidden bool
-
-	align string // text-align, if set
+	mathFont
 
 	width, minWidth, height, valign mathLength
 	top, bottom, left, right        mathLength
 	margin, padding, border         [2]mathLength // left and right
 	borderTop, borderBottom         mathLength
-	borderColor, background         image.Image
 	absolute                        bool
 
 	// svg is the element, if it is an svg, with its paths.
@@ -88,6 +85,20 @@ type katexNode struct {
 
 	// lines is the text, shaped for the size and color of the layout.
 	lines *shaped.Lines
+}
+
+// mathFont is the change of the font of an element of a formula from that
+// of its parent, with its other colors.
+type mathFont struct {
+	scale  float32
+	family string
+	slant  *rich.Slants
+	weight rich.Weights
+	color  image.Image
+	hidden bool
+	align  string // text-align, if set
+
+	borderColor, background image.Image
 }
 
 // mathStyle is the font that is inherited in a formula.
@@ -105,7 +116,7 @@ type mathItem struct {
 	lines *shaped.Lines
 
 	// fill is a filled path, or a box of the given size if it is nil,
-	// which is cut to clip, if that is not empty.
+	// which is cut to clip, if that is not empty (as a text is too).
 	fill image.Image
 	path ppath.Path
 	size math32.Vector2
@@ -135,6 +146,9 @@ func (ml *mathLayout) add(o *mathLayout, x, y float32) {
 // typeset by KaTeX that has a [MathBox]: one that a line does not break, or
 // the number of an equation.
 func isMathBase(n *html.Node) bool {
+	if isMathJax(n) {
+		return true
+	}
 	if n.Type != html.ElementNode || n.Data != "span" || !hasClass(n, "base") && !hasClass(n, "tag") {
 		return false
 	}
@@ -162,12 +176,15 @@ func hasClass(n *html.Node, class string) bool {
 // handleMath handles a part of a formula: a [MathBox], or nil if it has
 // elements that it does not render (as images).
 func handleMath(ctx *Context) core.Widget {
+	if isMathJax(ctx.Node) {
+		return handleMathJax(ctx)
+	}
 	root, ok := ctx.katexNode(ctx.Node)
 	if !ok {
 		return nil
 	}
 	// what applies to the box itself is of its widget
-	root = &katexNode{scale: 1, children: root.children}
+	root = &katexNode{mathFont: mathFont{scale: 1}, children: root.children}
 	mb := New[MathBox](ctx)
 	mb.ctx, mb.root = ctx, root
 	return mb
@@ -180,9 +197,9 @@ func (c *Context) katexNode(n *html.Node) (*katexNode, bool) {
 		// (KaTeX has no other white space than no-break spaces, and
 		// zero-width spaces for browsers to make lines)
 		t := strings.ReplaceAll(strings.Trim(n.Data, " \n\t\r"), "\u200b", "")
-		return &katexNode{text: t, scale: 1}, true
+		return &katexNode{text: t, mathFont: mathFont{scale: 1}}, true
 	}
-	mn := &katexNode{scale: 1}
+	mn := &katexNode{mathFont: mathFont{scale: 1}}
 	if n.Type != html.ElementNode {
 		return mn, true
 	}
@@ -210,6 +227,35 @@ func (c *Context) katexNode(n *html.Node) (*katexNode, bool) {
 		}
 		return mathLength{}
 	}
+	mn.mathFont = c.mathFont(n)
+	mn.width, mn.minWidth, mn.height, mn.valign = length("width"), length("min-width"), length("height"), length("vertical-align")
+	mn.top, mn.bottom, mn.left, mn.right = length("top"), length("bottom"), length("left"), length("right")
+	mn.absolute = decl("position") == "absolute"
+	for i, side := range []string{"left", "right"} {
+		mn.margin[i] = length("margin-" + side)
+		mn.padding[i] = length("padding-" + side)
+		if !mn.padding[i].set {
+			mn.padding[i] = sideLength(decl("padding"), 3-2*i)
+		}
+		mn.border[i] = length("border-"+side+"-width", "border-"+side, "border-width", "border")
+	}
+	mn.borderTop = length("border-top-width", "border-top", "border-width", "border")
+	mn.borderBottom = length("border-bottom-width", "border-bottom", "border-width", "border")
+	for ch := n.FirstChild; ch != nil; ch = ch.NextSibling {
+		k, ok := c.katexNode(ch)
+		if !ok {
+			return nil, false
+		}
+		mn.children = append(mn.children, k)
+	}
+	return mn, true
+}
+
+// mathFont returns the font of the given element of a formula, relative to
+// that of its parent.
+func (c *Context) mathFont(n *html.Node) mathFont {
+	mn := mathFont{scale: 1}
+	decl := func(p string) string { return strings.TrimSpace(c.declaration(n, p)) }
 	if f := c.fontSizePx(n) / c.fontSizePx(n.Parent); f > 0 {
 		mn.scale = f
 	}
@@ -254,27 +300,7 @@ func (c *Context) katexNode(n *html.Node) (*katexNode, bool) {
 		mn.borderColor = css.ParseColor(v)
 	}
 	mn.align = decl("text-align")
-	mn.width, mn.minWidth, mn.height, mn.valign = length("width"), length("min-width"), length("height"), length("vertical-align")
-	mn.top, mn.bottom, mn.left, mn.right = length("top"), length("bottom"), length("left"), length("right")
-	mn.absolute = decl("position") == "absolute"
-	for i, side := range []string{"left", "right"} {
-		mn.margin[i] = length("margin-" + side)
-		mn.padding[i] = length("padding-" + side)
-		if !mn.padding[i].set {
-			mn.padding[i] = sideLength(decl("padding"), 3-2*i)
-		}
-		mn.border[i] = length("border-"+side+"-width", "border-"+side, "border-width", "border")
-	}
-	mn.borderTop = length("border-top-width", "border-top", "border-width", "border")
-	mn.borderBottom = length("border-bottom-width", "border-bottom", "border-width", "border")
-	for ch := n.FirstChild; ch != nil; ch = ch.NextSibling {
-		k, ok := c.katexNode(ch)
-		if !ok {
-			return nil, false
-		}
-		mn.children = append(mn.children, k)
-	}
-	return mn, true
+	return mn
 }
 
 // parseMathLength returns the given length, the first of its values if it
@@ -291,7 +317,7 @@ func parseMathLength(v string) mathLength {
 			continue
 		}
 		f, err := strconv.ParseFloat(num, 32)
-		if err != nil {
+		if err != nil || math.IsNaN(f) || math.IsInf(f, 0) { // (as NaNem, made by a script)
 			return mathLength{}
 		}
 		l := mathLength{set: true}
@@ -347,18 +373,26 @@ type mathLayouter struct {
 // layout places the content of the box, if its font or color has changed.
 func (mb *MathBox) layout() {
 	s := &mb.Styles
-	if mb.root == nil || mb.Scene == nil || mb.Scene.TextShaper() == nil || s.Font.Size.Dots == 0 {
+	if (mb.root == nil && mb.mathJax == nil) || mb.Scene == nil || mb.Scene.TextShaper() == nil || s.Font.Size.Dots == 0 {
 		return
 	}
-	if mb.size == s.Font.Size.Dots && mb.color == s.Color {
+	var avail float32
+	if mb.mathJax != nil && mb.mathJax.width.pct > 0 {
+		avail = mb.Geom.Size.Actual.Content.X
+	}
+	if mb.size == s.Font.Size.Dots && mb.color == s.Color && mb.avail == avail {
 		return
 	}
-	mb.size, mb.color = s.Font.Size.Dots, s.Color
+	mb.size, mb.color, mb.avail = s.Font.Size.Dots, s.Color, avail
 	px := units.Dp(1)
 	lt := &mathLayouter{mb: mb, px: px.ToDots(&s.UnitContext)}
 	st := mathStyle{size: mb.size, font: s.Font, color: s.Color}
 	if s.Text.Align == text.Center {
 		st.align = "center"
+	}
+	if mb.mathJax != nil {
+		mb.laid = lt.mathJax(mb.mathJax, st, avail)
+		return
 	}
 	mb.root.clearLines()
 	mb.laid = lt.line(mb.root.children, st, 0)
@@ -381,7 +415,7 @@ func (mn *katexNode) clearLines() {
 }
 
 // with returns the font in the given element.
-func (st mathStyle) with(c *Context, mn *katexNode) mathStyle {
+func (st mathStyle) with(c *Context, mn *mathFont) mathStyle {
 	st.size *= mn.scale
 	if mn.family != "" {
 		s := styles.Style{Font: st.font}
@@ -459,7 +493,7 @@ func (lt *mathLayouter) node(mn *katexNode, st mathStyle, avail float32) mathLay
 	if mn.svg != nil {
 		return mathLayout{} // (in its box)
 	}
-	st = st.with(lt.mb.ctx, mn)
+	st = st.with(lt.mb.ctx, &mn.mathFont)
 	dots := func(l mathLength) float32 { return lt.dots(l, &st, avail) }
 	var ml mathLayout
 	switch {
@@ -492,7 +526,7 @@ func (lt *mathLayouter) node(mn *katexNode, st mathStyle, avail float32) mathLay
 		out = mathLayout{ascent: ml.ascent, descent: ml.descent}
 		for _, k := range mn.children {
 			if k.has("inner") {
-				in := lt.line(k.children, st.with(lt.mb.ctx, k), 0)
+				in := lt.line(k.children, st.with(lt.mb.ctx, &k.mathFont), 0)
 				out.add(&in, -in.width/2, 0)
 			}
 		}
@@ -583,7 +617,7 @@ func (lt *mathLayouter) vlist(mn *katexNode, st mathStyle) mathLayout {
 		if !r.has("vlist-r") {
 			continue
 		}
-		rst := st.with(lt.mb.ctx, r)
+		rst := st.with(lt.mb.ctx, &r.mathFont)
 		for _, v := range r.children {
 			if !v.has("vlist") {
 				if v.has("vlist-s") {
@@ -591,7 +625,7 @@ func (lt *mathLayouter) vlist(mn *katexNode, st mathStyle) mathLayout {
 				}
 				continue
 			}
-			vst := rst.with(lt.mb.ctx, v)
+			vst := rst.with(lt.mb.ctx, &v.mathFont)
 			if h := lt.dots(v.height, &vst, 0); i == 0 {
 				ml.ascent, list, lst = h, v, vst
 			} else {
@@ -610,12 +644,12 @@ func (lt *mathLayouter) vlist(mn *katexNode, st mathStyle) mathLayout {
 	place := func(avail float32) []entry {
 		var es []entry
 		for _, k := range list.children {
-			kst := lst.with(lt.mb.ctx, k)
+			kst := lst.with(lt.mb.ctx, &k.mathFont)
 			e := entry{align: kst.align, y: lt.dots(k.top, &kst, 0)}
 			e.left, e.right = lt.dots(k.margin[0], &kst, 0), lt.dots(k.margin[1], &kst, 0)
 			in := k.children
 			if len(in) > 0 && in[0].has("pstrut") {
-				pst := kst.with(lt.mb.ctx, in[0])
+				pst := kst.with(lt.mb.ctx, &in[0].mathFont)
 				e.y += lt.dots(in[0].height, &pst, 0)
 				in = in[1:]
 			}
@@ -657,7 +691,7 @@ func (lt *mathLayouter) svgs(ml *mathLayout, mn *katexNode, st mathStyle, box ma
 		if !k.isSVGPart() {
 			continue
 		}
-		kst := st.with(lt.mb.ctx, k)
+		kst := st.with(lt.mb.ctx, &k.mathFont)
 		size := box.Size()
 		w := lt.dots(k.width, &kst, size.X)
 		kb := box
@@ -758,6 +792,11 @@ func (mb *MathBox) SizeUp() {
 	sz.MinWidth, sz.PrefWidth = sz.Actual.Total.X, sz.Actual.Total.X
 }
 
+func (mb *MathBox) SizeFinal() {
+	mb.WidgetBase.SizeFinal()
+	mb.layout() // (for its width, if it depends on it)
+}
+
 // Baseline returns the distance from the top of the box to its baseline
 // (see [core.Baseliner]).
 func (mb *MathBox) Baseline() float32 {
@@ -773,6 +812,12 @@ func (mb *MathBox) Render() {
 		it := &mb.laid.items[i]
 		pos := org.Add(it.pos)
 		switch {
+		case it.lines != nil && it.clip != (math32.Box2{}):
+			c := it.clip.Translate(org)
+			sz := c.Size()
+			pc.PushContext(nil, render.NewBounds(c.Min.X, c.Min.Y, sz.X, sz.Y, sides.Floats{}))
+			pc.DrawText(it.lines, pos)
+			pc.PopContext()
 		case it.lines != nil:
 			pc.DrawText(it.lines, pos)
 		case it.path != nil:

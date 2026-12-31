@@ -37,6 +37,10 @@ var legacyAliases = map[string]string{
 // WebKit and Blink, as Cogent Core is.
 var otherVendorValue = regexp.MustCompile(`(^|[\s,(])-(moz|ms|o)-[a-z]`)
 
+// notNumber matches a length of something that is not a number, as made by
+// scripts (as NaNem and undefinedpx), which is invalid.
+var notNumber = regexp.MustCompile(`(?i)(^|[\s,(])-?(nan|infinity|undefined|null)(px|em|rem|ex|ch|%|vw|vh|pt|deg|ms|s)($|[\s,)])`)
+
 // ValidDeclaration returns whether a declaration of the given property
 // and value is valid, as in browsers, which drop the declarations that
 // are not when they are parsed, so that the declarations before them of
@@ -50,7 +54,7 @@ func ValidDeclaration(prop, value string) bool {
 	if strings.HasPrefix(prop, "--") || strings.Contains(value, "var(") {
 		return true
 	}
-	if otherVendorValue.MatchString(strings.ToLower(value)) {
+	if otherVendorValue.MatchString(strings.ToLower(value)) || notNumber.MatchString(value) {
 		return false
 	}
 	switch prop {
