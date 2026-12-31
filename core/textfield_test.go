@@ -1264,3 +1264,23 @@ func TestTextFieldSpellCheck(t *testing.T) {
 		assert.Len(t, tf.misspelledShown(), 0)
 	}))
 }
+
+// TestTextFieldClearCursor tests that clearing a text field moves its cursor
+// to the start, so that typing in it does not insert past the end of its text
+// (as in an editable chooser, which is cleared as it gets the focus: opening
+// a page of the docs and then typing in its page chooser crashed).
+func TestTextFieldClearCursor(t *testing.T) {
+	b := NewBody()
+	tf := NewTextField(b).SetText("Install")
+	RenderImage(b, func() {
+		b.AsyncLock()
+		defer b.AsyncUnlock()
+		tf.SetFocus()
+		tf.cursorEnd()
+		tf.clear()
+		assert.Equal(t, 0, tf.cursorPos)
+		tf.insertAtCursor("b")
+		assert.Equal(t, "b", string(tf.editText))
+		assert.Equal(t, 1, tf.cursorPos)
+	})
+}

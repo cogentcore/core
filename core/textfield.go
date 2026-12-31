@@ -621,6 +621,7 @@ func (tf *TextField) clear() {
 	tf.renderVisible = nil
 	tf.edited = true
 	tf.editText = tf.editText[:0]
+	tf.cursorPos = 0
 	tf.dispRange.Start = 0
 	tf.dispRange.End = 0
 	tf.selectReset()
